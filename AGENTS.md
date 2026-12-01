@@ -11,6 +11,9 @@
 - Release titles: always use `v<semver> — <1–2 word theme>` (≤ 32 chars so it fits on one sidebar line, or `v<semver>` for patches); never include "Wechaty" or "Released!".
 - Release banners: use an 8:1 dark-mode visual ribbon (e.g., 1600×200) expressing the release's changes with 3–4 short keywords only; never repeat the release title or version number.
 - **Bound and recover async tasks:** Never run or await a background task, test, or subprocess without a finite timeout or watchdog; if it stalls, inspect its output, terminate it, fix the root cause, and retry without waiting for the user.
+- **Stacked PRs & parallel review loops:** Break dependent work into small, stacked PRs targeting their prerequisite branch so work proceeds in parallel with asynchronous reviews. Iterate on feedback until blocking issues are cleared and approved, merge in dependency order, and reconcile/re-verify downstream PRs as each parent lands.
+- **Simple, ergonomic, hard-to-misuse APIs:** Minimize complexity across both public and internal boundaries, optimize for a clean and fluent caller experience, and design out invalid states or misuse upfront so mistakes are caught as early as possible.
+- **Keep agent rules short and objective-oriented:** Write rules around timeless goals, invariants, and boundaries rather than brittle step-by-step prescriptions, so future agents can adapt the best approach to unfamiliar problems.
 
 ## Source Code Documentation (AI-First)
 
