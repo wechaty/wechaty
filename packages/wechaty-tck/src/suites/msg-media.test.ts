@@ -11,6 +11,8 @@ import { types } from 'wechaty'
 import { getTCKConfig } from '../context.ts'
 import { skipIfUnsupported, waitForMessage } from '../helpers.ts'
 
+const PNG_1X1_BASE64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII='
+
 describe('Wechaty TCK: MSG-MEDIA & ACTIONS', () => {
   test('[MSG-MEDIA-01..02] Send FileBox attachment & image', async (t) => {
     await skipIfUnsupported(t, async () => {
@@ -21,6 +23,13 @@ describe('Wechaty TCK: MSG-MEDIA & ACTIONS', () => {
       if (msg) {
         const roundTrip = await msg.toFileBox()
         assert.equal(roundTrip.name, 'tck-doc.txt')
+      }
+
+      const imageBox = FileBox.fromBase64(PNG_1X1_BASE64, 'tck-pixel.png')
+      const imgMsg = await responder.say(imageBox)
+      if (imgMsg) {
+        const imgRoundTrip = await imgMsg.toImage().artwork()
+        assert.equal(imgRoundTrip.name, 'tck-pixel.png')
       }
     })
   })
@@ -70,8 +79,13 @@ describe('Wechaty TCK: MSG-MEDIA & ACTIONS', () => {
       }
 
       const forwardedFuture = waitForMessage(session.bot, { text: 'tck:forward-me' })
-      await sent.forward(accepter)
-      const forwarded = await forwardedFuture
+      const forwarded = await session.act({
+        prompt: 'Waiting for forwarded message "tck:forward-me".',
+        wait: (async () => {
+          await sent.forward(accepter)
+          return forwardedFuture
+        })(),
+      })
       assert.equal(forwarded.text(), 'tck:forward-me')
 
       const ac = new AbortController()
@@ -83,9 +97,14 @@ describe('Wechaty TCK: MSG-MEDIA & ACTIONS', () => {
         }, { signal: ac.signal })
       })
       try {
-        const ok = await sent.recall()
-        assert.equal(ok, true)
-        const recallNotice = await recalledFuture
+        const recallNotice = await session.act({
+          prompt: 'Waiting for recalled message event.',
+          wait: (async () => {
+            const ok = await sent.recall()
+            assert.equal(ok, true)
+            return recalledFuture
+          })(),
+        })
         const original = await recallNotice.toRecalled()
         assert.equal(original?.id, sent.id)
       } finally {

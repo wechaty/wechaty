@@ -24,6 +24,7 @@ describe('Wechaty TCK: CONTACT', () => {
       await using session = await getTCKConfig().createSession()
       const responder = await getTCKConfig().findResponder(session.bot)
       const origAlias = await responder.alias()
+      const origPhones = await responder.phone()
       try {
         await responder.alias('TCK Ryan Alias')
         assert.equal(await responder.alias(), 'TCK Ryan Alias')
@@ -31,6 +32,7 @@ describe('Wechaty TCK: CONTACT', () => {
         assert.deepEqual(await responder.phone(), ['+15550104'])
       } finally {
         await responder.alias(origAlias ?? '').catch(() => undefined)
+        await responder.phone(origPhones).catch(() => undefined)
       }
     })
   })
