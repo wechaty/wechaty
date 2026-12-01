@@ -52,6 +52,7 @@ describe('Wechaty TCK: ROOM EXTENDED', () => {
       await room.remove(accepter)
       assert.equal(await room.has(accepter), false)
       await room.quit()
+      await new Promise<void>((resolve) => setTimeout(resolve, 50))
     })
   })
 })
