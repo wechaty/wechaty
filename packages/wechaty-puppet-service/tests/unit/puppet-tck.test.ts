@@ -77,8 +77,14 @@ runPuppetTCK({
       resolveEntered = resolve
     })
     const server = net.createServer(() => resolveEntered())
-    server.listen(0, '127.0.0.1')
-    await once(server, 'listening')
+    server.unref()
+    try {
+      server.listen(0, '127.0.0.1')
+      await once(server, 'listening')
+    } catch (err) {
+      server.close()
+      throw err
+    }
     const { port } = server.address() as net.AddressInfo
     const puppet = new PuppetService({
       endpoint: `127.0.0.1:${port}`,
