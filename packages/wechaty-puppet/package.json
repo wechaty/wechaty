@@ -33,6 +33,12 @@
       "browser": "./src/mods/types.ts",
       "node": "./src/mods/types.ts",
       "default": "./src/mods/types.ts"
+    },
+    "./tck": {
+      "types": "./src/tck/mod.ts",
+      "browser": "./src/tck/mod.ts",
+      "node": "./src/tck/mod.ts",
+      "default": "./src/tck/mod.ts"
     }
   },
   "types": "./src/mods/mod.ts",
