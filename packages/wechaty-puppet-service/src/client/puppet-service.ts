@@ -163,6 +163,7 @@ class PuppetService extends PUPPET.Puppet {
     this.on('logout', async ({ contactId }) => {
       log.verbose('PuppetService', 'hookPayloadStore() this.on(logout) contactId: "%s"', contactId)
       try {
+        await Promise.allSettled([...this.#pendingDirtyDeletes.values()])
         await this._payloadStore.stop()
       } catch (e) {
         log.verbose('PuppetService', 'hookPayloadStore() this.on(logout) rejection "%s"', (e as Error).message)

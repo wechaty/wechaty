@@ -321,6 +321,8 @@ export function runPuppetTCK (options: PuppetTCKOptions): void {
             const dirty = await withWatchdog(dirtyFuture, 3_000, 'C-EVENT-03 dirty event')
             assert.equal(dirty.payloadType, PUPPET.types.Payload.Contact)
             assert.equal(dirty.payloadId, contactId)
+            // Allow async cache/store invalidation listeners to settle before re-reading
+            await new Promise<void>((resolve) => setTimeout(resolve, 0))
 
             const refreshed = await puppet.contactPayload(contactId)
             assert.equal(refreshed.alias, 'tck-updated-alias')
