@@ -37,7 +37,8 @@
     "./tck": {
       "types": "./src/tck/mod.ts",
       "node": "./src/tck/mod.ts",
-      "default": "./src/tck/mod.ts"
+      "deno": "./src/tck/mod.ts",
+      "bun": "./src/tck/mod.ts"
     }
   },
   "types": "./src/mods/mod.ts",
