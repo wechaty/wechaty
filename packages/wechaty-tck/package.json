@@ -7,7 +7,7 @@
     ".": {
       "types": "./src/mod.ts",
       "browser": "./src/mod.ts",
-      "node": "./src/mod.ts",
+      "node": "./src/node/mod.ts",
       "default": "./src/mod.ts"
     }
   },
