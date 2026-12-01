@@ -79,14 +79,19 @@ function attachWorldBase (
   activeWorlds.add(mocker)
 
   let disposed = false
+  let readyEmitted = false
   const world: MockWorld = {
     botUser,
     loginReady: async (): Promise<void> => {
       mocker.start()
       if (!puppet.isLoggedIn) {
         mocker.login(botUser)
+        readyEmitted = false
       }
-      puppet.dispatchEvent(new PUPPET.WechatyEvent('ready', { detail: { data: 'ready' } }))
+      if (!readyEmitted) {
+        readyEmitted = true
+        puppet.dispatchEvent(new PUPPET.WechatyEvent('ready', { detail: { data: 'ready' } }))
+      }
       await puppet.ready()
     },
     mocker,
@@ -102,8 +107,13 @@ function attachWorldBase (
     },
   }
 
-  if (options.behaviors?.length) {
-    world.use(...options.behaviors)
+  try {
+    if (options.behaviors?.length) {
+      world.use(...options.behaviors)
+    }
+  } catch (err) {
+    activeWorlds.delete(mocker)
+    throw err
   }
 
   return world
