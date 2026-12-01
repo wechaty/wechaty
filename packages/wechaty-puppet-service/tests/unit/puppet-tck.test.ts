@@ -76,13 +76,22 @@ runPuppetTCK({
     const entered = new Promise<void>((resolve) => {
       resolveEntered = resolve
     })
-    const server = net.createServer(() => resolveEntered())
+    const sockets = new Set<net.Socket>()
+    const server = net.createServer((socket) => {
+      sockets.add(socket)
+      socket.once('close', () => sockets.delete(socket))
+      resolveEntered()
+    })
     server.unref()
+    const closeServer = () => {
+      for (const s of sockets) s.destroy()
+      server.close()
+    }
     try {
       server.listen(0, '127.0.0.1')
       await once(server, 'listening')
     } catch (err) {
-      server.close()
+      closeServer()
       throw err
     }
     const { port } = server.address() as net.AddressInfo
@@ -90,7 +99,7 @@ runPuppetTCK({
       endpoint: `127.0.0.1:${port}`,
       token: TOKEN,
     })
-    puppet.addEventListener('stop', () => server.close(), { once: true })
+    puppet.addEventListener('stop', closeServer, { once: true })
     return { entered, puppet }
   },
   createPuppet: (options) => new IsolatedPuppetService({
