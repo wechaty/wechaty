@@ -14,6 +14,9 @@
 - **Stacked PRs & parallel review loops:** Break dependent work into small, stacked PRs targeting their prerequisite branch so work proceeds in parallel with asynchronous reviews. Proactively monitor open PRs in the background, iterate on feedback until blocking issues are cleared and approved, merge in dependency order, and reconcile/re-verify downstream PRs as each parent lands.
 - **Simple, ergonomic, hard-to-misuse APIs:** Minimize complexity across both public and internal boundaries, optimize for a clean and fluent caller experience, and design out invalid states or misuse upfront so mistakes are caught as early as possible.
 - **Keep agent rules short and objective-oriented:** Write rules around timeless goals, invariants, and boundaries rather than brittle step-by-step prescriptions, so future agents can adapt the best approach to unfamiliar problems.
+- **Own and serialize async lifecycles:** Serialize competing state or store transitions and cache invalidations, bind listeners and child resources to a disposal or abort scope, attach handlers to detached promises, and make teardown and error rollback symmetric with setup.
+- **Verify contracts, never vacuously or via mock internals:** Test public behavioral contracts rather than test-double implementation details, fail or explicitly skip when required results or capabilities are absent, scope event matchers to the action under test, and restore mutated state in `finally`.
+- **Verify the full runtime and packaging matrix on boundary changes:** Whenever adding a package or modifying `exports` or entry points, verify Node, Deno, browser tests, and build/pack outputs—not just local source-mode unit tests.
 
 ## Source Code Documentation (AI-First)
 
