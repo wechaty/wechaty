@@ -53,6 +53,8 @@ describe('Wechaty TCK: ROOM EXTENDED', () => {
       assert.equal(await room.has(accepter), false)
       await room.quit()
       await new Promise<void>((resolve) => setTimeout(resolve, 50))
+      const inRoomAfterQuit = await room.has(session.bot.currentUser).catch(() => false)
+      assert.equal(inRoomAfterQuit, false)
     })
   })
 })
