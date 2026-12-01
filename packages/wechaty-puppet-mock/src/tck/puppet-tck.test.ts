@@ -3,9 +3,9 @@
  */
 
 import * as PUPPET from 'wechaty-puppet'
+import { runPuppetTCK } from 'wechaty-puppet/tck'
 
 import { PuppetMock } from '../puppet-mock.ts'
-import { runPuppetTCK } from './puppet-tck.ts'
 
 runPuppetTCK({
   createPuppet: (options) => new PuppetMock(options),
@@ -13,6 +13,20 @@ runPuppetTCK({
 })
 
 runPuppetTCK({
+  authenticated: {
+    prepare: async (puppet) => {
+      const mock = puppet as PuppetMock
+      const botUser = mock.mocker.createContact({ name: 'TCK Bot' })
+      mock.mocker.createContact({ name: 'TCK Friend' })
+      mock.mocker.createRoom({
+        memberIdList: [botUser.id],
+        ownerId: botUser.id,
+        topic: 'TCK Room',
+      })
+      mock.mocker.login(botUser)
+      mock.dispatchEvent(new PUPPET.WechatyEvent('ready', { detail: { data: 'ready' } }))
+    },
+  },
   createHangingPuppet: (options) => {
     let resolveEntered!: () => void
     const entered = new Promise<void>((resolve) => {
@@ -39,22 +53,4 @@ runPuppetTCK({
   },
   createPuppet: (options) => new PuppetMock(options),
   name: 'PuppetMock',
-  seedDomain: async (puppet) => {
-    const mock = puppet as PuppetMock
-    const botUser = mock.mocker.createContact({ name: 'TCK Bot' })
-    const contact = mock.mocker.createContact({ name: 'TCK Friend' })
-    const room = mock.mocker.createRoom({
-      memberIdList: [botUser.id],
-      ownerId: botUser.id,
-      topic: 'TCK Room',
-    })
-    mock.mocker.login(botUser)
-    mock.dispatchEvent(new PUPPET.WechatyEvent('ready', { detail: { data: 'ready' } }))
-    await mock.ready()
-    return {
-      contactId: contact.id,
-      roomId: room.id,
-      userId: botUser.id,
-    }
-  },
 })
