@@ -9,7 +9,7 @@ import { FileBox } from 'file-box'
 import { types } from 'wechaty'
 
 import { getTCKConfig } from '../context.ts'
-import { skipIfUnsupported, waitForMessage } from '../helpers.ts'
+import { skipIfUnsupported } from '../helpers.ts'
 
 const PNG_1X1_BASE64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII='
 
@@ -20,17 +20,21 @@ describe('Wechaty TCK: MSG-MEDIA & ACTIONS', () => {
       const responder = await getTCKConfig().findResponder(session.bot)
       const fileBox = FileBox.fromBase64(btoa('tck-attachment'), 'tck-doc.txt')
       const msg = await responder.say(fileBox)
-      if (msg) {
-        const roundTrip = await msg.toFileBox()
-        assert.equal(roundTrip.name, 'tck-doc.txt')
+      if (!msg) {
+        t.skip('say() did not return a Message')
+        return
       }
+      const roundTrip = await msg.toFileBox()
+      assert.equal(roundTrip.name, 'tck-doc.txt')
 
       const imageBox = FileBox.fromBase64(PNG_1X1_BASE64, 'tck-pixel.png')
       const imgMsg = await responder.say(imageBox)
-      if (imgMsg) {
-        const imgRoundTrip = await imgMsg.toImage().artwork()
-        assert.equal(imgRoundTrip.name, 'tck-pixel.png')
+      if (!imgMsg) {
+        t.skip('say(image) did not return a Message')
+        return
       }
+      const imgRoundTrip = await imgMsg.toImage().artwork()
+      assert.equal(imgRoundTrip.name, 'tck-pixel.png')
     })
   })
 
@@ -45,10 +49,12 @@ describe('Wechaty TCK: MSG-MEDIA & ACTIONS', () => {
         url: 'https://wechaty.js.org',
       })
       const urlMsg = await responder.say(urlLink)
-      if (urlMsg) {
-        const parsed = await urlMsg.toUrlLink()
-        assert.equal(parsed.title(), 'Wechaty')
+      if (!urlMsg) {
+        t.skip('say(urlLink) did not return a Message')
+        return
       }
+      const parsedUrl = await urlMsg.toUrlLink()
+      assert.equal(parsedUrl.title(), 'Wechaty')
 
       const location = new session.bot.Location({
         accuracy: 10,
@@ -58,10 +64,12 @@ describe('Wechaty TCK: MSG-MEDIA & ACTIONS', () => {
         name: 'TCK HQ',
       })
       const locMsg = await responder.say(location)
-      if (locMsg) {
-        const parsed = await locMsg.toLocation()
-        assert.equal(parsed.name(), 'TCK HQ')
+      if (!locMsg) {
+        t.skip('say(location) did not return a Message')
+        return
       }
+      const parsedLoc = await locMsg.toLocation()
+      assert.equal(parsedLoc.name(), 'TCK HQ')
     })
   })
 
@@ -78,15 +86,27 @@ describe('Wechaty TCK: MSG-MEDIA & ACTIONS', () => {
         return
       }
 
-      const forwardedFuture = waitForMessage(session.bot, { text: 'tck:forward-me' })
-      const forwarded = await session.act({
-        prompt: 'Waiting for forwarded message "tck:forward-me".',
-        wait: (async () => {
-          await sent.forward(accepter)
-          return forwardedFuture
-        })(),
+      const fwdAc = new AbortController()
+      const forwardedFuture = new Promise<typeof sent>((resolve) => {
+        session.bot.addEventListener('message', ({ detail: msg }) => {
+          if (msg.id !== sent.id && msg.text() === 'tck:forward-me') {
+            resolve(msg)
+          }
+        }, { signal: fwdAc.signal })
       })
-      assert.equal(forwarded.text(), 'tck:forward-me')
+      try {
+        const forwarded = await session.act({
+          prompt: 'Waiting for forwarded message "tck:forward-me".',
+          wait: (async () => {
+            await sent.forward(accepter)
+            return forwardedFuture
+          })(),
+        })
+        assert.notEqual(forwarded.id, sent.id)
+        assert.equal(forwarded.text(), 'tck:forward-me')
+      } finally {
+        fwdAc.abort()
+      }
 
       const ac = new AbortController()
       const recalledFuture = new Promise<typeof sent>((resolve) => {
