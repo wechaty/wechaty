@@ -23,8 +23,13 @@ describe('Wechaty TCK: ROOM EXTENDED', () => {
 
       await room.say('Hello @Ryan', responder)
       const topicFuture = session.bot.next('room-topic')
-      await room.topic('TCK Renamed Room')
-      await topicFuture
+      await session.act({
+        prompt: 'Waiting for room-topic update to "TCK Renamed Room".',
+        wait: (async () => {
+          await room.topic('TCK Renamed Room')
+          return topicFuture
+        })(),
+      })
       assert.equal(await room.topic(), 'TCK Renamed Room')
 
       await room.announce('TCK Notice')
