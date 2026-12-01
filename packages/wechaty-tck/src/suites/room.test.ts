@@ -56,14 +56,14 @@ describe('Wechaty TCK: ROOM', () => {
   test('[ROOM-INV-01] Room invite -> accepter (Anna) joins room', async (t) => {
     await skipIfUnsupported(t, async () => {
       const cfg = getTCKConfig()
-      if (!cfg.findAccepter) {
-        t.skip('findAccepter not configured')
+      if (!cfg.findAccepter || !cfg.findInitiator) {
+        t.skip('findAccepter and findInitiator required')
         return
       }
       await using session = await cfg.createSession()
       const responder = await cfg.findResponder(session.bot)
       const accepter = await cfg.findAccepter(session.bot)
-      const initiator = cfg.findInitiator ? await cfg.findInitiator(session.bot) : accepter
+      const initiator = await cfg.findInitiator(session.bot)
       const room = await session.bot.Room.create([responder, initiator], 'TCK Invite Accept')
       const joinFuture = session.bot.next('room-join')
       await session.act({
@@ -90,11 +90,11 @@ describe('Wechaty TCK: ROOM', () => {
       const initiator = cfg.findInitiator ? await cfg.findInitiator(session.bot) : responder
       const room = await session.bot.Room.create([responder, initiator], 'TCK Invite Decline')
       await session.act({
-        mock: (w) => {
-          w.mocker.receiveRoomInvitation(w.initiatorRoom, w.initiator, w.decliner.id)
-        },
-        prompt: 'Dave (decliner): decline/ignore the room invitation.',
-        wait: new Promise<void>((resolve) => setTimeout(resolve, 20)),
+        prompt: 'Dave (decliner): decline/ignore the room invitation to "TCK Invite Decline".',
+        wait: (async () => {
+          await session.bot.puppet.roomAdd(room.id, decliner.id, true)
+          await new Promise<void>((resolve) => setTimeout(resolve, 20))
+        })(),
       })
       assert.equal(await room.has(decliner), false)
     })
@@ -109,7 +109,13 @@ describe('Wechaty TCK: ROOM', () => {
       }
       await using session = await cfg.createSession()
       const ac = new AbortController()
-      const joinFuture = session.bot.next('room-join')
+      const joinFuture = new Promise<void>((resolve) => {
+        session.bot.addEventListener('room-join', ({ detail: { inviteeList } }) => {
+          if (inviteeList.some((c) => c.id === session.bot.currentUser.id)) {
+            resolve()
+          }
+        }, { signal: ac.signal })
+      })
       session.bot.addEventListener('room-invite', async ({ detail: inv }) => {
         await inv.accept()
       }, { signal: ac.signal })

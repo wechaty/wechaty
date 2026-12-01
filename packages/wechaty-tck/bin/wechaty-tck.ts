@@ -54,10 +54,14 @@ async function main (): Promise<void> {
   const pkgRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
   const suitesDir = path.join(pkgRoot, 'src', 'suites')
   const entries = await fs.readdir(suitesDir)
+  const ext = import.meta.url.endsWith('.js') ? '.test.js' : '.test.ts'
   const files = entries
-    .filter((f) => f.endsWith('.test.ts'))
+    .filter((f) => f.endsWith(ext))
     .sort()
     .map((f) => path.join(suitesDir, f))
+  if (files.length === 0) {
+    throw new Error(`No TCK suite files (*${ext}) found in ${suitesDir}`)
+  }
 
   let passed = 0
   let failed = 0
@@ -67,6 +71,7 @@ async function main (): Promise<void> {
     const stream = run({
       files,
       isolation: 'none',
+      timeout: Math.max(adapter.timeoutSeconds * 1000, 10_000),
       ...(grep ? { testNamePatterns: [new RegExp(grep)] } : {}),
     })
 
