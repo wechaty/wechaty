@@ -56,6 +56,7 @@ class PuppetService extends PUPPET.Puppet {
 
   protected _cleanupCallbackList: (() => void)[]
   protected _payloadStore: PayloadStore
+  readonly #pendingDirtyDeletes = new Map<string, Promise<void>>()
   private authQueue: Promise<void> = Promise.resolve()
 
   protected _grpcManager?: GrpcManager
@@ -327,8 +328,19 @@ class PuppetService extends PUPPET.Puppet {
       [PUPPET.types.Dirty.Unspecified]:  async (id: string) => { throw new Error('Unspecified type with id: ' + id) },
     }
 
-    const dirtyFuncSync = this.wrapAsync(dirtyMap[payloadType])
-    dirtyFuncSync(payloadId)
+    const key = `${payloadType}:${payloadId}`
+    const deletePromise = (async () => {
+      await dirtyMap[payloadType](payloadId)
+    })()
+      .catch((err) => {
+        this.emit('error', err)
+      })
+      .finally(() => {
+        if (this.#pendingDirtyDeletes.get(key) === deletePromise) {
+          this.#pendingDirtyDeletes.delete(key)
+        }
+      })
+    this.#pendingDirtyDeletes.set(key, deletePromise)
 
     super.onDirty({ payloadId, payloadType })
   }
@@ -381,6 +393,7 @@ class PuppetService extends PUPPET.Puppet {
   override async contactRawPayload (id: string): Promise<PUPPET.payloads.Contact> {
     log.verbose('PuppetService', 'contactRawPayload(%s)', id)
 
+    await this.#pendingDirtyDeletes.get(`${PUPPET.types.Dirty.Contact}:${id}`)
     const cachedPayload = await this._payloadStore.contact?.get(id)
     if (cachedPayload) {
       log.silly('PuppetService', 'contactRawPayload(%s) cache HIT', id)
@@ -685,6 +698,7 @@ class PuppetService extends PUPPET.Puppet {
   override async roomMemberRawPayload (roomId: string, memberId: string): Promise<PUPPET.payloads.RoomMember> {
     log.verbose('PuppetService', 'roomMemberRawPayload(%s, %s)', roomId, memberId)
 
+    await this.#pendingDirtyDeletes.get(`${PUPPET.types.Dirty.RoomMember}:${roomId}`)
     const cachedPayload = await this._payloadStore.roomMember?.get(roomId)
     const cachedRoomMemberPayload = cachedPayload && cachedPayload[memberId]
     if (cachedRoomMemberPayload) {
@@ -717,6 +731,7 @@ class PuppetService extends PUPPET.Puppet {
   override async roomRawPayload (id: string): Promise<PUPPET.payloads.Room> {
     log.verbose('PuppetService', 'roomRawPayload(%s)', id)
 
+    await this.#pendingDirtyDeletes.get(`${PUPPET.types.Dirty.Room}:${id}`)
     const cachedPayload = await this._payloadStore.room?.get(id)
     if (cachedPayload) {
       log.silly('PuppetService', 'roomRawPayload(%s) cache HIT', id)

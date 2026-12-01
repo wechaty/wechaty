@@ -82,19 +82,22 @@ const withWatchdog = async <T>(promise: Promise<T>, timeoutMs = 3_000, label = '
 /**
  * Runs optional `auth.prepare(puppet)`, awaits `puppet.ready()`, and discovers
  * `userId`, one non-self `contactId`, and one `roomId` via the Puppet SPI.
- * Throws if the account has no non-self contact or no room.
+ * Subsequent TCK tests mutate the returned `contactId` and `roomId` (e.g.
+ * `contactAlias`, `roomAdd`/`roomDel`, `messageSend*`). Throws if the account
+ * has no non-self contact or no room.
  */
 const discoverAuthenticated = async (
   puppet: PUPPET.Puppet,
   auth: PuppetTCKAuthenticatedOptions,
 ): Promise<{ userId: string; contactId: string; roomId: string }> => {
+  const timeoutMs = auth.loginTimeoutMs ?? 3_000
   if (auth.prepare) {
-    await auth.prepare(puppet)
+    await withWatchdog(auth.prepare(puppet), timeoutMs, 'auth.prepare()')
   }
-  await withWatchdog(puppet.ready(), auth.loginTimeoutMs ?? 3_000, 'puppet.ready()')
+  await withWatchdog(puppet.ready(), timeoutMs, 'puppet.ready()')
 
   const userId = puppet.currentUserId
-  const contactIds = await puppet.contactList()
+  const contactIds = await withWatchdog(puppet.contactList(), timeoutMs, 'puppet.contactList()')
   const contactId = auth.selectTestContact
     ? await auth.selectTestContact(contactIds, puppet)
     : contactIds.find((id) => id !== userId)
@@ -102,7 +105,7 @@ const discoverAuthenticated = async (
     throw new Error('Puppet TCK authenticated discovery requires at least one non-self contact')
   }
 
-  const roomIds = await puppet.roomList()
+  const roomIds = await withWatchdog(puppet.roomList(), timeoutMs, 'puppet.roomList()')
   const roomId = auth.selectTestRoom
     ? await auth.selectTestRoom(roomIds, puppet)
     : roomIds[0]
@@ -314,8 +317,6 @@ export function runPuppetTCK (options: PuppetTCKOptions): void {
             assert.equal(dirty.payloadType, PUPPET.types.Payload.Contact)
             assert.equal(dirty.payloadId, contactId)
 
-            // Wait briefly for async store invalidation (e.g. LMDB) without issuing extra dirtyPayload() calls
-            await new Promise<void>((resolve) => setTimeout(resolve, 50))
             const refreshed = await puppet.contactPayload(contactId)
             assert.equal(refreshed.alias, 'tck-updated-alias')
           } finally {
@@ -479,6 +480,7 @@ export function runPuppetTCK (options: PuppetTCKOptions): void {
               if (recallAc.signal.aborted) return undefined
               throw err
             }
+            if (recallAc.signal.aborted) return undefined
             throw new Error('message stream closed before recall notification arrived')
           })()
           try {
