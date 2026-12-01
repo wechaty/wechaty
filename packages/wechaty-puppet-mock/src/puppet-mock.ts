@@ -40,11 +40,13 @@ import { WECHATY_ICON_PNG_BASE64 } from './mock/default-avatar.ts'
 
 import {
   Mocker,
+  type WorldBehavior,
   // ContactMock,
 }                     from './mock/mod.ts'
 
 export type PuppetMockOptions = PUPPET.PuppetOptions & {
   mocker?: Mocker,
+  behaviors?: WorldBehavior[],
 }
 
 class PuppetMock extends PUPPET.Puppet {
@@ -73,6 +75,9 @@ class PuppetMock extends PUPPET.Puppet {
       // this.mocker.use(SimpleBehavior())
     }
     this.mocker.puppet = this
+    if (options.behaviors?.length) {
+      this.mocker.use(...options.behaviors)
+    }
   }
 
   override name ()    { return `${NAME}<${super.name()}>` }

@@ -24,7 +24,7 @@ import {
   generateContactPayload,
   generateRoomPayload,
 }                           from './generator.ts'
-import type { EnvironmentMock } from './environment.ts'
+import type { WorldBehavior } from './world-behavior.ts'
 import type { FileBox } from 'file-box'
 
 /** file-box's JSON form of a FileBox; file-box does not export the type itself. */
@@ -62,8 +62,9 @@ class Mocker {
   get MessageMock () : typeof MessageMock { return this.mockerifiedMessageMock! }
   get RoomMock    () : typeof RoomMock    { return this.mockerifiedRoomMock!    }
 
-  protected environmentList          : EnvironmentMock[]
-  protected cleanupFns : (() => void)[]
+  protected worldBehaviorList        : WorldBehavior[]
+  protected cleanupFns               : (() => void)[]
+  #started                           = false
 
   protected _puppet?: PuppetMock
 
@@ -86,8 +87,8 @@ class Mocker {
 
     this.id = crypto.randomUUID()
 
-    this.environmentList          = []
-    this.cleanupFns = []
+    this.worldBehaviorList        = []
+    this.cleanupFns               = []
 
     this.cacheContactPayload            = new Map()
     this.cacheContactAvatar             = new Map()
@@ -118,18 +119,31 @@ class Mocker {
     return `Mocker<${this.id}>`
   }
 
-  use (...behaviorList: EnvironmentMock[]): void {
+  /**
+   * Register one or more `WorldBehavior`s on this `Mocker`.
+   * If `mocker.start()` has already run, newly added behaviors start immediately.
+   */
+  use (...behaviorList: WorldBehavior[]): this {
     log.verbose('Mocker', 'use(%s)', behaviorList.length)
 
-    this.environmentList.push(
+    this.worldBehaviorList.push(
       ...behaviorList,
     )
+    if (this.#started) {
+      for (const behavior of behaviorList) {
+        log.verbose('Mocker', 'use() starting behavior %s', behavior.name)
+        this.cleanupFns.push(behavior(this))
+      }
+    }
+    return this
   }
 
   start () {
     log.verbose('Mocker', 'start()')
+    if (this.#started) return
+    this.#started = true
 
-    this.environmentList.forEach(behavior => {
+    this.worldBehaviorList.forEach(behavior => {
       log.verbose('Mocker', 'start() enabling behavior %s', behavior.name)
       const stop = behavior(this)
       this.cleanupFns.push(stop)
@@ -138,9 +152,11 @@ class Mocker {
 
   stop () {
     log.verbose('Mocker', 'stop()')
+    this.#started = false
+    this.worldBehaviorList.length = 0
 
-    this.cleanupFns.forEach(fn => setTimeout(fn, 0))
-    this.cleanupFns.length = 0
+    const fns = this.cleanupFns.splice(0, this.cleanupFns.length)
+    fns.forEach(fn => setTimeout(fn, 0))
   }
 
   randomContact (): undefined | ContactMock {
@@ -411,6 +427,12 @@ class Mocker {
       this._puppet.dispatchEvent(new PUPPET.WechatyEvent('room-invite', {
         detail: { roomInvitationId: id },
       }))
+    }
+    if (payload.receiverId && this.cacheContactPayload.has(payload.receiverId)) {
+      this.ContactMock.load(payload.receiverId).emit('room-invite', {
+        accept: () => this.puppet.roomInvitationAccept(id),
+        invitation: payload,
+      })
     }
     return payload
   }
