@@ -47,6 +47,10 @@ describe('Wechaty TCK: CONTACT', () => {
       try {
         const tags = await responder.tags()
         assert.ok(tags.some((item) => item.id === 'tck-vip'))
+        if (!hadTag) {
+          await tag.remove(responder)
+          assert.equal((await responder.tags()).some((item) => item.id === 'tck-vip'), false)
+        }
       } finally {
         if (!hadTag) {
           await tag.remove(responder).catch(() => undefined)
