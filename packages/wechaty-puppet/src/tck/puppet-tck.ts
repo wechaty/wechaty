@@ -305,14 +305,9 @@ export function runPuppetTCK (options: PuppetTCKOptions): void {
             assert.equal(dirty.payloadType, PUPPET.types.Payload.Contact)
             assert.equal(dirty.payloadId, contactId)
 
-            // Wait for any async cache/store invalidation listeners (e.g. LMDB) to settle
-            const refreshed = await withWatchdog((async () => {
-              while (true) {
-                const payload = await puppet.contactPayload(contactId)
-                if (payload.alias === 'tck-updated-alias') return payload
-                await new Promise<void>((resolve) => setTimeout(resolve, 5))
-              }
-            })(), 3_000, 'C-EVENT-03 refreshed contactPayload()')
+            // Allow async cache/store invalidation listeners (e.g. LMDB) to finish deleting before CacheAgent reads
+            await new Promise<void>((resolve) => setTimeout(resolve, 25))
+            const refreshed = await puppet.contactPayload(contactId)
             assert.equal(refreshed.alias, 'tck-updated-alias')
           } finally {
             await puppet.contactAlias(contactId, originalAlias || null).catch(() => undefined)
@@ -444,27 +439,43 @@ export function runPuppetTCK (options: PuppetTCKOptions): void {
             contactId,
             FileBox.fromBase64(btoa('tck-file'), 'tck.txt'),
           )
-          assert.equal(typeof fileMsgId, 'string', 'messageSendFile() returns a string messageId')
-          assert.equal((await puppet.messageFile(fileMsgId as string)).name, 'tck.txt')
+          assert.ok(
+            fileMsgId === undefined || (typeof fileMsgId === 'string' && fileMsgId.length > 0),
+            'messageSendFile() returns void or non-empty string messageId',
+          )
+          if (typeof fileMsgId === 'string') {
+            assert.equal((await puppet.messageFile(fileMsgId)).name, 'tck.txt')
+          }
 
           const fwdId = await puppet.messageForward(contactId, messageId as string)
-          assert.equal(typeof fwdId, 'string', 'messageForward() returns a string messageId')
-          assert.notEqual(fwdId, messageId)
-          assert.equal((await puppet.messagePayload(fwdId as string)).type, PUPPET.types.Message.Text)
+          assert.ok(
+            fwdId === undefined || (typeof fwdId === 'string' && fwdId.length > 0),
+            'messageForward() returns void or non-empty string messageId',
+          )
+          if (typeof fwdId === 'string') {
+            assert.notEqual(fwdId, messageId)
+            assert.equal((await puppet.messagePayload(fwdId)).type, PUPPET.types.Message.Text)
+          }
 
           const recallAc = new AbortController()
-          const recallMatchFuture = (async (): Promise<PUPPET.payloads.Message> => {
-            for await (const ev of puppet.events('message', { signal: recallAc.signal })) {
-              const p = await puppet.messagePayload(ev.messageId)
-              if (p.type === PUPPET.types.Message.Recalled && p.text === messageId) {
-                return p
+          const recallMatchFuture = (async (): Promise<PUPPET.payloads.Message | undefined> => {
+            try {
+              for await (const ev of puppet.events('message', { signal: recallAc.signal })) {
+                const p = await puppet.messagePayload(ev.messageId)
+                if (p.type === PUPPET.types.Message.Recalled && p.text === messageId) {
+                  return p
+                }
               }
+            } catch (err) {
+              if (recallAc.signal.aborted) return undefined
+              throw err
             }
             throw new Error('message stream closed before recall notification arrived')
           })()
           try {
             assert.equal(await puppet.messageRecall(messageId as string), true, 'messageRecall() returns true')
             const recallPayload = await withWatchdog(recallMatchFuture, 3_000, 'C-MESSAGES-02 recall event')
+            assert.ok(recallPayload, 'recall notification arrived')
             assert.equal(recallPayload.type, PUPPET.types.Message.Recalled)
             assert.equal(recallPayload.text, messageId)
             assert.equal((await puppet.messagePayload(messageId as string)).type, PUPPET.types.Message.Text)

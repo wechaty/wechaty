@@ -55,7 +55,15 @@ class IsolatedPuppetService extends PuppetService {
     this.backingMock = mock
     this.#backingServer = server
     this.options = { ...this.options, endpoint, token: this.#instanceToken }
-    await super.onStart(signal, scope)
+    try {
+      await super.onStart(signal, scope)
+    } catch (err) {
+      await server.stop().catch(() => undefined)
+      await mock.stop().catch(() => undefined)
+      this.#backingServer = undefined
+      this.backingMock = undefined
+      throw err
+    }
   }
 
   override async onStop (): Promise<void> {
