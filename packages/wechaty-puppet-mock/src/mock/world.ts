@@ -77,6 +77,7 @@ function attachWorldBase (
   const world: MockWorld = {
     botUser,
     loginReady: async (): Promise<void> => {
+      mocker.start()
       if (puppet.isLoggedIn) {
         await puppet.ready()
         return
@@ -203,13 +204,14 @@ export async function createTCKMockWorld (
   const initiatorRoom = puppet.mocker.createRoom({
     adminIdList: [initiator.id],
     id: 'iris-squad@chatroom',
-    memberIdList: [initiator.id, botUser.id],
+    memberIdList: [initiator.id],
     ownerId: initiator.id,
     topic: 'Iris Squad',
   })
 
   const tckBehavior: WorldBehavior = () => {
-    const onResponderMessage = (msg: ReturnType<ContactMock['say']> extends never ? never : Parameters<Parameters<ContactMock['on']>[1]>[0]) => {
+    const onResponderMessage = (msg: Parameters<Parameters<ContactMock['on']>[1]>[0]) => {
+      if (msg.talker().id !== botUser.id) return
       const text = msg.text()
       const room = msg.room()
       const target = room ?? botUser
@@ -223,12 +225,14 @@ export async function createTCKMockWorld (
       await detail.accept()
     }
     const onAccepterMessage = (msg: Parameters<Parameters<ContactMock['on']>[1]>[0]) => {
+      if (msg.talker().id !== botUser.id) return
       const room = msg.room()
       if (msg.text() === 'tck:squad-ping' && room) {
         accepter.say('tck:squad-pong').to(room)
       }
     }
     const onInitiatorMessage = (msg: Parameters<Parameters<ContactMock['on']>[1]>[0]) => {
+      if (msg.talker().id !== botUser.id) return
       if (msg.text() === 'tck:inbound-dm') {
         initiator.say('tck:inbound-dm').to(botUser)
       }
