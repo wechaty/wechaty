@@ -80,9 +80,10 @@ function attachWorldBase (
 
   let disposed = false
   let readyEmitted = false
+  const worldAc = new AbortController()
   puppet.addEventListener('logout', () => {
     readyEmitted = false
-  })
+  }, { signal: worldAc.signal })
   const world: MockWorld = {
     botUser,
     loginReady: async (): Promise<void> => {
@@ -105,6 +106,7 @@ function attachWorldBase (
     [Symbol.asyncDispose]: async (): Promise<void> => {
       if (disposed) return
       disposed = true
+      worldAc.abort()
       activeWorlds.delete(mocker)
       mocker.stop()
     },
@@ -115,6 +117,7 @@ function attachWorldBase (
       world.use(...options.behaviors)
     }
   } catch (err) {
+    worldAc.abort()
     activeWorlds.delete(mocker)
     throw err
   }
