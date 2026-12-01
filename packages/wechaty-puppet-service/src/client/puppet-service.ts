@@ -57,6 +57,7 @@ class PuppetService extends PUPPET.Puppet {
   protected _cleanupCallbackList: (() => void)[]
   protected _payloadStore: PayloadStore
   readonly #pendingDirtyDeletes = new Map<string, Promise<void>>()
+  #payloadStoreQueue: Promise<void> = Promise.resolve()
   private authQueue: Promise<void> = Promise.resolve()
 
   protected _grpcManager?: GrpcManager
@@ -142,32 +143,36 @@ class PuppetService extends PUPPET.Puppet {
       }
     } finally {
       await this.authQueue.catch(() => {})
+      await this.#payloadStoreQueue.catch(() => undefined)
       await Promise.allSettled([...this.#pendingDirtyDeletes.values()])
       await this._payloadStore.stop()
     }
     log.verbose('PuppetService', 'onStop() ... done')
   }
 
+  /** Serializes `PayloadStore` lifecycle transitions across `login` and `logout`. */
+  #enqueuePayloadStore (op: () => Promise<void>): Promise<void> {
+    const next = this.#payloadStoreQueue.then(op, op).catch((e) => {
+      log.verbose('PuppetService', 'hookPayloadStore() rejection "%s"', (e as Error).message)
+    })
+    this.#payloadStoreQueue = next
+    return next
+  }
+
   protected hookPayloadStore (): void {
     log.verbose('PuppetService', 'hookPayloadStore()')
 
     this.on('login', async ({ contactId }) => {
-      try {
-        log.verbose('PuppetService', 'hookPayloadStore() this.on(login) contactId: "%s"', contactId)
-        await this._payloadStore.start(contactId)
-      } catch (e) {
-        log.verbose('PuppetService', 'hookPayloadStore() this.on(login) rejection "%s"', (e as Error).message)
-      }
+      log.verbose('PuppetService', 'hookPayloadStore() this.on(login) contactId: "%s"', contactId)
+      await this.#enqueuePayloadStore(async () => this._payloadStore.start(contactId))
     })
 
     this.on('logout', async ({ contactId }) => {
       log.verbose('PuppetService', 'hookPayloadStore() this.on(logout) contactId: "%s"', contactId)
-      try {
+      await this.#enqueuePayloadStore(async () => {
         await Promise.allSettled([...this.#pendingDirtyDeletes.values()])
         await this._payloadStore.stop()
-      } catch (e) {
-        log.verbose('PuppetService', 'hookPayloadStore() this.on(logout) rejection "%s"', (e as Error).message)
-      }
+      })
     })
   }
 
@@ -334,7 +339,9 @@ class PuppetService extends PUPPET.Puppet {
     const key = `${payloadType}:${payloadId}`
     const prev = this.#pendingDirtyDeletes.get(key)
     const deletePromise = (async () => {
-      await prev
+      if (prev) {
+        await prev
+      }
       await dirtyFn?.(payloadId)
     })()
       .catch((err) => {
