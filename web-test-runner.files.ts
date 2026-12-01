@@ -28,7 +28,7 @@ export const browserTestFiles: string[] = [
   // Simulations that connect a PuppetService to a PuppetServer over a TCP port.
   // Listed one by one so that a new suite runs in Chromium unless it is classified here.
   '!packages/wechaty-puppet-service/tests/unit/{conversation-read,grpc-client,grpc-stream,integration}.test.ts',
-  '!packages/wechaty-puppet-service/tests/unit/{message-stream,performance,ready-event,uuid-file-box}.test.ts',
+  '!packages/wechaty-puppet-service/tests/unit/{message-stream,performance,puppet-tck,ready-event,uuid-file-box}.test.ts',
   '!packages/wechaty-puppet-service/tests/unit/simulation-{core-rpc,event-stream,resiliency}.test.ts',
   'packages/wechaty-puppet/{src,tests/unit}/**/*.test.ts',
   // This suite looks up installed ESM providers by package name using the native module loader.
