@@ -305,9 +305,22 @@ export function runPuppetTCK (options: PuppetTCKOptions): void {
             assert.equal(dirty.payloadType, PUPPET.types.Payload.Contact)
             assert.equal(dirty.payloadId, contactId)
 
-            // Allow async cache/store invalidation listeners (e.g. LMDB) to finish deleting before CacheAgent reads
-            await new Promise<void>((resolve) => setTimeout(resolve, 25))
-            const refreshed = await puppet.contactPayload(contactId)
+            // Retry if an async backing store (e.g. LMDB) had not finished deleting on first read
+            let pollStopped = false
+            let refreshed: PUPPET.payloads.Contact
+            try {
+              refreshed = await withWatchdog((async () => {
+                while (!pollStopped) {
+                  const payload = await puppet.contactPayload(contactId)
+                  if (payload.alias === 'tck-updated-alias') return payload
+                  await new Promise<void>((resolve) => setTimeout(resolve, 10))
+                  await Promise.resolve(puppet.dirtyPayload(PUPPET.types.Payload.Contact, contactId)).catch(() => undefined)
+                }
+                throw new Error('C-EVENT-03 polling aborted')
+              })(), 3_000, 'C-EVENT-03 refreshed contactPayload()')
+            } finally {
+              pollStopped = true
+            }
             assert.equal(refreshed.alias, 'tck-updated-alias')
           } finally {
             await puppet.contactAlias(contactId, originalAlias || null).catch(() => undefined)
