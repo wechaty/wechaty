@@ -48,16 +48,30 @@ const serviceConfig: WechatyTCKAdapter = {
     const world = await mock.createTCKMockWorld(backingMock)
     const server = new PuppetServer({ endpoint, puppet: backingMock, token })
 
-    await backingMock.start()
-    await server.start()
-
     const servicePuppet = new PuppetService({ endpoint, token })
     const bot = new Wechaty({ puppet: servicePuppet })
 
-    if (autoLogin) {
-      await world.loginReady()
-      await bot.start()
-      await bot.ready()
+    const dispose = async () => {
+      await Promise.resolve(world[Symbol.asyncDispose]()).catch(() => undefined)
+      await bot.stop().catch(() => undefined)
+      await server.stop().catch(() => undefined)
+      await backingMock.stop().catch(() => undefined)
+    }
+
+    try {
+      await withWatchdog((async () => {
+        await backingMock.start()
+        await server.start()
+
+        if (autoLogin) {
+          await world.loginReady()
+          await bot.start()
+          await bot.ready()
+        }
+      })(), 10_000, 'service createSession')
+    } catch (err) {
+      await dispose()
+      throw err
     }
 
     return {
@@ -68,12 +82,7 @@ const serviceConfig: WechatyTCKAdapter = {
       ),
       bot,
       world,
-      [Symbol.asyncDispose]: async () => {
-        await world[Symbol.asyncDispose]()
-        await bot.stop().catch(() => undefined)
-        await server.stop().catch(() => undefined)
-        await backingMock.stop().catch(() => undefined)
-      },
+      [Symbol.asyncDispose]: dispose,
     }
   },
   findAccepter:  async (bot) => (await bot.Contact.find({ name: 'Anna' }))!,
