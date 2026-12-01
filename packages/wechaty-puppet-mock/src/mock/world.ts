@@ -246,6 +246,11 @@ export async function createTCKMockWorld (
     topic: 'Iris Squad',
   })
 
+  /**
+   * Registers TCK auto-reply (`tck:ding` -> `tck:dong`, `tck:squad-ping` ->
+   * `tck:squad-pong`) and `room-invite` acceptance for `accepter`, returning a
+   * cleanup callback that detaches all three listeners on world disposal.
+   */
   const tckBehavior: WorldBehavior = () => {
     const onResponderMessage = (msg: Parameters<Parameters<ContactMock['on']>[1]>[0]) => {
       if (msg.talker().id !== botUser.id) return
