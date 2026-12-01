@@ -404,13 +404,24 @@ export function runPuppetTCK (options: PuppetTCKOptions): void {
           const room = await puppet.roomPayload(roomId)
           assert.equal(room.id, roomId, 'roomPayload() returns matching id')
 
-          await puppet.roomAdd(roomId, contactId)
-          const afterAdd = await puppet.roomMemberList(roomId)
-          assert.ok(afterAdd.includes(contactId), 'roomAdd() adds contact to roomMemberList()')
+          const initialMembers = await puppet.roomMemberList(roomId)
+          const wasMember = initialMembers.includes(contactId)
+          try {
+            if (wasMember) {
+              await puppet.roomDel(roomId, contactId)
+            }
+            await puppet.roomAdd(roomId, contactId)
+            const afterAdd = await puppet.roomMemberList(roomId)
+            assert.ok(afterAdd.includes(contactId), 'roomAdd() adds contact to roomMemberList()')
 
-          await puppet.roomDel(roomId, contactId)
-          const afterDel = await puppet.roomMemberList(roomId)
-          assert.equal(afterDel.includes(contactId), false, 'roomDel() removes contact from roomMemberList()')
+            await puppet.roomDel(roomId, contactId)
+            const afterDel = await puppet.roomMemberList(roomId)
+            assert.equal(afterDel.includes(contactId), false, 'roomDel() removes contact from roomMemberList()')
+          } finally {
+            if (wasMember) {
+              await puppet.roomAdd(roomId, contactId).catch(() => undefined)
+            }
+          }
         })
 
         test('C-MESSAGES-01 & C-MESSAGES-02: text, FileBox, forward, and recall contract', async (t) => {
@@ -436,13 +447,25 @@ export function runPuppetTCK (options: PuppetTCKOptions): void {
           assert.notEqual(fwdId, messageId)
           assert.equal((await puppet.messagePayload(fwdId as string)).type, PUPPET.types.Message.Text)
 
-          const recallFuture = puppet.next('message')
-          assert.equal(await puppet.messageRecall(messageId as string), true, 'messageRecall() returns true')
-          const recallNotice = await withWatchdog(recallFuture, 3_000, 'C-MESSAGES-02 recall event')
-          const recallPayload = await puppet.messagePayload(recallNotice.messageId)
-          assert.equal(recallPayload.type, PUPPET.types.Message.Recalled)
-          assert.equal(recallPayload.text, messageId)
-          assert.equal((await puppet.messagePayload(messageId as string)).type, PUPPET.types.Message.Text)
+          const recallAc = new AbortController()
+          const recallMatchFuture = (async (): Promise<PUPPET.payloads.Message> => {
+            for await (const ev of puppet.events('message', { signal: recallAc.signal })) {
+              const p = await puppet.messagePayload(ev.messageId)
+              if (p.type === PUPPET.types.Message.Recalled && p.text === messageId) {
+                return p
+              }
+            }
+            throw new Error('message stream closed before recall notification arrived')
+          })()
+          try {
+            assert.equal(await puppet.messageRecall(messageId as string), true, 'messageRecall() returns true')
+            const recallPayload = await withWatchdog(recallMatchFuture, 3_000, 'C-MESSAGES-02 recall event')
+            assert.equal(recallPayload.type, PUPPET.types.Message.Recalled)
+            assert.equal(recallPayload.text, messageId)
+            assert.equal((await puppet.messagePayload(messageId as string)).type, PUPPET.types.Message.Text)
+          } finally {
+            recallAc.abort()
+          }
         })
       })
     }
