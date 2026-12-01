@@ -39,6 +39,7 @@ class IsolatedPuppetService extends PuppetService {
 
   backingMock?: PuppetMock
   #backingServer?: PuppetServer
+  readonly #instanceToken = `insecure_${crypto.randomUUID()}`
 
   override async onStart (signal?: AbortSignal, scope?: Parameters<PuppetService['onStart']>[1]): Promise<void> {
     const port = await freePort()
@@ -47,13 +48,13 @@ class IsolatedPuppetService extends PuppetService {
     const server = new PuppetServer({
       endpoint,
       puppet: mock,
-      token: TOKEN,
+      token: this.#instanceToken,
     })
     await mock.start()
     await server.start()
     this.backingMock = mock
     this.#backingServer = server
-    this.options = { ...this.options, endpoint, token: TOKEN }
+    this.options = { ...this.options, endpoint, token: this.#instanceToken }
     await super.onStart(signal, scope)
   }
 
