@@ -1,11 +1,14 @@
 /**
  * Runs the Layer 1 Puppet TCK (`wechaty-puppet/tck`) against `PuppetService`
- * backed by `PuppetServer` + `PuppetMock`, including a silent-TCP
- * `createHangingPuppet` for `C-DEADLOCK-01`.
+ * backed by an isolated per-instance `PuppetServer` + `PuppetMock`, plus a
+ * silent-TCP `createHangingPuppet` for `C-DEADLOCK-01`.
  */
 
 import { once } from 'node:events'
+import fs from 'node:fs'
 import net from 'node:net'
+import os from 'node:os'
+import path from 'node:path'
 import { after, before } from 'node:test'
 
 import * as PUPPET from 'wechaty-puppet'
@@ -17,28 +20,55 @@ import { freePort } from '../fixtures/free-port.ts'
 
 const TOKEN = 'insecure_00000000-0000-0000-0000-000000000000'
 
-let endpoint = ''
-let backingMock: PuppetMock
-let backingServer: PuppetServer
-let seededBotUser: ReturnType<PuppetMock['mocker']['createContact']> | undefined
+let tempHome = ''
+const origHomedir = os.homedir
 
-before(async () => {
-  const port = await freePort()
-  endpoint = `127.0.0.1:${port}`
-  backingMock = new PuppetMock()
-  backingServer = new PuppetServer({
-    endpoint,
-    puppet: backingMock,
-    token: TOKEN,
-  })
-  await backingMock.start()
-  await backingServer.start()
+before(() => {
+  tempHome = fs.mkdtempSync(path.join(os.tmpdir(), 'wechaty-puppet-service-tck-'))
+  os.homedir = () => tempHome
 })
 
-after(async () => {
-  await backingServer.stop().catch(() => undefined)
-  await backingMock.stop().catch(() => undefined)
+after(() => {
+  os.homedir = origHomedir
+  if (tempHome) {
+    fs.rmSync(tempHome, { force: true, recursive: true })
+  }
 })
+
+class IsolatedPuppetService extends PuppetService {
+
+  backingMock?: PuppetMock
+  #backingServer?: PuppetServer
+
+  override async onStart (signal?: AbortSignal, scope?: Parameters<PuppetService['onStart']>[1]): Promise<void> {
+    const port = await freePort()
+    const endpoint = `127.0.0.1:${port}`
+    const mock = new PuppetMock()
+    const server = new PuppetServer({
+      endpoint,
+      puppet: mock,
+      token: TOKEN,
+    })
+    await mock.start()
+    await server.start()
+    this.backingMock = mock
+    this.#backingServer = server
+    this.options = { ...this.options, endpoint, token: TOKEN }
+    await super.onStart(signal, scope)
+  }
+
+  override async onStop (): Promise<void> {
+    try {
+      await super.onStop()
+    } finally {
+      await this.#backingServer?.stop().catch(() => undefined)
+      await this.backingMock?.stop().catch(() => undefined)
+      this.#backingServer = undefined
+      this.backingMock = undefined
+    }
+  }
+
+}
 
 runPuppetTCK({
   createHangingPuppet: async () => {
@@ -57,8 +87,7 @@ runPuppetTCK({
     puppet.addEventListener('stop', () => server.close(), { once: true })
     return { entered, puppet }
   },
-  createPuppet: (options) => new PuppetService({
-    endpoint,
+  createPuppet: (options) => new IsolatedPuppetService({
     token: TOKEN,
     ...options,
   }),
@@ -67,24 +96,20 @@ runPuppetTCK({
 
 runPuppetTCK({
   authenticated: {
-    prepare: async () => {
-      if (!seededBotUser) {
-        seededBotUser = backingMock.mocker.createContact({ name: 'TCK Service Bot' })
-        backingMock.mocker.createContact({ name: 'TCK Service Friend' })
-        backingMock.mocker.createRoom({
-          memberIdList: [seededBotUser.id],
-          ownerId: seededBotUser.id,
-          topic: 'TCK Service Room',
-        })
-      }
-      if (!backingMock.isLoggedIn) {
-        backingMock.mocker.login(seededBotUser)
-      }
-      backingMock.dispatchEvent(new PUPPET.WechatyEvent('ready', { detail: { data: 'ready' } }))
+    prepare: async (puppet) => {
+      const mock = (puppet as IsolatedPuppetService).backingMock!
+      const botUser = mock.mocker.createContact({ name: 'TCK Service Bot' })
+      mock.mocker.createContact({ name: 'TCK Service Friend' })
+      mock.mocker.createRoom({
+        memberIdList: [botUser.id],
+        ownerId: botUser.id,
+        topic: 'TCK Service Room',
+      })
+      mock.mocker.login(botUser)
+      mock.dispatchEvent(new PUPPET.WechatyEvent('ready', { detail: { data: 'ready' } }))
     },
   },
-  createPuppet: (options) => new PuppetService({
-    endpoint,
+  createPuppet: (options) => new IsolatedPuppetService({
     token: TOKEN,
     ...options,
   }),
