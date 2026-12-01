@@ -42,12 +42,15 @@ describe('Wechaty TCK: CONTACT', () => {
       await using session = await getTCKConfig().createSession()
       const responder = await getTCKConfig().findResponder(session.bot)
       const tag = await session.bot.Tag.get('tck-vip')
+      const hadTag = (await responder.tags()).some((item) => item.id === 'tck-vip')
       await tag.add(responder)
       try {
         const tags = await responder.tags()
         assert.ok(tags.some((item) => item.id === 'tck-vip'))
       } finally {
-        await tag.remove(responder).catch(() => undefined)
+        if (!hadTag) {
+          await tag.remove(responder).catch(() => undefined)
+        }
       }
     })
   })
