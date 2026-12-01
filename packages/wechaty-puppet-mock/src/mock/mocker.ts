@@ -153,6 +153,7 @@ class Mocker {
   stop () {
     log.verbose('Mocker', 'stop()')
     this.#started = false
+    this.worldBehaviorList.length = 0
 
     const fns = this.cleanupFns.splice(0, this.cleanupFns.length)
     fns.forEach(fn => setTimeout(fn, 0))
