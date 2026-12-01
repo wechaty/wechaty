@@ -1,0 +1,268 @@
+/**
+ * `MockWorld`, `createMockWorld`, and `createTCKMockWorld`: fluent,
+ * `AsyncDisposable` IM simulation worlds for `PuppetMock`.
+ *
+ * Why this module exists:
+ * Provides a clean, general-purpose simulation world decoupled from `PuppetMock`
+ * construction (Option B: `createMockWorld(puppet, options?)`) so `MockWorld`
+ * never exposes `.puppet` and `PuppetMock` / `Wechaty` retains lifecycle
+ * ownership of `start()` / `stop()`.
+ *
+ * Architectural boundaries:
+ * Part of `wechaty-puppet-mock`. Uses only WinterTC Web Standards and internal
+ * `Mocker` APIs so it runs identically in Node.js, Deno, and Chromium browsers.
+ */
+
+import * as PUPPET from 'wechaty-puppet'
+
+import type { PuppetMock } from '../puppet-mock.ts'
+import type { Mocker } from './mocker.ts'
+import type { ContactMock, RoomMock } from './user/mod.ts'
+import type { WorldBehavior } from './world-behavior.ts'
+
+const activeWorlds = new WeakSet<Mocker>()
+
+/**
+ * Base simulation world attached to a `PuppetMock`'s `Mocker`.
+ */
+export interface MockWorld extends AsyncDisposable {
+  mocker: Mocker
+  botUser: ContactMock
+  use: (...behaviors: WorldBehavior[]) => this
+  /** Logs in `botUser` and emits `ready` on the backing puppet (idempotent if already logged in). */
+  loginReady: () => Promise<void>
+}
+
+/**
+ * General-purpose simulation world with `alice`, `bob`, and a shared `room`.
+ */
+export interface DefaultMockWorld extends MockWorld {
+  alice: ContactMock
+  bob: ContactMock
+  room: RoomMock
+}
+
+/**
+ * TCK-preset simulation world with the 5 canonical behavioral roles (`A, D, I, R, S`).
+ */
+export interface TCKMockWorld extends MockWorld {
+  accepter: ContactMock
+  decliner: ContactMock
+  initiator: ContactMock
+  initiatorRoom: RoomMock
+  responder: ContactMock
+  stranger: ContactMock
+}
+
+/**
+ * Options for `createMockWorld` and `createTCKMockWorld`.
+ */
+export interface MockWorldOptions {
+  /** Initial `WorldBehavior`s attached to the world. */
+  behaviors?: WorldBehavior[]
+}
+
+function attachWorldBase (
+  puppet: PuppetMock,
+  botUser: ContactMock,
+  options: MockWorldOptions = {},
+): MockWorld {
+  const { mocker } = puppet
+  if (activeWorlds.has(mocker)) {
+    throw new Error('PuppetMock already has an active MockWorld attached')
+  }
+  activeWorlds.add(mocker)
+
+  let disposed = false
+  const world: MockWorld = {
+    botUser,
+    loginReady: async (): Promise<void> => {
+      if (puppet.isLoggedIn) {
+        await puppet.ready()
+        return
+      }
+      mocker.login(botUser)
+      puppet.dispatchEvent(new PUPPET.WechatyEvent('ready', { detail: { data: 'ready' } }))
+      await puppet.ready()
+    },
+    mocker,
+    use (...behaviors: WorldBehavior[]) {
+      mocker.use(...behaviors)
+      return this
+    },
+    [Symbol.asyncDispose]: async (): Promise<void> => {
+      if (disposed) return
+      disposed = true
+      activeWorlds.delete(mocker)
+      mocker.stop()
+    },
+  }
+
+  if (options.behaviors?.length) {
+    world.use(...options.behaviors)
+  }
+
+  return world
+}
+
+/**
+ * Attaches a general-purpose `DefaultMockWorld` (`botUser`, `alice`, `bob`, `room`)
+ * to `puppet.mocker`. Contacts and rooms are seeded eagerly before `puppet.start()`.
+ *
+ * @param puppet - Backing `PuppetMock` instance.
+ * @param options - Optional `MockWorldOptions`.
+ */
+export async function createMockWorld (
+  puppet: PuppetMock,
+  options: MockWorldOptions = {},
+): Promise<DefaultMockWorld> {
+  if (activeWorlds.has(puppet.mocker)) {
+    throw new Error('PuppetMock already has an active MockWorld attached')
+  }
+  const botUser = puppet.mocker.createContact({ id: 'bot-user', name: 'Bot User' })
+  const alice = puppet.mocker.createContact({
+    handle: 'alice_wx',
+    id: 'alice',
+    name: 'Alice',
+    phone: ['+15550101'],
+  })
+  const bob = puppet.mocker.createContact({
+    handle: 'bob_wx',
+    id: 'bob',
+    name: 'Bob',
+    phone: ['+15550102'],
+  })
+  const room = puppet.mocker.createRoom({
+    adminIdList: [botUser.id],
+    id: 'room@chatroom',
+    memberIdList: [botUser.id, alice.id],
+    ownerId: botUser.id,
+    topic: 'TCK General',
+  })
+
+  const base = attachWorldBase(puppet, botUser, options)
+  const world: DefaultMockWorld = {
+    ...base,
+    alice,
+    bob,
+    room,
+    use (...behaviors: WorldBehavior[]) {
+      base.use(...behaviors)
+      return world
+    },
+  }
+  return world
+}
+
+/**
+ * Attaches a `TCKMockWorld` with the 5 canonical TCK roles (`Anna`, `Dave`,
+ * `Iris`, `Ryan`, `Sara`) and reactive TCK Peer Responder behaviors.
+ *
+ * @param puppet - Backing `PuppetMock` instance.
+ * @param options - Optional `MockWorldOptions`.
+ */
+export async function createTCKMockWorld (
+  puppet: PuppetMock,
+  options: MockWorldOptions = {},
+): Promise<TCKMockWorld> {
+  if (activeWorlds.has(puppet.mocker)) {
+    throw new Error('PuppetMock already has an active MockWorld attached')
+  }
+  const botUser = puppet.mocker.createContact({ id: 'bot-user', name: 'Bot User' })
+  const accepter = puppet.mocker.createContact({
+    handle: 'anna_wx',
+    id: 'anna',
+    name: 'Anna',
+    phone: ['+15550101'],
+  })
+  const decliner = puppet.mocker.createContact({
+    handle: 'dave_wx',
+    id: 'dave',
+    name: 'Dave',
+    phone: ['+15550102'],
+  })
+  const initiator = puppet.mocker.createContact({
+    handle: 'iris_wx',
+    id: 'iris',
+    name: 'Iris',
+    phone: ['+15550103'],
+  })
+  const responder = puppet.mocker.createContact({
+    handle: 'ryan_wx',
+    id: 'ryan',
+    name: 'Ryan',
+    phone: ['+15550104'],
+  })
+  const stranger = puppet.mocker.createContact({
+    friend: false,
+    handle: 'sara_wx',
+    id: 'sara',
+    name: 'Sara',
+    phone: ['+15550199'],
+  })
+  const initiatorRoom = puppet.mocker.createRoom({
+    adminIdList: [initiator.id],
+    id: 'iris-squad@chatroom',
+    memberIdList: [initiator.id, botUser.id],
+    ownerId: initiator.id,
+    topic: 'Iris Squad',
+  })
+
+  const tckBehavior: WorldBehavior = () => {
+    const onResponderMessage = (msg: ReturnType<ContactMock['say']> extends never ? never : Parameters<Parameters<ContactMock['on']>[1]>[0]) => {
+      const text = msg.text()
+      const room = msg.room()
+      const target = room ?? botUser
+      if (text === 'tck:ding') {
+        responder.say('tck:dong').to(target)
+      } else if (text === 'tck:squad-ping' && room) {
+        responder.say('tck:squad-pong').to(room)
+      }
+    }
+    const onAccepterRoomInvite = async (detail: { accept: () => Promise<void> }) => {
+      await detail.accept()
+    }
+    const onAccepterMessage = (msg: Parameters<Parameters<ContactMock['on']>[1]>[0]) => {
+      const room = msg.room()
+      if (msg.text() === 'tck:squad-ping' && room) {
+        accepter.say('tck:squad-pong').to(room)
+      }
+    }
+    const onInitiatorMessage = (msg: Parameters<Parameters<ContactMock['on']>[1]>[0]) => {
+      if (msg.text() === 'tck:inbound-dm') {
+        initiator.say('tck:inbound-dm').to(botUser)
+      }
+    }
+
+    responder.on('message', onResponderMessage)
+    accepter.on('room-invite', onAccepterRoomInvite)
+    accepter.on('message', onAccepterMessage)
+    initiator.on('message', onInitiatorMessage)
+
+    return () => {
+      responder.off('message', onResponderMessage)
+      accepter.off('room-invite', onAccepterRoomInvite)
+      accepter.off('message', onAccepterMessage)
+      initiator.off('message', onInitiatorMessage)
+    }
+  }
+
+  const base = attachWorldBase(puppet, botUser, {
+    behaviors: [tckBehavior, ...(options.behaviors ?? [])],
+  })
+
+  const world: TCKMockWorld = {
+    ...base,
+    accepter,
+    decliner,
+    initiator,
+    initiatorRoom,
+    responder,
+    stranger,
+    use (...behaviors: WorldBehavior[]) {
+      base.use(...behaviors)
+      return world
+    },
+  }
+  return world
+}

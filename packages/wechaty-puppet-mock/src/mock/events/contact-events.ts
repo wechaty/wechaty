@@ -15,6 +15,7 @@
  */
 import {
   EventEmitter,
+  type payloads,
   WechatyEvent,
   type EventIteratorOptions,
 }                         from 'wechaty-puppet'
@@ -24,8 +25,14 @@ import type {
   MessageMock,
 }                         from '../user/mod.ts'
 
+export interface ContactRoomInviteDetail {
+  invitation: payloads.RoomInvitation
+  accept: () => Promise<void>
+}
+
 export interface ContactEventDetailMap {
   message: MessageMock
+  'room-invite': ContactRoomInviteDetail
 }
 
 export type ContactEventName = keyof ContactEventDetailMap
@@ -35,9 +42,11 @@ export type ContactEventTargetListener<E extends ContactEventName> =
   | { handleEvent (event: ContactCustomEvent<E>): void | Promise<void> }
 
 export type ContactMessageEventListener = (this: ContactMock, message: MessageMock, date?: Date) => void | Promise<void>
+export type ContactRoomInviteEventListener = (this: ContactMock, detail: ContactRoomInviteDetail) => void | Promise<void>
 
 export interface ContactEvents {
   message: ContactMessageEventListener
+  'room-invite': ContactRoomInviteEventListener
 }
 
 export interface ContactEventTargetInterface {
@@ -96,6 +105,7 @@ export interface ContactEventEmitterMethods {
   removeListener<E extends keyof ContactEvents> (event: E, listener: ContactEvents[E]): this
 
   emit (event: 'message', message: MessageMock, date?: Date): boolean
+  emit (event: 'room-invite', detail: ContactRoomInviteDetail): boolean
   eventNames (): (keyof ContactEvents | string | symbol)[]
   rawListeners<E extends keyof ContactEvents> (event: E): Function[]
   listeners<E extends keyof ContactEvents> (event: E): Function[]
