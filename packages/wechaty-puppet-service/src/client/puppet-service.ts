@@ -329,12 +329,19 @@ class PuppetService extends PUPPET.Puppet {
       [PUPPET.types.Dirty.Unspecified]:  async (id: string) => { throw new Error('Unspecified type with id: ' + id) },
     }
 
+    const dirtyFn = dirtyMap[payloadType]
     const key = `${payloadType}:${payloadId}`
+    const prev = this.#pendingDirtyDeletes.get(key)
     const deletePromise = (async () => {
-      await dirtyMap[payloadType](payloadId)
+      await prev
+      await dirtyFn?.(payloadId)
     })()
       .catch((err) => {
-        this.emit('error', err)
+        try {
+          this.emit('error', err)
+        } catch {
+          log.warn('PuppetService', 'onDirty() delete error for %s: %s', key, err)
+        }
       })
       .finally(() => {
         if (this.#pendingDirtyDeletes.get(key) === deletePromise) {

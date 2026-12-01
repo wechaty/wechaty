@@ -47,8 +47,15 @@ class IsolatedPuppetService extends PuppetService {
     this.#instanceToken = instanceToken
   }
 
+  /**
+   * Starts an isolated loopback `PuppetMock` + `PuppetServer` pair on an
+   * ephemeral port and connects this `PuppetService` client to it. Stops the
+   * backing mock and server if startup fails or `signal` aborts.
+   */
   override async onStart (signal?: AbortSignal, scope?: Parameters<PuppetService['onStart']>[1]): Promise<void> {
+    signal?.throwIfAborted()
     const port = await freePort()
+    signal?.throwIfAborted()
     const endpoint = `127.0.0.1:${port}`
     const mock = new PuppetMock()
     const server = new PuppetServer({
@@ -56,10 +63,10 @@ class IsolatedPuppetService extends PuppetService {
       puppet: mock,
       token: this.#instanceToken,
     })
-    await mock.start()
     this.backingMock = mock
     this.#backingServer = server
     try {
+      await mock.start()
       await server.start()
       this.options = { ...this.options, endpoint, token: this.#instanceToken }
       await super.onStart(signal, scope)
@@ -72,6 +79,7 @@ class IsolatedPuppetService extends PuppetService {
     }
   }
 
+  /** Stops the `PuppetService` client and tears down the isolated server and backing mock. */
   override async onStop (): Promise<void> {
     try {
       await super.onStop()
