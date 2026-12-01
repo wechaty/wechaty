@@ -39,47 +39,24 @@ class IsolatedPuppetService extends PuppetService {
 
   backingMock?: PuppetMock
   #backingServer?: PuppetServer
-  readonly #instanceToken: string
 
-  constructor (options: ConstructorParameters<typeof PuppetService>[0]) {
-    const instanceToken = `insecure_${crypto.randomUUID()}`
-    super({ ...options, token: instanceToken })
-    this.#instanceToken = instanceToken
-  }
-
-  /**
-   * Starts an isolated loopback `PuppetMock` + `PuppetServer` pair on an
-   * ephemeral port and connects this `PuppetService` client to it. Stops the
-   * backing mock and server if startup fails or `signal` aborts.
-   */
   override async onStart (signal?: AbortSignal, scope?: Parameters<PuppetService['onStart']>[1]): Promise<void> {
-    signal?.throwIfAborted()
     const port = await freePort()
-    signal?.throwIfAborted()
     const endpoint = `127.0.0.1:${port}`
     const mock = new PuppetMock()
     const server = new PuppetServer({
       endpoint,
       puppet: mock,
-      token: this.#instanceToken,
+      token: TOKEN,
     })
+    await mock.start()
+    await server.start()
     this.backingMock = mock
     this.#backingServer = server
-    try {
-      await mock.start()
-      await server.start()
-      this.options = { ...this.options, endpoint, token: this.#instanceToken }
-      await super.onStart(signal, scope)
-    } catch (err) {
-      await server.stop().catch(() => undefined)
-      await mock.stop().catch(() => undefined)
-      this.#backingServer = undefined
-      this.backingMock = undefined
-      throw err
-    }
+    this.options = { ...this.options, endpoint, token: TOKEN }
+    await super.onStart(signal, scope)
   }
 
-  /** Stops the `PuppetService` client and tears down the isolated server and backing mock. */
   override async onStop (): Promise<void> {
     try {
       await super.onStop()
@@ -99,30 +76,15 @@ runPuppetTCK({
     const entered = new Promise<void>((resolve) => {
       resolveEntered = resolve
     })
-    const sockets = new Set<net.Socket>()
-    const server = net.createServer((socket) => {
-      sockets.add(socket)
-      socket.once('close', () => sockets.delete(socket))
-      resolveEntered()
-    })
-    server.unref()
-    const closeServer = () => {
-      for (const s of sockets) s.destroy()
-      server.close()
-    }
-    try {
-      server.listen(0, '127.0.0.1')
-      await once(server, 'listening')
-    } catch (err) {
-      closeServer()
-      throw err
-    }
+    const server = net.createServer(() => resolveEntered())
+    server.listen(0, '127.0.0.1')
+    await once(server, 'listening')
     const { port } = server.address() as net.AddressInfo
     const puppet = new PuppetService({
       endpoint: `127.0.0.1:${port}`,
       token: TOKEN,
     })
-    puppet.addEventListener('stop', closeServer, { once: true })
+    puppet.addEventListener('stop', () => server.close(), { once: true })
     return { entered, puppet }
   },
   createPuppet: (options) => new IsolatedPuppetService({
