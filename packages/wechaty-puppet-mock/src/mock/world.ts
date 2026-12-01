@@ -83,11 +83,9 @@ function attachWorldBase (
     botUser,
     loginReady: async (): Promise<void> => {
       mocker.start()
-      if (puppet.isLoggedIn) {
-        await puppet.ready()
-        return
+      if (!puppet.isLoggedIn) {
+        mocker.login(botUser)
       }
-      mocker.login(botUser)
       puppet.dispatchEvent(new PUPPET.WechatyEvent('ready', { detail: { data: 'ready' } }))
       await puppet.ready()
     },
