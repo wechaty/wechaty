@@ -62,6 +62,11 @@ export interface MockWorldOptions {
   behaviors?: WorldBehavior[]
 }
 
+/**
+ * Attaches the shared `MockWorld` lifecycle contract (`activeWorlds` guard,
+ * `loginReady()`, `use()`, and idempotent `Symbol.asyncDispose` stopping
+ * `Mocker` behaviors without stopping `puppet`) to `puppet.mocker`.
+ */
 function attachWorldBase (
   puppet: PuppetMock,
   botUser: ContactMock,
@@ -106,6 +111,24 @@ function attachWorldBase (
   return world
 }
 
+function ensureContact (
+  mocker: Mocker,
+  options: Parameters<Mocker['createContact']>[0] & { id: string },
+): ContactMock {
+  return mocker.cacheContactPayload.has(options.id)
+    ? mocker.ContactMock.load(options.id)
+    : mocker.createContact(options)
+}
+
+function ensureRoom (
+  mocker: Mocker,
+  options: Parameters<Mocker['createRoom']>[0] & { id: string },
+): RoomMock {
+  return mocker.cacheRoomPayload.has(options.id)
+    ? mocker.RoomMock.load(options.id)
+    : mocker.createRoom(options)
+}
+
 /**
  * Attaches a general-purpose `DefaultMockWorld` (`botUser`, `alice`, `bob`, `room`)
  * to `puppet.mocker`. Contacts and rooms are seeded eagerly before `puppet.start()`.
@@ -120,20 +143,20 @@ export async function createMockWorld (
   if (activeWorlds.has(puppet.mocker)) {
     throw new Error('PuppetMock already has an active MockWorld attached')
   }
-  const botUser = puppet.mocker.createContact({ id: 'bot-user', name: 'Bot User' })
-  const alice = puppet.mocker.createContact({
+  const botUser = ensureContact(puppet.mocker, { id: 'bot-user', name: 'Bot User' })
+  const alice = ensureContact(puppet.mocker, {
     handle: 'alice_wx',
     id: 'alice',
     name: 'Alice',
     phone: ['+15550101'],
   })
-  const bob = puppet.mocker.createContact({
+  const bob = ensureContact(puppet.mocker, {
     handle: 'bob_wx',
     id: 'bob',
     name: 'Bob',
     phone: ['+15550102'],
   })
-  const room = puppet.mocker.createRoom({
+  const room = ensureRoom(puppet.mocker, {
     adminIdList: [botUser.id],
     id: 'room@chatroom',
     memberIdList: [botUser.id, alice.id],
@@ -169,39 +192,39 @@ export async function createTCKMockWorld (
   if (activeWorlds.has(puppet.mocker)) {
     throw new Error('PuppetMock already has an active MockWorld attached')
   }
-  const botUser = puppet.mocker.createContact({ id: 'bot-user', name: 'Bot User' })
-  const accepter = puppet.mocker.createContact({
+  const botUser = ensureContact(puppet.mocker, { id: 'bot-user', name: 'Bot User' })
+  const accepter = ensureContact(puppet.mocker, {
     handle: 'anna_wx',
     id: 'anna',
     name: 'Anna',
     phone: ['+15550101'],
   })
-  const decliner = puppet.mocker.createContact({
+  const decliner = ensureContact(puppet.mocker, {
     handle: 'dave_wx',
     id: 'dave',
     name: 'Dave',
     phone: ['+15550102'],
   })
-  const initiator = puppet.mocker.createContact({
+  const initiator = ensureContact(puppet.mocker, {
     handle: 'iris_wx',
     id: 'iris',
     name: 'Iris',
     phone: ['+15550103'],
   })
-  const responder = puppet.mocker.createContact({
+  const responder = ensureContact(puppet.mocker, {
     handle: 'ryan_wx',
     id: 'ryan',
     name: 'Ryan',
     phone: ['+15550104'],
   })
-  const stranger = puppet.mocker.createContact({
+  const stranger = ensureContact(puppet.mocker, {
     friend: false,
     handle: 'sara_wx',
     id: 'sara',
     name: 'Sara',
     phone: ['+15550199'],
   })
-  const initiatorRoom = puppet.mocker.createRoom({
+  const initiatorRoom = ensureRoom(puppet.mocker, {
     adminIdList: [initiator.id],
     id: 'iris-squad@chatroom',
     memberIdList: [initiator.id],
@@ -212,24 +235,12 @@ export async function createTCKMockWorld (
   const tckBehavior: WorldBehavior = () => {
     const onResponderMessage = (msg: Parameters<Parameters<ContactMock['on']>[1]>[0]) => {
       if (msg.talker().id !== botUser.id) return
-      const text = msg.text()
-      const room = msg.room()
-      const target = room ?? botUser
-      if (text === 'tck:ding') {
-        responder.say('tck:dong').to(target)
-      } else if (text === 'tck:squad-ping' && room) {
-        responder.say('tck:squad-pong').to(room)
+      if (msg.text() === 'tck:ding') {
+        responder.say('tck:dong').to(msg.room() ?? botUser)
       }
     }
     const onAccepterRoomInvite = async (detail: { accept: () => Promise<void> }) => {
       await detail.accept()
-    }
-    const onAccepterMessage = (msg: Parameters<Parameters<ContactMock['on']>[1]>[0]) => {
-      if (msg.talker().id !== botUser.id) return
-      const room = msg.room()
-      if (msg.text() === 'tck:squad-ping' && room) {
-        accepter.say('tck:squad-pong').to(room)
-      }
     }
     const onInitiatorMessage = (msg: Parameters<Parameters<ContactMock['on']>[1]>[0]) => {
       if (msg.talker().id !== botUser.id) return
@@ -240,13 +251,11 @@ export async function createTCKMockWorld (
 
     responder.on('message', onResponderMessage)
     accepter.on('room-invite', onAccepterRoomInvite)
-    accepter.on('message', onAccepterMessage)
     initiator.on('message', onInitiatorMessage)
 
     return () => {
       responder.off('message', onResponderMessage)
       accepter.off('room-invite', onAccepterRoomInvite)
-      accepter.off('message', onAccepterMessage)
       initiator.off('message', onInitiatorMessage)
     }
   }
