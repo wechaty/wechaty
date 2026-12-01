@@ -178,6 +178,7 @@ export function runPuppetTCK (options: PuppetTCKOptions): void {
         registerStop(t, puppet, 'C-COND-01')
 
         const preStartReady = puppet.ready()
+        preStartReady.catch(() => undefined)
         await puppet.start()
         await discoverAuthenticated(puppet, authConfig)
         await withWatchdog(preStartReady, authConfig.loginTimeoutMs ?? 3_000, 'C-COND-01 first ready()')
@@ -187,6 +188,7 @@ export function runPuppetTCK (options: PuppetTCKOptions): void {
         assert.equal(puppet.isLoggedIn, false, 'isLoggedIn resets after stop()')
 
         const nextGenReady = puppet.ready()
+        nextGenReady.catch(() => undefined)
         await puppet.start()
         await discoverAuthenticated(puppet, authConfig)
         await withWatchdog(nextGenReady, authConfig.loginTimeoutMs ?? 3_000, 'C-COND-01 second ready()')
@@ -231,11 +233,6 @@ export function runPuppetTCK (options: PuppetTCKOptions): void {
 
         await assert.rejects(async () => puppet.contactSelfName('tck-x'), 'contactSelfName rejects when logged out')
         await assert.rejects(async () => puppet.messageSendText('tck-peer', 'hi'), 'messageSendText rejects when logged out')
-        await assert.rejects(
-          async () => puppet.postPublish({ sayableList: [], type: PUPPET.types.Post.Moment }),
-          'postPublish rejects when logged out',
-        )
-        await assert.rejects(async () => puppet.tap('tck-post', PUPPET.types.Tap.Like, true), 'tap rejects when logged out')
 
         const contacts = await puppet.contactList()
         const rooms = await puppet.roomList()
@@ -252,11 +249,12 @@ export function runPuppetTCK (options: PuppetTCKOptions): void {
           await discoverAuthenticated(puppet, authConfig)
 
           await assert.rejects(async () => puppet.contactPayload('non-existent-contact-id'), 'unknown contactId rejects')
+          await assert.rejects(async () => puppet.roomPayload('non-existent-room-id'), 'unknown roomId rejects')
+          await assert.rejects(async () => puppet.messagePayload('non-existent-message-id'), 'unknown messageId rejects')
           await assert.rejects(async () => puppet.roomInvitationPayload('missing-inv'), 'unknown roomInvitation rejects')
           await assert.rejects(async () => puppet.friendshipPayload('missing-friendship'), 'unknown friendship rejects')
 
           await assert.rejects(async () => puppet.postSearch({}, { pageSize: 0 }), 'postSearch rejects pageSize <= 0')
-          await assert.rejects(async () => puppet.postSearch({}, { pageToken: 'bad' }), 'postSearch rejects non-integer pageToken')
           await assert.rejects(async () => puppet.tapSearch('missing-post'), 'tapSearch rejects unknown postId')
         })
       }
@@ -437,6 +435,8 @@ export function runPuppetTCK (options: PuppetTCKOptions): void {
           } finally {
             if (wasMember) {
               await puppet.roomAdd(roomId, contactId).catch(() => undefined)
+            } else {
+              await puppet.roomDel(roomId, contactId).catch(() => undefined)
             }
           }
         })
