@@ -53,7 +53,10 @@ export async function skipIfUnsupported (
   try {
     await fn()
   } catch (err) {
-    if (err instanceof UnsupportedError) {
+    if (
+      err instanceof UnsupportedError ||
+      (err instanceof Error && err.message.includes('Unsupported API Error'))
+    ) {
       t.skip(err.message)
       return
     }
