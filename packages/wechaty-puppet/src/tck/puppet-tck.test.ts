@@ -10,6 +10,10 @@ import { PuppetTest } from '../../tests/fixtures/puppet-test/puppet-test.ts'
 import * as PUPPET from '../mods/mod.ts'
 import { runPuppetTCK } from './mod.ts'
 
+/**
+ * Minimal in-memory `PuppetTest` double backing `wechaty-puppet/tck` unit tests
+ * across contacts, rooms, messaging, recall, and dirty payload invalidation.
+ */
 class InMemoryTCKPuppet extends PuppetTest {
 
   readonly #contacts = new Map<string, PUPPET.payloads.Contact>()
@@ -22,6 +26,10 @@ class InMemoryTCKPuppet extends PuppetTest {
   override async onStart (_signal?: AbortSignal): Promise<void> {}
   override async onStop (): Promise<void> {}
 
+  /**
+   * Populates deterministic self, friend, and room fixtures and transitions the
+   * puppet into the logged-in + ready state.
+   */
   seed (): void {
     this.#contacts.set('bot-1', {
       avatar: '',
@@ -77,6 +85,7 @@ class InMemoryTCKPuppet extends PuppetTest {
     return raw
   }
 
+  /** Reads or updates a contact's alias and emits a `dirty` event on write. */
   override contactAlias (contactId: string): Promise<string>
   override contactAlias (contactId: string, alias: string | null): Promise<void>
   override async contactAlias (contactId: string, alias?: string | null): Promise<string | void> {
@@ -138,6 +147,7 @@ class InMemoryTCKPuppet extends PuppetTest {
     return raw
   }
 
+  /** Stores a sent text message and returns its generated ID; requires login. */
   override async messageSendText (conversationId: string, text: string): Promise<string> {
     if (!this.isLoggedIn) throw new Error('not logged in')
     const id = `msg-${++this.#msgSeq}`
@@ -152,6 +162,7 @@ class InMemoryTCKPuppet extends PuppetTest {
     return id
   }
 
+  /** Stores a sent attachment message and its `FileBox`; requires login. */
   override async messageSendFile (conversationId: string, file: FileBox): Promise<string> {
     if (!this.isLoggedIn) throw new Error('not logged in')
     const id = `msg-${++this.#msgSeq}`
@@ -172,11 +183,13 @@ class InMemoryTCKPuppet extends PuppetTest {
     return f
   }
 
+  /** Duplicates the referenced message text into `conversationId`. */
   override async messageForward (conversationId: string, messageId: string): Promise<string> {
     const src = await this.messageRawPayload(messageId)
     return this.messageSendText(conversationId, src.text ?? '')
   }
 
+  /** Records a `Recalled` notice referencing `messageId` and emits `message`. */
   override async messageRecall (messageId: string): Promise<boolean> {
     const recallId = `msg-${++this.#msgSeq}`
     this.#messages.set(recallId, {
@@ -196,6 +209,7 @@ class InMemoryTCKPuppet extends PuppetTest {
     return 'post-1'
   }
 
+  /** Validates pagination arguments (`pageSize > 0`, numeric `pageToken`) and returns an empty page. */
   override async postSearch (
     _filter: PUPPET.filters.Post,
     pagination?: PUPPET.filters.PaginationRequest,
@@ -214,6 +228,7 @@ class InMemoryTCKPuppet extends PuppetTest {
     return true
   }
 
+  /** Rejects lookups for unknown post IDs so TCK error-boundary checks pass. */
   override async tapSearch (): Promise<PUPPET.filters.PaginationResponse<Record<PUPPET.types.Tap, { contactId: string[]; timestamp: number[] }>>> {
     throw new Error('missing post')
   }
@@ -236,8 +251,10 @@ runPuppetTCK({
     const entered = new Promise<void>((resolve) => {
       resolveEntered = resolve
     })
+    /** Test double whose `onStart()` stays pending until `signal` aborts. */
     class HangingStubPuppet extends InMemoryTCKPuppet {
 
+      /** Signals entry and awaits `signal` abort so `C-DEADLOCK-01` can verify `stop()` unblocks it. */
       override async onStart (signal?: AbortSignal): Promise<void> {
         resolveEntered()
         await new Promise<void>((resolve) => {

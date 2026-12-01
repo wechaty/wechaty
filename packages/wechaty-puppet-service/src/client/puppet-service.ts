@@ -142,6 +142,7 @@ class PuppetService extends PUPPET.Puppet {
       }
     } finally {
       await this.authQueue.catch(() => {})
+      await Promise.allSettled([...this.#pendingDirtyDeletes.values()])
       await this._payloadStore.stop()
     }
     log.verbose('PuppetService', 'onStop() ... done')
