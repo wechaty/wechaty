@@ -80,6 +80,9 @@ function attachWorldBase (
 
   let disposed = false
   let readyEmitted = false
+  puppet.addEventListener('logout', () => {
+    readyEmitted = false
+  })
   const world: MockWorld = {
     botUser,
     loginReady: async (): Promise<void> => {
