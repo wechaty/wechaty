@@ -9,6 +9,11 @@ on:
 permissions:
   contents: read
 
+# Cancel obsolete PR validation, but never cancel main-branch validation.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   node:
     name: Node.js 26 native coverage
