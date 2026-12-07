@@ -105,9 +105,11 @@ export async function createMockWorld (
     ensureContact: (contactOptions) => ensureContactOnMocker(mocker, contactOptions),
     ensureRoom: (roomOptions) => ensureRoomOnMocker(mocker, roomOptions),
     loginReady: async (): Promise<void> => {
+      if (disposed || worldAc.signal.aborted) return
       mocker.start()
       if (puppet.isLoggedIn && puppet.currentUserId !== botUser.id) {
         await puppet.logout()
+        if (disposed || worldAc.signal.aborted) return
       }
       if (!puppet.isLoggedIn) {
         mocker.login(botUser)
