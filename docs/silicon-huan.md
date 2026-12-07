@@ -33,13 +33,13 @@ The freshness check and review submission are separate API calls. Subsequent
 reviews reassess earlier changes-requested findings.
 
 GitHub can dismiss stale approvals after changes to a reviewed diff or merge base
-when the target branch has the applicable rule. The accessible
+when the target branch has the applicable rule. The active
 [main ruleset](https://github.com/wechaty/wechaty/rules/26831111) has stale approval
-dismissal and last-push approval disabled, with maintainer/admin bypasses.
-Classic protection returned HTTP 403 during review, and stacked bases were not
-verified. Under these settings, a formal approval may remain after the reviewed
-diff changes. Maintainers should check the reviewed comparison before relying on
-a bot approval. Any ruleset change requires separate authorization.
+dismissal enabled as of 2026-12-07. It targets `main` and has maintainer/admin
+bypasses. Last-push approval is disabled. Classic branch protection was
+inaccessible to the integration, and protection on stacked bases remains
+unverified. This confirms configuration. See the PR validation record for
+observed behavior.
 
 Automatic and requested jobs use separate per-target GitHub concurrency groups.
 The automatic queue keeps the latest pending run. The requested queue can hold
