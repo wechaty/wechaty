@@ -128,7 +128,6 @@ async function loadAdapter (configPath?: string): Promise<WechatyTCKAdapter> {
       resolve (specifier, context, nextResolve) {
         if (
           context.parentURL === tmpUrl
-          && !specifier.startsWith('.')
           && !specifier.startsWith('/')
           && !specifier.startsWith('node:')
           && !specifier.startsWith('file:')
@@ -136,8 +135,11 @@ async function loadAdapter (configPath?: string): Promise<WechatyTCKAdapter> {
         ) {
           try {
             return nextResolve(specifier, { ...context, parentURL: cwdBaseUrl })
-          } catch {
-            return { shortCircuit: true, url: import.meta.resolve(specifier) }
+          } catch (err) {
+            if (!specifier.startsWith('.')) {
+              return { shortCircuit: true, url: import.meta.resolve(specifier) }
+            }
+            throw err
           }
         }
         return nextResolve(specifier, context)

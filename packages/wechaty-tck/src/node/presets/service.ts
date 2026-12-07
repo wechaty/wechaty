@@ -105,7 +105,10 @@ const servicePreset: WechatyTCKAdapter = createSimulatedTCKAdapter({
 
       startupPromise = (async () => {
         await activeBackingMock.start()
-        if (disposed) return
+        if (disposed) {
+          await activeBackingMock.stop().catch(() => undefined)
+          return
+        }
 
         for (let attempt = 0; attempt < 3; attempt++) {
           if (disposed) return
@@ -140,8 +143,14 @@ const servicePreset: WechatyTCKAdapter = createSimulatedTCKAdapter({
           await activeWorld.loginReady()
           if (disposed) return
           await activeBot.start()
-          if (disposed) return
+          if (disposed) {
+            await activeBot.stop().catch(() => undefined)
+            return
+          }
           await activeBot.ready()
+          if (disposed) {
+            await activeBot.stop().catch(() => undefined)
+          }
         }
       })(), 10_000, 'service createSession')
 

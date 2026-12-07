@@ -16,6 +16,8 @@ import path from 'node:path'
 import { describe, test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 
+import { PuppetMock } from 'wechaty-puppet-mock'
+
 import { waitForMessage } from '../../helpers.ts'
 import servicePreset from './service.ts'
 
@@ -132,5 +134,43 @@ describe('wechaty-tck service preset', () => {
     })
     assert.match(output, /Wechaty TCK Scorecard \(PuppetService \(ConnectRPC\)\)/)
     assert.match(output, /Passed: 1 \| Failed: 0 \|.*Pass Ratio: 100%/)
+
+    // Verify ./ relative imports inside --config - resolve against process.cwd().
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'wechaty-tck-rel-'))
+    try {
+      fs.writeFileSync(path.join(tmpDir, 'helper.mjs'), 'export const adapterName = "Relative CWD Adapter"\n')
+      const relConfig = [
+        "import { mockPreset } from 'wechaty-tck'",
+        "import { adapterName } from './helper.mjs'",
+        'export default { ...mockPreset, name: adapterName }',
+      ].join('\n')
+      const relOut = await runNode([cli, '--config', '-', '--grep', 'AUTH-03'], tmpDir, {
+        stdin: relConfig,
+        timeoutMs: 15_000,
+      })
+      assert.match(relOut, /Wechaty TCK Scorecard \(Relative CWD Adapter\)/)
+      assert.match(relOut, /Passed: 1 \| Failed: 0 \|.*Pass Ratio: 100%/)
+    } finally {
+      fs.rmSync(tmpDir, { force: true, recursive: true })
+    }
+  })
+
+  test('createSession() failure rolls back PuppetMock, os.homedir, and tempHome cleanly', async () => {
+    const origHomedir = os.homedir()
+    const proto = PuppetMock.prototype as unknown as { onStart: () => Promise<void> }
+    const origOnStart = proto.onStart
+    proto.onStart = async () => {
+      throw new Error('simulated-mock-start-failure')
+    }
+    try {
+      await assert.rejects(
+        servicePreset.createSession(),
+        /simulated-mock-start-failure/,
+      )
+      assert.equal(os.homedir(), origHomedir)
+    } finally {
+      proto.onStart = origOnStart
+      await servicePreset.teardown?.()
+    }
   })
 })
