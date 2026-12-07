@@ -61,6 +61,7 @@ describe('Wechaty TCK: ROOM EXTENDED', () => {
             return topicFuture
           })(),
         })
+        await room.sync()
         assert.equal(await room.topic(), 'TCK Renamed Room')
 
         await room.announce('TCK Notice')
