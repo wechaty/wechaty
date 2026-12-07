@@ -15,13 +15,32 @@ import { PuppetMock } from '../puppet-mock.ts'
 async function startWorld (t: TestContext) {
   const puppet = new PuppetMock()
   const world = await createMockWorld(puppet)
+  const alice = world.ensureContact({
+    handle: 'alice_wx',
+    id: 'alice',
+    name: 'Alice',
+    phone: ['+15550101'],
+  })
+  const bob = world.ensureContact({
+    handle: 'bob_wx',
+    id: 'bob',
+    name: 'Bob',
+    phone: ['+15550102'],
+  })
+  const room = world.ensureRoom({
+    adminIdList: [world.botUser.id],
+    id: 'room@chatroom',
+    memberIdList: [world.botUser.id, alice.id],
+    ownerId: world.botUser.id,
+    topic: 'Test Room',
+  })
   t.after(async () => {
     await world[Symbol.asyncDispose]()
     await puppet.stop().catch(() => undefined)
   })
   await puppet.start()
   await world.loginReady()
-  return { ...world, puppet }
+  return { ...world, alice, bob, puppet, room }
 }
 
 describe('PuppetMock Full-Domain Behaviors', () => {
@@ -157,7 +176,7 @@ describe('PuppetMock Full-Domain Behaviors', () => {
     await puppet.roomAdd(room.id, bob.id, true)
     const { roomInvitationId } = await inviteFuture
     const inv = await puppet.roomInvitationPayload(roomInvitationId)
-    assert.equal(inv.topic, 'TCK General')
+    assert.equal(inv.topic, 'Test Room')
     assert.equal(inv.receiverId, bob.id)
     await puppet.roomInvitationAccept(roomInvitationId)
     assert.ok((await puppet.roomMemberList(room.id)).includes(bob.id))

@@ -1,22 +1,19 @@
 /**
- * Unit tests for `MockWorld`, `createMockWorld`, `createTCKMockWorld`,
- * post-start `world.use()`, `'room-invite'` events, and `PuppetMockOptions.behaviors`.
+ * Unit tests for `MockWorld`, `createMockWorld`, post-start `world.use()`,
+ * user-land contact/room seeding, `'room-invite'` events, and `PuppetMockOptions.behaviors`.
  */
 
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
 
-import * as PUPPET from 'wechaty-puppet'
-
 import {
   createMockWorld,
-  createTCKMockWorld,
   SimpleWorldBehavior,
 } from './mod.ts'
 import { PuppetMock } from '../puppet-mock.ts'
 
 describe('MockWorld & WorldBehavior', () => {
-  test('createMockWorld(puppet) seeds eagerly, disposes via AsyncDisposable, and guards 1-world-per-puppet', { timeout: 5_000 }, async (t) => {
+  test('createMockWorld(puppet) seeds user-land contacts/rooms, disposes via AsyncDisposable, and guards 1-world-per-puppet', { timeout: 5_000 }, async (t) => {
     const puppet = new PuppetMock()
     t.after(() => puppet.stop().catch(() => undefined))
 
@@ -24,9 +21,19 @@ describe('MockWorld & WorldBehavior', () => {
     {
       await using world = await createMockWorld(puppet)
       assert.equal(world.botUser.payload.name, 'Bot User')
-      assert.equal(world.alice.payload.name, 'Alice')
-      assert.equal(world.bob.payload.name, 'Bob')
-      assert.equal(world.room.payload.topic, 'TCK General')
+
+      const peer = world.ensureContact({ id: 'peer-1', name: 'Peer One' })
+      const room = world.ensureRoom({
+        adminIdList: [world.botUser.id],
+        id: 'room-1@chatroom',
+        memberIdList: [world.botUser.id, peer.id],
+        ownerId: world.botUser.id,
+        topic: 'User Room',
+      })
+      assert.equal(peer.payload.name, 'Peer One')
+      assert.equal(room.payload.topic, 'User Room')
+      assert.equal(world.ensureContact({ id: 'peer-1' }), peer)
+      assert.equal(world.ensureRoom({ id: 'room-1@chatroom' }), room)
 
       await assert.rejects(() => createMockWorld(puppet), /already has an active MockWorld/)
 
@@ -61,41 +68,44 @@ describe('MockWorld & WorldBehavior', () => {
     assert.equal(puppet.isLoggedIn, true)
   })
 
-  test('createTCKMockWorld(puppet) seeds A/D/I/R/S roles and wires responder + room-invite', { timeout: 5_000 }, async (t) => {
+  test('user-land behaviors on MockWorld handle message and room-invite events', { timeout: 5_000 }, async (t) => {
     const puppet = new PuppetMock()
     t.after(() => puppet.stop().catch(() => undefined))
 
-    await using world = await createTCKMockWorld(puppet)
-    assert.equal(world.accepter.payload.name, 'Anna')
-    assert.equal(world.decliner.payload.name, 'Dave')
-    assert.equal(world.initiator.payload.name, 'Iris')
-    assert.equal(world.responder.payload.name, 'Ryan')
-    assert.equal(world.stranger.payload.name, 'Sara')
-    assert.equal(world.stranger.payload.friend, false)
+    await using world = await createMockWorld(puppet)
+    const peer = world.ensureContact({ id: 'peer-1', name: 'Peer One' })
+    const invitee = world.ensureContact({ id: 'invitee-1', name: 'Invitee One' })
+
+    world.use(() => {
+      const onMessage = (msg: Parameters<Parameters<typeof peer.on>[1]>[0]) => {
+        if (msg.talker().id === world.botUser.id && msg.text() === 'ping') {
+          peer.say('pong').to(world.botUser)
+        }
+      }
+      const onInvite = async (detail: { accept: () => Promise<void> }) => {
+        await detail.accept()
+      }
+      peer.on('message', onMessage)
+      invitee.on('room-invite', onInvite)
+      return () => {
+        peer.off('message', onMessage)
+        invitee.off('room-invite', onInvite)
+      }
+    })
 
     await puppet.start()
     await world.loginReady()
-    puppet.mocker.start()
 
-    // Ryan replies 'tck:dong' to 'tck:ding'
-    const dongFuture = puppet.next('message')
-    await puppet.messageSendText(world.responder.id, 'tck:ding')
-    const dongEvent = await dongFuture
-    const dongPayload = await puppet.messagePayload(dongEvent.messageId)
-    assert.equal(dongPayload.text, 'tck:dong')
+    const pongFuture = puppet.next('message')
+    await puppet.messageSendText(peer.id, 'ping')
+    const pongEvent = await pongFuture
+    const pongPayload = await puppet.messagePayload(pongEvent.messageId)
+    assert.equal(pongPayload.text, 'pong')
 
-    // Anna auto-accepts room invitations via ContactMock 'room-invite'
-    const roomId = await puppet.roomCreate([world.responder.id], 'TCK Invite Room')
+    const roomId = await puppet.roomCreate([peer.id], 'Invite Room')
     const joinFuture = puppet.next('room-join')
-    await puppet.roomAdd(roomId, world.accepter.id, true)
-    const joined = await joinFuture
-    assert.deepEqual(joined.inviteeIdList, [world.accepter.id])
-
-    // Dave ignores room invitations
-    const invBefore = (await puppet.roomMemberList(roomId)).length
-    await puppet.roomAdd(roomId, world.decliner.id, true)
-    await new Promise<void>((resolve) => setTimeout(resolve, 20))
-    assert.equal((await puppet.roomMemberList(roomId)).length, invBefore)
-    assert.equal(PUPPET.types.Contact.Individual, world.accepter.payload.type)
+    await puppet.roomAdd(roomId, invitee.id, true)
+    const joinEvent = await joinFuture
+    assert.ok(joinEvent.inviteeIdList.includes(invitee.id))
   })
 })

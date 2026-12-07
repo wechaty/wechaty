@@ -7,9 +7,6 @@
 
 export {
   createMockWorld,
-  createTCKMockWorld,
-  type DefaultMockWorld,
   type MockWorld,
   type MockWorldOptions,
-  type TCKMockWorld,
 } from './harness/mock-world.ts'

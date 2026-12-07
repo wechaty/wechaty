@@ -1,12 +1,13 @@
 /**
- * `MockWorld`, `createMockWorld`, and `createTCKMockWorld`: fluent,
- * `AsyncDisposable` IM simulation worlds for `PuppetMock`.
+ * `MockWorld` and `createMockWorld`: generalized, `AsyncDisposable` IM
+ * simulation world for `PuppetMock`.
  *
  * Why this module exists:
- * Provides a clean, general-purpose simulation world decoupled from `PuppetMock`
- * construction (Option B: `createMockWorld(puppet, options?)`) so `MockWorld`
- * never exposes `.puppet` and `PuppetMock` / `Wechaty` retains lifecycle
- * ownership of `start()` / `stop()`.
+ * Provides a clean, domain-agnostic simulation world decoupled from `PuppetMock`
+ * construction (`createMockWorld(puppet, options?)`) so `MockWorld` never exposes
+ * `.puppet`, `PuppetMock` / `Wechaty` retains lifecycle ownership of `start()` / `stop()`,
+ * and user-land / downstream suites (such as `wechaty-tck`) seed their own
+ * contacts, rooms, and behaviors.
  *
  * Architectural boundaries:
  * Part of `wechaty-puppet-mock`. Uses only WinterTC Web Standards and internal
@@ -23,65 +24,75 @@ import type { WorldBehavior } from './world-behavior.ts'
 const activeWorlds = new WeakSet<Mocker>()
 
 /**
- * Base simulation world attached to a `PuppetMock`'s `Mocker`.
+ * Generalized simulation world attached to a `PuppetMock`'s `Mocker`.
  */
 export interface MockWorld extends AsyncDisposable {
   mocker: Mocker
   botUser: ContactMock
+  /** Idempotently loads or creates a `ContactMock` on `mocker` by `id`. */
+  ensureContact: (options: Parameters<Mocker['createContact']>[0] & { id: string }) => ContactMock
+  /** Idempotently loads or creates a `RoomMock` on `mocker` by `id`. */
+  ensureRoom: (options: Parameters<Mocker['createRoom']>[0] & { id: string }) => RoomMock
   use: (...behaviors: WorldBehavior[]) => this
   /** Logs in `botUser` and emits `ready` on the backing puppet (idempotent if already logged in). */
   loginReady: () => Promise<void>
 }
 
 /**
- * General-purpose simulation world with `alice`, `bob`, and a shared `room`.
- */
-export interface DefaultMockWorld extends MockWorld {
-  alice: ContactMock
-  bob: ContactMock
-  room: RoomMock
-}
-
-/**
- * TCK-preset simulation world with the 5 canonical behavioral roles (`A, D, I, R, S`).
- */
-export interface TCKMockWorld extends MockWorld {
-  accepter: ContactMock
-  decliner: ContactMock
-  initiator: ContactMock
-  initiatorRoom: RoomMock
-  responder: ContactMock
-  stranger: ContactMock
-}
-
-/**
- * Options for `createMockWorld` and `createTCKMockWorld`.
+ * Options for `createMockWorld`.
  */
 export interface MockWorldOptions {
+  /** Optional bot user seed (defaults to `{ id: 'bot-user', name: 'Bot User' }`). */
+  botUser?: Parameters<Mocker['createContact']>[0] & { id: string }
   /** Initial `WorldBehavior`s attached to the world. */
   behaviors?: WorldBehavior[]
 }
 
+function ensureContactOnMocker (
+  mocker: Mocker,
+  options: Parameters<Mocker['createContact']>[0] & { id: string },
+): ContactMock {
+  return mocker.cacheContactPayload.has(options.id)
+    ? mocker.ContactMock.load(options.id)
+    : mocker.createContact(options)
+}
+
+function ensureRoomOnMocker (
+  mocker: Mocker,
+  options: Parameters<Mocker['createRoom']>[0] & { id: string },
+): RoomMock {
+  return mocker.cacheRoomPayload.has(options.id)
+    ? mocker.RoomMock.load(options.id)
+    : mocker.createRoom(options)
+}
+
 /**
- * Attaches the shared `MockWorld` lifecycle contract (`activeWorlds` guard,
- * `loginReady()`, `use()`, and idempotent `Symbol.asyncDispose` stopping
- * `Mocker` behaviors without stopping `puppet`) to `puppet.mocker`.
+ * Attaches a generalized `MockWorld` (`botUser`, `ensureContact`, `ensureRoom`,
+ * `use`, `loginReady`, and `Symbol.asyncDispose`) to `puppet.mocker`.
+ *
+ * @param puppet - Backing `PuppetMock` instance.
+ * @param options - Optional `MockWorldOptions`.
  */
-function attachWorldBase (
+export async function createMockWorld (
   puppet: PuppetMock,
-  botUser: ContactMock,
   options: MockWorldOptions = {},
-): MockWorld {
-  const { mocker } = puppet
-  if (activeWorlds.has(mocker)) {
+): Promise<MockWorld> {
+  if (activeWorlds.has(puppet.mocker)) {
     throw new Error('PuppetMock already has an active MockWorld attached')
   }
-  activeWorlds.add(mocker)
 
+  const { mocker } = puppet
+  const botUser = ensureContactOnMocker(
+    mocker,
+    options.botUser ?? { id: 'bot-user', name: 'Bot User' },
+  )
+
+  activeWorlds.add(mocker)
   let disposed = false
   let readyEmitted = false
   const registeredBehaviors: WorldBehavior[] = []
   const worldAc = new AbortController()
+
   const resetReady = () => {
     readyEmitted = false
   }
@@ -91,6 +102,8 @@ function attachWorldBase (
 
   const world: MockWorld = {
     botUser,
+    ensureContact: (contactOptions) => ensureContactOnMocker(mocker, contactOptions),
+    ensureRoom: (roomOptions) => ensureRoomOnMocker(mocker, roomOptions),
     loginReady: async (): Promise<void> => {
       mocker.start()
       if (puppet.isLoggedIn && puppet.currentUserId !== botUser.id) {
@@ -132,179 +145,5 @@ function attachWorldBase (
     throw err
   }
 
-  return world
-}
-
-function ensureContact (
-  mocker: Mocker,
-  options: Parameters<Mocker['createContact']>[0] & { id: string },
-): ContactMock {
-  return mocker.cacheContactPayload.has(options.id)
-    ? mocker.ContactMock.load(options.id)
-    : mocker.createContact(options)
-}
-
-function ensureRoom (
-  mocker: Mocker,
-  options: Parameters<Mocker['createRoom']>[0] & { id: string },
-): RoomMock {
-  return mocker.cacheRoomPayload.has(options.id)
-    ? mocker.RoomMock.load(options.id)
-    : mocker.createRoom(options)
-}
-
-/**
- * Attaches a general-purpose `DefaultMockWorld` (`botUser`, `alice`, `bob`, `room`)
- * to `puppet.mocker`. Contacts and rooms are seeded eagerly before `puppet.start()`.
- *
- * @param puppet - Backing `PuppetMock` instance.
- * @param options - Optional `MockWorldOptions`.
- */
-export async function createMockWorld (
-  puppet: PuppetMock,
-  options: MockWorldOptions = {},
-): Promise<DefaultMockWorld> {
-  if (activeWorlds.has(puppet.mocker)) {
-    throw new Error('PuppetMock already has an active MockWorld attached')
-  }
-  const botUser = ensureContact(puppet.mocker, { id: 'bot-user', name: 'Bot User' })
-  const alice = ensureContact(puppet.mocker, {
-    handle: 'alice_wx',
-    id: 'alice',
-    name: 'Alice',
-    phone: ['+15550101'],
-  })
-  const bob = ensureContact(puppet.mocker, {
-    handle: 'bob_wx',
-    id: 'bob',
-    name: 'Bob',
-    phone: ['+15550102'],
-  })
-  const room = ensureRoom(puppet.mocker, {
-    adminIdList: [botUser.id],
-    id: 'room@chatroom',
-    memberIdList: [botUser.id, alice.id],
-    ownerId: botUser.id,
-    topic: 'TCK General',
-  })
-
-  const base = attachWorldBase(puppet, botUser, options)
-  const world: DefaultMockWorld = {
-    ...base,
-    alice,
-    bob,
-    room,
-    use (...behaviors: WorldBehavior[]) {
-      base.use(...behaviors)
-      return world
-    },
-  }
-  return world
-}
-
-/**
- * Attaches a `TCKMockWorld` with the 5 canonical TCK roles (`Anna`, `Dave`,
- * `Iris`, `Ryan`, `Sara`) and reactive TCK Peer Responder behaviors.
- *
- * @param puppet - Backing `PuppetMock` instance.
- * @param options - Optional `MockWorldOptions`.
- */
-export async function createTCKMockWorld (
-  puppet: PuppetMock,
-  options: MockWorldOptions = {},
-): Promise<TCKMockWorld> {
-  if (activeWorlds.has(puppet.mocker)) {
-    throw new Error('PuppetMock already has an active MockWorld attached')
-  }
-  const botUser = ensureContact(puppet.mocker, { id: 'bot-user', name: 'Bot User' })
-  const accepter = ensureContact(puppet.mocker, {
-    handle: 'anna_wx',
-    id: 'anna',
-    name: 'Anna',
-    phone: ['+15550101'],
-  })
-  const decliner = ensureContact(puppet.mocker, {
-    handle: 'dave_wx',
-    id: 'dave',
-    name: 'Dave',
-    phone: ['+15550102'],
-  })
-  const initiator = ensureContact(puppet.mocker, {
-    handle: 'iris_wx',
-    id: 'iris',
-    name: 'Iris',
-    phone: ['+15550103'],
-  })
-  const responder = ensureContact(puppet.mocker, {
-    handle: 'ryan_wx',
-    id: 'ryan',
-    name: 'Ryan',
-    phone: ['+15550104'],
-  })
-  const stranger = ensureContact(puppet.mocker, {
-    friend: false,
-    handle: 'sara_wx',
-    id: 'sara',
-    name: 'Sara',
-    phone: ['+15550199'],
-  })
-  const initiatorRoom = ensureRoom(puppet.mocker, {
-    adminIdList: [initiator.id],
-    id: 'iris-squad@chatroom',
-    memberIdList: [initiator.id],
-    ownerId: initiator.id,
-    topic: 'Iris Squad',
-  })
-
-  /**
-   * Registers TCK auto-reply (`tck:ding` -> `tck:dong`, `tck:squad-ping` ->
-   * `tck:squad-pong`) and `room-invite` acceptance for `accepter`, returning a
-   * cleanup callback that detaches all three listeners on world disposal.
-   */
-  const tckBehavior: WorldBehavior = () => {
-    const onResponderMessage = (msg: Parameters<Parameters<ContactMock['on']>[1]>[0]) => {
-      if (msg.talker().id !== botUser.id) return
-      if (msg.text() === 'tck:ding') {
-        responder.say('tck:dong').to(msg.room() ?? botUser)
-      }
-    }
-    const onAccepterRoomInvite = async (detail: { accept: () => Promise<void> }) => {
-      await detail.accept()
-    }
-    const onInitiatorMessage = (msg: Parameters<Parameters<ContactMock['on']>[1]>[0]) => {
-      if (msg.talker().id !== botUser.id) return
-      if (msg.text() === 'tck:inbound-dm') {
-        initiator.say('tck:inbound-dm').to(botUser)
-      }
-    }
-
-    responder.on('message', onResponderMessage)
-    accepter.on('room-invite', onAccepterRoomInvite)
-    initiator.on('message', onInitiatorMessage)
-
-    return () => {
-      responder.off('message', onResponderMessage)
-      accepter.off('room-invite', onAccepterRoomInvite)
-      initiator.off('message', onInitiatorMessage)
-    }
-  }
-
-  const base = attachWorldBase(puppet, botUser, {
-    behaviors: [tckBehavior, ...(options.behaviors ?? [])],
-  })
-
-  const world: TCKMockWorld = {
-    ...base,
-    accepter,
-    decliner,
-    initiator,
-    initiatorRoom,
-    responder,
-    stranger,
-    use (...behaviors: WorldBehavior[]) {
-      base.use(...behaviors)
-      return world
-    },
-  }
   return world
 }

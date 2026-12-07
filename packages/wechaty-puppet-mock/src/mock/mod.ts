@@ -14,11 +14,8 @@ import {
 }                     from './world-behavior.ts'
 import {
   createMockWorld,
-  createTCKMockWorld,
-  type DefaultMockWorld,
   type MockWorld,
   type MockWorldOptions,
-  type TCKMockWorld,
 }                     from './world.ts'
 import {
   ContactMock,
@@ -27,17 +24,14 @@ import {
 }                     from './user/mod.ts'
 
 export type {
-  DefaultMockWorld,
   EnvironmentMock,
   MockWorld,
   MockWorldOptions,
-  TCKMockWorld,
   WorldBehavior,
   WorldStop,
 }
 export {
   createMockWorld,
-  createTCKMockWorld,
   Mocker,
   SimpleEnvironment,
   SimpleWorldBehavior,
