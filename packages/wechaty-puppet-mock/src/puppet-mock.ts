@@ -118,6 +118,10 @@ class PuppetMock extends PUPPET.Puppet {
     this.mocker.stop()
   }
 
+  /**
+   * Serializes `logout()` calls onto `pendingLogout` so `MockWorld.loginReady()`
+   * can await any external or in-flight logout before logging in `botUser`.
+   */
   override async logout (reason?: string): Promise<void> {
     const next = this.#pendingLogout.then(
       () => super.logout(reason),

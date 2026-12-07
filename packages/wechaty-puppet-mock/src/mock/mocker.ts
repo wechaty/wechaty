@@ -139,20 +139,23 @@ class Mocker {
         frame.behaviors.set(b, rem - 1)
       }
     }
-    const fnsToRun: WorldStop[] = []
+    const entriesToRun: Array<{ behavior: WorldBehavior; fn: WorldStop }> = []
     for (let i = this.cleanupFns.length - 1; i >= 0; i--) {
       if (frame.cleanups.has(this.cleanupFns[i]!)) {
-        fnsToRun.unshift(this.cleanupFns[i]!.fn)
+        entriesToRun.unshift(this.cleanupFns[i]!)
         this.cleanupFns.splice(i, 1)
       }
     }
-    for (const fn of fnsToRun) {
+    const remaining: typeof this.cleanupFns = []
+    for (const entry of entriesToRun) {
       try {
-        fn()
+        entry.fn()
       } catch (cleanupErr) {
+        remaining.push(entry)
         log.warn('Mocker', 'rollback cleanup error: %s', cleanupErr)
       }
     }
+    if (remaining.length) this.cleanupFns.unshift(...remaining)
   }
 
   /**
