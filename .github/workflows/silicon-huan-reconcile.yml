@@ -3,7 +3,7 @@
 # It runs independently of review execution and never checks out or runs pull request code.
 name: Reconcile Huanˢⁱ ⚡ verdicts
 on:
-  pull_request_target:
+  pull_request:
     types: [synchronize, edited, reopened]
   push:
     branches: [main]
