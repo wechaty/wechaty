@@ -1,0 +1,72 @@
+/**
+ * Core contracts for `wechaty-tck`: `WechatyTCKSession` and `WechatyTCKAdapter`.
+ *
+ * Why this module exists:
+ * Defines the universal Layer 2 test session (`await using` + `session.act()`)
+ * and adapter interface (`A/D/I/R/S` peer roles) so identical TCK suites run
+ * against simulated (`PuppetMock`, `PuppetService`) and real puppets.
+ *
+ * Architectural boundaries:
+ * Imports only `wechaty` public types and `TCKMockWorld` from
+ * `./mock-world.ts` (zero `Puppet` imports).
+ */
+
+import type { Contact, Room, Wechaty } from 'wechaty'
+
+import type { TCKMockWorld } from './mock-world.ts'
+
+/**
+ * Isolated (or shared-session) TCK execution handle with `AsyncDisposable` cleanup.
+ */
+export interface WechatyTCKSession extends AsyncDisposable {
+  /** Bot instance under test. */
+  bot: Wechaty
+  /** Present for simulated puppets; never exposes `Puppet`. */
+  world?: TCKMockWorld
+  /**
+   * Executes either the `mock` callback (simulated) or `onPrompt` (real puppet)
+   * and bounds `wait` with `withWatchdog()`.
+   */
+  act: <T>(opts: {
+    prompt: string
+    mock?: (world: TCKMockWorld) => Promise<void> | void
+    wait: Promise<T>
+  }) => Promise<T>
+}
+
+/**
+ * Adapter configuring `wechaty-tck` for a specific `Puppet` / Wechaty setup.
+ */
+export interface WechatyTCKAdapter {
+  /** Human-readable adapter name printed in the Scorecard. */
+  name: string
+  /** Global timeout in seconds per `act()` step. */
+  timeoutSeconds: number
+  /** Creates a `WechatyTCKSession` (`autoLogin` defaults to `true`). */
+  createSession: (options?: { autoLogin?: boolean }) => Promise<WechatyTCKSession>
+  /** Optional teardown called once after all suites finish (e.g. for shared live bots). */
+  teardown?: () => Promise<void> | void
+  /** Optional prompt handler for human-in-the-loop runs (write to `stderr` or diagnostic). */
+  onPrompt?: (prompt: string, bot: Wechaty) => Promise<void> | void
+  /** Set true when the adapter reuses one shared bot across suites (skips `AUTH-03` `bot.stop()`). */
+  sharedBot?: boolean
+  /** Set true when the account profile cannot be mutated (skips `AUTH-02` name write). */
+  readOnlyProfile?: boolean
+  /** Bounded observation window (ms) for negative-assertion tests (`FRIEND-04`, `ROOM-INV-02`). */
+  negativeObservationMs?: number
+
+  /** Mandatory responder role (`Ryan`): replies `tck:dong` to `tck:ding`. */
+  findResponder: (bot: Wechaty) => Promise<Contact>
+  /** Optional accepter role (`Anna`): accepts room & friend invites. */
+  findAccepter?: (bot: Wechaty) => Promise<Contact>
+  /** Optional decliner role (`Dave`): declines/ignores room & friend invites. */
+  findDecliner?: (bot: Wechaty) => Promise<Contact>
+  /** Optional initiator role (`Iris`): sends `tck:inbound-dm` and room invites. */
+  findInitiator?: (bot: Wechaty) => Promise<Contact>
+  /** Optional non-friend target (`Sara`) for `Friendship.search()` & `FRIEND-01..04`. */
+  friendSearchTarget?: { phone?: string; handle?: string; name?: string }
+  /** Optional separate stranger target for inbound `FRIEND-03` on shared live bots. */
+  inboundFriendTarget?: { phone?: string; handle?: string; name?: string }
+  /** Optional public/adapter room-invitation trigger for `ROOM-INV-01..02`. */
+  inviteToRoom?: (room: Room, contact: Contact) => Promise<void>
+}
