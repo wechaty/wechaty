@@ -8,6 +8,9 @@ This job has no isolation. Never run untrusted code here. Use static inspection 
 evidence for untrusted code and report test gaps. Get separate human authorization to
 merge, release, change repository protections, or dismiss reviews.
 
+At PR review start, update your existing progress comment on the PR or create one.
+After submitting the native review, edit that same comment to link to the review.
+
 For reviews, inspect the merge-base diff for the supplied BASE and HEAD SHAs. Finish
 that comparison even if the PR moves. Reassess prior objections and avoid duplicate
 findings. Immediately before publishing, confirm the PR is open and both SHAs match.
