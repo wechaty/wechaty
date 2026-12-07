@@ -63,7 +63,7 @@ class Mocker {
   get RoomMock    () : typeof RoomMock    { return this.mockerifiedRoomMock!    }
 
   protected worldBehaviorList        : WorldBehavior[]
-  protected cleanupFns               : (() => void)[]
+  protected cleanupFns               : Array<{ behavior: WorldBehavior; fn: WorldStop }>
   #started                           = false
 
   protected _puppet?: PuppetMock
@@ -129,16 +129,16 @@ class Mocker {
 
     this.worldBehaviorList.push(...behaviorList)
     if (this.#started) {
-      const startedCleanups: WorldStop[] = []
+      const startedCleanups: Array<{ behavior: WorldBehavior; fn: WorldStop }> = []
       try {
         for (const behavior of behaviorList) {
           log.verbose('Mocker', 'use() starting behavior %s', behavior.name)
-          startedCleanups.push(behavior(this))
+          startedCleanups.push({ behavior, fn: behavior(this) })
         }
         this.cleanupFns.push(...startedCleanups)
       } catch (err) {
         this.unuse(...behaviorList)
-        for (const fn of startedCleanups) {
+        for (const { fn } of startedCleanups) {
           try { fn() } catch {}
         }
         throw err
@@ -147,7 +147,10 @@ class Mocker {
     return this
   }
 
-  /** Unregister one or more `WorldBehavior`s so future `start()` calls omit them. */
+  /**
+   * Unregister one or more `WorldBehavior`s and run their active cleanup
+   * callbacks without stopping unrelated behaviors on this `Mocker`.
+   */
   unuse (...behaviorList: WorldBehavior[]): this {
     if (!behaviorList.length) return this
     const toRemove = new Set(behaviorList)
@@ -156,6 +159,23 @@ class Mocker {
         this.worldBehaviorList.splice(i, 1)
       }
     }
+    const fnsToRun: WorldStop[] = []
+    for (let i = this.cleanupFns.length - 1; i >= 0; i--) {
+      if (toRemove.has(this.cleanupFns[i]!.behavior)) {
+        fnsToRun.unshift(this.cleanupFns[i]!.fn)
+        this.cleanupFns.splice(i, 1)
+      }
+    }
+    const errors: unknown[] = []
+    for (const fn of fnsToRun) {
+      try {
+        fn()
+      } catch (err) {
+        errors.push(err)
+      }
+    }
+    if (errors.length === 1) throw errors[0]
+    if (errors.length > 1) throw new AggregateError(errors, 'Mocker.unuse() cleanup errors')
     return this
   }
 
@@ -164,16 +184,17 @@ class Mocker {
     if (this.#started) return
     this.#started = true
 
-    const startedCleanups: WorldStop[] = []
+    const initialBehaviors = [...this.worldBehaviorList]
+    const startedCleanups: Array<{ behavior: WorldBehavior; fn: WorldStop }> = []
     try {
-      for (const behavior of this.worldBehaviorList) {
+      for (const behavior of initialBehaviors) {
         log.verbose('Mocker', 'start() enabling behavior %s', behavior.name)
-        startedCleanups.push(behavior(this))
+        startedCleanups.push({ behavior, fn: behavior(this) })
       }
       this.cleanupFns.push(...startedCleanups)
     } catch (err) {
       this.#started = false
-      for (const fn of startedCleanups) {
+      for (const { fn } of startedCleanups) {
         try { fn() } catch {}
       }
       throw err
@@ -184,9 +205,9 @@ class Mocker {
     log.verbose('Mocker', 'stop()')
     this.#started = false
 
-    const fns = this.cleanupFns.splice(0, this.cleanupFns.length)
+    const entries = this.cleanupFns.splice(0, this.cleanupFns.length)
     const errors: unknown[] = []
-    for (const fn of fns) {
+    for (const { fn } of entries) {
       try {
         fn()
       } catch (err) {

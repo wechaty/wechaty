@@ -93,7 +93,10 @@ function attachWorldBase (
     botUser,
     loginReady: async (): Promise<void> => {
       mocker.start()
-      if (!puppet.isLoggedIn || puppet.currentUserId !== botUser.id) {
+      if (puppet.isLoggedIn && puppet.currentUserId !== botUser.id) {
+        await puppet.logout()
+      }
+      if (!puppet.isLoggedIn) {
         mocker.login(botUser)
         readyEmitted = false
       }
@@ -115,7 +118,6 @@ function attachWorldBase (
       worldAc.abort()
       activeWorlds.delete(mocker)
       mocker.unuse(...registeredBehaviors)
-      mocker.stop()
     },
   }
 
@@ -127,7 +129,6 @@ function attachWorldBase (
     worldAc.abort()
     activeWorlds.delete(mocker)
     mocker.unuse(...registeredBehaviors)
-    mocker.stop()
     throw err
   }
 
