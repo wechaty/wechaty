@@ -65,6 +65,10 @@ class Mocker {
   protected worldBehaviorList        : WorldBehavior[]
   protected cleanupFns               : Array<{ behavior: WorldBehavior; fn: WorldStop }>
   #started                           = false
+  #rollbackFrames                    : Array<{
+    behaviors: Set<WorldBehavior>
+    cleanups: Set<{ behavior: WorldBehavior; fn: WorldStop }>
+  }> = []
 
   protected _puppet?: PuppetMock
 
@@ -127,23 +131,45 @@ class Mocker {
   use (...behaviorList: WorldBehavior[]): this {
     log.verbose('Mocker', 'use(%s)', behaviorList.length)
 
-    const prevBehaviorLen = this.worldBehaviorList.length
-    const prevCleanupLen = this.cleanupFns.length
+    const frame = {
+      behaviors: new Set<WorldBehavior>(behaviorList),
+      cleanups: new Set<{ behavior: WorldBehavior; fn: WorldStop }>(),
+    }
+    this.#rollbackFrames.push(frame)
+    for (const parent of this.#rollbackFrames) {
+      for (const b of behaviorList) parent.behaviors.add(b)
+    }
     this.worldBehaviorList.push(...behaviorList)
-    if (this.#started) {
-      try {
+    try {
+      if (this.#started) {
         for (const behavior of behaviorList) {
           log.verbose('Mocker', 'use() starting behavior %s', behavior.name)
-          this.cleanupFns.push({ behavior, fn: behavior(this) })
+          const entry = { behavior, fn: behavior(this) }
+          for (const parent of this.#rollbackFrames) {
+            parent.cleanups.add(entry)
+          }
+          this.cleanupFns.push(entry)
         }
-      } catch (err) {
-        this.worldBehaviorList.splice(prevBehaviorLen)
-        const addedCleanups = this.cleanupFns.splice(prevCleanupLen)
-        for (const { fn } of addedCleanups) {
-          try { fn() } catch {}
-        }
-        throw err
       }
+    } catch (err) {
+      for (let i = this.worldBehaviorList.length - 1; i >= 0; i--) {
+        if (frame.behaviors.has(this.worldBehaviorList[i]!)) {
+          this.worldBehaviorList.splice(i, 1)
+        }
+      }
+      const fnsToRun: WorldStop[] = []
+      for (let i = this.cleanupFns.length - 1; i >= 0; i--) {
+        if (frame.cleanups.has(this.cleanupFns[i]!)) {
+          fnsToRun.unshift(this.cleanupFns[i]!.fn)
+          this.cleanupFns.splice(i, 1)
+        }
+      }
+      for (const fn of fnsToRun) {
+        try { fn() } catch {}
+      }
+      throw err
+    } finally {
+      this.#rollbackFrames.pop()
     }
     return this
   }
@@ -186,21 +212,38 @@ class Mocker {
     this.#started = true
 
     const initialBehaviors = [...this.worldBehaviorList]
-    const startBehaviorLen = this.worldBehaviorList.length
-    const startCleanupLen = this.cleanupFns.length
+    const frame = {
+      behaviors: new Set<WorldBehavior>(),
+      cleanups: new Set<{ behavior: WorldBehavior; fn: WorldStop }>(),
+    }
+    this.#rollbackFrames.push(frame)
     try {
       for (const behavior of initialBehaviors) {
         log.verbose('Mocker', 'start() enabling behavior %s', behavior.name)
-        this.cleanupFns.push({ behavior, fn: behavior(this) })
+        const entry = { behavior, fn: behavior(this) }
+        frame.cleanups.add(entry)
+        this.cleanupFns.push(entry)
       }
     } catch (err) {
       this.#started = false
-      this.worldBehaviorList.splice(startBehaviorLen)
-      const addedCleanups = this.cleanupFns.splice(startCleanupLen)
-      for (const { fn } of addedCleanups) {
+      for (let i = this.worldBehaviorList.length - 1; i >= 0; i--) {
+        if (frame.behaviors.has(this.worldBehaviorList[i]!)) {
+          this.worldBehaviorList.splice(i, 1)
+        }
+      }
+      const fnsToRun: WorldStop[] = []
+      for (let i = this.cleanupFns.length - 1; i >= 0; i--) {
+        if (frame.cleanups.has(this.cleanupFns[i]!)) {
+          fnsToRun.unshift(this.cleanupFns[i]!.fn)
+          this.cleanupFns.splice(i, 1)
+        }
+      }
+      for (const fn of fnsToRun) {
         try { fn() } catch {}
       }
       throw err
+    } finally {
+      this.#rollbackFrames.pop()
     }
   }
 

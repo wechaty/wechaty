@@ -12,6 +12,10 @@ import * as PUPPET from 'wechaty-puppet'
 import { createMockWorld } from '../mock/world.ts'
 import { PuppetMock } from '../puppet-mock.ts'
 
+/**
+ * Creates and starts a `PuppetMock` + `MockWorld` seeded with `alice`, `bob`,
+ * and a shared `room`, registering `t.after()` cleanup.
+ */
 async function startWorld (t: TestContext) {
   const puppet = new PuppetMock()
   const world = await createMockWorld(puppet)

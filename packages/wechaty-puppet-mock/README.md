@@ -46,12 +46,11 @@ wechaty.start()
 ```ts
 import {
   PuppetMock,
-  Mocker,
-  SimpleWorldBehavior,
+  mock,
 }                     from 'wechaty-puppet-mock'
 
-const mocker = new Mocker()
-mocker.use(SimpleWorldBehavior())
+const mocker = new mock.Mocker()
+mocker.use(mock.SimpleWorldBehavior())
 
 const puppet = new PuppetMock({ mocker })
 const wechaty = new Wechaty({ puppet })

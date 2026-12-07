@@ -88,7 +88,11 @@ class PuppetMock extends PUPPET.Puppet {
     log.verbose('PuppetMock', 'onStart()')
     setTimeout(() => {
       if (!signal?.aborted) {
-        this.mocker.start()
+        try {
+          this.mocker.start()
+        } catch (err) {
+          this.emit('error', err instanceof Error ? err : new Error(String(err)))
+        }
       }
     }, 0)
   }
@@ -100,7 +104,7 @@ class PuppetMock extends PUPPET.Puppet {
       clearInterval(this.loopTimer)
     }
 
-    setTimeout(() => this.mocker.stop(), 0)
+    this.mocker.stop()
   }
 
   override ding (data?: string): void {

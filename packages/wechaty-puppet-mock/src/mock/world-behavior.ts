@@ -33,12 +33,6 @@ export const SimpleWorldBehavior = (): WorldBehavior => {
 
     const taskList: (() => void)[] = []
     const loop = () => taskList.forEach(task => task())
-    const timer = setInterval(loop, 5000)
-
-    const SimpleWorldBehaviorStop: WorldStop = () => {
-      log.verbose('SimpleWorldBehavior', 'SimpleWorldBehaviorStop()')
-      clearInterval(timer)
-    }
 
     mocker.scan('https://github.com/wechaty/wechaty-puppet-mock', PUPPET.types.ScanStatus.Waiting)
 
@@ -59,6 +53,13 @@ export const SimpleWorldBehavior = (): WorldBehavior => {
         contact.say().to()
       }
     })
+
+    const timer = setInterval(loop, 5000)
+
+    const SimpleWorldBehaviorStop: WorldStop = () => {
+      log.verbose('SimpleWorldBehavior', 'SimpleWorldBehaviorStop()')
+      clearInterval(timer)
+    }
 
     return SimpleWorldBehaviorStop
   }

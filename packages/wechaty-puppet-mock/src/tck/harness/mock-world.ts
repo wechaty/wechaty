@@ -1,5 +1,5 @@
 /**
- * Deprecated re-export of `createMockWorld` for backwards compatibility.
+ * Re-export of `createMockWorld` from `wechaty-puppet-mock` (`mock` namespace).
  *
  * @deprecated Import `createMockWorld` from `wechaty-puppet-mock`
  * (`mock` namespace) instead.

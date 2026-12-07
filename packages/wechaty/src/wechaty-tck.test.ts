@@ -1,6 +1,6 @@
 /**
  * Full-stack Wechaty TCK scenarios and real-world chatbot automation recipes
- * powered by `wechaty-puppet-mock/tck` (`createMockWorld`).
+ * powered by `wechaty-puppet-mock` (`mock.createMockWorld`).
  *
  * Why this file exists:
  * Verifies the complete `Wechaty` -> `PuppetMock` -> `PuppetAbstract` stack
@@ -22,8 +22,12 @@ import {
  * Seeds `alice`, `bob`, and `room` on a generalized `MockWorld` for Wechaty's
  * full-stack TCK and automation recipe tests.
  */
-const createTestWorld = async (puppet: PuppetMock) => {
+const createTestWorld = async (
+  t: { after: (fn: () => Promise<void> | void) => void },
+  puppet: PuppetMock,
+) => {
   const world = await mock.createMockWorld(puppet)
+  t.after(async () => { await world[Symbol.asyncDispose]() })
   const alice = world.ensureContact({
     handle: 'alice_wx',
     id: 'alice',
@@ -73,7 +77,7 @@ const registerStop = (
 describe('Wechaty TCK: Public API & Chatbot Automation Recipes', () => {
   test('Public API: ContactSelf, Contact, Tag, Room, Friendship & useScoped()', async (t) => {
     const puppet = new PuppetMock()
-    const { alice, bob, room, loginReady } = await createTestWorld(puppet)
+    const { alice, bob, room, loginReady } = await createTestWorld(t, puppet)
     const bot = new Wechaty({ puppet })
 
     const lifecycleLog: string[] = []
@@ -119,7 +123,7 @@ describe('Wechaty TCK: Public API & Chatbot Automation Recipes', () => {
 
   test('Recipe 1: Ding-Dong Responder', async (t) => {
     const puppet = new PuppetMock()
-    const { botUser, alice, loginReady } = await createTestWorld(puppet)
+    const { botUser, alice, loginReady } = await createTestWorld(t, puppet)
     const bot = new Wechaty({ puppet })
     registerStop(t, bot, 'Recipe 1')
 
@@ -154,7 +158,7 @@ describe('Wechaty TCK: Public API & Chatbot Automation Recipes', () => {
 
   test('Recipe 2: Room Greeter & Anti-Spam Recall/Kick', async (t) => {
     const puppet = new PuppetMock()
-    const { bob, room, loginReady } = await createTestWorld(puppet)
+    const { bob, room, loginReady } = await createTestWorld(t, puppet)
     const bot = new Wechaty({ puppet })
     registerStop(t, bot, 'Recipe 2')
 
@@ -207,7 +211,7 @@ describe('Wechaty TCK: Public API & Chatbot Automation Recipes', () => {
 
   test('Recipe 3: Auto-Accept Friendship & Group Onboarding', async (t) => {
     const puppet = new PuppetMock()
-    const { mocker, bob, room, loginReady } = await createTestWorld(puppet)
+    const { mocker, bob, room, loginReady } = await createTestWorld(t, puppet)
     const bot = new Wechaty({ puppet })
     registerStop(t, bot, 'Recipe 3')
 
@@ -260,7 +264,7 @@ describe('Wechaty TCK: Public API & Chatbot Automation Recipes', () => {
 
   test('Recipe 4: Cross-Chat Forwarder', async (t) => {
     const puppet = new PuppetMock()
-    const { botUser, alice, room, loginReady } = await createTestWorld(puppet)
+    const { botUser, alice, room, loginReady } = await createTestWorld(t, puppet)
     const bot = new Wechaty({ puppet })
     registerStop(t, bot, 'Recipe 4')
 
@@ -297,7 +301,7 @@ describe('Wechaty TCK: Public API & Chatbot Automation Recipes', () => {
 
   test('Recipe 5: AI Agent Stream Consumer with AbortController', async (t) => {
     const puppet = new PuppetMock()
-    const { botUser, alice, loginReady } = await createTestWorld(puppet)
+    const { botUser, alice, loginReady } = await createTestWorld(t, puppet)
     const bot = new Wechaty({ puppet })
     registerStop(t, bot, 'Recipe 5')
 
