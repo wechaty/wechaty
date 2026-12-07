@@ -1,6 +1,17 @@
 # Silicon Huan consumer. Setup and native review behavior: docs/silicon-huan.md.
 name: Huanˢⁱ ⚡
 on:
+  # Include stacked PRs. The job checks out the default branch, never the PR merge ref.
+  pull_request:
+    types: [opened, reopened, ready_for_review, synchronize]
+  issues:
+    types: [opened]
+  issue_comment:
+    types: [created]
+  pull_request_review_comment:
+    types: [created]
+  pull_request_review:
+    types: [submitted]
   workflow_dispatch:
     inputs:
       number:
@@ -39,8 +50,8 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          # Exercise the reviewed action from this disposable dispatch commit.
-          ref: ${{ github.workflow_sha }}
+          # Pin the reviewed action commit for this disposable pre-merge test.
+          ref: e9234697133cc15c866b6ba2047cefa96d884f5c
           persist-credentials: false
       - uses: ./.github/actions/silicon
         with:
