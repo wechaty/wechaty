@@ -12,7 +12,8 @@
  */
 
 import type { Contact, Room, Wechaty } from 'wechaty'
-import type { mock } from 'wechaty-puppet-mock'
+
+import type { TCKMockWorld } from './mock-world.ts'
 
 /**
  * Isolated (or shared-session) TCK execution handle with `AsyncDisposable` cleanup.
@@ -21,14 +22,14 @@ export interface WechatyTCKSession extends AsyncDisposable {
   /** Bot instance under test. */
   bot: Wechaty
   /** Present for simulated puppets; never exposes `Puppet`. */
-  world?: mock.TCKMockWorld
+  world?: TCKMockWorld
   /**
    * Executes either the `mock` callback (simulated) or `onPrompt` (real puppet)
    * and bounds `wait` with `withWatchdog()`.
    */
   act: <T>(opts: {
     prompt: string
-    mock?: (world: mock.TCKMockWorld) => Promise<void> | void
+    mock?: (world: TCKMockWorld) => Promise<void> | void
     wait: Promise<T>
   }) => Promise<T>
 }

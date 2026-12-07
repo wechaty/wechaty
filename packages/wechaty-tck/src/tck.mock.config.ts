@@ -7,15 +7,16 @@
  */
 
 import { types, Wechaty } from 'wechaty'
-import { PuppetMock, mock } from 'wechaty-puppet-mock'
+import { PuppetMock } from 'wechaty-puppet-mock'
 
 import { invokeAdapterPrompt, withWatchdog } from './helpers.ts'
+import { createTCKMockWorld } from './mock-world.ts'
 import type { WechatyTCKAdapter } from './types.ts'
 
 const mockConfig: WechatyTCKAdapter = {
   createSession: async ({ autoLogin = true } = {}) => {
     const puppet = new PuppetMock()
-    const world = await mock.createTCKMockWorld(puppet)
+    const world = await createTCKMockWorld(puppet)
     const bot = new Wechaty({ puppet })
     const ac = new AbortController()
 

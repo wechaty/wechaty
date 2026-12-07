@@ -18,6 +18,10 @@ export {
   waitForMessage,
   withWatchdog,
 } from './helpers.ts'
+export {
+  createTCKMockWorld,
+  type TCKMockWorld,
+} from './mock-world.ts'
 export { default as mockConfig } from './tck.mock.config.ts'
 export type {
   WechatyTCKAdapter,
