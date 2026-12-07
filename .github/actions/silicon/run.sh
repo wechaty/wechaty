@@ -38,7 +38,9 @@ unset pw
 for attempt in {1..8}; do
   if printf 'ready' | timeout --kill-after=1s 1s secret-tool store \
     --label='Silicon readiness probe' service silicon-readiness 2>/dev/null; then
-    timeout --kill-after=1s 2s secret-tool clear service silicon-readiness
+    if ! timeout --kill-after=1s 2s secret-tool clear service silicon-readiness; then
+      echo '::warning::Could not clear the keyring readiness probe. Continuing with the private keyring.'
+    fi
     break
   fi
   if [[ "$attempt" == 8 ]]; then

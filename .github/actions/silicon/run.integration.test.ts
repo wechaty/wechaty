@@ -7,7 +7,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { spawnSync } from 'node:child_process'
 
-for (const failure of ['', 'agent', 'auth', 'readiness']) {
+for (const failure of ['', 'agent', 'auth', 'readiness', 'probe-cleanup']) {
   test(`launcher ${failure || 'success'} preserves privacy and cleans temporary state`, { skip: process.platform === 'win32' && 'Bash launcher runs on Ubuntu' }, () => {
     const root = mkdtempSync(join(tmpdir(), 'silicon-test-'))
     const bin = join(root, 'bin'), temp = join(root, 'temp'), log = join(root, 'calls')
@@ -17,7 +17,10 @@ for (const failure of ['', 'agent', 'auth', 'readiness']) {
       'dbus-launch': ':',
       'gnome-keyring-daemon': 'cat >/dev/null',
       'secret-tool': `cat >/dev/null
-        if [ "$1" = clear ]; then exit 0; fi
+        if [ "$1" = clear ]; then
+          if [ "$*" = 'clear service silicon-readiness' ] && [ "$FAILURE" = probe-cleanup ]; then exit 10; fi
+          exit 0
+        fi
         case "$*" in
           *silicon-readiness*)
             printf 'probe\\n' >> "$CALLS"
@@ -57,7 +60,11 @@ for (const failure of ['', 'agent', 'auth', 'readiness']) {
         },
       })
       assert.ifError(result.error)
-      assert.equal(result.status, failure === 'auth' ? 8 : failure ? 1 : 0)
+      const expectedStatus = { '': 0, agent: 1, auth: 8, readiness: 1, 'probe-cleanup': 0 }
+      assert.equal(result.status, expectedStatus[failure])
+      if (failure === 'probe-cleanup') {
+        assert.match(result.stdout, /::warning::Could not clear the keyring readiness probe/)
+      }
       assert.deepEqual(readdirSync(temp), [])
       assert.doesNotMatch(result.stdout + result.stderr, /subscription-test-secret|sensitive-session-output|installation-test-token/)
       const calls = readFileSync(log, 'utf8')
