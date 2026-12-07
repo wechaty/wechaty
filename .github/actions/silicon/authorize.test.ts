@@ -1,0 +1,106 @@
+/** Public authorization contracts: no privileged execution without every required human grant. */
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { authorize } from './authorize.ts'
+
+/** Supply API boundary responses and observe only published authorization/context. */
+function fixture(eventName = 'issue_comment', options = {}) {
+  const output = {}, checked = []
+  const pr = { state: 'open', draft: false, user: { login: 'author', type: 'User' },
+    head: { sha: 'head', repo: { full_name: 'owner/repo' } }, base: { sha: 'base' }, ...options.pr }
+  const user = { login: 'human', type: 'User' }
+  const source = { user, body: '@huan review focus', html_url: 'request', ...options.source }
+  const issue = { number: 1, html_url: 'target', ...(options.issueOnly ? {} : { pull_request: {} }) }
+  const payload = { sender: user, ...(eventName === 'pull_request_target' ? { pull_request: { number: 1, ...pr } }
+    : eventName === 'workflow_dispatch' ? {} : { issue, [eventName === 'issues' ? 'issue' : eventName === 'pull_request_review' ? 'review' : 'comment']: eventName === 'issues' ? { ...issue, ...source } : source }), ...options.payload }
+  const api = async () => ({ data: pr })
+  return { output, checked, pr, args: {
+    context: { repo: { owner: 'owner', repo: 'repo' }, eventName, payload, actor: 'human' },
+    env: { GITHUB_TRIGGERING_ACTOR: 'rerunner', GITHUB_RUN_ATTEMPT: '1', INPUT_NUMBER: '1', ...options.env },
+    core: { setOutput: (k, v) => { output[k] = v }, notice: () => {} },
+    github: { rest: {
+      repos: { getCollaboratorPermissionLevel: async ({ username }) => {
+        checked.push(username)
+        if (options.apiError) throw new Error('API unavailable')
+        return { data: { permission: options.denied === username ? 'read' : 'write' } }
+      }, get: async () => ({ data: { default_branch: 'main' } }), getBranch: async () => ({ data: { commit: { sha: 'main' } } }) },
+      issues: { get: async () => ({ data: issue }) }, pulls: { get: api },
+    } },
+  } }
+}
+
+for (const event of ['issue_comment', 'issues', 'pull_request_review_comment', 'pull_request_review']) {
+  test(`${event}: human mention resolves requested review`, async () => {
+    const f = fixture(event); await authorize(f.args)
+    assert.equal(f.output.authorized, 'true'); assert.equal(f.output.mode, 'review')
+    assert.equal(f.output.task, 'focus'); assert.equal(f.output.sha, 'head')
+    assert.deepEqual(f.checked, ['human', 'rerunner'])
+  })
+}
+for (const body of ['@huanx review', 'text @huan review', '@huan: review']) {
+  test(`reject unrelated mention ${body}`, async () => {
+    const f = fixture('issue_comment', { source: { body } }); await authorize(f.args)
+    assert.deepEqual(f.output, {}); assert.deepEqual(f.checked, [])
+  })
+}
+test('case, whitespace and review keyword boundary', async () => {
+  for (const [body, mode] of [['@HUAN\nReViEw focus', 'review'], ['@huan reviewer task', 'interaction']]) {
+    const f = fixture('issue_comment', { source: { body } }); await authorize(f.args)
+    assert.equal(f.output.mode, mode)
+  }
+})
+test('custom mention is a literal prefix', async () => {
+  const f = fixture('issue_comment', { source: { body: '@h. review' }, env: { MENTION: '@h.' } })
+  await authorize(f.args); assert.equal(f.output.authorized, 'true')
+  const g = fixture('issue_comment', { source: { body: '@hX review' }, env: { MENTION: '@h.' } })
+  await authorize(g.args); assert.deepEqual(g.output, {})
+})
+for (const denied of ['human', 'rerunner']) {
+  test(`reject unauthorized ${denied}`, async () => {
+    const f = fixture('issue_comment', { denied }); await assert.rejects(authorize(f.args), /write permission/)
+    assert.deepEqual(f.output, {})
+  })
+}
+test('API errors fail closed', async () => {
+  const f = fixture('issue_comment', { apiError: true }); await assert.rejects(authorize(f.args), /API unavailable/)
+  assert.deepEqual(f.output, {})
+})
+test('automatic author and sender and rerunner require grants', async () => {
+  const f = fixture('pull_request_target'); await authorize(f.args)
+  assert.equal(f.output.authorized, 'true'); assert.deepEqual(f.checked, ['human', 'rerunner', 'author'])
+  for (const denied of ['human', 'rerunner', 'author']) {
+    const g = fixture('pull_request_target', { denied }); await authorize(g.args); assert.deepEqual(g.output, {})
+  }
+})
+for (const pr of [{ draft: true }, { user: { login: 'bot', type: 'Bot' } }, { head: { sha: 'head', repo: { full_name: 'fork/repo' } } }]) {
+  test(`skip ineligible automatic PR ${JSON.stringify(pr)}`, async () => {
+    const f = fixture('pull_request_target', { pr }); await authorize(f.args)
+    assert.deepEqual(f.output, {}); assert.deepEqual(f.checked, [])
+  })
+}
+test('bot source and bot sender cannot invoke agent', async () => {
+  for (const options of [{ source: { user: { login: 'bot', type: 'Bot' } } }, { payload: { sender: { type: 'Bot' } } }]) {
+    const f = fixture('issue_comment', options); await authorize(f.args); assert.deepEqual(f.output, {})
+  }
+})
+test('fork requested PR rejected', async () => {
+  const f = fixture('issue_comment', { pr: { head: { repo: { full_name: 'fork/repo' } } } })
+  await assert.rejects(authorize(f.args), /Fork/); assert.deepEqual(f.output, {})
+})
+test('obsolete automatic event skips; explicit rerun resolves current comparison', async () => {
+  const f = fixture('pull_request_target'); f.pr.head = { ...f.pr.head, sha: 'new' }
+  await authorize(f.args); assert.deepEqual(f.output, {})
+  f.args.env.GITHUB_RUN_ATTEMPT = '2'; await authorize(f.args); assert.equal(f.output.sha, 'new')
+})
+test('dispatch semantics and invalid targets', async () => {
+  for (const [env, issueOnly, error] of [
+    [{ INPUT_NUMBER: '0' }, false, /Invalid/],
+    [{ INPUT_MODE: 'review' }, true, /requires a pull/],
+    [{ INPUT_MODE: 'interaction' }, true, /requires a task/],
+  ]) {
+    const f = fixture('workflow_dispatch', { env, issueOnly }); await assert.rejects(authorize(f.args), error)
+    assert.deepEqual(f.output, {})
+  }
+  const f = fixture('workflow_dispatch', { issueOnly: true, env: { INPUT_TASK: 'investigate' } })
+  await authorize(f.args); assert.equal(f.output.mode, 'interaction'); assert.equal(f.output.sha, 'main')
+})

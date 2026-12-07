@@ -31,6 +31,7 @@ jobs:
         cache: 'npm'
         cache-dependency-path: package-lock.json
     - run: npm ci
+    - run: npm run test:silicon
     - run: npm test
       env:
         CI: true
@@ -70,6 +71,7 @@ jobs:
     - run: npm ci
     - name: Export Node executable for subprocess fixtures
       run: echo "NODE_BINARY=$(command -v node)" >> "$GITHUB_ENV"
+    - run: npm run test:silicon:deno
     - run: npm run test:unit:deno
     - name: Verify native test failure exit
       run: |

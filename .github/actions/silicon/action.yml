@@ -1,0 +1,87 @@
+name: Silicon
+description: Authorize, prepare and launch an autonomous repository engineering teammate
+inputs:
+  app-client-id:
+    description: Repository GitHub App client ID
+    required: true
+  app-private-key:
+    description: App key used only by the token action, never the agent
+    required: true
+  antigravity-auth:
+    description: Ephemeral subscription authentication JSON
+    required: true
+  agent-name:
+    description: Agent identity
+    default: Huanˢⁱ ⚡
+  mention:
+    description: Request prefix (consumer event filters must agree)
+    default: '@huan'
+  model:
+    description: Optional Antigravity model
+  prompt:
+    description: Additional trusted task policy
+  agy-installer-sha256:
+    description: Reviewed SHA256 of the Antigravity CLI installer
+    required: true
+  github-mcp-image:
+    description: Official GitHub MCP image pinned by sha256 digest
+    required: true
+runs:
+  using: composite
+  steps:
+    - id: context
+      uses: actions/github-script@v8
+      env:
+        INPUT_NUMBER: ${{ github.event.inputs.number }}
+        INPUT_TASK: ${{ github.event.inputs.task }}
+        INPUT_MODE: ${{ github.event.inputs.mode }}
+        MENTION: ${{ inputs.mention }}
+        ACTION_PATH: ${{ github.action_path }}
+      with:
+        script: |
+          const { pathToFileURL } = await import('node:url')
+          const { authorize } = await import(pathToFileURL(`${process.env.ACTION_PATH}/authorize.ts`).href)
+          await authorize({ github, context, core, env: process.env })
+    - id: app-token
+      if: steps.context.outputs.authorized == 'true'
+      uses: actions/create-github-app-token@v3
+      with:
+        client-id: ${{ inputs.app-client-id }}
+        private-key: ${{ inputs.app-private-key }}
+        owner: ${{ github.repository_owner }}
+        repositories: ${{ github.event.repository.name }}
+        # Requested tasks preserve existing installation grants; automatic runs are narrow.
+        permission-contents: ${{ github.event_name == 'pull_request_target' && 'read' || '' }}
+        permission-pull-requests: ${{ github.event_name == 'pull_request_target' && 'write' || '' }}
+        permission-issues: ${{ github.event_name == 'pull_request_target' && 'write' || '' }}
+    - uses: actions/setup-node@v5
+      if: steps.context.outputs.authorized == 'true'
+      with:
+        node-version: '26'
+    - name: Prepare engineering tools
+      if: steps.context.outputs.authorized == 'true'
+      shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+        INSTALLER_SHA256: ${{ inputs.agy-installer-sha256 }}
+        MCP_IMAGE: ${{ inputs.github-mcp-image }}
+      run: bash "$ACTION_PATH/prepare.sh"
+    - name: Run agent
+      if: steps.context.outputs.authorized == 'true'
+      shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+        GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        GITHUB_PERSONAL_ACCESS_TOKEN: ${{ steps.app-token.outputs.token }}
+        ANTIGRAVITY_AUTH_JSON: ${{ inputs.antigravity-auth }}
+        ANTIGRAVITY_MODEL: ${{ inputs.model }}
+        AGENT_NAME: ${{ inputs.agent-name }}
+        EXTRA_PROMPT: ${{ inputs.prompt }}
+        TARGET_URL: ${{ steps.context.outputs.target_url }}
+        REQUEST_URL: ${{ steps.context.outputs.request_url }}
+        TASK: ${{ steps.context.outputs.task }}
+        MODE: ${{ steps.context.outputs.mode }}
+        HEAD_SHA: ${{ steps.context.outputs.sha }}
+        BASE_SHA: ${{ steps.context.outputs.base }}
+        MCP_IMAGE: ${{ inputs.github-mcp-image }}
+      run: bash "$ACTION_PATH/run.sh"

@@ -11,9 +11,9 @@ permissions: {}
 jobs:
   reconcile:
     if: >-
-      github.event_name == 'push' ||
+      vars.SILICON_V2_CUTOVER != 'ready' && (github.event_name == 'push' ||
       (github.event.pull_request.head.repo.full_name == github.repository &&
-       (github.event.action != 'edited' || github.event.changes.base != null))
+       (github.event.action != 'edited' || github.event.changes.base != null)))
     concurrency:
       group: huan-reconcile-${{ github.event.pull_request.number || 'main' }}
       cancel-in-progress: false

@@ -36,7 +36,7 @@ env:
 jobs:
   authorize:
     if: >-
-      github.event_name == 'workflow_dispatch' ||
+      (vars.SILICON_V2_CUTOVER != 'ready') && (github.event_name == 'workflow_dispatch' ||
       (github.event_name == 'pull_request' &&
        github.event.pull_request.head.repo.full_name == github.repository &&
        !github.event.pull_request.draft &&
@@ -44,7 +44,7 @@ jobs:
        github.event.sender.type == 'User') ||
       (github.event.sender.type != 'Bot' &&
        (startsWith(github.event.comment.body, '@huan') || startsWith(github.event.review.body, '@huan') ||
-        (github.event_name == 'issues' && startsWith(github.event.issue.body, '@huan'))))
+        (github.event_name == 'issues' && startsWith(github.event.issue.body, '@huan')))))
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
