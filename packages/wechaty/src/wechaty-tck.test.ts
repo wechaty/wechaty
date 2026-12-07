@@ -18,6 +18,10 @@ import {
   type Contact,
 } from './mods/browser.ts'
 
+/**
+ * Seeds `alice`, `bob`, and `room` on a generalized `MockWorld` for Wechaty's
+ * full-stack TCK and automation recipe tests.
+ */
 const createTestWorld = async (puppet: PuppetMock) => {
   const world = await mock.createMockWorld(puppet)
   const alice = world.ensureContact({

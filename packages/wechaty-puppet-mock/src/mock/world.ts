@@ -123,6 +123,9 @@ export async function createMockWorld (
     },
     mocker,
     use (...behaviors: WorldBehavior[]) {
+      if (disposed || worldAc.signal.aborted) {
+        throw new Error('MockWorld has already been disposed')
+      }
       registeredBehaviors.push(...behaviors)
       mocker.use(...behaviors)
       return this
