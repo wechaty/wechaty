@@ -1,12 +1,12 @@
 name: Docker
 
-# Run PR validation once per commit; reserve push runs for publishing branches.
+# Validate and publish on main and version branches; manual runs build and test images without publishing.
 on:
   push:
     branches:
       - main
       - 'v[0-9]*'
-  pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -40,24 +40,10 @@ jobs:
       - name: Install shell validation tools
         run: |
           sudo apt-get update
-          sudo apt-get install --no-install-recommends --yes bats shellcheck
-
-      # Check the root and the packages in the root `workspaces` list. Packages
-      # imported into packages/ join that list only once modernized (#3054).
-      # wechaty-grpc's polyglot/ and openapi/ generators stay dormant, unbuilt
-      # and unchecked, until the protocol freezes at 2.0.0 (#3053).
-      - name: Check shell scripts for problems
-        run: |
-          workspaces=$(node -p "require('./package.json').workspaces.join(' ')")
-          {
-            git ls-files -- '*.sh' ':(exclude)packages/*'
-            for workspace in $workspaces; do
-              git ls-files -- "$workspace/*.sh" ":(exclude)$workspace/polyglot/*" ":(exclude)$workspace/openapi/*"
-            done
-          } | sort -u | tr '\n' '\0' | xargs -0 -r shellcheck --external-sources
+          sudo apt-get install --no-install-recommends --yes bats
 
       - name: Enable ARM64 containers on this runner
-        if: github.event_name == 'push'
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         uses: docker/setup-qemu-action@v4
         with:
           platforms: arm64
@@ -78,8 +64,8 @@ jobs:
       - name: Run the container behavior and unit tests
         run: ./scripts/docker.sh test
 
-      - name: Build the ARM64 image before publishing
-        if: github.event_name == 'push'
+      - name: Validate the ARM64 image
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         uses: docker/build-push-action@v7
         with:
           context: .

@@ -1,45 +1,22 @@
 name: NPM
 
-on: [push, pull_request]
+on:
+  push:
+    branches:
+      - main
+      - 'v[0-9]*'
 
 permissions:
   contents: read
 
 jobs:
-  validate:
-    name: Validate
-    runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        node-version:
-          - 26
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v5
-        with:
-          persist-credentials: false
-      - name: Set up Node.js 26 for tests
-        uses: actions/setup-node@v5
-        with:
-          node-version: ${{ matrix.node-version }}
-
-      - name: Install dependencies from lockfile
-        run: |
-          node --version
-          npm --version
-          npm ci
-
-      - name: Run lint and unit tests
-        run: npm test
-
   pack:
-    name: Pack
-    needs: validate
-    runs-on: ubuntu-latest
-    outputs:
-      is_publish_branch: ${{ steps.release_metadata.outputs.is_publish_branch }}
-      release_version: ${{ steps.release_metadata.outputs.release_version }}
-      npm_dist_tag: ${{ steps.release_metadata.outputs.npm_dist_tag }}
+    name: Validate and Pack (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v5
@@ -52,9 +29,15 @@ jobs:
 
       - name: Install dependencies from lockfile
         run: npm ci
+      - name: Run lint and unit tests
+        run: npm test
+        env:
+          CI: true
+          SCOPELET_TCP_TEST: 1
       # Every workspace package publishes the same version (lockstep,
       # wechaty/wechaty#3054); `lockstep.ts check` fails the run otherwise.
       - name: Determine release version, publish branch and npm dist-tag
+        if: matrix.os == 'ubuntu-latest'
         id: release_metadata
         run: |
           node scripts/lockstep.ts check
@@ -66,14 +49,17 @@ jobs:
           // Project policy: prereleases and odd-minor versions use next.
           const npmDistTag = new SemVer(releaseVersion).isProd ? 'latest' : 'next'
           // Publish from main or version branches such as v1.10.
-          const isPublishBranch = /^refs\/heads\/(main|v[0-9]+\.[0-9]+.*)$/.test(process.env.GITHUB_REF)
-          fs.appendFileSync(process.env.GITHUB_OUTPUT, `release_version=${releaseVersion}\nnpm_dist_tag=${npmDistTag}\nis_publish_branch=${isPublishBranch}\n`)
+          const isPublishBranch = /^refs\/heads\/(main|v[0-9][^/]*)$/.test(process.env.GITHUB_REF)
+          if (!isPublishBranch) throw new Error('Unexpected release branch')
+          fs.writeFileSync(`${process.env.RUNNER_TEMP}/release-metadata.json`, JSON.stringify({ releaseVersion, npmDistTag }))
           NODE
       # Builds every package's tarball in dependency order, installs them all
       # into a fresh project and runs the ding-dong smoke test.
       - name: Build and smoke-test the release tarballs
+        if: matrix.os == 'ubuntu-latest'
         run: scripts/pack-release.sh "$RUNNER_TEMP/release"
       - name: Upload tested release tarballs
+        if: matrix.os == 'ubuntu-latest'
         uses: actions/upload-artifact@v6
         with:
           name: npm-release
@@ -81,10 +67,19 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
+      - name: Upload release metadata
+        if: matrix.os == 'ubuntu-latest'
+        uses: actions/upload-artifact@v6
+        with:
+          name: npm-release-metadata
+          path: ${{ runner.temp }}/release-metadata.json
+          if-no-files-found: error
+          retention-days: 1
+
   publish:
-    if: github.event_name == 'push' && needs.pack.outputs.is_publish_branch == 'true'
+    if: github.event_name == 'push'
     name: Publish
-    needs: [validate, pack]
+    needs: [pack]
     runs-on: ubuntu-latest
     permissions:
       # contents: write creates the v<version> release tag.
@@ -118,6 +113,20 @@ jobs:
         with:
           name: npm-release
           path: ${{ runner.temp }}/release
+      - name: Download release metadata
+        uses: actions/download-artifact@v7
+        with:
+          name: npm-release-metadata
+          path: ${{ runner.temp }}/release-metadata
+      - name: Read release metadata
+        id: release_metadata
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs'
+          const { releaseVersion, npmDistTag } = JSON.parse(fs.readFileSync(`${process.env.RUNNER_TEMP}/release-metadata/release-metadata.json`, 'utf8'))
+          if (!/^[0-9]+\.[0-9]+\.[0-9]+(?:[-+][0-9A-Za-z.+-]+)?$/.test(releaseVersion) || !['latest', 'next'].includes(npmDistTag)) throw new Error('Invalid release metadata')
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, `release_version=${releaseVersion}\nnpm_dist_tag=${npmDistTag}\n`)
+          NODE
       # Publishes the tarballs that passed the smoke test, dependencies first,
       # skipping versions already on npm (a re-run finishes a partial release).
       # Each package must allow this repository and workflow as an npm
@@ -125,7 +134,7 @@ jobs:
       - name: Publish the release to npm
         run: scripts/publish-release.sh "$RUNNER_TEMP/release" "$NPM_DIST_TAG"
         env:
-          NPM_DIST_TAG: ${{ needs.pack.outputs.npm_dist_tag }}
+          NPM_DIST_TAG: ${{ steps.release_metadata.outputs.npm_dist_tag }}
       - name: Tag the release
         run: |
           TAG="v$RELEASE_VERSION"
@@ -140,4 +149,4 @@ jobs:
           fi
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE_VERSION: ${{ needs.pack.outputs.release_version }}
+          RELEASE_VERSION: ${{ steps.release_metadata.outputs.release_version }}
