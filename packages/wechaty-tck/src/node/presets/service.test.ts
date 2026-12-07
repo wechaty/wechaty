@@ -1,11 +1,11 @@
 /**
  * Colocated unit tests for the Node/Deno `service` preset (`src/node/presets/service.ts`)
- * and `bin/wechaty-tck.ts` CLI preset/stdin flows.
+ * and `bin/wechaty-tck.ts` CLI `--preset` / `--config -` piping.
  *
  * Why this module exists:
  * Exercises `createSession({ autoLogin: true | false })`, role finders,
  * `session.act()` over ConnectRPC, standalone `dispose()` `os.homedir`
- * restoration, `teardown()`, and `--preset` / `--config -` CLI piping.
+ * restoration, `teardown()`, and bounded `--preset` / `--config -` CLI execution.
  */
 
 import assert from 'node:assert/strict'
@@ -19,12 +19,27 @@ import { fileURLToPath } from 'node:url'
 import { waitForMessage } from '../../helpers.ts'
 import servicePreset from './service.ts'
 
-async function runNode (args: string[], cwd: string): Promise<string> {
+async function runNode (
+  args: string[],
+  cwd: string,
+  opts: { stdin?: string; timeoutMs?: number } = {},
+): Promise<string> {
   return new Promise((resolve, reject) => {
-    execFile(process.execPath, args, { cwd }, (err, stdout) => {
-      if (err) reject(err)
-      else resolve(stdout)
-    })
+    const child = execFile(
+      process.execPath,
+      args,
+      { cwd, timeout: opts.timeoutMs ?? 15_000 },
+      (err, stdout, stderr) => {
+        if (err) {
+          reject(new Error(`${err.message}\nstderr: ${stderr}`, { cause: err }))
+        } else {
+          resolve(stdout)
+        }
+      },
+    )
+    if (opts.stdin !== undefined) {
+      child.stdin?.end(opts.stdin)
+    }
   })
 }
 
@@ -94,15 +109,28 @@ describe('wechaty-tck service preset', () => {
     assert.equal(fs.existsSync(isolatedHome), false)
   })
 
-  test('CLI --preset mock emits standalone config with wechaty-tck imports', async (t) => {
+  test('CLI --preset mock and --preset service | --config - execute cleanly from external cwd', async (t) => {
     if ('Deno' in globalThis) {
       t.skip('execFile node CLI check runs under Node.js')
       return
     }
     const pkgRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..')
     const cli = path.join(pkgRoot, 'bin', 'wechaty-tck.ts')
-    const stdout = await runNode([cli, '--preset', 'mock'], pkgRoot)
-    assert.match(stdout, /from 'wechaty-tck'/)
-    assert.match(stdout, /export default mockPreset/)
+
+    const mockSource = await runNode([cli, '--preset', 'mock'], pkgRoot, { timeoutMs: 10_000 })
+    assert.match(mockSource, /from 'wechaty-tck'/)
+    assert.match(mockSource, /export default mockPreset/)
+
+    const serviceSource = await runNode([cli, '--preset', 'service'], pkgRoot, { timeoutMs: 10_000 })
+    assert.match(serviceSource, /from 'wechaty-tck'/)
+    assert.match(serviceSource, /export default servicePreset/)
+
+    // Feed --preset service into --config - from os.tmpdir() to verify registerHooks bare-specifier resolution.
+    const output = await runNode([cli, '--config', '-', '--grep', 'MSG-TEXT-01'], os.tmpdir(), {
+      stdin: serviceSource,
+      timeoutMs: 20_000,
+    })
+    assert.match(output, /Wechaty TCK Scorecard \(PuppetService \(ConnectRPC\)\)/)
+    assert.match(output, /Passed: 1 \| Failed: 0 \|.*Pass Ratio: 100%/)
   })
 })
