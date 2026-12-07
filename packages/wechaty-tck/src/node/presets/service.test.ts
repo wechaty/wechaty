@@ -1,28 +1,28 @@
 /**
- * Colocated unit tests for the Node/Deno `PuppetService` TCK adapter (`tck.service.config.ts`).
+ * Colocated unit tests for the Node/Deno `service` preset (`src/node/presets/service.ts`).
  *
  * Why this module exists:
  * Exercises `createSession({ autoLogin: true | false })`, role finders,
  * `session.act()` over ConnectRPC, `[Symbol.asyncDispose]()`, and `teardown()`
- * in both `npm test` and native Node coverage runs.
+ * in both `npm test` and native Node/Deno coverage runs.
  */
 
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
 
-import { waitForMessage } from '../helpers.ts'
+import { waitForMessage } from '../../helpers.ts'
+import servicePreset from './service.ts'
 
-describe('tck.service.config', () => {
+describe('wechaty-tck service preset', () => {
   test('createSession() starts PuppetService, resolves peer roles, and routes act()', async () => {
-    const { default: serviceConfig } = await import('./tck.service.config.ts')
     try {
-      await using session = await serviceConfig.createSession()
+      await using session = await servicePreset.createSession()
       assert.equal(session.bot.isLoggedIn, true)
 
-      const responder = await serviceConfig.findResponder(session.bot)
-      const accepter = await serviceConfig.findAccepter?.(session.bot)
-      const decliner = await serviceConfig.findDecliner?.(session.bot)
-      const initiator = await serviceConfig.findInitiator?.(session.bot)
+      const responder = await servicePreset.findResponder(session.bot)
+      const accepter = await servicePreset.findAccepter?.(session.bot)
+      const decliner = await servicePreset.findDecliner?.(session.bot)
+      const initiator = await servicePreset.findInitiator?.(session.bot)
       assert.equal(responder.name(), 'Ryan')
       assert.equal(accepter?.name(), 'Anna')
       assert.equal(decliner?.name(), 'Dave')
@@ -49,14 +49,13 @@ describe('tck.service.config', () => {
         ac.abort()
       }
     } finally {
-      await serviceConfig.teardown?.()
+      await servicePreset.teardown?.()
     }
   })
 
   test('createSession({ autoLogin: false }) supports manual loginReady() and disposal', async () => {
-    const { default: serviceConfig } = await import('./tck.service.config.ts')
     try {
-      await using session = await serviceConfig.createSession({ autoLogin: false })
+      await using session = await servicePreset.createSession({ autoLogin: false })
       assert.equal(session.bot.isLoggedIn, false)
       assert.ok(session.world)
       await session.world.loginReady()
@@ -64,7 +63,7 @@ describe('tck.service.config', () => {
       await session.bot.ready()
       assert.equal(session.bot.isLoggedIn, true)
     } finally {
-      await serviceConfig.teardown?.()
+      await servicePreset.teardown?.()
     }
   })
 })

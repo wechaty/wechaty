@@ -17,29 +17,38 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 
 import { setTCKConfig } from '../src/context.ts'
 import { withWatchdog } from '../src/helpers.ts'
-import mockConfig from '../src/tck.mock.config.ts'
+import mockPreset from '../src/presets/mock.ts'
 import type { WechatyTCKAdapter } from '../src/types.ts'
+
+type TCKPresetName = 'mock' | 'service'
 
 interface CliArgs {
   configPath?: string
   grep?: string
   jsonOut?: string
+  preset?: TCKPresetName
 }
 
 /**
- * Parses CLI flags (`--config <path>`, `--grep <regex>`, `--json <path>`),
- * throwing on missing values or invalid `--grep` regular expressions.
+ * Parses CLI flags (`--preset <mock|service>`, `--config <path>`,
+ * `--grep <regex>`, `--json <path>`), throwing on missing values, unknown
+ * presets, conflicting `--preset` + `--config`, or invalid `--grep` regexes.
  */
 function parseArgs (argv: string[]): CliArgs {
   const args: CliArgs = {}
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i]
-    if (arg === '--config' || arg === '--grep' || arg === '--json') {
+    if (arg === '--preset' || arg === '--config' || arg === '--grep' || arg === '--json') {
       const value = argv[++i]
       if (!value) {
         throw new Error(`${arg} requires a value`)
       }
-      if (arg === '--config') args.configPath = value
+      if (arg === '--preset') {
+        if (value !== 'mock' && value !== 'service') {
+          throw new Error(`Invalid --preset "${value}". Expected "mock" or "service".`)
+        }
+        args.preset = value
+      } else if (arg === '--config') args.configPath = value
       else if (arg === '--grep') {
         try {
           // Validate pattern eagerly before starting the test runner.
@@ -54,7 +63,32 @@ function parseArgs (argv: string[]): CliArgs {
       }
     }
   }
+  if (args.preset && args.configPath) {
+    throw new Error('Cannot combine --preset and --config; specify one or the other.')
+  }
   return args
+}
+
+/**
+ * Resolves the `WechatyTCKAdapter` from `--preset` (defaulting to `'mock'`) or `--config <path>`.
+ */
+async function loadAdapter (args: CliArgs): Promise<WechatyTCKAdapter> {
+  if (args.configPath) {
+    const resolved = path.resolve(process.cwd(), args.configPath)
+    const mod = await import(pathToFileURL(resolved).href) as { default?: WechatyTCKAdapter }
+    if (!mod.default) {
+      throw new Error(`TCK config ${args.configPath} must have a default export`)
+    }
+    return mod.default
+  }
+
+  if (args.preset === 'service') {
+    const ext = import.meta.url.endsWith('.js') ? '.js' : '.ts'
+    const { default: servicePreset } = await import(`../src/node/presets/service${ext}`) as { default: WechatyTCKAdapter }
+    return servicePreset
+  }
+
+  return mockPreset
 }
 
 /**
@@ -62,17 +96,9 @@ function parseArgs (argv: string[]): CliArgs {
  * suites, tears down the adapter, and prints the Compatibility Scorecard.
  */
 async function main (): Promise<void> {
-  const { configPath, grep, jsonOut } = parseArgs(process.argv.slice(2))
-  let adapter: WechatyTCKAdapter = mockConfig
-
-  if (configPath) {
-    const resolved = path.resolve(process.cwd(), configPath)
-    const mod = await import(pathToFileURL(resolved).href) as { default?: WechatyTCKAdapter }
-    if (!mod.default) {
-      throw new Error(`TCK config ${configPath} must have a default export`)
-    }
-    adapter = mod.default
-  }
+  const args = parseArgs(process.argv.slice(2))
+  const { grep, jsonOut } = args
+  const adapter = await loadAdapter(args)
 
   setTCKConfig(adapter)
 

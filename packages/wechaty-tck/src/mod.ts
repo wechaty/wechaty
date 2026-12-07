@@ -3,7 +3,7 @@
  *
  * Why this module exists:
  * Exports `WechatyTCKSession`, `WechatyTCKAdapter`, `setTCKConfig`,
- * `getTCKConfig`, `mockConfig`, and portable helpers for custom adapters
+ * `getTCKConfig`, `mockPreset`, and portable helpers for custom adapters
  * across Node.js, Deno, and browsers.
  */
 
@@ -19,10 +19,18 @@ export {
   withWatchdog,
 } from './helpers.ts'
 export {
+  createSimulatedTCKAdapter,
+  type SimulatedRuntimeSession,
+  type SimulatedTCKAdapterOptions,
+} from './mock-adapter.ts'
+export {
   createTCKMockWorld,
   type TCKMockWorld,
 } from './mock-world.ts'
-export { default as mockConfig } from './tck.mock.config.ts'
+export {
+  default as mockConfig,
+  default as mockPreset,
+} from './presets/mock.ts'
 export type {
   WechatyTCKAdapter,
   WechatyTCKSession,

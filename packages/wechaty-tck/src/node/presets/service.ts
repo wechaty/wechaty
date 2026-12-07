@@ -1,11 +1,11 @@
 /**
- * `WechatyTCKAdapter` backed by `PuppetService` + `PuppetServer` + `PuppetMock`
- * over loopback ConnectRPC (Node.js-only due to `node:net`, `node:os`, and `PuppetServer`).
+ * Preset 2 (`service`): `Wechaty` + `PuppetService` connected over loopback
+ * ConnectRPC to a background `PuppetServer` running `PuppetMock` + `TCKMockWorld`.
  *
  * Why this module exists:
- * Verifies the exact same `wechaty-tck` suites over gRPC/ConnectRPC serialization
- * and `PayloadStore` caching, catching RPC/hydration bugs that in-memory
- * `PuppetMock` alone cannot see.
+ * Exercises the exact same `wechaty-tck` suites over gRPC/ConnectRPC
+ * serialization and `PayloadStore` caching (Node.js/Deno-only due to
+ * `node:net`, `node:os`, and `PuppetServer`).
  */
 
 import fs from 'node:fs'
@@ -13,13 +13,14 @@ import net from 'node:net'
 import os from 'node:os'
 import path from 'node:path'
 
-import { types, Wechaty } from 'wechaty'
+import { Wechaty } from 'wechaty'
 import { PuppetMock } from 'wechaty-puppet-mock'
 import PuppetService, { PuppetServer } from 'wechaty-puppet-service'
 
-import { invokeAdapterPrompt, withWatchdog } from '../helpers.ts'
-import { createTCKMockWorld, type TCKMockWorld } from '../mock-world.ts'
-import type { WechatyTCKAdapter } from '../types.ts'
+import { withWatchdog } from '../../helpers.ts'
+import { createSimulatedTCKAdapter } from '../../mock-adapter.ts'
+import { createTCKMockWorld, type TCKMockWorld } from '../../mock-world.ts'
+import type { WechatyTCKAdapter } from '../../types.ts'
 
 /**
  * Binds an ephemeral TCP port on `127.0.0.1` and immediately closes it to
@@ -43,8 +44,8 @@ async function getFreePort (): Promise<number> {
 let tempHome = ''
 const origHomedir = os.homedir
 
-const serviceConfig: WechatyTCKAdapter = {
-  createSession: async ({ autoLogin = true } = {}) => {
+const servicePreset: WechatyTCKAdapter = createSimulatedTCKAdapter({
+  createRuntimeSession: async ({ autoLogin }) => {
     const createdTempHome = !tempHome
     if (createdTempHome) {
       tempHome = fs.mkdtempSync(path.join(os.tmpdir(), 'wechaty-tck-service-'))
@@ -56,10 +57,8 @@ const serviceConfig: WechatyTCKAdapter = {
     let server: PuppetServer | undefined
     let backingMock: PuppetMock | undefined
     let startupPromise: Promise<void> | undefined
-    const ac = new AbortController()
 
     const dispose = async () => {
-      ac.abort()
       await startupPromise?.catch(() => undefined)
       if (world) await Promise.resolve(world[Symbol.asyncDispose]()).catch(() => undefined)
       if (bot) await bot.stop().catch(() => undefined)
@@ -102,27 +101,6 @@ const serviceConfig: WechatyTCKAdapter = {
       bot = new Wechaty({ puppet: servicePuppet })
       const activeBot = bot
 
-      // Reactive peer handlers so tests only pass when real outbound delivery succeeds.
-      activeBot.addEventListener('message', ({ detail: msg }) => {
-        if (msg.talker().id !== activeWorld.botUser.id) return
-        const room = msg.room()
-        if (room && msg.text() === 'tck:squad-ping') {
-          const mockRoom = activeWorld.mocker.RoomMock.load(room.id)
-          activeWorld.responder.say('tck:squad-pong').to(mockRoom)
-          activeWorld.accepter.say('tck:squad-pong').to(mockRoom)
-        }
-      }, { signal: ac.signal })
-
-      activeBot.addEventListener('friendship', ({ detail: f }) => {
-        if (
-          f.type() === types.Friendship.Verify
-          && f.contact().id === activeWorld.stranger.id
-          && f.hello() === 'tck:add-friend'
-        ) {
-          activeWorld.mocker.receiveFriendship(activeWorld.stranger, f.hello(), types.Friendship.Confirm)
-        }
-      }, { signal: ac.signal })
-
       await withWatchdog((async () => {
         if (autoLogin) {
           await activeWorld.loginReady()
@@ -131,21 +109,7 @@ const serviceConfig: WechatyTCKAdapter = {
         }
       })(), 10_000, 'service createSession')
 
-      return {
-        act: ({ mock: mockFn, prompt, wait }) => withWatchdog(
-          Promise.all([
-            Promise.resolve().then(() => (
-              mockFn ? mockFn(activeWorld) : invokeAdapterPrompt(serviceConfig, prompt, activeBot)
-            )),
-            wait,
-          ]).then(([, result]) => result),
-          serviceConfig.timeoutSeconds * 1000,
-          'service act',
-        ),
-        bot: activeBot,
-        world: activeWorld,
-        [Symbol.asyncDispose]: dispose,
-      }
+      return { bot: activeBot, dispose, world: activeWorld }
     } catch (err) {
       await dispose()
       if (createdTempHome) {
@@ -158,13 +122,7 @@ const serviceConfig: WechatyTCKAdapter = {
       throw err
     }
   },
-  findAccepter:  async (bot) => (await bot.Contact.find({ name: 'Anna' }))!,
-  findDecliner:  async (bot) => (await bot.Contact.find({ name: 'Dave' }))!,
-  findInitiator: async (bot) => (await bot.Contact.find({ name: 'Iris' }))!,
-  findResponder: async (bot) => (await bot.Contact.find({ name: 'Ryan' }))!,
-  friendSearchTarget: { handle: 'sara_wx', name: 'Sara', phone: '+15550199' },
   name: 'PuppetService (ConnectRPC)',
-  negativeObservationMs: 200,
   teardown: async () => {
     os.homedir = origHomedir
     if (tempHome) {
@@ -173,6 +131,6 @@ const serviceConfig: WechatyTCKAdapter = {
     }
   },
   timeoutSeconds: 10,
-}
+})
 
-export default serviceConfig
+export default servicePreset

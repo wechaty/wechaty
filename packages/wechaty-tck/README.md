@@ -2,14 +2,19 @@
 
 Universal Wechaty Public API Technology Compatibility Kit (Layer 2).
 
-Runs portable `node:test` suites (`AUTH`, `MSG-TEXT`, `FRIEND`, `ROOM`) against
-any `Wechaty` puppet via a `WechatyTCKAdapter` configuration.
+Runs portable `node:test` suites (`AUTH`, `CONTACT`, `FRIEND`, `MSG-MEDIA`,
+`MSG-TEXT`, `POST`, `ROOM`, `ROOM EXTENDED`) against any `Wechaty` puppet via a
+built-in preset or a custom `WechatyTCKAdapter` configuration.
 
 ## Usage
 
 ```bash
-# Default PuppetMock adapter
+# Preset 1 (default): Direct Wechaty + PuppetMock + TCKMockWorld
 npx wechaty-tck
+npx wechaty-tck --preset mock
+
+# Preset 2: Wechaty + PuppetService -> background PuppetServer(PuppetMock + TCKMockWorld)
+npx wechaty-tck --preset service
 
 # Custom adapter config with test filter and JSON scorecard output
 npx wechaty-tck --config ./tck.config.ts --grep "AUTH" --json ./scorecard.json
@@ -17,7 +22,8 @@ npx wechaty-tck --config ./tck.config.ts --grep "AUTH" --json ./scorecard.json
 
 ### CLI Flags
 
-- `--config <path>`: Path to a module whose default export implements `WechatyTCKAdapter` (defaults to the built-in `PuppetMock` adapter).
+- `--preset <mock|service>`: Built-in preset (`mock` for direct `PuppetMock`, `service` for `PuppetService` over loopback ConnectRPC to `PuppetServer` + `PuppetMock`; defaults to `mock`).
+- `--config <path>`: Path to a module whose default export implements `WechatyTCKAdapter` (cannot be combined with `--preset`).
 - `--grep <regex>`: Regular expression passed to `node:test` `testNamePatterns` to filter tests. Exits non-zero if no tests match.
 - `--json <path>`: Writes the JSON scorecard (`adapter`, `passed`, `failed`, `skipped`, `passRatio`) to `<path>`.
 

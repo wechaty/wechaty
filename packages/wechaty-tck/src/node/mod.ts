@@ -3,3 +3,4 @@
  */
 
 export * from '../mod.ts'
+export { default as servicePreset } from './presets/service.ts'

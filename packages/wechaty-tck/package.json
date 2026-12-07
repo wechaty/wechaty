@@ -30,7 +30,7 @@
     "lint:ts": "tsc --isolatedModules --noEmit",
     "lint:md": "markdownlint --config ../../.markdownlint.json README.md",
     "test:unit": "node --test src",
-    "test:service": "node bin/wechaty-tck.ts --config src/node/tck.service.config.ts",
+    "test:service": "node bin/wechaty-tck.ts --preset service",
     "test:unit:deno": "env -i PATH=\"$PATH\" HOME=\"$HOME\" CI=\"${CI:-}\" deno test --no-check --allow-read=.,../../node_modules,../wechaty-grpc,/tmp,/etc/alpine-release,/usr/bin/ldd --allow-write=/tmp --allow-env --allow-net=127.0.0.1,localhost,0.0.0.0 --allow-sys=hostname,cpus --allow-ffi=../../node_modules/@lmdb src",
     "coverage:node": "node ../../scripts/coverage.ts node",
     "coverage:deno": "node ../../scripts/coverage.ts deno",
