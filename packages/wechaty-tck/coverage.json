@@ -3,6 +3,7 @@
   "sourceExcludes": [ "src/package-json.ts" ],
   "deno": {
     "allowRead": [ "../wechaty-grpc", "/etc/alpine-release", "/usr/bin/ldd" ],
+    "allowNet": [ "127.0.0.1", "localhost", "0.0.0.0" ],
     "allowSys": [ "hostname", "cpus" ],
     "allowFfi": [ "../../node_modules/@lmdb" ]
   }

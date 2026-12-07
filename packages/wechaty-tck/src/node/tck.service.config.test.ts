@@ -13,11 +13,7 @@ import { describe, test } from 'node:test'
 import { waitForMessage } from '../helpers.ts'
 
 describe('tck.service.config', () => {
-  test('createSession() starts PuppetService, resolves peer roles, and routes act()', async (t) => {
-    if ('Deno' in globalThis) {
-      t.skip('PuppetService ConnectRPC http2 transport requires Node.js')
-      return
-    }
+  test('createSession() starts PuppetService, resolves peer roles, and routes act()', async () => {
     const { default: serviceConfig } = await import('./tck.service.config.ts')
     try {
       await using session = await serviceConfig.createSession()
@@ -57,11 +53,7 @@ describe('tck.service.config', () => {
     }
   })
 
-  test('createSession({ autoLogin: false }) supports manual loginReady() and disposal', async (t) => {
-    if ('Deno' in globalThis) {
-      t.skip('PuppetService ConnectRPC http2 transport requires Node.js')
-      return
-    }
+  test('createSession({ autoLogin: false }) supports manual loginReady() and disposal', async () => {
     const { default: serviceConfig } = await import('./tck.service.config.ts')
     try {
       await using session = await serviceConfig.createSession({ autoLogin: false })
