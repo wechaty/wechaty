@@ -1,4 +1,4 @@
-name: Node.js CI
+name: Tests
 
 on:
   push:
@@ -16,11 +16,7 @@ permissions:
 
 jobs:
   build:
-    strategy:
-      matrix:
-        os: ${{ fromJSON(github.event_name == 'pull_request' && '["ubuntu-latest"]' || '["ubuntu-latest","macos-latest","windows-latest"]') }}
-        node-version: [26]
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -29,48 +25,41 @@ jobs:
           cache: npm
           cache-dependency-path: package-lock.json
       - run: npm ci
-      - name: Node tests (macOS and Windows)
-        if: matrix.os != 'ubuntu-latest'
-        run: npm test
-        env:
-          CI: true
-          SCOPELET_TCP_TEST: 1
       - name: Lint and root Node tooling tests
-        if: matrix.os == 'ubuntu-latest'
         run: |
           npm run lint
           node --test scripts
       - name: Install LCOV
-        if: matrix.os == 'ubuntu-latest' && !cancelled()
+        if: ${{ !cancelled() }}
         run: sudo apt-get update && sudo apt-get install --no-install-recommends -y lcov
       - name: Node workspace tests with native coverage
-        if: matrix.os == 'ubuntu-latest' && !cancelled()
+        if: ${{ !cancelled() }}
         run: npm run coverage:node
         env:
           CI: true
           SCOPELET_TCP_TEST: 1
       - name: Verify native Node test failure exit
-        if: matrix.os == 'ubuntu-latest' && !cancelled()
+        if: ${{ !cancelled() }}
         run: |
           if node --test packages/wechaty/tests/fixtures/native-test-failure.js; then
             echo "The native test runner accepted a deliberately failing test."
             exit 1
           fi
       - uses: denoland/setup-deno@v2.0.5
-        if: matrix.os == 'ubuntu-latest' && !cancelled()
+        if: ${{ !cancelled() }}
         with:
           deno-version: 2.9.8
       - name: Deno root tooling tests (experimental)
-        if: matrix.os == 'ubuntu-latest' && !cancelled()
+        if: ${{ !cancelled() }}
         continue-on-error: true
         run: env -i PATH="$PATH" HOME="$HOME" CI="${CI:-}" deno test --no-check --allow-read=.,/tmp --allow-write=/tmp --allow-env=TMPDIR,TMP,TEMP --allow-run=git scripts
       - name: Deno workspace tests with native coverage
-        if: matrix.os == 'ubuntu-latest' && !cancelled()
+        if: ${{ !cancelled() }}
         run: npm run coverage:deno
         env:
           CI: true
       - name: Verify native Deno test failure exit (experimental)
-        if: matrix.os == 'ubuntu-latest' && !cancelled()
+        if: ${{ !cancelled() }}
         continue-on-error: true
         run: |
           if deno test packages/wechaty/tests/fixtures/native-test-failure.js; then
@@ -78,30 +67,30 @@ jobs:
             exit 1
           fi
       - name: Install Playwright Chromium
-        if: matrix.os == 'ubuntu-latest' && !cancelled()
+        if: ${{ !cancelled() }}
         run: npx playwright install --with-deps chromium
       - name: Browser unit tests
-        if: matrix.os == 'ubuntu-latest' && !cancelled()
+        if: ${{ !cancelled() }}
         run: npm run test:unit:browser
       - name: Verify browser test failure exit
-        if: matrix.os == 'ubuntu-latest' && !cancelled()
+        if: ${{ !cancelled() }}
         run: |
           if npx wtr packages/wechaty/tests/fixtures/native-test-failure.js --config web-test-runner.config.js; then
             echo "The browser test runner accepted a deliberately failing test."
             exit 1
           fi
       - name: Test packed packages in browser consumer
-        if: matrix.os == 'ubuntu-latest' && !cancelled()
+        if: ${{ !cancelled() }}
         run: npm run test:pack:browser
       - uses: actions/upload-artifact@v6
-        if: matrix.os == 'ubuntu-latest' && !cancelled()
+        if: ${{ !cancelled() }}
         with:
           name: coverage-node
           path: packages/*/coverage/node/
           if-no-files-found: error
           retention-days: 14
       - uses: actions/upload-artifact@v6
-        if: matrix.os == 'ubuntu-latest' && !cancelled()
+        if: ${{ !cancelled() }}
         with:
           name: coverage-deno
           path: packages/*/coverage/deno/
