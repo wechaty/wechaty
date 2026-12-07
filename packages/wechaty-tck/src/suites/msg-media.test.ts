@@ -87,6 +87,10 @@ describe('Wechaty TCK: MSG-MEDIA & ACTIONS', () => {
         const parsedLoc = await locMsg.toLocation()
         assert.equal(parsedLoc.name(), 'TCK HQ')
       }
+
+      if (!urlMsg || !locMsg) {
+        t.skip('Adapter returned void from UrlLink/Location say(); card round-trip verification skipped')
+      }
     })
   })
 
