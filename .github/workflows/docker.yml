@@ -1,9 +1,11 @@
 name: Docker
 
-# Validate and publish on main; manual runs validate only.
+# Validate and publish on main and version branches; manual runs validate only.
 on:
   push:
-    branches: [main]
+    branches:
+      - main
+      - 'v[0-9]*'
   workflow_dispatch:
 
 permissions:
