@@ -262,26 +262,15 @@ export function runPuppetTCK (options: PuppetTCKOptions): void {
           await puppet.start()
           await discoverAuthenticated(puppet, authConfig)
 
-          try {
-            await puppet.postSearch({}, { pageSize: 0 })
-            assert.fail('postSearch should reject pageSize <= 0')
-          } catch (err) {
-            if (err instanceof assert.AssertionError) throw err
-            if (err instanceof Error && err.message.includes('Unsupported API')) {
-              t.skip('Post/Tap SPI not supported')
-              return
-            }
+          let unsupported = false
+          const checkNotUnsupported = (err: unknown): boolean => {
+            unsupported ||= err instanceof Error && err.message.includes('Unsupported API')
+            return true
           }
-
-          try {
-            await puppet.tapSearch('missing-post')
-            assert.fail('tapSearch should reject unknown postId')
-          } catch (err) {
-            if (err instanceof assert.AssertionError) throw err
-            if (err instanceof Error && err.message.includes('Unsupported API')) {
-              t.skip('Post/Tap SPI not supported')
-              return
-            }
+          await assert.rejects(async () => puppet.postSearch({}, { pageSize: 0 }), checkNotUnsupported, 'postSearch rejects pageSize <= 0')
+          await assert.rejects(async () => puppet.tapSearch('missing-post'), checkNotUnsupported, 'tapSearch rejects unknown postId')
+          if (unsupported) {
+            t.skip('Post/Tap SPI not supported')
           }
         })
       }
