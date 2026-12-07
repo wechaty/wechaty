@@ -23,13 +23,15 @@ describe('Wechaty TCK: POST', () => {
         .type(types.Post.Moment)
         .build()
       const published = await session.bot.publish(post)
-      if (published) {
-        await published.tap(types.Tap.Like, true)
-        assert.equal(await published.tap(types.Tap.Like), true)
-
-        await published.tap(types.Tap.Like, false)
-        assert.equal(await published.tap(types.Tap.Like), false)
+      if (!published) {
+        t.skip('publish() returned void without a Post reference')
+        return
       }
+      await published.tap(types.Tap.Like, true)
+      assert.equal(await published.tap(types.Tap.Like), true)
+
+      await published.tap(types.Tap.Like, false)
+      assert.equal(await published.tap(types.Tap.Like), false)
     })
   })
 })
