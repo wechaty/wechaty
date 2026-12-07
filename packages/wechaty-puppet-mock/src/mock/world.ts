@@ -93,6 +93,12 @@ export async function createMockWorld (
   const registeredBehaviors: WorldBehavior[] = []
   const worldAc = new AbortController()
 
+  /**
+   * Executes one serialized login-and-readiness transition for `botUser`:
+   * requires `puppet` to be `starting`/`running` and `world` undisposed, logs out
+   * any different logged-in contact, logs in `botUser`, dispatches `'ready'` if
+   * needed, and awaits `puppet.ready()`.
+   */
   const runLoginReady = async (): Promise<void> => {
     if (disposed || worldAc.signal.aborted) {
       throw new Error('MockWorld has already been disposed')

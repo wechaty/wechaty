@@ -135,22 +135,29 @@ class Mocker {
       behaviors: new Map<WorldBehavior, number>(),
       cleanups: new Set<{ behavior: WorldBehavior; fn: WorldStop }>(),
     }
-    this.#rollbackFrames.push(frame)
-    for (const parent of this.#rollbackFrames) {
-      for (const b of behaviorList) {
-        parent.behaviors.set(b, (parent.behaviors.get(b) ?? 0) + 1)
-      }
+    for (const b of behaviorList) {
+      frame.behaviors.set(b, (frame.behaviors.get(b) ?? 0) + 1)
     }
+    this.#rollbackFrames.push(frame)
     this.worldBehaviorList.push(...behaviorList)
     try {
       if (this.#started) {
         for (const behavior of behaviorList) {
           log.verbose('Mocker', 'use() starting behavior %s', behavior.name)
           const entry = { behavior, fn: behavior(this) }
-          for (const parent of this.#rollbackFrames) {
-            parent.cleanups.add(entry)
-          }
+          frame.cleanups.add(entry)
           this.cleanupFns.push(entry)
+        }
+      }
+      // Propagate to the enclosing frame only after this batch succeeds so a failed
+      // nested use() never leaves stale counts or cleanups in parent frames.
+      const parent = this.#rollbackFrames.at(-2)
+      if (parent) {
+        for (const [b, count] of frame.behaviors) {
+          parent.behaviors.set(b, (parent.behaviors.get(b) ?? 0) + count)
+        }
+        for (const entry of frame.cleanups) {
+          parent.cleanups.add(entry)
         }
       }
     } catch (err) {
