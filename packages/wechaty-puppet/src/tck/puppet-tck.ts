@@ -460,20 +460,18 @@ export function runPuppetTCK (options: PuppetTCKOptions): void {
             t.skip('discovered contact is already a room member')
             return
           }
-          let passed = false
+          let removed = false
           try {
             await puppet.roomAdd(roomId, contactId)
             const afterAdd = await puppet.roomMemberList(roomId)
             assert.ok(afterAdd.includes(contactId), 'roomAdd() adds contact to roomMemberList()')
 
             await puppet.roomDel(roomId, contactId)
+            removed = true
             const afterDel = await puppet.roomMemberList(roomId)
             assert.equal(afterDel.includes(contactId), false, 'roomDel() removes contact from roomMemberList()')
-            passed = true
           } finally {
-            if (passed) {
-              await withWatchdog(puppet.roomDel(roomId, contactId), 3_000, 'C-ROOMS cleanup')
-            } else {
+            if (!removed) {
               await puppet.roomDel(roomId, contactId).catch(() => undefined)
             }
           }

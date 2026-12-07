@@ -95,18 +95,19 @@ test('PuppetService.onDirty() invalidates Room and RoomMember stores and survive
   mock.dispatchEvent(new PUPPET.WechatyEvent('ready', { detail: { data: 'ready' } }))
   await service.ready()
 
-  // Populate Room and RoomMember caches
-  assert.equal((await service.roomPayload(room.id)).topic, 'Before Topic')
-  assert.equal((await service.roomMemberPayload(room.id, bot.id)).name, 'Dirty Bot')
-
-  // Mutate underlying mock room topic and member, then emit dirty
-  await mock.roomTopic(room.id, 'After Topic')
+  // Populate Room and RoomMember caches (including friend)
   await mock.roomAdd(room.id, friend.id)
+  assert.equal((await service.roomPayload(room.id)).topic, 'Before Topic')
+  assert.equal((await service.roomMemberPayload(room.id, friend.id)).name, 'Dirty Friend')
+
+  // Mutate underlying mock room topic and remove friend, then emit dirty
+  await mock.roomTopic(room.id, 'After Topic')
+  await mock.roomDel(room.id, friend.id)
   service.onDirty({ payloadId: room.id, payloadType: PUPPET.types.Dirty.Room })
   service.onDirty({ payloadId: room.id, payloadType: PUPPET.types.Dirty.RoomMember })
 
   assert.equal((await service.roomPayload(room.id)).topic, 'After Topic')
-  assert.equal((await service.roomMemberPayload(room.id, friend.id)).name, 'Dirty Friend')
+  await assert.rejects(async () => service.roomMemberPayload(room.id, friend.id))
 
   // Failing store delete with 0 'error' listeners must not reject or fail reads
   const store = (service as unknown as {

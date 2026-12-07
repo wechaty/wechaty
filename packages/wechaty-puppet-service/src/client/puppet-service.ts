@@ -164,7 +164,11 @@ class PuppetService extends PUPPET.Puppet {
 
     this.on('login', async ({ contactId }) => {
       log.verbose('PuppetService', 'hookPayloadStore() this.on(login) contactId: "%s"', contactId)
-      await this.#enqueuePayloadStore(async () => this._payloadStore.start(contactId))
+      const store = this._payloadStore
+      await this.#enqueuePayloadStore(async () => {
+        if (this._payloadStore !== store) return
+        await store.start(contactId)
+      })
     })
 
     this.on('logout', async ({ contactId }) => {
