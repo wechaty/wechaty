@@ -1,5 +1,10 @@
 /**
  * `wechaty-tck` Suite: Media, Cards, Forward & Recall (`MSG-MEDIA-01..02`, `MSG-CARD-01`, `MSG-ACT-01..02`).
+ *
+ * Why this module exists:
+ * Verifies FileBox attachment & image round-trip downloads (`MSG-MEDIA-01..02`),
+ * UrlLink & Location cards (`MSG-CARD-01`), message forwarding (`MSG-ACT-01`),
+ * and message recall + `toRecalled()` (`MSG-ACT-02`).
  */
 
 import assert from 'node:assert/strict'
@@ -14,27 +19,43 @@ import { skipIfUnsupported } from '../helpers.ts'
 const PNG_1X1_BASE64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII='
 
 describe('Wechaty TCK: MSG-MEDIA & ACTIONS', () => {
-  test('[MSG-MEDIA-01..02] Send FileBox attachment & image', async (t) => {
+  test('[MSG-MEDIA-01] Send FileBox attachment and verify downloaded bytes', async (t) => {
     await skipIfUnsupported(t, async () => {
       await using session = await getTCKConfig().createSession()
       const responder = await getTCKConfig().findResponder(session.bot)
       const fileBox = FileBox.fromBase64(btoa('tck-attachment'), 'tck-doc.txt')
       const msg = await responder.say(fileBox)
-      if (!msg) {
-        t.skip('say() did not return a Message')
-        return
-      }
-      const roundTrip = await msg.toFileBox()
-      assert.equal(roundTrip.name, 'tck-doc.txt')
+      assert.ok(msg, 'say(fileBox) must return a Message')
 
+      const roundTripBytes = await session.act({
+        prompt: 'Waiting for FileBox attachment download.',
+        wait: (async () => {
+          const roundTrip = await msg.toFileBox()
+          assert.equal(roundTrip.name, 'tck-doc.txt')
+          return roundTrip.toBuffer()
+        })(),
+      })
+      assert.equal(roundTripBytes.toString('utf8'), 'tck-attachment')
+    })
+  })
+
+  test('[MSG-MEDIA-02] Send FileBox image and verify non-empty artwork bytes', async (t) => {
+    await skipIfUnsupported(t, async () => {
+      await using session = await getTCKConfig().createSession()
+      const responder = await getTCKConfig().findResponder(session.bot)
       const imageBox = FileBox.fromBase64(PNG_1X1_BASE64, 'tck-pixel.png')
       const imgMsg = await responder.say(imageBox)
-      if (!imgMsg) {
-        t.skip('say(image) did not return a Message')
-        return
-      }
-      const imgRoundTrip = await imgMsg.toImage().artwork()
-      assert.equal(imgRoundTrip.name, 'tck-pixel.png')
+      assert.ok(imgMsg, 'say(imageBox) must return a Message')
+
+      const imgBytes = await session.act({
+        prompt: 'Waiting for FileBox image artwork download.',
+        wait: (async () => {
+          const imgRoundTrip = await imgMsg.toImage().artwork()
+          assert.equal(imgRoundTrip.name, 'tck-pixel.png')
+          return imgRoundTrip.toBuffer()
+        })(),
+      })
+      assert.ok(imgBytes.byteLength > 0, 'downloaded image must contain bytes')
     })
   })
 
@@ -49,10 +70,7 @@ describe('Wechaty TCK: MSG-MEDIA & ACTIONS', () => {
         url: 'https://wechaty.js.org',
       })
       const urlMsg = await responder.say(urlLink)
-      if (!urlMsg) {
-        t.skip('say(urlLink) did not return a Message')
-        return
-      }
+      assert.ok(urlMsg, 'say(urlLink) must return a Message')
       const parsedUrl = await urlMsg.toUrlLink()
       assert.equal(parsedUrl.title(), 'Wechaty')
 
@@ -64,16 +82,13 @@ describe('Wechaty TCK: MSG-MEDIA & ACTIONS', () => {
         name: 'TCK HQ',
       })
       const locMsg = await responder.say(location)
-      if (!locMsg) {
-        t.skip('say(location) did not return a Message')
-        return
-      }
+      assert.ok(locMsg, 'say(location) must return a Message')
       const parsedLoc = await locMsg.toLocation()
       assert.equal(parsedLoc.name(), 'TCK HQ')
     })
   })
 
-  test('[MSG-ACT-01..02] msg.forward() and msg.recall() + toRecalled()', async (t) => {
+  test('[MSG-ACT-01] msg.forward() forwards message to target peer', async (t) => {
     await skipIfUnsupported(t, async () => {
       const cfg = getTCKConfig()
       await using session = await cfg.createSession()
@@ -81,37 +96,53 @@ describe('Wechaty TCK: MSG-MEDIA & ACTIONS', () => {
       const accepter = cfg.findAccepter ? await cfg.findAccepter(session.bot) : responder
 
       const sent = await responder.say('tck:forward-me')
-      if (!sent) {
-        t.skip('say() did not return a Message')
+      assert.ok(sent, 'say() must return a Message')
+
+      const forwarded = await sent.forward(accepter)
+      if (forwarded) {
+        assert.notEqual(forwarded.id, sent.id)
+        assert.equal(forwarded.text(), 'tck:forward-me')
         return
       }
 
       const fwdAc = new AbortController()
       const forwardedFuture = new Promise<typeof sent>((resolve) => {
         session.bot.addEventListener('message', ({ detail: msg }) => {
-          if (msg.id !== sent.id && msg.text() === 'tck:forward-me') {
+          if (
+            msg.id !== sent.id
+            && msg.text() === 'tck:forward-me'
+            && (msg.listener()?.id === accepter.id || msg.talker().id === session.bot.currentUser.id)
+          ) {
             resolve(msg)
           }
         }, { signal: fwdAc.signal })
       })
       try {
-        const forwarded = await session.act({
+        const echoed = await session.act({
           prompt: 'Waiting for forwarded message "tck:forward-me".',
-          wait: (async () => {
-            await sent.forward(accepter)
-            return forwardedFuture
-          })(),
+          wait: forwardedFuture,
         })
-        assert.notEqual(forwarded.id, sent.id)
-        assert.equal(forwarded.text(), 'tck:forward-me')
+        assert.notEqual(echoed.id, sent.id)
+        assert.equal(echoed.text(), 'tck:forward-me')
       } finally {
         fwdAc.abort()
       }
+    })
+  })
+
+  test('[MSG-ACT-02] msg.recall() + toRecalled()', async (t) => {
+    await skipIfUnsupported(t, async () => {
+      const cfg = getTCKConfig()
+      await using session = await cfg.createSession()
+      const responder = await cfg.findResponder(session.bot)
+
+      const sent = await responder.say('tck:recall-me')
+      assert.ok(sent, 'say() must return a Message')
 
       const ac = new AbortController()
       const recalledFuture = new Promise<typeof sent>((resolve) => {
         session.bot.addEventListener('message', ({ detail: msg }) => {
-          if (msg.type() === types.Message.Recalled) {
+          if (msg.type() === types.Message.Recalled && msg.text() === sent.id) {
             resolve(msg)
           }
         }, { signal: ac.signal })

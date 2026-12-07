@@ -45,8 +45,15 @@ export async function withWatchdog<T> (
   }
 }
 
+const UNSUPPORTED_MESSAGE_MARKERS = [
+  'Wechaty Puppet Unsupported API Error.',
+  '[unimplemented]',
+]
+
 /**
- * Runs `fn`; if it throws `UnsupportedError`, marks `t.skip(err.message)` instead of failing.
+ * Runs `fn`; if it throws `UnsupportedError` or a known puppet/ConnectRPC
+ * unsupported error (`Wechaty Puppet Unsupported API Error.` or `[unimplemented]`),
+ * marks `t.skip(err.message)` instead of failing.
  */
 export async function skipIfUnsupported (
   t: { skip: (message?: string) => void },
@@ -57,12 +64,35 @@ export async function skipIfUnsupported (
   } catch (err) {
     if (
       err instanceof UnsupportedError ||
-      (err instanceof Error && err.message.includes('Unsupported API Error'))
+      (err instanceof Error && UNSUPPORTED_MESSAGE_MARKERS.some((m) => err.message.includes(m)))
     ) {
       t.skip(err.message)
       return
     }
     throw err
+  }
+}
+
+/**
+ * Runs `fn` while listening for `bot` `'error'` events and rethrows any
+ * captured error (for Wechaty setters like `Contact.alias()` or `Room.topic()`
+ * that catch puppet rejections and emit `'error'` instead of rejecting).
+ */
+export async function captureBotError<T> (
+  bot: Wechaty,
+  fn: () => Promise<T>,
+): Promise<T> {
+  const ac = new AbortController()
+  let emittedError: unknown
+  bot.addEventListener('error', ({ detail }) => {
+    emittedError ??= detail
+  }, { signal: ac.signal })
+  try {
+    const result = await fn()
+    if (emittedError !== undefined) throw emittedError
+    return result
+  } finally {
+    ac.abort()
   }
 }
 

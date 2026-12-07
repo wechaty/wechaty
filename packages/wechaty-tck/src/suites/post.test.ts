@@ -1,5 +1,9 @@
 /**
  * `wechaty-tck` Suite: Social Feed (`POST-01`).
+ *
+ * Why this module exists:
+ * Verifies publishing a `Post` (`bot.publish()`) and toggling `tap()` on/off
+ * (`types.Tap.Like`).
  */
 
 import assert from 'node:assert/strict'
@@ -19,12 +23,13 @@ describe('Wechaty TCK: POST', () => {
         .type(types.Post.Moment)
         .build()
       const published = await session.bot.publish(post)
-      if (!published) {
-        t.skip('publish() did not return a Post')
-        return
-      }
+      assert.ok(published, 'publish() must return a Post')
+
       await published.tap(types.Tap.Like, true)
       assert.equal(await published.tap(types.Tap.Like), true)
+
+      await published.tap(types.Tap.Like, false)
+      assert.equal(await published.tap(types.Tap.Like), false)
     })
   })
 })

@@ -1,12 +1,16 @@
 /**
  * `wechaty-tck` Suite: Extended Room Operations (`ROOM-MSG-01`, `ROOM-META-01`, `ROOM-MOD-01`).
+ *
+ * Why this module exists:
+ * Verifies room `@mention` messaging (`ROOM-MSG-01`), room topic & announcement
+ * updates (`ROOM-META-01`), and member removal / `room.quit()` (`ROOM-MOD-01`).
  */
 
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
 
 import { getTCKConfig } from '../context.ts'
-import { skipIfUnsupported } from '../helpers.ts'
+import { captureBotError, skipIfUnsupported } from '../helpers.ts'
 
 describe('Wechaty TCK: ROOM EXTENDED', () => {
   test('[ROOM-MSG-01 & ROOM-META-01] Room @mention, topic(), and announce()', async (t) => {
@@ -21,12 +25,16 @@ describe('Wechaty TCK: ROOM EXTENDED', () => {
       const accepter = await cfg.findAccepter(session.bot)
       const room = await session.bot.Room.create([responder, accepter], 'TCK Meta Room')
 
-      await room.say('Hello @Ryan', responder)
-      const topicFuture = session.bot.next('room-topic')
+      const mentionMsg = await room.say('Hello @Ryan', responder)
+      assert.ok(mentionMsg, 'room.say() with mention must return a Message')
+      const mentions = await mentionMsg.mentionList()
+      assert.ok(mentions.some((c) => c.id === responder.id), 'mentionList() must include responder')
+
+      const topicFuture = room.next('topic')
       await session.act({
         prompt: 'Waiting for room-topic update to "TCK Renamed Room".',
         wait: (async () => {
-          await room.topic('TCK Renamed Room')
+          await captureBotError(session.bot, () => room.topic('TCK Renamed Room'))
           return topicFuture
         })(),
       })
@@ -49,12 +57,48 @@ describe('Wechaty TCK: ROOM EXTENDED', () => {
       const accepter = await cfg.findAccepter(session.bot)
       const room = await session.bot.Room.create([responder, accepter], 'TCK Mod Room')
 
-      await room.remove(accepter)
-      assert.equal(await room.has(accepter), false)
-      await room.quit()
-      await new Promise<void>((resolve) => setTimeout(resolve, 50))
-      const inRoomAfterQuit = await room.has(session.bot.currentUser).catch(() => false)
-      assert.equal(inRoomAfterQuit, false)
+      let quitDone = false
+      const removeAc = new AbortController()
+      const leaveAc = new AbortController()
+      try {
+        const removeLeaveFuture = new Promise<void>((resolve) => {
+          session.bot.addEventListener('room-leave', ({ detail: { room: leftRoom, leaverList } }) => {
+            if (leftRoom.id === room.id && leaverList.some((c) => c.id === accepter.id)) {
+              resolve()
+            }
+          }, { signal: removeAc.signal })
+        })
+        await session.act({
+          prompt: 'Waiting for room-leave after removing accepter.',
+          wait: (async () => {
+            await room.remove(accepter)
+            return removeLeaveFuture
+          })(),
+        })
+        assert.equal(await room.has(accepter), false)
+
+        const selfLeaveFuture = new Promise<void>((resolve) => {
+          session.bot.addEventListener('room-leave', ({ detail: { room: leftRoom, leaverList } }) => {
+            if (leftRoom.id === room.id && leaverList.some((c) => c.id === session.bot.currentUser.id)) {
+              resolve()
+            }
+          }, { signal: leaveAc.signal })
+        })
+        await session.act({
+          prompt: 'Waiting for room-leave after bot quit().',
+          wait: (async () => {
+            await room.quit()
+            quitDone = true
+            return selfLeaveFuture
+          })(),
+        })
+      } finally {
+        removeAc.abort()
+        leaveAc.abort()
+        if (!quitDone) {
+          await room.quit().catch(() => undefined)
+        }
+      }
     })
   })
 })
