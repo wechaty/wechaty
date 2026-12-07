@@ -56,6 +56,8 @@ class PuppetService extends PUPPET.Puppet {
 
   protected _cleanupCallbackList: (() => void)[]
   protected _payloadStore: PayloadStore
+  readonly #pendingDirtyDeletes = new Map<string, Promise<void>>()
+  #payloadStoreQueue: Promise<void> = Promise.resolve()
   private authQueue: Promise<void> = Promise.resolve()
 
   protected _grpcManager?: GrpcManager
@@ -141,30 +143,42 @@ class PuppetService extends PUPPET.Puppet {
       }
     } finally {
       await this.authQueue.catch(() => {})
+      await this.#payloadStoreQueue.catch(() => undefined)
+      await Promise.allSettled([...this.#pendingDirtyDeletes.values()])
       await this._payloadStore.stop()
     }
     log.verbose('PuppetService', 'onStop() ... done')
+  }
+
+  /** Serializes `PayloadStore` lifecycle transitions across `login` and `logout`. */
+  #enqueuePayloadStore (op: () => Promise<void>): Promise<void> {
+    const next = this.#payloadStoreQueue.then(op, op).catch((e) => {
+      log.verbose('PuppetService', 'hookPayloadStore() rejection "%s"', (e as Error).message)
+    })
+    this.#payloadStoreQueue = next
+    return next
   }
 
   protected hookPayloadStore (): void {
     log.verbose('PuppetService', 'hookPayloadStore()')
 
     this.on('login', async ({ contactId }) => {
-      try {
-        log.verbose('PuppetService', 'hookPayloadStore() this.on(login) contactId: "%s"', contactId)
-        await this._payloadStore.start(contactId)
-      } catch (e) {
-        log.verbose('PuppetService', 'hookPayloadStore() this.on(login) rejection "%s"', (e as Error).message)
-      }
+      log.verbose('PuppetService', 'hookPayloadStore() this.on(login) contactId: "%s"', contactId)
+      const store = this._payloadStore
+      await this.#enqueuePayloadStore(async () => {
+        if (this._payloadStore !== store) return
+        await store.start(contactId)
+      })
     })
 
     this.on('logout', async ({ contactId }) => {
       log.verbose('PuppetService', 'hookPayloadStore() this.on(logout) contactId: "%s"', contactId)
-      try {
-        await this._payloadStore.stop()
-      } catch (e) {
-        log.verbose('PuppetService', 'hookPayloadStore() this.on(logout) rejection "%s"', (e as Error).message)
-      }
+      const oldStore = this._payloadStore
+      this._payloadStore = oldStore.cloneEmpty()
+      await this.#enqueuePayloadStore(async () => {
+        await Promise.allSettled([...this.#pendingDirtyDeletes.values()])
+        await oldStore.stop()
+      })
     })
   }
 
@@ -327,8 +341,28 @@ class PuppetService extends PUPPET.Puppet {
       [PUPPET.types.Dirty.Unspecified]:  async (id: string) => { throw new Error('Unspecified type with id: ' + id) },
     }
 
-    const dirtyFuncSync = this.wrapAsync(dirtyMap[payloadType])
-    dirtyFuncSync(payloadId)
+    const dirtyFn = dirtyMap[payloadType]
+    const key = `${payloadType}:${payloadId}`
+    const prev = this.#pendingDirtyDeletes.get(key)
+    const deletePromise = (async () => {
+      if (prev) {
+        await prev
+      }
+      await dirtyFn?.(payloadId)
+    })()
+      .catch((err) => {
+        try {
+          this.emit('error', err)
+        } catch {
+          log.warn('PuppetService', 'onDirty() delete error for %s: %s', key, err)
+        }
+      })
+      .finally(() => {
+        if (this.#pendingDirtyDeletes.get(key) === deletePromise) {
+          this.#pendingDirtyDeletes.delete(key)
+        }
+      })
+    this.#pendingDirtyDeletes.set(key, deletePromise)
 
     super.onDirty({ payloadId, payloadType })
   }
@@ -381,6 +415,7 @@ class PuppetService extends PUPPET.Puppet {
   override async contactRawPayload (id: string): Promise<PUPPET.payloads.Contact> {
     log.verbose('PuppetService', 'contactRawPayload(%s)', id)
 
+    await this.#pendingDirtyDeletes.get(`${PUPPET.types.Dirty.Contact}:${id}`)
     const cachedPayload = await this._payloadStore.contact?.get(id)
     if (cachedPayload) {
       log.silly('PuppetService', 'contactRawPayload(%s) cache HIT', id)
@@ -685,6 +720,7 @@ class PuppetService extends PUPPET.Puppet {
   override async roomMemberRawPayload (roomId: string, memberId: string): Promise<PUPPET.payloads.RoomMember> {
     log.verbose('PuppetService', 'roomMemberRawPayload(%s, %s)', roomId, memberId)
 
+    await this.#pendingDirtyDeletes.get(`${PUPPET.types.Dirty.RoomMember}:${roomId}`)
     const cachedPayload = await this._payloadStore.roomMember?.get(roomId)
     const cachedRoomMemberPayload = cachedPayload && cachedPayload[memberId]
     if (cachedRoomMemberPayload) {
@@ -717,6 +753,7 @@ class PuppetService extends PUPPET.Puppet {
   override async roomRawPayload (id: string): Promise<PUPPET.payloads.Room> {
     log.verbose('PuppetService', 'roomRawPayload(%s)', id)
 
+    await this.#pendingDirtyDeletes.get(`${PUPPET.types.Dirty.Room}:${id}`)
     const cachedPayload = await this._payloadStore.room?.get(id)
     if (cachedPayload) {
       log.silly('PuppetService', 'roomRawPayload(%s) cache HIT', id)

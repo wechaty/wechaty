@@ -44,6 +44,7 @@ import {
 const CACHE_VERSION = 'v' + VERSION.split('.', 2).join('.')
 
 interface PayloadStoreOptions {
+  storageRoot?: string
   token: string
 }
 
@@ -85,8 +86,16 @@ class PayloadStore {
     this.options = options
     log.verbose('PayloadStore', 'constructor(%s)', JSON.stringify(options))
 
-    this.storageRoot = payloadStorage.root(this.options.token, CACHE_VERSION)
+    this.storageRoot = this.options.storageRoot ?? payloadStorage.root(this.options.token, CACHE_VERSION)
     log.silly('PayloadStore', 'constructor() storageRoot: "%s"', this.storageRoot)
+  }
+
+  /** Creates a fresh, closed `PayloadStore` sharing this instance's `storageRoot` and `token`. */
+  cloneEmpty (): PayloadStore {
+    return new PayloadStore({
+      storageRoot: this.storageRoot,
+      token: this.options.token,
+    })
   }
 
   /**

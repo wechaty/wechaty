@@ -7,8 +7,9 @@
 
 export {
   runPuppetTCK,
+  type PuppetTCKAuthenticatedOptions,
   type PuppetTCKOptions,
-} from './puppet-tck.ts'
+} from 'wechaty-puppet/tck'
 export {
   createMockWorld,
   type MockWorld,
