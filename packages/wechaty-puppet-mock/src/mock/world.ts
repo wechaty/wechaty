@@ -89,31 +89,47 @@ export async function createMockWorld (
 
   activeWorlds.add(mocker)
   let disposed = false
+  let disposePromise: Promise<void> | undefined
   let loginQueue: Promise<void> = Promise.resolve()
   const registeredBehaviors: WorldBehavior[] = []
   const worldAc = new AbortController()
 
-  /**
-   * Executes one serialized login-and-readiness transition for `botUser`:
-   * requires `puppet` to be `starting`/`running` and `world` undisposed, logs out
-   * any different logged-in contact, logs in `botUser`, dispatches `'ready'` if
-   * needed, and awaits `puppet.ready()`.
-   */
-  const runLoginReady = async (): Promise<void> => {
+  const assertActive = () => {
     if (disposed || worldAc.signal.aborted) {
       throw new Error('MockWorld has already been disposed')
     }
-    const state = puppet.state.kind
-    if (state !== 'starting' && state !== 'running') {
-      throw new Error(`PuppetMock must be started before calling world.loginReady() (current state: ${state})`)
+  }
+
+  /**
+   * Executes one serialized login-and-readiness transition for `botUser`:
+   * requires `puppet` to be `'running'` and `world` undisposed, drains any
+   * external/in-flight `puppet.logout()`, logs out any different logged-in
+   * contact, logs in `botUser`, dispatches `'ready'` if needed, and awaits
+   * `puppet.ready({ signal: worldAc.signal })`.
+   */
+  const runLoginReady = async (): Promise<void> => {
+    assertActive()
+    const startState = puppet.state
+    if (startState.kind !== 'running') {
+      throw new Error(`PuppetMock must be started before calling world.loginReady() (current state: ${startState.kind})`)
     }
+    const generation = startState.generation
+
+    await puppet.pendingLogout
+    assertActive()
+    if (puppet.state.kind !== 'running' || puppet.state.generation !== generation) {
+      throw new Error('PuppetMock stopped or restarted during world.loginReady()')
+    }
+
     mocker.start()
     if (puppet.isLoggedIn && puppet.currentUserId !== botUser.id) {
       await puppet.logout()
-      if (disposed || worldAc.signal.aborted) {
-        throw new Error('MockWorld has already been disposed')
+      assertActive()
+      if (puppet.state.kind !== 'running' || puppet.state.generation !== generation) {
+        throw new Error('PuppetMock stopped or restarted during world.loginReady()')
       }
     }
+
     let loggedInNow = false
     if (!puppet.isLoggedIn) {
       mocker.login(botUser)
@@ -122,13 +138,19 @@ export async function createMockWorld (
     if (loggedInNow || !puppet.isReady) {
       puppet.dispatchEvent(new PUPPET.WechatyEvent('ready', { detail: { data: 'ready' } }))
     }
-    await puppet.ready()
+    await puppet.ready({ signal: worldAc.signal })
   }
 
   const world: MockWorld = {
     botUser,
-    ensureContact: (contactOptions) => ensureContactOnMocker(mocker, contactOptions),
-    ensureRoom: (roomOptions) => ensureRoomOnMocker(mocker, roomOptions),
+    ensureContact: (contactOptions) => {
+      assertActive()
+      return ensureContactOnMocker(mocker, contactOptions)
+    },
+    ensureRoom: (roomOptions) => {
+      assertActive()
+      return ensureRoomOnMocker(mocker, roomOptions)
+    },
     loginReady: (): Promise<void> => {
       if (disposed || worldAc.signal.aborted) {
         return Promise.reject(new Error('MockWorld has already been disposed'))
@@ -139,21 +161,27 @@ export async function createMockWorld (
     },
     mocker,
     use (...behaviors: WorldBehavior[]) {
-      if (disposed || worldAc.signal.aborted) {
-        throw new Error('MockWorld has already been disposed')
-      }
+      assertActive()
       // Wrap each behavior per world so unuse() only stops this world's registrations.
       const owned = behaviors.map((b): WorldBehavior => (m) => b(m))
       mocker.use(...owned)
       registeredBehaviors.push(...owned)
       return this
     },
-    [Symbol.asyncDispose]: async (): Promise<void> => {
-      if (disposed) return
-      disposed = true
-      worldAc.abort()
-      activeWorlds.delete(mocker)
-      mocker.unuse(...registeredBehaviors)
+    [Symbol.asyncDispose]: (): Promise<void> => {
+      if (disposePromise) return disposePromise
+      disposePromise = (async () => {
+        worldAc.abort()
+        await loginQueue
+        try {
+          mocker.unuse(...registeredBehaviors)
+        } finally {
+          registeredBehaviors.length = 0
+          disposed = true
+          activeWorlds.delete(mocker)
+        }
+      })()
+      return disposePromise
     },
   }
 

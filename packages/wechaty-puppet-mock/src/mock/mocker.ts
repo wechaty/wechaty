@@ -124,6 +124,38 @@ class Mocker {
   }
 
   /**
+   * Rolls back all behaviors and cleanup callbacks recorded in `frame`, logging
+   * any cleanup failures without masking the original activation error.
+   */
+  #rollbackFrame (frame: {
+    behaviors: Map<WorldBehavior, number>
+    cleanups: Set<{ behavior: WorldBehavior; fn: WorldStop }>
+  }): void {
+    for (let i = this.worldBehaviorList.length - 1; i >= 0; i--) {
+      const b = this.worldBehaviorList[i]!
+      const rem = frame.behaviors.get(b) ?? 0
+      if (rem > 0) {
+        this.worldBehaviorList.splice(i, 1)
+        frame.behaviors.set(b, rem - 1)
+      }
+    }
+    const fnsToRun: WorldStop[] = []
+    for (let i = this.cleanupFns.length - 1; i >= 0; i--) {
+      if (frame.cleanups.has(this.cleanupFns[i]!)) {
+        fnsToRun.unshift(this.cleanupFns[i]!.fn)
+        this.cleanupFns.splice(i, 1)
+      }
+    }
+    for (const fn of fnsToRun) {
+      try {
+        fn()
+      } catch (cleanupErr) {
+        log.warn('Mocker', 'rollback cleanup error: %s', cleanupErr)
+      }
+    }
+  }
+
+  /**
    * Register one or more `WorldBehavior`s on this `Mocker`.
    * If `mocker.start()` has already run, newly added behaviors start immediately;
    * if any throws, newly registered behaviors and their cleanups are rolled back.
@@ -143,6 +175,7 @@ class Mocker {
     try {
       if (this.#started) {
         for (const behavior of behaviorList) {
+          if (!this.#started || !this.worldBehaviorList.includes(behavior)) break
           log.verbose('Mocker', 'use() starting behavior %s', behavior.name)
           const entry = { behavior, fn: behavior(this) }
           frame.cleanups.add(entry)
@@ -161,24 +194,7 @@ class Mocker {
         }
       }
     } catch (err) {
-      for (let i = this.worldBehaviorList.length - 1; i >= 0; i--) {
-        const b = this.worldBehaviorList[i]!
-        const rem = frame.behaviors.get(b) ?? 0
-        if (rem > 0) {
-          this.worldBehaviorList.splice(i, 1)
-          frame.behaviors.set(b, rem - 1)
-        }
-      }
-      const fnsToRun: WorldStop[] = []
-      for (let i = this.cleanupFns.length - 1; i >= 0; i--) {
-        if (frame.cleanups.has(this.cleanupFns[i]!)) {
-          fnsToRun.unshift(this.cleanupFns[i]!.fn)
-          this.cleanupFns.splice(i, 1)
-        }
-      }
-      for (const fn of fnsToRun) {
-        try { fn() } catch {}
-      }
+      this.#rollbackFrame(frame)
       throw err
     } finally {
       this.#rollbackFrames.pop()
@@ -189,6 +205,7 @@ class Mocker {
   /**
    * Unregister one or more `WorldBehavior`s and run their active cleanup
    * callbacks without stopping unrelated behaviors on this `Mocker`.
+   * Failed cleanup entries remain retryable on subsequent `unuse()`/`stop()` calls.
    */
   unuse (...behaviorList: WorldBehavior[]): this {
     if (!behaviorList.length) return this
@@ -198,26 +215,34 @@ class Mocker {
         this.worldBehaviorList.splice(i, 1)
       }
     }
-    const fnsToRun: WorldStop[] = []
+    const entriesToRun: Array<{ behavior: WorldBehavior; fn: WorldStop }> = []
     for (let i = this.cleanupFns.length - 1; i >= 0; i--) {
       if (toRemove.has(this.cleanupFns[i]!.behavior)) {
-        fnsToRun.unshift(this.cleanupFns[i]!.fn)
+        entriesToRun.unshift(this.cleanupFns[i]!)
         this.cleanupFns.splice(i, 1)
       }
     }
+    const remaining: typeof this.cleanupFns = []
     const errors: unknown[] = []
-    for (const fn of fnsToRun) {
+    for (const entry of entriesToRun) {
       try {
-        fn()
+        entry.fn()
       } catch (err) {
+        remaining.push(entry)
         errors.push(err)
       }
     }
+    if (remaining.length) this.cleanupFns.unshift(...remaining)
     if (errors.length === 1) throw errors[0]
     if (errors.length > 1) throw new AggregateError(errors, 'Mocker.unuse() cleanup errors')
     return this
   }
 
+  /**
+   * Start all registered `WorldBehavior`s (idempotent when already started).
+   * If any behavior throws during startup, `#started` is reset and behaviors/cleanups
+   * activated during this `start()` call are rolled back.
+   */
   start () {
     log.verbose('Mocker', 'start()')
     if (this.#started) return
@@ -231,6 +256,8 @@ class Mocker {
     this.#rollbackFrames.push(frame)
     try {
       for (const behavior of initialBehaviors) {
+        if (!this.#started) break
+        if (!this.worldBehaviorList.includes(behavior)) continue
         log.verbose('Mocker', 'start() enabling behavior %s', behavior.name)
         const entry = { behavior, fn: behavior(this) }
         frame.cleanups.add(entry)
@@ -238,43 +265,33 @@ class Mocker {
       }
     } catch (err) {
       this.#started = false
-      for (let i = this.worldBehaviorList.length - 1; i >= 0; i--) {
-        const b = this.worldBehaviorList[i]!
-        const rem = frame.behaviors.get(b) ?? 0
-        if (rem > 0) {
-          this.worldBehaviorList.splice(i, 1)
-          frame.behaviors.set(b, rem - 1)
-        }
-      }
-      const fnsToRun: WorldStop[] = []
-      for (let i = this.cleanupFns.length - 1; i >= 0; i--) {
-        if (frame.cleanups.has(this.cleanupFns[i]!)) {
-          fnsToRun.unshift(this.cleanupFns[i]!.fn)
-          this.cleanupFns.splice(i, 1)
-        }
-      }
-      for (const fn of fnsToRun) {
-        try { fn() } catch {}
-      }
+      this.#rollbackFrame(frame)
       throw err
     } finally {
       this.#rollbackFrames.pop()
     }
   }
 
+  /**
+   * Stop all active `WorldBehavior`s by running their cleanup callbacks.
+   * Failed cleanup entries remain retryable on a subsequent `stop()` call.
+   */
   stop () {
     log.verbose('Mocker', 'stop()')
     this.#started = false
 
     const entries = this.cleanupFns.splice(0, this.cleanupFns.length)
+    const remaining: typeof this.cleanupFns = []
     const errors: unknown[] = []
-    for (const { fn } of entries) {
+    for (const entry of entries) {
       try {
-        fn()
+        entry.fn()
       } catch (err) {
+        remaining.push(entry)
         errors.push(err)
       }
     }
+    if (remaining.length) this.cleanupFns.unshift(...remaining)
     if (errors.length === 1) throw errors[0]
     if (errors.length > 1) throw new AggregateError(errors, 'Mocker.stop() cleanup errors')
   }

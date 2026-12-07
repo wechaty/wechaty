@@ -54,6 +54,12 @@ class PuppetMock extends PUPPET.Puppet {
   static override readonly VERSION = VERSION
 
   private loopTimer?: ReturnType<typeof setTimeout>
+  #pendingLogout: Promise<void> = Promise.resolve()
+
+  /** Pending logout promise so `MockWorld.loginReady()` can serialize against external `logout()` calls. */
+  get pendingLogout (): Promise<void> {
+    return this.#pendingLogout
+  }
 
   mocker: Mocker
 
@@ -91,7 +97,12 @@ class PuppetMock extends PUPPET.Puppet {
         try {
           this.mocker.start()
         } catch (err) {
-          this.emit('error', err instanceof Error ? err : new Error(String(err)))
+          const error = err instanceof Error ? err : new Error(String(err))
+          if (this.listenerCount('error') > 0) {
+            this.emit('error', error)
+          } else {
+            log.error('PuppetMock', 'onStart() mocker.start() failed: %s', error)
+          }
         }
       }
     }, 0)
@@ -105,6 +116,15 @@ class PuppetMock extends PUPPET.Puppet {
     }
 
     this.mocker.stop()
+  }
+
+  override async logout (reason?: string): Promise<void> {
+    const next = this.#pendingLogout.then(
+      () => super.logout(reason),
+      () => super.logout(reason),
+    )
+    this.#pendingLogout = next.catch(() => undefined)
+    return next
   }
 
   override ding (data?: string): void {
