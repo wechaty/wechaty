@@ -54,6 +54,8 @@ export interface WechatyTCKAdapter {
   readOnlyProfile?: boolean
   /** Bounded observation window (ms) for negative-assertion tests (`FRIEND-04`, `ROOM-INV-02`). */
   negativeObservationMs?: number
+  /** Set false if `Room.topic(newTopic)` is unsupported (since `Room.topic` logs without emitting `'error'`). */
+  supportsRoomTopic?: boolean
 
   /** Mandatory responder role (`Ryan`): replies `tck:dong` to `tck:ding`. */
   findResponder: (bot: Wechaty) => Promise<Contact>

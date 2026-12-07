@@ -38,16 +38,26 @@ async function getFreePort (): Promise<number> {
   })
 }
 
-// Invariant: PuppetServer persists LMDB/state under `os.homedir()`; we isolate it to a
-// per-run temp directory while `createSession()` is active and restore `origHomedir`
-// in `teardown()` (or on failed first-session startup).
+// Invariant: PuppetService's PayloadStore persists LMDB/state under `os.homedir()`.
+// We isolate it to a per-run temp directory while sessions are active and restore
+// `origHomedir` when the last active session disposes or `teardown()` runs.
+// Sessions must not run concurrently with `teardown()`.
 let tempHome = ''
+let activeSessions = 0
 const origHomedir = os.homedir
+
+function cleanupTempHome (): void {
+  os.homedir = origHomedir
+  if (tempHome) {
+    fs.rmSync(tempHome, { force: true, recursive: true })
+    tempHome = ''
+  }
+}
 
 const servicePreset: WechatyTCKAdapter = createSimulatedTCKAdapter({
   createRuntimeSession: async ({ autoLogin }) => {
-    const createdTempHome = !tempHome
-    if (createdTempHome) {
+    activeSessions++
+    if (!tempHome) {
       tempHome = fs.mkdtempSync(path.join(os.tmpdir(), 'wechaty-tck-service-'))
       os.homedir = () => tempHome
     }
@@ -57,13 +67,30 @@ const servicePreset: WechatyTCKAdapter = createSimulatedTCKAdapter({
     let server: PuppetServer | undefined
     let backingMock: PuppetMock | undefined
     let startupPromise: Promise<void> | undefined
+    let disposed = false
 
     const dispose = async () => {
-      await startupPromise?.catch(() => undefined)
+      if (disposed) return
+      disposed = true
+      if (startupPromise) {
+        let timer: ReturnType<typeof setTimeout> | undefined
+        try {
+          await Promise.race([
+            startupPromise.catch(() => undefined),
+            new Promise<void>((resolve) => { timer = setTimeout(resolve, 1_000) }),
+          ])
+        } finally {
+          if (timer !== undefined) clearTimeout(timer)
+        }
+      }
       if (world) await Promise.resolve(world[Symbol.asyncDispose]()).catch(() => undefined)
       if (bot) await bot.stop().catch(() => undefined)
       if (server) await server.stop().catch(() => undefined)
       if (backingMock) await backingMock.stop().catch(() => undefined)
+      activeSessions = Math.max(0, activeSessions - 1)
+      if (activeSessions === 0) {
+        cleanupTempHome()
+      }
     }
 
     try {
@@ -112,23 +139,13 @@ const servicePreset: WechatyTCKAdapter = createSimulatedTCKAdapter({
       return { bot: activeBot, dispose, world: activeWorld }
     } catch (err) {
       await dispose()
-      if (createdTempHome) {
-        os.homedir = origHomedir
-        if (tempHome) {
-          fs.rmSync(tempHome, { force: true, recursive: true })
-          tempHome = ''
-        }
-      }
       throw err
     }
   },
   name: 'PuppetService (ConnectRPC)',
   teardown: async () => {
-    os.homedir = origHomedir
-    if (tempHome) {
-      fs.rmSync(tempHome, { force: true, recursive: true })
-      tempHome = ''
-    }
+    activeSessions = 0
+    cleanupTempHome()
   },
   timeoutSeconds: 10,
 })

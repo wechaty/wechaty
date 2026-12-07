@@ -65,7 +65,7 @@ describe('Wechaty TCK: MSG-MEDIA & ACTIONS', () => {
     })
   })
 
-  test('[MSG-CARD-01] Send UrlLink & Location cards', async (t) => {
+  test('[MSG-CARD-01] Send UrlLink card', async (t) => {
     await skipIfUnsupported(t, async () => {
       await using session = await getTCKConfig().createSession()
       const responder = await getTCKConfig().findResponder(session.bot)
@@ -76,11 +76,19 @@ describe('Wechaty TCK: MSG-MEDIA & ACTIONS', () => {
         url: 'https://wechaty.js.org',
       })
       const urlMsg = await responder.say(urlLink)
-      if (urlMsg) {
-        const parsedUrl = await urlMsg.toUrlLink()
-        assert.equal(parsedUrl.title(), 'Wechaty')
+      if (!urlMsg) {
+        t.skip('Adapter returned void from UrlLink say(); card round-trip verification skipped')
+        return
       }
+      const parsedUrl = await urlMsg.toUrlLink()
+      assert.equal(parsedUrl.title(), 'Wechaty')
+    })
+  })
 
+  test('[MSG-CARD-02] Send Location card', async (t) => {
+    await skipIfUnsupported(t, async () => {
+      await using session = await getTCKConfig().createSession()
+      const responder = await getTCKConfig().findResponder(session.bot)
       const location = new session.bot.Location({
         accuracy: 10,
         address: '1 Main St',
@@ -89,23 +97,25 @@ describe('Wechaty TCK: MSG-MEDIA & ACTIONS', () => {
         name: 'TCK HQ',
       })
       const locMsg = await responder.say(location)
-      if (locMsg) {
-        const parsedLoc = await locMsg.toLocation()
-        assert.equal(parsedLoc.name(), 'TCK HQ')
+      if (!locMsg) {
+        t.skip('Adapter returned void from Location say(); card round-trip verification skipped')
+        return
       }
-
-      if (!urlMsg || !locMsg) {
-        t.skip('Adapter returned void from UrlLink/Location say(); card round-trip verification skipped')
-      }
+      const parsedLoc = await locMsg.toLocation()
+      assert.equal(parsedLoc.name(), 'TCK HQ')
     })
   })
 
   test('[MSG-ACT-01] msg.forward() forwards message to target peer', async (t) => {
     await skipIfUnsupported(t, async () => {
       const cfg = getTCKConfig()
+      if (!cfg.findAccepter) {
+        t.skip('findAccepter not configured')
+        return
+      }
       await using session = await cfg.createSession()
       const responder = await cfg.findResponder(session.bot)
-      const accepter = cfg.findAccepter ? await cfg.findAccepter(session.bot) : responder
+      const accepter = await cfg.findAccepter(session.bot)
 
       const sent = await responder.say('tck:forward-me')
       if (!sent) {
@@ -119,7 +129,9 @@ describe('Wechaty TCK: MSG-MEDIA & ACTIONS', () => {
           if (
             msg.id !== sent.id
             && msg.text() === 'tck:forward-me'
-            && (msg.listener()?.id === accepter.id || msg.talker().id === session.bot.currentUser.id)
+            && msg.talker().id === session.bot.currentUser.id
+            && msg.listener()?.id === accepter.id
+            && !msg.room()
           ) {
             resolve(msg)
           }
@@ -130,9 +142,9 @@ describe('Wechaty TCK: MSG-MEDIA & ACTIONS', () => {
         if (forwarded) {
           assert.notEqual(forwarded.id, sent.id)
           assert.equal(forwarded.text(), 'tck:forward-me')
-          if (forwarded.listener()) {
-            assert.equal(forwarded.listener()?.id, accepter.id)
-          }
+          assert.equal(forwarded.talker().id, session.bot.currentUser.id)
+          assert.equal(forwarded.listener()?.id, accepter.id)
+          assert.equal(forwarded.room(), undefined)
           return
         }
 
@@ -142,6 +154,9 @@ describe('Wechaty TCK: MSG-MEDIA & ACTIONS', () => {
         })
         assert.notEqual(echoed.id, sent.id)
         assert.equal(echoed.text(), 'tck:forward-me')
+        assert.equal(echoed.talker().id, session.bot.currentUser.id)
+        assert.equal(echoed.listener()?.id, accepter.id)
+        assert.equal(echoed.room(), undefined)
       } finally {
         fwdAc.abort()
       }

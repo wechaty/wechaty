@@ -10,7 +10,7 @@ import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
 
 import { getTCKConfig } from '../context.ts'
-import { captureBotError, skipIfUnsupported } from '../helpers.ts'
+import { skipIfUnsupported } from '../helpers.ts'
 
 describe('Wechaty TCK: ROOM EXTENDED', () => {
   test('[ROOM-MSG-01] Room @mention delivery', async (t) => {
@@ -47,17 +47,23 @@ describe('Wechaty TCK: ROOM EXTENDED', () => {
         t.skip('findAccepter not configured')
         return
       }
+      if (cfg.supportsRoomTopic === false) {
+        t.skip('supportsRoomTopic disabled by adapter')
+        return
+      }
       await using session = await cfg.createSession()
       const responder = await cfg.findResponder(session.bot)
       const accepter = await cfg.findAccepter(session.bot)
       const room = await session.bot.Room.create([responder, accepter], 'TCK Meta Room')
-      await room.sync()
+      const topicAc = new AbortController()
+      let topicFuture: Promise<unknown> | undefined
       try {
-        const topicFuture = room.next('topic')
+        await room.sync()
+        topicFuture = room.next('topic', { signal: topicAc.signal })
         await session.act({
           prompt: 'Waiting for room-topic update to "TCK Renamed Room".',
           wait: (async () => {
-            await captureBotError(session.bot, () => room.topic('TCK Renamed Room'))
+            await room.topic('TCK Renamed Room')
             return topicFuture
           })(),
         })
@@ -67,6 +73,8 @@ describe('Wechaty TCK: ROOM EXTENDED', () => {
         await room.announce('TCK Notice')
         assert.equal(await room.announce(), 'TCK Notice')
       } finally {
+        void topicFuture?.catch(() => undefined)
+        topicAc.abort()
         if (!session.world) {
           await room.quit().catch(() => undefined)
         }
