@@ -10,9 +10,9 @@ progress. GitHub stores the review and run history.
 
 The workflow starts accepting eligible events after merge. Configure the existing
 `APP_CLIENT_ID_HUAN`, `APP_PRIVATE_KEY_HUAN`, and `ANTIGRAVITY_AUTH_JSON`.
-`ANTIGRAVITY_MODEL` is optional. Set `SILICON_AGY_INSTALLER_SHA256` to the SHA256
-of the reviewed installer and `SILICON_GITHUB_MCP_IMAGE` to the reviewed official
-MCP image digest. Invalid or absent pins fail setup before the App token is minted.
+`ANTIGRAVITY_MODEL` is optional. Each authorized run uses the official
+Antigravity installer and pulls the official GitHub MCP Server's `latest` tag.
+Upstream updates take effect on the next run without a workflow edit.
 Automatic reviews request repository contents read, pull requests write, and
 issues write. Requested tasks inherit the repository installation grants.
 

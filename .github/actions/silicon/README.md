@@ -16,12 +16,11 @@ No verdict file, journal, deterministic publisher or metadata protocol exists in
 | `mention` | Literal, case-insensitive prefix, followed by whitespace/end; default `@huan` |
 | `model` | Optional CLI model; no effort override |
 | `prompt` | Optional trusted additional policy; never a substitute for authorization |
-| `agy-installer-sha256` | Required lowercase SHA256 of the reviewed installer |
-| `github-mcp-image` | Required `ghcr.io/github/github-mcp-server@sha256:<64 lowercase hex>` |
 
-The two supply-chain inputs are required execution mechanics rather than agent
-policy options. The installer checksum verifies the downloaded script, **not every
-transitive component it downloads**. Audit its component verification before cutover.
+Each authorized run downloads the official Antigravity installer and pulls
+`ghcr.io/github/github-mcp-server:latest` before minting the App token. Upstream
+releases take effect on the next run without changing the workflow.
+
 Actions use version tags as required by repository policy. The consumer's mention
 filter must match a changed `mention` input. Use only on ephemeral hosted Ubuntu.
 

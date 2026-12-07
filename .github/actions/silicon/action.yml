@@ -20,12 +20,6 @@ inputs:
     description: Optional Antigravity model
   prompt:
     description: Additional trusted task policy
-  agy-installer-sha256:
-    description: Reviewed SHA256 of the Antigravity CLI installer
-    required: true
-  github-mcp-image:
-    description: Official GitHub MCP image pinned by sha256 digest
-    required: true
 runs:
   using: composite
   steps:
@@ -47,12 +41,11 @@ runs:
       with:
         node-version: '26'
     - name: Prepare engineering tools
+      id: prepare
       if: steps.context.outputs.authorized == 'true'
       shell: bash
       env:
         ACTION_PATH: ${{ github.action_path }}
-        INSTALLER_SHA256: ${{ inputs.agy-installer-sha256 }}
-        MCP_IMAGE: ${{ inputs.github-mcp-image }}
       run: bash "$ACTION_PATH/prepare.sh"
     - id: app-token
       if: steps.context.outputs.authorized == 'true'
@@ -83,5 +76,5 @@ runs:
         MODE: ${{ steps.context.outputs.mode }}
         HEAD_SHA: ${{ steps.context.outputs.sha }}
         BASE_SHA: ${{ steps.context.outputs.base }}
-        MCP_IMAGE: ${{ inputs.github-mcp-image }}
+        MCP_IMAGE: ${{ steps.prepare.outputs.mcp-image }}
       run: bash "$ACTION_PATH/run.sh"
