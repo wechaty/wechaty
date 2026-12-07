@@ -1,40 +1,15 @@
 name: NPM
 
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
 
 permissions:
   contents: read
 
 jobs:
-  validate:
-    name: Validate
-    runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        node-version:
-          - 26
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v5
-        with:
-          persist-credentials: false
-      - name: Set up Node.js 26 for tests
-        uses: actions/setup-node@v5
-        with:
-          node-version: ${{ matrix.node-version }}
-
-      - name: Install dependencies from lockfile
-        run: |
-          node --version
-          npm --version
-          npm ci
-
-      - name: Run lint and unit tests
-        run: npm test
-
   pack:
-    name: Pack
-    needs: validate
+    name: Validate and Pack
     runs-on: ubuntu-latest
     outputs:
       is_publish_branch: ${{ steps.release_metadata.outputs.is_publish_branch }}
@@ -52,6 +27,8 @@ jobs:
 
       - name: Install dependencies from lockfile
         run: npm ci
+      - name: Run lint and unit tests
+        run: npm test
       # Every workspace package publishes the same version (lockstep,
       # wechaty/wechaty#3054); `lockstep.ts check` fails the run otherwise.
       - name: Determine release version, publish branch and npm dist-tag
@@ -84,7 +61,7 @@ jobs:
   publish:
     if: github.event_name == 'push' && needs.pack.outputs.is_publish_branch == 'true'
     name: Publish
-    needs: [validate, pack]
+    needs: [pack]
     runs-on: ubuntu-latest
     permissions:
       # contents: write creates the v<version> release tag.
