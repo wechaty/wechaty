@@ -8,7 +8,7 @@
  *
  * Architectural boundaries:
  * Imports only `wechaty` public types and `TCKMockWorld` from
- * `wechaty-puppet-mock` (zero `Puppet` imports).
+ * `./mock-world.ts` (zero `Puppet` imports).
  */
 
 import type { Contact, Room, Wechaty } from 'wechaty'

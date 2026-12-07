@@ -85,18 +85,27 @@ export function waitForMessage (
   bot: Wechaty,
   match: { from?: Contact; text: string; room?: boolean; signal?: AbortSignal },
 ): Promise<Message> {
-  return new Promise<Message>((resolve) => {
+  return new Promise<Message>((resolve, reject) => {
+    if (match.signal?.aborted) {
+      reject(match.signal.reason ?? new DOMException('Aborted', 'AbortError'))
+      return
+    }
     const ac = new AbortController()
-    const signal = match.signal ? AbortSignal.any([ac.signal, match.signal]) : ac.signal
+    const onAbort = () => {
+      ac.abort()
+      reject(match.signal?.reason ?? new DOMException('Aborted', 'AbortError'))
+    }
+    match.signal?.addEventListener('abort', onAbort, { once: true })
     bot.addEventListener('message', ({ detail: msg }) => {
       if (match.from && msg.talker().id !== match.from.id) return
       if (match.room === false && msg.room()) return
       if (match.room === true && !msg.room()) return
       if (msg.text() === match.text) {
         ac.abort()
+        match.signal?.removeEventListener('abort', onAbort)
         resolve(msg)
       }
-    }, { signal })
+    }, { signal: ac.signal })
   })
 }
 
@@ -108,14 +117,23 @@ export function waitForFriendshipConfirm (
   bot: Wechaty,
   match: { contactId?: string; signal?: AbortSignal } = {},
 ): Promise<void> {
-  return new Promise<void>((resolve) => {
+  return new Promise<void>((resolve, reject) => {
+    if (match.signal?.aborted) {
+      reject(match.signal.reason ?? new DOMException('Aborted', 'AbortError'))
+      return
+    }
     const ac = new AbortController()
-    const signal = match.signal ? AbortSignal.any([ac.signal, match.signal]) : ac.signal
+    const onAbort = () => {
+      ac.abort()
+      reject(match.signal?.reason ?? new DOMException('Aborted', 'AbortError'))
+    }
+    match.signal?.addEventListener('abort', onAbort, { once: true })
     bot.addEventListener('friendship', ({ detail: f }) => {
       if (f.type() !== types.Friendship.Confirm) return
       if (match.contactId !== undefined && f.contact().id !== match.contactId) return
       ac.abort()
+      match.signal?.removeEventListener('abort', onAbort)
       resolve()
-    }, { signal })
+    }, { signal: ac.signal })
   })
 }

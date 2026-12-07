@@ -62,6 +62,7 @@ describe('Wechaty TCK: FRIEND', () => {
           })(),
         })
       } finally {
+        void confirmFuture.catch(() => undefined)
         ac.abort()
       }
     })

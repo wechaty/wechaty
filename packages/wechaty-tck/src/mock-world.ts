@@ -35,7 +35,9 @@ export async function createTCKMockWorld (
   puppet: PuppetMock,
   options: mock.MockWorldOptions = {},
 ): Promise<TCKMockWorld> {
+  const { behaviors, ...restOptions } = options
   const base = await mock.createMockWorld(puppet, {
+    ...restOptions,
     botUser: options.botUser ?? { id: 'bot-user', name: 'Bot User' },
   })
 
@@ -47,6 +49,7 @@ export async function createTCKMockWorld (
       phone: ['+15550101'],
     })
     const decliner = base.ensureContact({
+      friend: false,
       handle: 'dave_wx',
       id: 'dave',
       name: 'Dave',
@@ -107,7 +110,7 @@ export async function createTCKMockWorld (
       }
     }
 
-    base.use(tckBehavior, ...(options.behaviors ?? []))
+    base.use(tckBehavior, ...(behaviors ?? []))
 
     const world: TCKMockWorld = {
       ...base,

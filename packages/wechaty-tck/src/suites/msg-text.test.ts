@@ -37,6 +37,7 @@ describe('Wechaty TCK: MSG-TEXT', () => {
         assert.equal(reply.text(), 'tck:dong')
         assert.equal(reply.room(), undefined)
       } finally {
+        void dongFuture.catch(() => undefined)
         ac.abort()
       }
     })
@@ -69,6 +70,7 @@ describe('Wechaty TCK: MSG-TEXT', () => {
         assert.equal(received.text(), 'tck:inbound-dm')
         assert.equal(received.room(), undefined)
       } finally {
+        void inboundFuture.catch(() => undefined)
         ac.abort()
       }
     })
