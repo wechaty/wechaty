@@ -14,10 +14,11 @@ import os from 'node:os'
 import path from 'node:path'
 
 import { types, Wechaty } from 'wechaty'
-import { PuppetMock, mock } from 'wechaty-puppet-mock'
+import { PuppetMock } from 'wechaty-puppet-mock'
 import PuppetService, { PuppetServer } from 'wechaty-puppet-service'
 
 import { invokeAdapterPrompt, withWatchdog } from '../helpers.ts'
+import { createTCKMockWorld, type TCKMockWorld } from '../mock-world.ts'
 import type { WechatyTCKAdapter } from '../types.ts'
 
 /**
@@ -50,7 +51,7 @@ const serviceConfig: WechatyTCKAdapter = {
       os.homedir = () => tempHome
     }
 
-    let world: mock.TCKMockWorld | undefined
+    let world: TCKMockWorld | undefined
     let bot: Wechaty | undefined
     let server: PuppetServer | undefined
     let backingMock: PuppetMock | undefined
@@ -69,7 +70,7 @@ const serviceConfig: WechatyTCKAdapter = {
       const endpoint = `127.0.0.1:${await getFreePort()}`
 
       backingMock = new PuppetMock()
-      world = await mock.createTCKMockWorld(backingMock)
+      world = await createTCKMockWorld(backingMock)
       server = new PuppetServer({ endpoint, puppet: backingMock, token })
 
       const servicePuppet = new PuppetService({ endpoint, token })
