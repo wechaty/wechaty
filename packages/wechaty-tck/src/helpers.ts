@@ -9,6 +9,8 @@
 
 import { types, type Contact, type Message, type Wechaty } from 'wechaty'
 
+import type { WechatyTCKAdapter } from './types.ts'
+
 /**
  * Thrown by adapters or role lookups when a capability or role is unsupported;
  * caught by `skipIfUnsupported()` to call `t.skip()`.
@@ -62,38 +64,58 @@ export async function skipIfUnsupported (
 }
 
 /**
- * Waits for a `message` event on `bot` matching `from` (optional) and `text`.
+ * Invokes `adapter.onPrompt?.(prompt, bot)` when configured.
+ */
+export async function invokeAdapterPrompt (
+  adapter: Pick<WechatyTCKAdapter, 'onPrompt'>,
+  prompt: string,
+  bot: Wechaty,
+): Promise<void> {
+  if (adapter.onPrompt) {
+    await adapter.onPrompt(prompt, bot)
+  }
+}
+
+/**
+ * Waits for a `message` event on `bot` matching `from` (optional), `text`,
+ * and `room` (`false` requires a direct message without a room).
+ * Pass `signal` to clean up the listener if the caller times out or aborts.
  */
 export function waitForMessage (
   bot: Wechaty,
-  match: { from?: Contact; text: string },
+  match: { from?: Contact; text: string; room?: boolean; signal?: AbortSignal },
 ): Promise<Message> {
   return new Promise<Message>((resolve) => {
     const ac = new AbortController()
+    const signal = match.signal ? AbortSignal.any([ac.signal, match.signal]) : ac.signal
     bot.addEventListener('message', ({ detail: msg }) => {
       if (match.from && msg.talker().id !== match.from.id) return
+      if (match.room === false && msg.room()) return
+      if (match.room === true && !msg.room()) return
       if (msg.text() === match.text) {
         ac.abort()
         resolve(msg)
       }
-    }, { signal: ac.signal })
+    }, { signal })
   })
 }
 
 /**
- * Waits for a `Friendship.Confirm` event on `bot` (optionally matching `hello`).
+ * Waits for a `Friendship.Confirm` event on `bot` (optionally matching `contactId`).
+ * Pass `signal` to clean up the listener if the caller times out or aborts.
  */
 export function waitForFriendshipConfirm (
   bot: Wechaty,
-  hello?: string,
+  match: { contactId?: string; signal?: AbortSignal } = {},
 ): Promise<void> {
   return new Promise<void>((resolve) => {
     const ac = new AbortController()
+    const signal = match.signal ? AbortSignal.any([ac.signal, match.signal]) : ac.signal
     bot.addEventListener('friendship', ({ detail: f }) => {
       if (f.type() !== types.Friendship.Confirm) return
-      if (hello !== undefined && f.hello() !== hello) return
+      if (match.contactId !== undefined && f.contact().id !== match.contactId) return
       ac.abort()
       resolve()
-    }, { signal: ac.signal })
+    }, { signal })
   })
 }

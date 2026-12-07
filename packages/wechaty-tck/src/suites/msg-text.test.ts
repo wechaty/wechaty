@@ -1,5 +1,10 @@
 /**
  * `wechaty-tck` Suite: 1:1 Direct Text Messaging (`MSG-TEXT-01..02`).
+ *
+ * Why this module exists:
+ * Verifies outbound direct text messaging (`MSG-TEXT-01`) and inbound direct
+ * text messaging (`MSG-TEXT-02`), asserting `!msg.room()` so room echoes do
+ * not satisfy direct-message expectations.
  */
 
 import assert from 'node:assert/strict'
@@ -9,19 +14,32 @@ import { getTCKConfig } from '../context.ts'
 import { skipIfUnsupported, waitForMessage } from '../helpers.ts'
 
 describe('Wechaty TCK: MSG-TEXT', () => {
-  test('[MSG-TEXT-01] Bot sends tck:ding -> responder replies tck:dong', async () => {
-    await using session = await getTCKConfig().createSession()
-    const peer = await getTCKConfig().findResponder(session.bot)
-    // Register dongFuture before triggering peer.say('tck:ding') inside wait
-    const dongFuture = waitForMessage(session.bot, { from: peer, text: 'tck:dong' })
-    const reply = await session.act({
-      prompt: 'Ryan (responder): reply "tck:dong" when you receive "tck:ding".',
-      wait: (async () => {
-        await peer.say('tck:ding')
-        return dongFuture
-      })(),
+  test('[MSG-TEXT-01] Bot sends tck:ding -> responder replies tck:dong', async (t) => {
+    await skipIfUnsupported(t, async () => {
+      const cfg = getTCKConfig()
+      await using session = await cfg.createSession()
+      const peer = await cfg.findResponder(session.bot)
+      const ac = new AbortController()
+      const dongFuture = waitForMessage(session.bot, {
+        from: peer,
+        room: false,
+        signal: ac.signal,
+        text: 'tck:dong',
+      })
+      try {
+        const reply = await session.act({
+          prompt: 'Ryan (responder): reply "tck:dong" when you receive "tck:ding".',
+          wait: (async () => {
+            await peer.say('tck:ding')
+            return dongFuture
+          })(),
+        })
+        assert.equal(reply.text(), 'tck:dong')
+        assert.equal(reply.room(), undefined)
+      } finally {
+        ac.abort()
+      }
     })
-    assert.equal(reply.text(), 'tck:dong')
   })
 
   test('[MSG-TEXT-02] Initiator sends inbound DM tck:inbound-dm -> bot receives', async (t) => {
@@ -33,15 +51,26 @@ describe('Wechaty TCK: MSG-TEXT', () => {
       }
       await using session = await cfg.createSession()
       const initiator = await cfg.findInitiator(session.bot)
-      const inboundFuture = waitForMessage(session.bot, { from: initiator, text: 'tck:inbound-dm' })
-      const received = await session.act({
-        mock: (w) => {
-          w.initiator.say('tck:inbound-dm').to(w.botUser)
-        },
-        prompt: 'Iris (initiator): send DM "tck:inbound-dm" to the bot.',
-        wait: inboundFuture,
+      const ac = new AbortController()
+      const inboundFuture = waitForMessage(session.bot, {
+        from: initiator,
+        room: false,
+        signal: ac.signal,
+        text: 'tck:inbound-dm',
       })
-      assert.equal(received.text(), 'tck:inbound-dm')
+      try {
+        const received = await session.act({
+          mock: (w) => {
+            w.initiator.say('tck:inbound-dm').to(w.botUser)
+          },
+          prompt: 'Iris (initiator): send DM "tck:inbound-dm" to the bot.',
+          wait: inboundFuture,
+        })
+        assert.equal(received.text(), 'tck:inbound-dm')
+        assert.equal(received.room(), undefined)
+      } finally {
+        ac.abort()
+      }
     })
   })
 })

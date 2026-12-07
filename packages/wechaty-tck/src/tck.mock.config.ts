@@ -6,10 +6,10 @@
  * and `node --test` / `deno test` / Chromium runs execute out of the box.
  */
 
-import { Wechaty } from 'wechaty'
+import { types, Wechaty } from 'wechaty'
 import { PuppetMock, mock } from 'wechaty-puppet-mock'
 
-import { withWatchdog } from './helpers.ts'
+import { invokeAdapterPrompt, withWatchdog } from './helpers.ts'
 import type { WechatyTCKAdapter } from './types.ts'
 
 const mockConfig: WechatyTCKAdapter = {
@@ -17,22 +17,57 @@ const mockConfig: WechatyTCKAdapter = {
     const puppet = new PuppetMock()
     const world = await mock.createTCKMockWorld(puppet)
     const bot = new Wechaty({ puppet })
-    if (autoLogin) {
-      await bot.start()
-      await world.loginReady()
+    const ac = new AbortController()
+
+    // Reactive peer handlers so tests only pass when real outbound delivery succeeds.
+    bot.addEventListener('message', ({ detail: msg }) => {
+      if (msg.talker().id !== world.botUser.id) return
+      const room = msg.room()
+      if (room && msg.text() === 'tck:squad-ping') {
+        const mockRoom = world.mocker.RoomMock.load(room.id)
+        world.responder.say('tck:squad-pong').to(mockRoom)
+        world.accepter.say('tck:squad-pong').to(mockRoom)
+      }
+    }, { signal: ac.signal })
+
+    bot.addEventListener('friendship', ({ detail: f }) => {
+      if (
+        f.type() === types.Friendship.Verify
+        && f.contact().id === world.stranger.id
+        && f.hello() === 'tck:add-friend'
+      ) {
+        world.mocker.receiveFriendship(world.stranger, f.hello(), types.Friendship.Confirm)
+      }
+    }, { signal: ac.signal })
+
+    const cleanup = async () => {
+      ac.abort()
+      await Promise.resolve(world[Symbol.asyncDispose]()).catch(() => undefined)
+      await bot.stop().catch(() => undefined)
     }
+
+    if (autoLogin) {
+      try {
+        await bot.start()
+        await world.loginReady()
+      } catch (err) {
+        await cleanup()
+        throw err
+      }
+    }
+
     return {
-      act: ({ mock: mockFn, wait }) => withWatchdog(
-        Promise.resolve(mockFn?.(world)).then(() => wait),
-        5_000,
+      act: ({ mock: mockFn, prompt, wait }) => withWatchdog(
+        Promise.all([
+          Promise.resolve().then(() => (mockFn ? mockFn(world) : invokeAdapterPrompt(mockConfig, prompt, bot))),
+          wait,
+        ]).then(([, result]) => result),
+        mockConfig.timeoutSeconds * 1000,
         'act',
       ),
       bot,
       world,
-      [Symbol.asyncDispose]: async () => {
-        await world[Symbol.asyncDispose]()
-        await bot.stop().catch(() => undefined)
-      },
+      [Symbol.asyncDispose]: cleanup,
     }
   },
   findAccepter:  async (bot) => (await bot.Contact.find({ name: 'Anna' }))!,
@@ -41,6 +76,7 @@ const mockConfig: WechatyTCKAdapter = {
   findResponder: async (bot) => (await bot.Contact.find({ name: 'Ryan' }))!,
   friendSearchTarget: { handle: 'sara_wx', name: 'Sara', phone: '+15550199' },
   name: 'PuppetMock',
+  negativeObservationMs: 200,
   timeoutSeconds: 5,
 }
 

@@ -1,5 +1,10 @@
 /**
  * `wechaty-tck` Suite: Contact & Friendship (`FRIEND-01..04`).
+ *
+ * Why this module exists:
+ * Verifies stranger search (`FRIEND-01`), outbound friend add + confirm
+ * (`FRIEND-02`), inbound friend request + accept (`FRIEND-03`), and declined
+ * friend requests (`FRIEND-04`) through the Layer 2 `Friendship` API.
  */
 
 import assert from 'node:assert/strict'
@@ -27,6 +32,9 @@ describe('Wechaty TCK: FRIEND', () => {
       await using session = await cfg.createSession()
       const contact = await session.bot.Friendship.search(toSingleSearchQuery(cfg.friendSearchTarget))
       assert.ok(contact, 'Friendship.search() returns matching contact')
+      if (cfg.friendSearchTarget.name) {
+        assert.equal(contact.name(), cfg.friendSearchTarget.name)
+      }
     })
   })
 
@@ -40,37 +48,59 @@ describe('Wechaty TCK: FRIEND', () => {
       await using session = await cfg.createSession()
       const target = await session.bot.Friendship.search(toSingleSearchQuery(cfg.friendSearchTarget))
       assert.ok(target)
-      const confirmFuture = waitForFriendshipConfirm(session.bot, 'tck:add-friend')
-      await session.act({
-        mock: (w) => {
-          w.mocker.receiveFriendship(w.stranger, 'tck:add-friend', types.Friendship.Confirm)
-        },
-        prompt: 'Accept the incoming friend request with hello "tck:add-friend".',
-        wait: (async () => {
-          await session.bot.Friendship.add(target, 'tck:add-friend')
-          return confirmFuture
-        })(),
+      const ac = new AbortController()
+      const confirmFuture = waitForFriendshipConfirm(session.bot, {
+        contactId: target.id,
+        signal: ac.signal,
       })
+      try {
+        await session.act({
+          prompt: 'Accept the incoming friend request with hello "tck:add-friend".',
+          wait: (async () => {
+            await session.bot.Friendship.add(target, { hello: 'tck:add-friend' })
+            return confirmFuture
+          })(),
+        })
+      } finally {
+        ac.abort()
+      }
     })
   })
 
   test('[FRIEND-03] Stranger sends friend request -> bot accepts', async (t) => {
     await skipIfUnsupported(t, async () => {
-      await using session = await getTCKConfig().createSession()
-      const confirmFuture = waitForFriendshipConfirm(session.bot, 'tck:hello')
+      const cfg = getTCKConfig()
+      const inboundTarget = cfg.inboundFriendTarget ?? cfg.friendSearchTarget
+      if (!inboundTarget) {
+        t.skip('inboundFriendTarget / friendSearchTarget not configured')
+        return
+      }
+      await using session = await cfg.createSession()
       const ac = new AbortController()
-      session.bot.addEventListener('friendship', async ({ detail: f }) => {
-        if (f.type() === types.Friendship.Receive && f.hello() === 'tck:hello') {
-          await f.accept()
-        }
-      }, { signal: ac.signal })
+      let expectedContactId: string | undefined
+      const confirmDone = new Promise<void>((resolve, reject) => {
+        session.bot.addEventListener('friendship', ({ detail: f }) => {
+          if (f.type() === types.Friendship.Receive && f.hello() === 'tck:hello') {
+            expectedContactId = f.contact().id
+            void f.accept().catch(reject)
+            return
+          }
+          if (
+            f.type() === types.Friendship.Confirm
+            && expectedContactId !== undefined
+            && f.contact().id === expectedContactId
+          ) {
+            resolve()
+          }
+        }, { signal: ac.signal })
+      })
       try {
         await session.act({
           mock: (w) => {
             w.mocker.receiveFriendship(w.stranger, 'tck:hello', types.Friendship.Receive)
           },
-          prompt: 'Sara (stranger): send a friend request to the bot with hello "tck:hello".',
-          wait: confirmFuture,
+          prompt: `${inboundTarget.name ?? 'Stranger'}: send a friend request to the bot with hello "tck:hello".`,
+          wait: confirmDone,
         })
       } finally {
         ac.abort()
@@ -94,12 +124,13 @@ describe('Wechaty TCK: FRIEND', () => {
           confirmed = true
         }
       }, { signal: ac.signal })
+      const observationMs = cfg.negativeObservationMs ?? 200
       try {
         await session.act({
           prompt: 'Dave (decliner): ignore/decline the incoming friend request.',
           wait: (async () => {
-            await session.bot.Friendship.add(decliner, 'tck:decline-me')
-            await new Promise<void>((resolve) => setTimeout(resolve, 20))
+            await session.bot.Friendship.add(decliner, { hello: 'tck:decline-me' })
+            await new Promise<void>((resolve) => setTimeout(resolve, observationMs))
           })(),
         })
         assert.equal(confirmed, false)

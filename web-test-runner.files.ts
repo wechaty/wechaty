@@ -43,7 +43,7 @@ export const browserTestFiles: string[] = [
   '!packages/wechaty/src/**/*.{native,integration}.test.ts',
   // These suites use filesystem metadata or subprocesses.
   '!packages/wechaty/src/{cli/gateway,puppet-config}.test.ts',
-  'packages/wechaty-tck/src/**/*.test.ts',
   // The legacy Io transport and public entry that exports it are server-side.
   '!packages/wechaty/src/{io,io-client,io-peer/io-peer,mods/mod}.test.ts',
+  'packages/wechaty-tck/src/**/*.test.ts',
 ]

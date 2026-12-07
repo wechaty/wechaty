@@ -11,7 +11,7 @@
  * `wechaty-puppet-mock` (zero `Puppet` imports).
  */
 
-import type { Contact, Wechaty } from 'wechaty'
+import type { Contact, Room, Wechaty } from 'wechaty'
 import type { mock } from 'wechaty-puppet-mock'
 
 /**
@@ -47,6 +47,12 @@ export interface WechatyTCKAdapter {
   teardown?: () => Promise<void> | void
   /** Optional prompt handler for human-in-the-loop runs (write to `stderr` or diagnostic). */
   onPrompt?: (prompt: string, bot: Wechaty) => Promise<void> | void
+  /** Set true when the adapter reuses one shared bot across suites (skips `AUTH-03` `bot.stop()`). */
+  sharedBot?: boolean
+  /** Set true when the account profile cannot be mutated (skips `AUTH-02` name write). */
+  readOnlyProfile?: boolean
+  /** Bounded observation window (ms) for negative-assertion tests (`FRIEND-04`, `ROOM-INV-02`). */
+  negativeObservationMs?: number
 
   /** Mandatory responder role (`Ryan`): replies `tck:dong` to `tck:ding`. */
   findResponder: (bot: Wechaty) => Promise<Contact>
@@ -58,4 +64,8 @@ export interface WechatyTCKAdapter {
   findInitiator?: (bot: Wechaty) => Promise<Contact>
   /** Optional non-friend target (`Sara`) for `Friendship.search()` & `FRIEND-01..04`. */
   friendSearchTarget?: { phone?: string; handle?: string; name?: string }
+  /** Optional separate stranger target for inbound `FRIEND-03` on shared live bots. */
+  inboundFriendTarget?: { phone?: string; handle?: string; name?: string }
+  /** Optional public/adapter room-invitation trigger for `ROOM-INV-01..02`. */
+  inviteToRoom?: (room: Room, contact: Contact) => Promise<void>
 }

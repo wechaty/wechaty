@@ -16,6 +16,7 @@ import { spec } from 'node:test/reporters'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 import { setTCKConfig } from '../src/context.ts'
+import { withWatchdog } from '../src/helpers.ts'
 import mockConfig from '../src/tck.mock.config.ts'
 import type { WechatyTCKAdapter } from '../src/types.ts'
 
@@ -25,17 +26,41 @@ interface CliArgs {
   jsonOut?: string
 }
 
+/**
+ * Parses CLI flags (`--config <path>`, `--grep <regex>`, `--json <path>`),
+ * throwing on missing values or invalid `--grep` regular expressions.
+ */
 function parseArgs (argv: string[]): CliArgs {
   const args: CliArgs = {}
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i]
-    if (arg === '--config' && argv[i + 1]) args.configPath = argv[++i]
-    else if (arg === '--grep' && argv[i + 1]) args.grep = argv[++i]
-    else if (arg === '--json' && argv[i + 1]) args.jsonOut = argv[++i]
+    if (arg === '--config' || arg === '--grep' || arg === '--json') {
+      const value = argv[++i]
+      if (!value) {
+        throw new Error(`${arg} requires a value`)
+      }
+      if (arg === '--config') args.configPath = value
+      else if (arg === '--grep') {
+        try {
+          // Validate pattern eagerly before starting the test runner.
+          // eslint-disable-next-line no-new
+          new RegExp(value)
+        } catch (err) {
+          throw new Error(`Invalid --grep pattern "${value}": ${(err as Error).message}`)
+        }
+        args.grep = value
+      } else {
+        args.jsonOut = value
+      }
+    }
   }
   return args
 }
 
+/**
+ * Entrypoint for the `wechaty-tck` CLI: loads the adapter, runs all TCK
+ * suites, tears down the adapter, and prints the Compatibility Scorecard.
+ */
 async function main (): Promise<void> {
   const { configPath, grep, jsonOut } = parseArgs(process.argv.slice(2))
   let adapter: WechatyTCKAdapter = mockConfig
@@ -66,23 +91,28 @@ async function main (): Promise<void> {
   let passed = 0
   let failed = 0
   let skipped = 0
+  let summarySuccess = true
+  let runError: unknown
 
   try {
     const stream = run({
       files,
       isolation: 'none',
-      timeout: Math.max(adapter.timeoutSeconds * 1000, 10_000),
+      timeout: Math.max(adapter.timeoutSeconds * 1000 * 10, 60_000),
       ...(grep ? { testNamePatterns: [new RegExp(grep)] } : {}),
     })
 
     stream.on('test:pass', (ev) => {
-      if (ev.nesting === 0) return
+      if (ev.details?.type === 'suite') return
       if (ev.skip !== undefined) skipped++
       else passed++
     })
     stream.on('test:fail', (ev) => {
-      if (ev.nesting === 0) return
+      if (ev.details?.type === 'suite') return
       failed++
+    })
+    stream.on('test:summary', (ev) => {
+      if (!ev.success) summarySuccess = false
     })
 
     stream.compose(spec).pipe(process.stdout)
@@ -90,8 +120,25 @@ async function main (): Promise<void> {
       stream.on('end', resolve)
       stream.on('error', reject)
     })
+  } catch (err) {
+    runError = err
   } finally {
-    await adapter.teardown?.()
+    if (adapter.teardown) {
+      const teardownTimeoutMs = Math.max(adapter.timeoutSeconds * 1000, 10_000)
+      try {
+        await withWatchdog(Promise.resolve(adapter.teardown()), teardownTimeoutMs, 'teardown')
+      } catch (teardownErr) {
+        if (runError !== undefined) {
+          process.stderr.write(`TCK teardown failed after run error: ${String(teardownErr)}\n`)
+        } else {
+          runError = teardownErr
+        }
+      }
+    }
+  }
+
+  if (runError !== undefined) {
+    throw runError
   }
 
   const total = passed + failed
@@ -113,7 +160,12 @@ async function main (): Promise<void> {
     await fs.writeFile(path.resolve(process.cwd(), jsonOut), JSON.stringify(scorecard, null, 2))
   }
 
-  process.exitCode = failed === 0 ? 0 : 1
+  const matchedZero = grep !== undefined && passed + failed + skipped === 0
+  if (matchedZero) {
+    process.stderr.write(`No TCK tests matched --grep "${grep}"\n`)
+  }
+
+  process.exitCode = (failed === 0 && summarySuccess && !matchedZero && (passed + failed + skipped > 0)) ? 0 : 1
 }
 
 await main()
