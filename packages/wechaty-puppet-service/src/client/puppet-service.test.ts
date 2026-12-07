@@ -109,7 +109,15 @@ test('PuppetService.onDirty() invalidates Room and RoomMember stores and survive
   assert.equal((await service.roomMemberPayload(room.id, friend.id)).name, 'Dirty Friend')
 
   // Failing store delete with 0 'error' listeners must not reject or fail reads
-  const store = (service as unknown as { _payloadStore: { contact?: { delete: (id: string) => Promise<void> } } })._payloadStore
+  const store = (service as unknown as {
+    _payloadStore: {
+      accountId?: string
+      contact?: {
+        delete: (id: string) => Promise<void>
+        get: (id: string) => Promise<{ name?: string } | undefined>
+      }
+    }
+  })._payloadStore
   if (store.contact) {
     store.contact.delete = async () => {
       throw new Error('simulated LMDB delete failure')
@@ -149,7 +157,15 @@ test('PuppetService serializes dirty -> logout -> login PayloadStore transitions
   const deleteGate = new Promise<void>((resolve) => {
     releaseDelete = resolve
   })
-  const store = (service as unknown as { _payloadStore: { contact?: { delete: (id: string) => Promise<void> } } })._payloadStore
+  const store = (service as unknown as {
+    _payloadStore: {
+      accountId?: string
+      contact?: {
+        delete: (id: string) => Promise<void>
+        get: (id: string) => Promise<{ name?: string } | undefined>
+      }
+    }
+  })._payloadStore
   const origDelete = store.contact!.delete.bind(store.contact)
   store.contact!.delete = async (id: string) => {
     await deleteGate
@@ -162,7 +178,11 @@ test('PuppetService serializes dirty -> logout -> login PayloadStore transitions
 
   releaseDelete()
   await (service as unknown as { authQueue: Promise<void> }).authQueue.catch(() => undefined)
-  // Allow queued #payloadStoreQueue transitions to settle, then verify store is open for bot2
+  // Allow queued #payloadStoreQueue transitions to settle, then verify store is open and isolated for bot2
   await new Promise<void>((resolve) => setTimeout(resolve, 20))
+  assert.equal(store.accountId, bot2.id)
+  assert.ok(store.contact, 'PayloadStore.contact should be open for bot2')
   assert.equal((await service.contactPayload(bot2.id)).name, 'Bot Two')
+  assert.equal((await store.contact.get(bot2.id))?.name, 'Bot Two')
+  assert.equal(await store.contact.get(bot1.id), undefined)
 })
