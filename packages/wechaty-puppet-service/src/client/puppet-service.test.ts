@@ -3,7 +3,7 @@
  * and stops three times in a row against a running `PuppetServer`.
  */
 import assert from 'node:assert/strict'
-import { test } from 'node:test'
+import { test, type TestContext } from 'node:test'
 import * as PUPPET from 'wechaty-puppet'
 import { freePort } from '../../tests/fixtures/free-port.ts'
 import { useTempHome } from '../../tests/fixtures/temp-home.ts'
@@ -12,6 +12,29 @@ import { PuppetMock } from 'wechaty-puppet-mock'
 
 import { PuppetService } from './puppet-service.ts'
 import { PuppetServer } from '../mod.ts'
+
+/** Give the client, server, and mock one ordered teardown before deleting their temporary home. */
+function useServiceFixture (t: TestContext, endpoint: string, token: string) {
+  const stops: (() => Promise<void>)[] = []
+  useTempHome(t, async () => {
+    const errors: unknown[] = []
+    for (const stop of stops.reverse()) {
+      try {
+        await stop()
+      } catch (error) {
+        errors.push(error)
+      }
+    }
+    if (errors.length) throw new AggregateError(errors, 'PuppetService fixture shutdown failed')
+  })
+  const mock = new PuppetMock()
+  stops.push(() => mock.stop())
+  const server = new PuppetServer({ endpoint, puppet: mock, token })
+  stops.push(() => server.stop())
+  const service = new PuppetService({ endpoint, token })
+  stops.push(() => service.stop())
+  return { mock, server, service }
+}
 
 test('version()', async t => {
   useTempHome(t)
@@ -26,52 +49,22 @@ test('version()', async t => {
  *  need to setup a test server to provide test token for Puppet Service
  */
 test('PuppetService restart without problem', async t => {
-  useTempHome(t)
-  const TOKEN       = 'insecure_token'
-  const PORT        = await freePort()
-  const ENDPOINT    = '0.0.0.0:' + PORT
+  const endpoint = '0.0.0.0:' + await freePort()
+  const { server, service } = useServiceFixture(t, endpoint, 'insecure_token')
+  await server.start()
 
-  const puppet = new PuppetMock()
-  const serverOptions = {
-    endpoint: ENDPOINT,
-    puppet,
-    token: TOKEN,
-  } as const
-
-  const puppetServer = new PuppetServer(serverOptions)
-  await puppetServer.start()
-
-  /**
-   * Puppet Service Client
-   */
-  const puppetOptions = {
-    endpoint: ENDPOINT,
-    token: TOKEN,
-  } as const
-
-  const puppetService = new PuppetService(puppetOptions)
-
-  try {
-    for (let i = 0; i < 3; i++) {
-      await puppetService.start()
-      await puppetService.stop()
-      assert.ok(true, 'start/stop-ed at #' + i)
-    }
-    assert.ok(true, 'PuppetService() start/restart successed.')
-  } catch (e) {
-    assert.fail(e as any)
+  for (let i = 0; i < 3; i++) {
+    await service.start()
+    await service.stop()
   }
-
-  await puppetServer.stop()
 })
 
 test('PuppetService.onDirty() invalidates Room and RoomMember stores and survives delete errors without error listener', async t => {
-  useTempHome(t)
   const token = `insecure_${crypto.randomUUID()}`
   const port = await freePort()
   const endpoint = `127.0.0.1:${port}`
 
-  const mock = new PuppetMock()
+  const { mock, server, service } = useServiceFixture(t, endpoint, token)
   const bot = mock.mocker.createContact({ name: 'Dirty Bot' })
   const friend = mock.mocker.createContact({ name: 'Dirty Friend' })
   const room = mock.mocker.createRoom({
@@ -80,15 +73,8 @@ test('PuppetService.onDirty() invalidates Room and RoomMember stores and survive
     topic: 'Before Topic',
   })
 
-  const server = new PuppetServer({ endpoint, puppet: mock, token })
   await mock.start()
   await server.start()
-  const service = new PuppetService({ endpoint, token })
-  t.after(async () => {
-    await service.stop().catch(() => undefined)
-    await server.stop().catch(() => undefined)
-    await mock.stop().catch(() => undefined)
-  })
 
   await service.start()
   mock.mocker.login(bot)
@@ -130,23 +116,15 @@ test('PuppetService.onDirty() invalidates Room and RoomMember stores and survive
 })
 
 test('PuppetService serializes dirty -> logout -> login PayloadStore transitions', async t => {
-  useTempHome(t)
   const token = `insecure_${crypto.randomUUID()}`
   const port = await freePort()
   const endpoint = `127.0.0.1:${port}`
 
-  const mock = new PuppetMock()
+  const { mock, server, service } = useServiceFixture(t, endpoint, token)
   const bot1 = mock.mocker.createContact({ name: 'Bot One' })
   const bot2 = mock.mocker.createContact({ name: 'Bot Two' })
-  const server = new PuppetServer({ endpoint, puppet: mock, token })
   await mock.start()
   await server.start()
-  const service = new PuppetService({ endpoint, token })
-  t.after(async () => {
-    await service.stop().catch(() => undefined)
-    await server.stop().catch(() => undefined)
-    await mock.stop().catch(() => undefined)
-  })
 
   await service.start()
   mock.mocker.login(bot1)
@@ -173,11 +151,13 @@ test('PuppetService serializes dirty -> logout -> login PayloadStore transitions
     return origDelete(id)
   }
 
-  service.onDirty({ payloadId: bot1.id, payloadType: PUPPET.types.Dirty.Contact })
-  await service.logout('re-login')
-  service.login(bot2.id)
-
-  releaseDelete()
+  try {
+    service.onDirty({ payloadId: bot1.id, payloadType: PUPPET.types.Dirty.Contact })
+    await service.logout('re-login')
+    service.login(bot2.id)
+  } finally {
+    releaseDelete()
+  }
   await (service as unknown as { authQueue: Promise<void> }).authQueue.catch(() => undefined)
   // Allow queued #payloadStoreQueue transitions to settle, then verify store is open and isolated for bot2
   await new Promise<void>((resolve) => setTimeout(resolve, 20))
