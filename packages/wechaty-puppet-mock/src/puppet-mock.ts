@@ -40,11 +40,13 @@ import { WECHATY_ICON_PNG_BASE64 } from './mock/default-avatar.ts'
 
 import {
   Mocker,
+  type WorldBehavior,
   // ContactMock,
 }                     from './mock/mod.ts'
 
 export type PuppetMockOptions = PUPPET.PuppetOptions & {
   mocker?: Mocker,
+  behaviors?: WorldBehavior[],
 }
 
 class PuppetMock extends PUPPET.Puppet {
@@ -52,6 +54,12 @@ class PuppetMock extends PUPPET.Puppet {
   static override readonly VERSION = VERSION
 
   private loopTimer?: ReturnType<typeof setTimeout>
+  #pendingLogout: Promise<void> = Promise.resolve()
+
+  /** Pending logout promise so `MockWorld.loginReady()` can serialize against external `logout()` calls. */
+  get pendingLogout (): Promise<void> {
+    return this.#pendingLogout
+  }
 
   mocker: Mocker
 
@@ -73,6 +81,9 @@ class PuppetMock extends PUPPET.Puppet {
       // this.mocker.use(SimpleBehavior())
     }
     this.mocker.puppet = this
+    if (options.behaviors?.length) {
+      this.mocker.use(...options.behaviors)
+    }
   }
 
   override name ()    { return `${NAME}<${super.name()}>` }
@@ -83,7 +94,16 @@ class PuppetMock extends PUPPET.Puppet {
     log.verbose('PuppetMock', 'onStart()')
     setTimeout(() => {
       if (!signal?.aborted) {
-        this.mocker.start()
+        try {
+          this.mocker.start()
+        } catch (err) {
+          const error = err instanceof Error ? err : new Error(String(err))
+          if (this.listenerCount('error') > 0) {
+            this.emit('error', error)
+          } else {
+            log.error('PuppetMock', 'onStart() mocker.start() failed: %s', error)
+          }
+        }
       }
     }, 0)
   }
@@ -95,7 +115,20 @@ class PuppetMock extends PUPPET.Puppet {
       clearInterval(this.loopTimer)
     }
 
-    setTimeout(() => this.mocker.stop(), 0)
+    this.mocker.stop()
+  }
+
+  /**
+   * Serializes `logout()` calls onto `pendingLogout` so `MockWorld.loginReady()`
+   * can await any external or in-flight logout before logging in `botUser`.
+   */
+  override async logout (reason?: string): Promise<void> {
+    const next = this.#pendingLogout.then(
+      () => super.logout(reason),
+      () => super.logout(reason),
+    )
+    this.#pendingLogout = next.catch(() => undefined)
+    return next
   }
 
   override ding (data?: string): void {

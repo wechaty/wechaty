@@ -9,5 +9,4 @@ export {
   createMockWorld,
   type MockWorld,
   type MockWorldOptions,
-  type MockWorldTestContext,
-} from './harness/mock-world.ts'
+} from '../mock/world.ts'

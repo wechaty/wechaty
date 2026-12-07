@@ -1,5 +1,5 @@
 /**
- * Example: a `PuppetMock` with `SimpleEnvironment` that answers `ding` with
+ * Example: a `PuppetMock` with `SimpleWorldBehavior` that answers `ding` with
  * `dong`. Run it with `npm start`.
  */
 /**
@@ -27,7 +27,7 @@ import {
 }               from '../src/mod.ts'
 
 const mocker = new mock.Mocker()
-mocker.use(mock.SimpleEnvironment())
+mocker.use(mock.SimpleWorldBehavior())
 
 /**
  *

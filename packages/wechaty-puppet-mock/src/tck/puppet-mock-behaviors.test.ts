@@ -4,16 +4,52 @@
  */
 
 import assert from 'node:assert/strict'
-import { describe, test } from 'node:test'
+import { describe, test, type TestContext } from 'node:test'
 
 import { FileBox } from 'file-box'
 import * as PUPPET from 'wechaty-puppet'
 
-import { createMockWorld } from './harness/mock-world.ts'
+import { createMockWorld } from '../mock/world.ts'
+import { PuppetMock } from '../puppet-mock.ts'
+
+/**
+ * Creates and starts a `PuppetMock` + `MockWorld` seeded with `alice`, `bob`,
+ * and a shared `room`, registering `t.after()` cleanup.
+ */
+async function startWorld (t: TestContext) {
+  const puppet = new PuppetMock()
+  const world = await createMockWorld(puppet)
+  const alice = world.ensureContact({
+    handle: 'alice_wx',
+    id: 'alice',
+    name: 'Alice',
+    phone: ['+15550101'],
+  })
+  const bob = world.ensureContact({
+    handle: 'bob_wx',
+    id: 'bob',
+    name: 'Bob',
+    phone: ['+15550102'],
+  })
+  const room = world.ensureRoom({
+    adminIdList: [world.botUser.id],
+    id: 'room@chatroom',
+    memberIdList: [world.botUser.id, alice.id],
+    ownerId: world.botUser.id,
+    topic: 'Test Room',
+  })
+  t.after(async () => {
+    await world[Symbol.asyncDispose]()
+    await puppet.stop().catch(() => undefined)
+  })
+  await puppet.start()
+  await world.loginReady()
+  return { ...world, alice, bob, puppet, room }
+}
 
 describe('PuppetMock Full-Domain Behaviors', () => {
   test('ContactSelf: QRCode, name, and signature read/write + dirty events', async (t) => {
-    const { puppet, botUser } = await createMockWorld(t)
+    const { puppet, botUser } = await startWorld(t)
 
     const qr = await puppet.contactSelfQRCode()
     assert.ok(qr.includes(botUser.id), 'contactSelfQRCode includes currentUserId')
@@ -28,7 +64,7 @@ describe('PuppetMock Full-Domain Behaviors', () => {
   })
 
   test('Contact: alias (set/clear), phone, corporationRemark, description, avatar', async (t) => {
-    const { puppet, alice } = await createMockWorld(t)
+    const { puppet, alice } = await startWorld(t)
 
     assert.equal(await puppet.contactAlias(alice.id), '')
     await puppet.contactAlias(alice.id, 'Alice VIP')
@@ -52,7 +88,7 @@ describe('PuppetMock Full-Domain Behaviors', () => {
   })
 
   test('Message: text, contact, url, location, miniprogram, post, forward, recall, readMark', async (t) => {
-    const { puppet, alice, bob, room } = await createMockWorld(t)
+    const { puppet, alice, bob, room } = await startWorld(t)
 
     const textId = await puppet.messageSendText(room.id, 'hi @Alice', [alice.id])
     assert.equal(typeof textId, 'string')
@@ -115,7 +151,7 @@ describe('PuppetMock Full-Domain Behaviors', () => {
   })
 
   test('Room & RoomInvitation: create, topic, announce, add/inviteOnly, del, quit', async (t) => {
-    const { puppet, alice, bob, room } = await createMockWorld(t)
+    const { puppet, alice, bob, room } = await startWorld(t)
 
     const newRoomId = await puppet.roomCreate([alice.id], 'New Room')
     assert.ok((await puppet.roomList()).includes(newRoomId))
@@ -144,7 +180,7 @@ describe('PuppetMock Full-Domain Behaviors', () => {
     await puppet.roomAdd(room.id, bob.id, true)
     const { roomInvitationId } = await inviteFuture
     const inv = await puppet.roomInvitationPayload(roomInvitationId)
-    assert.equal(inv.topic, 'TCK General')
+    assert.equal(inv.topic, 'Test Room')
     assert.equal(inv.receiverId, bob.id)
     await puppet.roomInvitationAccept(roomInvitationId)
     assert.ok((await puppet.roomMemberList(room.id)).includes(bob.id))
@@ -153,7 +189,7 @@ describe('PuppetMock Full-Domain Behaviors', () => {
   })
 
   test('Friendship: searchPhone, searchHandle, add, receive & accept', async (t) => {
-    const { puppet, alice, bob } = await createMockWorld(t)
+    const { puppet, alice, bob } = await startWorld(t)
 
     assert.equal(await puppet.friendshipSearchPhone('+15550101'), alice.id)
     assert.equal(await puppet.friendshipSearchPhone('+19999999'), null)
@@ -177,7 +213,7 @@ describe('PuppetMock Full-Domain Behaviors', () => {
   })
 
   test('Tag, Post & Tap: CRUD, pagination, and events', async (t) => {
-    const { puppet, alice } = await createMockWorld(t)
+    const { puppet, alice } = await startWorld(t)
 
     await puppet.tagContactAdd('vip', alice.id)
     await puppet.tagContactAdd('vip', alice.id)
@@ -245,7 +281,7 @@ describe('PuppetMock Full-Domain Behaviors', () => {
   })
 
   test('Error & logged-out branches: rejects cleanly on invalid IDs or logged-out writes', async (t) => {
-    const { puppet, alice, bob, room } = await createMockWorld(t)
+    const { puppet, alice, bob, room } = await startWorld(t)
 
     // Forward Contact, Location, MiniProgram, Post, and File
     const contactMsg = await puppet.messageSendContact(alice.id, bob.id)
