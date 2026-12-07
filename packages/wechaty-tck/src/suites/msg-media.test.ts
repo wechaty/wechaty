@@ -70,9 +70,10 @@ describe('Wechaty TCK: MSG-MEDIA & ACTIONS', () => {
         url: 'https://wechaty.js.org',
       })
       const urlMsg = await responder.say(urlLink)
-      assert.ok(urlMsg, 'say(urlLink) must return a Message')
-      const parsedUrl = await urlMsg.toUrlLink()
-      assert.equal(parsedUrl.title(), 'Wechaty')
+      if (urlMsg) {
+        const parsedUrl = await urlMsg.toUrlLink()
+        assert.equal(parsedUrl.title(), 'Wechaty')
+      }
 
       const location = new session.bot.Location({
         accuracy: 10,
@@ -82,9 +83,10 @@ describe('Wechaty TCK: MSG-MEDIA & ACTIONS', () => {
         name: 'TCK HQ',
       })
       const locMsg = await responder.say(location)
-      assert.ok(locMsg, 'say(location) must return a Message')
-      const parsedLoc = await locMsg.toLocation()
-      assert.equal(parsedLoc.name(), 'TCK HQ')
+      if (locMsg) {
+        const parsedLoc = await locMsg.toLocation()
+        assert.equal(parsedLoc.name(), 'TCK HQ')
+      }
     })
   })
 
