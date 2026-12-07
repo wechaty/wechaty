@@ -1,9 +1,9 @@
 /**
- * `wechaty-tck` Suite: Media, Cards, Forward & Recall (`MSG-MEDIA-01..02`, `MSG-CARD-01`, `MSG-ACT-01..02`).
+ * `wechaty-tck` Suite: Media, Cards, Forward & Recall (`MSG-MEDIA-01..02`, `MSG-CARD-01..02`, `MSG-ACT-01..02`).
  *
  * Why this module exists:
  * Verifies FileBox attachment & image round-trip downloads (`MSG-MEDIA-01..02`),
- * UrlLink & Location cards (`MSG-CARD-01`), message forwarding (`MSG-ACT-01`),
+ * UrlLink & Location cards (`MSG-CARD-01..02`), message forwarding (`MSG-ACT-01`),
  * and message recall + `toRecalled()` (`MSG-ACT-02`).
  */
 

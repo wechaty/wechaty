@@ -1,17 +1,32 @@
 /**
- * Colocated unit tests for the Node/Deno `service` preset (`src/node/presets/service.ts`).
+ * Colocated unit tests for the Node/Deno `service` preset (`src/node/presets/service.ts`)
+ * and `bin/wechaty-tck.ts` CLI preset/stdin flows.
  *
  * Why this module exists:
  * Exercises `createSession({ autoLogin: true | false })`, role finders,
- * `session.act()` over ConnectRPC, `[Symbol.asyncDispose]()`, and `teardown()`
- * in both `npm test` and native Node/Deno coverage runs.
+ * `session.act()` over ConnectRPC, standalone `dispose()` `os.homedir`
+ * restoration, `teardown()`, and `--preset` / `--config -` CLI piping.
  */
 
 import assert from 'node:assert/strict'
+import { execFile } from 'node:child_process'
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
 import { describe, test } from 'node:test'
+import { fileURLToPath } from 'node:url'
 
 import { waitForMessage } from '../../helpers.ts'
 import servicePreset from './service.ts'
+
+async function runNode (args: string[], cwd: string): Promise<string> {
+  return new Promise((resolve, reject) => {
+    execFile(process.execPath, args, { cwd }, (err, stdout) => {
+      if (err) reject(err)
+      else resolve(stdout)
+    })
+  })
+}
 
 describe('wechaty-tck service preset', () => {
   test('createSession() starts PuppetService, resolves peer roles, and routes act()', async () => {
@@ -53,17 +68,41 @@ describe('wechaty-tck service preset', () => {
     }
   })
 
-  test('createSession({ autoLogin: false }) supports manual loginReady() and disposal', async () => {
-    try {
+  test('createSession({ autoLogin: false }) supports bounded manual login and standalone dispose() homedir restore', async () => {
+    const origHomedir = os.homedir()
+    let isolatedHome = ''
+    {
       await using session = await servicePreset.createSession({ autoLogin: false })
+      isolatedHome = os.homedir()
+      assert.notEqual(isolatedHome, origHomedir)
+      assert.equal(fs.existsSync(isolatedHome), true)
       assert.equal(session.bot.isLoggedIn, false)
       assert.ok(session.world)
-      await session.world.loginReady()
-      await session.bot.start()
-      await session.bot.ready()
+
+      await session.act({
+        mock: (w) => w.loginReady(),
+        prompt: 'Login manually',
+        wait: (async () => {
+          await session.bot.start()
+          await session.bot.ready()
+        })(),
+      })
       assert.equal(session.bot.isLoggedIn, true)
-    } finally {
-      await servicePreset.teardown?.()
     }
+    // Standalone Symbol.asyncDispose() must restore os.homedir and remove tempHome without calling teardown().
+    assert.equal(os.homedir(), origHomedir)
+    assert.equal(fs.existsSync(isolatedHome), false)
+  })
+
+  test('CLI --preset mock emits standalone config with wechaty-tck imports', async (t) => {
+    if ('Deno' in globalThis) {
+      t.skip('execFile node CLI check runs under Node.js')
+      return
+    }
+    const pkgRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..')
+    const cli = path.join(pkgRoot, 'bin', 'wechaty-tck.ts')
+    const stdout = await runNode([cli, '--preset', 'mock'], pkgRoot)
+    assert.match(stdout, /from 'wechaty-tck'/)
+    assert.match(stdout, /export default mockPreset/)
   })
 })

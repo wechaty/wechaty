@@ -31,10 +31,10 @@
     "lint:md": "markdownlint --config ../../.markdownlint.json README.md",
     "test:unit": "node --test src",
     "test:service": "node bin/wechaty-tck.ts --preset service | node bin/wechaty-tck.ts --config -",
-    "test:unit:deno": "env -i PATH=\"$PATH\" HOME=\"$HOME\" CI=\"${CI:-}\" deno test --no-check --allow-read=.,../../node_modules,../wechaty-grpc,/tmp,/etc/alpine-release,/usr/bin/ldd --allow-write=/tmp --allow-env --allow-net=127.0.0.1,localhost,0.0.0.0 --allow-sys=hostname,cpus --allow-ffi=../../node_modules/@lmdb src",
+    "test:unit:deno": "env -i PATH=\"$PATH\" HOME=\"$HOME\" CI=\"${CI:-}\" deno test --no-check --allow-read=.,../../node_modules,../wechaty-grpc,/tmp,/etc/alpine-release,/usr/bin/ldd --allow-write=/tmp --allow-env --allow-net=127.0.0.1,localhost,0.0.0.0 --allow-sys=hostname,cpus,homedir --allow-ffi=../../node_modules/@lmdb src",
     "coverage:node": "node ../../scripts/coverage.ts node",
     "coverage:deno": "node ../../scripts/coverage.ts deno",
-    "test": "npm run lint && npm run test:unit"
+    "test": "npm run lint && npm run test:unit && npm run test:service"
   },
   "repository": {
     "type": "git",

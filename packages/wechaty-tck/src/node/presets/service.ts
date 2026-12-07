@@ -138,7 +138,9 @@ const servicePreset: WechatyTCKAdapter = createSimulatedTCKAdapter({
       await withWatchdog((async () => {
         if (autoLogin) {
           await activeWorld.loginReady()
+          if (disposed) return
           await activeBot.start()
+          if (disposed) return
           await activeBot.ready()
         }
       })(), 10_000, 'service createSession')
