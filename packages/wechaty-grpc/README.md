@@ -17,7 +17,7 @@ gRPC Service & Protocol Buffers for Wechaty Puppet
 
 <div align="center">
 
-[![Node.js CI](https://github.com/wechaty/wechaty/actions/workflows/node.js.yml/badge.svg)](https://github.com/wechaty/wechaty/actions/workflows/node.js.yml)
+[![Tests](https://github.com/wechaty/wechaty/actions/workflows/tests.yaml/badge.svg)](https://github.com/wechaty/wechaty/actions/workflows/tests.yaml)
 
 [![NPM Version](https://img.shields.io/npm/v/wechaty-grpc?color=brightgreen&label=NPM&style=flat-square)](https://www.npmjs.com/package/wechaty-grpc)
 [![PyPI Version](https://img.shields.io/pypi/v/chatie-grpc?color=blue&label=PyPI&style=flat-square)](https://pypi.org/project/chatie-grpc/)

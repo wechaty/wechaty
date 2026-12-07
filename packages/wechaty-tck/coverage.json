@@ -1,0 +1,9 @@
+{
+  "testDirectories": [ "src" ],
+  "sourceExcludes": [ "src/package-json.ts" ],
+  "deno": {
+    "allowRead": [ "../wechaty-grpc", "/etc/alpine-release", "/usr/bin/ldd" ],
+    "allowSys": [ "hostname", "cpus" ],
+    "allowFfi": [ "../../node_modules/@lmdb" ]
+  }
+}

@@ -13,7 +13,7 @@
  *
  * Relationships:
  * - `web-test-runner.files.ts`: Source of truth for browser test inclusion/exclusion patterns.
- * - `.github/workflows/node.js.yml`: CI workflow executing this test under Node.js and Deno.
+ * - `.github/workflows/tests.yaml`: CI workflow executing this test under Node.js and Deno.
  */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'

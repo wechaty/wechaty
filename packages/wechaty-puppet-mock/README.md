@@ -2,7 +2,7 @@
 
 [![NPM Version](https://badge.fury.io/js/wechaty-puppet-mock.svg)](https://badge.fury.io/js/wechaty-puppet-mock)
 [![npm (tag)](https://img.shields.io/npm/v/wechaty-puppet-mock/next.svg)](https://www.npmjs.com/package/wechaty-puppet-mock?activeTab=versions)
-[![Node.js CI](https://github.com/wechaty/wechaty/actions/workflows/node.js.yml/badge.svg)](https://github.com/wechaty/wechaty/actions/workflows/node.js.yml)
+[![Tests](https://github.com/wechaty/wechaty/actions/workflows/tests.yaml/badge.svg)](https://github.com/wechaty/wechaty/actions/workflows/tests.yaml)
 [![ES Modules](https://img.shields.io/badge/ES-Modules-brightgreen)](https://github.com/Chatie/tsconfig/issues/16)
 
 ![chatie puppet](https://wechaty.github.io/wechaty-puppet-mock/images/mock.png)
@@ -46,22 +46,21 @@ wechaty.start()
 ```ts
 import {
   PuppetMock,
-  Mocker,
-  SimpleEnvironment,
+  mock,
 }                     from 'wechaty-puppet-mock'
 
-const mocker = new Mocker()
-mocker.use(SimpleEnvironment())
+const mocker = new mock.Mocker()
+mocker.use(mock.SimpleWorldBehavior())
 
 const puppet = new PuppetMock({ mocker })
 const wechaty = new Wechaty({ puppet })
 
 wechaty.start()
 
-// The Mocker will start perform the SimpleEnvironment...
+// The Mocker will start performing SimpleWorldBehavior...
 ```
 
-See: [SimpleEnvironment](src/mocker/environment.ts)
+See: [SimpleWorldBehavior](src/mock/world-behavior.ts)
 
 ## API Reference
 

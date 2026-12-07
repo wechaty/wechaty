@@ -10,7 +10,8 @@
     "packages/wechaty-puppet-mock",
     "packages/wechaty-grpc",
     "packages/wechaty-puppet-service",
-    "packages/wechaty"
+    "packages/wechaty",
+    "packages/wechaty-tck"
   ],
   "engines": {
     "node": ">=26",

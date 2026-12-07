@@ -60,7 +60,7 @@ Node.js runs the TypeScript sources directly with its built-in type stripping:
 tests, scripts, examples, and the `cli`, `doctor`, `io-client`, and
 `puppet-install` npm scripts need no build step. Compilation to `dist/` happens
 only when packaging, in `scripts/npm-pack-testing.sh` and the Dockerfiles, which
-run on every push and pull request through the npm and Docker workflows.
+run on pushes to `main` and version branches (`v[0-9]*`) through the npm and Docker workflows. The Tests workflow runs on every pull request and release-branch push, combining lint, ShellCheck, Node.js and Deno native coverage, and Chromium validation on one Ubuntu runner.
 
 Type stripping imposes two rules, both enforced by `npm run lint:ts`:
 
@@ -110,8 +110,8 @@ Node LCOV and machine-readable report.
 
 The same suite runs under Deno 2.9.8 with
 `NODE_BINARY="$(command -v node)" npm run test:unit:deno`. Deno is not a
-supported runtime yet; its CI job is experimental and does not fail the
-workflow. The command grants access to
+supported runtime yet; all Deno tests and coverage checks are blocking in the
+Tests workflow. The command grants access to
 the repository and `/tmp`, only the Git and Node subprocesses used by the
 fixtures, and the hostname system query required by `cuid`. The command starts
 Deno with a sanitized environment containing only `PATH`, `HOME`, `CI`, and
@@ -186,7 +186,7 @@ commit `v<version>`.
 
 ## npm publishing
 
-The npm workflow's Pack job runs `scripts/pack-release.sh`: it builds every
+The npm workflow validates Ubuntu, macOS and Windows using Node.js 26. Its Ubuntu matrix job runs `scripts/pack-release.sh`: it builds every
 package's tarball in dependency order, installs all of them into a fresh
 project and runs `scripts/fixtures/release-smoke.ts` (every package reports
 the release version, and a bot over `wechaty-puppet-mock` answers `ding`
@@ -206,8 +206,7 @@ locally, run `scripts/pack-release.sh <dir>`, then
 
 ## Docker image publishing
 
-The Docker workflow tests pushes and pull requests, but publishes only pushes
-to `main` or a branch beginning with `v` followed by a digit. It uploads untagged
+The Docker workflow validates pushes to `main` or a branch beginning with `v` followed by a digit, and manual dispatches. Only pushes publish; manual runs build and test images without publishing. ShellCheck runs in Tests. It uploads untagged
 candidate images and tests them by digest, then promotes those digests to the
 rolling version tag and the `latest` (stable) or `next` (development) tag. The
 same process publishes both `wechaty/wechaty` and `wechaty/onbuild`.

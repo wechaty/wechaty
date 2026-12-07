@@ -1,0 +1,71 @@
+{
+  "name": "wechaty-tck",
+  "version": "2.0.0-alpha.21",
+  "description": "Universal Wechaty Public API Technology Compatibility Kit",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/mod.ts",
+      "browser": "./src/mod.ts",
+      "node": "./src/node/mod.ts",
+      "default": "./src/mod.ts"
+    }
+  },
+  "types": "./src/mod.ts",
+  "bin": {
+    "wechaty-tck": "dist/esm/bin/wechaty-tck.js"
+  },
+  "engines": {
+    "node": ">=26",
+    "npm": ">=10"
+  },
+  "scripts": {
+    "build": "tsc",
+    "clean": "shx rm -fr dist/*",
+    "dist": "npm run clean && npm run build",
+    "prepack": "node ../../scripts/pack-exports.ts prepare",
+    "postpack": "node ../../scripts/pack-exports.ts restore",
+    "lint": "npm run lint:biome && npm run lint:ts && npm run lint:md",
+    "lint:biome": "biome lint bin src",
+    "lint:ts": "tsc --isolatedModules --noEmit",
+    "lint:md": "markdownlint --config ../../.markdownlint.json README.md",
+    "test:unit": "node --test src",
+    "test:unit:deno": "env -i PATH=\"$PATH\" HOME=\"$HOME\" CI=\"${CI:-}\" deno test --no-check --allow-read=.,../../node_modules,../wechaty-grpc,/tmp,/etc/alpine-release,/usr/bin/ldd --allow-write=/tmp --allow-env --allow-sys=hostname,cpus --allow-ffi=../../node_modules/@lmdb src",
+    "coverage:node": "node ../../scripts/coverage.ts node",
+    "coverage:deno": "node ../../scripts/coverage.ts deno",
+    "test": "npm run lint && npm run test:unit"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/wechaty/wechaty.git",
+    "directory": "packages/wechaty-tck"
+  },
+  "keywords": [
+    "wechaty",
+    "tck",
+    "testing",
+    "chatbot"
+  ],
+  "author": "Huan Li <huan@chatie.io>",
+  "license": "Apache-2.0",
+  "bugs": {
+    "url": "https://github.com/wechaty/wechaty/issues"
+  },
+  "homepage": "https://github.com/wechaty/wechaty/tree/main/packages/wechaty-tck#readme",
+  "dependencies": {
+    "wechaty": "^2.0.0-alpha.21",
+    "wechaty-puppet-mock": "^2.0.0-alpha.21"
+  },
+  "devDependencies": {
+    "shx": "^0.3.4"
+  },
+  "files": [
+    "bin/",
+    "dist/",
+    "src/"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "tag": "next"
+  }
+}

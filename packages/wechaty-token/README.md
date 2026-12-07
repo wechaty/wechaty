@@ -1,6 +1,6 @@
 # wechaty-token
 
-[![Node.js CI](https://github.com/wechaty/wechaty/actions/workflows/node.js.yml/badge.svg)](https://github.com/wechaty/wechaty/actions/workflows/node.js.yml)
+[![Tests](https://github.com/wechaty/wechaty/actions/workflows/tests.yaml/badge.svg)](https://github.com/wechaty/wechaty/actions/workflows/tests.yaml)
 [![NPM Version](https://badge.fury.io/js/wechaty-token.svg)](https://badge.fury.io/js/wechaty-token)
 [![npm (tag)](https://img.shields.io/npm/v/wechaty-token/next.svg)](https://www.npmjs.com/package/wechaty-token?activeTab=versions)
 [![TypeScript](https://img.shields.io/badge/%3C%2F%3E-TypeScript-blue.svg)](https://www.typescriptlang.org/)

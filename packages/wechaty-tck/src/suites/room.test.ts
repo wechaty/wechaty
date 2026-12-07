@@ -1,0 +1,177 @@
+/**
+ * `wechaty-tck` Suite: Group / Room Lifecycle & Invitations (`ROOM-LIFE-01`, `ROOM-INV-01..03`).
+ *
+ * Why this module exists:
+ * Verifies room creation and squad messaging (`ROOM-LIFE-01`), outbound room
+ * invitation acceptance/decline when `inviteToRoom` is configured (`ROOM-INV-01..02`),
+ * and inbound room invitation acceptance (`ROOM-INV-03`).
+ */
+
+import assert from 'node:assert/strict'
+import { describe, test } from 'node:test'
+
+import { getTCKConfig } from '../context.ts'
+import { skipIfUnsupported } from '../helpers.ts'
+
+describe('Wechaty TCK: ROOM', () => {
+  test('[ROOM-LIFE-01] Room.create() creates room and squad replies tck:squad-pong', async (t) => {
+    await skipIfUnsupported(t, async () => {
+      const cfg = getTCKConfig()
+      if (!cfg.findAccepter) {
+        t.skip('findAccepter not configured')
+        return
+      }
+      await using session = await cfg.createSession()
+      const responder = await cfg.findResponder(session.bot)
+      const accepter = await cfg.findAccepter(session.bot)
+      const room = await session.bot.Room.create([responder, accepter], 'TCK Squad')
+      assert.ok(room, 'Room.create() returns room')
+
+      const ac = new AbortController()
+      const seen = new Set<string>()
+      const bothReplied = new Promise<void>((resolve) => {
+        session.bot.addEventListener('message', ({ detail: msg }) => {
+          if (msg.room()?.id === room.id && msg.text() === 'tck:squad-pong') {
+            seen.add(msg.talker().id)
+            if (seen.has(responder.id) && seen.has(accepter.id)) {
+              resolve()
+            }
+          }
+        }, { signal: ac.signal })
+      })
+      try {
+        await session.act({
+          prompt: 'Ryan & Anna: reply "tck:squad-pong" in room "TCK Squad" to "tck:squad-ping".',
+          wait: (async () => {
+            await room.say('tck:squad-ping')
+            return bothReplied
+          })(),
+        })
+      } finally {
+        ac.abort()
+      }
+    })
+  })
+
+  test('[ROOM-INV-01] Room invite -> accepter (Anna) joins room', async (t) => {
+    await skipIfUnsupported(t, async () => {
+      const cfg = getTCKConfig()
+      if (!cfg.findAccepter || !cfg.findInitiator || !cfg.inviteToRoom) {
+        t.skip('findAccepter, findInitiator, and inviteToRoom required')
+        return
+      }
+      const inviteToRoom = cfg.inviteToRoom
+      await using session = await cfg.createSession()
+      const responder = await cfg.findResponder(session.bot)
+      const accepter = await cfg.findAccepter(session.bot)
+      const initiator = await cfg.findInitiator(session.bot)
+      const room = await session.bot.Room.create([responder, initiator], 'TCK Invite Accept')
+      const ac = new AbortController()
+      const joinFuture = new Promise<void>((resolve) => {
+        session.bot.addEventListener('room-join', ({ detail: { room: joinedRoom, inviteeList } }) => {
+          if (joinedRoom.id === room.id && inviteeList.some((c) => c.id === accepter.id)) {
+            resolve()
+          }
+        }, { signal: ac.signal })
+      })
+      try {
+        await session.act({
+          prompt: 'Anna (accepter): accept the room invitation to "TCK Invite Accept".',
+          wait: (async () => {
+            await inviteToRoom(room, accepter)
+            return joinFuture
+          })(),
+        })
+        assert.equal(await room.has(accepter), true)
+      } finally {
+        ac.abort()
+      }
+    })
+  })
+
+  test('[ROOM-INV-02] Room invite -> decliner (Dave) does not join', async (t) => {
+    await skipIfUnsupported(t, async () => {
+      const cfg = getTCKConfig()
+      if (!cfg.findDecliner || !cfg.inviteToRoom) {
+        t.skip('findDecliner and inviteToRoom required')
+        return
+      }
+      const inviteToRoom = cfg.inviteToRoom
+      await using session = await cfg.createSession()
+      const responder = await cfg.findResponder(session.bot)
+      const decliner = await cfg.findDecliner(session.bot)
+      const secondPeer = cfg.findInitiator
+        ? await cfg.findInitiator(session.bot)
+        : (cfg.findAccepter ? await cfg.findAccepter(session.bot) : undefined)
+      if (!secondPeer || secondPeer.id === responder.id) {
+        t.skip('second distinct peer required')
+        return
+      }
+      const room = await session.bot.Room.create([responder, secondPeer], 'TCK Invite Decline')
+      let declinerJoined = false
+      const ac = new AbortController()
+      session.bot.addEventListener('room-join', ({ detail: { room: joinedRoom, inviteeList } }) => {
+        if (joinedRoom.id === room.id && inviteeList.some((c) => c.id === decliner.id)) {
+          declinerJoined = true
+        }
+      }, { signal: ac.signal })
+      const observationMs = cfg.negativeObservationMs ?? 200
+      try {
+        await session.act({
+          prompt: 'Dave (decliner): decline/ignore the room invitation to "TCK Invite Decline".',
+          wait: (async () => {
+            await inviteToRoom(room, decliner)
+            await new Promise<void>((resolve) => setTimeout(resolve, observationMs))
+          })(),
+        })
+        assert.equal(declinerJoined, false)
+        assert.equal(await room.has(decliner), false)
+      } finally {
+        ac.abort()
+      }
+    })
+  })
+
+  test('[ROOM-INV-03] Initiator invites bot -> bot accepts room-invite', async (t) => {
+    await skipIfUnsupported(t, async () => {
+      const cfg = getTCKConfig()
+      if (!cfg.findInitiator) {
+        t.skip('findInitiator not configured')
+        return
+      }
+      await using session = await cfg.createSession()
+      const initiator = await cfg.findInitiator(session.bot)
+      const ac = new AbortController()
+      let invitedTopic: string | undefined
+      const joinFuture = new Promise<void>((resolve, reject) => {
+        session.bot.addEventListener('room-invite', ({ detail: inv }) => {
+          void (async () => {
+            const inviter = await inv.inviter()
+            if (inviter.id !== initiator.id) return
+            invitedTopic = await inv.topic()
+            await inv.accept()
+          })().catch(reject)
+        }, { signal: ac.signal })
+
+        session.bot.addEventListener('room-join', ({ detail: { room, inviteeList } }) => {
+          void (async () => {
+            if (!inviteeList.some((c) => c.id === session.bot.currentUser.id)) return
+            if (invitedTopic !== undefined && (await room.topic()) !== invitedTopic) return
+            resolve()
+          })().catch(reject)
+        }, { signal: ac.signal })
+      })
+      try {
+        await session.act({
+          mock: (w) => {
+            w.mocker.receiveRoomInvitation(w.initiatorRoom, w.initiator, w.botUser.id)
+          },
+          prompt: 'Iris (initiator): invite the bot to your group.',
+          wait: joinFuture,
+        })
+      } finally {
+        ac.abort()
+      }
+    })
+  })
+})

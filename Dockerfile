@@ -62,6 +62,7 @@ COPY packages/wechaty-puppet-mock/package.json ./packages/wechaty-puppet-mock/
 # package.json.
 COPY packages/wechaty-grpc ./packages/wechaty-grpc/
 COPY packages/wechaty-puppet-service/package.json ./packages/wechaty-puppet-service/
+COPY packages/wechaty-tck/package.json ./packages/wechaty-tck/
 COPY packages/wechaty/package.json ./packages/wechaty/
 RUN  npm ci \
   && rm -fr /tmp/* ~/.npm
