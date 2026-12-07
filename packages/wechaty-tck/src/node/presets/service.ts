@@ -56,11 +56,11 @@ function cleanupTempHome (): void {
 
 const servicePreset: WechatyTCKAdapter = createSimulatedTCKAdapter({
   createRuntimeSession: async ({ autoLogin }) => {
-    activeSessions++
     if (!tempHome) {
       tempHome = fs.mkdtempSync(path.join(os.tmpdir(), 'wechaty-tck-service-'))
       os.homedir = () => tempHome
     }
+    activeSessions++
 
     let world: TCKMockWorld | undefined
     let bot: Wechaty | undefined
@@ -72,6 +72,10 @@ const servicePreset: WechatyTCKAdapter = createSimulatedTCKAdapter({
     const dispose = async () => {
       if (disposed) return
       disposed = true
+      if (world) await Promise.resolve(world[Symbol.asyncDispose]()).catch(() => undefined)
+      if (bot) await bot.stop().catch(() => undefined)
+      if (server) await server.stop().catch(() => undefined)
+      if (backingMock) await backingMock.stop().catch(() => undefined)
       if (startupPromise) {
         let timer: ReturnType<typeof setTimeout> | undefined
         try {
@@ -83,10 +87,6 @@ const servicePreset: WechatyTCKAdapter = createSimulatedTCKAdapter({
           if (timer !== undefined) clearTimeout(timer)
         }
       }
-      if (world) await Promise.resolve(world[Symbol.asyncDispose]()).catch(() => undefined)
-      if (bot) await bot.stop().catch(() => undefined)
-      if (server) await server.stop().catch(() => undefined)
-      if (backingMock) await backingMock.stop().catch(() => undefined)
       activeSessions = Math.max(0, activeSessions - 1)
       if (activeSessions === 0) {
         cleanupTempHome()
@@ -105,18 +105,25 @@ const servicePreset: WechatyTCKAdapter = createSimulatedTCKAdapter({
 
       startupPromise = (async () => {
         await activeBackingMock.start()
+        if (disposed) return
 
         for (let attempt = 0; attempt < 3; attempt++) {
+          if (disposed) return
           endpoint = `127.0.0.1:${await getFreePort()}`
+          if (disposed) return
           const candidate = new PuppetServer({ endpoint, puppet: activeBackingMock, token })
           server = candidate
           try {
             await candidate.start()
+            if (disposed) {
+              await candidate.stop().catch(() => undefined)
+              server = undefined
+            }
             break
           } catch (err) {
             await candidate.stop().catch(() => undefined)
             server = undefined
-            if ((err as NodeJS.ErrnoException)?.code !== 'EADDRINUSE' || attempt === 2) {
+            if (disposed || (err as NodeJS.ErrnoException)?.code !== 'EADDRINUSE' || attempt === 2) {
               throw err
             }
           }

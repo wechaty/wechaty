@@ -11,6 +11,8 @@
 
 import crypto from 'node:crypto'
 import fs from 'node:fs/promises'
+import { registerHooks } from 'node:module'
+import os from 'node:os'
 import path from 'node:path'
 import { run } from 'node:test'
 import { spec } from 'node:test/reporters'
@@ -118,15 +120,37 @@ async function loadAdapter (configPath?: string): Promise<WechatyTCKAdapter> {
 
   if (configPath === '-') {
     const content = await readStdin()
-    const tmpFile = path.join(process.cwd(), `.wechaty-tck-stdin-${process.pid}-${crypto.randomUUID()}.mts`)
+    const tmpFile = path.join(os.tmpdir(), `wechaty-tck-stdin-${process.pid}-${crypto.randomUUID()}.mts`)
+    const tmpUrl = pathToFileURL(tmpFile).href
+    const cwdBaseUrl = pathToFileURL(path.join(process.cwd(), 'package.json')).href
     await fs.writeFile(tmpFile, content, 'utf8')
+    const hook = registerHooks({
+      resolve (specifier, context, nextResolve) {
+        if (
+          context.parentURL === tmpUrl
+          && !specifier.startsWith('.')
+          && !specifier.startsWith('/')
+          && !specifier.startsWith('node:')
+          && !specifier.startsWith('file:')
+          && !specifier.startsWith('data:')
+        ) {
+          try {
+            return nextResolve(specifier, { ...context, parentURL: cwdBaseUrl })
+          } catch {
+            return { shortCircuit: true, url: import.meta.resolve(specifier) }
+          }
+        }
+        return nextResolve(specifier, context)
+      },
+    })
     try {
-      const mod = await import(pathToFileURL(tmpFile).href) as { default?: WechatyTCKAdapter }
+      const mod = await import(tmpUrl) as { default?: WechatyTCKAdapter }
       if (!mod.default) {
         throw new Error('TCK config from stdin must have a default export')
       }
       return mod.default
     } finally {
+      hook.deregister()
       await fs.unlink(tmpFile).catch(() => undefined)
     }
   }
