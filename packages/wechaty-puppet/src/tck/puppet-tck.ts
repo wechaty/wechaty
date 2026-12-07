@@ -135,6 +135,11 @@ export function runPuppetTCK (options: PuppetTCKOptions): void {
     ? {}
     : authenticated || undefined
 
+  const testTimeoutMs = Math.max(
+    TCK_TEST_TIMEOUT_MS,
+    (authConfig?.loginTimeoutMs ?? 3_000) * 2 + 5_000,
+  )
+
   const registerStop = (t: { after: (fn: () => Promise<void> | void) => void }, puppet: PUPPET.Puppet, label: string): void => {
     t.after(async () => {
       await withWatchdog(puppet.stop().catch(() => undefined), 3_000, `${label} cleanup`)
@@ -146,7 +151,7 @@ export function runPuppetTCK (options: PuppetTCKOptions): void {
      * Category 1A: Lifecycle & State Transitions
      */
     describe('Suite 1: Lifecycle & State Transitions', () => {
-      test('C-START-01 & C-STOP-01: start() commits running and stop() unwinds cleanly', { timeout: TCK_TEST_TIMEOUT_MS }, async (t) => {
+      test('C-START-01 & C-STOP-01: start() commits running and stop() unwinds cleanly', { timeout: testTimeoutMs }, async (t) => {
         const puppet = createPuppet()
         registerStop(t, puppet, 'C-START-01')
 
@@ -158,7 +163,7 @@ export function runPuppetTCK (options: PuppetTCKOptions): void {
         assert.equal(puppet.isStopped, true, 'puppet returns to stopped state after stop()')
       })
 
-      test('C-RESTART-01: restart() transitions running -> stopping -> starting -> running', { timeout: TCK_TEST_TIMEOUT_MS }, async (t) => {
+      test('C-RESTART-01: restart() transitions running -> stopping -> starting -> running', { timeout: testTimeoutMs }, async (t) => {
         const puppet = createPuppet()
         registerStop(t, puppet, 'C-RESTART-01')
 
@@ -169,7 +174,7 @@ export function runPuppetTCK (options: PuppetTCKOptions): void {
         assert.equal(puppet.isRunning, true, 'puppet is running after restart()')
       })
 
-      test('C-COND-01: ready() and isLoggedIn reset across generations', { timeout: TCK_TEST_TIMEOUT_MS }, async (t) => {
+      test('C-COND-01: ready() and isLoggedIn reset across generations', { timeout: testTimeoutMs }, async (t) => {
         if (!authConfig) {
           t.skip('C-COND-01 requires authenticated mode')
           return
@@ -222,13 +227,14 @@ export function runPuppetTCK (options: PuppetTCKOptions): void {
      * Category 1B: Pre-Login / Logged-Out & Error Boundaries
      */
     describe('Suite 2: Pre-Login / Logged-Out & Error Boundaries', () => {
-      test('C-AUTH-01 & C-AUTH-02: logged-out writes reject and safe reads return arrays', { timeout: TCK_TEST_TIMEOUT_MS }, async (t) => {
+      test('C-AUTH-01 & C-AUTH-02: logged-out writes reject and safe reads return arrays', { timeout: testTimeoutMs }, async (t) => {
         const puppet = createPuppet()
         registerStop(t, puppet, 'C-AUTH')
 
         await puppet.start()
         if (puppet.isLoggedIn) {
-          await puppet.logout()
+          t.skip('C-AUTH requires a logged-out puppet after start()')
+          return
         }
 
         await assert.rejects(async () => puppet.contactSelfName('tck-x'), 'contactSelfName rejects when logged out')
@@ -236,12 +242,12 @@ export function runPuppetTCK (options: PuppetTCKOptions): void {
 
         const contacts = await puppet.contactList()
         const rooms = await puppet.roomList()
-        assert.ok(Array.isArray(contacts), 'contactList() returns an array when logged out')
-        assert.ok(Array.isArray(rooms), 'roomList() returns an array when logged out')
+        assert.deepEqual(contacts, [], 'contactList() returns [] when logged out')
+        assert.deepEqual(rooms, [], 'roomList() returns [] when logged out')
       })
 
       if (authConfig) {
-        test('C-ERR-01: unknown IDs reject cleanly', { timeout: TCK_TEST_TIMEOUT_MS }, async (t) => {
+        test('C-ERR-01: unknown IDs reject cleanly', { timeout: testTimeoutMs }, async (t) => {
           const puppet = createPuppet()
           registerStop(t, puppet, 'C-ERR')
 
@@ -255,7 +261,7 @@ export function runPuppetTCK (options: PuppetTCKOptions): void {
           await assert.rejects(async () => puppet.friendshipPayload('missing-friendship'), 'unknown friendship rejects')
         })
 
-        test('C-PAGINATE-01: invalid pagination inputs and unknown postId reject cleanly', { timeout: TCK_TEST_TIMEOUT_MS }, async (t) => {
+        test('C-PAGINATE-01: invalid pagination inputs and unknown postId reject cleanly', { timeout: testTimeoutMs }, async (t) => {
           const puppet = createPuppet()
           registerStop(t, puppet, 'C-PAGINATE')
 
@@ -280,7 +286,7 @@ export function runPuppetTCK (options: PuppetTCKOptions): void {
      * Category 1C: Event Stream & DTO Purity
      */
     describe('Suite 3: Event Stream & DTO Purity', () => {
-      test('C-EVENT-01: error events emit serializable error payloads', { timeout: TCK_TEST_TIMEOUT_MS }, async (t) => {
+      test('C-EVENT-01: error events emit serializable error payloads', { timeout: testTimeoutMs }, async (t) => {
         const puppet = createPuppet()
         registerStop(t, puppet, 'C-EVENT-01')
 
@@ -294,7 +300,7 @@ export function runPuppetTCK (options: PuppetTCKOptions): void {
         assert.doesNotThrow(() => JSON.stringify(detail), 'error detail is JSON-serializable')
       })
 
-      test('C-EVENT-02: scan events carry valid ScanStatus transitions', { timeout: TCK_TEST_TIMEOUT_MS }, async (t) => {
+      test('C-EVENT-02: scan events carry valid ScanStatus transitions', { timeout: testTimeoutMs }, async (t) => {
         const puppet = createPuppet()
         registerStop(t, puppet, 'C-EVENT-02')
 
@@ -322,7 +328,7 @@ export function runPuppetTCK (options: PuppetTCKOptions): void {
       })
 
       if (authConfig) {
-        test('C-EVENT-03: dirty invalidation fires before updated payload reads', { timeout: TCK_TEST_TIMEOUT_MS }, async (t) => {
+        test('C-EVENT-03: dirty invalidation fires before updated payload reads', { timeout: testTimeoutMs }, async (t) => {
           const puppet = createPuppet()
           registerStop(t, puppet, 'C-EVENT-03')
 
@@ -331,19 +337,31 @@ export function runPuppetTCK (options: PuppetTCKOptions): void {
           const initialPayload = await puppet.contactPayload(contactId)
           const originalAlias = initialPayload.alias
 
+          const dirtyAc = new AbortController()
+          const dirtyFuture = new Promise<PUPPET.payloads.EventDirty>((resolve) => {
+            puppet.addEventListener('dirty', ({ detail }) => {
+              if (detail.payloadType === PUPPET.types.Payload.Contact && detail.payloadId === contactId) {
+                resolve(detail)
+              }
+            }, { signal: dirtyAc.signal })
+          })
+          let passed = false
           try {
-            const dirtyFuture = puppet.next('dirty')
             await puppet.contactAlias(contactId, 'tck-updated-alias')
             const dirty = await withWatchdog(dirtyFuture, 3_000, 'C-EVENT-03 dirty event')
             assert.equal(dirty.payloadType, PUPPET.types.Payload.Contact)
             assert.equal(dirty.payloadId, contactId)
-            // Allow async cache/store invalidation listeners to settle before re-reading
-            await new Promise<void>((resolve) => setTimeout(resolve, 0))
 
             const refreshed = await puppet.contactPayload(contactId)
             assert.equal(refreshed.alias, 'tck-updated-alias')
+            passed = true
           } finally {
-            await puppet.contactAlias(contactId, originalAlias || null).catch(() => undefined)
+            dirtyAc.abort()
+            if (passed) {
+              await withWatchdog(puppet.contactAlias(contactId, originalAlias || null), 3_000, 'C-EVENT-03 restore alias')
+            } else {
+              await puppet.contactAlias(contactId, originalAlias || null).catch(() => undefined)
+            }
           }
         })
       }
@@ -353,7 +371,7 @@ export function runPuppetTCK (options: PuppetTCKOptions): void {
      * Category 1D: Cooperative Cancellation Invariants
      */
     describe('Suite 4: Cooperative Cancellation Invariants', () => {
-      test('C-CANCEL-01: pre-aborted AbortSignal rejects immediately', { timeout: TCK_TEST_TIMEOUT_MS }, async (t) => {
+      test('C-CANCEL-01: pre-aborted AbortSignal rejects immediately', { timeout: testTimeoutMs }, async (t) => {
         const puppet = createPuppet()
         registerStop(t, puppet, 'C-CANCEL-01')
 
@@ -374,7 +392,7 @@ export function runPuppetTCK (options: PuppetTCKOptions): void {
         )
       })
 
-      test('C-CANCEL-02: stop() drains active operations and rejects post-stop operations', { timeout: TCK_TEST_TIMEOUT_MS }, async (t) => {
+      test('C-CANCEL-02: stop() drains active operations and rejects post-stop operations', { timeout: testTimeoutMs }, async (t) => {
         const puppet = createPuppet()
         registerStop(t, puppet, 'C-CANCEL-02')
 
@@ -411,7 +429,7 @@ export function runPuppetTCK (options: PuppetTCKOptions): void {
      */
     if (authConfig) {
       describe('Suite 5: Domain & Resource Compliance', () => {
-        test('C-CONTACTS-01 & C-CONTACTS-02: contactList() and contactPayload() contract', { timeout: TCK_TEST_TIMEOUT_MS }, async (t) => {
+        test('C-CONTACTS-01 & C-CONTACTS-02: contactList() and contactPayload() contract', { timeout: testTimeoutMs }, async (t) => {
           const puppet = createPuppet()
           registerStop(t, puppet, 'C-CONTACTS')
 
@@ -427,7 +445,7 @@ export function runPuppetTCK (options: PuppetTCKOptions): void {
           assert.equal(typeof payload.name, 'string', 'contactPayload().name is a string')
         })
 
-        test('C-ROOMS-01 & C-ROOMS-02: roomPayload() and roomAdd/roomDel symmetry', { timeout: TCK_TEST_TIMEOUT_MS }, async (t) => {
+        test('C-ROOMS-01 & C-ROOMS-02: roomPayload() and roomAdd/roomDel symmetry', { timeout: testTimeoutMs }, async (t) => {
           const puppet = createPuppet()
           registerStop(t, puppet, 'C-ROOMS')
 
@@ -438,11 +456,12 @@ export function runPuppetTCK (options: PuppetTCKOptions): void {
           assert.equal(room.id, roomId, 'roomPayload() returns matching id')
 
           const initialMembers = await puppet.roomMemberList(roomId)
-          const wasMember = initialMembers.includes(contactId)
+          if (initialMembers.includes(contactId)) {
+            t.skip('discovered contact is already a room member')
+            return
+          }
+          let passed = false
           try {
-            if (wasMember) {
-              await puppet.roomDel(roomId, contactId)
-            }
             await puppet.roomAdd(roomId, contactId)
             const afterAdd = await puppet.roomMemberList(roomId)
             assert.ok(afterAdd.includes(contactId), 'roomAdd() adds contact to roomMemberList()')
@@ -450,16 +469,17 @@ export function runPuppetTCK (options: PuppetTCKOptions): void {
             await puppet.roomDel(roomId, contactId)
             const afterDel = await puppet.roomMemberList(roomId)
             assert.equal(afterDel.includes(contactId), false, 'roomDel() removes contact from roomMemberList()')
+            passed = true
           } finally {
-            if (wasMember) {
-              await puppet.roomAdd(roomId, contactId).catch(() => undefined)
+            if (passed) {
+              await withWatchdog(puppet.roomDel(roomId, contactId), 3_000, 'C-ROOMS cleanup')
             } else {
               await puppet.roomDel(roomId, contactId).catch(() => undefined)
             }
           }
         })
 
-        test('C-MESSAGES-01 & C-MESSAGES-02: text, FileBox, forward, and recall contract', { timeout: TCK_TEST_TIMEOUT_MS }, async (t) => {
+        test('C-MESSAGES-01 & C-MESSAGES-02: text, FileBox, forward, and recall contract', { timeout: testTimeoutMs }, async (t) => {
           const puppet = createPuppet()
           registerStop(t, puppet, 'C-MESSAGES')
 

@@ -110,10 +110,17 @@ runPuppetTCK({
       resolveEntered()
     })
     server.unref()
+    let cleanupTimer: ReturnType<typeof setTimeout> | undefined
     const closeServer = () => {
+      if (cleanupTimer !== undefined) {
+        clearTimeout(cleanupTimer)
+        cleanupTimer = undefined
+      }
       for (const s of sockets) s.destroy()
       server.close()
     }
+    cleanupTimer = setTimeout(closeServer, 4_500)
+    cleanupTimer.unref()
     try {
       server.listen(0, '127.0.0.1')
       await once(server, 'listening')

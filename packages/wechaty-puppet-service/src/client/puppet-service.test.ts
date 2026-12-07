@@ -180,9 +180,18 @@ test('PuppetService serializes dirty -> logout -> login PayloadStore transitions
   await (service as unknown as { authQueue: Promise<void> }).authQueue.catch(() => undefined)
   // Allow queued #payloadStoreQueue transitions to settle, then verify store is open and isolated for bot2
   await new Promise<void>((resolve) => setTimeout(resolve, 20))
-  assert.equal(store.accountId, bot2.id)
-  assert.ok(store.contact, 'PayloadStore.contact should be open for bot2')
+  const currentStore = (service as unknown as {
+    _payloadStore: {
+      accountId?: string
+      contact?: {
+        get: (id: string) => Promise<{ name?: string } | undefined>
+      }
+    }
+  })._payloadStore
+  assert.notEqual(currentStore, store)
+  assert.equal(currentStore.accountId, bot2.id)
+  assert.ok(currentStore.contact, 'PayloadStore.contact should be open for bot2')
   assert.equal((await service.contactPayload(bot2.id)).name, 'Bot Two')
-  assert.equal((await store.contact.get(bot2.id))?.name, 'Bot Two')
-  assert.equal(await store.contact.get(bot1.id), undefined)
+  assert.equal((await currentStore.contact.get(bot2.id))?.name, 'Bot Two')
+  assert.equal(await currentStore.contact.get(bot1.id), undefined)
 })

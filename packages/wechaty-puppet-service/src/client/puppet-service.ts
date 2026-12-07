@@ -169,9 +169,13 @@ class PuppetService extends PUPPET.Puppet {
 
     this.on('logout', async ({ contactId }) => {
       log.verbose('PuppetService', 'hookPayloadStore() this.on(logout) contactId: "%s"', contactId)
+      const oldStore = this._payloadStore
+      this._payloadStore = new PayloadStore({
+        token: envVars.WECHATY_PUPPET_SERVICE_TOKEN(this.options.token),
+      })
       await this.#enqueuePayloadStore(async () => {
         await Promise.allSettled([...this.#pendingDirtyDeletes.values()])
-        await this._payloadStore.stop()
+        await oldStore.stop()
       })
     })
   }
