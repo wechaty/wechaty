@@ -104,6 +104,7 @@ async function main (): Promise<void> {
 
     stream.on('test:pass', (ev) => {
       if (ev.details?.type === 'suite') return
+      if (ev.skip === 'test name does not match pattern') return
       if (ev.skip !== undefined) skipped++
       else passed++
     })
@@ -115,7 +116,7 @@ async function main (): Promise<void> {
       if (!ev.success) summarySuccess = false
     })
 
-    stream.compose(spec).pipe(process.stdout)
+    stream.compose(spec).pipe(process.stdout, { end: false })
     await new Promise<void>((resolve, reject) => {
       stream.on('end', resolve)
       stream.on('error', reject)
