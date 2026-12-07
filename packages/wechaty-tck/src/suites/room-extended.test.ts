@@ -24,24 +24,27 @@ describe('Wechaty TCK: ROOM EXTENDED', () => {
       const responder = await cfg.findResponder(session.bot)
       const accepter = await cfg.findAccepter(session.bot)
       const room = await session.bot.Room.create([responder, accepter], 'TCK Meta Room')
+      try {
+        const mentionMsg = await room.say('Hello @Ryan', responder)
+        assert.ok(mentionMsg, 'room.say() with mention must return a Message')
+        const mentions = await mentionMsg.mentionList()
+        assert.ok(mentions.some((c) => c.id === responder.id), 'mentionList() must include responder')
 
-      const mentionMsg = await room.say('Hello @Ryan', responder)
-      assert.ok(mentionMsg, 'room.say() with mention must return a Message')
-      const mentions = await mentionMsg.mentionList()
-      assert.ok(mentions.some((c) => c.id === responder.id), 'mentionList() must include responder')
+        const topicFuture = room.next('topic')
+        await session.act({
+          prompt: 'Waiting for room-topic update to "TCK Renamed Room".',
+          wait: (async () => {
+            await captureBotError(session.bot, () => room.topic('TCK Renamed Room'))
+            return topicFuture
+          })(),
+        })
+        assert.equal(await room.topic(), 'TCK Renamed Room')
 
-      const topicFuture = room.next('topic')
-      await session.act({
-        prompt: 'Waiting for room-topic update to "TCK Renamed Room".',
-        wait: (async () => {
-          await captureBotError(session.bot, () => room.topic('TCK Renamed Room'))
-          return topicFuture
-        })(),
-      })
-      assert.equal(await room.topic(), 'TCK Renamed Room')
-
-      await room.announce('TCK Notice')
-      assert.equal(await room.announce(), 'TCK Notice')
+        await room.announce('TCK Notice')
+        assert.equal(await room.announce(), 'TCK Notice')
+      } finally {
+        await room.quit().catch(() => undefined)
+      }
     })
   })
 

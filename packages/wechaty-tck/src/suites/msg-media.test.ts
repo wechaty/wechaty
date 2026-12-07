@@ -35,7 +35,7 @@ describe('Wechaty TCK: MSG-MEDIA & ACTIONS', () => {
           return roundTrip.toBuffer()
         })(),
       })
-      assert.equal(roundTripBytes.toString('utf8'), 'tck-attachment')
+      assert.equal(new TextDecoder().decode(roundTripBytes), 'tck-attachment')
     })
   })
 
@@ -98,13 +98,6 @@ describe('Wechaty TCK: MSG-MEDIA & ACTIONS', () => {
       const sent = await responder.say('tck:forward-me')
       assert.ok(sent, 'say() must return a Message')
 
-      const forwarded = await sent.forward(accepter)
-      if (forwarded) {
-        assert.notEqual(forwarded.id, sent.id)
-        assert.equal(forwarded.text(), 'tck:forward-me')
-        return
-      }
-
       const fwdAc = new AbortController()
       const forwardedFuture = new Promise<typeof sent>((resolve) => {
         session.bot.addEventListener('message', ({ detail: msg }) => {
@@ -118,6 +111,16 @@ describe('Wechaty TCK: MSG-MEDIA & ACTIONS', () => {
         }, { signal: fwdAc.signal })
       })
       try {
+        const forwarded = await sent.forward(accepter)
+        if (forwarded) {
+          assert.notEqual(forwarded.id, sent.id)
+          assert.equal(forwarded.text(), 'tck:forward-me')
+          if (forwarded.listener()) {
+            assert.equal(forwarded.listener()?.id, accepter.id)
+          }
+          return
+        }
+
         const echoed = await session.act({
           prompt: 'Waiting for forwarded message "tck:forward-me".',
           wait: forwardedFuture,
