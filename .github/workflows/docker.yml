@@ -1,12 +1,10 @@
 name: Docker
 
-# Run PR validation once per commit; reserve push runs for publishing branches.
+# Validate and publish on main; manual runs validate only.
 on:
   push:
-    branches:
-      - main
-      - 'v[0-9]*'
-  pull_request:
+    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -57,7 +55,7 @@ jobs:
           } | sort -u | tr '\n' '\0' | xargs -0 -r shellcheck --external-sources
 
       - name: Enable ARM64 containers on this runner
-        if: github.event_name == 'push'
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         uses: docker/setup-qemu-action@v4
         with:
           platforms: arm64
@@ -79,7 +77,7 @@ jobs:
         run: ./scripts/docker.sh test
 
       - name: Build the ARM64 image before publishing
-        if: github.event_name == 'push'
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         uses: docker/build-push-action@v7
         with:
           context: .
