@@ -1,17 +1,6 @@
 # Silicon Huan consumer. Setup and native review behavior: docs/silicon-huan.md.
 name: Huanˢⁱ ⚡
 on:
-  # Include stacked PRs. The job checks out the default branch, never the PR merge ref.
-  pull_request:
-    types: [opened, reopened, ready_for_review, synchronize]
-  issues:
-    types: [opened]
-  issue_comment:
-    types: [created]
-  pull_request_review_comment:
-    types: [created]
-  pull_request_review:
-    types: [submitted]
   workflow_dispatch:
     inputs:
       number:
@@ -50,8 +39,8 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          # Load local action exclusively from the trusted default branch, never the PR ref.
-          ref: ${{ github.event.repository.default_branch }}
+          # Exercise the reviewed action from this disposable dispatch commit.
+          ref: ${{ github.workflow_sha }}
           persist-credentials: false
       - uses: ./.github/actions/silicon
         with:
@@ -59,5 +48,5 @@ jobs:
           app-private-key: ${{ secrets.APP_PRIVATE_KEY_HUAN }}
           antigravity-auth: ${{ secrets.ANTIGRAVITY_AUTH_JSON }}
           model: ${{ vars.ANTIGRAVITY_MODEL }}
-          agy-installer-sha256: ${{ vars.SILICON_AGY_INSTALLER_SHA256 }}
-          github-mcp-image: ${{ vars.SILICON_GITHUB_MCP_IMAGE }}
+          agy-installer-sha256: 62966c07365423bd4dc209355060744058fb30d60f5323e2d360e39de64e5042
+          github-mcp-image: ghcr.io/github/github-mcp-server@sha256:f8ee4dedc7d5c8cb32854ab91cc92a31c55a8a5510708cf8742e9f9427588ca6
