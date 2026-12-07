@@ -1,6 +1,12 @@
 name: NPM
 
-on: [push, pull_request]
+on:
+  push:
+    branches:
+      - main
+      # Superset of the existing publish-branch regex; the publish job still checks it.
+      - 'v[0-9]+.[0-9]+**'
+  pull_request:
 
 permissions:
   contents: read
