@@ -16,18 +16,24 @@ import type { TestContext } from 'node:test'
 
 /**
  * Points `os.homedir()` at a new temporary directory for the rest of the
- * test `t`, and removes the directory when the test ends. Returns its path.
+ * test `t`, and removes the directory after any supplied resource cleanup.
+ * The cleanup runs on browsers too. Returns the temporary path or an empty string.
  * It patches the shared `os` module object, so it also changes what code
  * that imports `os` or `node:os` sees.
  * When running in a browser context where `fs.mkdtempSync` is not available,
  * returns an empty string without modifying filesystem state.
  */
-export function useTempHome (t: TestContext): string {
-  if (typeof fs?.mkdtempSync !== 'function') {
-    return ''
-  }
-  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'wechaty-puppet-service-home-'))
-  t.mock.method(os, 'homedir', () => home)
-  t.after(() => fs.rmSync(home, { force: true, recursive: true }))
+export function useTempHome (t: TestContext, beforeRemove?: () => Promise<void>): string {
+  const home = typeof fs?.mkdtempSync === 'function'
+    ? fs.mkdtempSync(path.join(os.tmpdir(), 'wechaty-puppet-service-home-'))
+    : ''
+  if (home) t.mock.method(os, 'homedir', () => home)
+  t.after(async () => {
+    try {
+      await beforeRemove?.()
+    } finally {
+      if (home) fs.rmSync(home, { force: true, recursive: true })
+    }
+  })
   return home
 }
