@@ -178,7 +178,8 @@ class Mocker {
     try {
       if (this.#started) {
         for (const behavior of behaviorList) {
-          if (!this.#started || !this.worldBehaviorList.includes(behavior)) break
+          if (!this.#started) break
+          if (!this.worldBehaviorList.includes(behavior)) continue
           log.verbose('Mocker', 'use() starting behavior %s', behavior.name)
           const entry = { behavior, fn: behavior(this) }
           frame.cleanups.add(entry)
@@ -257,10 +258,11 @@ class Mocker {
       cleanups: new Set<{ behavior: WorldBehavior; fn: WorldStop }>(),
     }
     this.#rollbackFrames.push(frame)
+    const activeBehaviors = new Set(this.cleanupFns.map((e) => e.behavior))
     try {
       for (const behavior of initialBehaviors) {
         if (!this.#started) break
-        if (!this.worldBehaviorList.includes(behavior)) continue
+        if (!this.worldBehaviorList.includes(behavior) || activeBehaviors.has(behavior)) continue
         log.verbose('Mocker', 'start() enabling behavior %s', behavior.name)
         const entry = { behavior, fn: behavior(this) }
         frame.cleanups.add(entry)
