@@ -9,12 +9,15 @@ built-in preset or a custom `WechatyTCKAdapter` configuration.
 ## Usage
 
 ```bash
-# Preset 1 (default): Direct Wechaty + PuppetMock + TCKMockWorld
+# Preset 1 (default): Run direct Wechaty + PuppetMock + TCKMockWorld
 npx wechaty-tck
-npx wechaty-tck --preset mock
 
-# Preset 2: Wechaty + PuppetService -> background PuppetServer(PuppetMock + TCKMockWorld)
+# Print a standalone preset config to stdout to inspect or customize
+npx wechaty-tck --preset mock > my-tck.config.ts
 npx wechaty-tck --preset service
+
+# Pipe Preset 2 (PuppetService -> background PuppetServer + PuppetMock) into stdin
+npx wechaty-tck --preset service | npx wechaty-tck --config -
 
 # Custom adapter config with test filter and JSON scorecard output
 npx wechaty-tck --config ./tck.config.ts --grep "AUTH" --json ./scorecard.json
@@ -22,8 +25,8 @@ npx wechaty-tck --config ./tck.config.ts --grep "AUTH" --json ./scorecard.json
 
 ### CLI Flags
 
-- `--preset <mock|service>`: Built-in preset (`mock` for direct `PuppetMock`, `service` for `PuppetService` over loopback ConnectRPC to `PuppetServer` + `PuppetMock`; defaults to `mock`).
-- `--config <path>`: Path to a module whose default export implements `WechatyTCKAdapter` (cannot be combined with `--preset`).
+- `--preset <mock|service>`: Prints a standalone preset config (`mock` or `service`) to `stdout` and exits `0` so you can inspect, save, or pipe it into `--config -`.
+- `--config <path | ->`: Path to a module whose default export implements `WechatyTCKAdapter`, or `-` to read the config module from `stdin` (cannot be combined with `--preset`).
 - `--grep <regex>`: Regular expression passed to `node:test` `testNamePatterns` to filter tests. Exits non-zero if no tests match.
 - `--json <path>`: Writes the JSON scorecard (`adapter`, `passed`, `failed`, `skipped`, `passRatio`) to `<path>`.
 
