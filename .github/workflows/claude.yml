@@ -12,7 +12,7 @@ on:
   pull_request_review:
     types: [submitted]
   pull_request:
-    types: [opened, ready_for_review, reopened, synchronize]
+    types: [opened, ready_for_review, reopened]
 
 jobs:
   interactive:
