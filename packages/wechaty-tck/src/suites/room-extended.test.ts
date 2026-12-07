@@ -13,7 +13,34 @@ import { getTCKConfig } from '../context.ts'
 import { captureBotError, skipIfUnsupported } from '../helpers.ts'
 
 describe('Wechaty TCK: ROOM EXTENDED', () => {
-  test('[ROOM-MSG-01 & ROOM-META-01] Room @mention, topic(), and announce()', async (t) => {
+  test('[ROOM-MSG-01] Room @mention delivery', async (t) => {
+    await skipIfUnsupported(t, async () => {
+      const cfg = getTCKConfig()
+      if (!cfg.findAccepter) {
+        t.skip('findAccepter not configured')
+        return
+      }
+      await using session = await cfg.createSession()
+      const responder = await cfg.findResponder(session.bot)
+      const accepter = await cfg.findAccepter(session.bot)
+      const room = await session.bot.Room.create([responder, accepter], 'TCK Mention Room')
+      try {
+        const mentionMsg = await room.say('Hello', responder)
+        if (!mentionMsg) {
+          t.skip('Adapter returned void from room.say(); mentionList() verification skipped')
+          return
+        }
+        const mentions = await mentionMsg.mentionList()
+        assert.ok(mentions.some((c) => c.id === responder.id), 'mentionList() must include responder')
+      } finally {
+        if (!session.world) {
+          await room.quit().catch(() => undefined)
+        }
+      }
+    })
+  })
+
+  test('[ROOM-META-01] Room topic() and announce()', async (t) => {
     await skipIfUnsupported(t, async () => {
       const cfg = getTCKConfig()
       if (!cfg.findAccepter) {
@@ -24,15 +51,8 @@ describe('Wechaty TCK: ROOM EXTENDED', () => {
       const responder = await cfg.findResponder(session.bot)
       const accepter = await cfg.findAccepter(session.bot)
       const room = await session.bot.Room.create([responder, accepter], 'TCK Meta Room')
+      await room.sync()
       try {
-        const mentionMsg = await room.say('Hello @Ryan', responder)
-        if (mentionMsg) {
-          const mentions = await mentionMsg.mentionList()
-          assert.ok(mentions.some((c) => c.id === responder.id), 'mentionList() must include responder')
-        } else {
-          t.diagnostic('room.say() returned void; skipping mentionList() assertion')
-        }
-
         const topicFuture = room.next('topic')
         await session.act({
           prompt: 'Waiting for room-topic update to "TCK Renamed Room".',

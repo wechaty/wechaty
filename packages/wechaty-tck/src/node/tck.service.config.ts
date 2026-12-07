@@ -23,7 +23,7 @@ import type { WechatyTCKAdapter } from '../types.ts'
 
 /**
  * Binds an ephemeral TCP port on `127.0.0.1` and immediately closes it to
- * reserve a free loopback port for `PuppetServer`.
+ * probe an available loopback port for `PuppetServer`.
  */
 async function getFreePort (): Promise<number> {
   return new Promise<number>((resolve, reject) => {
@@ -55,10 +55,12 @@ const serviceConfig: WechatyTCKAdapter = {
     let bot: Wechaty | undefined
     let server: PuppetServer | undefined
     let backingMock: PuppetMock | undefined
+    let startupPromise: Promise<void> | undefined
     const ac = new AbortController()
 
     const dispose = async () => {
       ac.abort()
+      await startupPromise?.catch(() => undefined)
       if (world) await Promise.resolve(world[Symbol.asyncDispose]()).catch(() => undefined)
       if (bot) await bot.stop().catch(() => undefined)
       if (server) await server.stop().catch(() => undefined)
@@ -75,24 +77,26 @@ const serviceConfig: WechatyTCKAdapter = {
       const activeBackingMock = backingMock
       let endpoint = ''
 
-      await withWatchdog((async () => {
+      startupPromise = (async () => {
         await activeBackingMock.start()
 
         for (let attempt = 0; attempt < 3; attempt++) {
           endpoint = `127.0.0.1:${await getFreePort()}`
           const candidate = new PuppetServer({ endpoint, puppet: activeBackingMock, token })
+          server = candidate
           try {
             await candidate.start()
-            server = candidate
             break
           } catch (err) {
             await candidate.stop().catch(() => undefined)
+            server = undefined
             if ((err as NodeJS.ErrnoException)?.code !== 'EADDRINUSE' || attempt === 2) {
               throw err
             }
           }
         }
-      })(), 10_000, 'service server start')
+      })()
+      await withWatchdog(startupPromise, 10_000, 'service server start')
 
       const servicePuppet = new PuppetService({ endpoint, token })
       bot = new Wechaty({ puppet: servicePuppet })

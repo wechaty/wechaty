@@ -38,7 +38,7 @@ describe('Wechaty TCK: CONTACT', () => {
         await captureBotError(session.bot, () => responder.phone(nextPhones))
         assert.deepEqual(await responder.phone(), nextPhones)
       } finally {
-        await responder.alias(origAlias ?? '').catch(() => undefined)
+        await (origAlias !== undefined ? responder.alias(origAlias) : responder.alias(null)).catch(() => undefined)
         await responder.phone(origPhones).catch(() => undefined)
       }
     })
@@ -49,14 +49,15 @@ describe('Wechaty TCK: CONTACT', () => {
       await using session = await getTCKConfig().createSession()
       const responder = await getTCKConfig().findResponder(session.bot)
       const tag = await session.bot.Tag.get('tck-vip')
-      const hadTag = (await responder.tags()).some((item) => item.id === tag.id)
+      const hadTag = (await captureBotError(session.bot, () => responder.tags())).some((item) => item.id === tag.id)
       await tag.add(responder)
       try {
-        const tags = await responder.tags()
+        const tags = await captureBotError(session.bot, () => responder.tags())
         assert.ok(tags.some((item) => item.id === tag.id))
         if (!hadTag) {
           await tag.remove(responder)
-          assert.equal((await responder.tags()).some((item) => item.id === tag.id), false)
+          const updatedTags = await captureBotError(session.bot, () => responder.tags())
+          assert.equal(updatedTags.some((item) => item.id === tag.id), false)
         }
       } finally {
         if (!hadTag) {

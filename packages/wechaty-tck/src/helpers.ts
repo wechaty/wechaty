@@ -37,7 +37,10 @@ export async function withWatchdog<T> (
     return await Promise.race([
       promise,
       new Promise<never>((_, reject) => {
-        timer = setTimeout(() => reject(new Error(`${label} timed out after ${timeoutMs}ms`)), timeoutMs)
+        timer = setTimeout(() => {
+          void promise.catch(() => undefined)
+          reject(new Error(`${label} timed out after ${timeoutMs}ms`))
+        }, timeoutMs)
       }),
     ])
   } finally {
@@ -75,8 +78,8 @@ export async function skipIfUnsupported (
 
 /**
  * Runs `fn` while listening for `bot` `'error'` events and rethrows any
- * captured error (for Wechaty setters like `Contact.alias()` or `Room.topic()`
- * that catch puppet rejections and emit `'error'` instead of rejecting).
+ * captured error (for Wechaty methods like `Contact.alias()`, `Contact.phone()`,
+ * or `Contact.tags()` that catch puppet rejections and emit `'error'`).
  */
 export async function captureBotError<T> (
   bot: Wechaty,
