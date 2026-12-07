@@ -4,7 +4,7 @@
 export async function authorize({ github, context, core, env }) {
   const { owner, repo } = context.repo
   const p = context.payload
-  const automatic = context.eventName === 'pull_request_target'
+  const automatic = context.eventName === 'pull_request'
   const eventPR = automatic ? p.pull_request : undefined
   if (p.sender && p.sender.type !== 'User') return
   if (automatic && (!eventPR || eventPR.user?.type !== 'User' || eventPR.draft || eventPR.head.repo?.full_name !== `${owner}/${repo}`)) return

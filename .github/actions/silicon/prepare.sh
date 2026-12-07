@@ -12,7 +12,10 @@ fi
 installer="$(mktemp "$RUNNER_TEMP/silicon-installer.XXXXXX")"
 trap 'rm -f "$installer"' EXIT
 curl --fail --silent --show-error --max-time 60 https://antigravity.google/cli/install.sh -o "$installer"
-printf '%s  %s\n' "$INSTALLER_SHA256" "$installer" | sha256sum --check --status
+if ! printf '%s  %s\n' "$INSTALLER_SHA256" "$installer" | sha256sum --check --status; then
+  echo '::error::The downloaded Antigravity installer does not match the pinned SHA256.'
+  exit 1
+fi
 # The reviewed installer may fetch additional components; see the supply-chain limitation in README.
 timeout 5m bash "$installer" >/dev/null
 printf '%s\n' "$HOME/.local/bin" >> "$GITHUB_PATH"

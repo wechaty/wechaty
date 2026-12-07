@@ -41,7 +41,9 @@ inaccessible to the integration, and protection on stacked bases remains
 unverified. This confirms configuration. See the PR validation record for
 observed behavior.
 
-Automatic and requested jobs use separate per-target GitHub concurrency groups.
+Automatic reviews use `pull_request` on same-repository PRs, including stacked
+PRs. The consumer loads the local action from the default branch. Automatic and
+requested jobs use separate per-target GitHub concurrency groups.
 The automatic queue keeps the latest pending run. The requested queue can hold
 up to 100 pending runs. Neither mode cancels a running job. See
 [GitHub concurrency](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency).

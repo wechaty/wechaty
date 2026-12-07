@@ -7,9 +7,11 @@ private_dir="$(mktemp -d "$RUNNER_TEMP/silicon.XXXXXX")"
 export HOME="$private_dir/home"
 mkdir -p "$HOME"
 cleanup() {
-  timeout 10s secret-tool clear service gemini username antigravity 2>/dev/null || true
+  if [[ -n "${DBUS_SESSION_BUS_PID:-}" ]]; then
+    timeout 10s secret-tool clear service gemini username antigravity 2>/dev/null || true
+    kill "$DBUS_SESSION_BUS_PID" 2>/dev/null || true
+  fi
   if [[ -n "${keyring_pid:-}" ]]; then kill "$keyring_pid" 2>/dev/null || true; fi
-  if [[ -n "${DBUS_SESSION_BUS_PID:-}" ]]; then kill "$DBUS_SESSION_BUS_PID" 2>/dev/null || true; fi
   rm -rf "$private_dir"
 }
 on_exit() {
@@ -21,6 +23,7 @@ trap on_exit EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 export AGY_CLI_DISABLE_AUTO_UPDATE=true
+unset DBUS_SESSION_BUS_ADDRESS DBUS_SESSION_BUS_PID
 session_env="$(timeout 15s dbus-launch --sh-syntax)"
 eval "$session_env"
 pw="$(openssl rand -hex 24)"
@@ -31,6 +34,19 @@ printf '%s' "$pw" | timeout --kill-after=5s 45m gnome-keyring-daemon \
   --unlock --foreground --components=secrets > "$private_dir/keyring.log" 2>&1 &
 keyring_pid=$!
 unset pw
+# Check that the private Secret Service can store and clear an item before sending credentials.
+for attempt in {1..8}; do
+  if printf 'ready' | timeout --kill-after=1s 1s secret-tool store \
+    --label='Silicon readiness probe' service silicon-readiness 2>/dev/null; then
+    timeout --kill-after=1s 2s secret-tool clear service silicon-readiness
+    break
+  fi
+  if [[ "$attempt" == 8 ]]; then
+    echo '::error::Secret Service did not become ready in the private keyring.'
+    exit 1
+  fi
+  sleep 1
+done
 jq -e '(.token.refresh_token|type=="string") and (.auth_method|type=="string")' <<<"$ANTIGRAVITY_AUTH_JSON" >/dev/null
 printf '%s' "$ANTIGRAVITY_AUTH_JSON" | timeout 15s secret-tool store --label='gemini:antigravity' service gemini username antigravity
 unset ANTIGRAVITY_AUTH_JSON

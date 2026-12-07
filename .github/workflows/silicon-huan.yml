@@ -1,8 +1,8 @@
 # Silicon Huan consumer. Setup and native review behavior: docs/silicon-huan.md.
 name: Huanˢⁱ ⚡
 on:
-  # Trusted base workflow only. Never check out or execute PR code in this job.
-  pull_request_target:
+  # Include stacked PRs. The job checks out the default branch, never the PR merge ref.
+  pull_request:
     types: [opened, reopened, ready_for_review, synchronize]
   issues:
     types: [opened]
@@ -34,7 +34,7 @@ jobs:
   silicon:
     if: >-
       github.event_name == 'workflow_dispatch' ||
-       (github.event_name == 'pull_request_target' &&
+       (github.event_name == 'pull_request' &&
         github.event.pull_request.head.repo.full_name == github.repository &&
         !github.event.pull_request.draft &&
         github.event.pull_request.user.type == 'User' && github.event.sender.type == 'User') ||
@@ -44,9 +44,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 50
     concurrency:
-      group: silicon-${{ github.repository }}-${{ github.event.issue.number || github.event.pull_request.number || inputs.number }}-${{ github.event_name == 'pull_request_target' && 'auto' || 'requested' }}
+      group: silicon-${{ github.repository }}-${{ github.event.issue.number || github.event.pull_request.number || inputs.number }}-${{ github.event_name == 'pull_request' && 'auto' || 'requested' }}
       cancel-in-progress: false
-      queue: ${{ github.event_name == 'pull_request_target' && 'single' || 'max' }}
+      queue: ${{ github.event_name == 'pull_request' && 'single' || 'max' }}
     steps:
       - uses: actions/checkout@v5
         with:

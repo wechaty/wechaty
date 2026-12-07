@@ -7,7 +7,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { spawnSync } from 'node:child_process'
 
-for (const failure of ['', 'agent', 'auth']) {
+for (const failure of ['', 'agent', 'auth', 'readiness']) {
   test(`launcher ${failure || 'success'} preserves privacy and cleans temporary state`, { skip: process.platform === 'win32' && 'Bash launcher runs on Ubuntu' }, () => {
     const root = mkdtempSync(join(tmpdir(), 'silicon-test-'))
     const bin = join(root, 'bin'), temp = join(root, 'temp'), log = join(root, 'calls')
@@ -16,7 +16,20 @@ for (const failure of ['', 'agent', 'auth']) {
       timeout: 'printf "timeout %s\\n" "$1" >> "$CALLS"; case "$1" in --kill-after=*) shift;; esac; shift; exec "$@"',
       'dbus-launch': ':',
       'gnome-keyring-daemon': 'cat >/dev/null',
-      'secret-tool': 'cat >/dev/null; if [ "$1" = store ] && [ "$FAILURE" = auth ]; then exit 8; fi',
+      'secret-tool': `cat >/dev/null
+        if [ "$1" = clear ]; then exit 0; fi
+        case "$*" in
+          *silicon-readiness*)
+            printf 'probe\\n' >> "$CALLS"
+            if [ "$FAILURE" = readiness ]; then exit 9; fi
+            if [ ! -f "$HOME/probed" ]; then touch "$HOME/probed"; exit 9; fi
+            ;;
+          *)
+            printf 'credentials\\n' >> "$CALLS"
+            if [ "$FAILURE" = auth ]; then exit 8; fi
+            ;;
+        esac`,
+      sleep: ':',
       jq: 'cat >/dev/null',
       gh: 'printf "gh\\n" >> "$CALLS"',
       agy: `if [ "$1" = mcp ]; then exit 0; fi
@@ -32,7 +45,7 @@ for (const failure of ['', 'agent', 'auth']) {
     for (const [name, body] of Object.entries(commands)) writeFileSync(join(bin, name), '#!/bin/bash\n' + body + '\n', { mode: 0o755 })
     try {
       const result = spawnSync('bash', [fileURLToPath(new URL('./run.sh', import.meta.url))], {
-        timeout: 5000, encoding: 'utf8', env: {
+        timeout: 20000, encoding: 'utf8', env: {
           PATH: `${bin}:/usr/bin:/bin`, USER: 'test', RUNNER_TEMP: temp,
           ACTION_PATH: fileURLToPath(new URL('.', import.meta.url)), CALLS: log,
           ARGUMENTS: join(root, 'arguments'), FAILURE: failure,
@@ -47,7 +60,17 @@ for (const failure of ['', 'agent', 'auth']) {
       assert.equal(result.status, failure === 'auth' ? 8 : failure ? 1 : 0)
       assert.deepEqual(readdirSync(temp), [])
       assert.doesNotMatch(result.stdout + result.stderr, /subscription-test-secret|sensitive-session-output|installation-test-token/)
-      if (failure !== 'auth') {
+      const calls = readFileSync(log, 'utf8')
+      const attempts = calls.match(/^probe$/gm)?.length
+      if (failure === 'readiness') {
+        assert.equal(attempts, 8)
+        assert.doesNotMatch(calls, /credentials/)
+        assert.match(result.stdout, /Secret Service did not become ready/)
+      } else {
+        assert.equal(attempts, 2)
+        assert.match(calls, /probe[\s\S]*probe[\s\S]*credentials/)
+      }
+      if (failure !== 'auth' && failure !== 'readiness') {
         const args = readFileSync(join(root, 'arguments'), 'utf8')
         assert.match(args, /--dangerously-skip-permissions/)
         assert.match(args, /Original HEAD: head/)

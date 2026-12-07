@@ -63,9 +63,9 @@ runs:
         owner: ${{ github.repository_owner }}
         repositories: ${{ github.event.repository.name }}
         # Requested tasks preserve existing installation grants; automatic runs are narrow.
-        permission-contents: ${{ github.event_name == 'pull_request_target' && 'read' || '' }}
-        permission-pull-requests: ${{ github.event_name == 'pull_request_target' && 'write' || '' }}
-        permission-issues: ${{ github.event_name == 'pull_request_target' && 'write' || '' }}
+        permission-contents: ${{ github.event_name == 'pull_request' && 'read' || '' }}
+        permission-pull-requests: ${{ github.event_name == 'pull_request' && 'write' || '' }}
+        permission-issues: ${{ github.event_name == 'pull_request' && 'write' || '' }}
     - name: Run agent
       if: steps.context.outputs.authorized == 'true'
       shell: bash

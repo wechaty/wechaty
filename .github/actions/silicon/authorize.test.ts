@@ -11,7 +11,7 @@ function fixture(eventName = 'issue_comment', options = {}) {
   const user = { login: 'human', type: 'User' }
   const source = { user, body: '@huan review focus', html_url: 'request', ...options.source }
   const issue = { number: 1, html_url: 'target', ...(options.issueOnly ? {} : { pull_request: {} }) }
-  const payload = { sender: user, ...(eventName === 'pull_request_target' ? { pull_request: { number: 1, ...pr } }
+  const payload = { sender: user, ...(eventName === 'pull_request' ? { pull_request: { number: 1, ...pr } }
     : eventName === 'workflow_dispatch' ? {} : { issue, [eventName === 'issues' ? 'issue' : eventName === 'pull_request_review' ? 'review' : 'comment']: eventName === 'issues' ? { ...issue, ...source } : source }), ...options.payload }
   const api = async () => ({ data: pr })
   return { output, checked, pr, args: {
@@ -66,15 +66,15 @@ test('API errors fail closed', async () => {
   assert.deepEqual(f.output, {})
 })
 test('automatic author and sender and rerunner require grants', async () => {
-  const f = fixture('pull_request_target'); await authorize(f.args)
+  const f = fixture('pull_request'); await authorize(f.args)
   assert.equal(f.output.authorized, 'true'); assert.deepEqual(f.checked, ['human', 'rerunner', 'author'])
   for (const denied of ['human', 'rerunner', 'author']) {
-    const g = fixture('pull_request_target', { denied }); await authorize(g.args); assert.deepEqual(g.output, {})
+    const g = fixture('pull_request', { denied }); await authorize(g.args); assert.deepEqual(g.output, {})
   }
 })
 for (const pr of [{ draft: true }, { user: { login: 'bot', type: 'Bot' } }, { head: { sha: 'head', repo: { full_name: 'fork/repo' } } }]) {
   test(`skip ineligible automatic PR ${JSON.stringify(pr)}`, async () => {
-    const f = fixture('pull_request_target', { pr }); await authorize(f.args)
+    const f = fixture('pull_request', { pr }); await authorize(f.args)
     assert.deepEqual(f.output, {}); assert.deepEqual(f.checked, [])
   })
 }
@@ -88,7 +88,7 @@ test('fork requested PR rejected', async () => {
   await assert.rejects(authorize(f.args), /Fork/); assert.deepEqual(f.output, {})
 })
 test('obsolete automatic event skips; explicit rerun resolves current comparison', async () => {
-  const f = fixture('pull_request_target'); f.pr.head = { ...f.pr.head, sha: 'new' }
+  const f = fixture('pull_request'); f.pr.head = { ...f.pr.head, sha: 'new' }
   await authorize(f.args); assert.deepEqual(f.output, {})
   f.args.env.GITHUB_RUN_ATTEMPT = '2'; await authorize(f.args); assert.equal(f.output.sha, 'new')
 })
