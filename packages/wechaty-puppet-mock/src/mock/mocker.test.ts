@@ -15,7 +15,7 @@ import type { MessageMock }        from './user/message-mock.ts'
 import type { ContactMock }        from './user/contact-mock.ts'
 
 import { Mocker }             from './mocker.ts'
-import { SimpleEnvironment }  from './environment.ts'
+import { SimpleWorldBehavior }  from './world-behavior.ts'
 
 const sleep = () => new Promise(setImmediate)
 
@@ -47,7 +47,7 @@ function createFixture () {
 
 test('Mocker restart without problem', async _t => {
   const mocker = new MockerTest()
-  mocker.use(SimpleEnvironment())
+  mocker.use(SimpleWorldBehavior())
   const puppet = new PuppetMock({ mocker })
 
   try {

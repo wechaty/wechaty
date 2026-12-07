@@ -4,10 +4,6 @@
  */
 import { Mocker } from './mocker.ts'
 import {
-  type EnvironmentMock,
-  SimpleEnvironment,
-}                     from './environment.ts'
-import {
   SimpleWorldBehavior,
   type WorldBehavior,
   type WorldStop,
@@ -24,7 +20,6 @@ import {
 }                     from './user/mod.ts'
 
 export type {
-  EnvironmentMock,
   MockWorld,
   MockWorldOptions,
   WorldBehavior,
@@ -33,7 +28,6 @@ export type {
 export {
   createMockWorld,
   Mocker,
-  SimpleEnvironment,
   SimpleWorldBehavior,
   ContactMock,
   RoomMock,

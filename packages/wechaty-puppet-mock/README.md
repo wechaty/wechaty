@@ -47,21 +47,21 @@ wechaty.start()
 import {
   PuppetMock,
   Mocker,
-  SimpleEnvironment,
+  SimpleWorldBehavior,
 }                     from 'wechaty-puppet-mock'
 
 const mocker = new Mocker()
-mocker.use(SimpleEnvironment())
+mocker.use(SimpleWorldBehavior())
 
 const puppet = new PuppetMock({ mocker })
 const wechaty = new Wechaty({ puppet })
 
 wechaty.start()
 
-// The Mocker will start perform the SimpleEnvironment...
+// The Mocker will start performing SimpleWorldBehavior...
 ```
 
-See: [SimpleEnvironment](src/mocker/environment.ts)
+See: [SimpleWorldBehavior](src/mock/world-behavior.ts)
 
 ## API Reference
 
