@@ -66,7 +66,7 @@ class Mocker {
   protected cleanupFns               : Array<{ behavior: WorldBehavior; fn: WorldStop }>
   #started                           = false
   #rollbackFrames                    : Array<{
-    behaviors: Set<WorldBehavior>
+    behaviors: Map<WorldBehavior, number>
     cleanups: Set<{ behavior: WorldBehavior; fn: WorldStop }>
   }> = []
 
@@ -132,12 +132,14 @@ class Mocker {
     log.verbose('Mocker', 'use(%s)', behaviorList.length)
 
     const frame = {
-      behaviors: new Set<WorldBehavior>(behaviorList),
+      behaviors: new Map<WorldBehavior, number>(),
       cleanups: new Set<{ behavior: WorldBehavior; fn: WorldStop }>(),
     }
     this.#rollbackFrames.push(frame)
     for (const parent of this.#rollbackFrames) {
-      for (const b of behaviorList) parent.behaviors.add(b)
+      for (const b of behaviorList) {
+        parent.behaviors.set(b, (parent.behaviors.get(b) ?? 0) + 1)
+      }
     }
     this.worldBehaviorList.push(...behaviorList)
     try {
@@ -153,8 +155,11 @@ class Mocker {
       }
     } catch (err) {
       for (let i = this.worldBehaviorList.length - 1; i >= 0; i--) {
-        if (frame.behaviors.has(this.worldBehaviorList[i]!)) {
+        const b = this.worldBehaviorList[i]!
+        const rem = frame.behaviors.get(b) ?? 0
+        if (rem > 0) {
           this.worldBehaviorList.splice(i, 1)
+          frame.behaviors.set(b, rem - 1)
         }
       }
       const fnsToRun: WorldStop[] = []
@@ -213,7 +218,7 @@ class Mocker {
 
     const initialBehaviors = [...this.worldBehaviorList]
     const frame = {
-      behaviors: new Set<WorldBehavior>(),
+      behaviors: new Map<WorldBehavior, number>(),
       cleanups: new Set<{ behavior: WorldBehavior; fn: WorldStop }>(),
     }
     this.#rollbackFrames.push(frame)
@@ -227,8 +232,11 @@ class Mocker {
     } catch (err) {
       this.#started = false
       for (let i = this.worldBehaviorList.length - 1; i >= 0; i--) {
-        if (frame.behaviors.has(this.worldBehaviorList[i]!)) {
+        const b = this.worldBehaviorList[i]!
+        const rem = frame.behaviors.get(b) ?? 0
+        if (rem > 0) {
           this.worldBehaviorList.splice(i, 1)
+          frame.behaviors.set(b, rem - 1)
         }
       }
       const fnsToRun: WorldStop[] = []
