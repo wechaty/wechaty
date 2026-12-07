@@ -1,8 +1,14 @@
 #!/usr/bin/env bash
 # Prepare trusted tools before exposing agent credentials. No repository scripts run here.
 set -euo pipefail
-[[ "$INSTALLER_SHA256" =~ ^[a-f0-9]{64}$ ]]
-[[ "$MCP_IMAGE" =~ ^ghcr.io/github/github-mcp-server@sha256:[a-f0-9]{64}$ ]]
+if [[ ! "$INSTALLER_SHA256" =~ ^[a-f0-9]{64}$ ]]; then
+  echo '::error::Set SILICON_AGY_INSTALLER_SHA256 to the reviewed installer SHA256.'
+  exit 1
+fi
+if [[ ! "$MCP_IMAGE" =~ ^ghcr.io/github/github-mcp-server@sha256:[a-f0-9]{64}$ ]]; then
+  echo '::error::Set SILICON_GITHUB_MCP_IMAGE to the official GitHub MCP image pinned by digest.'
+  exit 1
+fi
 installer="$(mktemp "$RUNNER_TEMP/silicon-installer.XXXXXX")"
 trap 'rm -f "$installer"' EXIT
 curl --fail --silent --show-error --max-time 60 https://antigravity.google/cli/install.sh -o "$installer"

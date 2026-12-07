@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url'
 import { spawnSync } from 'node:child_process'
 
 for (const failure of ['', 'agent', 'auth']) {
-  test(`launcher ${failure || 'success'} preserves privacy and cleans temporary state`, () => {
+  test(`launcher ${failure || 'success'} preserves privacy and cleans temporary state`, { skip: process.platform === 'win32' && 'Bash launcher runs on Ubuntu' }, () => {
     const root = mkdtempSync(join(tmpdir(), 'silicon-test-'))
     const bin = join(root, 'bin'), temp = join(root, 'temp'), log = join(root, 'calls')
     mkdirSync(bin); mkdirSync(temp)

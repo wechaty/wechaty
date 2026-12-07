@@ -42,18 +42,6 @@ runs:
           const { pathToFileURL } = await import('node:url')
           const { authorize } = await import(pathToFileURL(`${process.env.ACTION_PATH}/authorize.ts`).href)
           await authorize({ github, context, core, env: process.env })
-    - id: app-token
-      if: steps.context.outputs.authorized == 'true'
-      uses: actions/create-github-app-token@v3
-      with:
-        client-id: ${{ inputs.app-client-id }}
-        private-key: ${{ inputs.app-private-key }}
-        owner: ${{ github.repository_owner }}
-        repositories: ${{ github.event.repository.name }}
-        # Requested tasks preserve existing installation grants; automatic runs are narrow.
-        permission-contents: ${{ github.event_name == 'pull_request_target' && 'read' || '' }}
-        permission-pull-requests: ${{ github.event_name == 'pull_request_target' && 'write' || '' }}
-        permission-issues: ${{ github.event_name == 'pull_request_target' && 'write' || '' }}
     - uses: actions/setup-node@v5
       if: steps.context.outputs.authorized == 'true'
       with:
@@ -66,6 +54,18 @@ runs:
         INSTALLER_SHA256: ${{ inputs.agy-installer-sha256 }}
         MCP_IMAGE: ${{ inputs.github-mcp-image }}
       run: bash "$ACTION_PATH/prepare.sh"
+    - id: app-token
+      if: steps.context.outputs.authorized == 'true'
+      uses: actions/create-github-app-token@v3
+      with:
+        client-id: ${{ inputs.app-client-id }}
+        private-key: ${{ inputs.app-private-key }}
+        owner: ${{ github.repository_owner }}
+        repositories: ${{ github.event.repository.name }}
+        # Requested tasks preserve existing installation grants; automatic runs are narrow.
+        permission-contents: ${{ github.event_name == 'pull_request_target' && 'read' || '' }}
+        permission-pull-requests: ${{ github.event_name == 'pull_request_target' && 'write' || '' }}
+        permission-issues: ${{ github.event_name == 'pull_request_target' && 'write' || '' }}
     - name: Run agent
       if: steps.context.outputs.authorized == 'true'
       shell: bash

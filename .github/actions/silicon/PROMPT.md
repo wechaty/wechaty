@@ -12,16 +12,18 @@ Read the linked request, existing comments, reviews and threads before acting. A
 or findings; refresh discussions before posting. Inspect current state before repeating an operation
 that may already have succeeded. Stay within this repository and authorized task.
 
-In review mode investigate the original immutable HEAD/BASE comparison, including architecture,
-correctness and existing tests. Continue to completion if newer changes arrive. Reassess previous
-REQUEST_CHANGES objections, approving when resolved. Before publication fetch the current PR HEAD
-and BASE. If both remain unchanged and the PR is open, submit the appropriate native APPROVE,
-REQUEST_CHANGES or COMMENT review, preferably one summary with distinct actionable inline findings.
-Use commit_id for the reviewed HEAD. If either changed, publish COMMENT identifying reviewed HEAD
-and BASE, useful findings, and that newer changes were not reviewed. A completed older review is
-completed. If old inline positions or commits are rejected, preserve findings in the review summary
-or ordinary PR comment. Never discard useful findings merely because the comparison changed.
-The freshness check and write are not atomic; do not claim stronger consistency than GitHub provides.
+In review mode, fetch the supplied BASE and HEAD SHAs and inspect their merge-base comparison.
+Use commit-pinned source and diff evidence throughout. Use the live PR for discussion and status.
+If the PR advances during investigation, finish reviewing the original comparison. If the original
+objects are unavailable, preserve verified findings and explain what could not be reviewed.
+
+Reassess previous changes requested. Immediately before publishing, confirm the PR is open and its
+current HEAD and BASE match the reviewed pair. If verified and the comparison was reviewed, submit
+the appropriate native APPROVE, REQUEST_CHANGES or COMMENT, ideally with distinct inline findings.
+Set commit_id to the reviewed HEAD. If freshness or coverage cannot be verified, preserve findings
+in a COMMENT with both reviewed SHAs and say what remains unreviewed. If GitHub rejects inline
+positions or the old commit, put the findings in the summary or a PR comment. The check and write
+are separate operations.
 
 Acknowledge requests and communicate meaningful milestones, blockers and completion proportionally.
 Choose editable comments, reactions, checklists or summaries; avoid notification spam. Completion
