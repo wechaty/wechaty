@@ -24,7 +24,7 @@ import {
   generateContactPayload,
   generateRoomPayload,
 }                           from './generator.ts'
-import type { WorldBehavior } from './world-behavior.ts'
+import type { WorldBehavior, WorldStop } from './world-behavior.ts'
 import type { FileBox } from 'file-box'
 
 /** file-box's JSON form of a FileBox; file-box does not export the type itself. */
@@ -121,18 +121,39 @@ class Mocker {
 
   /**
    * Register one or more `WorldBehavior`s on this `Mocker`.
-   * If `mocker.start()` has already run, newly added behaviors start immediately.
+   * If `mocker.start()` has already run, newly added behaviors start immediately;
+   * if any throws, newly registered behaviors and their cleanups are rolled back.
    */
   use (...behaviorList: WorldBehavior[]): this {
     log.verbose('Mocker', 'use(%s)', behaviorList.length)
 
-    this.worldBehaviorList.push(
-      ...behaviorList,
-    )
+    this.worldBehaviorList.push(...behaviorList)
     if (this.#started) {
-      for (const behavior of behaviorList) {
-        log.verbose('Mocker', 'use() starting behavior %s', behavior.name)
-        this.cleanupFns.push(behavior(this))
+      const startedCleanups: WorldStop[] = []
+      try {
+        for (const behavior of behaviorList) {
+          log.verbose('Mocker', 'use() starting behavior %s', behavior.name)
+          startedCleanups.push(behavior(this))
+        }
+        this.cleanupFns.push(...startedCleanups)
+      } catch (err) {
+        this.unuse(...behaviorList)
+        for (const fn of startedCleanups) {
+          try { fn() } catch {}
+        }
+        throw err
+      }
+    }
+    return this
+  }
+
+  /** Unregister one or more `WorldBehavior`s so future `start()` calls omit them. */
+  unuse (...behaviorList: WorldBehavior[]): this {
+    if (!behaviorList.length) return this
+    const toRemove = new Set(behaviorList)
+    for (let i = this.worldBehaviorList.length - 1; i >= 0; i--) {
+      if (toRemove.has(this.worldBehaviorList[i]!)) {
+        this.worldBehaviorList.splice(i, 1)
       }
     }
     return this
@@ -143,20 +164,37 @@ class Mocker {
     if (this.#started) return
     this.#started = true
 
-    this.worldBehaviorList.forEach(behavior => {
-      log.verbose('Mocker', 'start() enabling behavior %s', behavior.name)
-      const stop = behavior(this)
-      this.cleanupFns.push(stop)
-    })
+    const startedCleanups: WorldStop[] = []
+    try {
+      for (const behavior of this.worldBehaviorList) {
+        log.verbose('Mocker', 'start() enabling behavior %s', behavior.name)
+        startedCleanups.push(behavior(this))
+      }
+      this.cleanupFns.push(...startedCleanups)
+    } catch (err) {
+      this.#started = false
+      for (const fn of startedCleanups) {
+        try { fn() } catch {}
+      }
+      throw err
+    }
   }
 
   stop () {
     log.verbose('Mocker', 'stop()')
     this.#started = false
-    this.worldBehaviorList.length = 0
 
     const fns = this.cleanupFns.splice(0, this.cleanupFns.length)
-    fns.forEach(fn => setTimeout(fn, 0))
+    const errors: unknown[] = []
+    for (const fn of fns) {
+      try {
+        fn()
+      } catch (err) {
+        errors.push(err)
+      }
+    }
+    if (errors.length === 1) throw errors[0]
+    if (errors.length > 1) throw new AggregateError(errors, 'Mocker.stop() cleanup errors')
   }
 
   randomContact (): undefined | ContactMock {

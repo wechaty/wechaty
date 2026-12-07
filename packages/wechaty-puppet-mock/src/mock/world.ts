@@ -80,15 +80,20 @@ function attachWorldBase (
 
   let disposed = false
   let readyEmitted = false
+  const registeredBehaviors: WorldBehavior[] = []
   const worldAc = new AbortController()
-  puppet.addEventListener('logout', () => {
+  const resetReady = () => {
     readyEmitted = false
-  }, { signal: worldAc.signal })
+  }
+  puppet.addEventListener('logout', resetReady, { signal: worldAc.signal })
+  puppet.addEventListener('scan', resetReady, { signal: worldAc.signal })
+  puppet.addEventListener('reset', resetReady, { signal: worldAc.signal })
+
   const world: MockWorld = {
     botUser,
     loginReady: async (): Promise<void> => {
       mocker.start()
-      if (!puppet.isLoggedIn) {
+      if (!puppet.isLoggedIn || puppet.currentUserId !== botUser.id) {
         mocker.login(botUser)
         readyEmitted = false
       }
@@ -100,6 +105,7 @@ function attachWorldBase (
     },
     mocker,
     use (...behaviors: WorldBehavior[]) {
+      registeredBehaviors.push(...behaviors)
       mocker.use(...behaviors)
       return this
     },
@@ -108,6 +114,7 @@ function attachWorldBase (
       disposed = true
       worldAc.abort()
       activeWorlds.delete(mocker)
+      mocker.unuse(...registeredBehaviors)
       mocker.stop()
     },
   }
@@ -119,6 +126,8 @@ function attachWorldBase (
   } catch (err) {
     worldAc.abort()
     activeWorlds.delete(mocker)
+    mocker.unuse(...registeredBehaviors)
+    mocker.stop()
     throw err
   }
 

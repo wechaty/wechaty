@@ -16,7 +16,7 @@ import {
 import { PuppetMock } from '../puppet-mock.ts'
 
 describe('MockWorld & WorldBehavior', () => {
-  test('createMockWorld(puppet) seeds eagerly, disposes via AsyncDisposable, and guards 1-world-per-puppet', async (t) => {
+  test('createMockWorld(puppet) seeds eagerly, disposes via AsyncDisposable, and guards 1-world-per-puppet', { timeout: 5_000 }, async (t) => {
     const puppet = new PuppetMock()
     t.after(() => puppet.stop().catch(() => undefined))
 
@@ -48,11 +48,10 @@ describe('MockWorld & WorldBehavior', () => {
       assert.equal(startedLate, true)
     }
 
-    await new Promise<void>((resolve) => setTimeout(resolve, 10))
     assert.equal(stopped, true)
   })
 
-  test('PuppetMockOptions.behaviors registers SimpleWorldBehavior at construction', async (t) => {
+  test('PuppetMockOptions.behaviors registers SimpleWorldBehavior at construction', { timeout: 5_000 }, async (t) => {
     const puppet = new PuppetMock({ behaviors: [SimpleWorldBehavior()] })
     t.after(() => puppet.stop().catch(() => undefined))
 
@@ -62,7 +61,7 @@ describe('MockWorld & WorldBehavior', () => {
     assert.equal(puppet.isLoggedIn, true)
   })
 
-  test('createTCKMockWorld(puppet) seeds A/D/I/R/S roles and wires responder + room-invite', async (t) => {
+  test('createTCKMockWorld(puppet) seeds A/D/I/R/S roles and wires responder + room-invite', { timeout: 5_000 }, async (t) => {
     const puppet = new PuppetMock()
     t.after(() => puppet.stop().catch(() => undefined))
 
