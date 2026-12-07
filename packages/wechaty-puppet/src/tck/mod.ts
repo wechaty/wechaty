@@ -8,7 +8,9 @@
  * on `wechaty-puppet-mock` or `wechaty`.
  *
  * Architectural boundaries:
- * Imports only from `wechaty-puppet` internal sources (`../mods/mod.ts`).
+ * Re-exports the TCK runner and option types from `./puppet-tck.ts`, which
+ * depends only on `node:test`, `node:assert/strict`, `file-box`, and
+ * `../mods/mod.ts`.
  */
 
 export {

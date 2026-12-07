@@ -10,7 +10,7 @@
  * Architectural boundaries:
  * Uses only `node:test`, `node:assert/strict`, `file-box`, and `wechaty-puppet`
  * + WinterTC Web Standards (`AbortController`, `AbortSignal`) so it runs
- * identically on Node.js 26 and Deno 2.9.8 with zero `Wechaty` or `MockWorld`
+ * identically on Node.js >=26 and Deno >=2.9 with zero `Wechaty` or `MockWorld`
  * dependencies.
  */
 
@@ -171,7 +171,7 @@ export function runPuppetTCK (options: PuppetTCKOptions): void {
 
       test('C-COND-01: ready() and isLoggedIn reset across generations', { timeout: TCK_TEST_TIMEOUT_MS }, async (t) => {
         if (!authConfig) {
-          t.skip('C-COND-01 requires authenticated mode (or mock login)')
+          t.skip('C-COND-01 requires authenticated mode')
           return
         }
         const puppet = createPuppet()
@@ -241,9 +241,9 @@ export function runPuppetTCK (options: PuppetTCKOptions): void {
       })
 
       if (authConfig) {
-        test('C-ERR-01 & C-PAGINATE-01: unknown IDs and invalid pagination inputs reject cleanly', { timeout: TCK_TEST_TIMEOUT_MS }, async (t) => {
+        test('C-ERR-01: unknown IDs reject cleanly', { timeout: TCK_TEST_TIMEOUT_MS }, async (t) => {
           const puppet = createPuppet()
-          registerStop(t, puppet, 'C-ERR-PAGINATE')
+          registerStop(t, puppet, 'C-ERR')
 
           await puppet.start()
           await discoverAuthenticated(puppet, authConfig)
@@ -253,9 +253,36 @@ export function runPuppetTCK (options: PuppetTCKOptions): void {
           await assert.rejects(async () => puppet.messagePayload('non-existent-message-id'), 'unknown messageId rejects')
           await assert.rejects(async () => puppet.roomInvitationPayload('missing-inv'), 'unknown roomInvitation rejects')
           await assert.rejects(async () => puppet.friendshipPayload('missing-friendship'), 'unknown friendship rejects')
+        })
 
-          await assert.rejects(async () => puppet.postSearch({}, { pageSize: 0 }), 'postSearch rejects pageSize <= 0')
-          await assert.rejects(async () => puppet.tapSearch('missing-post'), 'tapSearch rejects unknown postId')
+        test('C-PAGINATE-01: invalid pagination inputs and unknown postId reject cleanly', { timeout: TCK_TEST_TIMEOUT_MS }, async (t) => {
+          const puppet = createPuppet()
+          registerStop(t, puppet, 'C-PAGINATE')
+
+          await puppet.start()
+          await discoverAuthenticated(puppet, authConfig)
+
+          try {
+            await puppet.postSearch({}, { pageSize: 0 })
+            assert.fail('postSearch should reject pageSize <= 0')
+          } catch (err) {
+            if (err instanceof assert.AssertionError) throw err
+            if (err instanceof Error && err.message.includes('Unsupported API')) {
+              t.skip('Post/Tap SPI not supported')
+              return
+            }
+          }
+
+          try {
+            await puppet.tapSearch('missing-post')
+            assert.fail('tapSearch should reject unknown postId')
+          } catch (err) {
+            if (err instanceof assert.AssertionError) throw err
+            if (err instanceof Error && err.message.includes('Unsupported API')) {
+              t.skip('Post/Tap SPI not supported')
+              return
+            }
+          }
         })
       }
     })

@@ -35,6 +35,10 @@ after(() => {
   }
 })
 
+/**
+ * `PuppetService` test wrapper that provisions an isolated loopback `PuppetMock`
+ * + `PuppetServer` pair and a unique `PayloadStore` token per instance.
+ */
 class IsolatedPuppetService extends PuppetService {
 
   backingMock?: PuppetMock

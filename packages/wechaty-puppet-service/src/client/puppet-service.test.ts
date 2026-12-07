@@ -4,6 +4,7 @@
  */
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import * as PUPPET from 'wechaty-puppet'
 import { freePort } from '../../tests/fixtures/free-port.ts'
 import { useTempHome } from '../../tests/fixtures/temp-home.ts'
 
@@ -62,4 +63,106 @@ test('PuppetService restart without problem', async t => {
   }
 
   await puppetServer.stop()
+})
+
+test('PuppetService.onDirty() invalidates Room and RoomMember stores and survives delete errors without error listener', async t => {
+  useTempHome(t)
+  const token = `insecure_${crypto.randomUUID()}`
+  const port = await freePort()
+  const endpoint = `127.0.0.1:${port}`
+
+  const mock = new PuppetMock()
+  const bot = mock.mocker.createContact({ name: 'Dirty Bot' })
+  const friend = mock.mocker.createContact({ name: 'Dirty Friend' })
+  const room = mock.mocker.createRoom({
+    memberIdList: [bot.id],
+    ownerId: bot.id,
+    topic: 'Before Topic',
+  })
+
+  const server = new PuppetServer({ endpoint, puppet: mock, token })
+  await mock.start()
+  await server.start()
+  const service = new PuppetService({ endpoint, token })
+  t.after(async () => {
+    await service.stop().catch(() => undefined)
+    await server.stop().catch(() => undefined)
+    await mock.stop().catch(() => undefined)
+  })
+
+  await service.start()
+  mock.mocker.login(bot)
+  mock.dispatchEvent(new PUPPET.WechatyEvent('ready', { detail: { data: 'ready' } }))
+  await service.ready()
+
+  // Populate Room and RoomMember caches
+  assert.equal((await service.roomPayload(room.id)).topic, 'Before Topic')
+  assert.equal((await service.roomMemberPayload(room.id, bot.id)).name, 'Dirty Bot')
+
+  // Mutate underlying mock room topic and member, then emit dirty
+  await mock.roomTopic(room.id, 'After Topic')
+  await mock.roomAdd(room.id, friend.id)
+  service.onDirty({ payloadId: room.id, payloadType: PUPPET.types.Dirty.Room })
+  service.onDirty({ payloadId: room.id, payloadType: PUPPET.types.Dirty.RoomMember })
+
+  assert.equal((await service.roomPayload(room.id)).topic, 'After Topic')
+  assert.equal((await service.roomMemberPayload(room.id, friend.id)).name, 'Dirty Friend')
+
+  // Failing store delete with 0 'error' listeners must not reject or fail reads
+  const store = (service as unknown as { _payloadStore: { contact?: { delete: (id: string) => Promise<void> } } })._payloadStore
+  if (store.contact) {
+    store.contact.delete = async () => {
+      throw new Error('simulated LMDB delete failure')
+    }
+  }
+  assert.equal(service.listenerCount('error'), 0)
+  service.onDirty({ payloadId: friend.id, payloadType: PUPPET.types.Dirty.Contact })
+  assert.equal((await service.contactPayload(friend.id)).name, 'Dirty Friend')
+})
+
+test('PuppetService serializes dirty -> logout -> login PayloadStore transitions', async t => {
+  useTempHome(t)
+  const token = `insecure_${crypto.randomUUID()}`
+  const port = await freePort()
+  const endpoint = `127.0.0.1:${port}`
+
+  const mock = new PuppetMock()
+  const bot1 = mock.mocker.createContact({ name: 'Bot One' })
+  const bot2 = mock.mocker.createContact({ name: 'Bot Two' })
+  const server = new PuppetServer({ endpoint, puppet: mock, token })
+  await mock.start()
+  await server.start()
+  const service = new PuppetService({ endpoint, token })
+  t.after(async () => {
+    await service.stop().catch(() => undefined)
+    await server.stop().catch(() => undefined)
+    await mock.stop().catch(() => undefined)
+  })
+
+  await service.start()
+  mock.mocker.login(bot1)
+  mock.dispatchEvent(new PUPPET.WechatyEvent('ready', { detail: { data: 'ready' } }))
+  await service.ready()
+  await service.contactPayload(bot1.id)
+
+  let releaseDelete!: () => void
+  const deleteGate = new Promise<void>((resolve) => {
+    releaseDelete = resolve
+  })
+  const store = (service as unknown as { _payloadStore: { contact?: { delete: (id: string) => Promise<void> } } })._payloadStore
+  const origDelete = store.contact!.delete.bind(store.contact)
+  store.contact!.delete = async (id: string) => {
+    await deleteGate
+    return origDelete(id)
+  }
+
+  service.onDirty({ payloadId: bot1.id, payloadType: PUPPET.types.Dirty.Contact })
+  await service.logout('re-login')
+  service.login(bot2.id)
+
+  releaseDelete()
+  await (service as unknown as { authQueue: Promise<void> }).authQueue.catch(() => undefined)
+  // Allow queued #payloadStoreQueue transitions to settle, then verify store is open for bot2
+  await new Promise<void>((resolve) => setTimeout(resolve, 20))
+  assert.equal((await service.contactPayload(bot2.id)).name, 'Bot Two')
 })
