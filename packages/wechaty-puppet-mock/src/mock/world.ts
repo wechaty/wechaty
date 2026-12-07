@@ -89,16 +89,8 @@ export async function createMockWorld (
 
   activeWorlds.add(mocker)
   let disposed = false
-  let readyEmitted = false
   const registeredBehaviors: WorldBehavior[] = []
   const worldAc = new AbortController()
-
-  const resetReady = () => {
-    readyEmitted = false
-  }
-  puppet.addEventListener('logout', resetReady, { signal: worldAc.signal })
-  puppet.addEventListener('scan', resetReady, { signal: worldAc.signal })
-  puppet.addEventListener('reset', resetReady, { signal: worldAc.signal })
 
   const world: MockWorld = {
     botUser,
@@ -113,10 +105,8 @@ export async function createMockWorld (
       }
       if (!puppet.isLoggedIn) {
         mocker.login(botUser)
-        readyEmitted = false
       }
-      if (!readyEmitted) {
-        readyEmitted = true
+      if (!puppet.isReady) {
         puppet.dispatchEvent(new PUPPET.WechatyEvent('ready', { detail: { data: 'ready' } }))
       }
       await puppet.ready()

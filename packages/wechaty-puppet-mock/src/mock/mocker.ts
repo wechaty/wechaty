@@ -127,18 +127,19 @@ class Mocker {
   use (...behaviorList: WorldBehavior[]): this {
     log.verbose('Mocker', 'use(%s)', behaviorList.length)
 
+    const prevBehaviorLen = this.worldBehaviorList.length
+    const prevCleanupLen = this.cleanupFns.length
     this.worldBehaviorList.push(...behaviorList)
     if (this.#started) {
-      const startedCleanups: Array<{ behavior: WorldBehavior; fn: WorldStop }> = []
       try {
         for (const behavior of behaviorList) {
           log.verbose('Mocker', 'use() starting behavior %s', behavior.name)
-          startedCleanups.push({ behavior, fn: behavior(this) })
+          this.cleanupFns.push({ behavior, fn: behavior(this) })
         }
-        this.cleanupFns.push(...startedCleanups)
       } catch (err) {
-        this.unuse(...behaviorList)
-        for (const { fn } of startedCleanups) {
+        this.worldBehaviorList.splice(prevBehaviorLen)
+        const addedCleanups = this.cleanupFns.splice(prevCleanupLen)
+        for (const { fn } of addedCleanups) {
           try { fn() } catch {}
         }
         throw err
@@ -185,16 +186,18 @@ class Mocker {
     this.#started = true
 
     const initialBehaviors = [...this.worldBehaviorList]
-    const startedCleanups: Array<{ behavior: WorldBehavior; fn: WorldStop }> = []
+    const startBehaviorLen = this.worldBehaviorList.length
+    const startCleanupLen = this.cleanupFns.length
     try {
       for (const behavior of initialBehaviors) {
         log.verbose('Mocker', 'start() enabling behavior %s', behavior.name)
-        startedCleanups.push({ behavior, fn: behavior(this) })
+        this.cleanupFns.push({ behavior, fn: behavior(this) })
       }
-      this.cleanupFns.push(...startedCleanups)
     } catch (err) {
       this.#started = false
-      for (const { fn } of startedCleanups) {
+      this.worldBehaviorList.splice(startBehaviorLen)
+      const addedCleanups = this.cleanupFns.splice(startCleanupLen)
+      for (const { fn } of addedCleanups) {
         try { fn() } catch {}
       }
       throw err
