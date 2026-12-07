@@ -67,19 +67,36 @@ const serviceConfig: WechatyTCKAdapter = {
 
     try {
       const token = `insecure_${crypto.randomUUID()}`
-      const endpoint = `127.0.0.1:${await getFreePort()}`
 
       backingMock = new PuppetMock()
       world = await createTCKMockWorld(backingMock)
-      server = new PuppetServer({ endpoint, puppet: backingMock, token })
+
+      const activeWorld = world
+      const activeBackingMock = backingMock
+      let endpoint = ''
+
+      await withWatchdog((async () => {
+        await activeBackingMock.start()
+
+        for (let attempt = 0; attempt < 3; attempt++) {
+          endpoint = `127.0.0.1:${await getFreePort()}`
+          const candidate = new PuppetServer({ endpoint, puppet: activeBackingMock, token })
+          try {
+            await candidate.start()
+            server = candidate
+            break
+          } catch (err) {
+            await candidate.stop().catch(() => undefined)
+            if ((err as NodeJS.ErrnoException)?.code !== 'EADDRINUSE' || attempt === 2) {
+              throw err
+            }
+          }
+        }
+      })(), 10_000, 'service server start')
 
       const servicePuppet = new PuppetService({ endpoint, token })
       bot = new Wechaty({ puppet: servicePuppet })
-
-      const activeWorld = world
       const activeBot = bot
-      const activeServer = server
-      const activeBackingMock = backingMock
 
       // Reactive peer handlers so tests only pass when real outbound delivery succeeds.
       activeBot.addEventListener('message', ({ detail: msg }) => {
@@ -103,9 +120,6 @@ const serviceConfig: WechatyTCKAdapter = {
       }, { signal: ac.signal })
 
       await withWatchdog((async () => {
-        await activeBackingMock.start()
-        await activeServer.start()
-
         if (autoLogin) {
           await activeWorld.loginReady()
           await activeBot.start()

@@ -89,6 +89,10 @@ export async function captureBotError<T> (
   }, { signal: ac.signal })
   try {
     const result = await fn()
+    if (emittedError === undefined) {
+      // Allow deferred 'error' events emitted on the next tick after a swallowed rejection to surface.
+      await new Promise<void>((resolve) => setTimeout(resolve, 0))
+    }
     if (emittedError !== undefined) throw emittedError
     return result
   } finally {
