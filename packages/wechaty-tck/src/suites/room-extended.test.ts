@@ -43,7 +43,9 @@ describe('Wechaty TCK: ROOM EXTENDED', () => {
         await room.announce('TCK Notice')
         assert.equal(await room.announce(), 'TCK Notice')
       } finally {
-        await room.quit().catch(() => undefined)
+        if (!session.world) {
+          await room.quit().catch(() => undefined)
+        }
       }
     })
   })
