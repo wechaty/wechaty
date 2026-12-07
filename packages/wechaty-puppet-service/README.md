@@ -2,7 +2,7 @@
 
 [![NPM Version](https://badge.fury.io/js/wechaty-puppet-service.svg)](https://www.npmjs.com/package/wechaty-puppet-service)
 [![npm (tag)](https://img.shields.io/npm/v/wechaty-puppet-service/next.svg)](https://www.npmjs.com/package/wechaty-puppet-service?activeTab=versions)
-[![Node.js CI](https://github.com/wechaty/wechaty/actions/workflows/node.js.yml/badge.svg)](https://github.com/wechaty/wechaty/actions/workflows/node.js.yml)
+[![Tests](https://github.com/wechaty/wechaty/actions/workflows/tests.yaml/badge.svg)](https://github.com/wechaty/wechaty/actions/workflows/tests.yaml)
 [![ES Modules](https://img.shields.io/badge/ES-Modules-brightgreen)](https://github.com/Chatie/tsconfig/issues/16)
 
 ![Wechaty Service](https://wechaty.github.io/wechaty-puppet-service/images/hostie.png)

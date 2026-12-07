@@ -6,22 +6,22 @@ on:
       - main
       - 'v[0-9]*'
   pull_request:
-    branches:
-      - main
-      - 'v[0-9]*'
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  build:
+  tests:
+    name: Tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v5
         with:
-          node-version: 26.13.0
+          node-version: 26
           cache: npm
           cache-dependency-path: package-lock.json
       - run: npm ci
@@ -29,68 +29,74 @@ jobs:
         run: |
           npm run lint
           node --test scripts
-      - name: Install LCOV
-        if: ${{ !cancelled() }}
-        run: sudo apt-get update && sudo apt-get install --no-install-recommends -y lcov
+      - name: Install LCOV and ShellCheck
+        run: sudo apt-get update && sudo apt-get install --no-install-recommends -y lcov shellcheck
+      # Check the root and the packages in the root `workspaces` list. Packages
+      # imported into packages/ join that list only once modernized (#3054).
+      # wechaty-grpc's polyglot/ and openapi/ generators stay dormant, unbuilt
+      # and unchecked, until the protocol freezes at 2.0.0 (#3053).
+      - name: Check shell scripts for problems
+        run: |
+          workspaces=$(node -p "require('./package.json').workspaces.join(' ')")
+          {
+            git ls-files -- '*.sh' ':(exclude)packages/*'
+            for workspace in $workspaces; do
+              git ls-files -- "$workspace/*.sh" ":(exclude)$workspace/polyglot/*" ":(exclude)$workspace/openapi/*"
+            done
+          } | sort -u | tr '\n' '\0' | xargs -0 -r shellcheck --external-sources
       - name: Node workspace tests with native coverage
-        if: ${{ !cancelled() }}
+        id: coverage_node
         run: npm run coverage:node
         env:
           CI: true
           SCOPELET_TCP_TEST: 1
       - name: Verify native Node test failure exit
-        if: ${{ !cancelled() }}
         run: |
           if node --test packages/wechaty/tests/fixtures/native-test-failure.js; then
             echo "The native test runner accepted a deliberately failing test."
             exit 1
           fi
       - uses: denoland/setup-deno@v2.0.5
-        if: ${{ !cancelled() }}
         with:
           deno-version: 2.9.8
-      - name: Deno root tooling tests (experimental)
-        if: ${{ !cancelled() }}
-        continue-on-error: true
+      - name: Deno root tooling tests
         run: env -i PATH="$PATH" HOME="$HOME" CI="${CI:-}" deno test --no-check --allow-read=.,/tmp --allow-write=/tmp --allow-env=TMPDIR,TMP,TEMP --allow-run=git scripts
       - name: Deno workspace tests with native coverage
-        if: ${{ !cancelled() }}
+        id: coverage_deno
         run: npm run coverage:deno
         env:
           CI: true
-      - name: Verify native Deno test failure exit (experimental)
-        if: ${{ !cancelled() }}
-        continue-on-error: true
+      - name: Verify native Deno test failure exit
         run: |
           if deno test packages/wechaty/tests/fixtures/native-test-failure.js; then
             echo "The native test runner accepted a deliberately failing test."
             exit 1
           fi
       - name: Install Playwright Chromium
-        if: ${{ !cancelled() }}
         run: npx playwright install --with-deps chromium
       - name: Browser unit tests
-        if: ${{ !cancelled() }}
         run: npm run test:unit:browser
       - name: Verify browser test failure exit
-        if: ${{ !cancelled() }}
         run: |
           if npx wtr packages/wechaty/tests/fixtures/native-test-failure.js --config web-test-runner.config.js; then
             echo "The browser test runner accepted a deliberately failing test."
             exit 1
           fi
       - name: Test packed packages in browser consumer
-        if: ${{ !cancelled() }}
         run: npm run test:pack:browser
       - uses: actions/upload-artifact@v6
-        if: ${{ !cancelled() }}
+        if: >-
+          always() && !cancelled() &&
+          (steps.coverage_node.outcome == 'success' || steps.coverage_node.outcome == 'failure')
         with:
           name: coverage-node
           path: packages/*/coverage/node/
           if-no-files-found: error
           retention-days: 14
       - uses: actions/upload-artifact@v6
-        if: ${{ !cancelled() }}
+        if: >-
+          always() && !cancelled() &&
+          (steps.coverage_deno.outcome == 'success' || steps.coverage_deno.outcome == 'failure')
         with:
           name: coverage-deno
           path: packages/*/coverage/deno/
