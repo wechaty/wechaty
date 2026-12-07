@@ -1,0 +1,81 @@
+# Silicon repository action
+
+A composite launcher for RFC [#3281](https://github.com/wechaty/wechaty/issues/3281).
+The consumer owns events, runner, timeout, permissions and concurrency. This action
+owns human authorization, repository-scoped credentials, tool setup and bounded
+execution. The agent owns engineering decisions, native reviews and communication.
+No verdict file, journal, deterministic publisher or metadata protocol exists in v2.
+
+## Inputs
+
+| Input | Contract |
+| --- | --- |
+| `app-client-id`, `app-private-key` | Existing repository installation; key goes only to the token action |
+| `antigravity-auth` | Existing subscription JSON, restored to ephemeral Secret Service |
+| `agent-name` | Defaults to Huanˢⁱ ⚡ |
+| `mention` | Literal, case-insensitive prefix, followed by whitespace/end; default `@huan` |
+| `model` | Optional CLI model; no effort override |
+| `prompt` | Optional trusted additional policy; never a substitute for authorization |
+| `agy-installer-sha256` | Required lowercase SHA256 of the reviewed installer |
+| `github-mcp-image` | Required `ghcr.io/github/github-mcp-server@sha256:<64 lowercase hex>` |
+
+The two supply-chain inputs are required execution mechanics rather than agent
+policy options. The installer checksum verifies the downloaded script, **not every
+transitive component it downloads**. Audit its component verification before cutover.
+Actions use version tags as required by repository policy. The consumer's mention
+filter must match a changed `mention` input. Use only on ephemeral hosted Ubuntu.
+
+## Security boundary
+
+Check out the trusted default branch with `persist-credentials: false` before local
+`uses`. Automatic events use `pull_request` for same-repository PRs, including
+stacked PRs. GitHub reads the workflow definition from the PR merge ref; the
+checkout pins the local action to the default branch. Same-repository authors
+with write access can change the workflow definition. Forks, drafts and bots
+are filtered before setup and rechecked by authorization.
+Do not add PR checkout, dependency installation or test execution to this job.
+All paths, scripts and prompt come from trusted code. Human source author, event
+actor/sender, rerun initiator and automatic PR author need write/maintain/admin.
+Missing identities or permission API failures cannot publish authorization outputs.
+
+Automatic tokens request only contents read, pull requests write and issues write
+(progress/reactions). Requested tasks inherit the existing installation grants in
+this repository. The App private key is absent from the agent environment, prompt,
+MCP configuration and files. Both gh and MCP receive the installation token directly.
+The token action revokes it in post-job cleanup; expiry is fallback. No PAT fallback.
+
+Subscription JSON is removed from the agent environment after Secret Service
+restoration. A private HOME keeps CLI/git configuration and session files disposable;
+normal exit, authentication failure and agent failure run cleanup. Timeouts bound
+processes; SIGKILL/runner loss can prevent traps. Raw session output is private and
+not uploaded. The App key bootstrap, unrestricted agent, sudo and Docker still share
+a runner: this is **not hostile-process isolation**. Prompt injection can exercise
+whatever capabilities the installation token permits. Native rules and human
+oversight remain necessary; do not imply that prompt policy enforces token scope.
+Untrusted PR code execution is forbidden for requested reviews too.
+
+## Review and failure contract
+
+Read original HEAD/BASE supplied by authorization. Finish that investigation if the
+PR changes. Agent checks current comparison before a verdict; changed comparisons
+receive COMMENT with reviewed commits and preserved findings. Old inline positions
+fall back to summary/PR comments. REQUEST_CHANGES is reassessed on later reviews.
+Progress is agent-owned and human-readable. A zero process exit does not establish
+that a review was actually published. There is no deterministic publication guard,
+exactly-once guarantee, atomic freshness check or custom recovery system.
+
+## Local checks
+
+```sh
+npm run test:silicon
+npm run test:silicon:deno
+bash -n .github/actions/silicon/*.sh
+shellcheck .github/actions/silicon/*.sh
+```
+
+Authorization tests use node:test and the GitHub API boundary in Node and Deno;
+they are included in the shared Chromium inventory. Subprocess integration tests
+use disposable fake executables to verify invocation, private credential handoff,
+nonzero exits and file cleanup. They do not prove Linux keyring, actual token
+revocation, CLI/MCP compatibility, live review publication or cancellation behavior.
+See [cutover and live evaluation](../../../docs/silicon-huan.md).

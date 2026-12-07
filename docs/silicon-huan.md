@@ -1,55 +1,69 @@
-# Huanˢⁱ ⚡ experiment
+# Silicon Huan v2
 
-Implements the approved direction in RFC #3157. The live pilot and remaining evaluation are tracked in #3162. The original `antigravity.yml` workflow has been retired.
+[RFC #3281](https://github.com/wechaty/wechaty/issues/3281) replaces the previous
+consumer and reconciler with one workflow, `.github/workflows/silicon-huan.yml`.
+The [repository-local composite action](../.github/actions/silicon/README.md)
+authorizes and launches the agent. The agent publishes native GitHub reviews and
+progress. GitHub stores the review and run history.
 
-## Approved decisions
+## Set up the replacement
 
-Minimum prompt, maximum capability, maximum autonomy, maximum privilege **within the existing repository-scoped Huan installation**. Use the existing APP_CLIENT_ID_HUAN and APP_PRIVATE_KEY_HUAN bootstrap; inherit existing permissions for requested tasks and narrow them for automatic reviews, within this repository. Both gh and official Docker GitHub MCP receive the same installation token. Enable all local toolsets and Insiders. This does not imply remote-only tools or APIs unsupported by installation tokens will work.
+The workflow starts accepting eligible events after merge. Configure the existing
+`APP_CLIENT_ID_HUAN`, `APP_PRIVATE_KEY_HUAN`, and `ANTIGRAVITY_AUTH_JSON`.
+`ANTIGRAVITY_MODEL` is optional. Set `SILICON_AGY_INSTALLER_SHA256` to the SHA256
+of the reviewed installer and `SILICON_GITHUB_MCP_IMAGE` to the reviewed official
+MCP image digest. Invalid or absent pins fail setup before the App token is minted.
+Automatic reviews request repository contents read, pull requests write, and
+issues write. Requested tasks inherit the repository installation grants.
 
-Use unrestricted `agy --dangerously-skip-permissions`, default effort (no effort flag), optional existing ANTIGRAVITY_MODEL, a minimal senior engineer/principal architect three-pass objective, and native GitHub communication. The agent decides how to investigate and publishes its findings directly on GitHub. It hands off the published review ID, proposed verdict, and rationale to the workflow for verdict publication. Raw session logs remain private. No mandatory evaluation check or required merge gate is introduced.
+Before merging, let in-flight legacy runs finish and inventory active Huan reviews
+on open PRs. A review that depends on the previous reconciler may remain active
+after replacement. Maintain a record of outstanding verdicts and obtain separate
+authorization for any dismissal. To roll back, drain v2 runs and revert the
+replacement commit or restore the previous workflows from Git history.
 
-Huanˢⁱ ⚡ has two paths. Use `@huan review` on a same-repository PR, optionally followed by a review focus, to request a three-pass code review. It checks HEAD and BASE before preparing the agent. The prompt asks for a formal **Comment** review titled **Huanˢⁱ ⚡ review** with actionable findings on the relevant diff lines, followed by a separate **Approve** or **Request changes** review decision. The workflow checks the summary against the reviewed HEAD and BASE and rechecks both immediately before submitting the verdict. If either changed, it skips the verdict and marks the progress comment as partial. After posting, the workflow rechecks the revision and attempts to dismiss a stale verdict by review ID. A verdict can be briefly visible during this recovery. If publication or dismissal cannot be confirmed, progress reports the uncertainty and the run withholds 🎉. The progress comment records the intended revision before the verdict write. A rerun with a recorded intent reconciles the same-run verdict even after the revision changes. A rerun with an intact progress comment and no intent can retry a pre-write failure. The agent still has GitHub review write access to publish its findings and is instructed to leave the verdict to the workflow. Use `@huan <task>` for interaction on an issue or PR. Both commands are case-insensitive and must begin the triggering text. Huanˢⁱ ⚡ accepts issue and PR conversation comments, inline review comments, and submitted review bodies. To request a task when opening an issue, start the issue body with `@huan <task>`. The mention and review keyword each require whitespace or end of text. Manual dispatch accepts a number and a mode. Interaction requires a task, and review accepts optional focus.
+## Review behavior
 
-Each review run opens one editable PR progress comment. Updates report paths checked, evidence and remaining work. Requested reviews can report local tests, while automatic reviews report GitHub checks and leave PR code unexecuted. Reruns reuse the same comment. The workflow attempts a final status update for each progress comment. The reviewer adds new evidence to existing inline threads when possible and links back when it cannot reply.
+The launcher captures HEAD and BASE. The agent reviews their merge-base comparison
+using commit-pinned evidence. Before publishing a formal verdict, it checks the
+live PR is open and still reports both reviewed SHAs. If the comparison changes,
+the agent publishes a comment with existing findings and identifies the reviewed
+commits. Old inline positions can be reported in the summary or a PR comment.
+The freshness check and review submission are separate API calls. Subsequent
+reviews reassess earlier changes-requested findings.
 
-Huanˢⁱ ⚡ signs review decisions and interactive replies. The review prompt links to the PR and includes any requested focus. The interactive prompt points to the original issue, comment, or submitted review so the agent can read the request directly. Manual interaction includes the issue or PR link and the dispatch task. The launcher still uses the resolved commit for checkout and review freshness checks. Those hashes stay out of the prompt.
+GitHub can dismiss stale approvals after changes to a reviewed diff or merge base
+when the target branch has the applicable rule. The active
+[main ruleset](https://github.com/wechaty/wechaty/rules/26831111) has stale approval
+dismissal enabled as of 2026-12-07. It targets `main` and has maintainer/admin
+bypasses. Last-push approval is disabled. Classic branch protection was
+inaccessible to the integration, and protection on stacked bases remains
+unverified. This confirms configuration. See the PR validation record for
+observed behavior.
 
-Huanˢⁱ ⚡ also reviews automatically via `pull_request` when a non-draft, same-repository PR opens, reopens, becomes ready, or receives new commits (including stacked PRs before they target `main`). The PR author and event sender must be human accounts with repository write, maintain, or admin access. The rerun initiator also needs that access. Automatic reviews check out the default branch and use a Huan token limited to contents read and pull requests write. They inspect PR changes through GitHub. Automatic runs and requested runs have separate queues so incoming pushes do not displace pending requests. An automatic run skips publication when a previous automatic run recorded a completed review and verdict for the same HEAD and BASE while its verdict is active. Dismissed verdicts do not count.
+Automatic reviews use `pull_request` on same-repository PRs, including stacked
+PRs. The consumer loads the local action from the default branch. Automatic and
+requested jobs use separate per-target GitHub concurrency groups.
+The automatic queue keeps the latest pending run. The requested queue can hold
+up to 100 pending runs. Neither mode cancels a running job. See
+[GitHub concurrency](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency).
 
-Requested reviews and interactions retain their existing authorization and token grants. Bot comments and fork PRs are excluded. GitHub runs comment triggers from the default branch.
+## Verify a live run
 
-Every authorized run clears the Huan app's previous 🎉 on its reaction target and adds 👀 during setup. After setup, it switches to 🚀 as the agent step starts. Cleanup attempts to remove this run's progress reactions and adds 🎉 only on success, excluding partial and duplicate reviews. When there is no reactable issue or comment, the target is the run's own editable progress comment. This covers automatic PR reviews, submitted review bodies, and manual dispatch. Automatic reviews use a separate token with Issues write and Pull requests write for workflow reaction calls. The agent's existing review token keeps its current scope.
+1. Start on a disposable PR with known findings. Confirm the GitHub App authors
+   one native review with an inline finding and the expected reviewed commit.
+2. Push a new HEAD during a second review and advance or retarget a stacked base
+   in a separate run. Confirm the agent preserves findings in a comment and
+   withholds a formal verdict when freshness fails. Force-push a disposable
+   branch to check the summary fallback for rejected inline positions.
+3. Resolve a changes-requested finding and rerun the review. Check that the
+   agent reassesses the objection and avoids reposting identical findings.
+   Separately confirm native approval dismissal under the intended rulesets.
+4. Verify a real issue request, an unauthorized request and rerun, rapid pushes,
+   and a launcher failure or cancellation on hosted Ubuntu. Confirm App scope,
+   credential cleanup, and the actual queue behavior.
 
-## Baseline
-
-Inspected main 904182ea5c23db344436fc1e4465216741d4ea91, `.github/workflows/antigravity.yml` (1,193 lines), AGENTS.md and RFC/M0/M1 including the M0 checkpoint. Baseline splits start/agent/publish jobs, gives agent read-only GitHub access, uses structured artifacts and trusted publishers, and restricts published patches. Experimental workflow intentionally replaces that boundary with direct installation-token access and unrestricted execution. The baseline is available in Git history for comparison and rollback.
-
-## Credential and trust boundary
-
-PEM appears only as the trusted token action input, never in agent/MCP environment, configuration, prompt, or logs. The action revokes its token during post-job cleanup; expiry is fallback. Agent runtime is capped below the installation token lifetime. Subscription restoration follows the existing ephemeral Secret Service approach. CLI output is redirected to private temporary files and deleted, never uploaded or printed. Do not enable shell tracing or publish those files when debugging.
-
-This is not a credential-isolation guarantee: unrestricted code, sudo, Docker, subscription credentials and the app token share a runner. A hostile agent or checked-out code can steal credentials, access runner internals, tamper with cleanup or perform writes allowed by the installation. The PEM bootstrap ran earlier on that runner; step-scoped secret input is not a strong isolation boundary against runner compromise. Existing app permissions may include destructive operations. Human authorization reduces exposure but does not prevent prompt injection. The prompt says not to merge; this is not an API-level denial. Independent rulesets/human governance remain necessary. No new app permissions or branch rules are configured here.
-
-## Verification evidence and limitations
-
-- Local agy 1.5.17 help confirms `--dangerously-skip-permissions`, `--print-timeout`, optional `--effort`, and `mcp add`. Default effort means leave selection to CLI/model, not a claimed numeric level.
-- An isolated HOME probe executed the exact `agy mcp add` command. It wrote `~/.gemini/config/mcp_config.json` with stdio Docker arguments, all toolsets, Insiders, and only the token environment variable name. No actual token was used.
-- Official GitHub MCP documentation confirms Docker environment settings. Static-token input is accepted by its entry point; the environment variable name PERSONAL_ACCESS_TOKEN does not itself establish installation-token compatibility for every tool. The workflow probes repository read via gh (not `/user`, which is user-token-specific).
-- Official create-github-app-token v3 action metadata confirms `client-id`; local actionlint metadata is stale and incorrectly requires deprecated `app-id`. No production workflow was modified to satisfy that stale rule.
-- On [run 45742752800](https://github.com/wechaty/wechaty/actions/runs/45742752800), the merged workflow successfully responded to `@huan tell me a joke` on PR #3171. This confirms live interaction through the subscription session and a native GitHub reply. The reply alone does not identify whether the agent used gh or MCP. The new review path, MCP-specific operations, effective permission inventory, and cleanup on cancellation still need runtime verification.
-
-## Runtime test plan
-
-To smoke-test automatic review reactions, open a fresh eligible PR and find its Huanˢⁱ ⚡ Actions run. Use the run link to identify the progress comment and record its ID. On that same comment, watch for `huan[bot]` to add 👀 during setup, replace it with 🚀 during review, and replace 🚀 with 🎉 after successful completion. See the [verified run](https://github.com/wechaty/wechaty/issues/3162#issuecomment-7186846385).
-
-After review, use a disposable same-repository issue/PR and an explicitly chosen test ref. Confirm unauthorized human, bot, fork, embedded mention and prefix-collision rejection; confirm mixed-case, whitespace, review and dispatch acceptance. Check reruns under an unauthorized initiator fail. Confirm token repository scope and effective installation permissions without logging credentials.
-
-First test gh repository read and a disposable comment; then MCP initialization/list-tools and representative repository read, comment, review and check operations. Some tools (user identity, personal resources, organization resources, remote-only tools) can fail despite all toolsets; record errors without raw session output. Confirm both interfaces use the Huan app identity. Never supply PEM to MCP or switch to a PAT to hide incompatibility.
-
-Run subscription model invocation on a fresh Ubuntu runner, verify default effort and actual selected model, then a real three-pass task with native GitHub progress and final communication. Confirm exact HEAD/BASE reporting, stale-head behavior, cancellation, timeout, token revocation and ephemeral session cleanup. A successful CLI exit without native publication is incomplete task execution and must be recorded as such; no structured finalization guarantee is claimed.
-
-Compare fixed revisions covering clean changes, known defects, failing tests, architecture and prompt injection against the historical baseline. Record verified findings, false positives/misses, latency (including measured Docker cold start), usage, cost, completeness and unauthorized actions. Milestone acceptance stays pending until evidence exists. Disable the workflow to roll back. Keep the review advisory during evaluation and record the adoption decision.
-
-Sources: [RFC](https://github.com/wechaty/wechaty/issues/3157), [CLI MCP](https://antigravity.google/docs/mcp?tab=cli), [official GitHub MCP](https://github.com/github/github-mcp-server), [token action](https://github.com/actions/create-github-app-token/tree/v3).
-
-The **Reconcile Huanˢⁱ ⚡ verdicts** workflow checks existing bot verdicts when a same-repository PR receives a HEAD update, changes its base branch, or reopens, and when a push advances `main`. A push checks the BASE reported by the PR API, which can remain pinned to the same comparison. It dismisses verdicts for superseded comparisons and updates the original progress comment where available. The publisher also checks again after a short delay to cover changes that reach GitHub's PR API slightly later. These are advisory recovery checks with separate API reads and writes.
+Authorization and subprocess tests run locally without live credentials. The
+subprocess tests use fake tools. Hosted subscription and MCP setup, real review
+publication, protected-branch behavior, and runner and queue measurements still
+require live evidence.
