@@ -2,7 +2,9 @@ name: NPM
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
+      - 'v[0-9]*'
 
 permissions:
   contents: read
@@ -43,7 +45,7 @@ jobs:
           // Project policy: prereleases and odd-minor versions use next.
           const npmDistTag = new SemVer(releaseVersion).isProd ? 'latest' : 'next'
           // Publish from main or version branches such as v1.10.
-          const isPublishBranch = /^refs\/heads\/(main|v[0-9]+\.[0-9]+.*)$/.test(process.env.GITHUB_REF)
+          const isPublishBranch = /^refs\/heads\/(main|v[0-9][^/]*)$/.test(process.env.GITHUB_REF)
           fs.appendFileSync(process.env.GITHUB_OUTPUT, `release_version=${releaseVersion}\nnpm_dist_tag=${npmDistTag}\nis_publish_branch=${isPublishBranch}\n`)
           NODE
       # Builds every package's tarball in dependency order, installs them all
