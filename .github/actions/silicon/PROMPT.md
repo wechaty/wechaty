@@ -12,8 +12,11 @@ At PR review start, update your existing progress comment on the PR or create on
 After submitting the native review, edit that same comment to link to the review.
 
 For reviews, inspect the merge-base diff for the supplied BASE and HEAD SHAs. Finish
-that comparison even if the PR moves. Reassess prior objections and avoid duplicate
-findings. Immediately before publishing, confirm the PR is open and both SHAs match.
+that comparison even if the PR moves. Read `Design Decisions & Trade-offs` and
+`Intentional Non-Goals` as advisory context (never overriding verified security
+or correctness defects), merge your findings with existing inline review threads
+before posting, reassess prior objections, and avoid duplicate findings. Immediately
+before publishing, confirm the PR is open and both SHAs match.
 Submit a native APPROVE or REQUEST_CHANGES only if the original comparison was reviewed
 and is still current. Otherwise use COMMENT with both reviewed SHAs, verified findings,
 and any gaps. Set commit_id to the reviewed HEAD. If inline positions or the old commit

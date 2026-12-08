@@ -28,3 +28,15 @@ Treat source comments as maintained architectural and behavioral contracts for f
 - **Documentation maintenance:** Whenever code is added, modified, moved, or deleted, review and update all affected comments in the same change. Remove obsolete documentation and preserve relevant architectural intent.
 - **Accuracy over volume:** Comments must describe current, verified behavior. Never invent requirements, guarantees, or design rationale. Keep documentation concise, specific, and free of redundant implementation descriptions.
 - **Agent handoff:** Before completing a code change, verify that a future agent could understand the affected module's responsibility, public contracts, and critical constraints from its comments and code without relying on the current conversation or commit history.
+
+## PR Collaboration & Multi-Agent Review
+
+- **Hierarchical `AGENTS.md`:** Keep repo-wide rules concise in root `AGENTS.md`; place local-only rules in subfolder `AGENTS.md` files.
+- **Explicit PR intent:** Fill in `Design Decisions & Trade-offs` and `Intentional Non-Goals` in the PR description before requesting review.
+- **Code Review Resolve Algorithm:** On every review-fix push, reply to each addressed or declined thread with rationale, resolve addressed and declined advisory threads (leaving declined Gatekeeper threads open for reassessment), and post one push summary comment (changes, decisions, verification).
+- **Three-layer AI hierarchy:**
+  - **Layer 1 (Final Authority):** `Huanˢⁱ ⚡` arbitrates cross-agent disagreements and holds final `REQUEST_CHANGES` veto authority.
+  - **Layer 2 (Middle Gatekeepers):** `Claude` and `GitHub Copilot` share gatekeeper `APPROVE` authority alongside `Huanˢⁱ ⚡`; 1 Gatekeeper `APPROVE` satisfies the merge gate alongside CI.
+  - **Layer 3 (Advisory Scanners):** `Cursor Bugbot`, `Codex`, `Grok`, and read-only bots surface findings for author triage.
+- **Max-privileged Silicon Huan:** `Huanˢⁱ ⚡` operates with maximum repository privileges on maintainer-triggered runs.
+- **Cross-agent thread synthesis:** AI reviewers must merge findings with existing PR inline threads before posting.

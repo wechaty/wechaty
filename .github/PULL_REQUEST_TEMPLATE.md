@@ -9,4 +9,12 @@
 
 ## Description
 
-> please describe the changes that you are making, with the related issue number.
+> Describe the changes and link the related issue number.
+
+### Design Decisions & Trade-offs
+
+> Why this approach over alternatives? Note any intentional privilege, performance, or compatibility choices so reviewers do not re-flag deliberate decisions.
+
+### Intentional Non-Goals
+
+> What is explicitly out of scope for this PR?
