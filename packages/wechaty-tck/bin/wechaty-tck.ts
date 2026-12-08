@@ -4,9 +4,11 @@
  *
  * Why this module exists:
  * Loads a `WechatyTCKAdapter` via `--config <path | ->` (defaulting to
- * `mockPreset`), or prints a standalone preset config via `--preset <mock|service>`,
- * executes `src/suites/*.test.ts` via `node:test`'s `run({ files, isolation: 'none' })`,
- * prints the Passed/Failed/Skipped/Ratio Scorecard, and calls `adapter.teardown?.()` in `finally`.
+ * `mockPreset`), executes `src/suites/*.test.ts` via `node:test`'s
+ * `run({ files, isolation: 'none' })`, prints the Passed/Failed/Skipped/Ratio
+ * Scorecard, and calls `adapter.teardown?.()` in `finally`. It also prints
+ * `--help`, `--version`, or a standalone `--preset <mock|service>` config.
+ * Argument parsing and the usage text live in `src/node/cli-args.ts`.
  */
 
 import crypto from 'node:crypto'
@@ -20,57 +22,10 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 
 import { setTCKConfig } from '../src/context.ts'
 import { withWatchdog } from '../src/helpers.ts'
+import { parseCliArgs, TCKUsageError, USAGE, type TCKPresetName } from '../src/node/cli-args.ts'
+import { packageJson } from '../src/package-json.ts'
 import mockPreset from '../src/presets/mock.ts'
 import type { WechatyTCKAdapter } from '../src/types.ts'
-
-type TCKPresetName = 'mock' | 'service'
-
-interface CliArgs {
-  configPath?: string
-  grep?: string
-  jsonOut?: string
-  preset?: TCKPresetName
-}
-
-/**
- * Parses CLI flags (`--preset <mock|service>`, `--config <path>`,
- * `--grep <regex>`, `--json <path>`), throwing on missing values, unknown
- * presets, conflicting `--preset` + `--config`, or invalid `--grep` regexes.
- */
-function parseArgs (argv: string[]): CliArgs {
-  const args: CliArgs = {}
-  for (let i = 0; i < argv.length; i++) {
-    const arg = argv[i]
-    if (arg === '--preset' || arg === '--config' || arg === '--grep' || arg === '--json') {
-      const value = argv[++i]
-      if (!value) {
-        throw new Error(`${arg} requires a value`)
-      }
-      if (arg === '--preset') {
-        if (value !== 'mock' && value !== 'service') {
-          throw new Error(`Invalid --preset "${value}". Expected "mock" or "service".`)
-        }
-        args.preset = value
-      } else if (arg === '--config') args.configPath = value
-      else if (arg === '--grep') {
-        try {
-          // Validate pattern eagerly before starting the test runner.
-          // eslint-disable-next-line no-new
-          new RegExp(value)
-        } catch (err) {
-          throw new Error(`Invalid --grep pattern "${value}": ${(err as Error).message}`)
-        }
-        args.grep = value
-      } else {
-        args.jsonOut = value
-      }
-    }
-  }
-  if (args.preset && args.configPath) {
-    throw new Error('Cannot combine --preset and --config; specify one or the other.')
-  }
-  return args
-}
 
 /**
  * Reads the preset source file (`mock` or `service`), rewrites internal
@@ -168,19 +123,41 @@ async function loadAdapter (configPath?: string): Promise<WechatyTCKAdapter> {
 }
 
 /**
- * Entrypoint for the `wechaty-tck` CLI: prints a preset config when
- * `--preset` is given, or loads the adapter, runs all TCK suites, tears down
- * the adapter, and prints the Compatibility Scorecard.
+ * Entrypoint for the `wechaty-tck` CLI: prints help, the version, or a preset
+ * config, or loads the adapter, runs all TCK suites, tears down the adapter,
+ * and prints the Compatibility Scorecard.
+ *
+ * Invalid arguments print the reason and a `--help` pointer to `stderr` and set
+ * exit code 2 before any adapter is loaded, so a mistyped flag can never fall
+ * back to a run against the mock preset.
  */
 async function main (): Promise<void> {
-  const { configPath, grep, jsonOut, preset } = parseArgs(process.argv.slice(2))
-  const pkgRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-
-  if (preset) {
-    await printPreset(preset, pkgRoot)
+  let command
+  try {
+    command = parseCliArgs(process.argv.slice(2))
+  } catch (err) {
+    if (!(err instanceof TCKUsageError)) throw err
+    process.stderr.write(`wechaty-tck: ${err.message}\nRun 'wechaty-tck --help' for usage.\n`)
+    process.exitCode = 2
     return
   }
 
+  const pkgRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+
+  switch (command.kind) {
+    case 'help':
+      process.stdout.write(USAGE)
+      return
+    case 'version':
+      // package-json.ts is generated only when packing; source checkouts report 0.0.0.
+      process.stdout.write(`${packageJson.version || '0.0.0'}\n`)
+      return
+    case 'preset':
+      await printPreset(command.preset, pkgRoot)
+      return
+  }
+
+  const { configPath, grep, jsonOut } = command
   const adapter = await loadAdapter(configPath)
 
   setTCKConfig(adapter)
