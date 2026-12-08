@@ -12,8 +12,44 @@ permissions:
   contents: read
 
 jobs:
-  tests:
-    name: Tests
+  changes:
+    name: Detect changed scope
+    runs-on: ubuntu-latest
+    outputs:
+      full: ${{ steps.scope.outputs.full }}
+      silicon: ${{ steps.scope.outputs.silicon }}
+    steps:
+      - name: Classify changed files
+        id: scope
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$EVENT_NAME" != "pull_request" ]; then
+            echo "full=true" >> "$GITHUB_OUTPUT"
+            echo "silicon=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/files" --paginate --jq '.[].filename' \
+            | node --input-type=module <<'NODE'
+          import fs from 'node:fs'
+          const files = fs.readFileSync(0, 'utf8').trim().split('\n').filter(Boolean)
+          const docsOrWorkflowOnly = files.length > 0 && files.every((f) =>
+            f.endsWith('.md') || f.startsWith('.github/') || f.startsWith('.markdownlint')
+          )
+          const touchesSilicon = files.some((f) =>
+            f.startsWith('.github/actions/silicon/') || f === '.github/workflows/silicon-huan.yml'
+          )
+          fs.appendFileSync(
+            process.env.GITHUB_OUTPUT,
+            `full=${!docsOrWorkflowOnly}\nsilicon=${!docsOrWorkflowOnly || touchesSilicon}\n`,
+          )
+          NODE
+
+  node:
+    name: Node & Lint
+    needs: changes
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -26,13 +62,23 @@ jobs:
           cache-dependency-path: package-lock.json
       - run: npm ci
       - name: Lint and root Node tooling tests
+        if: needs.changes.outputs.full == 'true'
         run: |
           npm run lint
           node --test scripts
+      - name: Markdown lint (docs/workflow fast path)
+        if: needs.changes.outputs.full != 'true'
+        run: npm run lint:md
       - name: Silicon Node tests
+        if: needs.changes.outputs.silicon == 'true'
         run: npm run test:silicon
-      - name: Install LCOV and ShellCheck
-        run: sudo apt-get update && sudo apt-get install --no-install-recommends -y lcov shellcheck
+      - name: Install ShellCheck (and LCOV for full runs)
+        run: |
+          if [ "${{ needs.changes.outputs.full }}" == "true" ]; then
+            sudo apt-get update && sudo apt-get install --no-install-recommends -y lcov shellcheck
+          else
+            sudo apt-get update && sudo apt-get install --no-install-recommends -y shellcheck
+          fi
       # Check the root and the packages in the root `workspaces` list. Packages
       # imported into packages/ join that list only once modernized (#3054).
       # wechaty-grpc's polyglot/ and openapi/ generators stay dormant, unbuilt
@@ -47,37 +93,106 @@ jobs:
             done
           } | sort -u | tr '\n' '\0' | xargs -0 -r shellcheck --external-sources
       - name: Node workspace tests with native coverage
+        if: needs.changes.outputs.full == 'true'
         id: coverage_node
         run: npm run coverage:node
         env:
           CI: true
           SCOPELET_TCP_TEST: 1
       - name: Verify native Node test failure exit
+        if: needs.changes.outputs.full == 'true'
         run: |
           if node --test packages/wechaty/tests/fixtures/native-test-failure.js; then
             echo "The native test runner accepted a deliberately failing test."
             exit 1
           fi
+      - uses: actions/upload-artifact@v6
+        if: >-
+          always() && !cancelled() &&
+          (steps.coverage_node.outcome == 'success' || steps.coverage_node.outcome == 'failure')
+        with:
+          name: coverage-node
+          path: packages/*/coverage/node/
+          if-no-files-found: error
+          retention-days: 14
+
+  deno:
+    name: Deno
+    needs: changes
+    if: needs.changes.outputs.full == 'true' || needs.changes.outputs.silicon == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        if: needs.changes.outputs.full == 'true'
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - if: needs.changes.outputs.full == 'true'
+        run: npm ci
       - uses: denoland/setup-deno@v2.0.5
         with:
           deno-version: 2.9.8
       - name: Deno root tooling tests
+        if: needs.changes.outputs.full == 'true'
         run: env -i PATH="$PATH" HOME="$HOME" CI="${CI:-}" deno test --no-check --allow-read=.,/tmp --allow-write=/tmp --allow-env=TMPDIR,TMP,TEMP --allow-run=git scripts
       - name: Silicon Deno tests
-        run: npm run test:silicon:deno
+        if: needs.changes.outputs.silicon == 'true'
+        run: env -i PATH="$PATH" HOME="$HOME" CI="${CI:-}" deno test --no-check .github/actions/silicon/authorize.test.ts
       - name: Deno workspace tests with native coverage
+        if: needs.changes.outputs.full == 'true'
         id: coverage_deno
         run: npm run coverage:deno
         env:
           CI: true
       - name: Verify native Deno test failure exit
+        if: needs.changes.outputs.full == 'true'
         run: |
           if deno test packages/wechaty/tests/fixtures/native-test-failure.js; then
             echo "The native test runner accepted a deliberately failing test."
             exit 1
           fi
+      - uses: actions/upload-artifact@v6
+        if: >-
+          always() && !cancelled() &&
+          (steps.coverage_deno.outcome == 'success' || steps.coverage_deno.outcome == 'failure')
+        with:
+          name: coverage-deno
+          path: packages/*/coverage/deno/
+          if-no-files-found: error
+          retention-days: 14
+
+  browser:
+    name: Browser
+    needs: changes
+    if: needs.changes.outputs.full == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - run: npm ci
+      - name: Cache Playwright Chromium
+        id: playwright_cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-${{ hashFiles('package-lock.json') }}
       - name: Install Playwright Chromium
-        run: npx playwright install --with-deps chromium
+        run: |
+          if [ "${{ steps.playwright_cache.outputs.cache-hit }}" == "true" ]; then
+            npx playwright install-deps chromium
+          else
+            npx playwright install --with-deps chromium
+          fi
       - name: Browser unit tests
         run: npm run test:unit:browser
       - name: Verify browser test failure exit
@@ -88,21 +203,25 @@ jobs:
           fi
       - name: Test packed packages in browser consumer
         run: npm run test:pack:browser
-      - uses: actions/upload-artifact@v6
-        if: >-
-          always() && !cancelled() &&
-          (steps.coverage_node.outcome == 'success' || steps.coverage_node.outcome == 'failure')
-        with:
-          name: coverage-node
-          path: packages/*/coverage/node/
-          if-no-files-found: error
-          retention-days: 14
-      - uses: actions/upload-artifact@v6
-        if: >-
-          always() && !cancelled() &&
-          (steps.coverage_deno.outcome == 'success' || steps.coverage_deno.outcome == 'failure')
-        with:
-          name: coverage-deno
-          path: packages/*/coverage/deno/
-          if-no-files-found: error
-          retention-days: 14
+
+  tests:
+    name: Tests
+    needs: [changes, node, deno, browser]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify required test jobs succeeded
+        run: |
+          for result in \
+            "${{ needs.changes.result }}" \
+            "${{ needs.node.result }}" \
+            "${{ needs.deno.result }}" \
+            "${{ needs.browser.result }}"; do
+            case "$result" in
+              success|skipped) ;;
+              *)
+                echo "Test gate failed (result=$result)"
+                exit 1
+                ;;
+            esac
+          done
