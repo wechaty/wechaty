@@ -34,10 +34,11 @@ export async function authorize({ github, context, core, env }) {
   const isPR = automatic || Boolean(issue?.pull_request)
   let target_url = issue?.html_url
   let sha, base = ''
+  let isForkPR = false
   if (isPR) {
     const { data: pr } = await github.rest.pulls.get({ owner, repo, pull_number: number })
-    if (automatic && (pr.state !== 'open' || pr.draft)) return
-    if (pr.head.repo?.full_name !== `${owner}/${repo}`) throw new Error('Fork PRs are excluded')
+    isForkPR = pr.head.repo?.full_name !== `${owner}/${repo}`
+    if (automatic && (pr.state !== 'open' || pr.draft || isForkPR)) return
     if (eventPR && env.GITHUB_RUN_ATTEMPT === '1' && (pr.state !== 'open' || pr.draft || pr.head.sha !== eventPR.head.sha || pr.base.sha !== eventPR.base.sha)) {
       core.notice('Automatic review skipped because the PR changed since the event.')
       return
@@ -53,6 +54,7 @@ export async function authorize({ github, context, core, env }) {
   const reviewCommand = source && isPR && /^review(?:\s|$)/i.test(task)
   const mode = (automatic || (source ? reviewCommand : env.INPUT_MODE === 'review')) ? 'review' : 'interaction'
   if (mode === 'review' && !isPR) throw new Error('Review mode requires a pull request')
+  if (isForkPR && mode !== 'review') throw new Error('Fork PRs only support review mode')
   if (reviewCommand) task = task.slice('review'.length).trim()
   if (!source && mode === 'interaction' && !task) throw new Error('Interaction dispatch requires a task')
   let reaction_target = `issues/${number}`
