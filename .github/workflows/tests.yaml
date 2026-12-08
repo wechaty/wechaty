@@ -75,13 +75,8 @@ jobs:
       - name: Silicon Node tests
         if: needs.changes.outputs.silicon == 'true'
         run: npm run test:silicon
-      - name: Install ShellCheck (and LCOV for full runs)
-        run: |
-          if [ "${{ needs.changes.outputs.full }}" == "true" ]; then
-            sudo apt-get update && sudo apt-get install --no-install-recommends -y lcov shellcheck
-          else
-            sudo apt-get update && sudo apt-get install --no-install-recommends -y shellcheck
-          fi
+      - name: Install ShellCheck
+        run: sudo apt-get update && sudo apt-get install --no-install-recommends -y shellcheck
       # Check the root and the packages in the root `workspaces` list. Packages
       # imported into packages/ join that list only once modernized (#3054).
       # wechaty-grpc's polyglot/ and openapi/ generators stay dormant, unbuilt
@@ -145,9 +140,6 @@ jobs:
       - name: Silicon Deno tests
         if: needs.changes.outputs.silicon == 'true'
         run: env -i PATH="$PATH" HOME="$HOME" CI="${CI:-}" deno test --no-check .github/actions/silicon/authorize.test.ts
-      - name: Install LCOV
-        if: needs.changes.outputs.full == 'true'
-        run: sudo apt-get update && sudo apt-get install --no-install-recommends -y lcov
       - name: Deno workspace tests with native coverage
         if: needs.changes.outputs.full == 'true'
         id: coverage_deno
