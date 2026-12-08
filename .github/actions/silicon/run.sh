@@ -23,6 +23,14 @@ timeout 30s gh auth setup-git
 cat "$ACTION_PATH/PROMPT.md" > "$private_dir/prompt.md"
 printf '\nIdentity: %s\nMode: %s\nTarget: %s\nRequest: %s\nOriginal HEAD: %s\nOriginal BASE: %s\nTask/focus: %s\nAdditional trusted policy: %s\n' \
   "$AGENT_NAME" "$MODE" "$TARGET_URL" "$REQUEST_URL" "$HEAD_SHA" "$BASE_SHA" "$TASK" "$EXTRA_PROMPT" >> "$private_dir/prompt.md"
+if [[ "$MODE" == 'review' && -n "${NUMBER:-}" ]]; then
+  context_dir="$private_dir/context"
+  mkdir -p "$context_dir"
+  timeout 15s gh pr view "$NUMBER" --json title,body,state,baseRefName,headRefName,headRefOid,baseRefOid,comments,reviews > "$context_dir/pr.json" 2>/dev/null || true
+  timeout 15s gh api "repos/$GITHUB_REPOSITORY/compare/${BASE_SHA}...${HEAD_SHA}" -H "Accept: application/vnd.github.diff" > "$context_dir/diff.patch" 2>/dev/null || true
+  timeout 15s gh api "repos/$GITHUB_REPOSITORY/pulls/$NUMBER/comments" > "$context_dir/inline-comments.json" 2>/dev/null || true
+  printf 'Pre-fetched review context: %s (pr.json, diff.patch, inline-comments.json)\n' "$context_dir" >> "$private_dir/prompt.md"
+fi
 set -- --dangerously-skip-permissions --print-timeout 39m
 if [[ -n "${ANTIGRAVITY_MODEL:-}" ]]; then set -- "$@" --model "$ANTIGRAVITY_MODEL"; fi
 printf 'started=%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"

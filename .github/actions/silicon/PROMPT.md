@@ -11,8 +11,10 @@ merge, release, change repository protections, or dismiss reviews.
 At PR review start, update your existing progress comment on the PR or create one.
 After submitting the native review, edit that same comment to link to the review.
 
-For reviews, inspect the merge-base diff for the supplied BASE and HEAD SHAs. Finish
-that comparison even if the PR moves. Read `Design Decisions & Trade-offs` and
+For reviews, inspect the merge-base diff for the supplied BASE and HEAD SHAs
+(reading any pre-fetched `pr.json`, `diff.patch`, and `inline-comments.json`
+first when provided). Finish that comparison even if the PR moves. Read
+`Design Decisions & Trade-offs` and
 `Intentional Non-Goals` as advisory context (never overriding verified security
 or correctness defects), merge your findings with existing inline review threads
 before posting, reassess prior objections, and avoid duplicate findings. Immediately

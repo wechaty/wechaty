@@ -95,6 +95,7 @@ runs:
         APP_LOGIN: ${{ steps.app-token.outputs.app-slug }}[bot]
         REACTION_TARGET: ${{ steps.context.outputs.reaction_target }}
         EYES_ID: ${{ steps.acknowledge.outputs.eyes_id }}
+        NUMBER: ${{ steps.context.outputs.number }}
         TARGET_URL: ${{ steps.context.outputs.target_url }}
         REQUEST_URL: ${{ steps.context.outputs.request_url }}
         TASK: ${{ steps.context.outputs.task }}
