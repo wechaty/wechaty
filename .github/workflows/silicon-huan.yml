@@ -50,8 +50,8 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          # Load local action exclusively from the trusted default branch, never the PR ref.
-          ref: ${{ github.event.repository.default_branch }}
+          # Use the fixed validation snapshot independently of the fixture PR head.
+          ref: 29043e30fbdc3090342d107ca32c46d90269f4f2
           persist-credentials: false
       - uses: ./.github/actions/silicon
         with:
