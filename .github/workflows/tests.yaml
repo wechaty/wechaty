@@ -75,13 +75,8 @@ jobs:
       - name: Silicon Node tests
         if: needs.changes.outputs.silicon == 'true'
         run: npm run test:silicon
-      - name: Install ShellCheck (and LCOV for full runs)
-        run: |
-          if [ "${{ needs.changes.outputs.full }}" == "true" ]; then
-            sudo apt-get update && sudo apt-get install --no-install-recommends -y lcov shellcheck
-          else
-            sudo apt-get update && sudo apt-get install --no-install-recommends -y shellcheck
-          fi
+      - name: Install ShellCheck
+        run: sudo apt-get update && sudo apt-get install --no-install-recommends -y shellcheck
       # Check the root and the packages in the root `workspaces` list. Packages
       # imported into packages/ join that list only once modernized (#3054).
       # wechaty-grpc's polyglot/ and openapi/ generators stay dormant, unbuilt
@@ -97,7 +92,6 @@ jobs:
           } | sort -u | tr '\n' '\0' | xargs -0 -r shellcheck --external-sources
       - name: Node workspace tests with native coverage
         if: needs.changes.outputs.full == 'true'
-        id: coverage_node
         run: npm run coverage:node
         env:
           CI: true
@@ -109,15 +103,6 @@ jobs:
             echo "The native test runner accepted a deliberately failing test."
             exit 1
           fi
-      - uses: actions/upload-artifact@v6
-        if: >-
-          always() && !cancelled() &&
-          (steps.coverage_node.outcome == 'success' || steps.coverage_node.outcome == 'failure')
-        with:
-          name: coverage-node
-          path: packages/*/coverage/node/
-          if-no-files-found: error
-          retention-days: 14
 
   deno:
     name: Deno
@@ -145,12 +130,8 @@ jobs:
       - name: Silicon Deno tests
         if: needs.changes.outputs.silicon == 'true'
         run: env -i PATH="$PATH" HOME="$HOME" CI="${CI:-}" deno test --no-check .github/actions/silicon/authorize.test.ts
-      - name: Install LCOV
-        if: needs.changes.outputs.full == 'true'
-        run: sudo apt-get update && sudo apt-get install --no-install-recommends -y lcov
       - name: Deno workspace tests with native coverage
         if: needs.changes.outputs.full == 'true'
-        id: coverage_deno
         run: npm run coverage:deno
         env:
           CI: true
@@ -161,15 +142,6 @@ jobs:
             echo "The native test runner accepted a deliberately failing test."
             exit 1
           fi
-      - uses: actions/upload-artifact@v6
-        if: >-
-          always() && !cancelled() &&
-          (steps.coverage_deno.outcome == 'success' || steps.coverage_deno.outcome == 'failure')
-        with:
-          name: coverage-deno
-          path: packages/*/coverage/deno/
-          if-no-files-found: error
-          retention-days: 14
 
   browser:
     name: Browser

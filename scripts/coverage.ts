@@ -2,8 +2,8 @@
  * Shared native-coverage runner for every package in the monorepo. A package
  * runs it from its own folder (`node ../../scripts/coverage.ts <node|deno>`,
  * wired as its `coverage:node` and `coverage:deno` scripts). It runs that
- * package's unit suite under one runtime with native coverage, writes LCOV and
- * HTML reports to `coverage/<runtime>/` in the package, and fails when a
+ * package's unit suite under one runtime with native coverage, writes LCOV
+ * reports to `coverage/<runtime>/` in the package, and fails when a
  * measured metric drops below its floor.
  *
  * Package-specific settings (test folders, excluded sources, coverage scopes,
@@ -14,7 +14,7 @@
  * fixtures live in the repository root's `tests/fixtures/`.
  */
 import { spawnSync } from 'node:child_process'
-import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -589,29 +589,7 @@ function validateAndRender (runtime: 'node' | 'deno', testStatus: number, valida
       }
       return { name: scope.name, metrics: scoped, baseline: floor, passed }
     })
-    const html = join(output, 'html')
-    mkdirSync(html, { recursive: true })
-    const renderLcovPath = join(tmpdir(), `wechaty-${runtime}-render-${process.pid}.lcov`)
-    writeFileSync(renderLcovPath, normalizeLcovForRenderer(readFileSync(lcovPath, 'utf8')))
-    const renderArgs = [
-      '--ignore-errors', 'inconsistent',
-      '--title=Wechaty native coverage',
-      // genhtml fails on --branch-coverage when the report has no branch
-      // records at all, as Deno's can for a straight-line package.
-      ...(runtime === 'deno' && metrics.branches.total ? [ '--branch-coverage' ] : []),
-      `--output-directory=${html}`,
-      renderLcovPath,
-    ]
-    let renderStatus = 1
-    try {
-      renderStatus = run('genhtml', renderArgs)
-    } finally {
-      rmSync(renderLcovPath, { force: true })
-    }
-    if (renderStatus !== 0 || !existsSync(join(html, 'index.html'))) {
-      console.error('LCOV HTML rendering failed or did not produce index.html')
-    }
-    const reportResult = validationStatus === 0 && baselineStatus && renderStatus === 0
+    const reportResult = validationStatus === 0 && baselineStatus
     const result = coveragePassed(testStatus, reportResult ? 0 : 1) ? 'pass' : 'fail'
     writeFileSync(join(output, 'totals.json'), `${JSON.stringify({
       runtime,
@@ -781,22 +759,6 @@ function denoCoverage (tests: string[]): number {
         '--lcov',
         `--output=${nativeLcov}`,
       ], env)
-      const htmlStatus = run(denoBinary(), [
-        'coverage',
-        profile,
-        ...filterArgs,
-        '--html',
-      ], env)
-      reportStatus ||= htmlStatus
-      const nativeHtml = join(profile, 'html')
-      if (existsSync(nativeHtml)) {
-        const destination = join(output, 'native-html')
-        rmSync(destination, { recursive: true, force: true })
-        renameSync(nativeHtml, destination)
-      } else {
-        reportStatus ||= 1
-        console.error('Deno did not produce its native HTML report')
-      }
     } else {
       reportStatus = 1
       console.error('Deno did not produce a coverage profile')
