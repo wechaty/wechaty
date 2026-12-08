@@ -48,6 +48,7 @@ runs:
         permission-issues: write
         permission-pull-requests: write
     - name: Acknowledge request
+      id: acknowledge
       if: steps.reaction-token.outcome == 'success'
       shell: bash
       env:
@@ -93,6 +94,7 @@ runs:
         EXTRA_PROMPT: ${{ inputs.prompt }}
         APP_LOGIN: ${{ steps.app-token.outputs.app-slug }}[bot]
         REACTION_TARGET: ${{ steps.context.outputs.reaction_target }}
+        EYES_ID: ${{ steps.acknowledge.outputs.eyes_id }}
         TARGET_URL: ${{ steps.context.outputs.target_url }}
         REQUEST_URL: ${{ steps.context.outputs.request_url }}
         TASK: ${{ steps.context.outputs.task }}
