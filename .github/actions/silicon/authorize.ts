@@ -30,9 +30,11 @@ export async function authorize({ github, context, core, env }) {
   }
   const number = Number(p.issue?.number ?? p.pull_request?.number ?? env.INPUT_NUMBER)
   if (!Number.isSafeInteger(number) || number <= 0) throw new Error('Invalid issue/PR number')
-  const { data: issue } = await github.rest.issues.get({ owner, repo, issue_number: number })
+  const issue = automatic ? undefined : (await github.rest.issues.get({ owner, repo, issue_number: number })).data
+  const isPR = automatic || Boolean(issue?.pull_request)
+  let target_url = issue?.html_url
   let sha, base = ''
-  if (issue.pull_request) {
+  if (isPR) {
     const { data: pr } = await github.rest.pulls.get({ owner, repo, pull_number: number })
     if (automatic && (pr.state !== 'open' || pr.draft)) return
     if (pr.head.repo?.full_name !== `${owner}/${repo}`) throw new Error('Fork PRs are excluded')
@@ -40,6 +42,7 @@ export async function authorize({ github, context, core, env }) {
       core.notice('Automatic review skipped because the PR changed since the event.')
       return
     }
+    target_url = pr.html_url
     sha = pr.head.sha
     base = pr.base.sha
   } else {
@@ -47,14 +50,16 @@ export async function authorize({ github, context, core, env }) {
     sha = (await github.rest.repos.getBranch({ owner, repo, branch: repository.default_branch })).data.commit.sha
   }
   let task = source ? source.body.replace(prefix, '').trim() : (env.INPUT_TASK ?? '').trim()
-  const reviewCommand = source && issue.pull_request && /^review(?:\s|$)/i.test(task)
+  const reviewCommand = source && isPR && /^review(?:\s|$)/i.test(task)
   const mode = (automatic || (source ? reviewCommand : env.INPUT_MODE === 'review')) ? 'review' : 'interaction'
-  if (mode === 'review' && !issue.pull_request) throw new Error('Review mode requires a pull request')
+  if (mode === 'review' && !isPR) throw new Error('Review mode requires a pull request')
   if (reviewCommand) task = task.slice('review'.length).trim()
   if (!source && mode === 'interaction' && !task) throw new Error('Interaction dispatch requires a task')
-  const target_url = issue.html_url
+  let reaction_target = `issues/${number}`
+  if (context.eventName === 'issue_comment') reaction_target = `issues/comments/${p.comment.id}`
+  if (context.eventName === 'pull_request_review_comment') reaction_target = `pulls/comments/${p.comment.id}`
   const request_url = source?.html_url ?? ''
-  for (const [key, value] of Object.entries({ number, sha, base, task, mode, target_url, request_url, authorized: 'true' })) {
+  for (const [key, value] of Object.entries({ number, sha, base, task, mode, target_url, request_url, reaction_target, authorized: 'true' })) {
     core.setOutput(key, String(value))
   }
 }

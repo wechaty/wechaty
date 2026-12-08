@@ -6,7 +6,7 @@ import { authorize } from './authorize.ts'
 /** Supply API boundary responses and observe only published authorization/context. */
 function fixture(eventName = 'issue_comment', options = {}) {
   const output = {}, checked = []
-  const pr = { state: 'open', draft: false, user: { login: 'author', type: 'User' },
+  const pr = { html_url: 'target', state: 'open', draft: false, user: { login: 'author', type: 'User' },
     head: { sha: 'head', repo: { full_name: 'owner/repo' } }, base: { sha: 'base' }, ...options.pr }
   const user = { login: 'human', type: 'User' }
   const source = { user, body: '@huan review focus', html_url: 'request', ...options.source }
@@ -63,6 +63,22 @@ for (const denied of ['human', 'rerunner']) {
 }
 test('API errors fail closed', async () => {
   const f = fixture('issue_comment', { apiError: true }); await assert.rejects(authorize(f.args), /API unavailable/)
+  assert.deepEqual(f.output, {})
+})
+test('automatic review resolves the live PR without an issue lookup', async () => {
+  const f = fixture('pull_request')
+  f.args.github.rest.issues.get = async () => { throw new Error('Unexpected issue lookup') }
+  f.pr.html_url = 'live PR URL'
+  await authorize(f.args)
+  assert.equal(f.output.target_url, 'live PR URL')
+  assert.equal(f.output.mode, 'review')
+  assert.equal(f.output.sha, 'head')
+  assert.equal(f.output.base, 'base')
+})
+test('automatic review fails closed when the live PR is unavailable', async () => {
+  const f = fixture('pull_request')
+  f.args.github.rest.pulls.get = async () => { throw new Error('PR unavailable') }
+  await assert.rejects(authorize(f.args), /PR unavailable/)
   assert.deepEqual(f.output, {})
 })
 test('automatic author and sender and rerunner require grants', async () => {
