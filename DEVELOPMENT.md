@@ -135,10 +135,10 @@ counters and normalizes its added records to zero hits. Deno's loaded-file
 counts remain Deno-native. The runtimes are never averaged or merged.
 Machine-readable totals use the detailed `DA`, `FNDA`, and `BRDA` records
 instead of inconsistent aggregate LCOV tags.
-`coverage/node/` and `coverage/deno/` are published as separate GitHub Actions
-artifacts, and each runtime is checked against its reviewed baseline in the
-repository root's `.github/coverage-baselines/`, one file per runtime and
-package: `<runtime>.<package>.json`.
+`coverage/node/` and `coverage/deno/` are written locally, and in CI each runtime
+is checked directly against its reviewed baseline in the repository root's
+`.github/coverage-baselines/`, one file per runtime and package:
+`<runtime>.<package>.json`.
 
 The committed line/function/branch floors in
 `.github/coverage-baselines/node.wechaty.json` and
