@@ -30,10 +30,11 @@
     "lint:ts": "tsc --isolatedModules --noEmit",
     "lint:md": "markdownlint --config ../../.markdownlint.json README.md",
     "test:unit": "node --test src",
-    "test:unit:deno": "env -i PATH=\"$PATH\" HOME=\"$HOME\" CI=\"${CI:-}\" deno test --no-check --allow-read=.,../../node_modules,../wechaty-grpc,/tmp,/etc/alpine-release,/usr/bin/ldd --allow-write=/tmp --allow-env --allow-sys=hostname,cpus --allow-ffi=../../node_modules/@lmdb src",
+    "test:service": "node bin/wechaty-tck.ts --preset service | node bin/wechaty-tck.ts --config -",
+    "test:unit:deno": "env -i PATH=\"$PATH\" HOME=\"$HOME\" CI=\"${CI:-}\" deno test --no-check --allow-read=.,../../node_modules,../wechaty-grpc,/tmp,/etc/alpine-release,/usr/bin/ldd --allow-write=/tmp --allow-env --allow-net=127.0.0.1,localhost,0.0.0.0 --allow-sys=hostname,cpus,homedir --allow-ffi=../../node_modules/@lmdb src",
     "coverage:node": "node ../../scripts/coverage.ts node",
     "coverage:deno": "node ../../scripts/coverage.ts deno",
-    "test": "npm run lint && npm run test:unit"
+    "test": "npm run lint && npm run test:unit && npm run test:service"
   },
   "repository": {
     "type": "git",
@@ -53,11 +54,21 @@
   },
   "homepage": "https://github.com/wechaty/wechaty/tree/main/packages/wechaty-tck#readme",
   "dependencies": {
+    "file-box": "^2.3.0",
     "wechaty": "^2.0.0-alpha.21",
     "wechaty-puppet-mock": "^2.0.0-alpha.21"
   },
+  "peerDependencies": {
+    "wechaty-puppet-service": "^2.0.0-alpha.21"
+  },
+  "peerDependenciesMeta": {
+    "wechaty-puppet-service": {
+      "optional": true
+    }
+  },
   "devDependencies": {
-    "shx": "^0.3.4"
+    "shx": "^0.3.4",
+    "wechaty-puppet-service": "^2.0.0-alpha.21"
   },
   "files": [
     "bin/",

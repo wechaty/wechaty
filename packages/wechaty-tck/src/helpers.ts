@@ -37,7 +37,10 @@ export async function withWatchdog<T> (
     return await Promise.race([
       promise,
       new Promise<never>((_, reject) => {
-        timer = setTimeout(() => reject(new Error(`${label} timed out after ${timeoutMs}ms`)), timeoutMs)
+        timer = setTimeout(() => {
+          void promise.catch(() => undefined)
+          reject(new Error(`${label} timed out after ${timeoutMs}ms`))
+        }, timeoutMs)
       }),
     ])
   } finally {
@@ -45,8 +48,15 @@ export async function withWatchdog<T> (
   }
 }
 
+const UNSUPPORTED_MESSAGE_MARKERS = [
+  'Wechaty Puppet Unsupported API Error.',
+  '[unimplemented]',
+]
+
 /**
- * Runs `fn`; if it throws `UnsupportedError`, marks `t.skip(err.message)` instead of failing.
+ * Runs `fn`; if it throws `UnsupportedError` or a known puppet/ConnectRPC
+ * unsupported error (`Wechaty Puppet Unsupported API Error.` or `[unimplemented]`),
+ * marks `t.skip(err.message)` instead of failing.
  */
 export async function skipIfUnsupported (
   t: { skip: (message?: string) => void },
@@ -55,11 +65,41 @@ export async function skipIfUnsupported (
   try {
     await fn()
   } catch (err) {
-    if (err instanceof UnsupportedError) {
+    if (
+      err instanceof UnsupportedError ||
+      (err instanceof Error && UNSUPPORTED_MESSAGE_MARKERS.some((m) => err.message.includes(m)))
+    ) {
       t.skip(err.message)
       return
     }
     throw err
+  }
+}
+
+/**
+ * Runs `fn` while listening for `bot` `'error'` events and rethrows any
+ * captured error (for Wechaty methods like `Contact.alias()`, `Contact.phone()`,
+ * or `Contact.tags()` that catch puppet rejections and emit `'error'`).
+ */
+export async function captureBotError<T> (
+  bot: Wechaty,
+  fn: () => Promise<T>,
+): Promise<T> {
+  const ac = new AbortController()
+  let emittedError: unknown
+  bot.addEventListener('error', ({ detail }) => {
+    emittedError ??= detail
+  }, { signal: ac.signal })
+  try {
+    const result = await fn()
+    if (emittedError === undefined) {
+      // Allow deferred 'error' events emitted on the next tick after a swallowed rejection to surface.
+      await new Promise<void>((resolve) => setTimeout(resolve, 0))
+    }
+    if (emittedError !== undefined) throw emittedError
+    return result
+  } finally {
+    ac.abort()
   }
 }
 
