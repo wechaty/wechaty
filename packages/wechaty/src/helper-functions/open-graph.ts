@@ -1,4 +1,10 @@
-/** Loads the Node Open Graph adapter when a caller requests URL metadata. */
+/**
+ * Fetches a page's link-card metadata for `UrlLink.create()`.
+ *
+ * Backed by linkpeek, which uses the platform `fetch`, so this module stays
+ * web-platform code (Node.js, Deno and browsers). It returns the same shape the
+ * `open-graph` package returned, so `UrlLink.create()` reads it unchanged.
+ */
 /**
  *   Wechaty Chatbot SDK - https://github.com/wechaty/wechaty
  *
@@ -18,20 +24,48 @@
  *   limitations under the License.
  *
  */
-import type og from 'open-graph'
+import { preview } from 'linkpeek'
 
-/** Fetches the Open Graph metadata for a URL through the Node adapter. */
-export async function openGraph (url: string): Promise<og.Data> {
-  const { default: getOpenGraph } = await import('open-graph')
-  return new Promise((resolve, reject) => {
-    getOpenGraph(url, (err, meta) => {
-      if (err) {
-        reject(err)
-      } else if (!meta) {
-        reject(new Error('meta is undefined'))
-      } else {
-        resolve(meta)
-      }
-    })
-  })
+/** Image fields of {@link OpenGraphData}, as strings like the `open-graph` package returned them. */
+export interface OpenGraphImage {
+  url    : string
+  alt?   : string
+  width? : string
+  height?: string
+}
+
+/** The Open Graph fields `UrlLink.create()` reads, keyed like the `open-graph` package's result. */
+export interface OpenGraphData {
+  /** `og:title`, then `twitter:title`, then `<title>`; empty when the page has none. */
+  title       : string
+  description?: string
+  /** Absolute `http(s)` URL; relative `og:image` values are already resolved against the page. */
+  image?      : OpenGraphImage
+}
+
+/**
+ * Fetches the metadata for a link card.
+ *
+ * Reads only the page's `<head>` (up to 30 KB), decodes it with the charset from
+ * the `Content-Type` header or `<meta charset>` (GBK, Shift_JIS, ...), and gives
+ * up after 8 seconds. URLs and redirects to private or internal addresses are
+ * refused. As with `open-graph`, an error page (404, 500) is read like any
+ * other page.
+ *
+ * @throws {LinkpeekError} when the URL is refused, or the request fails or
+ *   times out.
+ */
+export async function openGraph (url: string): Promise<OpenGraphData> {
+  const page = await preview(url)
+
+  const data: OpenGraphData = { title: page.title ?? '' }
+  if (page.description) data.description = page.description
+  if (page.image) {
+    const image: OpenGraphImage = { url: page.image }
+    if (page.imageAlt)    image.alt    = page.imageAlt
+    if (page.imageWidth)  image.width  = String(page.imageWidth)
+    if (page.imageHeight) image.height = String(page.imageHeight)
+    data.image = image
+  }
+  return data
 }
