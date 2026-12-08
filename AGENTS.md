@@ -33,7 +33,9 @@ Treat source comments as maintained architectural and behavioral contracts for f
 
 - **Hierarchical `AGENTS.md`:** Keep repo-wide rules concise in root `AGENTS.md`; place local-only rules in subfolder `AGENTS.md` files.
 - **Explicit PR intent:** Fill in `Design Decisions & Trade-offs` and `Intentional Non-Goals` in the PR description before requesting review.
-- **Code Review Resolve Algorithm:** On every review-fix push, reply to and resolve each addressed or declined thread with rationale, and post one push summary comment (changes, decisions, verification).
-- **Lead Gatekeepers:** `Huanˢⁱ ⚡` and `GitHub Copilot` hold repository write privileges; approval from either satisfies the AI gate alongside CI (`Claude`, `Codex`, `Cursor Bugbot`, `Grok` are advisory).
+- **Code Review Resolve Algorithm:** On every review-fix push, reply to each addressed or declined thread with rationale, resolve addressed and declined advisory threads (leaving declined Gatekeeper threads open for reassessment), and post one push summary comment (changes, decisions, verification).
+- **Three-layer AI hierarchy:**
+  - **Layer 1 (Final Authority):** `Huanˢⁱ ⚡` arbitrates cross-agent disagreements, holds final `REQUEST_CHANGES` veto authority, and operates with maximum repository privileges on maintainer-triggered runs.
+  - **Layer 2 (Middle Gatekeepers):** `Claude` and `GitHub Copilot` share gatekeeper `APPROVE` authority alongside `Huanˢⁱ ⚡`; 1 Gatekeeper `APPROVE` satisfies the merge gate alongside CI.
+  - **Layer 3 (Advisory Scanners):** `Cursor Bugbot`, `Codex`, `Grok`, and read-only bots surface findings for author triage.
 - **Cross-agent thread synthesis:** AI reviewers must merge findings with existing PR inline threads before posting.
-- **Max-privileged Silicon Huan:** `Huanˢⁱ ⚡` operates with maximum repository privileges on maintainer-triggered runs.

@@ -15,6 +15,6 @@
 
 > Why this approach over alternatives? Note any intentional privilege, performance, or compatibility choices so reviewers do not re-flag deliberate decisions.
 
-### Intentional Non-Goals / Do Not Suggest
+### Intentional Non-Goals
 
 > What is explicitly out of scope for this PR?
