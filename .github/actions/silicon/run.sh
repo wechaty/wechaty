@@ -23,6 +23,36 @@ timeout 30s gh auth setup-git
 cat "$ACTION_PATH/PROMPT.md" > "$private_dir/prompt.md"
 printf '\nIdentity: %s\nMode: %s\nTarget: %s\nRequest: %s\nOriginal HEAD: %s\nOriginal BASE: %s\nTask/focus: %s\nAdditional trusted policy: %s\n' \
   "$AGENT_NAME" "$MODE" "$TARGET_URL" "$REQUEST_URL" "$HEAD_SHA" "$BASE_SHA" "$TASK" "$EXTRA_PROMPT" >> "$private_dir/prompt.md"
+if [[ "$MODE" == 'review' && -n "${NUMBER:-}" ]]; then
+  context_dir="$private_dir/context"
+  mkdir -p "$context_dir"
+  prefetched=()
+  if timeout 15s gh pr view "$NUMBER" -R "$GITHUB_REPOSITORY" --json title,body,state,baseRefName,headRefName,headRefOid,baseRefOid,comments,reviews > "$context_dir/pr.json.tmp" 2>/dev/null \
+    && [[ -s "$context_dir/pr.json.tmp" ]] && jq -e . "$context_dir/pr.json.tmp" >/dev/null 2>&1; then
+    mv "$context_dir/pr.json.tmp" "$context_dir/pr.json"
+    prefetched+=("pr.json")
+  else
+    rm -f "$context_dir/pr.json.tmp"
+  fi
+  if timeout 15s gh api "repos/$GITHUB_REPOSITORY/compare/${BASE_SHA}...${HEAD_SHA}" -H "Accept: application/vnd.github.diff" > "$context_dir/diff.patch.tmp" 2>/dev/null \
+    && [[ -s "$context_dir/diff.patch.tmp" ]]; then
+    mv "$context_dir/diff.patch.tmp" "$context_dir/diff.patch"
+    prefetched+=("diff.patch")
+  else
+    rm -f "$context_dir/diff.patch.tmp"
+  fi
+  if timeout 15s gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/pulls/$NUMBER/comments" 2>/dev/null \
+    | jq -c 'add // []' > "$context_dir/inline-comments.json.tmp" 2>/dev/null \
+    && [[ -s "$context_dir/inline-comments.json.tmp" ]] && jq -e 'type=="array"' "$context_dir/inline-comments.json.tmp" >/dev/null 2>&1; then
+    mv "$context_dir/inline-comments.json.tmp" "$context_dir/inline-comments.json"
+    prefetched+=("inline-comments.json")
+  else
+    rm -f "$context_dir/inline-comments.json.tmp"
+  fi
+  if [[ ${#prefetched[@]} -gt 0 ]]; then
+    printf 'Pre-fetched review context: %s (%s)\n' "$context_dir" "${prefetched[*]}" >> "$private_dir/prompt.md"
+  fi
+fi
 set -- --dangerously-skip-permissions --print-timeout 39m
 if [[ -n "${ANTIGRAVITY_MODEL:-}" ]]; then set -- "$@" --model "$ANTIGRAVITY_MODEL"; fi
 printf 'started=%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
