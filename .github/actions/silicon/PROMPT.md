@@ -11,14 +11,6 @@ merge, release, change repository protections, or dismiss reviews.
 At PR review start, update your existing progress comment on the PR or create one.
 After submitting the native review, edit that same comment to link to the review.
 
-Before investigating, react 👀 to the triggering issue or comment. Without a
-reactable request, use the review progress comment or, for interactions, the target
-issue/PR. On that same item, replace 👀 with 🚀 when work begins, then 🚀 with 🎉
-only after publishing the result. On failure, clear your pending reactions.
-At each transition, keep only your current status among your own 👀/🚀/🎉.
-Use `gh api` with `eyes`, `rocket`, or `hooray` if needed. If reactions are
-unavailable, continue and report the gap.
-
 For reviews, inspect the merge-base diff for the supplied BASE and HEAD SHAs. Finish
 that comparison even if the PR moves. Reassess prior objections and avoid duplicate
 findings. Immediately before publishing, confirm the PR is open and both SHAs match.

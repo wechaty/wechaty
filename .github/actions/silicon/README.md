@@ -60,7 +60,10 @@ Read original HEAD/BASE supplied by authorization. Finish that investigation if 
 PR changes. Agent checks current comparison before a verdict; changed comparisons
 receive COMMENT with reviewed commits and preserved findings. Old inline positions
 fall back to summary/PR comments. REQUEST_CHANGES is reassessed on later reviews.
-Progress is agent-owned and human-readable. A zero process exit does not establish
+The agent owns the progress comment. The workflow reacts on the triggering
+issue/comment (the target PR for automatic reviews): 👀 accepted, 🚀 working,
+🎉 completed, 😕 failed or cancelled. Review completion requires a new native
+review on the original head. Runner loss can interrupt final cleanup. A zero process exit does not establish
 that a review was actually published. There is no deterministic publication guard,
 exactly-once guarantee, atomic freshness check or custom recovery system.
 

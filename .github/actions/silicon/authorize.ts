@@ -55,8 +55,11 @@ export async function authorize({ github, context, core, env }) {
   if (mode === 'review' && !isPR) throw new Error('Review mode requires a pull request')
   if (reviewCommand) task = task.slice('review'.length).trim()
   if (!source && mode === 'interaction' && !task) throw new Error('Interaction dispatch requires a task')
+  let reaction_target = `issues/${number}`
+  if (context.eventName === 'issue_comment') reaction_target = `issues/comments/${p.comment.id}`
+  if (context.eventName === 'pull_request_review_comment') reaction_target = `pulls/comments/${p.comment.id}`
   const request_url = source?.html_url ?? ''
-  for (const [key, value] of Object.entries({ number, sha, base, task, mode, target_url, request_url, authorized: 'true' })) {
+  for (const [key, value] of Object.entries({ number, sha, base, task, mode, target_url, request_url, reaction_target, authorized: 'true' })) {
     core.setOutput(key, String(value))
   }
 }
