@@ -25,10 +25,17 @@ npx wechaty-tck --config ./tck.config.ts --grep "AUTH" --json ./scorecard.json
 
 ### CLI Flags
 
-- `--preset <mock|service>`: Prints a standalone preset config (`mock` or `service`) to `stdout` and exits `0` so you can inspect, save, or pipe it into `--config -`.
+- `--preset <mock|service>`: Prints a standalone preset config (`mock` or `service`) to `stdout` and exits `0` so you can inspect, save, or pipe it into `--config -`. It cannot be combined with `--config`, `--grep`, or `--json`.
 - `--config <path | ->`: Path to a module whose default export implements `WechatyTCKAdapter`, or `-` to read the config module from `stdin` (cannot be combined with `--preset`).
 - `--grep <regex>`: Regular expression passed to `node:test` `testNamePatterns` to filter tests. Exits non-zero if no tests match.
 - `--json <path>`: Writes the JSON scorecard (`adapter`, `passed`, `failed`, `skipped`, `passRatio`) to `<path>`.
+- `-h`, `--help`: Prints usage to `stdout` and exits `0` without running any suite.
+- `--version`: Prints the package version and exits `0`.
+
+Unknown options, positional arguments, missing values, and conflicting options
+are usage errors: the CLI prints the reason to `stderr` and exits `2` without
+running any suite, so a mistyped `--config` never falls back to the mock preset.
+A run exits `1` when a test fails, no test runs, or the run cannot complete.
 
 ### Scorecard Semantics
 
