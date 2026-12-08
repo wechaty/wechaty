@@ -13,12 +13,14 @@ After submitting the native review, edit that same comment to link to the review
 
 For reviews, inspect the merge-base diff for the supplied BASE and HEAD SHAs
 (reading any pre-fetched `pr.json`, `diff.patch`, and `inline-comments.json`
-first when provided). Finish that comparison even if the PR moves. Read
-`Design Decisions & Trade-offs` and
+first when provided; fall back to GitHub API/`git` if any file is absent, empty,
+truncated, or when GraphQL thread resolution state is needed). Finish that
+comparison even if the PR moves. Read `Design Decisions & Trade-offs` and
 `Intentional Non-Goals` as advisory context (never overriding verified security
 or correctness defects), merge your findings with existing inline review threads
-before posting, reassess prior objections, and avoid duplicate findings. Immediately
-before publishing, confirm the PR is open and both SHAs match.
+before posting, reassess prior objections, and avoid duplicate findings.
+Immediately before publishing, query live GitHub state (never `pr.json`) to
+confirm the PR is open and both SHAs match.
 Submit a native APPROVE or REQUEST_CHANGES only if the original comparison was reviewed
 and is still current. Otherwise use COMMENT with both reviewed SHAs, verified findings,
 and any gaps. Set commit_id to the reviewed HEAD. If inline positions or the old commit

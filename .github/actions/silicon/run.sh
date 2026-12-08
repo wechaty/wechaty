@@ -26,10 +26,32 @@ printf '\nIdentity: %s\nMode: %s\nTarget: %s\nRequest: %s\nOriginal HEAD: %s\nOr
 if [[ "$MODE" == 'review' && -n "${NUMBER:-}" ]]; then
   context_dir="$private_dir/context"
   mkdir -p "$context_dir"
-  timeout 15s gh pr view "$NUMBER" --json title,body,state,baseRefName,headRefName,headRefOid,baseRefOid,comments,reviews > "$context_dir/pr.json" 2>/dev/null || true
-  timeout 15s gh api "repos/$GITHUB_REPOSITORY/compare/${BASE_SHA}...${HEAD_SHA}" -H "Accept: application/vnd.github.diff" > "$context_dir/diff.patch" 2>/dev/null || true
-  timeout 15s gh api "repos/$GITHUB_REPOSITORY/pulls/$NUMBER/comments" > "$context_dir/inline-comments.json" 2>/dev/null || true
-  printf 'Pre-fetched review context: %s (pr.json, diff.patch, inline-comments.json)\n' "$context_dir" >> "$private_dir/prompt.md"
+  prefetched=()
+  if timeout 15s gh pr view "$NUMBER" --json title,body,state,baseRefName,headRefName,headRefOid,baseRefOid,comments,reviews > "$context_dir/pr.json.tmp" 2>/dev/null \
+    && [[ -s "$context_dir/pr.json.tmp" ]] && jq -e . "$context_dir/pr.json.tmp" >/dev/null 2>&1; then
+    mv "$context_dir/pr.json.tmp" "$context_dir/pr.json"
+    prefetched+=("pr.json")
+  else
+    rm -f "$context_dir/pr.json.tmp"
+  fi
+  if timeout 15s gh api "repos/$GITHUB_REPOSITORY/compare/${BASE_SHA}...${HEAD_SHA}" -H "Accept: application/vnd.github.diff" > "$context_dir/diff.patch.tmp" 2>/dev/null \
+    && [[ -s "$context_dir/diff.patch.tmp" ]]; then
+    mv "$context_dir/diff.patch.tmp" "$context_dir/diff.patch"
+    prefetched+=("diff.patch")
+  else
+    rm -f "$context_dir/diff.patch.tmp"
+  fi
+  if timeout 15s gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/pulls/$NUMBER/comments" 2>/dev/null \
+    | jq -c 'add // []' > "$context_dir/inline-comments.json.tmp" 2>/dev/null \
+    && [[ -s "$context_dir/inline-comments.json.tmp" ]] && jq -e 'type=="array"' "$context_dir/inline-comments.json.tmp" >/dev/null 2>&1; then
+    mv "$context_dir/inline-comments.json.tmp" "$context_dir/inline-comments.json"
+    prefetched+=("inline-comments.json")
+  else
+    rm -f "$context_dir/inline-comments.json.tmp"
+  fi
+  if [[ ${#prefetched[@]} -gt 0 ]]; then
+    printf 'Pre-fetched review context: %s (%s)\n' "$context_dir" "${prefetched[*]}" >> "$private_dir/prompt.md"
+  fi
 fi
 set -- --dangerously-skip-permissions --print-timeout 39m
 if [[ -n "${ANTIGRAVITY_MODEL:-}" ]]; then set -- "$@" --model "$ANTIGRAVITY_MODEL"; fi
