@@ -26,24 +26,30 @@ jobs:
           PR_NUMBER: ${{ github.event.pull_request.number }}
           GH_TOKEN: ${{ github.token }}
         run: |
+          set -euo pipefail
           if [ "$EVENT_NAME" != "pull_request" ]; then
             echo "full=true" >> "$GITHUB_OUTPUT"
             echo "silicon=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/files" --paginate --jq '.[].filename' \
-            | node --input-type=module <<'NODE'
+          CHANGED_FILES="$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/files" --paginate --jq '.[].filename')"
+          export CHANGED_FILES
+          node --input-type=module <<'NODE'
           import fs from 'node:fs'
-          const files = fs.readFileSync(0, 'utf8').trim().split('\n').filter(Boolean)
-          const docsOrWorkflowOnly = files.length > 0 && files.every((f) =>
-            f.endsWith('.md') || f.startsWith('.github/') || f.startsWith('.markdownlint')
+          const files = (process.env.CHANGED_FILES ?? '').trim().split('\n').filter(Boolean)
+          const docsOrNonCodeWorkflow = files.length > 0 && files.every((f) =>
+            f.endsWith('.md') ||
+            f.startsWith('.markdownlint') ||
+            f === '.github/PULL_REQUEST_TEMPLATE.md' ||
+            f.startsWith('.github/ISSUE_TEMPLATE/') ||
+            (f.startsWith('.github/workflows/') && f !== '.github/workflows/tests.yaml')
           )
           const touchesSilicon = files.some((f) =>
             f.startsWith('.github/actions/silicon/') || f === '.github/workflows/silicon-huan.yml'
           )
           fs.appendFileSync(
             process.env.GITHUB_OUTPUT,
-            `full=${!docsOrWorkflowOnly}\nsilicon=${!docsOrWorkflowOnly || touchesSilicon}\n`,
+            `full=${!docsOrNonCodeWorkflow}\nsilicon=${!docsOrNonCodeWorkflow || touchesSilicon}\n`,
           )
           NODE
 
@@ -62,13 +68,10 @@ jobs:
           cache-dependency-path: package-lock.json
       - run: npm ci
       - name: Lint and root Node tooling tests
+        run: npm run lint
+      - name: Root Node tooling tests
         if: needs.changes.outputs.full == 'true'
-        run: |
-          npm run lint
-          node --test scripts
-      - name: Markdown lint (docs/workflow fast path)
-        if: needs.changes.outputs.full != 'true'
-        run: npm run lint:md
+        run: node --test scripts
       - name: Silicon Node tests
         if: needs.changes.outputs.silicon == 'true'
         run: npm run test:silicon
@@ -142,6 +145,9 @@ jobs:
       - name: Silicon Deno tests
         if: needs.changes.outputs.silicon == 'true'
         run: env -i PATH="$PATH" HOME="$HOME" CI="${CI:-}" deno test --no-check .github/actions/silicon/authorize.test.ts
+      - name: Install LCOV
+        if: needs.changes.outputs.full == 'true'
+        run: sudo apt-get update && sudo apt-get install --no-install-recommends -y lcov
       - name: Deno workspace tests with native coverage
         if: needs.changes.outputs.full == 'true'
         id: coverage_deno
