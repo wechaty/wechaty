@@ -92,7 +92,6 @@ jobs:
           } | sort -u | tr '\n' '\0' | xargs -0 -r shellcheck --external-sources
       - name: Node workspace tests with native coverage
         if: needs.changes.outputs.full == 'true'
-        id: coverage_node
         run: npm run coverage:node
         env:
           CI: true
@@ -104,15 +103,6 @@ jobs:
             echo "The native test runner accepted a deliberately failing test."
             exit 1
           fi
-      - uses: actions/upload-artifact@v6
-        if: >-
-          always() && !cancelled() &&
-          (steps.coverage_node.outcome == 'success' || steps.coverage_node.outcome == 'failure')
-        with:
-          name: coverage-node
-          path: packages/*/coverage/node/
-          if-no-files-found: error
-          retention-days: 14
 
   deno:
     name: Deno
@@ -142,7 +132,6 @@ jobs:
         run: env -i PATH="$PATH" HOME="$HOME" CI="${CI:-}" deno test --no-check .github/actions/silicon/authorize.test.ts
       - name: Deno workspace tests with native coverage
         if: needs.changes.outputs.full == 'true'
-        id: coverage_deno
         run: npm run coverage:deno
         env:
           CI: true
@@ -153,15 +142,6 @@ jobs:
             echo "The native test runner accepted a deliberately failing test."
             exit 1
           fi
-      - uses: actions/upload-artifact@v6
-        if: >-
-          always() && !cancelled() &&
-          (steps.coverage_deno.outcome == 'success' || steps.coverage_deno.outcome == 'failure')
-        with:
-          name: coverage-deno
-          path: packages/*/coverage/deno/
-          if-no-files-found: error
-          retention-days: 14
 
   browser:
     name: Browser

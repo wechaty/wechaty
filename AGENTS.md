@@ -1,6 +1,6 @@
 # Instructions for coding agents
 
-- Use node:test for a shared Node.js/Deno test suite; collect coverage natively in both runtimes, publish LCOV reports as GitHub Actions artifacts, and enforce independent, measured coverage regression baselines without third-party coverage services.
+- Use node:test for a shared Node.js/Deno test suite; collect native LCOV coverage in both runtimes and enforce independent, measured coverage regression baselines without third-party coverage services.
 - Name all unit test files `*.test.ts` and colocate them with their source modules. Use `*.integration.test.ts` or `*.e2e.test.ts` only for broader tests requiring separate execution. Write portable tests using node:test and node:assert/strict, and ensure the shared unit test suite runs under both Node.js and Deno.
 - Ensure unit tests and core modules remain browser-compatible: write portable node:test and node:assert/strict code with standard Web APIs, and verify execution in Chromium with `npm run test:unit:browser`.
 - WinterTC-first: libraries import only the package root. `exports["."]` has exactly `types`, `browser`, `node`, `default` (never other keys): `node` (Node.js, Deno, Bun) → `src/node/`; `browser` and `default` → web-platform code at `src/`, which MUST NOT import `node:*`, native addons, or `process`. Builds share one API and one test suite. Missing capability → throw, never silently degrade. `./browser` and `./node` are application overrides only.
