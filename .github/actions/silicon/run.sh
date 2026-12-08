@@ -27,7 +27,7 @@ if [[ "$MODE" == 'review' && -n "${NUMBER:-}" ]]; then
   context_dir="$private_dir/context"
   mkdir -p "$context_dir"
   prefetched=()
-  if timeout 15s gh pr view "$NUMBER" --json title,body,state,baseRefName,headRefName,headRefOid,baseRefOid,comments,reviews > "$context_dir/pr.json.tmp" 2>/dev/null \
+  if timeout 15s gh pr view "$NUMBER" -R "$GITHUB_REPOSITORY" --json title,body,state,baseRefName,headRefName,headRefOid,baseRefOid,comments,reviews > "$context_dir/pr.json.tmp" 2>/dev/null \
     && [[ -s "$context_dir/pr.json.tmp" ]] && jq -e . "$context_dir/pr.json.tmp" >/dev/null 2>&1; then
     mv "$context_dir/pr.json.tmp" "$context_dir/pr.json"
     prefetched+=("pr.json")
