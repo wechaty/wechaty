@@ -11,7 +11,7 @@ No verdict file, journal, deterministic publisher or metadata protocol exists in
 | Input | Contract |
 | --- | --- |
 | `app-client-id`, `app-private-key` | Existing repository installation; key goes only to the token action |
-| `antigravity-auth` | Existing subscription JSON, restored to ephemeral Secret Service |
+| `antigravity-auth` | Existing subscription JSON, restored to a private session file |
 | `agent-name` | Defaults to Huanˢⁱ ⚡ |
 | `mention` | Literal, case-insensitive prefix, followed by whitespace/end; default `@huan` |
 | `model` | Optional CLI model; no effort override |
@@ -43,8 +43,8 @@ this repository. The App private key is absent from the agent environment, promp
 MCP configuration and files. Both gh and MCP receive the installation token directly.
 The token action revokes it in post-job cleanup; expiry is fallback. No PAT fallback.
 
-Subscription JSON is removed from the agent environment after Secret Service
-restoration. A private HOME keeps CLI/git configuration and session files disposable;
+Subscription JSON is removed from the agent environment after seeding the owner-only
+Antigravity session file. A private HOME keeps CLI/git configuration and session files disposable;
 normal exit, authentication failure and agent failure run cleanup. Timeouts bound
 processes; SIGKILL/runner loss can prevent traps. Raw session output is private and
 not uploaded. The App key bootstrap, unrestricted agent, sudo and Docker still share
@@ -75,6 +75,6 @@ shellcheck .github/actions/silicon/*.sh
 Authorization tests use node:test and the GitHub API boundary in Node and Deno;
 they are included in the shared Chromium inventory. Subprocess integration tests
 use disposable fake executables to verify invocation, private credential handoff,
-nonzero exits and file cleanup. They do not prove Linux keyring, actual token
+nonzero exits and file cleanup. They do not prove live subscription login, actual token
 revocation, CLI/MCP compatibility, live review publication or cancellation behavior.
 See [cutover and live evaluation](../../../docs/silicon-huan.md).
