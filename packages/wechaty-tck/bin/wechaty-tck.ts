@@ -120,7 +120,9 @@ async function loadAdapter (configPath?: string): Promise<WechatyTCKAdapter> {
 
   if (configPath === '-') {
     const content = await readStdin()
-    const tmpFile = path.join(os.tmpdir(), `wechaty-tck-stdin-${process.pid}-${crypto.randomUUID()}.mts`)
+    // Canonicalize tmpdir (e.g. /var/folders -> /private/var/folders on macOS) so tmpUrl matches context.parentURL.
+    const tmpDir = await fs.realpath(os.tmpdir())
+    const tmpFile = path.join(tmpDir, `wechaty-tck-stdin-${process.pid}-${crypto.randomUUID()}.mts`)
     const tmpUrl = pathToFileURL(tmpFile).href
     const cwdBaseUrl = pathToFileURL(path.join(process.cwd(), 'package.json')).href
     await fs.writeFile(tmpFile, content, 'utf8')

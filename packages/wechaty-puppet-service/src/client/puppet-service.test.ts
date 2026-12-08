@@ -159,16 +159,22 @@ test('PuppetService serializes dirty -> logout -> login PayloadStore transitions
     releaseDelete()
   }
   await (service as unknown as { authQueue: Promise<void> }).authQueue.catch(() => undefined)
-  // Allow queued #payloadStoreQueue transitions to settle, then verify store is open and isolated for bot2
-  await new Promise<void>((resolve) => setTimeout(resolve, 20))
-  const currentStore = (service as unknown as {
-    _payloadStore: {
-      accountId?: string
-      contact?: {
-        get: (id: string) => Promise<{ name?: string } | undefined>
-      }
+  // Wait (bounded) for queued #payloadStoreQueue transitions (LMDB close + reopen) to open bot2's store.
+  const deadline = Date.now() + 5000
+  let currentStore: {
+    accountId?: string
+    contact?: {
+      get: (id: string) => Promise<{ name?: string } | undefined>
     }
-  })._payloadStore
+  }
+  while (true) {
+    currentStore = (service as unknown as { _payloadStore: typeof currentStore })._payloadStore
+    if (currentStore !== store && currentStore.accountId === bot2.id && currentStore.contact) {
+      break
+    }
+    assert.ok(Date.now() < deadline, 'Timed out waiting for PayloadStore to open for bot2')
+    await new Promise<void>((resolve) => setTimeout(resolve, 20))
+  }
   assert.notEqual(currentStore, store)
   assert.equal(currentStore.accountId, bot2.id)
   assert.ok(currentStore.contact, 'PayloadStore.contact should be open for bot2')
