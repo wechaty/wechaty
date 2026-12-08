@@ -119,18 +119,19 @@ describe('wechaty-tck service preset', () => {
     const pkgRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..')
     const cli = path.join(pkgRoot, 'bin', 'wechaty-tck.ts')
 
-    const mockSource = await runNode([cli, '--preset', 'mock'], pkgRoot, { timeoutMs: 10_000 })
+    // Allow extra startup headroom for emulated linux/arm64 Docker builds (QEMU).
+    const mockSource = await runNode([cli, '--preset', 'mock'], pkgRoot, { timeoutMs: 30_000 })
     assert.match(mockSource, /from 'wechaty-tck'/)
     assert.match(mockSource, /export default mockPreset/)
 
-    const serviceSource = await runNode([cli, '--preset', 'service'], pkgRoot, { timeoutMs: 10_000 })
+    const serviceSource = await runNode([cli, '--preset', 'service'], pkgRoot, { timeoutMs: 30_000 })
     assert.match(serviceSource, /from 'wechaty-tck'/)
     assert.match(serviceSource, /export default servicePreset/)
 
     // Feed --preset service into --config - from os.tmpdir() to verify registerHooks bare-specifier resolution.
     const output = await runNode([cli, '--config', '-', '--grep', 'MSG-TEXT-01'], os.tmpdir(), {
       stdin: serviceSource,
-      timeoutMs: 20_000,
+      timeoutMs: 45_000,
     })
     assert.match(output, /Wechaty TCK Scorecard \(PuppetService \(ConnectRPC\)\)/)
     assert.match(output, /Passed: 1 \| Failed: 0 \|.*Pass Ratio: 100%/)
@@ -146,7 +147,7 @@ describe('wechaty-tck service preset', () => {
       ].join('\n')
       const relOut = await runNode([cli, '--config', '-', '--grep', 'AUTH-03'], tmpDir, {
         stdin: relConfig,
-        timeoutMs: 15_000,
+        timeoutMs: 30_000,
       })
       assert.match(relOut, /Wechaty TCK Scorecard \(Relative CWD Adapter\)/)
       assert.match(relOut, /Passed: 1 \| Failed: 0 \|.*Pass Ratio: 100%/)
