@@ -31,8 +31,9 @@ Check out the trusted default branch with `persist-credentials: false` before lo
 `uses`. Automatic events use `pull_request` for same-repository PRs, including
 stacked PRs. GitHub reads the workflow definition from the PR merge ref; the
 checkout pins the local action to the default branch. Same-repository authors
-with write access can change the workflow definition. Forks, drafts and bots
-are filtered before setup and rechecked by authorization.
+with write access can change the workflow definition. Automatic events filter
+forks, drafts and bots before setup and recheck them in authorization;
+maintainer-requested reviews allow fork PRs in `review` mode only.
 Do not add PR checkout, dependency installation or test execution to this job.
 All paths, scripts and prompt come from trusted code. Human source author, event
 actor/sender, rerun initiator and automatic PR author need write/maintain/admin.

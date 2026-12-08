@@ -37,7 +37,11 @@ export async function authorize({ github, context, core, env }) {
   let isForkPR = false
   if (isPR) {
     const { data: pr } = await github.rest.pulls.get({ owner, repo, pull_number: number })
-    isForkPR = pr.head.repo?.full_name !== `${owner}/${repo}`
+    if (!pr.head.repo) {
+      if (automatic) return
+      throw new Error('PR head repository is unavailable')
+    }
+    isForkPR = pr.head.repo.full_name !== `${owner}/${repo}`
     if (automatic && (pr.state !== 'open' || pr.draft || isForkPR)) return
     if (eventPR && env.GITHUB_RUN_ATTEMPT === '1' && (pr.state !== 'open' || pr.draft || pr.head.sha !== eventPR.head.sha || pr.base.sha !== eventPR.base.sha)) {
       core.notice('Automatic review skipped because the PR changed since the event.')
@@ -54,6 +58,7 @@ export async function authorize({ github, context, core, env }) {
   const reviewCommand = source && isPR && /^review(?:\s|$)/i.test(task)
   const mode = (automatic || (source ? reviewCommand : env.INPUT_MODE === 'review')) ? 'review' : 'interaction'
   if (mode === 'review' && !isPR) throw new Error('Review mode requires a pull request')
+  // Fork PRs are excluded from automatic runs and interaction tasks, but maintainers can request diff-only reviews.
   if (isForkPR && mode !== 'review') throw new Error('Fork PRs only support review mode')
   if (reviewCommand) task = task.slice('review'.length).trim()
   if (!source && mode === 'interaction' && !task) throw new Error('Interaction dispatch requires a task')
