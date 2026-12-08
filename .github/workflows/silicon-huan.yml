@@ -15,7 +15,7 @@ on:
   workflow_dispatch:
     inputs:
       number:
-        description: Issue or same-repository PR number
+        description: Issue or PR number
         required: true
         type: string
       mode:

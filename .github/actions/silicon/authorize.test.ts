@@ -99,9 +99,44 @@ test('bot source and bot sender cannot invoke agent', async () => {
     const f = fixture('issue_comment', options); await authorize(f.args); assert.deepEqual(f.output, {})
   }
 })
-test('fork requested PR rejected', async () => {
-  const f = fixture('issue_comment', { pr: { head: { repo: { full_name: 'fork/repo' } } } })
-  await assert.rejects(authorize(f.args), /Fork/); assert.deepEqual(f.output, {})
+test('fork PR allows maintainer-requested review but rejects interaction', async () => {
+  const f = fixture('issue_comment', { pr: { head: { sha: 'head', repo: { full_name: 'fork/repo' } } } })
+  await authorize(f.args)
+  assert.equal(f.output.authorized, 'true')
+  assert.equal(f.output.mode, 'review')
+  assert.equal(f.output.sha, 'head')
+
+  const g = fixture('issue_comment', {
+    pr: { head: { sha: 'head', repo: { full_name: 'fork/repo' } } },
+    source: { body: '@huan fix this' },
+  })
+  await assert.rejects(authorize(g.args), /Fork PRs only support review mode/)
+  assert.deepEqual(g.output, {})
+
+  const dReview = fixture('workflow_dispatch', {
+    pr: { head: { sha: 'head', repo: { full_name: 'fork/repo' } } },
+    env: { INPUT_MODE: 'review' },
+  })
+  await authorize(dReview.args)
+  assert.equal(dReview.output.authorized, 'true')
+  assert.equal(dReview.output.mode, 'review')
+
+  for (const env of [{ INPUT_MODE: 'interaction', INPUT_TASK: 'fix' }, { INPUT_TASK: 'fix' }]) {
+    const dInter = fixture('workflow_dispatch', {
+      pr: { head: { sha: 'head', repo: { full_name: 'fork/repo' } } },
+      env,
+    })
+    await assert.rejects(authorize(dInter.args), /Fork PRs only support review mode/)
+    assert.deepEqual(dInter.output, {})
+  }
+
+  const deletedAuto = fixture('pull_request', { pr: { head: { sha: 'head', repo: null } } })
+  await authorize(deletedAuto.args)
+  assert.deepEqual(deletedAuto.output, {})
+
+  const deletedManual = fixture('issue_comment', { pr: { head: { sha: 'head', repo: null } } })
+  await assert.rejects(authorize(deletedManual.args), /PR head repository is unavailable/)
+  assert.deepEqual(deletedManual.output, {})
 })
 test('obsolete automatic event skips; explicit rerun resolves current comparison', async () => {
   const f = fixture('pull_request'); f.pr.head = { ...f.pr.head, sha: 'new' }
