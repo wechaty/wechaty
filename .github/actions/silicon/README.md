@@ -17,8 +17,9 @@ No verdict file, journal, deterministic publisher or metadata protocol exists in
 | `model` | Optional CLI model; no effort override |
 | `prompt` | Optional trusted additional policy; never a substitute for authorization |
 
-Each authorized run downloads the official Antigravity installer and pulls
-`ghcr.io/github/github-mcp-server:latest` before minting the App token. Upstream
+Engineering interactions select Node 26. Reviews use the runner’s default Node.
+Each authorized run installs Antigravity while pulling the latest GitHub MCP
+image. Both must succeed before the action mints the App token. Upstream
 releases take effect on the next run without changing the workflow.
 
 Actions use version tags as required by repository policy. The consumer's mention

@@ -37,7 +37,7 @@ runs:
           const { authorize } = await import(pathToFileURL(`${process.env.ACTION_PATH}/authorize.ts`).href)
           await authorize({ github, context, core, env: process.env })
     - uses: actions/setup-node@v5
-      if: steps.context.outputs.authorized == 'true'
+      if: steps.context.outputs.authorized == 'true' && steps.context.outputs.mode == 'interaction'
       with:
         node-version: '26'
     - name: Prepare engineering tools
