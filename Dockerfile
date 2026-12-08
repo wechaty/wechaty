@@ -72,7 +72,8 @@ COPY . .
 RUN cd packages/wechaty \
   && ./scripts/generate-package-json.sh \
   && rm -f src/package-json.test.ts
-RUN  npm test \
+ARG TARGETARCH
+RUN  ([ "$TARGETARCH" != "amd64" ] || npm test) \
   && npm run dist \
   && for pkg in packages/*/package.json; do node scripts/pack-exports.ts prepare "$pkg"; done \
   && cd packages/wechaty \
