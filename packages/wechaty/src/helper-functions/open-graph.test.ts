@@ -83,6 +83,24 @@ test('openGraph() refuses private addresses without fetching them', async () => 
   )
 })
 
+test('openGraph() rejects a redirect the runtime hides instead of returning an empty card', async () => {
+  // Browsers answer `redirect: "manual"` with status 0, no Location and no body.
+  // `Response` can't be constructed that way, so the getters are patched.
+  const opaque = () => {
+    const response = new Response(null)
+    Object.defineProperty(response, 'type', { value: 'opaqueredirect' })
+    Object.defineProperty(response, 'status', { value: 0 })
+    return response
+  }
+  await withFetch(
+    opaque,
+    async requested => {
+      await assert.rejects(openGraph('https://example.com/short'), { code: 'FETCH_FAILED' })
+      assert.deepEqual(requested, ['https://example.com/short'])
+    },
+  )
+})
+
 test('openGraph() refuses a redirect to a private address before following it', async () => {
   await withFetch(
     () => new Response(null, { status: 302, headers: { location: 'http://169.254.169.254/latest/meta-data/' } }),

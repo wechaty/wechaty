@@ -134,7 +134,7 @@
     "gerror": "2.1.0-alpha.0",
     "get-port": "^6.1.2",
     "json-rpc-peer": "^0.17.0",
-    "linkpeek": "^3.6.0",
+    "linkpeek": "^3.6.2",
     "memory-card": "^2.0.1",
     "rx-queue": "^2.0.0",
     "scopelet": "^2.0.0-alpha.21",
