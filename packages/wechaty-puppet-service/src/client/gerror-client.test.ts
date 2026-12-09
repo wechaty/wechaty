@@ -137,26 +137,41 @@ test('a GError thrown during a streaming response reaches the client after the e
   }
 })
 
-test('a call aborted by the caller rejects with the signal reason itself', async () => {
-  const { client, restore } = roundTrip({
-    ding: async (_req, { signal }) => {
-      await untilAborted(signal)
-      return {}
-    },
-  })
-  const controller = new AbortController()
-  const reason = new Error('caller stopped')
-  try {
-    const call = client.ding({ data: '' }, { signal: controller.signal })
-    controller.abort(reason)
-    await rejectsWithin(call, (err: unknown) => {
-      assert.equal(err, reason, 'should keep the abort reason identity')
-      return true
+/**
+ * Each shape Connect gives a caller abort, so every `causedByAbort()` branch
+ * is pinned: a plain `Error` (a `Canceled` ConnectError with it as `cause`),
+ * a `ConnectError` (passed through as is: direct identity), and an
+ * `AbortError` (re-created as a `Canceled` ConnectError without a cause).
+ */
+const abortReasons: Array<[string, () => unknown]> = [
+  [ 'a plain Error', () => new Error('caller stopped') ],
+  // Not Canceled: only the identity check can match it.
+  [ 'a ConnectError', () => new ConnectError('caller stopped', ConnectCode.Aborted) ],
+  [ 'an AbortError', () => new DOMException('caller stopped', 'AbortError') ],
+]
+
+for (const [ label, makeReason ] of abortReasons) {
+  test(`a call aborted by the caller with ${label} rejects with that reason itself`, async () => {
+    const { client, restore } = roundTrip({
+      ding: async (_req, { signal }) => {
+        await untilAborted(signal)
+        return {}
+      },
     })
-  } finally {
-    restore()
-  }
-})
+    const controller = new AbortController()
+    const reason = makeReason()
+    try {
+      const call = client.ding({ data: '' }, { signal: controller.signal })
+      controller.abort(reason)
+      await rejectsWithin(call, (err: unknown) => {
+        assert.equal(err, reason, 'should keep the abort reason identity')
+        return true
+      })
+    } finally {
+      restore()
+    }
+  })
+}
 
 test('a call deadline rejects with a DeadlineExceeded GError', async () => {
   const { client, restore } = roundTrip({
