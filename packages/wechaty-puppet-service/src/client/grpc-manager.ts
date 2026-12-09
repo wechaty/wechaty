@@ -26,10 +26,7 @@ import {
 import {
   WechatyToken,
 } from 'wechaty-token'
-import {
-  createClient,
-  type Client,
-} from '@connectrpc/connect'
+import type { Client } from '@connectrpc/connect'
 import {
   createGrpcTransport,
   Http2SessionManager,
@@ -41,6 +38,7 @@ import {
 import {
   callCredToken,
 } from '../auth/mod.ts'
+import { createGErrorClient } from './gerror-client.ts'
 import {
   TLS_CA_CERT,
   TLS_INSECURE_SERVER_CERT_COMMON_NAME,
@@ -496,7 +494,8 @@ class GrpcManager extends EventEmitter implements Lifecycle {
       nodeOptions,
     })
 
-    this._client = createClient(Puppet, transport)
+    // Calls reject with GErrors decoded from the server's ConnectErrors.
+    this._client = createGErrorClient(Puppet, transport)
     log.verbose('GrpcManager', 'initClient() ... done')
   }
 
