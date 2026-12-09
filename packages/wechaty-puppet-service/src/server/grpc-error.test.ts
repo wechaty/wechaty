@@ -76,6 +76,17 @@ test('toConnectError() bounds oversized messages and keeps aggregate members', (
   assert.deepEqual(fromConnectError(agg).toJSON().errors?.map(e => e.message), [ 'm1', 'm2' ])
 }))
 
+test('toConnectError() fails closed to Internal when the error cannot be converted', () => quietly(() => {
+  // A class-field override of `code` is the gerror 2.1.0 pitfall: it shadows the
+  // read-only own property with an invalid code, and gerror-connect throws.
+  class BadCodeGError extends GError {
+    override code = 99 as GCode
+  }
+  const connectErr = toConnectError('testBad', new BadCodeGError('secret detail', { code: GCode.NotFound }))
+  assert.equal(connectErr.code, Code.Internal)
+  assert.equal(connectErr.rawMessage, 'internal error', 'should not leak the unconvertible message')
+}))
+
 test('toConnectError() returns a ConnectError as is', () => {
   const existing = new ConnectError('already-connect', Code.AlreadyExists)
   assert.equal(toConnectError('testPassthrough', existing), existing)

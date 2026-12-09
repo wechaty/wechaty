@@ -4,7 +4,7 @@
  * Every handler failure leaves the server through `serverErrorInterceptor()`,
  * which turns it into a `ConnectError` with `toConnectError()`. The wire keeps
  * the GError's own code, message and details, so the client can decode it with
- * `fromConnectError()` (see `client/error-interceptor.ts`); this module never
+ * `fromConnectError()` (see `client/gerror-client.ts`); this module never
  * re-maps codes or reads foreign `.code` properties (Node `'ECONNRESET'`,
  * scopelet `'ERR_LIFECYCLE_*'`).
  *
@@ -76,15 +76,28 @@ export function logLevelOf (code: Code): LogLevel {
  * - Anything else is wrapped with `GError.from()`: its message survives and
  *   its code is `Unknown`. A `.code` property on it is ignored.
  *
- * It does not throw for any input.
+ * It does not throw for any input: if the conversion itself fails (for
+ * example a GError subclass that overrides `code` with an invalid value, which
+ * gerror-connect rejects with a `TypeError`), it fails closed to `Internal` /
+ * `"internal error"` and logs both errors at `error`.
  */
 export function toConnectError (
   method : string,
   error  : unknown,
 ): ConnectError {
-  const connectError = error instanceof ConnectError
-    ? error
-    : gerrorToConnectError(GError.from(error))
+  let connectError: ConnectError
+  try {
+    connectError = error instanceof ConnectError
+      ? error
+      : gerrorToConnectError(GError.from(error))
+  } catch (conversionError) {
+    log.error('PuppetServiceImpl', 'toConnectError() %s() failed and could not be converted: %s\n%s',
+      method,
+      conversionError,
+      error instanceof Error ? error.stack : String(error),
+    )
+    return new ConnectError('internal error', Code.Internal)
+  }
 
   const level = logLevelOf(connectError.code)
   if (level === 'error') {
