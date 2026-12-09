@@ -117,6 +117,9 @@ console.log(config)
 1. `@faker-js/faker` replaces the abandoned `faker` 5.5.3, and IDs come from `crypto.randomUUID()`
    instead of `cuid`
 1. No dependency on `wechaty` any more; tests use `node:test` under Node.js and Deno
+1. Rejects with GErrors carrying the same codes as a real puppet: `NotFound` for unknown ids,
+   `FailedPrecondition` when not logged in, `InvalidArgument` for bad paging input,
+   `AlreadyExists` for a duplicate mock id. Depends on `gerror` (same range as `wechaty-puppet`)
 
 ### master v1.18 (Mar 14, 2022)
 

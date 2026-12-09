@@ -1,0 +1,10 @@
+{
+  "scopelet": 14,
+  "wechaty-token": 1,
+  "wechaty-puppet": 9,
+  "wechaty-puppet-mock": 20,
+  "wechaty-grpc": 3,
+  "wechaty-puppet-service": 29,
+  "wechaty": 84,
+  "wechaty-tck": 1
+}

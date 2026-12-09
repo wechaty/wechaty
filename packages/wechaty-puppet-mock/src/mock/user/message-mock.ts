@@ -3,6 +3,7 @@
  * `to()` that delivers it through the `Mocker`. `mockerifyMessageMock()` binds
  * the class to one Mocker.
  */
+import { Code, GError } from 'gerror'
 import * as PUPPET from 'wechaty-puppet'
 import type {
   FileBoxInterface,
@@ -74,7 +75,7 @@ class MessageMock {
       return existingMessage
     }
 
-    throw new Error(`MockMessage.load(): ${id} not exist.`)
+    throw new GError(`MockMessage.load(): ${id} not exist.`, { code: Code.NotFound })
   }
 
   // public static setAttachment<T extends typeof MessageMock> (
@@ -99,7 +100,7 @@ class MessageMock {
     log.verbose('MockMessage', 'static create(%s)', JSON.stringify(payload))
 
     if (this.pool.get(payload.id)) {
-      throw new Error('MockMessage id ' + payload.id + ' has already created before. Use `load(' + payload.id + ')` to get it back.')
+      throw new GError('MockMessage id ' + payload.id + ' has already created before. Use `load(' + payload.id + ')` to get it back.', { code: Code.AlreadyExists })
     }
 
     // when we call `load()`, `this` should already be extend-ed a child class.

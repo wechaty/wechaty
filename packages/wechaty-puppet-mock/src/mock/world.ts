@@ -14,6 +14,7 @@
  * `Mocker` APIs so it runs identically in Node.js, Deno, and Chromium browsers.
  */
 
+import { Code, GError } from 'gerror'
 import * as PUPPET from 'wechaty-puppet'
 
 import type { PuppetMock } from '../puppet-mock.ts'
@@ -78,7 +79,7 @@ export async function createMockWorld (
   options: MockWorldOptions = {},
 ): Promise<MockWorld> {
   if (activeWorlds.has(puppet.mocker)) {
-    throw new Error('PuppetMock already has an active MockWorld attached')
+    throw new GError('PuppetMock already has an active MockWorld attached', { code: Code.FailedPrecondition })
   }
 
   const { mocker } = puppet
@@ -96,7 +97,7 @@ export async function createMockWorld (
 
   const assertActive = () => {
     if (disposed || worldAc.signal.aborted) {
-      throw new Error('MockWorld has already been disposed')
+      throw new GError('MockWorld has already been disposed', { code: Code.FailedPrecondition })
     }
   }
 
@@ -111,14 +112,14 @@ export async function createMockWorld (
     assertActive()
     const startState = puppet.state
     if (startState.kind !== 'running') {
-      throw new Error(`PuppetMock must be started before calling world.loginReady() (current state: ${startState.kind})`)
+      throw new GError(`PuppetMock must be started before calling world.loginReady() (current state: ${startState.kind})`, { code: Code.FailedPrecondition })
     }
     const generation = startState.generation
 
     await puppet.pendingLogout
     assertActive()
     if (puppet.state.kind !== 'running' || puppet.state.generation !== generation) {
-      throw new Error('PuppetMock stopped or restarted during world.loginReady()')
+      throw new GError('PuppetMock stopped or restarted during world.loginReady()', { code: Code.Aborted })
     }
 
     mocker.start()
@@ -126,7 +127,7 @@ export async function createMockWorld (
       await puppet.logout()
       assertActive()
       if (puppet.state.kind !== 'running' || puppet.state.generation !== generation) {
-        throw new Error('PuppetMock stopped or restarted during world.loginReady()')
+        throw new GError('PuppetMock stopped or restarted during world.loginReady()', { code: Code.Aborted })
       }
     }
 
@@ -153,7 +154,7 @@ export async function createMockWorld (
     },
     loginReady: (): Promise<void> => {
       if (disposed || worldAc.signal.aborted) {
-        return Promise.reject(new Error('MockWorld has already been disposed'))
+        return Promise.reject(new GError('MockWorld has already been disposed', { code: Code.FailedPrecondition }))
       }
       const next = loginQueue.then(runLoginReady, runLoginReady)
       loginQueue = next.catch(() => undefined)

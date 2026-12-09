@@ -2,6 +2,7 @@
  * `RoomMock`: a mocked room whose `say()` sends messages through its `Mocker`.
  * `mockerifyRoomMock()` binds the class to one Mocker.
  */
+import { Code, GError } from 'gerror'
 import * as PUPPET from 'wechaty-puppet'
 
 import type { Mocker } from '../mocker.ts'
@@ -53,7 +54,7 @@ class RoomMock extends RoomEventEmitter {
   ): T['prototype'] {
     const existingRoom = this.pool.get(id)
     if (!existingRoom) {
-      throw new Error(`MockRoom.load(): ${id} not exist.`)
+      throw new GError(`MockRoom.load(): ${id} not exist.`, { code: Code.NotFound })
     }
     return existingRoom
   }
@@ -64,7 +65,7 @@ class RoomMock extends RoomEventEmitter {
     log.verbose('MockRoom', 'static create(%s)', JSON.stringify(payload))
 
     if (this.pool.get(payload.id)) {
-      throw new Error('MockRoom id ' + payload.id + ' has already created before. Use `load(' + payload.id + ')` to get it back.')
+      throw new GError('MockRoom id ' + payload.id + ' has already created before. Use `load(' + payload.id + ')` to get it back.', { code: Code.AlreadyExists })
     }
 
     // when we call `load()`, `this` should already be extend-ed a child class.

@@ -26,6 +26,10 @@ import {
   createLifecycle,
   LifecycleUnsafeStateError,
 }                       from 'scopelet'
+import {
+  Code,
+  GError,
+}                       from 'gerror'
 
 import {
   log,
@@ -187,7 +191,7 @@ abstract class PuppetImpl extends PuppetSkeleton implements Lifecycle {
   setMemory (memory: MemoryCard): void {
     log.verbose('Puppet', 'setMemory(%s)', memory.name)
     if (this.#memory.name) {
-      throw new Error('Puppet memory can be only set once')
+      throw new GError('Puppet memory can be only set once', { code: Code.FailedPrecondition })
     }
     this.#memory = memory
   }
@@ -199,7 +203,7 @@ abstract class PuppetImpl extends PuppetSkeleton implements Lifecycle {
   get currentUserId (): string {
     log.silly('Puppet', 'get currentUserId()')
     if (!this.#currentUserId) {
-      throw new Error('not logged in, no this.__currentUserId yet.')
+      throw new GError('not logged in, no this.__currentUserId yet.', { code: Code.FailedPrecondition })
     }
     return this.#currentUserId
   }
@@ -242,7 +246,7 @@ abstract class PuppetImpl extends PuppetSkeleton implements Lifecycle {
   login (userId: string): void {
     log.verbose('Puppet', 'login(%s)', userId)
     if (this.#currentUserId) {
-      throw new Error('must logout first before login again!')
+      throw new GError('must logout first before login again!', { code: Code.FailedPrecondition })
     }
     ++this.#loginToken
     this.#loggedOut = false
@@ -370,11 +374,11 @@ abstract class PuppetImpl extends PuppetSkeleton implements Lifecycle {
       [DirtyType.Post]:         (id: string) => this.#cache.post.delete(id),
       [DirtyType.Room]:         (id: string) => this.#cache.room.delete(id),
       [DirtyType.RoomMember]:   (id: string) => this.#cache.roomMember.delete(id),
-      [DirtyType.Unspecified]:  (id: string) => { throw new Error('Unspecified type with id: ' + id) },
+      [DirtyType.Unspecified]:  (id: string) => { throw new GError('Unspecified type with id: ' + id, { code: Code.InvalidArgument }) },
     }
     const dirtyFunc = payloadType !== undefined ? dirtyFuncMap[payloadType] : undefined
     if (!dirtyFunc || payloadId === undefined) {
-      throw new Error(`Unknown or invalid dirty payloadType: ${String(payloadType)} with id: ${String(payloadId)}`)
+      throw new GError(`Unknown or invalid dirty payloadType: ${String(payloadType)} with id: ${String(payloadId)}`, { code: Code.InvalidArgument })
     }
     dirtyFunc(payloadId)
   }
@@ -834,21 +838,21 @@ abstract class PuppetImpl extends PuppetSkeleton implements Lifecycle {
     })
 
     if (Object.keys(query).length < 1) {
-      throw new Error('query must provide at least one key. current query is empty.')
+      throw new GError('query must provide at least one key. current query is empty.', { code: Code.InvalidArgument })
     } else if (Object.keys(query).length > 1) {
-      throw new Error('query only support one key. multi key support is not available now.')
+      throw new GError('query only support one key. multi key support is not available now.', { code: Code.InvalidArgument })
     }
 
     const filterKey = Object.keys(query)[0]!.toLowerCase() as keyof ContactQueryFilter
     const isValid = ['alias', 'id', 'name', 'weixin'].includes(filterKey)
 
     if (!isValid) {
-      throw new Error('key not supported: ' + filterKey)
+      throw new GError('key not supported: ' + filterKey, { code: Code.InvalidArgument })
     }
 
     const filterValue: undefined | string | RegExp = query[filterKey]
     if (!filterValue) {
-      throw new Error('filterValue not found for filterKey: ' + filterKey)
+      throw new GError('filterValue not found for filterKey: ' + filterKey, { code: Code.InvalidArgument })
     }
 
     let filterFunction: ContactPayloadFilterFunction
@@ -857,7 +861,7 @@ abstract class PuppetImpl extends PuppetSkeleton implements Lifecycle {
     } else if (filterValue instanceof RegExp) {
       filterFunction = (payload: ContactPayload) => !!payload[filterKey] && filterValue.test(payload[filterKey]!)
     } else {
-      throw new Error('unsupported filterValue type: ' + typeof filterValue)
+      throw new GError('unsupported filterValue type: ' + typeof filterValue, { code: Code.InvalidArgument })
     }
 
     return filterFunction
@@ -870,7 +874,7 @@ abstract class PuppetImpl extends PuppetSkeleton implements Lifecycle {
 
   contactPayloadCache (contactId: string): undefined | ContactPayload {
     if (!contactId) {
-      throw new Error('no id')
+      throw new GError('no id', { code: Code.InvalidArgument })
     }
     return this.#cache.contact.get(contactId)
   }
@@ -878,7 +882,7 @@ abstract class PuppetImpl extends PuppetSkeleton implements Lifecycle {
   async contactPayload (contactId: string, admittedSignal?: AbortSignal): Promise<ContactPayload> {
     return this.executeOperation(async () => {
       if (!contactId) {
-        throw new Error('no id')
+        throw new GError('no id', { code: Code.InvalidArgument })
       }
 
       const cachedPayload = this.contactPayloadCache(contactId)
@@ -914,17 +918,17 @@ abstract class PuppetImpl extends PuppetSkeleton implements Lifecycle {
     log.verbose('Puppet', 'roomMemberSearch(%s, %s)', roomId, JSON.stringify(query))
 
     if (!this.isLoggedIn) {
-      throw new Error('no puppet.id. need puppet to be login-ed for a search')
+      throw new GError('no puppet.id. need puppet to be login-ed for a search', { code: Code.FailedPrecondition })
     }
     if (!query) {
-      throw new Error('no query')
+      throw new GError('no query', { code: Code.InvalidArgument })
     }
 
     if (typeof query === 'symbol') {
       if (query === YOU) {
         return [ this.currentUserId ]
       }
-      throw new Error('unknown symbol found: ' + String(query))
+      throw new GError('unknown symbol found: ' + String(query), { code: Code.InvalidArgument })
     }
 
     if (!memberIdList) {
@@ -977,7 +981,7 @@ abstract class PuppetImpl extends PuppetSkeleton implements Lifecycle {
       log.verbose('Puppet', 'roomMemberPayload(roomId=%s, memberId=%s)', roomId, memberId)
 
       if (!roomId || !memberId) {
-        throw new Error('no id')
+        throw new GError('no id', { code: Code.InvalidArgument })
       }
 
       const cachedPayload = this.#cache.roomMember.get(roomId)
@@ -988,7 +992,7 @@ abstract class PuppetImpl extends PuppetSkeleton implements Lifecycle {
 
       const rawPayload = await this.roomMemberRawPayload(roomId, memberId)
       if (!rawPayload) {
-        throw new Error('contact(' + memberId + ') is not in the Room(' + roomId + ')')
+        throw new GError('contact(' + memberId + ') is not in the Room(' + roomId + ')', { code: Code.NotFound })
       }
       const payload = await this.roomMemberRawPayloadParser(rawPayload)
 
@@ -1081,21 +1085,21 @@ abstract class PuppetImpl extends PuppetSkeleton implements Lifecycle {
     log.verbose('Puppet', 'roomQueryFilterFactory(%s)', JSON.stringify(query))
 
     if (Object.keys(query).length < 1) {
-      throw new Error('query must provide at least one key. current query is empty.')
+      throw new GError('query must provide at least one key. current query is empty.', { code: Code.InvalidArgument })
     } else if (Object.keys(query).length > 1) {
-      throw new Error('query only support one key. multi key support is not available now.')
+      throw new GError('query only support one key. multi key support is not available now.', { code: Code.InvalidArgument })
     }
 
     const filterKey = Object.keys(query)[0]!.toLowerCase() as keyof RoomQueryFilter
     const isValid = ['topic', 'id'].includes(filterKey)
 
     if (!isValid) {
-      throw new Error('query key unknown: ' + filterKey)
+      throw new GError('query key unknown: ' + filterKey, { code: Code.InvalidArgument })
     }
 
     const filterValue: undefined | string | RegExp = query[filterKey]
     if (!filterValue) {
-      throw new Error('filterValue not found for filterKey: ' + filterKey)
+      throw new GError('filterValue not found for filterKey: ' + filterKey, { code: Code.InvalidArgument })
     }
 
     let filterFunction: RoomPayloadFilterFunction
@@ -1115,7 +1119,7 @@ abstract class PuppetImpl extends PuppetSkeleton implements Lifecycle {
 
   roomPayloadCache (roomId: string): undefined | RoomPayload {
     if (!roomId) {
-      throw new Error('no id')
+      throw new GError('no id', { code: Code.InvalidArgument })
     }
     return this.#cache.room.get(roomId)
   }
@@ -1124,7 +1128,7 @@ abstract class PuppetImpl extends PuppetSkeleton implements Lifecycle {
     return this.executeOperation(async () => {
       log.verbose('Puppet', 'roomPayload(%s)', roomId)
       if (!roomId) {
-        throw new Error('no id')
+        throw new GError('no id', { code: Code.InvalidArgument })
       }
 
       const cachedPayload = this.roomPayloadCache(roomId)
@@ -1161,7 +1165,7 @@ abstract class PuppetImpl extends PuppetSkeleton implements Lifecycle {
     log.verbose('Puppet', 'friendshipSearch("%s")', JSON.stringify(searchQueryFilter))
 
     if (Object.keys(searchQueryFilter).length !== 1) {
-      throw new Error('searchQueryFilter should only include one key for query!')
+      throw new GError('searchQueryFilter should only include one key for query!', { code: Code.InvalidArgument })
     }
 
     if (searchQueryFilter.phone) {
@@ -1173,12 +1177,12 @@ abstract class PuppetImpl extends PuppetSkeleton implements Lifecycle {
       return this.friendshipSearchHandle(searchQueryFilter.handle)
     }
 
-    throw new Error(`unknown key from searchQueryFilter: ${Object.keys(searchQueryFilter).join('')}`)
+    throw new GError(`unknown key from searchQueryFilter: ${Object.keys(searchQueryFilter).join('')}`, { code: Code.InvalidArgument })
   }
 
   friendshipPayloadCache (friendshipId: string): undefined | FriendshipPayload {
     if (!friendshipId) {
-      throw new Error('no id')
+      throw new GError('no id', { code: Code.InvalidArgument })
     }
     return this.#cache.friendship.get(friendshipId)
   }
@@ -1235,7 +1239,7 @@ abstract class PuppetImpl extends PuppetSkeleton implements Lifecycle {
     roomInvitationId: string,
   ): undefined | RoomInvitationPayload {
     if (!roomInvitationId) {
-      throw new Error('no id')
+      throw new GError('no id', { code: Code.InvalidArgument })
     }
     return this.#cache.roomInvitation.get(roomInvitationId)
   }
@@ -1301,7 +1305,7 @@ abstract class PuppetImpl extends PuppetSkeleton implements Lifecycle {
 
   messagePayloadCache (messageId: string): undefined | MessagePayload {
     if (!messageId) {
-      throw new Error('no id')
+      throw new GError('no id', { code: Code.InvalidArgument })
     }
     return this.#cache.message.get(messageId)
   }
@@ -1310,7 +1314,7 @@ abstract class PuppetImpl extends PuppetSkeleton implements Lifecycle {
     return this.executeOperation(async () => {
       log.verbose('Puppet', 'messagePayload(%s)', messageId)
       if (!messageId) {
-        throw new Error('no id')
+        throw new GError('no id', { code: Code.InvalidArgument })
       }
 
       const cachedPayload = this.messagePayloadCache(messageId)
@@ -1365,7 +1369,7 @@ abstract class PuppetImpl extends PuppetSkeleton implements Lifecycle {
     log.verbose('Puppet', 'messageQueryFilterFactory(%s)', JSON.stringify(query))
 
     if (Object.keys(query).length <= 0) {
-      throw new Error('query empty')
+      throw new GError('query empty', { code: Code.InvalidArgument })
     }
 
     const filterFunctionList: MessagePayloadFilterFunction[] = []
@@ -1374,7 +1378,7 @@ abstract class PuppetImpl extends PuppetSkeleton implements Lifecycle {
     for (const filterKey of filterKeyList) {
       const filterValue = query[filterKey]
       if (!filterValue) {
-        throw new Error('filterValue not found for filterKey: ' + filterKey)
+        throw new GError('filterValue not found for filterKey: ' + filterKey, { code: Code.InvalidArgument })
       }
 
       let filterFunction: MessagePayloadFilterFunction
@@ -1422,7 +1426,7 @@ abstract class PuppetImpl extends PuppetSkeleton implements Lifecycle {
         case sayableTypes.Post:
           return this.messageSendPost(conversationId, sayable.payload)
         default:
-          throw new Error('unsupported sayable payload: ' + JSON.stringify(sayable))
+          throw new GError('unsupported sayable payload: ' + JSON.stringify(sayable), { code: Code.InvalidArgument })
       }
     })
   }
@@ -1460,7 +1464,7 @@ abstract class PuppetImpl extends PuppetSkeleton implements Lifecycle {
 
   postPayloadCache (postId: string): undefined | PostPayload {
     if (!postId) {
-      throw new Error('no id')
+      throw new GError('no id', { code: Code.InvalidArgument })
     }
     return this.#cache.post.get(postId)
   }
@@ -1469,7 +1473,7 @@ abstract class PuppetImpl extends PuppetSkeleton implements Lifecycle {
     return this.executeOperation(async () => {
       log.verbose('Puppet', 'postPayload(%s)', postId)
       if (!postId) {
-        throw new Error('no id')
+        throw new GError('no id', { code: Code.InvalidArgument })
       }
 
       const cachedPayload = this.postPayloadCache(postId)
