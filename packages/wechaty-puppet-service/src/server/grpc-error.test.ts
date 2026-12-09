@@ -8,6 +8,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { Code, ConnectError } from '@connectrpc/connect'
 import { fromConnectError } from 'gerror-connect'
+import { DEFAULT_MAX_MESSAGE_BYTES } from 'gerror/limits'
 
 import { serverErrorInterceptor, toConnectError } from './grpc-error.ts'
 
@@ -38,7 +39,8 @@ test('toConnectError() preserves valid gRPC status codes from GError', () => {
   const hugeErr = new Error('x'.repeat(10_000))
   const hugeConnectErr = toConnectError('testHuge', hugeErr)
   assert.equal(hugeConnectErr.code, Code.Internal)
-  assert.equal(hugeConnectErr.rawMessage.length, 4096)
+  const hugeBytes = new TextEncoder().encode(hugeConnectErr.rawMessage).byteLength
+  assert.ok(hugeBytes > 0 && hugeBytes <= DEFAULT_MAX_MESSAGE_BYTES, `should bound the message to gerror's limit, got ${hugeBytes} bytes`)
 
   // ConnectError passthrough preserves existing code and details
   const existingConnect = new ConnectError('already-connect', Code.NotFound)
@@ -49,7 +51,7 @@ test('toConnectError() preserves valid gRPC status codes from GError', () => {
   const aggConnect = toConnectError('testAgg', agg)
   assert.equal(aggConnect.code, Code.Internal)
   assert.equal(aggConnect.rawMessage, 'agg-failure')
-  const decodedAgg = fromConnectError(aggConnect).toData()
+  const decodedAgg = fromConnectError(aggConnect).toJSON()
   assert.deepEqual(
     decodedAgg.errors?.map((e) => e.message),
     ['m1', 'm2'],

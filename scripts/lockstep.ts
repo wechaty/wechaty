@@ -16,6 +16,10 @@
  * `check` also verifies that every package comes after the packages it
  * depends on. The release workflow (`.github/workflows/npm.yml`) and
  * `scripts/pack-release.sh` rely on this module.
+ *
+ * `check` also keeps the `SHARED_DEPENDENCIES` (the gerror family) on one
+ * range in every package and on one installed copy in `package-lock.json`
+ * (wechaty/wechaty#3316), because a second copy breaks error identity.
  */
 import { spawnSync } from 'node:child_process'
 import { readFileSync, writeFileSync } from 'node:fs'
@@ -28,6 +32,20 @@ import { fileURLToPath } from 'node:url'
  * its unit test requires the same ranges as wechaty's package.json.
  */
 export const VERSIONED_SOURCES = [ 'packages/wechaty/src/puppet-config.ts' ]
+
+/**
+ * External packages that must behave as one module across the ecosystem:
+ * every workspace that names one of them uses the same range, and the
+ * lockfile installs exactly one copy of each, at the top of the tree.
+ *
+ * GError is the required error class of the ecosystem (wechaty/wechaty#3315).
+ * Its code travels in an instance of the installed copy's class, so a second
+ * copy turns errors from the other copy into `Code.Unknown` (huan/gerror#44).
+ * The three packages release together and require each other at one range.
+ */
+export const SHARED_DEPENDENCIES = [ 'gerror', 'gerror-protobuf', 'gerror-connect' ] as const
+
+const isShared = (name: string): boolean => (SHARED_DEPENDENCIES as readonly string[]).includes(name)
 
 /** The `'<name>' : '<range>'` entries of `name` in a source file. */
 const sourceEntry = (name: string) => new RegExp(`('${name.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}'\\s*:\\s*')([^']*)(')`, 'g')
@@ -67,12 +85,16 @@ export function loadWorkspaces (root = ROOT): Workspace[] {
  * Everything that breaks lockstep, as readable messages (empty when none):
  * a version that differs from the first package's, an internal dependency
  * range other than `^<version>`, a package listed before one it depends on,
- * or (with `root`) a `VERSIONED_SOURCES` entry with another range.
+ * a `SHARED_DEPENDENCIES` range other than the first one found, or (with
+ * `root`) a `VERSIONED_SOURCES` entry with another range and the
+ * `lockfileProblems()` of `root`.
  */
 export function lockstepProblems (workspaces: Workspace[], root?: string): string[] {
   const problems: string[] = []
   const version = workspaces[0]!.manifest.version
   const names = workspaces.map(workspace => workspace.manifest.name)
+  // The first range found, in workspace and field order, is the reference.
+  let sharedRange: string | undefined
 
   workspaces.forEach(({ manifest }, index) => {
     if (manifest.version !== version) {
@@ -80,6 +102,13 @@ export function lockstepProblems (workspaces: Workspace[], root?: string): strin
     }
     for (const field of DEPENDENCY_FIELDS) {
       for (const [ dependency, range ] of Object.entries(manifest[field] ?? {})) {
+        if (isShared(dependency)) {
+          sharedRange ??= range
+          if (range !== sharedRange) {
+            problems.push(`${manifest.name} ${field}.${dependency} is "${range}", not "${sharedRange}" like the other ${SHARED_DEPENDENCIES.join(', ')} ranges`)
+          }
+          continue
+        }
         const dependencyIndex = names.indexOf(dependency)
         if (dependencyIndex < 0) {
           continue
@@ -104,6 +133,34 @@ export function lockstepProblems (workspaces: Workspace[], root?: string): strin
             problems.push(`${file} lists ${name} at "${range}", not "^${version}"`)
           }
         }
+      }
+    }
+    problems.push(...lockfileProblems(workspaces, root))
+  }
+  return problems
+}
+
+/**
+ * The `SHARED_DEPENDENCIES` that `root`'s `package-lock.json` installs more
+ * than once, or not at the top of the tree, as readable messages. A package
+ * that no workspace names may be absent; a nested copy is always reported,
+ * even of the same version, because each copy has its own `GError` class.
+ */
+export function lockfileProblems (workspaces: Workspace[], root: string): string[] {
+  const { packages = {} } = readJson(join(root, 'package-lock.json')) as {
+    packages?: Record<string, { version?: string }>
+  }
+  const named = new Set(workspaces.flatMap(({ manifest }) =>
+    DEPENDENCY_FIELDS.flatMap(field => Object.keys(manifest[field] ?? {}))))
+  const problems: string[] = []
+  for (const name of SHARED_DEPENDENCIES) {
+    const top = `node_modules/${name}`
+    if (named.has(name) && packages[top] === undefined) {
+      problems.push(`package-lock.json does not install ${name} at ${top}`)
+    }
+    for (const [ path, entry ] of Object.entries(packages)) {
+      if (path !== top && path.endsWith(`/${top}`)) {
+        problems.push(`package-lock.json installs a second ${name} (${entry.version ?? 'unknown version'}) at ${path}`)
       }
     }
   }

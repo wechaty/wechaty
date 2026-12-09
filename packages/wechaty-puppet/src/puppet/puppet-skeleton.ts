@@ -49,42 +49,13 @@ import {
   WechatyEvent,
 }                                 from './events.ts'
 
-const utf8Encoder = new TextEncoder()
-const utf8Decoder = new TextDecoder('utf-8', { fatal: false })
-
-/**
- * Truncates `text` to at most `maxBytes` UTF-8 bytes without splitting a
- * multi-byte UTF-8 sequence.
- */
-function truncateUtf8Bytes (text: string, maxBytes: number): string {
-  const bytes = utf8Encoder.encode(text)
-  if (bytes.byteLength <= maxBytes) {
-    return text
-  }
-  let end = maxBytes
-  if (end > 0 && (bytes[end - 1]! & 0x80) !== 0) {
-    let lead = end - 1
-    while (lead > 0 && (bytes[lead]! & 0xc0) === 0x80) {
-      lead -= 1
-    }
-    const leadByte = bytes[lead]!
-    const seqLen =
-      (leadByte & 0xe0) === 0xc0 ? 2 :
-      (leadByte & 0xf0) === 0xe0 ? 3 :
-      (leadByte & 0xf8) === 0xf0 ? 4 : 1
-    if (lead + seqLen > maxBytes) {
-      end = lead
-    }
-  }
-  return utf8Decoder.decode(bytes.subarray(0, end))
-}
-
 /**
  * Normalizes an arbitrary error value or error payload into an `EventErrorPayload`
- * containing a stringified GError JSON object.
+ * whose `gerror` is a `GErrorJSON` string.
  *
- * Falls back to a 4096-byte UTF-8 truncated message-only `GError` if
- * `JSON.stringify(gerr)` throws `RangeError` on oversized errors.
+ * Size is bounded by gerror itself: since 2.1.0, `JSON.stringify(gerror)`
+ * degrades an oversized error (keeping its code, truncating the message to
+ * gerror's UTF-8 message limit and dropping details) instead of throwing.
  *
  * @param error - Error instance, existing EventErrorPayload, or arbitrary error value.
  * @returns Canonical EventErrorPayload containing serialized GError.
@@ -100,14 +71,8 @@ function normalizeErrorPayload (error: unknown): EventErrorPayload {
     gerr = GError.from(error)
   }
 
-  try {
-    return {
-      gerror: JSON.stringify(gerr),
-    }
-  } catch {
-    return {
-      gerror: JSON.stringify(new GError(truncateUtf8Bytes(gerr.message, 4096), { code: gerr.code })),
-    }
+  return {
+    gerror: JSON.stringify(gerr),
   }
 }
 
