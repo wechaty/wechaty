@@ -65,7 +65,7 @@ describe('async-error helpers', () => {
     )
   })
 
-  it('parseGErrorPayload parses JSON GErrorData strings and falls back safely', () => {
+  it('parseGErrorPayload decodes GErrorJSON strings and objects and falls back safely', () => {
     const orig = new GError('not found', { code: Code.NotFound })
     assert.equal(parseGErrorPayload(orig), orig)
 
@@ -78,9 +78,13 @@ describe('async-error helpers', () => {
     assert.equal(plain.code, Code.Unknown)
     assert.equal(plain.message, 'plain message')
 
-    const dataObj = new GError('from data obj', { code: Code.PermissionDenied }).toData()
-    const fromDataObj = parseGErrorPayload(dataObj)
-    assert.equal(fromDataObj.code, Code.PermissionDenied)
-    assert.equal(fromDataObj.message, 'from data obj')
+    const json = new GError('from json obj', { code: Code.PermissionDenied }).toJSON()
+    const fromJsonObj = parseGErrorPayload(json)
+    assert.equal(fromJsonObj.code, Code.PermissionDenied)
+    assert.equal(fromJsonObj.message, 'from json obj')
+
+    const legacy = parseGErrorPayload({ message: 'legacy payload' })
+    assert.equal(GError.isGError(legacy), true, 'should normalize a non-GErrorJSON object instead of throwing')
+    assert.equal(legacy.code, Code.Unknown)
   })
 })

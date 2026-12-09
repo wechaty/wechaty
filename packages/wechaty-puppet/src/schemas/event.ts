@@ -83,7 +83,7 @@ export interface EventDongPayload {
 }
 
 /**
- * GError.stringify-ed string
+ * `gerror` holds a `GErrorJSON` string: `JSON.stringify(gerror)`, read back with `GError.fromJSON()`.
  *  @see https://github.com/huan/gerror
  *
  * TODO: remove `?` on `gerror` after Dec 31, 2022

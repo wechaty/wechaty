@@ -1,6 +1,7 @@
 /**
  * Tests for the lockstep version checks and bump in `scripts/lockstep.ts`,
- * on temporary workspace fixtures and on this repository itself.
+ * including the single gerror range and copy (wechaty/wechaty#3316), on
+ * temporary workspace fixtures and on this repository itself.
  */
 import assert from 'node:assert/strict'
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -10,6 +11,7 @@ import { test, type TestContext } from 'node:test'
 
 import {
   assertVersion,
+  lockfileProblems,
   loadWorkspaces,
   lockstepProblems,
   ROOT,
@@ -24,13 +26,15 @@ const workspace = (name: string, version: string, fields: Partial<Workspace['man
 })
 
 /**
- * A temporary monorepo with `workspaces` and the `VERSIONED_SOURCES` files
- * (each holding `source`), removed when the test ends.
+ * A temporary monorepo with `workspaces`, a `package-lock.json` whose
+ * `packages` are `lockPackages`, and the `VERSIONED_SOURCES` files (each
+ * holding `source`), removed when the test ends.
  */
-function fixture (t: TestContext, workspaces: Workspace[], source = ''): string {
+function fixture (t: TestContext, workspaces: Workspace[], source = '', lockPackages: Record<string, object> = {}): string {
   const root = mkdtempSync(join(tmpdir(), 'wechaty-lockstep-'))
   t.after(() => rmSync(root, { force: true, recursive: true }))
   writeFileSync(join(root, 'package.json'), JSON.stringify({ workspaces: workspaces.map(w => w.dir) }))
+  writeFileSync(join(root, 'package-lock.json'), JSON.stringify({ lockfileVersion: 3, packages: lockPackages }))
   for (const { dir, manifest } of workspaces) {
     mkdirSync(join(root, dir), { recursive: true })
     writeFileSync(join(root, dir, 'package.json'), JSON.stringify(manifest, null, 2) + '\n')
@@ -62,6 +66,42 @@ test('lockstepProblems() reports versions, ranges and order', () => {
     'a comes before its dependency b in the workspaces list',
     'b is at 1.0.1, not 1.0.0',
     'b peerDependencies.a is "^0.9.0", not "^1.0.0"',
+  ])
+})
+
+test('this repository installs one copy of each shared dependency', () => {
+  assert.deepEqual(lockfileProblems(loadWorkspaces(), ROOT), [])
+})
+
+test('lockstepProblems() requires one range for the gerror family', () => {
+  assert.deepEqual(lockstepProblems([
+    workspace('a', '1.0.0', { dependencies: { gerror: '^2.1.0' } }),
+    workspace('b', '1.0.0', { dependencies: { 'gerror': '^2.1.0', 'gerror-connect': '^2.1.0', 'gerror-protobuf': '^2.1.0' } }),
+  ]), [])
+  assert.deepEqual(lockstepProblems([
+    workspace('a', '1.0.0', { dependencies: { gerror: '^2.1.0' } }),
+    workspace('b', '1.0.0', { dependencies: { gerror: '2.1.0' }, peerDependencies: { 'gerror-connect': '^2.2.0' } }),
+  ]), [
+    'b dependencies.gerror is "2.1.0", not "^2.1.0" like the other gerror, gerror-protobuf, gerror-connect ranges',
+    'b peerDependencies.gerror-connect is "^2.2.0", not "^2.1.0" like the other gerror, gerror-protobuf, gerror-connect ranges',
+  ])
+})
+
+test('lockstepProblems() reports nested and missing copies of the gerror family', t => {
+  const workspaces = [
+    workspace('a', '1.0.0', { dependencies: { 'gerror': '^2.1.0', 'gerror-connect': '^2.1.0' } }),
+  ]
+  const root = fixture(t, workspaces, '', {
+    'node_modules/gerror': { version: '2.1.0' },
+    'packages/a/node_modules/gerror': { version: '2.1.0' },
+    'packages/a/node_modules/gerror-connect': { version: '2.1.0' },
+    'node_modules/other/node_modules/gerror': { version: '2.0.0' },
+  })
+  assert.deepEqual(lockstepProblems(loadWorkspaces(root), root), [
+    'package-lock.json installs a second gerror (2.1.0) at packages/a/node_modules/gerror',
+    'package-lock.json installs a second gerror (2.0.0) at node_modules/other/node_modules/gerror',
+    'package-lock.json does not install gerror-connect at node_modules/gerror-connect',
+    'package-lock.json installs a second gerror-connect (2.1.0) at packages/a/node_modules/gerror-connect',
   ])
 })
 

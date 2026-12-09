@@ -167,6 +167,12 @@ the others at `^<version>`. `node scripts/lockstep.ts check` (also a unit test
 in `scripts/`) fails when a version or range drifts, or when the root
 `workspaces` list stops being a valid build order.
 
+The same check keeps the gerror family (`gerror`, `gerror-protobuf`,
+`gerror-connect`) on one range in every package and on one hoisted copy in
+`package-lock.json` ([#3316](https://github.com/wechaty/wechaty/issues/3316)):
+a second copy has its own `GError` class and turns its errors into
+`Code.Unknown`. To upgrade gerror, change the range in every package at once.
+
 There is no Git hook. To release, bump every package in a pull request:
 
 ```sh

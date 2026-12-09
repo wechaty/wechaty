@@ -50,6 +50,9 @@ export function wrapAsyncError (onError: WrapAsyncCallback): WrapAsync {
 
 /**
  * Error thrown when `timeoutPromise()` exceeds its timeout budget.
+ *
+ * `code` is passed through `super()` on purpose: since gerror 2.1.0 `code` is
+ * a read-only own property, so a subclass must not redeclare it as a field.
  */
 export class TimeoutPromiseGError extends GError {
 
@@ -87,25 +90,20 @@ export function timeoutPromise<T> (
 }
 
 /**
- * Parses a serialized `GErrorData` JSON string, plain `GErrorData` object, or
- * normalizes an arbitrary runtime value into a `GError`.
+ * Turns an error payload into a `GError`: the same instance for a `GError`,
+ * a decoded error for a `GErrorJSON` value (a `JSON.stringify(gerror)` string
+ * or a `gerror.toJSON()` object), and `GError.from(raw)` for anything else,
+ * so a plain message string or a legacy payload never throws.
  */
 export function parseGErrorPayload (raw: unknown): GError {
   if (GError.isGError(raw)) {
     return raw
   }
-  if (typeof raw === 'string') {
+  if (typeof raw === 'string' || (typeof raw === 'object' && raw !== null)) {
     try {
-      return GError.parse(raw)
+      return GError.fromJSON(raw)
     } catch {
-      return GError.from(raw)
-    }
-  }
-  if (typeof raw === 'object' && raw !== null && 'version' in raw) {
-    try {
-      return GError.fromData(raw)
-    } catch {
-      return GError.from(raw)
+      // Not a GErrorJSON value: keep it as the message or the cause.
     }
   }
   return GError.from(raw)

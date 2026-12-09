@@ -85,7 +85,7 @@ test('registers every puppet event once and keeps reset unhandled', async () => 
   }
 })
 
-test('error event parses serialized GErrorData and forwards legacy error payloads', async () => {
+test('error event parses serialized GErrorJSON and forwards legacy error payloads', async () => {
   const puppet = new PuppetMock()
   const { dependencies, errorList } = createBridgeTestContext()
 
