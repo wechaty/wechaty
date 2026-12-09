@@ -418,3 +418,59 @@ test('a server that asks for an update as the connection opens still gets sys fi
   assert.deepEqual(names(io.socket.sent), [ 'sys', 'login' ])
   await io.stop()
 })
+
+test('login and logout forward the contact payload they await, not the promise the listener was given', async () => {
+  const bot = new FakeWechaty()
+  const io = testIo(bot)
+  await io.start()
+
+  bot.emit('login', { id: 'me' })
+  await flush()
+  assert.deepEqual(io.socket.sent.at(-1), { name: 'login', payload: { id: 'me' } })
+
+  bot.emit('logout', { contact: { id: 'me' } })
+  await flush()
+  assert.deepEqual(io.socket.sent.at(-1), { name: 'logout', payload: { id: 'me' } })
+
+  await io.stop()
+})
+
+test('an event emitted while login still fetches its payload waits behind it, in emission order', async () => {
+  const bot = new FakeWechaty()
+  const io = testIo(bot)
+  await io.start()
+
+  let release: () => void = () => {}
+  bot.puppet.contactPayload = (id: string) => new Promise<{ id: string }>(resolve => {
+    release = () => resolve({ id })
+  })
+
+  bot.emit('login', { id: 'me' })
+  bot.emit('heartbeat', 'beat')
+  await flush()
+  assert.deepEqual(names(io.socket.sent), [ 'sys' ], 'the heartbeat does not overtake the pending login payload')
+
+  release()
+  await flush()
+  assert.deepEqual(names(io.socket.sent), [ 'sys', 'login', 'heartbeat' ])
+  assert.deepEqual(io.socket.sent[1], { name: 'login', payload: { id: 'me' } })
+
+  await io.stop()
+})
+
+test('a login whose payload fails is dropped, and the events after it are still forwarded', async () => {
+  const bot = new FakeWechaty()
+  const io = testIo(bot)
+  await io.start()
+
+  bot.puppet.contactPayload = async () => {
+    throw new Error('puppet unavailable')
+  }
+
+  bot.emit('login', { id: 'me' })
+  bot.emit('heartbeat', 'beat')
+  await flush()
+  assert.deepEqual(names(io.socket.sent), [ 'sys', 'heartbeat' ], 'no login event with an empty payload')
+
+  await io.stop()
+})

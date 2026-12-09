@@ -177,6 +177,12 @@ export class Io extends AsyncLifecycle {
   /** Removes the bot listeners; set while they are attached (see `hookWechaty`). */
   #unhookWechaty: (() => void) | undefined
   /**
+   * The tail of the forward queue. Events enter the buffer in the order the bot
+   * emitted them, even when one of them awaits the puppet for its payload; see
+   * `forward`.
+   */
+  #forwarded: Promise<void> = Promise.resolve()
+  /**
    * The listeners Io added to each socket, removed by `closeWebSocket` before
    * it closes the socket: the message listener (`openWebSocket`), then the
    * run's `error` and `close` handlers (`watchSocket`).
@@ -340,32 +346,29 @@ export class Io extends AsyncLifecycle {
   private hookWechaty (): () => void {
     log.verbose('Io', 'hookWechaty()')
     const wechaty = this.options.wechaty
-    const forward = (ioEvent: IoEvent) => {
-      this.send(ioEvent).catch(e => log.warn('Io', 'hookWechaty() send(%s) failed: %s', ioEvent.name, (e as Error).message))
-    }
 
     const abortController = new AbortController()
     const { signal } = abortController
 
     wechaty.addEventListener('error', ((event: any) => {
       const error = event.detail ?? event
-      forward({ name: 'error', payload: error })
+      this.forward(() => ({ name: 'error', payload: error }))
     }) as EventListener, { signal })
 
     wechaty.addEventListener('heartbeat', ((event: any) => {
       const data = event.detail ?? event
-      forward({ name: 'heartbeat', payload: { cuid: this.id, data } })
+      this.forward(() => ({ name: 'heartbeat', payload: { cuid: this.id, data } }))
     }) as EventListener, { signal })
 
     wechaty.addEventListener('login', ((event: any) => {
       this.scanPayload = undefined
       const user = event.detail ?? event
-      forward({ name: 'login', payload: wechaty.puppet.contactPayload(user.id) })
+      this.forward(async () => ({ name: 'login', payload: await wechaty.puppet.contactPayload(user.id) }))
     }) as EventListener, { signal })
 
     wechaty.addEventListener('logout', ((event: any) => {
       const user = event.detail?.contact ?? event.detail ?? event
-      forward({ name: 'logout', payload: wechaty.puppet.contactPayload(user.id) })
+      this.forward(async () => ({ name: 'logout', payload: await wechaty.puppet.contactPayload(user.id) }))
     }) as EventListener, { signal })
 
     wechaty.addEventListener('message', ((event: any) => {
@@ -376,11 +379,36 @@ export class Io extends AsyncLifecycle {
     wechaty.addEventListener('scan', ((event: any) => {
       const { qrcode, status } = event.detail ?? event
       this.scanPayload = { ...this.scanPayload, qrcode, status }
-      forward({ name: 'scan', payload: { qrcode, status } } as IoEventScan)
+      this.forward(() => ({ name: 'scan', payload: { qrcode, status } } as IoEventScan))
     }) as EventListener, { signal })
     return () => {
       abortController.abort()
     }
+  }
+
+  /**
+   * Buffer a bot event, in the order the bot emitted it. The event is a factory
+   * because a listener such as `login` awaits the puppet for its payload: queueing
+   * the work, not a promise that may reject before it is awaited, keeps a failed
+   * payload from becoming an unhandled rejection.
+   *
+   * Ordering: a later event waits behind an earlier one whose payload is still
+   * pending, so an awaited `login` or `logout` cannot be overtaken. A payload
+   * that fails is logged and its event dropped, and the queue goes on: the next
+   * connection, or a server `update`, asks for the login state again (see
+   * `wsOnMessageAsync`).
+   */
+  private forward (ioEvent: () => IoEvent | Promise<IoEvent>): void {
+    this.#forwarded = this.#forwarded.then(async () => {
+      let event: IoEvent
+      try {
+        event = await ioEvent()
+      } catch (e) {
+        log.warn('Io', 'forward() dropped an event whose payload failed: %s', (e as Error).message)
+        return
+      }
+      this.send(event).catch(e => log.warn('Io', 'forward() send(%s) failed: %s', event.name, (e as Error).message))
+    })
   }
 
   /**
