@@ -70,6 +70,10 @@ test('toConnectError() bounds oversized messages and keeps aggregate members', (
   const huge = toConnectError('testHuge', new Error('x'.repeat(10_000)))
   const hugeBytes = new TextEncoder().encode(huge.rawMessage).byteLength
   assert.ok(hugeBytes > 0 && hugeBytes <= DEFAULT_MAX_MESSAGE_BYTES, `should bound the message to gerror's limit, got ${hugeBytes} bytes`)
+  // Bounded, not failed closed: the fallback Internal / "internal error" would
+  // also fit the size bound, so pin the code and the kept message text.
+  assert.equal(huge.code, Code.Unknown, 'should degrade, not fail closed to Internal')
+  assert.ok(huge.rawMessage.startsWith('x'.repeat(100)), 'should keep a prefix of the original message')
 
   const agg = toConnectError('testAgg', new AggregateError([ new Error('m1'), new Error('m2') ], 'agg-failure'))
   assert.equal(agg.rawMessage, 'agg-failure')
