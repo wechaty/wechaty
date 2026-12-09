@@ -13,16 +13,47 @@
  * in its call runner), so an interceptor cannot change what a call rejects
  * with.
  *
- * Caller aborts keep their identity: when the `signal` in a call's options
- * aborted, the call rejects with that signal's `reason`, never a decoded error.
+ * Caller aborts keep their identity: when a call failed *because* the `signal`
+ * in its options aborted, it rejects with that signal's `reason`, never a
+ * decoded error. A call that failed for another reason keeps its decoded
+ * error even if the caller aborts later, before the failure is handled.
  */
 import type { DescService } from '@bufbuild/protobuf'
-import { type CallOptions, type Client, ConnectError, createClient, type Transport } from '@connectrpc/connect'
+import {
+  type CallOptions,
+  type Client,
+  Code as ConnectCode,
+  ConnectError,
+  createClient,
+  type Transport,
+} from '@connectrpc/connect'
 import { fromConnectError } from 'gerror-connect'
 
 /**
- * Maps one call failure: the caller's abort reason as is, a `ConnectError`
- * decoded into a `GError`, anything else unchanged.
+ * Whether `error` is how Connect surfaces an abort of `signal`
+ * (`ConnectError.from(reason, Code.Canceled)` in its call runner): the reason
+ * itself when it is a `ConnectError`, a `Canceled` `ConnectError` whose
+ * `cause` is the reason, or a bare `Canceled` one for an `AbortError` /
+ * `TimeoutError` reason, which Connect re-creates without a cause.
+ * A failure that merely happened before a late abort matches none of these.
+ */
+function causedByAbort (signal: AbortSignal | undefined, error: unknown): boolean {
+  if (!signal?.aborted) {
+    return false
+  }
+  const reason: unknown = signal.reason
+  if (error === reason) {
+    return true
+  }
+  return error instanceof ConnectError
+    && error.code === ConnectCode.Canceled
+    && (error.cause === reason || error.cause === undefined)
+}
+
+/**
+ * Maps one call failure: the caller's abort reason as is when the abort
+ * caused it (see `causedByAbort`), a `ConnectError` decoded into a `GError`,
+ * anything else unchanged.
  *
  * Decoding uses `onInvalid: 'fallback'`, so a malformed error from a server
  * (an oversized message, invalid details) becomes a bounded `GError` that keeps
@@ -30,8 +61,8 @@ import { fromConnectError } from 'gerror-connect'
  * (`timeoutMs`) is not a caller abort and decodes to `DeadlineExceeded`.
  */
 function decodeFailure (options: CallOptions | undefined, error: unknown): unknown {
-  if (options?.signal?.aborted) {
-    return options.signal.reason
+  if (causedByAbort(options?.signal, error)) {
+    return options!.signal!.reason
   }
   if (error instanceof ConnectError) {
     return fromConnectError(error, { onInvalid: 'fallback' })
