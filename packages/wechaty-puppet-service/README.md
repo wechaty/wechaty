@@ -162,6 +162,12 @@ For Puppet Client:
 1. The local payload cache uses `flash-store` 2: LMDB on Node.js, Deno and Bun,
    IndexedDB in a browser. It does not read an earlier LevelDB cache; the
    payloads are fetched from the server again.
+1. Errors keep their GError code and message across the wire: the server sends
+   a GError's own code (a plain `Error` becomes `Unknown` with its message,
+   `.code` properties are ignored), and client calls reject with the decoded
+   `GError`, not a `ConnectError`. Calls aborted by the caller reject with the
+   signal's `reason`. The server logs caller errors such as `NotFound` at
+   `verbose` and only server faults at `error`.
 
 ### main v1.0 (Oct 29, 2021)
 

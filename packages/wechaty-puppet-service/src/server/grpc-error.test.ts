@@ -1,120 +1,157 @@
 /**
- * Unit tests for `serverErrorInterceptor` and `toConnectError`.
+ * Unit tests for the server error boundary: `toConnectError()`,
+ * `logLevelOf()` and `serverErrorInterceptor()` (wechaty/wechaty#3320).
  *
- * Verifies that unexpected runtime exceptions thrown during unary or streaming
- * RPC execution are caught, logged, and converted into ConnectError with Code.Internal.
+ * The wire keeps a GError's own code and message, a plain Error keeps its
+ * message as `Unknown`, foreign `.code` properties are ignored, and caller
+ * errors are not logged at ERR level. Wire round trips with the client live in
+ * `client/gerror-client.test.ts`.
  */
 import assert from 'node:assert/strict'
-import { test } from 'node:test'
+import { mock, test } from 'node:test'
 import { Code, ConnectError } from '@connectrpc/connect'
+import { Code as GCode, GError } from 'gerror'
 import { fromConnectError } from 'gerror-connect'
 import { DEFAULT_MAX_MESSAGE_BYTES } from 'gerror/limits'
+import { log } from 'wechaty-puppet'
 
-import { serverErrorInterceptor, toConnectError } from './grpc-error.ts'
+import { logLevelOf, serverErrorInterceptor, toConnectError } from './grpc-error.ts'
 
-test('toConnectError() wraps plain errors in Code.Internal ConnectError', () => {
-  const plainError = new Error('database connection lost')
-  const connectErr = toConnectError('testMethod', plainError)
-
-  assert.equal(connectErr.code, Code.Internal, 'error code should be Internal')
-  assert.equal(connectErr.rawMessage, 'database connection lost', 'error message should match')
-})
-
-test('toConnectError() preserves valid gRPC status codes from GError', () => {
-  const deadlineError = Object.assign(new Error('timeout exceeded'), { code: 4 })
-  const deadlineConnectErr = toConnectError('testTimeout', deadlineError)
-  assert.equal(deadlineConnectErr.code, Code.DeadlineExceeded, 'error code should preserve DeadlineExceeded')
-
-  const invalidArgError = Object.assign(new Error('invalid argument'), { code: 'InvalidArgument' })
-  const invalidArgConnectErr = toConnectError('testArg', invalidArgError)
-  assert.equal(invalidArgConnectErr.code, Code.InvalidArgument, 'error code should preserve InvalidArgument')
-
-  for (const codeVal of Object.values(Code).filter((v): v is Code => typeof v === 'number')) {
-    const expected = codeVal === Code.Unknown ? Code.Internal : codeVal
-    const err = Object.assign(new Error(`code-${codeVal}`), { code: codeVal })
-    assert.equal(toConnectError('testAll', err).code, expected)
+/**
+ * Runs `fn` with `log.verbose`, `log.warn` and `log.error` replaced by spies,
+ * and returns the calls by level. The spies are restored afterwards.
+ */
+function withLogSpy (fn: () => void | Promise<void>) {
+  const spies = {
+    verbose: mock.method(log, 'verbose', () => {}),
+    warn: mock.method(log, 'warn', () => {}),
+    error: mock.method(log, 'error', () => {}),
   }
+  const calls = () => ({
+    verbose: spies.verbose.mock.callCount(),
+    warn: spies.warn.mock.callCount(),
+    error: spies.error.mock.callCount(),
+  })
+  const restore = () => Object.values(spies).forEach(spy => spy.mock.restore())
+  return { calls, restore, run: async () => { try { await fn() } finally { restore() } } }
+}
 
-  // Oversized error messages (> 8192B) must fall back to truncated ConnectError without throwing
-  const hugeErr = new Error('x'.repeat(10_000))
-  const hugeConnectErr = toConnectError('testHuge', hugeErr)
-  assert.equal(hugeConnectErr.code, Code.Internal)
-  const hugeBytes = new TextEncoder().encode(hugeConnectErr.rawMessage).byteLength
+/** Runs `fn` with the log silenced: these tests convert server faults on purpose. */
+function quietly (fn: () => void): void {
+  const level = log.level()
+  log.level('silent')
+  try {
+    fn()
+  } finally {
+    log.level(level)
+  }
+}
+
+test('toConnectError() keeps a GError code and message on the wire', () => quietly(() => {
+  for (const code of Object.values(Code).filter((v): v is Code => typeof v === 'number')) {
+    const connectErr = toConnectError('testAll', new GError(`code-${code}`, { code: code as number as GCode }))
+    assert.equal(connectErr.code, code, `should keep ${Code[code]}, Unknown included`)
+    assert.equal(connectErr.rawMessage, `code-${code}`)
+  }
+}))
+
+test('toConnectError() keeps a plain Error message as Code.Unknown and ignores foreign .code properties', () => quietly(() => {
+  const plain = toConnectError('testPlain', new Error('database connection lost'))
+  assert.equal(plain.code, Code.Unknown)
+  assert.equal(plain.rawMessage, 'database connection lost', 'should not fail closed to "internal error"')
+
+  for (const code of [ 'ECONNRESET', 'ERR_LIFECYCLE_TIMEOUT', 'InvalidArgument', 5 ]) {
+    const err = toConnectError('testForeign', Object.assign(new Error('x'), { code }))
+    assert.equal(err.code, Code.Unknown, `should ignore .code ${JSON.stringify(code)}`)
+  }
+}))
+
+test('toConnectError() bounds oversized messages and keeps aggregate members', () => quietly(() => {
+  const huge = toConnectError('testHuge', new Error('x'.repeat(10_000)))
+  const hugeBytes = new TextEncoder().encode(huge.rawMessage).byteLength
   assert.ok(hugeBytes > 0 && hugeBytes <= DEFAULT_MAX_MESSAGE_BYTES, `should bound the message to gerror's limit, got ${hugeBytes} bytes`)
 
-  // ConnectError passthrough preserves existing code and details
-  const existingConnect = new ConnectError('already-connect', Code.NotFound)
-  assert.equal(toConnectError('testPassthrough', existingConnect), existingConnect)
+  const agg = toConnectError('testAgg', new AggregateError([ new Error('m1'), new Error('m2') ], 'agg-failure'))
+  assert.equal(agg.rawMessage, 'agg-failure')
+  assert.deepEqual(fromConnectError(agg).toJSON().errors?.map(e => e.message), [ 'm1', 'm2' ])
+}))
 
-  // AggregateError metadata survives Code.Unknown -> Code.Internal mapping
-  const agg = new AggregateError([new Error('m1'), new Error('m2')], 'agg-failure')
-  const aggConnect = toConnectError('testAgg', agg)
-  assert.equal(aggConnect.code, Code.Internal)
-  assert.equal(aggConnect.rawMessage, 'agg-failure')
-  const decodedAgg = fromConnectError(aggConnect).toJSON()
-  assert.deepEqual(
-    decodedAgg.errors?.map((e) => e.message),
-    ['m1', 'm2'],
-  )
+test('toConnectError() returns a ConnectError as is', () => {
+  const existing = new ConnectError('already-connect', Code.AlreadyExists)
+  assert.equal(toConnectError('testPassthrough', existing), existing)
 })
 
-test('serverErrorInterceptor() converts unary thrown error to Code.Internal', async () => {
-  const interceptor = serverErrorInterceptor()
-  const mockNext = async () => {
-    throw new Error('unary failure')
+test('logLevelOf() logs caller errors at verbose, transient ones at warn and server faults at error', () => {
+  for (const code of [ Code.Canceled, Code.InvalidArgument, Code.NotFound, Code.AlreadyExists, Code.PermissionDenied, Code.FailedPrecondition, Code.OutOfRange, Code.Unimplemented, Code.Unauthenticated ]) {
+    assert.equal(logLevelOf(code), 'verbose', Code[code])
   }
-
-  const intercepted = interceptor(mockNext as any)
-  const fakeReq: any = {
-    method: { name: 'testUnary' },
-    stream: false,
+  for (const code of [ Code.DeadlineExceeded, Code.ResourceExhausted, Code.Aborted ]) {
+    assert.equal(logLevelOf(code), 'warn', Code[code])
   }
-
-  await assert.rejects(
-    async () => intercepted(fakeReq),
-    (err: any) => {
-      assert.ok(err instanceof ConnectError, 'should be instance of ConnectError')
-      assert.equal(err.code, Code.Internal, 'code should be Internal')
-      assert.equal(err.rawMessage, 'unary failure', 'message should be preserved')
-      return true
-    },
-  )
+  for (const code of [ Code.Unknown, Code.Internal, Code.Unavailable, Code.DataLoss ]) {
+    assert.equal(logLevelOf(code), 'error', Code[code])
+  }
 })
 
-test('serverErrorInterceptor() converts streaming thrown error to Code.Internal', async () => {
-  const interceptor = serverErrorInterceptor()
-  async function* failingStream () {
-    yield 'first chunk'
-    throw new Error('streaming failure')
-  }
-
-  const mockNext = async () => ({
-    stream: true,
-    message: failingStream(),
+test('toConnectError() logs a NotFound once at verbose and a server fault once at error', async () => {
+  const spy = withLogSpy(() => {
+    toConnectError('ContactPayload', new GError('no payload found for id x', { code: GCode.NotFound }))
   })
+  await spy.run()
+  assert.deepEqual(spy.calls(), { verbose: 1, warn: 0, error: 0 }, 'a caller error must not be logged at ERR')
 
-  const intercepted = interceptor(mockNext as any)
-  const fakeReq: any = {
-    method: { name: 'testStream' },
-    stream: true,
-  }
+  const fault = withLogSpy(() => {
+    toConnectError('ContactPayload', new Error('database connection lost'))
+  })
+  await fault.run()
+  assert.deepEqual(fault.calls(), { verbose: 0, warn: 0, error: 1 })
+})
 
-  const res: any = await intercepted(fakeReq)
-  assert.ok(res.stream, 'response should be stream')
-
-  const received: string[] = []
-  await assert.rejects(
-    async () => {
-      for await (const chunk of res.message) {
-        received.push(chunk)
-      }
-    },
-    (err: any) => {
-      assert.ok(err instanceof ConnectError, 'stream error should be ConnectError')
-      assert.equal(err.code, Code.Internal, 'stream error code should be Internal')
-      assert.equal(err.rawMessage, 'streaming failure', 'stream error message should match')
+test('serverErrorInterceptor() converts a unary failure', async () => {
+  const level = log.level()
+  log.level('silent')
+  try {
+    const intercepted = serverErrorInterceptor()(async () => {
+      throw new GError('unary failure', { code: GCode.FailedPrecondition })
+    })
+    await assert.rejects(intercepted({ method: { name: 'testUnary' }, stream: false } as any), (err: unknown) => {
+      assert.ok(err instanceof ConnectError)
+      assert.equal(err.code, Code.FailedPrecondition)
+      assert.equal(err.rawMessage, 'unary failure')
       return true
-    },
-  )
-  assert.deepEqual(received, ['first chunk'], 'first chunk should have been received before failure')
+    })
+  } finally {
+    log.level(level)
+  }
+})
+
+test('serverErrorInterceptor() converts a failure during a streaming response after the earlier messages', async () => {
+  const level = log.level()
+  log.level('silent')
+  try {
+    async function * failingStream () {
+      yield 'first chunk'
+      throw new Error('streaming failure')
+    }
+    const intercepted = serverErrorInterceptor()(async () => ({ stream: true, message: failingStream() }) as any)
+    const res: any = await intercepted({ method: { name: 'testStream' }, stream: true } as any)
+
+    const received: string[] = []
+    await assert.rejects(
+      async () => {
+        for await (const chunk of res.message) {
+          received.push(chunk)
+        }
+      },
+      (err: unknown) => {
+        assert.ok(err instanceof ConnectError)
+        assert.equal(err.code, Code.Unknown)
+        assert.equal(err.rawMessage, 'streaming failure')
+        return true
+      },
+    )
+    assert.deepEqual(received, [ 'first chunk' ])
+  } finally {
+    log.level(level)
+  }
 })
