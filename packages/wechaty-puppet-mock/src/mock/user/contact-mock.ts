@@ -2,6 +2,7 @@
  * `ContactMock`: a mocked contact whose `say()` sends messages through its
  * `Mocker`. `mockerifyContactMock()` binds the class to one Mocker.
  */
+import { Code, GError } from 'gerror'
 import * as PUPPET                      from 'wechaty-puppet'
 import { FileBox, type FileBoxInterface }    from 'file-box'
 
@@ -64,7 +65,7 @@ class ContactMock extends ContactEventEmitter {
       return existingContact
     }
 
-    throw new Error(`MockContact.load(): ${id} not exist.`)
+    throw new GError(`MockContact.load(): ${id} not exist.`, { code: Code.NotFound })
   }
 
   static create<T extends typeof ContactMock> (
@@ -73,7 +74,7 @@ class ContactMock extends ContactEventEmitter {
     log.verbose('MockContact', 'static create(%s)', JSON.stringify(payload))
 
     if (this.pool.get(payload.id)) {
-      throw new Error('MockContact id ' + payload.id + ' has already created before. Use `load(' + payload.id + ')` to get it back.')
+      throw new GError('MockContact id ' + payload.id + ' has already created before. Use `load(' + payload.id + ')` to get it back.', { code: Code.AlreadyExists })
     }
 
     // when we call `load()`, `this` should already be extend-ed a child class.

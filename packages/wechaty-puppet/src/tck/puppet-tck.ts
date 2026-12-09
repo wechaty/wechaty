@@ -18,8 +18,24 @@ import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
 
 import { FileBox } from 'file-box'
+import { Code, GError } from 'gerror'
 
 import * as PUPPET from '../mods/mod.ts'
+
+/**
+ * An `assert.rejects()` validator: the rejection is a GError with `code`.
+ * Puppets reject with coded GErrors so callers can branch on the code, and the
+ * code must survive the puppet-service wire (wechaty/wechaty#3320).
+ */
+const rejectsWith = (code: Code, what: string) => (err: unknown): boolean => {
+  assert.ok(GError.isGError(err), `${what}: should reject with a GError, got ${String(err)}`)
+  assert.equal(err.code, code, `${what}: should reject with ${codeName(code)}, got ${codeName(err.code)}: ${err.message}`)
+  return true
+}
+
+/** The name of a gerror `Code`, for assertion messages. */
+const codeName = (code: Code): string =>
+  Object.entries(Code).find(([ , value ]) => value === code)?.[0] ?? String(code)
 
 /**
  * Options for authenticated-mode SPI discovery and optional mock preparation.
@@ -237,8 +253,8 @@ export function runPuppetTCK (options: PuppetTCKOptions): void {
           return
         }
 
-        await assert.rejects(async () => puppet.contactSelfName('tck-x'), 'contactSelfName rejects when logged out')
-        await assert.rejects(async () => puppet.messageSendText('tck-peer', 'hi'), 'messageSendText rejects when logged out')
+        await assert.rejects(async () => puppet.contactSelfName('tck-x'), rejectsWith(Code.FailedPrecondition, 'contactSelfName when logged out'))
+        await assert.rejects(async () => puppet.messageSendText('tck-peer', 'hi'), rejectsWith(Code.FailedPrecondition, 'messageSendText when logged out'))
 
         const contacts = await puppet.contactList()
         const rooms = await puppet.roomList()
@@ -254,11 +270,11 @@ export function runPuppetTCK (options: PuppetTCKOptions): void {
           await puppet.start()
           await discoverAuthenticated(puppet, authConfig)
 
-          await assert.rejects(async () => puppet.contactPayload('non-existent-contact-id'), 'unknown contactId rejects')
-          await assert.rejects(async () => puppet.roomPayload('non-existent-room-id'), 'unknown roomId rejects')
-          await assert.rejects(async () => puppet.messagePayload('non-existent-message-id'), 'unknown messageId rejects')
-          await assert.rejects(async () => puppet.roomInvitationPayload('missing-inv'), 'unknown roomInvitation rejects')
-          await assert.rejects(async () => puppet.friendshipPayload('missing-friendship'), 'unknown friendship rejects')
+          await assert.rejects(async () => puppet.contactPayload('non-existent-contact-id'), rejectsWith(Code.NotFound, 'unknown contactId'))
+          await assert.rejects(async () => puppet.roomPayload('non-existent-room-id'), rejectsWith(Code.NotFound, 'unknown roomId'))
+          await assert.rejects(async () => puppet.messagePayload('non-existent-message-id'), rejectsWith(Code.NotFound, 'unknown messageId'))
+          await assert.rejects(async () => puppet.roomInvitationPayload('missing-inv'), rejectsWith(Code.NotFound, 'unknown roomInvitation'))
+          await assert.rejects(async () => puppet.friendshipPayload('missing-friendship'), rejectsWith(Code.NotFound, 'unknown friendship'))
         })
 
         test('C-PAGINATE-01: invalid pagination inputs and unknown postId reject cleanly', { timeout: testTimeoutMs }, async (t) => {
@@ -268,13 +284,18 @@ export function runPuppetTCK (options: PuppetTCKOptions): void {
           await puppet.start()
           await discoverAuthenticated(puppet, authConfig)
 
+          // Unimplemented marks the Post/Tap SPI as unsupported; otherwise the
+          // input error must carry its own code.
           let unsupported = false
-          const checkNotUnsupported = (err: unknown): boolean => {
-            unsupported ||= err instanceof Error && err.message.includes('Unsupported API')
-            return true
+          const rejectsUnlessUnsupported = (code: Code, what: string) => (err: unknown): boolean => {
+            if (GError.isGError(err) && err.code === Code.Unimplemented) {
+              unsupported = true
+              return true
+            }
+            return rejectsWith(code, what)(err)
           }
-          await assert.rejects(async () => puppet.postSearch({}, { pageSize: 0 }), checkNotUnsupported, 'postSearch rejects pageSize <= 0')
-          await assert.rejects(async () => puppet.tapSearch('missing-post'), checkNotUnsupported, 'tapSearch rejects unknown postId')
+          await assert.rejects(async () => puppet.postSearch({}, { pageSize: 0 }), rejectsUnlessUnsupported(Code.InvalidArgument, 'postSearch with pageSize <= 0'))
+          await assert.rejects(async () => puppet.tapSearch('missing-post'), rejectsUnlessUnsupported(Code.NotFound, 'tapSearch with an unknown postId'))
           if (unsupported) {
             t.skip('Post/Tap SPI not supported')
           }

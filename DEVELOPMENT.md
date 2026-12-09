@@ -173,6 +173,12 @@ The same check keeps the gerror family (`gerror`, `gerror-protobuf`,
 a second copy has its own `GError` class and turns its errors into
 `Code.Unknown`. To upgrade gerror, change the range in every package at once.
 
+Errors are GErrors with a code. `node scripts/plain-errors.ts check` (also a
+unit test in `scripts/`) keeps a per-package count of plain `new Error(` in
+`src/` at or below `.github/plain-error-baselines.json`
+([#3320](https://github.com/wechaty/wechaty/issues/3320)). When you convert
+some, run `node scripts/plain-errors.ts update` to lower the baseline.
+
 There is no Git hook. To release, bump every package in a pull request:
 
 ```sh

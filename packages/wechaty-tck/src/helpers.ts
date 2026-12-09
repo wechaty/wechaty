@@ -7,6 +7,7 @@
  * Node.js 26, Deno 2.9.8, and Chromium browsers.
  */
 
+import { Code, GError } from 'gerror'
 import { types, type Contact, type Message, type Wechaty } from 'wechaty'
 
 import type { WechatyTCKAdapter } from './types.ts'
@@ -48,15 +49,12 @@ export async function withWatchdog<T> (
   }
 }
 
-const UNSUPPORTED_MESSAGE_MARKERS = [
-  'Wechaty Puppet Unsupported API Error.',
-  '[unimplemented]',
-]
-
 /**
- * Runs `fn`; if it throws `UnsupportedError` or a known puppet/ConnectRPC
- * unsupported error (`Wechaty Puppet Unsupported API Error.` or `[unimplemented]`),
- * marks `t.skip(err.message)` instead of failing.
+ * Runs `fn`; if it throws `UnsupportedError` or a GError with
+ * `Code.Unimplemented` (what `throwUnsupportedError()` throws, and what an
+ * unimplemented RPC decodes to through puppet-service), marks
+ * `t.skip(err.message)` instead of failing. It branches on the code, never on
+ * message text.
  */
 export async function skipIfUnsupported (
   t: { skip: (message?: string) => void },
@@ -67,7 +65,7 @@ export async function skipIfUnsupported (
   } catch (err) {
     if (
       err instanceof UnsupportedError ||
-      (err instanceof Error && UNSUPPORTED_MESSAGE_MARKERS.some((m) => err.message.includes(m)))
+      (GError.isGError(err) && err.code === Code.Unimplemented)
     ) {
       t.skip(err.message)
       return

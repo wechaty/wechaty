@@ -55,6 +55,7 @@
   "homepage": "https://github.com/wechaty/wechaty/tree/main/packages/wechaty-tck#readme",
   "dependencies": {
     "file-box": "^2.3.0",
+    "gerror": "^2.1.0",
     "wechaty": "^2.0.0-alpha.21",
     "wechaty-puppet-mock": "^2.0.0-alpha.21"
   },

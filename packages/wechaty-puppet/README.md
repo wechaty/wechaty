@@ -153,6 +153,9 @@ Set the max size for wechaty entities in LRU Cache.
 1. Tests use `node:test` and run under both Node.js and Deno
 1. `gerror` 2.1.0 on a caret range shared by every package; error payloads are `GErrorJSON`
    (`JSON.stringify(gerror)`, read back with `GError.fromJSON()`)
+1. Errors are GErrors with a code: `NotFound` for unknown ids, `FailedPrecondition` when not
+   logged in, `InvalidArgument` for bad queries, and `throwUnsupportedError(detail)` throws
+   `Unimplemented` with the detail in its message. The Puppet TCK asserts these codes
 
 ### master v1.0 - Initial Release
 

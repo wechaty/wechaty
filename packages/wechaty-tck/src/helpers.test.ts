@@ -8,6 +8,7 @@
  * lifecycle contracts across Node.js, Deno, and Chromium.
  */
 
+import { Code, GError } from 'gerror'
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
 
@@ -64,6 +65,19 @@ describe('wechaty-tck helpers', () => {
       throw new UnsupportedError('feature unsupported')
     })
     assert.equal(skippedMsg, 'feature unsupported')
+
+    await skipIfUnsupported({ skip: (msg) => { skippedMsg = msg } }, async () => {
+      throw new GError('postPublish() is not supported', { code: Code.Unimplemented })
+    })
+    assert.equal(skippedMsg, 'postPublish() is not supported', 'should skip on Code.Unimplemented')
+
+    await assert.rejects(
+      skipIfUnsupported({ skip: () => undefined }, async () => {
+        throw new Error('[unimplemented] Wechaty Puppet Unsupported API Error.')
+      }),
+      /Unsupported API/,
+      'should not match on message text',
+    )
 
     await assert.rejects(
       skipIfUnsupported({ skip: () => undefined }, async () => {

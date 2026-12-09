@@ -4,6 +4,7 @@
  * harness independently on both Node.js and Deno.
  */
 
+import { Code, GError } from 'gerror'
 import { FileBox } from 'file-box'
 
 import { PuppetTest } from '../../tests/fixtures/puppet-test/puppet-test.ts'
@@ -68,7 +69,7 @@ class InMemoryTCKPuppet extends PuppetTest {
   }
 
   override async contactSelfName (_name: string): Promise<void> {
-    if (!this.isLoggedIn) throw new Error('not logged in')
+    if (!this.isLoggedIn) throw new GError('not logged in', { code: Code.FailedPrecondition })
   }
 
   override async contactList (): Promise<string[]> {
@@ -77,7 +78,7 @@ class InMemoryTCKPuppet extends PuppetTest {
 
   override async contactRawPayload (id: string): Promise<PUPPET.payloads.Contact> {
     const payload = this.#contacts.get(id)
-    if (!payload) throw new Error(`missing contact ${id}`)
+    if (!payload) throw new GError(`missing contact ${id}`, { code: Code.NotFound })
     return payload
   }
 
@@ -101,7 +102,7 @@ class InMemoryTCKPuppet extends PuppetTest {
 
   override async roomRawPayload (id: string): Promise<PUPPET.payloads.Room> {
     const payload = this.#rooms.get(id)
-    if (!payload) throw new Error(`missing room ${id}`)
+    if (!payload) throw new GError(`missing room ${id}`, { code: Code.NotFound })
     return payload
   }
 
@@ -122,7 +123,7 @@ class InMemoryTCKPuppet extends PuppetTest {
   }
 
   override async roomInvitationRawPayload (id: string): Promise<PUPPET.payloads.RoomInvitation> {
-    throw new Error(`missing invitation ${id}`)
+    throw new GError(`missing invitation ${id}`, { code: Code.NotFound })
   }
 
   override async roomInvitationRawPayloadParser (raw: PUPPET.payloads.RoomInvitation): Promise<PUPPET.payloads.RoomInvitation> {
@@ -130,7 +131,7 @@ class InMemoryTCKPuppet extends PuppetTest {
   }
 
   override async friendshipRawPayload (id: string): Promise<PUPPET.payloads.Friendship> {
-    throw new Error(`missing friendship ${id}`)
+    throw new GError(`missing friendship ${id}`, { code: Code.NotFound })
   }
 
   override async friendshipRawPayloadParser (raw: PUPPET.payloads.Friendship): Promise<PUPPET.payloads.Friendship> {
@@ -139,7 +140,7 @@ class InMemoryTCKPuppet extends PuppetTest {
 
   override async messageRawPayload (id: string): Promise<PUPPET.payloads.Message> {
     const payload = this.#messages.get(id)
-    if (!payload) throw new Error(`missing message ${id}`)
+    if (!payload) throw new GError(`missing message ${id}`, { code: Code.NotFound })
     return payload
   }
 
@@ -149,7 +150,7 @@ class InMemoryTCKPuppet extends PuppetTest {
 
   /** Stores a sent text message and returns its generated ID; requires login. */
   override async messageSendText (conversationId: string, text: string): Promise<string> {
-    if (!this.isLoggedIn) throw new Error('not logged in')
+    if (!this.isLoggedIn) throw new GError('not logged in', { code: Code.FailedPrecondition })
     const id = `msg-${++this.#msgSeq}`
     this.#messages.set(id, {
       id,
@@ -164,7 +165,7 @@ class InMemoryTCKPuppet extends PuppetTest {
 
   /** Stores a sent attachment message and its `FileBox`; requires login. */
   override async messageSendFile (conversationId: string, file: FileBox): Promise<string> {
-    if (!this.isLoggedIn) throw new Error('not logged in')
+    if (!this.isLoggedIn) throw new GError('not logged in', { code: Code.FailedPrecondition })
     const id = `msg-${++this.#msgSeq}`
     this.#files.set(id, file)
     this.#messages.set(id, {
@@ -179,7 +180,7 @@ class InMemoryTCKPuppet extends PuppetTest {
 
   override async messageFile (messageId: string): Promise<FileBox> {
     const f = this.#files.get(messageId)
-    if (!f) throw new Error(`missing file ${messageId}`)
+    if (!f) throw new GError(`missing file ${messageId}`, { code: Code.NotFound })
     return f
   }
 
@@ -205,7 +206,7 @@ class InMemoryTCKPuppet extends PuppetTest {
   }
 
   override async postPublish (): Promise<string> {
-    if (!this.isLoggedIn) throw new Error('not logged in')
+    if (!this.isLoggedIn) throw new GError('not logged in', { code: Code.FailedPrecondition })
     return 'post-1'
   }
 
@@ -215,22 +216,22 @@ class InMemoryTCKPuppet extends PuppetTest {
     pagination?: PUPPET.filters.PaginationRequest,
   ): Promise<PUPPET.filters.PaginationResponse<string[]>> {
     if (pagination?.pageSize !== undefined && pagination.pageSize <= 0) {
-      throw new Error('invalid pageSize')
+      throw new GError('invalid pageSize', { code: Code.InvalidArgument })
     }
     if (pagination?.pageToken !== undefined && !/^\d+$/.test(pagination.pageToken)) {
-      throw new Error('invalid pageToken')
+      throw new GError('invalid pageToken', { code: Code.InvalidArgument })
     }
     return { response: [] }
   }
 
   override async tap (): Promise<void | boolean> {
-    if (!this.isLoggedIn) throw new Error('not logged in')
+    if (!this.isLoggedIn) throw new GError('not logged in', { code: Code.FailedPrecondition })
     return true
   }
 
   /** Rejects lookups for unknown post IDs so TCK error-boundary checks pass. */
   override async tapSearch (): Promise<PUPPET.filters.PaginationResponse<Record<PUPPET.types.Tap, { contactId: string[]; timestamp: number[] }>>> {
-    throw new Error('missing post')
+    throw new GError('missing post', { code: Code.NotFound })
   }
 
 }

@@ -63,7 +63,8 @@
   "homepage": "https://github.com/wechaty/wechaty/tree/main/packages/wechaty-puppet-mock#readme",
   "dependencies": {
     "@faker-js/faker": "^10.6.0",
-    "file-box": "^2.3.0"
+    "file-box": "^2.3.0",
+    "gerror": "^2.1.0"
   },
   "peerDependencies": {
     "wechaty-puppet": "^2.0.0-alpha.21"

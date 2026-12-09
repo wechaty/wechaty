@@ -5,6 +5,7 @@
  * attached puppet's scan and login; a stored message is emitted as a
  * `message` event on its room, talker and listener mocks.
  */
+import { Code, GError } from 'gerror'
 import * as PUPPET  from 'wechaty-puppet'
 
 import type { PuppetMock } from '../puppet-mock.ts'
@@ -74,14 +75,14 @@ class Mocker {
 
   set puppet (puppet: PuppetMock) {
     if (this._puppet) {
-      throw new Error('puppet has already been set before. can not be set twice.')
+      throw new GError('puppet has already been set before. can not be set twice.', { code: Code.FailedPrecondition })
     }
     this._puppet = puppet
   }
 
   get puppet () {
     if (!this._puppet) {
-      throw new Error('puppet has not been set yet, cannot be used.')
+      throw new GError('puppet has not been set yet, cannot be used.', { code: Code.FailedPrecondition })
     }
     return this._puppet
   }
@@ -347,7 +348,7 @@ class Mocker {
 
     const total = contactIdList.length + roomIdList.length
     if (total <= 0) {
-      throw new Error('no conversation found: 0 contact & 0 room!')
+      throw new GError('no conversation found: 0 contact & 0 room!', { code: Code.FailedPrecondition })
     }
 
     const pickContact = contactIdList.length / total
@@ -361,7 +362,7 @@ class Mocker {
     }
 
     if (!conversation) {
-      throw new Error('no conversation')
+      throw new GError('no conversation', { code: Code.FailedPrecondition })
     }
     return conversation
   }
@@ -468,7 +469,7 @@ class Mocker {
 
     payload = this.cacheContactPayload.get(id)
     if (!payload) {
-      throw new Error('no payload found for id ' + id)
+      throw new GError('no payload found for id ' + id, { code: Code.NotFound })
     }
     return payload
   }
@@ -486,7 +487,7 @@ class Mocker {
 
     payload = this.cacheRoomPayload.get(id)
     if (!payload) {
-      throw new Error('no payload found for id ' + id)
+      throw new GError('no payload found for id ' + id, { code: Code.NotFound })
     }
     return payload
   }
@@ -511,7 +512,7 @@ class Mocker {
 
     payload = this.cacheMessagePayload.get(id)
     if (!payload) {
-      throw new Error('no payload found for id ' + id)
+      throw new GError('no payload found for id ' + id, { code: Code.NotFound })
     }
     return payload
   }

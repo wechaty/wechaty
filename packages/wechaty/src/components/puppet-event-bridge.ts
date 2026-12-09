@@ -11,6 +11,7 @@ import {
   WechatyEvent,
 } from 'wechaty-puppet'
 import {
+  Code,
   GError,
 }                   from 'gerror'
 
@@ -143,7 +144,7 @@ function registerPuppetEventBridge (
           try {
             const contact = await dependencies.contactSelfFind(payload.contactId)
             if (!contact) {
-              throw new Error('no contact found for id: ' + payload.contactId)
+              throw new GError('no contact found for id: ' + payload.contactId, { code: Code.NotFound })
             }
             dispatchBridgeEvent(dependencies, 'login', contact)
           } catch (e) {
@@ -176,7 +177,7 @@ function registerPuppetEventBridge (
           try {
             const msg = await dependencies.messageFind(payload.messageId)
             if (!msg) {
-              dependencies.emitError(GError.from('message not found for id: ' + payload.messageId))
+              dependencies.emitError(new GError('message not found for id: ' + payload.messageId, { code: Code.NotFound }))
               return
             }
 
@@ -190,7 +191,7 @@ function registerPuppetEventBridge (
             } else if (listener) {
               listener.emit('message', msg)
             } else {
-              dependencies.emitError(GError.from('message without room and listener'))
+              dependencies.emitError(new GError('message without room and listener', { code: Code.Internal }))
             }
           } catch (e) {
             dependencies.emitError(GError.from(e))
@@ -203,7 +204,7 @@ function registerPuppetEventBridge (
           try {
             const post = await dependencies.postFind(payload.postId)
             if (!post) {
-              dependencies.emitError(GError.from('post not found for id: ' + payload.postId))
+              dependencies.emitError(new GError('post not found for id: ' + payload.postId, { code: Code.NotFound }))
               return
             }
 
@@ -235,7 +236,7 @@ function registerPuppetEventBridge (
           try {
             const room = await dependencies.roomFind(payload.roomId)
             if (!room) {
-              throw new Error('no room found for id: ' + payload.roomId)
+              throw new GError('no room found for id: ' + payload.roomId, { code: Code.NotFound })
             }
             await room.sync()
 
@@ -247,7 +248,7 @@ function registerPuppetEventBridge (
 
             const inviter = await dependencies.contactFind(payload.inviterId)
             if (!inviter) {
-              throw new Error('no inviter found for id: ' + payload.inviterId)
+              throw new GError('no inviter found for id: ' + payload.inviterId, { code: Code.NotFound })
             }
 
             const date = timestampToDate(payload.timestamp)
@@ -265,7 +266,7 @@ function registerPuppetEventBridge (
           try {
             const room = await dependencies.roomFind(payload.roomId)
             if (!room) {
-              throw new Error('no room found for id: ' + payload.roomId)
+              throw new GError('no room found for id: ' + payload.roomId, { code: Code.NotFound })
             }
 
             /**
@@ -280,7 +281,7 @@ function registerPuppetEventBridge (
 
             const remover = await dependencies.contactFind(payload.removerId)
             if (!remover) {
-              throw new Error('no remover found for id: ' + payload.removerId)
+              throw new GError('no remover found for id: ' + payload.removerId, { code: Code.NotFound })
             }
             const date = timestampToDate(payload.timestamp)
 
@@ -303,13 +304,13 @@ function registerPuppetEventBridge (
           try {
             const room = await dependencies.roomFind(payload.roomId)
             if (!room) {
-              throw new Error('no room found for id: ' + payload.roomId)
+              throw new GError('no room found for id: ' + payload.roomId, { code: Code.NotFound })
             }
             await room.sync()
 
             const changer = await dependencies.contactFind(payload.changerId)
             if (!changer) {
-              throw new Error('no changer found for id: ' + payload.changerId)
+              throw new GError('no changer found for id: ' + payload.changerId, { code: Code.NotFound })
             }
             const date = timestampToDate(payload.timestamp)
 
@@ -358,7 +359,7 @@ function registerPuppetEventBridge (
 
               case PUPPET.types.Payload.Unspecified:
               default:
-                throw new Error('unknown payload type: ' + payloadType)
+                throw new GError('unknown payload type: ' + payloadType, { code: Code.InvalidArgument })
             }
           } catch (e) {
             dependencies.emitError(GError.from(e))

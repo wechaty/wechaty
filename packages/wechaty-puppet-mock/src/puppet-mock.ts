@@ -22,6 +22,7 @@
  *   limitations under the License.
  *
  */
+import { Code, GError } from 'gerror'
 import * as PUPPET  from 'wechaty-puppet'
 import {
   FileBox,
@@ -155,7 +156,7 @@ class PuppetMock extends PUPPET.Puppet {
   override async contactSelfName (name: string): Promise<void> {
     log.verbose('PuppetMock', 'contactSelfName(%s)', name)
     if (!this.isLoggedIn) {
-      throw new Error('not logged in')
+      throw new GError('not logged in', { code: Code.FailedPrecondition })
     }
     const payload = this.mocker.contactPayload(this.currentUserId)
     payload.name = name
@@ -165,7 +166,7 @@ class PuppetMock extends PUPPET.Puppet {
   override async contactSelfSignature (signature: string): Promise<void> {
     log.verbose('PuppetMock', 'contactSelfSignature(%s)', signature)
     if (!this.isLoggedIn) {
-      throw new Error('not logged in')
+      throw new GError('not logged in', { code: Code.FailedPrecondition })
     }
     const payload = this.mocker.contactPayload(this.currentUserId)
     payload.signature = signature
@@ -320,7 +321,7 @@ class PuppetMock extends PUPPET.Puppet {
   override async messageFile (id: string): Promise<FileBoxInterface> {
     const json = this.mocker.cacheFileBoxPayload.get(id)
     if (!json) {
-      throw new Error('no filebox cache')
+      throw new GError('no filebox cache', { code: Code.NotFound })
     }
     return FileBox.fromJSON(json)
   }
@@ -364,7 +365,7 @@ class PuppetMock extends PUPPET.Puppet {
   ): Promise<string> {
     log.verbose('PuppetMock', 'messageSend(%s, %s)', conversationId, something)
     if (!this.isLoggedIn) {
-      throw new Error('not logged in')
+      throw new GError('not logged in', { code: Code.FailedPrecondition })
     }
 
     const user = this.mocker.ContactMock.load(this.currentUserId)
@@ -388,7 +389,7 @@ class PuppetMock extends PUPPET.Puppet {
     onBeforeEmit?: (id: string) => void,
   ): string {
     if (!this.isLoggedIn) {
-      throw new Error('not logged in')
+      throw new GError('not logged in', { code: Code.FailedPrecondition })
     }
     const target = /@/.test(conversationId)
       ? { roomId: this.mocker.RoomMock.load(conversationId).id }
@@ -605,7 +606,7 @@ class PuppetMock extends PUPPET.Puppet {
   ): Promise<void | string> {
     log.verbose('PuppetMock', 'messageSendPost(%s, %s)', conversationId, JSON.stringify(postPayload))
     if (!this.isLoggedIn) {
-      throw new Error('not logged in')
+      throw new GError('not logged in', { code: Code.FailedPrecondition })
     }
     const target = /@/.test(conversationId)
       ? { roomId: this.mocker.RoomMock.load(conversationId).id }
@@ -842,7 +843,7 @@ class PuppetMock extends PUPPET.Puppet {
     log.verbose('PuppetMock', 'roomMemberRawPayload(%s, %s)', roomId, contactId)
     const roomPayload = this.mocker.roomPayload(roomId)
     if (!roomPayload.memberIdList.includes(contactId)) {
-      throw new Error(`contact ${contactId} is not a member of room ${roomId}`)
+      throw new GError(`contact ${contactId} is not a member of room ${roomId}`, { code: Code.NotFound })
     }
     const stored = this.mocker.cacheRoomMemberPayload.get(`${roomId}:${contactId}`)
     if (stored) {
@@ -898,7 +899,7 @@ class PuppetMock extends PUPPET.Puppet {
     const invitation = this.mocker.cacheRoomInvitationPayload.get(roomInvitationId)
     const roomId = this.mocker.cacheRoomInvitationRoomId.get(roomInvitationId)
     if (!invitation || !roomId) {
-      throw new Error(`no roomInvitation found for id ${roomInvitationId}`)
+      throw new GError(`no roomInvitation found for id ${roomInvitationId}`, { code: Code.NotFound })
     }
     const memberId = invitation.receiverId || (this.isLoggedIn ? this.currentUserId : '')
     if (memberId) {
@@ -910,7 +911,7 @@ class PuppetMock extends PUPPET.Puppet {
     log.verbose('PuppetMock', 'roomInvitationRawPayload(%s)', roomInvitationId)
     const payload = this.mocker.cacheRoomInvitationPayload.get(roomInvitationId)
     if (!payload) {
-      throw new Error(`no roomInvitation found for id ${roomInvitationId}`)
+      throw new GError(`no roomInvitation found for id ${roomInvitationId}`, { code: Code.NotFound })
     }
     return payload
   }
@@ -928,7 +929,7 @@ class PuppetMock extends PUPPET.Puppet {
   override async friendshipRawPayload (id: string): Promise<PUPPET.payloads.Friendship> {
     const payload = this.mocker.cacheFriendshipPayload.get(id)
     if (!payload) {
-      throw new Error(`no friendship found for id ${id}`)
+      throw new GError(`no friendship found for id ${id}`, { code: Code.NotFound })
     }
     return payload
   }
@@ -1049,7 +1050,7 @@ class PuppetMock extends PUPPET.Puppet {
     log.verbose('PuppetMock', 'postRawPayload(%s)', postId)
     const payload = this.mocker.cachePostPayload.get(postId)
     if (!payload) {
-      throw new Error(`no post found for id ${postId}`)
+      throw new GError(`no post found for id ${postId}`, { code: Code.NotFound })
     }
     return payload
   }
@@ -1064,7 +1065,7 @@ class PuppetMock extends PUPPET.Puppet {
       PUPPET.helpers.typeName(PUPPET.types.Post, payload.type || PUPPET.types.Post.Unspecified),
     )
     if (!this.isLoggedIn) {
-      throw new Error('not logged in')
+      throw new GError('not logged in', { code: Code.FailedPrecondition })
     }
     const id = ('id' in payload && payload.id) ? payload.id : crypto.randomUUID()
     await this._storePostPayload(id, payload)
@@ -1082,12 +1083,12 @@ class PuppetMock extends PUPPET.Puppet {
   ): { offset: number; pageSize?: number } {
     const pageSize = pagination?.pageSize
     if (pageSize !== undefined && (!Number.isInteger(pageSize) || pageSize <= 0)) {
-      throw new Error(`Invalid pageSize: ${pageSize}`)
+      throw new GError(`Invalid pageSize: ${pageSize}`, { code: Code.InvalidArgument })
     }
     let offset = 0
     if (pagination?.pageToken !== undefined) {
       if (!/^\d+$/.test(pagination.pageToken)) {
-        throw new Error(`Invalid pageToken: ${pagination.pageToken}`)
+        throw new GError(`Invalid pageToken: ${pagination.pageToken}`, { code: Code.InvalidArgument })
       }
       offset = Number.parseInt(pagination.pageToken, 10)
     }
@@ -1140,7 +1141,7 @@ class PuppetMock extends PUPPET.Puppet {
       typeof tap === 'undefined' ? '' : `, ${tap}`,
     )
     if (!this.isLoggedIn) {
-      throw new Error('not logged in')
+      throw new GError('not logged in', { code: Code.FailedPrecondition })
     }
     const post = await this.postRawPayload(postId)
     let tapPayload = this.mocker.cacheTapPayload.get(postId)
