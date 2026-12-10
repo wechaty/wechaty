@@ -21,7 +21,6 @@ import {
   log,
 }                     from 'wechaty-puppet'
 
-import { GError }            from 'gerror'
 import type { Constructor }  from 'clone-class'
 
 import { type Contact, ContactImpl }  from './contact.ts'
@@ -103,21 +102,15 @@ class TagMixin extends MixinBase {
      *  2. find a better way to manage tag.
      */
 
-    try {
+    /**
+     * TODO(huan): add tag check code here for checking if this tag is still being used.
+     */
 
-      /**
-       * TODO(huan): add tag check code here for checking if this tag is still being used.
-       */
-
-      if (!target || target === ContactImpl || target === this.wechaty.Contact) {
-        await this.wechaty.puppet.tagContactDelete(tag.id)
-      // TODO:
-      // } else if (!target || target === Favorite || target === this.wechaty.Favorite) {
-      //   await this.wechaty.puppet.tagFavoriteDelete(tag.id)
-      }
-    } catch (e) {
-      this.wechaty.emitError(e)
-      log.error('Tag', 'static delete() exception: %s', (e as Error).message)
+    if (!target || target === ContactImpl || target === this.wechaty.Contact) {
+      await this.wechaty.puppet.tagContactDelete(tag.id)
+    // TODO:
+    // } else if (!target || target === Favorite || target === this.wechaty.Favorite) {
+    //   await this.wechaty.puppet.tagFavoriteDelete(tag.id)
     }
   }
 
@@ -142,16 +135,10 @@ class TagMixin extends MixinBase {
      *  1. we should not pass `typeof ContactImpl` as argument
      *  2. use instanceof to check the type of `to`
      */
-    try {
-      if (ContactImpl.valid(to)) {
-        await this.wechaty.puppet.tagContactAdd(this.id, to.id)
-      } else if (FavoriteImpl.valid(to)) {
-        // TODO: await this.wechaty.puppet.tagAddFavorite(this.tag, to.id)
-      }
-    } catch (e) {
-      this.wechaty.emitError(e)
-      log.error('Tag', 'add() exception: %s', (e as Error).message)
-      throw GError.from(e)
+    if (ContactImpl.valid(to)) {
+      await this.wechaty.puppet.tagContactAdd(this.id, to.id)
+    } else if (FavoriteImpl.valid(to)) {
+      // TODO: await this.wechaty.puppet.tagAddFavorite(this.tag, to.id)
     }
   }
 
@@ -174,16 +161,10 @@ class TagMixin extends MixinBase {
      *  2. use instanceof to check the type of `to`
      */
 
-    try {
-      if (from instanceof ContactImpl) {
-        await this.wechaty.puppet.tagContactRemove(this.id, from.id)
-      } else if (from instanceof FavoriteImpl) {
-        // TODO await this.wechaty.puppet.tagRemoveFavorite(this.tag, from.id)
-      }
-    } catch (e) {
-      this.wechaty.emitError(e)
-      log.error('Tag', 'remove() exception: %s', (e as Error).message)
-      throw GError.from(e)
+    if (from instanceof ContactImpl) {
+      await this.wechaty.puppet.tagContactRemove(this.id, from.id)
+    } else if (from instanceof FavoriteImpl) {
+      // TODO await this.wechaty.puppet.tagRemoveFavorite(this.tag, from.id)
     }
   }
 

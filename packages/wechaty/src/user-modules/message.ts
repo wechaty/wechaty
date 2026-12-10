@@ -318,22 +318,6 @@ class MessageMixin extends MixinBase implements SayableSayer {
   }
 
   /**
-   * @depreacated Use `message.talker()` to replace `message.from()`
-   *  https://github.com/wechaty/wechaty/issues/2094
-   */
-  from (): undefined | Contact {
-    log.warn('Message', 'from() is deprecated, use talker() instead. Call stack: %s',
-      new Error().stack,
-    )
-    try {
-      return this.talker()
-    } catch (e) {
-      this.wechaty.emitError(e)
-      return undefined
-    }
-  }
-
-  /**
    * Get the destination of the message
    * Message.to() will return null if a message is in a room, use Message.room() to get the room.
    * @returns {(Contact|null)}
@@ -391,7 +375,7 @@ class MessageMixin extends MixinBase implements SayableSayer {
    * const bot = new Wechaty()
    * bot
    * .on('message', async m => {
-   *   const contact = msg.from()
+   *   const contact = msg.talker()
    *   const text = msg.text()
    *   const room = msg.room()
    *   if (room) {
@@ -424,7 +408,7 @@ class MessageMixin extends MixinBase implements SayableSayer {
    * const bot = new Wechaty()
    * bot
    * .on('message', async m => {
-   *   const contact = msg.from()
+   *   const contact = msg.talker()
    *   const text = msg.text()
    *   const room = msg.room()
    *   if (room) {
@@ -470,15 +454,9 @@ class MessageMixin extends MixinBase implements SayableSayer {
     if (!originalMessageId) {
       throw new GError('Can not find recalled message', { code: Code.NotFound })
     }
-    try {
-      const message = await this.wechaty.Message.find({ id: originalMessageId })
-      if (message) {
-        return message
-      }
-
-    } catch (e) {
-      this.wechaty.emitError(e)
-      log.verbose(`Can not retrieve the recalled message with id ${originalMessageId}.`)
+    const message = await this.wechaty.Message.find({ id: originalMessageId })
+    if (message) {
+      return message
     }
     return undefined
   }
@@ -646,15 +624,9 @@ class MessageMixin extends MixinBase implements SayableSayer {
    * }
    */
   self (): boolean {
-    try {
-      const talker = this.talker()
-
-      return talker.id === this.wechaty.puppet.currentUserId
-    } catch (e) {
-      this.wechaty.emitError(e)
-      log.error('Message', 'self() rejection: %s', (e as Error).message)
-      return false
-    }
+    // Throws `FAILED_PRECONDITION` before `ready()` (no talker) or once the
+    // puppet is logged out (no current user): the answer is unknown, not `false`.
+    return this.talker().id === this.wechaty.puppet.currentUserId
   }
 
   /**

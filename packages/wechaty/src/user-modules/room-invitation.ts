@@ -113,22 +113,15 @@ class RoomInvitationMixin extends wechatifyMixinBase() implements Accepter {
     log.verbose('RoomInvitation', 'accept()')
 
     return this.wechaty.puppet.operation(async signal => {
-      try {
-        await this.wechaty.puppet.roomInvitationAccept(this.id)
+      await this.wechaty.puppet.roomInvitationAccept(this.id)
 
-        const inviter = await this.inviter(signal)
-        const topic   = await this.topic(signal)
+      const inviter = await this.inviter(signal)
+      const topic   = await this.topic(signal)
 
-        log.verbose('RoomInvitation', 'accept() with room(%s) & inviter(%s) ready()',
-          topic,
-          inviter,
-        )
-      } catch (e) {
-        this.wechaty.emitError(e)
-        log.warn('RoomInvitation', 'accept() rejection: %s',
-          (e && (e as Error).message) || e,
-        )
-      }
+      log.verbose('RoomInvitation', 'accept() with room(%s) & inviter(%s) ready()',
+        topic,
+        inviter,
+      )
     })
   }
 

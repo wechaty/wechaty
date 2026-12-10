@@ -213,3 +213,22 @@ test('an older in-flight Message fetch never overwrites a newer payload', { time
   await slow
   assert.equal(message.text(), 'fresh')
 })
+
+test('Message self() throws, and toRecalled() rejects, instead of emitting', { timeout: 10_000 }, async t => {
+  const puppet = new PuppetMock()
+  const wechaty = new Wechaty({ puppet })
+  const errors: unknown[] = []
+  wechaty.addEventListener('error', ({ detail }) => { errors.push(detail) })
+  await wechaty.start()
+  t.after(() => wechaty.stop())
+
+  const unready = (wechaty.Message as any).load('unready')
+  const isNotReady = (e: unknown) => GError.hasCode(e, Code.FailedPrecondition)
+  assert.throws(() => unready.self(), isNotReady, 'self() before ready() is unknown, not false')
+
+  const recall = (wechaty.Message as any).load('recall')
+  recall.payload = { id: 'recall', talkerId: 'talker', text: 'original', timestamp: 0, type: PUPPET.types.Message.Recalled }
+  t.mock.method(puppet, 'messageSearch', async () => { throw new GError('backend down', { code: Code.Unavailable }) })
+  await assert.rejects(recall.toRecalled(), (e: unknown) => GError.hasCode(e, Code.Unavailable), 'toRecalled()')
+  assert.deepEqual(errors, [], 'the caller owns the failure (ERRORS.md rule 6)')
+})

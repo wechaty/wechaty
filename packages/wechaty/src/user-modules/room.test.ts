@@ -299,3 +299,22 @@ test('an awaited Room ready() leaves a payload even while a newer fetch is in fl
   assert.equal(await room.topic(), 'second', 'the newer fetch publishes when it finishes')
 })
 
+test('Room.create(), readMark() and RoomInvitation.accept() reject with the puppet code and emit nothing', { timeout: 10_000 }, async t => {
+  const puppet = new PuppetMock()
+  const wechaty = new Wechaty({ puppet })
+  const errors: unknown[] = []
+  wechaty.addEventListener('error', ({ detail }) => { errors.push(detail) })
+  await wechaty.start()
+  t.after(() => wechaty.stop())
+
+  const denied = async () => { throw new GError('denied', { code: Code.PermissionDenied }) }
+  for (const method of [ 'roomCreate', 'conversationReadMark', 'roomInvitationAccept' ] as const) {
+    t.mock.method(puppet, method, denied)
+  }
+  const isDenied = (e: unknown) => GError.hasCode(e, Code.PermissionDenied)
+  const contacts = [ (wechaty.Contact as any).load('a'), (wechaty.Contact as any).load('b') ]
+  await assert.rejects(wechaty.Room.create(contacts), isDenied, 'create()')
+  await assert.rejects((wechaty.Room as any).load('room-id').readMark(true), isDenied, 'readMark(set)')
+  await assert.rejects(wechaty.RoomInvitation.load('invitation-id').accept(), isDenied, 'RoomInvitation.accept()')
+  assert.deepEqual(errors, [], 'the caller owns the failure (ERRORS.md rule 6)')
+})

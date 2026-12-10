@@ -200,3 +200,28 @@ test('an older in-flight Contact fetch never overwrites a newer payload', { time
   await slow
   assert.equal(contact.name(), 'fresh')
 })
+
+test('Contact setters, tags() and readMark() reject with the puppet code and emit nothing', { timeout: 10_000 }, async t => {
+  const puppet = new PuppetMock()
+  const wechaty = new Wechaty({ puppet })
+  const errors: unknown[] = []
+  wechaty.addEventListener('error', ({ detail }) => { errors.push(detail) })
+  await wechaty.start()
+  t.after(() => wechaty.stop())
+
+  const contact = (wechaty.Contact as any).load('contact-id')
+  contact.payload = { id: 'contact-id', name: 'name', type: PUPPET.types.Contact.Individual }
+  const denied = async () => { throw new GError('denied', { code: Code.PermissionDenied }) }
+  for (const method of [ 'contactAlias', 'contactPhone', 'contactCorporationRemark', 'contactDescription', 'tagContactList', 'conversationReadMark' ] as const) {
+    t.mock.method(puppet, method, denied)
+  }
+  const isDenied = (e: unknown) => GError.hasCode(e, Code.PermissionDenied)
+  await assert.rejects(contact.alias('new'), isDenied, 'alias(set)')
+  await assert.rejects(contact.phone([ '1' ]), isDenied, 'phone(set)')
+  await assert.rejects(contact.corporation('corp'), isDenied, 'corporation(set)')
+  await assert.rejects(contact.description('desc'), isDenied, 'description(set)')
+  await assert.rejects(contact.tags(), isDenied, 'tags()')
+  await assert.rejects(wechaty.Contact.tags(), isDenied, 'static tags()')
+  await assert.rejects(contact.readMark(true), isDenied, 'readMark(set)')
+  assert.deepEqual(errors, [], 'the caller owns the failure (ERRORS.md rule 6)')
+})

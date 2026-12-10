@@ -207,15 +207,9 @@ class ContactMixin extends MixinBase implements SayableSayer {
   static async tags (): Promise<Tag[]> {
     log.verbose('Contact', 'static tags() for %s', this)
 
-    try {
-      const tagIdList = await this.wechaty.puppet.tagContactList()
-      const tagList = tagIdList.map(id => this.wechaty.Tag.load(id))
-      return tagList
-    } catch (e) {
-      this.wechaty.emitError(e)
-      log.error('Contact', 'static tags() exception: %s', (e as Error).message)
-      return []
-    }
+    const tagIdList = await this.wechaty.puppet.tagContactList()
+    const tagList = tagIdList.map(id => this.wechaty.Tag.load(id))
+    return tagList
   }
 
   /**
@@ -413,20 +407,15 @@ class ContactMixin extends MixinBase implements SayableSayer {
       return this.payload.alias
     }
 
-    try {
-      await this.wechaty.puppet.contactAlias(this.id, newAlias)
-      await this.wechaty.puppet.contactPayloadDirty(this.id)
-      await this.#fetchPayload()
-      if (newAlias && newAlias !== this.payload.alias) {
-        log.warn('Contact', 'alias(%s) sync with server fail: set(%s) is not equal to get(%s)',
-          newAlias,
-          newAlias,
-          this.payload.alias,
-        )
-      }
-    } catch (e) {
-      this.wechaty.emitError(e)
-      log.error('Contact', 'alias(%s) rejected: %s', newAlias, (e as Error).message)
+    await this.wechaty.puppet.contactAlias(this.id, newAlias)
+    await this.wechaty.puppet.contactPayloadDirty(this.id)
+    await this.#fetchPayload()
+    if (newAlias && newAlias !== this.payload.alias) {
+      log.warn('Contact', 'alias(%s) sync with server fail: set(%s) is not equal to get(%s)',
+        newAlias,
+        newAlias,
+        this.payload.alias,
+      )
     }
   }
 
@@ -465,14 +454,9 @@ class ContactMixin extends MixinBase implements SayableSayer {
       return this.payload.phone
     }
 
-    try {
-      await this.wechaty.puppet.contactPhone(this.id, phoneList)
-      await this.wechaty.puppet.contactPayloadDirty(this.id)
-      await this.#fetchPayload()
-    } catch (e) {
-      this.wechaty.emitError(e)
-      log.error('Contact', 'phone(%s) rejected: %s', JSON.stringify(phoneList), (e as Error).message)
-    }
+    await this.wechaty.puppet.contactPhone(this.id, phoneList)
+    await this.wechaty.puppet.contactPayloadDirty(this.id)
+    await this.#fetchPayload()
   }
 
   async corporation (): Promise<undefined | string>
@@ -492,14 +476,9 @@ class ContactMixin extends MixinBase implements SayableSayer {
       throw new GError('Can not set corporation remark on non individual contact.', { code: Code.InvalidArgument })
     }
 
-    try {
-      await this.wechaty.puppet.contactCorporationRemark(this.id, remark)
-      await this.wechaty.puppet.contactPayloadDirty(this.id)
-      await this.#fetchPayload()
-    } catch (e) {
-      this.wechaty.emitError(e)
-      log.error('Contact', 'corporation(%s) rejected: %s', remark, (e as Error).message)
-    }
+    await this.wechaty.puppet.contactCorporationRemark(this.id, remark)
+    await this.wechaty.puppet.contactPayloadDirty(this.id)
+    await this.#fetchPayload()
   }
 
   async description (): Promise<undefined | string>
@@ -515,14 +494,9 @@ class ContactMixin extends MixinBase implements SayableSayer {
       return this.payload.description
     }
 
-    try {
-      await this.wechaty.puppet.contactDescription(this.id, newDescription)
-      await this.wechaty.puppet.contactPayloadDirty(this.id)
-      await this.#fetchPayload()
-    } catch (e) {
-      this.wechaty.emitError(e)
-      log.error('Contact', 'description(%s) rejected: %s', newDescription, (e as Error).message)
-    }
+    await this.wechaty.puppet.contactDescription(this.id, newDescription)
+    await this.wechaty.puppet.contactPayloadDirty(this.id)
+    await this.#fetchPayload()
   }
 
   title (): string | null {
@@ -661,15 +635,9 @@ class ContactMixin extends MixinBase implements SayableSayer {
   async tags (): Promise<Tag[]> {
     log.verbose('Contact', 'tags() for %s', this)
 
-    try {
-      const tagIdList = await this.wechaty.puppet.tagContactList(this.id)
-      const tagList = tagIdList.map(id => this.wechaty.Tag.load(id))
-      return tagList
-    } catch (e) {
-      this.wechaty.emitError(e)
-      log.error('Contact', 'tags() exception: %s', (e as Error).message)
-      return []
-    }
+    const tagIdList = await this.wechaty.puppet.tagContactList(this.id)
+    const tagList = tagIdList.map(id => this.wechaty.Tag.load(id))
+    return tagList
   }
 
   /**
@@ -739,15 +707,10 @@ class ContactMixin extends MixinBase implements SayableSayer {
    */
 
   async readMark (hasRead?: boolean): Promise<void | boolean> {
-    try {
-      if (typeof hasRead === 'undefined') {
-        return this.wechaty.puppet.conversationReadMark(this.id)
-      } else {
-        await this.wechaty.puppet.conversationReadMark(this.id, hasRead)
-      }
-    } catch (e) {
-      this.wechaty.emitError(e)
-      log.error('Contact', 'readMark() exception: %s', (e as Error).message)
+    if (typeof hasRead === 'undefined') {
+      return this.wechaty.puppet.conversationReadMark(this.id)
+    } else {
+      await this.wechaty.puppet.conversationReadMark(this.id, hasRead)
     }
   }
 

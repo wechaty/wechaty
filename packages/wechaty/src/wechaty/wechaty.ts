@@ -438,13 +438,13 @@ export class Wechaty extends WechatyEventTarget implements Lifecycle, AsyncDispo
     return this.#pluginManager.useScoped(...plugins)
   }
 
+  /**
+   * Asks the puppet to answer with a `dong` event. Throws the puppet's error
+   * (for example `FAILED_PRECONDITION` with no puppet) to the caller.
+   */
   ding (data?: string): void {
     log.verbose('Wechaty', 'ding(%s)', data || '')
-    try {
-      this.puppet.ding(data)
-    } catch (e) {
-      this.emitError(e)
-    }
+    this.puppet.ding(data)
   }
 
   name (): string {

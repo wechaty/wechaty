@@ -116,7 +116,7 @@ export class IoManager {
         // When managed by a scope, let the lifecycle controller handle error escalation and single-dispatch
         throw e
       }
-      this.#wechaty.emitError(e)
+      // The caller of `start()` owns the failure: reject, never also emit.
       throw GError.from(e)
     }
   }

@@ -103,16 +103,10 @@ class RoomMixin extends MixinBase implements SayableSayer {
       throw new GError('contactList need at least 2 contact to create a new room', { code: Code.InvalidArgument })
     }
 
-    try {
-      const contactIdList = contactList.map(contact => contact.id)
-      const roomId = await this.wechaty.puppet.roomCreate(contactIdList, topic)
-      const room = this.load(roomId)
-      return room
-    } catch (e) {
-      this.wechaty.emitError(e)
-      log.error('Room', 'create() exception: %s', (e && (e as Error).stack) || (e as Error).message || (e as Error))
-      throw e
-    }
+    const contactIdList = contactList.map(contact => contact.id)
+    const roomId = await this.wechaty.puppet.roomCreate(contactIdList, topic)
+    const room = this.load(roomId)
+    return room
   }
 
   /**
@@ -888,7 +882,7 @@ class RoomMixin extends MixinBase implements SayableSayer {
    * bot
    * .on('message', async m => {
    *   const room = m.room()
-   *   const contact = m.from()
+   *   const contact = m.talker()
    *   if (room) {
    *     const alias = await room.alias(contact)
    *     console.log(`${contact.name()} alias is ${alias}`)
@@ -919,15 +913,10 @@ class RoomMixin extends MixinBase implements SayableSayer {
    * await room.readMark()
    */
   async readMark (hasRead?: boolean): Promise<void | boolean> {
-    try {
-      if (typeof hasRead === 'undefined') {
-        return this.wechaty.puppet.conversationReadMark(this.id)
-      } else {
-        await this.wechaty.puppet.conversationReadMark(this.id, hasRead)
-      }
-    } catch (e) {
-      this.wechaty.emitError(e)
-      log.error('Room', 'readMark() exception: %s', (e as Error).message)
+    if (typeof hasRead === 'undefined') {
+      return this.wechaty.puppet.conversationReadMark(this.id)
+    } else {
+      await this.wechaty.puppet.conversationReadMark(this.id, hasRead)
     }
   }
 

@@ -84,7 +84,7 @@ test('accept retries contact synchronization without repeating provider acceptan
   }
 })
 
-test('accept emits the final synchronization error and still syncs the contact', async () => {
+test('accept() retries the contact sync, then resolves once the final sync succeeds, emitting nothing', async () => {
   const puppet = new PuppetMock()
   const wechaty = new Wechaty({ puppet })
   const emittedErrors: unknown[] = []
@@ -127,8 +127,7 @@ test('accept emits the final synchronization error and still syncs the contact',
 
     assert.equal(acceptCalls, 1, 'does not repeat the provider acceptance')
     assert.equal(contactPayloadCalls, 4, 'makes the initial synchronization call plus three retries')
-    assert.equal(emittedErrors.length, 1, 'emits only the final acceptance error: contact.ready() rejects without also emitting')
-    assert.ok(emittedErrors.every(error => error instanceof Error && error.message === finalError.message), 'preserves the final error message')
+    assert.deepEqual(emittedErrors, [], 'the caller owns the outcome: nothing is emitted (ERRORS.md rule 6)')
     assert.equal(syncCalls, 1, 'runs the final contact sync after retries are exhausted')
   } finally {
     await wechaty.stop()
@@ -144,4 +143,23 @@ test('Friendship.del() is refused as UNIMPLEMENTED, so callers can feature-detec
     wechaty.Friendship.del((wechaty.Contact as any).load('contact-id')),
     (e: unknown) => GError.hasCode(e, Code.Unimplemented),
   )
+})
+
+test('accept() rejects with the final contact sync error and emits nothing', { timeout: 10_000 }, async t => {
+  const puppet = new PuppetMock()
+  const wechaty = new Wechaty({ puppet })
+  const errors: unknown[] = []
+  wechaty.addEventListener('error', ({ detail }) => { errors.push(detail) })
+  const mockContact = puppet.mocker.createContact({ name: 'Friend' })
+  await wechaty.start()
+  t.after(() => wechaty.stop())
+
+  const friendship = wechaty.Friendship.load('friendship-id')
+  friendship.payload = { contactId: mockContact.id, id: 'friendship-id', ticket: 'ticket', timestamp: 0, type: PUPPET.types.Friendship.Receive }
+  puppet.friendshipAccept = async () => {}
+  puppet.contactPayload = async () => { throw new GError('backend down', { code: Code.Unavailable }) }
+  friendship.contact().sync = async () => { throw new GError('backend down', { code: Code.Unavailable }) }
+
+  await assert.rejects(withImmediateTimers(() => friendship.accept()), (e: unknown) => GError.hasCode(e, Code.Unavailable))
+  assert.deepEqual(errors, [], 'the caller owns the failure (ERRORS.md rule 6)')
 })
