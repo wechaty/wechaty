@@ -198,3 +198,39 @@ test('PuppetService.ding() emits the service rejection with its code on error', 
   const payload = await emitted as PUPPET.payloads.EventError
   assert.ok(GError.hasCode(GError.fromJSON(payload.gerror), Code.Unavailable))
 })
+
+test('PuppetService.ding() never emits CANCELLED, and still emits the next real failure', { timeout: 10_000 }, async t => {
+  const token = `insecure_${crypto.randomUUID()}`
+  const endpoint = `127.0.0.1:${await freePort()}`
+  const { mock, server, service } = useServiceFixture(t, endpoint, token)
+  await server.start()
+  await service.start()
+
+  const codes: Code[] = []
+  service.on('error', payload => { codes.push(GError.fromJSON(payload.gerror).code) })
+  let cancelledHandled!: () => void
+  const cancelled = new Promise<void>(resolve => { cancelledHandled = resolve })
+  mock.ding = (data?: string) => {
+    if (data === 'cancel') {
+      cancelledHandled()
+      throw new GError('stopped', { code: Code.Cancelled })
+    }
+    throw new GError('backend down', { code: Code.Unavailable })
+  }
+
+  service.ding('cancel')
+  await cancelled
+  // Positive control: the UNAVAILABLE reply travels on the same connection
+  // after the CANCELLED one, so a CANCELLED emit would be recorded first.
+  const failed = new Promise<unknown>(resolve => service.once('error', resolve))
+  service.ding('fail')
+  await failed
+  assert.deepEqual(codes, [ Code.Unavailable ])
+})
+
+test('PuppetService.ding() throws FAILED_PRECONDITION before start()', { timeout: 10_000 }, t => {
+  useTempHome(t)
+  const service = new PuppetService({ token: 'test' })
+  assert.throws(() => service.ding('data'), (e: unknown) => GError.hasCode(e, Code.FailedPrecondition))
+})
+
