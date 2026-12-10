@@ -31,12 +31,10 @@ Check out the trusted default branch with `persist-credentials: false` before lo
 `uses`. Automatic events use `pull_request` for same-repository PRs, including
 stacked PRs. GitHub reads the workflow definition from the PR merge ref; the
 checkout pins the local action to the default branch. Same-repository authors
-with write access can change the workflow definition. Automatic events filter
-forks, drafts and bots before setup and recheck them in authorization;
+with write access can change the workflow definition. Automatic events filter forks, drafts and self-bot events before setup; authorization permits only human collaborators or explicitly trusted engineering Apps (Claude, Codex connector, Copilot SWE agent). Bot comments never authorize tasks;
 fork PR reviews require an explicit maintainer workflow dispatch in `review` mode. Mentions preserve natural-language intent and do not grant fork access.
 Do not add PR checkout, dependency installation or test execution to this job.
-All paths, scripts and prompt come from trusted code. Human source author, event
-actor/sender, rerun initiator and automatic PR author need write/maintain/admin.
+All paths, scripts and prompt come from trusted code. Human source author, event actor/sender, rerun initiator and automatic PR author need write/maintain/admin. Named automatic event bot identities are exempt from human collaborator checks; reruns still require human authorization.
 Missing identities or permission API failures cannot publish authorization outputs.
 
 All authorized runs inherit the existing App installation grants, scoped to this repository. This intentionally broadens automatic review authority; actual grants must be measured, and prompt policy is not isolation. The App private key is absent from the agent environment, prompt,

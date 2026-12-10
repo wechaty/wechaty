@@ -1,4 +1,4 @@
-/** Authorizes humans and resolves immutable context before credentials or agent setup.
+/** Authorizes humans and trusted automatic-review agents and resolves immutable context before credentials or agent setup.
  * Uses the caller-supplied GitHub client; never evaluates request content as code. */
 /** Fail closed on API errors; ineligible automatic events produce no authorization output. */
 export async function authorize({ github, context, core, env }) {
@@ -6,8 +6,13 @@ export async function authorize({ github, context, core, env }) {
   const p = context.payload
   const automatic = context.eventName === 'pull_request'
   const eventPR = automatic ? p.pull_request : undefined
-  if (p.sender && p.sender.type !== 'User') return
-  if (automatic && (!eventPR || eventPR.user?.type !== 'User' || eventPR.draft || eventPR.head.repo?.full_name !== `${owner}/${repo}`)) return
+  // GitHub App identities are not human collaborators. Only named engineering Apps
+  // may initiate automatic reviews; never accept their comments as commands.
+  const trustedBots = new Set(['claude[bot]', 'chatgpt-codex-connector[bot]', 'copilot-swe-agent[bot]'])
+  const eligible = user => user?.type === 'User' || (automatic && user?.type === 'Bot' && trustedBots.has(user.login))
+  if (p.sender && !eligible(p.sender)) return
+  if (automatic && (!eventPR || !eligible(eventPR.user) || eventPR.draft || eventPR.head.repo?.full_name !== `${owner}/${repo}`)) return
+  const eventBots = new Set([p.sender, eventPR?.user].filter(user => user?.type === 'Bot' && trustedBots.has(user.login)).map(user => user.login))
   const source = p.comment ?? p.review ?? (context.eventName === 'issues' ? p.issue : undefined)
   const mention = env.MENTION || '@huan'
   const prefix = new RegExp('^' + mention.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?:\\s|$)', 'i')
@@ -18,7 +23,9 @@ export async function authorize({ github, context, core, env }) {
   const actors = new Set([actor, context.actor, p.sender?.login ?? context.actor, env.GITHUB_TRIGGERING_ACTOR])
   if (eventPR) actors.add(eventPR.user.login)
   for (const username of actors) {
-    if (!username) throw new Error('Missing human execution identity')
+    if (!username) throw new Error('Missing execution identity')
+    // A rerun must be authorized as a human, even when the original event was a bot.
+    if (automatic && eventBots.has(username) && !(env.GITHUB_RUN_ATTEMPT !== '1' && username === env.GITHUB_TRIGGERING_ACTOR)) continue
     const { data } = await github.rest.repos.getCollaboratorPermissionLevel({ owner, repo, username })
     if (!['admin', 'maintain', 'write'].includes(data.permission)) {
       if (automatic) {
