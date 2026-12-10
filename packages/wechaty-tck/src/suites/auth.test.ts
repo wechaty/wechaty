@@ -9,13 +9,13 @@
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
 
-import { getTCKConfig } from '../context.ts'
+import { createTCKSession, getTCKConfig } from '../context.ts'
 import { skipIfUnsupported } from '../helpers.ts'
 
 describe('Wechaty TCK: AUTH', () => {
   test('[AUTH-01] Pre-start -> scan QR -> login -> ready', async (t) => {
     await skipIfUnsupported(t, async () => {
-      await using session = await getTCKConfig().createSession({ autoLogin: false })
+      await using session = await createTCKSession({ autoLogin: false })
       assert.equal(session.bot.isLoggedIn, false)
       const started = session.bot.start()
       await session.act({
@@ -33,7 +33,7 @@ describe('Wechaty TCK: AUTH', () => {
   test('[AUTH-02] Self profile (name) & ding/dong', async (t) => {
     await skipIfUnsupported(t, async () => {
       const cfg = getTCKConfig()
-      await using session = await cfg.createSession()
+      await using session = await createTCKSession()
       const origName = session.bot.currentUser.name()
       try {
         if (!cfg.readOnlyProfile) {
@@ -62,7 +62,7 @@ describe('Wechaty TCK: AUTH', () => {
         t.skip('sharedBot cannot be stopped mid-run')
         return
       }
-      await using session = await cfg.createSession()
+      await using session = await createTCKSession()
       assert.equal(session.bot.isLoggedIn, true)
       await session.bot.stop()
       assert.equal(session.bot.isLoggedIn, false)

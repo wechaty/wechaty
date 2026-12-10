@@ -11,6 +11,7 @@ import { Code, GError } from 'gerror'
 import { types, type Contact, type Message, type Wechaty } from 'wechaty'
 
 import type { WechatyTCKAdapter } from './types.ts'
+import { expectingErrors } from './unexpected-errors.ts'
 
 /**
  * Thrown by adapters or role lookups when a capability or role is unsupported;
@@ -78,8 +79,19 @@ export async function skipIfUnsupported (
  * Runs `fn` while listening for `bot` `'error'` events and rethrows any
  * captured error (for Wechaty methods like `Contact.alias()`, `Contact.phone()`,
  * or `Contact.tags()` that catch puppet rejections and emit `'error'`).
+ *
+ * Errors emitted during the capture belong to the test, so the
+ * unexpected-error ledger does not count them.
  */
-export async function captureBotError<T> (
+export function captureBotError<T> (
+  bot: Wechaty,
+  fn: () => Promise<T>,
+): Promise<T> {
+  return expectingErrors(bot, () => captureFirstBotError(bot, fn))
+}
+
+/** {@link captureBotError} without the ledger's capture window. */
+async function captureFirstBotError<T> (
   bot: Wechaty,
   fn: () => Promise<T>,
 ): Promise<T> {

@@ -11,13 +11,13 @@ import { describe, test } from 'node:test'
 
 import { types } from 'wechaty'
 
-import { getTCKConfig } from '../context.ts'
+import { createTCKSession } from '../context.ts'
 import { skipIfUnsupported } from '../helpers.ts'
 
 describe('Wechaty TCK: POST', () => {
   test('[POST-01] bot.publish(post) and post.tap()', async (t) => {
     await skipIfUnsupported(t, async () => {
-      await using session = await getTCKConfig().createSession()
+      await using session = await createTCKSession()
       const post = await session.bot.Post.builder()
         .add('TCK Moment Post')
         .type(types.Post.Moment)

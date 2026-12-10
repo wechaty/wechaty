@@ -135,6 +135,7 @@ describe('wechaty-tck service preset', () => {
     })
     assert.match(output, /Wechaty TCK Scorecard \(PuppetService \(ConnectRPC\)\)/)
     assert.match(output, /Passed: 1 \| Failed: 0 \|.*Pass Ratio: 100%/)
+    assert.match(output, /Unexpected bot errors: 0 \(report-only\)/)
 
     // Verify ./ relative imports inside --config - resolve against process.cwd().
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'wechaty-tck-rel-'))
@@ -151,6 +152,48 @@ describe('wechaty-tck service preset', () => {
       })
       assert.match(relOut, /Wechaty TCK Scorecard \(Relative CWD Adapter\)/)
       assert.match(relOut, /Passed: 1 \| Failed: 0 \|.*Pass Ratio: 100%/)
+    } finally {
+      fs.rmSync(tmpDir, { force: true, recursive: true })
+    }
+  })
+
+  test('CLI scorecard reports unexpected bot errors without failing the run (report-only)', async (t) => {
+    if ('Deno' in globalThis) {
+      t.skip('execFile node CLI check runs under Node.js')
+      return
+    }
+    const pkgRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..')
+    const cli = path.join(pkgRoot, 'bin', 'wechaty-tck.ts')
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'wechaty-tck-stray-'))
+    try {
+      // Each session's bot emits one failure that no test asked for.
+      const strayConfig = [
+        "import { Code, GError } from 'gerror'",
+        "import { mockPreset } from 'wechaty-tck'",
+        'export default {',
+        '  ...mockPreset,',
+        "  name: 'Stray Errors Adapter',",
+        '  createSession: async (options) => {',
+        '    const session = await mockPreset.createSession(options)',
+        "    setTimeout(() => session.bot.emitError(new GError('stray background failure', { code: Code.Internal })), 0)",
+        '    return session',
+        '  },',
+        '}',
+      ].join('\n')
+      const jsonPath = path.join(tmpDir, 'scorecard.json')
+      // Resolves only on exit code 0: report-only errors do not fail the run.
+      const output = await runNode([cli, '--config', '-', '--grep', 'AUTH-0[12]', '--json', jsonPath], pkgRoot, {
+        stdin: strayConfig,
+        timeoutMs: 30_000,
+      })
+      assert.match(output, /Passed: 2 \| Failed: 0 \|/)
+      assert.match(output, /Unexpected bot errors: 2 \(report-only\)\n {2}2x \[Internal\] stray background failure/)
+
+      const scorecard = JSON.parse(fs.readFileSync(jsonPath, 'utf8'))
+      assert.deepEqual(scorecard.unexpectedErrors, {
+        count: 2,
+        groups: [ { code: 13, codeName: 'Internal', count: 2, message: 'stray background failure' } ],
+      })
     } finally {
       fs.rmSync(tmpDir, { force: true, recursive: true })
     }

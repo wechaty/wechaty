@@ -6,7 +6,9 @@
  * Loads a `WechatyTCKAdapter` via `--config <path | ->` (defaulting to
  * `mockPreset`), executes `src/suites/*.test.ts` via `node:test`'s
  * `run({ files, isolation: 'none' })`, prints the Passed/Failed/Skipped/Ratio
- * Scorecard, and calls `adapter.teardown?.()` in `finally`. It also prints
+ * Scorecard with the unexpected bot errors seen during the run (report-only,
+ * RFC #3315 C1: they do not change the exit code yet), and calls
+ * `adapter.teardown?.()` in `finally`. It also prints
  * `--help`, `--version`, or a standalone `--preset <mock|service>` config.
  * Argument parsing and the usage text live in `src/node/cli-args.ts`.
  */
@@ -26,6 +28,7 @@ import { parseCliArgs, TCKUsageError, USAGE, type TCKPresetName } from '../src/n
 import { packageJson } from '../src/package-json.ts'
 import mockPreset from '../src/presets/mock.ts'
 import type { WechatyTCKAdapter } from '../src/types.ts'
+import { unexpectedErrorReport } from '../src/unexpected-errors.ts'
 
 /**
  * Reads the preset source file (`mock` or `service`), rewrites internal
@@ -229,17 +232,25 @@ async function main (): Promise<void> {
 
   const total = passed + failed
   const passRatio = total > 0 ? Math.round((passed / total) * 1000) / 10 : 0
+  const unexpectedErrors = unexpectedErrorReport()
   const scorecard = {
     adapter: adapter.name,
     failed,
     passed,
     passRatio,
     skipped,
+    unexpectedErrors,
   }
 
+  // Report-only (RFC #3315 C1): unexpected bot errors are listed, not yet counted as failures.
+  const unexpectedLines = unexpectedErrors.groups
+    .map((group) => `  ${group.count}x [${group.codeName}] ${group.message}\n`)
+    .join('')
   process.stdout.write(
     `\n=== Wechaty TCK Scorecard (${adapter.name}) ===\n` +
-    `Passed: ${passed} | Failed: ${failed} | Skipped (Unsupported): ${skipped} | Pass Ratio: ${passRatio}%\n`,
+    `Passed: ${passed} | Failed: ${failed} | Skipped (Unsupported): ${skipped} | Pass Ratio: ${passRatio}%\n` +
+    `Unexpected bot errors: ${unexpectedErrors.count} (report-only)\n` +
+    unexpectedLines,
   )
 
   if (jsonOut) {
