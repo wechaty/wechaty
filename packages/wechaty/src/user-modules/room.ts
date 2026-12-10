@@ -325,7 +325,11 @@ class RoomMixin extends MixinBase implements SayableSayer {
       return
     }
 
-    this.payload = await this.wechaty.puppet.roomPayload(this.id, admittedSignal)
+    // Published only after every member loads: `isReady()` reads `payload`, so
+    // assigning it first would let a failed `ready()` leave a half-hydrated
+    // room that the next `find()` returns without retrying. A failed `sync()`
+    // keeps the previous payload.
+    const payload = await this.wechaty.puppet.roomPayload(this.id, admittedSignal)
 
     /**
      * Sync all room member contacts
@@ -348,6 +352,7 @@ class RoomMixin extends MixinBase implements SayableSayer {
       void contact  // just a empty loop to wait all iterator finished
     }
 
+    this.payload = payload
   }
 
   /**

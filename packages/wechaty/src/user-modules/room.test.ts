@@ -225,6 +225,9 @@ test('Room.find() resolves undefined only for NOT_FOUND; ready() skips vanished 
 
   members = [ 'member', 'unavailable' ]
   await assert.rejects(wechaty.Room.find({ id: 'room-2' }), (e: unknown) => GError.hasCode(e, Code.Unavailable), 'a member that fails to load rejects the room')
+  await assert.rejects(wechaty.Room.find({ id: 'room-2' }), (e: unknown) => GError.hasCode(e, Code.Unavailable), 'a failed ready() leaves the room not ready, so the next find() retries')
+  members = [ 'member' ]
+  assert.ok(await wechaty.Room.find({ id: 'room-2' }), 'the room loads once its members do')
 
   t.mock.method(puppet, 'roomSearch', async () => { throw unavailable })
   await assert.rejects(wechaty.Room.findAll(), (e: unknown) => GError.hasCode(e, Code.Unavailable), 'a failed search rejects findAll()')
