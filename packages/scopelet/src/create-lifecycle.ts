@@ -109,7 +109,7 @@ function attach<T extends object> (
     let curr: object | null = target
     while (curr && curr !== Object.prototype) {
       if (Object.hasOwn(curr, member)) {
-        throw new GError(`AsyncLifecycle subclasses must not override "${String(member)}"; implement onStart/onStop instead`, { code: Code.InvalidArgument })
+        throw new GError(`createLifecycle.attach() target already defines "${String(member)}"; rename it or attach to another object`, { code: Code.InvalidArgument })
       }
       curr = Object.getPrototypeOf(curr)
     }

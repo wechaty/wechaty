@@ -108,6 +108,15 @@ export async function createMockWorld (
    * contact, logs in `botUser`, dispatches `'ready'` if needed, and awaits
    * `puppet.ready({ signal: worldAc.signal })`.
    */
+  /**
+   * Why `loginReady()` cannot finish: the puppet's owner stopped or restarted
+   * it (`CANCELLED`), or the puppet failed (`FAILED_PRECONDITION`, so a failure
+   * never reads as a cancellation, which Wechaty does not report).
+   */
+  const interrupted = (): GError => puppet.state.kind === 'failed'
+    ? new GError('PuppetMock failed during world.loginReady()', { code: Code.FailedPrecondition })
+    : new GError('PuppetMock stopped or restarted during world.loginReady()', { code: Code.Cancelled })
+
   const runLoginReady = async (): Promise<void> => {
     assertActive()
     const startState = puppet.state
@@ -119,7 +128,7 @@ export async function createMockWorld (
     await puppet.pendingLogout
     assertActive()
     if (puppet.state.kind !== 'running' || puppet.state.generation !== generation) {
-      throw new GError('PuppetMock stopped or restarted during world.loginReady()', { code: Code.Cancelled })
+      throw interrupted()
     }
 
     mocker.start()
@@ -127,7 +136,7 @@ export async function createMockWorld (
       await puppet.logout()
       assertActive()
       if (puppet.state.kind !== 'running' || puppet.state.generation !== generation) {
-        throw new GError('PuppetMock stopped or restarted during world.loginReady()', { code: Code.Cancelled })
+        throw interrupted()
       }
     }
 
