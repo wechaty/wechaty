@@ -154,3 +154,25 @@ test('dispatch semantics and invalid targets', async () => {
   const f = fixture('workflow_dispatch', { issueOnly: true, env: { INPUT_TASK: 'investigate' } })
   await authorize(f.args); assert.equal(f.output.mode, 'interaction'); assert.equal(f.output.sha, 'main')
 })
+
+// App installations are not human collaborators; named bot events are review-only.
+test('trusted bot automatic events bypass only bot collaborator checks', async () => {
+  const bot = { login: 'claude[bot]', type: 'Bot' }
+  const f = fixture('pull_request', { pr: { user: bot }, payload: { sender: bot }, env: { GITHUB_TRIGGERING_ACTOR: bot.login } })
+  f.args.context.actor = bot.login
+  await authorize(f.args)
+  assert.equal(f.output.mode, 'review')
+  assert.deepEqual(f.checked, [])
+  f.args.env.GITHUB_RUN_ATTEMPT = '2'
+  f.args.env.GITHUB_TRIGGERING_ACTOR = 'rerunner'
+  await authorize(f.args)
+  assert.deepEqual(f.checked, ['rerunner'])
+})
+test('untrusted and self bot automatic events are rejected', async () => {
+  for (const login of ['dependabot[bot]', 'huan[bot]', 'unknown[bot]']) {
+    const bot = { login, type: 'Bot' }
+    const f = fixture('pull_request', { pr: { user: bot }, payload: { sender: bot } })
+    await authorize(f.args)
+    assert.deepEqual(f.output, {})
+  }
+})
