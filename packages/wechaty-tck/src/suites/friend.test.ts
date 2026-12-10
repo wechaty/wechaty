@@ -124,7 +124,7 @@ describe('Wechaty TCK: FRIEND', () => {
         return
       }
       await using session = await createTCKSession()
-      const decliner = await setup('findDecliner', () => findDecliner(session.bot))
+      const decliner = await setup('findDecliner', () => findDecliner.call(cfg, session.bot))
       let confirmed = false
       const ac = new AbortController()
       session.bot.addEventListener('friendship', ({ detail: f }) => {

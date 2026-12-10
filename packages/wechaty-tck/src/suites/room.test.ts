@@ -25,7 +25,7 @@ describe('Wechaty TCK: ROOM', () => {
       }
       await using session = await createTCKSession()
       const responder = await setup('findResponder', () => cfg.findResponder(session.bot))
-      const accepter = await setup('findAccepter', () => findAccepter(session.bot))
+      const accepter = await setup('findAccepter', () => findAccepter.call(cfg, session.bot))
       const room = await session.bot.Room.create([responder, accepter], 'TCK Squad')
       assert.ok(room, 'Room.create() returns room')
 
@@ -69,8 +69,8 @@ describe('Wechaty TCK: ROOM', () => {
       }
       await using session = await createTCKSession()
       const responder = await setup('findResponder', () => cfg.findResponder(session.bot))
-      const accepter = await setup('findAccepter', () => findAccepter(session.bot))
-      const initiator = await setup('findInitiator', () => findInitiator(session.bot))
+      const accepter = await setup('findAccepter', () => findAccepter.call(cfg, session.bot))
+      const initiator = await setup('findInitiator', () => findInitiator.call(cfg, session.bot))
       const room = await setup('Room.create', () => session.bot.Room.create([responder, initiator], 'TCK Invite Accept'))
       const ac = new AbortController()
       const joinFuture = new Promise<void>((resolve) => {
@@ -84,7 +84,7 @@ describe('Wechaty TCK: ROOM', () => {
         await session.act({
           prompt: 'Anna (accepter): accept the room invitation to "TCK Invite Accept".',
           wait: (async () => {
-            await inviteToRoom(room, accepter)
+            await inviteToRoom.call(cfg, room, accepter)
             return joinFuture
           })(),
         })
@@ -109,10 +109,10 @@ describe('Wechaty TCK: ROOM', () => {
       }
       await using session = await createTCKSession()
       const responder = await setup('findResponder', () => cfg.findResponder(session.bot))
-      const decliner = await setup('findDecliner', () => findDecliner(session.bot))
+      const decliner = await setup('findDecliner', () => findDecliner.call(cfg, session.bot))
       const findSecondPeer = cfg.findInitiator ?? cfg.findAccepter
       const secondPeer = findSecondPeer
-        ? await setup('findInitiator or findAccepter', () => findSecondPeer(session.bot))
+        ? await setup('findInitiator or findAccepter', () => findSecondPeer.call(cfg, session.bot))
         : undefined
       if (!secondPeer || secondPeer.id === responder.id) {
         notRun(t, 'missing peer', 'a second peer distinct from the responder (findInitiator or findAccepter)')
@@ -131,7 +131,7 @@ describe('Wechaty TCK: ROOM', () => {
         await session.act({
           prompt: 'Dave (decliner): decline/ignore the room invitation to "TCK Invite Decline".',
           wait: (async () => {
-            await inviteToRoom(room, decliner)
+            await inviteToRoom.call(cfg, room, decliner)
             await new Promise<void>((resolve) => setTimeout(resolve, observationMs))
           })(),
         })
@@ -152,7 +152,7 @@ describe('Wechaty TCK: ROOM', () => {
         return
       }
       await using session = await createTCKSession()
-      const initiator = await setup('findInitiator', () => findInitiator(session.bot))
+      const initiator = await setup('findInitiator', () => findInitiator.call(cfg, session.bot))
       const ac = new AbortController()
       let invitedTopic: string | undefined
       const joinFuture = new Promise<void>((resolve, reject) => {

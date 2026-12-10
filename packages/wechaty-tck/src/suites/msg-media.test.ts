@@ -105,7 +105,7 @@ describe('Wechaty TCK: MSG-MEDIA & ACTIONS', () => {
       }
       await using session = await createTCKSession()
       const responder = await setup('findResponder', () => cfg.findResponder(session.bot))
-      const accepter = await setup('findAccepter', () => findAccepter(session.bot))
+      const accepter = await setup('findAccepter', () => findAccepter.call(cfg, session.bot))
       const sent = await setup('say', async () => {
         const message = await responder.say('tck:forward-me')
         assert.ok(message, 'say() returns the sent message')

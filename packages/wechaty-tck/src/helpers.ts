@@ -3,6 +3,8 @@
  * between a test's setup and its own action (`setup()`, `skipIfUnsupported()`),
  * and event waiters.
  *
+ * `context.ts` imports this module, so it must never import `context.ts`.
+ *
  * Why this module exists:
  * Keeps all TCK suites concise, free of leaked timers, and compatible across
  * Node.js 26, Deno 2.9.8, and Chromium browsers.
@@ -16,8 +18,10 @@ import type { WechatyTCKAdapter } from './types.ts'
 import { expectingErrors } from './unexpected-errors.ts'
 
 /**
- * Thrown by adapters or role lookups when a capability or role is unsupported;
- * caught by `skipIfUnsupported()` to call `t.skip()`.
+ * Thrown by an adapter when it does not offer the test's own action (for
+ * example `inviteToRoom`); `skipIfUnsupported()` records the test as
+ * "unsupported". Thrown from a setup step (a session or a role lookup), it
+ * fails the test instead: see {@link setup}.
  */
 export class UnsupportedError extends Error {
 
@@ -89,14 +93,14 @@ export async function skipIfUnsupported (
  * rejects with `FAILED_PRECONDITION`, whose `cause` is the original error, so
  * {@link skipIfUnsupported} cannot mistake it for the test's own action.
  *
- * An `UnsupportedError` passes through unchanged: it is the adapter saying it
- * does not offer the role or capability at all.
+ * An `UnsupportedError` fails here too: a session or a mandatory role can't
+ * be unsupported, and an adapter without an optional peer leaves its finder
+ * unset, which the suites report as "not run (missing peer)".
  */
 export async function setup<T> (step: string, fn: () => Promise<T>): Promise<T> {
   try {
     return await fn()
   } catch (err) {
-    if (err instanceof UnsupportedError) throw err
     throw new GError(`setup step ${step} failed: ${GError.from(err).message}`, {
       cause: err,
       code: Code.FailedPrecondition,

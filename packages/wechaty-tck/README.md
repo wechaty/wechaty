@@ -28,7 +28,7 @@ npx wechaty-tck --config ./tck.config.ts --grep "AUTH" --json ./scorecard.json
 - `--preset <mock|service>`: Prints a standalone preset config (`mock` or `service`) to `stdout` and exits `0` so you can inspect, save, or pipe it into `--config -`. It cannot be combined with `--config`, `--grep`, or `--json`.
 - `--config <path | ->`: Path to a module whose default export implements `WechatyTCKAdapter`, or `-` to read the config module from `stdin` (cannot be combined with `--preset`).
 - `--grep <regex>`: Regular expression passed to `node:test` `testNamePatterns` to filter tests. Exits non-zero if no tests match.
-- `--json <path>`: Writes the verdict as JSON (`adapter`, `profile`, `verdict`, `passed`, `failed`, `unsupported: [{ test, reason }]`, `notRun: [{ test, cause, detail }]`, `unexpectedErrors`) to `<path>`.
+- `--json <path>`: Writes the verdict as JSON (`adapter`, `profile`, `grep` when given, `verdict`, `passed`, `failed`, `unsupported: [{ test, reason }]`, `notRun: [{ test, cause, detail }]`, `unexpectedErrors`) to `<path>`.
 - `-h`, `--help`: Prints usage to `stdout` and exits `0` without running any suite.
 - `--version`: Prints the package version and exits `0`.
 
@@ -54,6 +54,6 @@ The output format is not stable until I3 lands.
 Implement `WechatyTCKAdapter` (`src/types.ts`):
 
 - `name`, `timeoutSeconds`, `createSession({ autoLogin })`
-- `findResponder(bot)` (required) and optional `findAccepter`, `findDecliner`, `findInitiator`, `friendSearchTarget`, `inboundFriendTarget`, `inviteToRoom`
+- `findResponder(bot)` (required) and optional `findAccepter`, `findDecliner`, `findInitiator`, `friendSearchTarget`, `inboundFriendTarget`, `inviteToRoom`. Leave an optional peer's finder unset when the adapter has no such peer: the tests that need it are then "not run (missing peer)". A finder that throws, even `UnsupportedError`, fails those tests as a broken setup step. The suites call every adapter method on the adapter itself, so class-based adapters keep `this` and `#private` state.
 - `inviteToRoom(room, contact)` makes the bot send `contact` an invitation to `room` that the invitee accepts or declines; it must never add the contact directly. `ROOM-INV-01..02` are not run without it, which fails the verdict. The built-in presets implement it with the Puppet SPI's invite-only `roomAdd(roomId, contactId, true)`; in their simulated world Anna accepts invitations and Dave ignores them.
 - Optional `onPrompt(prompt, bot)` for human-in-the-loop runs, `sharedBot` / `readOnlyProfile` flags, and `teardown()`

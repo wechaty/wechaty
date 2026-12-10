@@ -268,10 +268,11 @@ async function main (): Promise<void> {
     && ran > 0
     ? 'PASS'
     : 'FAIL'
-  const profile = grep === undefined ? 'full' : `full, filtered by --grep "${grep}"`
+  const profile = 'full'
   const scorecard = {
     adapter: adapter.name,
     failed,
+    ...(grep === undefined ? {} : { grep }),
     notRun: notRunTests,
     passed,
     profile,
@@ -282,7 +283,7 @@ async function main (): Promise<void> {
 
   const lines = [
     `\n=== Wechaty TCK (${adapter.name}) ===`,
-    `Verdict: ${verdict} (profile: ${profile})`,
+    `Verdict: ${verdict} (profile: ${profile}${grep === undefined ? '' : `, filtered by --grep "${grep}"`})`,
     `Passed: ${passed} | Failed: ${failed} | Unsupported: ${unsupportedTests.length} | Not run: ${notRunTests.length}`,
     ...unclassifiedSkips.map((test) => `  failed: ${test} skipped without a category (use notRun() or skipIfUnsupported())`),
     ...unsupportedTests.map(({ reason, test }) => `  unsupported: ${test}: ${reason}`),

@@ -24,7 +24,7 @@ describe('Wechaty TCK: ROOM EXTENDED', () => {
       }
       await using session = await createTCKSession()
       const responder = await setup('findResponder', () => cfg.findResponder(session.bot))
-      const accepter = await setup('findAccepter', () => findAccepter(session.bot))
+      const accepter = await setup('findAccepter', () => findAccepter.call(cfg, session.bot))
       const room = await setup('Room.create', () => session.bot.Room.create([responder, accepter], 'TCK Mention Room'))
       try {
         const mentionMsg = await room.say('Hello', responder)
@@ -53,7 +53,7 @@ describe('Wechaty TCK: ROOM EXTENDED', () => {
       }
       await using session = await createTCKSession()
       const responder = await setup('findResponder', () => cfg.findResponder(session.bot))
-      const accepter = await setup('findAccepter', () => findAccepter(session.bot))
+      const accepter = await setup('findAccepter', () => findAccepter.call(cfg, session.bot))
       const room = await setup('Room.create', () => session.bot.Room.create([responder, accepter], 'TCK Meta Room'))
       const topicAc = new AbortController()
       let topicFuture: Promise<unknown> | undefined
@@ -92,7 +92,7 @@ describe('Wechaty TCK: ROOM EXTENDED', () => {
       }
       await using session = await createTCKSession()
       const responder = await setup('findResponder', () => cfg.findResponder(session.bot))
-      const accepter = await setup('findAccepter', () => findAccepter(session.bot))
+      const accepter = await setup('findAccepter', () => findAccepter.call(cfg, session.bot))
       const room = await setup('Room.create', () => session.bot.Room.create([responder, accepter], 'TCK Mod Room'))
 
       let quitDone = false

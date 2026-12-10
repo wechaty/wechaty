@@ -261,6 +261,39 @@ describe('wechaty-tck service preset', () => {
     }
   })
 
+  test('CLI calls every adapter method on the adapter itself, so a class-based adapter keeps #private state', async (t) => {
+    if ('Deno' in globalThis) {
+      t.skip('execFile node CLI check runs under Node.js')
+      return
+    }
+    const pkgRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..')
+    const cli = path.join(pkgRoot, 'bin', 'wechaty-tck.ts')
+    // Each method reads a #private field, which throws a TypeError if the
+    // suites call it detached from the adapter.
+    const classConfig = [
+      "import { mockPreset } from 'wechaty-tck'",
+      'class PrivateAdapter {',
+      "  name = 'Private Class Adapter'",
+      '  timeoutSeconds = mockPreset.timeoutSeconds',
+      '  #preset = mockPreset',
+      '  createSession (options) { return this.#preset.createSession(options) }',
+      '  findResponder (bot) { return this.#preset.findResponder(bot) }',
+      '  findAccepter (bot) { return this.#preset.findAccepter(bot) }',
+      '  findDecliner (bot) { return this.#preset.findDecliner(bot) }',
+      '  findInitiator (bot) { return this.#preset.findInitiator(bot) }',
+      '  inviteToRoom (room, contact) { return this.#preset.inviteToRoom(room, contact) }',
+      '}',
+      'export default new PrivateAdapter()',
+    ].join('\n')
+    const output = await runNode(
+      [cli, '--config', '-', '--grep', 'MSG-TEXT-02|MSG-ACT-01|FRIEND-04|ROOM-'],
+      pkgRoot,
+      { stdin: classConfig, timeoutMs: 45_000 },
+    )
+    assert.match(output, /Verdict: PASS/)
+    assert.match(output, /Passed: 10 \| Failed: 0 \| Unsupported: 0 \| Not run: 0\n/)
+  })
+
   test('createSession() failure rolls back PuppetMock, os.homedir, and tempHome cleanly', async () => {
     const origHomedir = os.homedir()
     const proto = PuppetMock.prototype as unknown as { onStart: () => Promise<void> }

@@ -128,12 +128,16 @@ describe('wechaty-tck helpers', () => {
     )
     assert.deepEqual(t.skips, [], 'a broken precondition is not an unsupported feature')
 
-    // The adapter saying it has no such role at all is still unsupported.
-    const t2 = fakeTest('[TEST-SETUP-02] role the adapter does not offer')
-    await skipIfUnsupported(t2, async () => {
-      await setup('findAccepter', async () => { throw new UnsupportedError('no accepter role') })
-    })
-    assert.deepEqual(skipOutcome(t2.name), { category: 'unsupported', reason: 'no accepter role' })
+    // UnsupportedError from a setup step fails too: a missing optional peer is
+    // an unset finder ("not run"), never an unsupported feature.
+    const t2 = fakeTest('[TEST-SETUP-02] role lookup throws UnsupportedError')
+    await assert.rejects(
+      skipIfUnsupported(t2, async () => {
+        await setup('findAccepter', async () => { throw new UnsupportedError('no accepter role') })
+      }),
+      (err: unknown) => GError.hasCode(err, Code.FailedPrecondition),
+    )
+    assert.equal(skipOutcome(t2.name), undefined)
   })
 
   test('captureBotError surfaces emitted bot error events', async () => {

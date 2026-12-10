@@ -204,6 +204,8 @@ class SubtestSkipError extends Error {
  * Context passed to individual test executions and subtests, conforming to `node:test` TestContext.
  */
 export interface TestContext {
+  /** The test's name, as `node:test` gives it. */
+  name: string
   test: (name: string, fn: (t: TestContext) => Promise<void> | void) => Promise<void>
   after: (fn: () => Promise<void> | void) => void
   before: (fn: () => Promise<void> | void) => void
@@ -229,7 +231,7 @@ export interface TestOptions {
  * Mocks created via `context.mock` are scoped to this context and automatically restored
  * upon context teardown.
  */
-function createTestContext (mochaCtx?: any, isSubtest = false): TestContext {
+function createTestContext (name: string, mochaCtx?: any, isSubtest = false): TestContext {
   const afterHooks: (() => Promise<void> | void)[] = []
   const beforeHooks: (() => Promise<void> | void)[] = []
   let beforeHooksRun: Promise<void> | undefined
@@ -269,6 +271,7 @@ function createTestContext (mochaCtx?: any, isSubtest = false): TestContext {
       console.log(`[test:diagnostic] ${message}`)
     },
     mock: scopedMock,
+    name,
     skip: (message?: string) => {
       if (isSubtest) {
         console.log(`[test:skip:subtest] ${message || ''}`)
@@ -288,7 +291,7 @@ function createTestContext (mochaCtx?: any, isSubtest = false): TestContext {
       })()
       await beforeHooksRun
 
-      const subContext = createTestContext(mochaCtx, true)
+      const subContext = createTestContext(subName, mochaCtx, true)
       try {
         await subFn(subContext)
       } catch (err) {
@@ -335,8 +338,8 @@ export type TestFunction = (t: TestContext) => Promise<void> | void
 /**
  * Runs a test function within an isolated context and tears it down after the test.
  */
-async function runWithContext (fn: TestFunction, mochaCtx: any): Promise<void> {
-  const context = createTestContext(mochaCtx, false)
+async function runWithContext (name: string, fn: TestFunction, mochaCtx: any): Promise<void> {
+  const context = createTestContext(name, mochaCtx, false)
   try {
     await fn(context)
   } finally {
@@ -381,7 +384,7 @@ export function test (
     if (options?.timeout && typeof this?.timeout === 'function') {
       this.timeout(options.timeout)
     }
-    await runWithContext(fn, this)
+    await runWithContext(name, fn, this)
   })
 }
 
@@ -414,7 +417,7 @@ test.only = (name: string, optionsOrFn?: TestOptions | TestFunction, maybeFn?: T
       if (options?.timeout && typeof this?.timeout === 'function') {
         this.timeout(options.timeout)
       }
-      await runWithContext(fn, this)
+      await runWithContext(name, fn, this)
     })
   } else {
     test(name, optionsOrFn as any, maybeFn)

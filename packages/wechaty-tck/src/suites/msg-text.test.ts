@@ -53,7 +53,7 @@ describe('Wechaty TCK: MSG-TEXT', () => {
         return
       }
       await using session = await createTCKSession()
-      const initiator = await setup('findInitiator', () => findInitiator(session.bot))
+      const initiator = await setup('findInitiator', () => findInitiator.call(cfg, session.bot))
       const ac = new AbortController()
       const inboundFuture = waitForMessage(session.bot, {
         from: initiator,
