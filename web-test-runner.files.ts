@@ -12,8 +12,8 @@ export const browserTestFiles: string[] = [
   // These suites use the filesystem and subprocesses.
   '!packages/scopelet/src/{diagnostics,generation}.test.ts',
   'packages/wechaty-grpc/{src,tests/unit}/**/*.test.ts',
-  // Raw .proto reads and the chunk adapters use local files and native Node streams.
-  '!packages/wechaty-grpc/src/{proto,chunk-transformer}.test.ts',
+  // Raw .proto and ERRORS.md reads and the chunk adapters use local files and native Node streams.
+  '!packages/wechaty-grpc/src/{proto,chunk-transformer,errors-doc}.test.ts',
   'packages/wechaty-puppet-service/{src,tests/unit}/**/*.test.ts',
   // Native code and cases: LMDB folders, file boxes from local paths.
   '!packages/wechaty-puppet-service/src/node/**/*.test.ts',

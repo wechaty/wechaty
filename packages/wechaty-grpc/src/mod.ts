@@ -1,6 +1,8 @@
 /**
  * Main `wechaty-grpc` entry point: pure-ESM Protobuf-ES v2 schemas and ConnectRPC service
- * definitions for the Wechaty Puppet protocol, with zero CommonJS dependencies.
+ * definitions for the Wechaty Puppet protocol, with zero CommonJS dependencies, and the
+ * `ErrorReason` registry (`wechaty/error/v1/reason.proto`) that is the language-neutral
+ * source of truth for Wechaty error reasons.
  */
 import { Puppet } from './generated/wechaty/puppet_pb.ts'
 
@@ -135,6 +137,20 @@ export {
   Timestamp,
   VERSION,
 }
+
+/**
+ * The Wechaty error reason registry as protobuf: `ErrorReason` values are the
+ * `ErrorInfo.reason` names, and the `errorReasonCode` extension reads the code
+ * each value must be raised with (`getOption(ErrorReasonSchema.value[n], errorReasonCode)`).
+ * TypeScript producers use the protobuf-free copy in `wechaty-puppet` instead.
+ * Exported by name, not with `export *`, so the generated `code` extension and
+ * `google.rpc.Code` enum don't take generic names in this entry.
+ */
+export {
+  ErrorReason,
+  ErrorReasonSchema,
+  code as errorReasonCode,
+} from './generated/wechaty/error/v1/reason_pb.ts'
 
 // Direct re-exports of generated message and service schemas
 export * from './generated/wechaty/puppet_pb.ts'
