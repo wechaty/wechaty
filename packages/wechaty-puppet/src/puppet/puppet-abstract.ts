@@ -11,7 +11,7 @@ import {
   type FileBoxInterface,
 }                       from 'file-box'
 import {
-  timeoutPromise,
+  TimeoutPromiseGError,
 }                       from '../pure-functions/async-error.ts'
 import { MemoryCard }   from 'memory-card'
 import type {
@@ -104,6 +104,9 @@ import type {
   TapType,
 }                                 from '../schemas/tap.ts'
 import { typeName }               from '../schemas/type-name.ts'
+
+/** How long `__dirtyPayloadAwait()` waits for the `dirty` echo before logging a warning. */
+const DIRTY_ECHO_TIMEOUT_MS = 5_000
 
 const filebox = (fb: string | FileBoxInterface): FileBoxInterface =>
   typeof fb === 'string' ? FileBox.fromJSON(fb) : fb
@@ -337,10 +340,19 @@ abstract class PuppetImpl extends PuppetSkeleton implements Lifecycle {
     return this.#cacheCleanCallbackList
   }
 
-  dirtyPayload (
+  /**
+   * Announce that the cached payload `type`/`id` is stale by dispatching a
+   * `dirty` event, which purges it from the cache (see {@link onDirty}).
+   *
+   * The event is dispatched on a later task, never inside this call. Providers
+   * with a remote cache override this to ask the remote side, which echoes the
+   * `dirty` event back; a rejection means the request failed and no echo will
+   * come.
+   */
+  async dirtyPayload (
     type : DirtyType,
     id   : string,
-  ): void {
+  ): Promise<void> {
     log.verbose('Puppet', 'dirtyPayload(%s<%s>, %s)', typeName(DirtyType, type), type, id)
     setTimeout(() => this.dispatchEvent(new WechatyEvent('dirty', {
       detail: {
@@ -383,6 +395,23 @@ abstract class PuppetImpl extends PuppetSkeleton implements Lifecycle {
     dirtyFunc(payloadId)
   }
 
+  /**
+   * Mark the payload `type`/`id` dirty and wait for its `dirty` echo, so the
+   * stale entry is purged before this resolves. Backs the `*PayloadDirty()`
+   * methods.
+   *
+   * Contract: once this resolves, the local cache holds no entry for
+   * `type`/`id`. Every path that ends without the echo purges it locally with
+   * {@link onDirty} first: `stop()` (which drains operations before it clears
+   * the cache, so an enclosing operation could otherwise read the stale entry),
+   * a puppet that is not logged in or not running, and a missing echo after
+   * {@link DIRTY_ECHO_TIMEOUT_MS} (logged, not thrown, as there is nothing a
+   * caller could retry).
+   *
+   * The wait is a Puppet operation: `stop()` ends it at once, and its listener
+   * and timer never outlive the run. A failed `dirtyPayload()` request,
+   * including a synchronous throw, rejects with its own error.
+   */
   async __dirtyPayloadAwait (
     type : DirtyType,
     id   : string,
@@ -390,33 +419,64 @@ abstract class PuppetImpl extends PuppetSkeleton implements Lifecycle {
     log.verbose('Puppet', '__dirtyPayloadAwait(%s<%s>, %s)', typeName(DirtyType, type), type, id)
     if (!this.#currentUserId) {
       log.verbose('Puppet', '__dirtyPayloadAwait() will not dirty any payload when the puppet is not logged in')
+      this.onDirty({ payloadId: id, payloadType: type })
       return
     }
 
-    const isCurrentDirtyEvent = (event: EventDirtyPayload) =>
-      event.payloadId === id && event.payloadType === type
-
-    const onDirtyResolve = (resolve: () => void) => {
-      const onDirty = (event: EventDirtyPayload) => {
-        if (isCurrentDirtyEvent(event)) {
-          resolve()
-        }
+    let admitted = false
+    try {
+      await this.#lifecycle.operation(signal => {
+        admitted = true
+        return this.#dirtyAndAwaitEcho(type, id, signal)
+      }, { allowStarting: true })
+    } catch (e) {
+      // Refused admission: the puppet is stopping or stopped. No echo will come.
+      if (!admitted && e instanceof LifecycleUnsafeStateError) {
+        log.verbose('Puppet', '__dirtyPayloadAwait() skipped: the puppet is not running')
+        this.onDirty({ payloadId: id, payloadType: type })
+        return
       }
-      return onDirty
+      throw e
+    }
+  }
+
+  /** {@link __dirtyPayloadAwait} inside an admitted operation whose `signal` aborts on `stop()`. */
+  async #dirtyAndAwaitEcho (
+    type   : DirtyType,
+    id     : string,
+    signal : AbortSignal,
+  ): Promise<void> {
+    if (signal.aborted) {
+      this.onDirty({ payloadId: id, payloadType: type })
+      return
     }
 
-    let onDirty: ReturnType<typeof onDirtyResolve>
-    const future = new Promise<void>(resolve => {
-      onDirty = onDirtyResolve(resolve)
-      this.on('dirty', onDirty)
-    })
+    const echo = Promise.withResolvers<'echo' | 'abort'>()
+    const onDirty = (event: EventDirtyPayload) => {
+      if (event.payloadId === id && event.payloadType === type) {
+        echo.resolve('echo')
+      }
+    }
+    const onAbort = () => echo.resolve('abort')
+    // Compared by identity: a provider may reject with its own TimeoutPromiseGError.
+    const echoTimeout = new TimeoutPromiseGError(DIRTY_ECHO_TIMEOUT_MS)
+    const timer = setTimeout(() => echo.reject(echoTimeout), DIRTY_ECHO_TIMEOUT_MS)
+    this.on('dirty', onDirty)
+    signal.addEventListener('abort', onAbort, { once: true })
 
-    this.dirtyPayload(type, id)
-
+    let outcome: 'echo' | 'abort' | 'timeout'
     try {
-      await timeoutPromise(future, 5 * 1000)
-        .finally(() => this.off('dirty', onDirty))
+      // Not awaited on its own: a provider request may stay pending until its
+      // transport closes, and stop() must not wait for it. A failure still ends
+      // the wait. The async wrapper turns a synchronous throw (or a non-promise
+      // return from a JS override) into the same handled rejection.
+      ;(async () => this.dirtyPayload(type, id))().catch(e => echo.reject(e))
+      outcome = await echo.promise
     } catch (e) {
+      if (e !== echoTimeout) {
+        throw e
+      }
+      outcome = 'timeout'
       log.warn('Puppet',
         [
           '__dirtyPayloadAwait() timeout.',
@@ -424,17 +484,23 @@ abstract class PuppetImpl extends PuppetSkeleton implements Lifecycle {
           'Learn more from https://github.com/wechaty/puppet/issues/158',
           'payloadType: %s(%s)',
           'payloadId: %s',
-          'error: %s',
-          'stack: %s',
         ].join('\n  '),
         typeName(DirtyType, type),
         type,
         id,
-        (e as Error).message,
-        (e as Error).stack,
       )
+    } finally {
+      clearTimeout(timer)
+      this.off('dirty', onDirty)
+      signal.removeEventListener('abort', onAbort)
     }
 
+    if (outcome !== 'echo') {
+      // No echo purged the entry; purge it here so the contract holds.
+      this.onDirty({ payloadId: id, payloadType: type })
+      return
+    }
+    // Let `dirty` listeners that purge asynchronously (PuppetService's payload store) finish.
     await new Promise<void>(resolve => setTimeout(resolve, 0))
   }
 

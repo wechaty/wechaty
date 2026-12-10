@@ -157,6 +157,9 @@ Set the max size for wechaty entities in LRU Cache.
    logged in, `InvalidArgument` for bad queries, and `throwUnsupportedError(detail)` throws
    `Unimplemented` with the detail in its message. The Puppet TCK asserts these codes
 1. Breaking: the deprecated `types.Payload` alias is removed; use `types.Dirty`
+1. `dirtyPayload()` returns `Promise<void>`, and the `*PayloadDirty()` wait is a Puppet
+   operation: `stop()` ends it at once, a failed dirty request rejects with its error, and
+   the local cache entry is purged before the wait resolves on every path
 
 ### master v1.0 - Initial Release
 
