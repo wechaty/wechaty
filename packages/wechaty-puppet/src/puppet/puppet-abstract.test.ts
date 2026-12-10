@@ -1331,9 +1331,16 @@ test('a failed dirtyPayload() request rejects the dirty-await with its error', a
   }
 })
 
-test('a dirty-await on a puppet that is not running returns without waiting', async () => {
+test('a dirty-await on a logged-in puppet that is not running purges and returns without waiting', async () => {
   const puppet = new PuppetDirtyNoEcho()
+  // Logged in but never started: the call passes the login guard and reaches
+  // lifecycle admission, which refuses it.
+  puppet.login('user-dirty')
+  await puppet.contactPayload('c1')
+  assert.ok(puppet.contactPayloadCache('c1'), 'the payload is cached before the dirty call')
+
   await within(puppet.contactPayloadDirty('c1'), 1_000, 'contactPayloadDirty() on a stopped puppet')
+  assert.equal(puppet.contactPayloadCache('c1'), undefined, 'the entry is purged although no echo can come')
 })
 
 test('a dirtyPayload() override that throws synchronously rejects the dirty-await and cleans up', async () => {
