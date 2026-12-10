@@ -1335,3 +1335,50 @@ test('a dirty-await on a puppet that is not running returns without waiting', as
   const puppet = new PuppetDirtyNoEcho()
   await within(puppet.contactPayloadDirty('c1'), 1_000, 'contactPayloadDirty() on a stopped puppet')
 })
+
+test('a dirtyPayload() override that throws synchronously rejects the dirty-await and cleans up', async () => {
+  const puppet = new PuppetDirtyNoEcho()
+  const failure = new GError('dirty request threw', { code: Code.Internal })
+  puppet.answer = () => { throw failure }
+  await puppet.start()
+  try {
+    puppet.login('user-dirty')
+    const listeners = puppet.listenerCount('dirty')
+    await assert.rejects(within(puppet.contactPayloadDirty('c1'), 1_000, 'contactPayloadDirty()'), error => error === failure)
+    assert.equal(puppet.listenerCount('dirty'), listeners, 'the echo listener is removed')
+  } finally {
+    await puppet.stop()
+  }
+})
+
+test('a provider TimeoutPromiseGError is a failed request, not a missing echo', async () => {
+  const puppet = new PuppetDirtyNoEcho()
+  const failure = new PUPPET.helpers.TimeoutPromiseGError(10)
+  puppet.answer = () => Promise.reject(failure)
+  await puppet.start()
+  try {
+    puppet.login('user-dirty')
+    await assert.rejects(within(puppet.contactPayloadDirty('c1'), 1_000, 'contactPayloadDirty()'), error => error === failure)
+  } finally {
+    await puppet.stop()
+  }
+})
+
+test('an operation interrupted by stop() never reads the stale payload after a dirty-await', async () => {
+  const puppet = new PuppetDirtyNoEcho()
+  await puppet.start()
+  puppet.login('user-dirty')
+  await puppet.contactPayload('c1')
+  assert.ok(puppet.contactPayloadCache('c1'), 'the payload is cached before the dirty call')
+
+  // Like Contact.sync(): dirty, then read back inside the same operation.
+  // stop() drains this operation before it clears the cache.
+  const readBack = puppet.operation(async () => {
+    await puppet.contactPayloadDirty('c1')
+    return puppet.contactPayloadCache('c1')
+  })
+  await new Promise(resolve => setTimeout(resolve, 10))
+
+  const [ , cached ] = await within(Promise.all([ puppet.stop(), readBack ]), 1_000, 'stop() with a pending dirty-await')
+  assert.equal(cached, undefined, 'the stale entry is purged before the dirty-await resolves')
+})
