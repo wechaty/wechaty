@@ -5,6 +5,7 @@
 import assert from 'node:assert/strict'
 import { test, type TestContext } from 'node:test'
 import * as PUPPET from 'wechaty-puppet'
+import { Code, GError } from 'gerror'
 import { freePort } from '../../tests/fixtures/free-port.ts'
 import { useTempHome } from '../../tests/fixtures/temp-home.ts'
 
@@ -182,3 +183,19 @@ test('PuppetService serializes dirty -> logout -> login PayloadStore transitions
   assert.equal((await currentStore.contact.get(bot2.id))?.name, 'Bot Two')
   assert.equal(await currentStore.contact.get(bot1.id), undefined)
 })
+
+test('PuppetService.ding() emits the service rejection with its code on error', { timeout: 10_000 }, async t => {
+  const token = `insecure_${crypto.randomUUID()}`
+  const endpoint = `127.0.0.1:${await freePort()}`
+  const { mock, server, service } = useServiceFixture(t, endpoint, token)
+  await server.start()
+  await service.start()
+
+  mock.ding = () => { throw new GError('backend down', { code: Code.Unavailable }) }
+  const emitted = new Promise<unknown>(resolve => service.once('error', resolve))
+  service.ding('data')
+  // The puppet `error` event carries the GError serialized as `{ gerror }`.
+  const payload = await emitted as PUPPET.payloads.EventError
+  assert.ok(GError.hasCode(GError.fromJSON(payload.gerror), Code.Unavailable))
+})
+

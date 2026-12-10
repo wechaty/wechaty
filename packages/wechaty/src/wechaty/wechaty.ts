@@ -439,8 +439,11 @@ export class Wechaty extends WechatyEventTarget implements Lifecycle, AsyncDispo
   }
 
   /**
-   * Asks the puppet to answer with a `dong` event. Throws the puppet's error
-   * (for example `FAILED_PRECONDITION` with no puppet) to the caller.
+   * Asks the puppet to answer with a `dong` event, and returns at once.
+   * Throws what the puppet's `ding()` throws synchronously (for example
+   * `FAILED_PRECONDITION` with no puppet) to the caller, and never emits it.
+   * A failure after `ding()` returns has no caller: the puppet emits it, and
+   * it arrives on `error` (ERRORS.md rule 6).
    */
   ding (data?: string): void {
     log.verbose('Wechaty', 'ding(%s)', data || '')

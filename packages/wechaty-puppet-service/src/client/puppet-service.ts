@@ -311,10 +311,20 @@ class PuppetService extends PUPPET.Puppet {
     }
   }
 
+  /**
+   * Sends `ding` to the service and returns at once: the answer arrives as a
+   * `dong` event. `ding()` returns `void`, so no caller awaits the RPC; its
+   * rejection (a `GError` with the service's code) is emitted on `error`
+   * (ERRORS.md rule 6), and only logged when nothing listens for `error`.
+   */
   override ding (data: string): void {
     log.silly('PuppetService', 'ding(%s)', data)
     this.grpcManager.client.ding({ data: data || '' }).catch(error => {
-      log.error('PuppetService', 'ding() rejection: %s', error)
+      try {
+        this.emit('error', error)
+      } catch {
+        log.error('PuppetService', 'ding() rejection: %s', error)
+      }
     })
   }
 

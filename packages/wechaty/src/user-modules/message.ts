@@ -618,14 +618,16 @@ class MessageMixin extends MixinBase implements SayableSayer {
    * Check if a message is sent by self.
    *
    * @returns {boolean} - Return `true` for send from self, `false` for send from others.
+   * @throws {GError} `FAILED_PRECONDITION` before `ready()` (no talker) or once
+   *   the puppet is logged out (no current user): the answer is unknown, not
+   *   `false`. Inside a `message` handler the message is ready, so only a
+   *   logout during the handler can throw.
    * @example
    * if (message.self()) {
    *  console.log('this message is sent by myself!')
    * }
    */
   self (): boolean {
-    // Throws `FAILED_PRECONDITION` before `ready()` (no talker) or once the
-    // puppet is logged out (no current user): the answer is unknown, not `false`.
     return this.talker().id === this.wechaty.puppet.currentUserId
   }
 
