@@ -20,7 +20,6 @@
 import { Code, GError } from 'gerror'
 import type * as PUPPET           from 'wechaty-puppet'
 import type { FileBoxInterface }  from 'file-box'
-import { concurrencyExecuter }    from 'rx-queue'
 import type {
   Constructor,
 }                                 from 'clone-class'
@@ -36,6 +35,7 @@ import {
 import {
   isTemplateStringArray,
 }                           from '../pure-functions/is-template-string-array.ts'
+import { lookupAll } from '../pure-functions/lookup-all.ts'
 
 import { RoomEventEmitter }             from '../schemas/mod.ts'
 import {
@@ -149,24 +149,9 @@ class RoomMixin extends MixinBase implements SayableSayer {
     const roomIdList = await this.wechaty.puppet.roomSearch(query)
 
     // `find()` resolves `undefined` for a room that vanished after the search,
-    // which is skipped; any other failure rejects `findAll()`.
-    const idToRoom = async (id: string) => this.wechaty.Room.find({ id })
-
-    /**
-     * we need to use concurrencyExecuter to reduce the parallel number of the requests
-     */
-    const CONCURRENCY = 17
-    const roomIterator = concurrencyExecuter(CONCURRENCY)(idToRoom)(roomIdList)
-
-    const roomList: Room[] = []
-
-    for await (const room of roomIterator) {
-      if (room) {
-        roomList.push(room)
-      }
-    }
-
-    return roomList
+    // which is skipped; any other failure rejects `findAll()` once the lookups
+    // already running have settled.
+    return lookupAll(roomIdList, id => this.wechaty.Room.find({ id }))
   }
 
   /**
@@ -251,6 +236,16 @@ class RoomMixin extends MixinBase implements SayableSayer {
   payload?: PUPPET.payloads.Room
 
   /**
+   * Orders payload fetches on this instance. Each fetch takes the next number
+   * when it starts, and publishes its payload only if no newer fetch has
+   * published already. So an older in-flight fetch (a slow `ready()` left
+   * running by a rejected `findAll()`, or one racing `sync()`) never overwrites
+   * a newer payload, and an awaited `ready()` always leaves one published.
+   */
+  #payloadFetches = 0
+  #payloadPublished = 0
+
+  /**
    * @hideconstructor
    * @property {string}  id - Room id.
    * This function is depending on the Puppet Implementation, see [puppet-compatible-table](https://github.com/wechaty/wechaty/wiki/Puppet#3-puppet-compatible-table)
@@ -329,6 +324,7 @@ class RoomMixin extends MixinBase implements SayableSayer {
     // assigning it first would let a failed `ready()` leave a half-hydrated
     // room that the next `find()` returns without retrying. A failed `sync()`
     // keeps the previous payload.
+    const fetch = ++this.#payloadFetches
     const payload = await this.wechaty.puppet.roomPayload(this.id, admittedSignal)
 
     /**
@@ -337,22 +333,14 @@ class RoomMixin extends MixinBase implements SayableSayer {
     const memberIdList = await this.wechaty.puppet.roomMemberList(this.id)
 
     // A member that no longer exists resolves `undefined` and is skipped; any
-    // other failure rejects `ready()`, whose caller owns it (ERRORS.md rule 6).
-    const doReady = async (id: string): Promise<void> => {
-      await (this.wechaty.Contact as any).find({ id }, admittedSignal)
+    // other failure rejects `ready()`, whose caller owns it (ERRORS.md rule 6),
+    // once the member lookups already running have settled.
+    await lookupAll(memberIdList, id => (this.wechaty.Contact as any).find({ id }, admittedSignal))
+
+    if (fetch > this.#payloadPublished) {
+      this.#payloadPublished = fetch
+      this.payload = payload
     }
-
-    /**
-     * we need to use concurrencyExecuter to reduce the parallel number of the requests
-     */
-    const CONCURRENCY = 17
-    const contactIterator = concurrencyExecuter(CONCURRENCY)(doReady)(memberIdList)
-
-    for await (const contact of contactIterator) {
-      void contact  // just a empty loop to wait all iterator finished
-    }
-
-    this.payload = payload
   }
 
   /**

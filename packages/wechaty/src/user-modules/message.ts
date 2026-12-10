@@ -196,6 +196,16 @@ class MessageMixin extends MixinBase implements SayableSayer {
   payload?: PUPPET.payloads.Message
 
   /**
+   * Orders payload fetches on this instance. Each fetch takes the next number
+   * when it starts, and publishes its payload only if no newer fetch has
+   * published already. So an older in-flight fetch (a slow `ready()` left
+   * running by a rejected `findAll()`, or one racing `sync()`) never overwrites
+   * a newer payload, and an awaited `ready()` always leaves one published.
+   */
+  #payloadFetches = 0
+  #payloadPublished = 0
+
+  /**
    * @hideconstructor
    */
   constructor (
@@ -822,6 +832,7 @@ class MessageMixin extends MixinBase implements SayableSayer {
     // Published only after the room, talker and listener load: `isReady()`
     // reads `payload`, so assigning it first would let a failed `ready()` leave
     // a message whose next `ready()` skips that hydration.
+    const fetch = ++this.#payloadFetches
     const payload = await this.wechaty.puppet.messagePayload(this.id, admittedSignal)
 
     let talkerId = payload.talkerId
@@ -864,7 +875,10 @@ class MessageMixin extends MixinBase implements SayableSayer {
       await (this.wechaty.Contact as any).find({ id: listenerId }, admittedSignal)
     }
 
-    this.payload = payload
+    if (fetch > this.#payloadPublished) {
+      this.#payloadPublished = fetch
+      this.payload = payload
+    }
   }
 
   //       case WebMsgType.APP:

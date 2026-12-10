@@ -169,6 +169,8 @@ test('Message.findAll() skips only vanished messages and rejects other failures'
   assert.deepEqual((await wechaty.Message.findAll()).map(m => m.id), [ 'kept' ], 'a message that vanished after the search is skipped')
   search.mock.mockImplementation(async () => [ 'kept', 'unavailable' ])
   await assert.rejects(wechaty.Message.findAll(), (e: unknown) => GError.hasCode(e, Code.Unavailable), 'a failed lookup rejects findAll()')
+  search.mock.mockImplementation(async () => { throw new GError('backend down', { code: Code.Unavailable }) })
+  await assert.rejects(wechaty.Message.findAll(), (e: unknown) => GError.hasCode(e, Code.Unavailable), 'a failed search rejects findAll()')
 
   const failing = (wechaty.Message as any).load('talker-unavailable')
   t.mock.method(puppet, 'messagePayload', async (id: string) => ({ id, talkerId: 'unavailable', text: id, timestamp: Date.now(), type: PUPPET.types.Message.Text }) as PUPPET.payloads.Message)
@@ -180,4 +182,34 @@ test('Message.findAll() skips only vanished messages and rejects other failures'
   assert.equal(failing.isReady(), true, 'the message is ready once its talker loads')
 
   assert.deepEqual(errors, [], 'a lookup with a caller never also emits')
+})
+
+test('an older in-flight Message fetch never overwrites a newer payload', { timeout: 10_000 }, async t => {
+  const puppet = new PuppetMock()
+  const wechaty = new Wechaty({ puppet })
+  await wechaty.start()
+  t.after(() => wechaty.stop())
+
+  // The first fetch is held until released and returns stale data; later ones return fresh data.
+  let release: () => void = () => {}
+  let fetches = 0
+  const fetchFor = async <T> (stale: T, fresh: T): Promise<T> => {
+    if (++fetches === 1) {
+      await new Promise<void>(resolve => { release = resolve })
+      return stale
+    }
+    return fresh
+  }
+  t.mock.method(puppet, 'messagePayload', async (id: string) => fetchFor(
+    { id, talkerId: 'talker', text: 'stale', timestamp: 0, type: PUPPET.types.Message.Text } as PUPPET.payloads.Message,
+    { id, talkerId: 'talker', text: 'fresh', timestamp: 0, type: PUPPET.types.Message.Text } as PUPPET.payloads.Message,
+  ))
+  t.mock.method(puppet, 'contactPayload', async (id: string) => ({ id, name: id, type: PUPPET.types.Contact.Individual }) as PUPPET.payloads.Contact)
+
+  const message = (wechaty.Message as any).load('message-id')
+  const slow = message.ready()
+  await message.ready()
+  release()
+  await slow
+  assert.equal(message.text(), 'fresh')
 })

@@ -172,3 +172,31 @@ test('ContactSelf.find() resolves undefined when the puppet logs out before the 
   assert.equal(await wechaty.ContactSelf.find({ id: user.id }), undefined, 'no self once the puppet is logged out, and no FAILED_PRECONDITION')
 })
 
+test('an older in-flight Contact fetch never overwrites a newer payload', { timeout: 10_000 }, async t => {
+  const puppet = new PuppetMock()
+  const wechaty = new Wechaty({ puppet })
+  await wechaty.start()
+  t.after(() => wechaty.stop())
+
+  // The first fetch is held until released and returns stale data; later ones return fresh data.
+  let release: () => void = () => {}
+  let fetches = 0
+  const fetchFor = async <T> (stale: T, fresh: T): Promise<T> => {
+    if (++fetches === 1) {
+      await new Promise<void>(resolve => { release = resolve })
+      return stale
+    }
+    return fresh
+  }
+  t.mock.method(puppet, 'contactPayload', async (id: string) => fetchFor(
+    { id, name: 'stale', type: PUPPET.types.Contact.Individual } as PUPPET.payloads.Contact,
+    { id, name: 'fresh', type: PUPPET.types.Contact.Individual } as PUPPET.payloads.Contact,
+  ))
+
+  const contact = (wechaty.Contact as any).load('contact-id')
+  const slow = contact.ready()
+  await contact.ready(true)
+  release()
+  await slow
+  assert.equal(contact.name(), 'fresh')
+})

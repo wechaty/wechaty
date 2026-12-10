@@ -136,7 +136,6 @@
     "json-rpc-peer": "^0.17.0",
     "linkpeek": "^3.6.2",
     "memory-card": "^2.0.1",
-    "rx-queue": "^2.0.0",
     "scopelet": "^2.0.0-alpha.21",
     "wechaty-puppet": "^2.0.0-alpha.21",
     "wechaty-puppet-service": "^2.0.0-alpha.21",

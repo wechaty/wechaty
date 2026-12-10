@@ -59,7 +59,7 @@ import {
 }                       from '../sayable/mod.ts'
 
 import type { Contact } from './contact.ts'
-import { concurrencyExecuter } from 'rx-queue'
+import { lookupAll } from '../pure-functions/lookup-all.ts'
 
 interface Tap {
   contact: Contact
@@ -218,22 +218,9 @@ class PostMixin extends wechatifyMixinBase() {
     )
 
     // `find()` resolves `undefined` for a post that vanished after the search,
-    // which is skipped; any other failure rejects `findAll()`.
-    const idToPost = async (id: string) => this.wechaty.Post.find({ id })
-
-    /**
-     * we need to use concurrencyExecuter to reduce the parallel number of the requests
-     */
-    const CONCURRENCY = 17
-    const postIterator = concurrencyExecuter(CONCURRENCY)(idToPost)(postIdList)
-
-    const postList: Post[] = []
-    for await (const post of postIterator) {
-      if (post) {
-        postList.push(post)
-      }
-    }
-
+    // which is skipped; any other failure rejects `findAll()` once the lookups
+    // already running have settled.
+    const postList = await lookupAll(postIdList, id => this.wechaty.Post.find({ id }))
     return [ postList, nextPageToken ]
   }
 

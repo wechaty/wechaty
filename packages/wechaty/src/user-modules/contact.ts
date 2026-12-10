@@ -18,13 +18,11 @@
  *
  */
 import { Code, GError } from 'gerror'
+import { lookupAll } from '../pure-functions/lookup-all.ts'
 import * as PUPPET      from 'wechaty-puppet'
 import type {
   FileBoxInterface,
 }                       from 'file-box'
-import {
-  concurrencyExecuter,
-}                       from 'rx-queue'
 import type {
   Constructor,
 }                       from 'clone-class'
@@ -187,24 +185,9 @@ class ContactMixin extends MixinBase implements SayableSayer {
     const contactIdList: string[] = await this.wechaty.puppet.contactSearch(query)
 
     // `find()` resolves `undefined` for a contact that vanished after the
-    // search, which is skipped; any other failure rejects `findAll()`.
-    const idToContact = async (id: string) => this.wechaty.Contact.find({ id })
-
-    /**
-     * we need to use concurrencyExecuter to reduce the parallel number of the requests
-     */
-    const CONCURRENCY = 17
-    const contactIterator = concurrencyExecuter(CONCURRENCY)(idToContact)(contactIdList)
-
-    const contactList: Contact[] = []
-
-    for await (const contact of contactIterator) {
-      if (contact) {
-        contactList.push(contact)
-      }
-    }
-
-    return contactList
+    // search, which is skipped; any other failure rejects `findAll()` once the
+    // lookups already running have settled.
+    return lookupAll(contactIdList, id => this.wechaty.Contact.find({ id }))
   }
 
   // TODO
@@ -242,6 +225,16 @@ class ContactMixin extends MixinBase implements SayableSayer {
    *
    */
   payload?: PUPPET.payloads.Contact
+
+  /**
+   * Orders payload fetches on this instance. Each fetch takes the next number
+   * when it starts, and publishes its payload only if no newer fetch has
+   * published already. So an older in-flight fetch (a slow `ready()` left
+   * running by a rejected `findAll()`, or one racing `sync()`) never overwrites
+   * a newer payload, and an awaited `ready()` always leaves one published.
+   */
+  #payloadFetches = 0
+  #payloadPublished = 0
 
   /**
    * @hideconstructor
@@ -423,7 +416,7 @@ class ContactMixin extends MixinBase implements SayableSayer {
     try {
       await this.wechaty.puppet.contactAlias(this.id, newAlias)
       await this.wechaty.puppet.contactPayloadDirty(this.id)
-      this.payload = await this.wechaty.puppet.contactPayload(this.id)
+      await this.#fetchPayload()
       if (newAlias && newAlias !== this.payload.alias) {
         log.warn('Contact', 'alias(%s) sync with server fail: set(%s) is not equal to get(%s)',
           newAlias,
@@ -475,7 +468,7 @@ class ContactMixin extends MixinBase implements SayableSayer {
     try {
       await this.wechaty.puppet.contactPhone(this.id, phoneList)
       await this.wechaty.puppet.contactPayloadDirty(this.id)
-      this.payload = await this.wechaty.puppet.contactPayload(this.id)
+      await this.#fetchPayload()
     } catch (e) {
       this.wechaty.emitError(e)
       log.error('Contact', 'phone(%s) rejected: %s', JSON.stringify(phoneList), (e as Error).message)
@@ -502,7 +495,7 @@ class ContactMixin extends MixinBase implements SayableSayer {
     try {
       await this.wechaty.puppet.contactCorporationRemark(this.id, remark)
       await this.wechaty.puppet.contactPayloadDirty(this.id)
-      this.payload = await this.wechaty.puppet.contactPayload(this.id)
+      await this.#fetchPayload()
     } catch (e) {
       this.wechaty.emitError(e)
       log.error('Contact', 'corporation(%s) rejected: %s', remark, (e as Error).message)
@@ -525,7 +518,7 @@ class ContactMixin extends MixinBase implements SayableSayer {
     try {
       await this.wechaty.puppet.contactDescription(this.id, newDescription)
       await this.wechaty.puppet.contactPayloadDirty(this.id)
-      this.payload = await this.wechaty.puppet.contactPayload(this.id)
+      await this.#fetchPayload()
     } catch (e) {
       this.wechaty.emitError(e)
       log.error('Contact', 'description(%s) rejected: %s', newDescription, (e as Error).message)
@@ -716,7 +709,20 @@ class ContactMixin extends MixinBase implements SayableSayer {
     }
 
     // Rejects only: the caller owns the failure (ERRORS.md rule 6).
-    this.payload = await this.wechaty.puppet.contactPayload(this.id, admittedSignal)
+    await this.#fetchPayload(admittedSignal)
+  }
+
+  /**
+   * Fetches this contact's payload and publishes it, unless a newer fetch
+   * has published already (see `#payloadFetches`). Rejects with the puppet's error.
+   */
+  async #fetchPayload (admittedSignal?: AbortSignal): Promise<void> {
+    const fetch = ++this.#payloadFetches
+    const payload = await this.wechaty.puppet.contactPayload(this.id, admittedSignal)
+    if (fetch > this.#payloadPublished) {
+      this.#payloadPublished = fetch
+      this.payload = payload
+    }
   }
 
   async readMark (hasRead: boolean): Promise<void>
