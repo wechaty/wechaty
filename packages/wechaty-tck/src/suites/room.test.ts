@@ -11,19 +11,21 @@ import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
 
 import { createTCKSession, getTCKConfig } from '../context.ts'
-import { skipIfUnsupported } from '../helpers.ts'
+import { setup, skipIfUnsupported } from '../helpers.ts'
+import { notRun } from '../outcomes.ts'
 
 describe('Wechaty TCK: ROOM', () => {
   test('[ROOM-LIFE-01] Room.create() creates room and squad replies tck:squad-pong', async (t) => {
     await skipIfUnsupported(t, async () => {
       const cfg = getTCKConfig()
-      if (!cfg.findAccepter) {
-        t.skip('findAccepter not configured')
+      const findAccepter = cfg.findAccepter
+      if (!findAccepter) {
+        notRun(t, 'missing peer', 'findAccepter not configured')
         return
       }
       await using session = await createTCKSession()
-      const responder = await cfg.findResponder(session.bot)
-      const accepter = await cfg.findAccepter(session.bot)
+      const responder = await setup('findResponder', () => cfg.findResponder(session.bot))
+      const accepter = await setup('findAccepter', () => findAccepter(session.bot))
       const room = await session.bot.Room.create([responder, accepter], 'TCK Squad')
       assert.ok(room, 'Room.create() returns room')
 
@@ -56,16 +58,20 @@ describe('Wechaty TCK: ROOM', () => {
   test('[ROOM-INV-01] Room invite -> accepter (Anna) joins room', async (t) => {
     await skipIfUnsupported(t, async () => {
       const cfg = getTCKConfig()
-      if (!cfg.findAccepter || !cfg.findInitiator || !cfg.inviteToRoom) {
-        t.skip('findAccepter, findInitiator, and inviteToRoom required')
+      const { findAccepter, findInitiator, inviteToRoom } = cfg
+      if (!inviteToRoom) {
+        notRun(t, 'adapter option', 'inviteToRoom not configured')
         return
       }
-      const inviteToRoom = cfg.inviteToRoom
+      if (!findAccepter || !findInitiator) {
+        notRun(t, 'missing peer', 'findAccepter and findInitiator required')
+        return
+      }
       await using session = await createTCKSession()
-      const responder = await cfg.findResponder(session.bot)
-      const accepter = await cfg.findAccepter(session.bot)
-      const initiator = await cfg.findInitiator(session.bot)
-      const room = await session.bot.Room.create([responder, initiator], 'TCK Invite Accept')
+      const responder = await setup('findResponder', () => cfg.findResponder(session.bot))
+      const accepter = await setup('findAccepter', () => findAccepter(session.bot))
+      const initiator = await setup('findInitiator', () => findInitiator(session.bot))
+      const room = await setup('Room.create', () => session.bot.Room.create([responder, initiator], 'TCK Invite Accept'))
       const ac = new AbortController()
       const joinFuture = new Promise<void>((resolve) => {
         session.bot.addEventListener('room-join', ({ detail: { room: joinedRoom, inviteeList } }) => {
@@ -92,22 +98,27 @@ describe('Wechaty TCK: ROOM', () => {
   test('[ROOM-INV-02] Room invite -> decliner (Dave) does not join', async (t) => {
     await skipIfUnsupported(t, async () => {
       const cfg = getTCKConfig()
-      if (!cfg.findDecliner || !cfg.inviteToRoom) {
-        t.skip('findDecliner and inviteToRoom required')
+      const { findDecliner, inviteToRoom } = cfg
+      if (!inviteToRoom) {
+        notRun(t, 'adapter option', 'inviteToRoom not configured')
         return
       }
-      const inviteToRoom = cfg.inviteToRoom
+      if (!findDecliner) {
+        notRun(t, 'missing peer', 'findDecliner not configured')
+        return
+      }
       await using session = await createTCKSession()
-      const responder = await cfg.findResponder(session.bot)
-      const decliner = await cfg.findDecliner(session.bot)
-      const secondPeer = cfg.findInitiator
-        ? await cfg.findInitiator(session.bot)
-        : (cfg.findAccepter ? await cfg.findAccepter(session.bot) : undefined)
+      const responder = await setup('findResponder', () => cfg.findResponder(session.bot))
+      const decliner = await setup('findDecliner', () => findDecliner(session.bot))
+      const findSecondPeer = cfg.findInitiator ?? cfg.findAccepter
+      const secondPeer = findSecondPeer
+        ? await setup('findInitiator or findAccepter', () => findSecondPeer(session.bot))
+        : undefined
       if (!secondPeer || secondPeer.id === responder.id) {
-        t.skip('second distinct peer required')
+        notRun(t, 'missing peer', 'a second peer distinct from the responder (findInitiator or findAccepter)')
         return
       }
-      const room = await session.bot.Room.create([responder, secondPeer], 'TCK Invite Decline')
+      const room = await setup('Room.create', () => session.bot.Room.create([responder, secondPeer], 'TCK Invite Decline'))
       let declinerJoined = false
       const ac = new AbortController()
       session.bot.addEventListener('room-join', ({ detail: { room: joinedRoom, inviteeList } }) => {
@@ -135,12 +146,13 @@ describe('Wechaty TCK: ROOM', () => {
   test('[ROOM-INV-03] Initiator invites bot -> bot accepts room-invite', async (t) => {
     await skipIfUnsupported(t, async () => {
       const cfg = getTCKConfig()
-      if (!cfg.findInitiator) {
-        t.skip('findInitiator not configured')
+      const findInitiator = cfg.findInitiator
+      if (!findInitiator) {
+        notRun(t, 'missing peer', 'findInitiator not configured')
         return
       }
       await using session = await createTCKSession()
-      const initiator = await cfg.findInitiator(session.bot)
+      const initiator = await setup('findInitiator', () => findInitiator(session.bot))
       const ac = new AbortController()
       let invitedTopic: string | undefined
       const joinFuture = new Promise<void>((resolve, reject) => {

@@ -10,26 +10,25 @@ import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
 
 import { createTCKSession, getTCKConfig } from '../context.ts'
-import { skipIfUnsupported } from '../helpers.ts'
+import { setup, skipIfUnsupported } from '../helpers.ts'
+import { notRun } from '../outcomes.ts'
 
 describe('Wechaty TCK: ROOM EXTENDED', () => {
   test('[ROOM-MSG-01] Room @mention delivery', async (t) => {
     await skipIfUnsupported(t, async () => {
       const cfg = getTCKConfig()
-      if (!cfg.findAccepter) {
-        t.skip('findAccepter not configured')
+      const findAccepter = cfg.findAccepter
+      if (!findAccepter) {
+        notRun(t, 'missing peer', 'findAccepter not configured')
         return
       }
       await using session = await createTCKSession()
-      const responder = await cfg.findResponder(session.bot)
-      const accepter = await cfg.findAccepter(session.bot)
-      const room = await session.bot.Room.create([responder, accepter], 'TCK Mention Room')
+      const responder = await setup('findResponder', () => cfg.findResponder(session.bot))
+      const accepter = await setup('findAccepter', () => findAccepter(session.bot))
+      const room = await setup('Room.create', () => session.bot.Room.create([responder, accepter], 'TCK Mention Room'))
       try {
         const mentionMsg = await room.say('Hello', responder)
-        if (!mentionMsg) {
-          t.skip('Adapter returned void from room.say(); mentionList() verification skipped')
-          return
-        }
+        assert.ok(mentionMsg, 'room.say() returns the sent message')
         const mentions = await mentionMsg.mentionList()
         assert.ok(mentions.some((c) => c.id === responder.id), 'mentionList() must include responder')
       } finally {
@@ -43,18 +42,19 @@ describe('Wechaty TCK: ROOM EXTENDED', () => {
   test('[ROOM-META-01] Room topic() and announce()', async (t) => {
     await skipIfUnsupported(t, async () => {
       const cfg = getTCKConfig()
-      if (!cfg.findAccepter) {
-        t.skip('findAccepter not configured')
+      const findAccepter = cfg.findAccepter
+      if (!findAccepter) {
+        notRun(t, 'missing peer', 'findAccepter not configured')
         return
       }
       if (cfg.supportsRoomTopic === false) {
-        t.skip('supportsRoomTopic disabled by adapter')
+        notRun(t, 'adapter option', 'supportsRoomTopic disabled by adapter')
         return
       }
       await using session = await createTCKSession()
-      const responder = await cfg.findResponder(session.bot)
-      const accepter = await cfg.findAccepter(session.bot)
-      const room = await session.bot.Room.create([responder, accepter], 'TCK Meta Room')
+      const responder = await setup('findResponder', () => cfg.findResponder(session.bot))
+      const accepter = await setup('findAccepter', () => findAccepter(session.bot))
+      const room = await setup('Room.create', () => session.bot.Room.create([responder, accepter], 'TCK Meta Room'))
       const topicAc = new AbortController()
       let topicFuture: Promise<unknown> | undefined
       try {
@@ -85,14 +85,15 @@ describe('Wechaty TCK: ROOM EXTENDED', () => {
   test('[ROOM-MOD-01] Room remove() and quit()', async (t) => {
     await skipIfUnsupported(t, async () => {
       const cfg = getTCKConfig()
-      if (!cfg.findAccepter) {
-        t.skip('findAccepter not configured')
+      const findAccepter = cfg.findAccepter
+      if (!findAccepter) {
+        notRun(t, 'missing peer', 'findAccepter not configured')
         return
       }
       await using session = await createTCKSession()
-      const responder = await cfg.findResponder(session.bot)
-      const accepter = await cfg.findAccepter(session.bot)
-      const room = await session.bot.Room.create([responder, accepter], 'TCK Mod Room')
+      const responder = await setup('findResponder', () => cfg.findResponder(session.bot))
+      const accepter = await setup('findAccepter', () => findAccepter(session.bot))
+      const room = await setup('Room.create', () => session.bot.Room.create([responder, accepter], 'TCK Mod Room'))
 
       let quitDone = false
       const removeAc = new AbortController()

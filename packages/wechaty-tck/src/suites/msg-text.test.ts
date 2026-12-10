@@ -11,14 +11,15 @@ import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
 
 import { createTCKSession, getTCKConfig } from '../context.ts'
-import { skipIfUnsupported, waitForMessage } from '../helpers.ts'
+import { setup, skipIfUnsupported, waitForMessage } from '../helpers.ts'
+import { notRun } from '../outcomes.ts'
 
 describe('Wechaty TCK: MSG-TEXT', () => {
   test('[MSG-TEXT-01] Bot sends tck:ding -> responder replies tck:dong', async (t) => {
     await skipIfUnsupported(t, async () => {
       const cfg = getTCKConfig()
       await using session = await createTCKSession()
-      const peer = await cfg.findResponder(session.bot)
+      const peer = await setup('findResponder', () => cfg.findResponder(session.bot))
       const ac = new AbortController()
       const dongFuture = waitForMessage(session.bot, {
         from: peer,
@@ -46,12 +47,13 @@ describe('Wechaty TCK: MSG-TEXT', () => {
   test('[MSG-TEXT-02] Initiator sends inbound DM tck:inbound-dm -> bot receives', async (t) => {
     await skipIfUnsupported(t, async () => {
       const cfg = getTCKConfig()
-      if (!cfg.findInitiator) {
-        t.skip('findInitiator not configured')
+      const findInitiator = cfg.findInitiator
+      if (!findInitiator) {
+        notRun(t, 'missing peer', 'findInitiator not configured')
         return
       }
       await using session = await createTCKSession()
-      const initiator = await cfg.findInitiator(session.bot)
+      const initiator = await setup('findInitiator', () => findInitiator(session.bot))
       const ac = new AbortController()
       const inboundFuture = waitForMessage(session.bot, {
         from: initiator,

@@ -1,6 +1,6 @@
 /**
  * Unit tests for `wechaty-tck` portable helpers (`waitForMessage`,
- * `waitForFriendshipConfirm`, `withWatchdog`, `skipIfUnsupported`,
+ * `waitForFriendshipConfirm`, `withWatchdog`, `skipIfUnsupported`, `setup`,
  * `captureBotError`) and `mockPreset` manual login.
  *
  * Why this module exists:
@@ -17,13 +17,21 @@ import { PuppetMock } from 'wechaty-puppet-mock'
 
 import {
   captureBotError,
+  setup,
   skipIfUnsupported,
   UnsupportedError,
   waitForFriendshipConfirm,
   waitForMessage,
   withWatchdog,
 } from './helpers.ts'
+import { skipOutcome } from './outcomes.ts'
 import mockPreset from './presets/mock.ts'
+
+/** A stand-in `node:test` context that records its skip messages. */
+function fakeTest (name: string) {
+  const skips: string[] = []
+  return { name, skip: (message?: string) => { skips.push(message ?? '') }, skips }
+}
 
 describe('wechaty-tck helpers', () => {
   test('waitForMessage rejects on pre-aborted and mid-wait AbortSignal', async () => {
@@ -59,43 +67,73 @@ describe('wechaty-tck helpers', () => {
     )
   })
 
-  test('skipIfUnsupported skips on UnsupportedError and rethrows unexpected errors', async () => {
-    let skippedMsg: string | undefined
-    await skipIfUnsupported({ skip: (msg) => { skippedMsg = msg } }, async () => {
+  test('skipIfUnsupported records UNIMPLEMENTED as unsupported, by code, and rethrows other errors', async () => {
+    const t = fakeTest('[TEST-UNSUPPORTED-01] unsupported feature')
+    await skipIfUnsupported(t, async () => {
       throw new UnsupportedError('feature unsupported')
     })
-    assert.equal(skippedMsg, 'feature unsupported')
+    assert.deepEqual(t.skips, [ 'unsupported: feature unsupported' ])
+    assert.deepEqual(skipOutcome(t.name), { category: 'unsupported', reason: 'feature unsupported' })
 
-    await skipIfUnsupported({ skip: (msg) => { skippedMsg = msg } }, async () => {
+    const t2 = fakeTest('[TEST-UNSUPPORTED-02] unimplemented action')
+    await skipIfUnsupported(t2, async () => {
       throw new GError('postPublish() is not supported', { code: Code.Unimplemented })
     })
-    assert.equal(skippedMsg, 'postPublish() is not supported', 'should skip on Code.Unimplemented')
+    assert.deepEqual(skipOutcome(t2.name), { category: 'unsupported', reason: 'postPublish() is not supported' })
 
     // A GError from another installed gerror copy (a provider's own dependency):
     // this copy's isGError() rejects it, but its code still says Unimplemented.
     const snapshot = new GError('tapSearch() is not supported', { code: Code.Unimplemented }).toJSON()
     const foreignCopy = Object.assign(new Error(snapshot.message), { name: 'GError', toJSON: () => snapshot })
     assert.equal(GError.isGError(foreignCopy), false, 'the stand-in must fail the brand check, like a real second copy')
-    skippedMsg = undefined
-    await skipIfUnsupported({ skip: (msg) => { skippedMsg = msg } }, async () => {
+    const t3 = fakeTest('[TEST-UNSUPPORTED-03] foreign gerror copy')
+    await skipIfUnsupported(t3, async () => {
       throw foreignCopy
     })
-    assert.equal(skippedMsg, 'tapSearch() is not supported', 'should skip on Code.Unimplemented from another gerror copy')
+    assert.deepEqual(t3.skips, [ 'unsupported: tapSearch() is not supported' ], 'Code.Unimplemented from another gerror copy')
 
+    const t4 = fakeTest('[TEST-UNSUPPORTED-04] failures')
     await assert.rejects(
-      skipIfUnsupported({ skip: () => undefined }, async () => {
+      skipIfUnsupported(t4, async () => {
         throw new Error('[unimplemented] Wechaty Puppet Unsupported API Error.')
       }),
       /Unsupported API/,
       'should not match on message text',
     )
-
     await assert.rejects(
-      skipIfUnsupported({ skip: () => undefined }, async () => {
+      skipIfUnsupported(t4, async () => {
         throw new Error('real failure')
       }),
       /real failure/,
     )
+    assert.deepEqual(t4.skips, [])
+    assert.equal(skipOutcome(t4.name), undefined)
+  })
+
+  test('setup() fails the test on a broken precondition, even UNIMPLEMENTED, naming the step', async () => {
+    assert.equal(await setup('findResponder', async () => 'ryan'), 'ryan')
+
+    const cause = new GError('contactValidate() is not supported', { code: Code.Unimplemented })
+    const t = fakeTest('[TEST-SETUP-01] broken precondition')
+    await assert.rejects(
+      skipIfUnsupported(t, async () => {
+        await setup('findResponder', async () => { throw cause })
+      }),
+      (err: unknown) => {
+        assert.ok(GError.hasCode(err, Code.FailedPrecondition))
+        assert.match((err as Error).message, /setup step findResponder failed: contactValidate\(\) is not supported/)
+        assert.equal((err as Error).cause, cause)
+        return true
+      },
+    )
+    assert.deepEqual(t.skips, [], 'a broken precondition is not an unsupported feature')
+
+    // The adapter saying it has no such role at all is still unsupported.
+    const t2 = fakeTest('[TEST-SETUP-02] role the adapter does not offer')
+    await skipIfUnsupported(t2, async () => {
+      await setup('findAccepter', async () => { throw new UnsupportedError('no accepter role') })
+    })
+    assert.deepEqual(skipOutcome(t2.name), { category: 'unsupported', reason: 'no accepter role' })
   })
 
   test('captureBotError surfaces emitted bot error events', async () => {

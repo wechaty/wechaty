@@ -13,7 +13,8 @@ import { describe, test } from 'node:test'
 import { types } from 'wechaty'
 
 import { createTCKSession, getTCKConfig } from '../context.ts'
-import { skipIfUnsupported, waitForFriendshipConfirm } from '../helpers.ts'
+import { setup, skipIfUnsupported, waitForFriendshipConfirm } from '../helpers.ts'
+import { notRun } from '../outcomes.ts'
 
 function toSingleSearchQuery (target: { phone?: string; handle?: string }): { phone: string } | { handle: string } {
   if (target.phone) return { phone: target.phone }
@@ -26,7 +27,7 @@ describe('Wechaty TCK: FRIEND', () => {
     await skipIfUnsupported(t, async () => {
       const cfg = getTCKConfig()
       if (!cfg.friendSearchTarget) {
-        t.skip('friendSearchTarget not configured')
+        notRun(t, 'adapter option', 'friendSearchTarget not configured')
         return
       }
       await using session = await createTCKSession()
@@ -42,12 +43,17 @@ describe('Wechaty TCK: FRIEND', () => {
     await skipIfUnsupported(t, async () => {
       const cfg = getTCKConfig()
       if (!cfg.friendSearchTarget) {
-        t.skip('friendSearchTarget not configured')
+        notRun(t, 'adapter option', 'friendSearchTarget not configured')
         return
       }
       await using session = await createTCKSession()
-      const target = await session.bot.Friendship.search(toSingleSearchQuery(cfg.friendSearchTarget))
-      assert.ok(target)
+      // The search is FRIEND-01's subject; here it only finds whom to add.
+      const searchTarget = cfg.friendSearchTarget
+      const target = await setup('Friendship.search', async () => {
+        const found = await session.bot.Friendship.search(toSingleSearchQuery(searchTarget))
+        assert.ok(found, 'Friendship.search() finds the target')
+        return found
+      })
       const ac = new AbortController()
       const confirmFuture = waitForFriendshipConfirm(session.bot, {
         contactId: target.id,
@@ -73,7 +79,7 @@ describe('Wechaty TCK: FRIEND', () => {
       const cfg = getTCKConfig()
       const inboundTarget = cfg.inboundFriendTarget ?? cfg.friendSearchTarget
       if (!inboundTarget) {
-        t.skip('inboundFriendTarget / friendSearchTarget not configured')
+        notRun(t, 'adapter option', 'inboundFriendTarget / friendSearchTarget not configured')
         return
       }
       await using session = await createTCKSession()
@@ -112,12 +118,13 @@ describe('Wechaty TCK: FRIEND', () => {
   test('[FRIEND-04] Decliner ignores/declines friend request without Confirm', async (t) => {
     await skipIfUnsupported(t, async () => {
       const cfg = getTCKConfig()
-      if (!cfg.findDecliner) {
-        t.skip('findDecliner not configured')
+      const findDecliner = cfg.findDecliner
+      if (!findDecliner) {
+        notRun(t, 'missing peer', 'findDecliner not configured')
         return
       }
       await using session = await createTCKSession()
-      const decliner = await cfg.findDecliner(session.bot)
+      const decliner = await setup('findDecliner', () => findDecliner(session.bot))
       let confirmed = false
       const ac = new AbortController()
       session.bot.addEventListener('friendship', ({ detail: f }) => {

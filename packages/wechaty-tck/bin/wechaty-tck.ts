@@ -1,16 +1,23 @@
 #!/usr/bin/env node
 /**
- * `npx wechaty-tck` CLI runner & Compatibility Scorecard.
+ * `npx wechaty-tck` CLI runner and verdict.
  *
  * Why this module exists:
  * Loads a `WechatyTCKAdapter` via `--config <path | ->` (defaulting to
  * `mockPreset`), executes `src/suites/*.test.ts` via `node:test`'s
- * `run({ files, isolation: 'none' })`, prints the Passed/Failed/Skipped/Ratio
- * Scorecard with the unexpected bot errors seen during the run (any of them
- * fails the run, RFC #3315 C1), and calls
- * `adapter.teardown?.()` in `finally`. It also prints
+ * `run({ files, isolation: 'none' })`, and calls `adapter.teardown?.()` in
+ * `finally`. It then prints a binary PASS or FAIL verdict over the profile it
+ * ran (RFC #3344 I1), with the count of each outcome category beneath it:
+ * passed, failed, unsupported and not run, each skip listed with its reason
+ * (I2, recorded by `src/outcomes.ts`), and the unexpected bot errors (any of
+ * them fails the run, RFC #3315 C1). The exit status is 0 only for PASS:
+ * everything in the profile ran and passed. There is no ratio. It also prints
  * `--help`, `--version`, or a standalone `--preset <mock|service>` config.
  * Argument parsing and the usage text live in `src/node/cli-args.ts`.
+ *
+ * Until capability declarations land (I3), no adapter can declare a domain
+ * out of scope, so the profile is always `full`, and a provider's
+ * `UNIMPLEMENTED` for a test's own action still counts as unsupported.
  */
 
 import crypto from 'node:crypto'
@@ -25,6 +32,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { setTCKConfig } from '../src/context.ts'
 import { withWatchdog } from '../src/helpers.ts'
 import { parseCliArgs, TCKUsageError, USAGE, type TCKPresetName } from '../src/node/cli-args.ts'
+import { skipOutcome } from '../src/outcomes.ts'
 import { packageJson } from '../src/package-json.ts'
 import mockPreset from '../src/presets/mock.ts'
 import type { WechatyTCKAdapter } from '../src/types.ts'
@@ -128,7 +136,7 @@ async function loadAdapter (configPath?: string): Promise<WechatyTCKAdapter> {
 /**
  * Entrypoint for the `wechaty-tck` CLI: prints help, the version, or a preset
  * config, or loads the adapter, runs all TCK suites, tears down the adapter,
- * and prints the Compatibility Scorecard.
+ * and prints the verdict.
  *
  * Invalid arguments print the reason and a `--help` pointer to `stderr` and set
  * exit code 2 before any adapter is loaded, so a mistyped flag can never fall
@@ -178,7 +186,10 @@ async function main (): Promise<void> {
 
   let passed = 0
   let failed = 0
-  let skipped = 0
+  const unsupportedTests: Array<{ test: string; reason: string }> = []
+  const notRunTests: Array<{ test: string; cause: string; detail: string }> = []
+  // A skip that did not go through src/outcomes.ts has no category: it fails.
+  const unclassifiedSkips: string[] = []
   let summarySuccess = true
   let runError: unknown
 
@@ -193,8 +204,18 @@ async function main (): Promise<void> {
     stream.on('test:pass', (ev) => {
       if (ev.details?.type === 'suite') return
       if (ev.skip === 'test name does not match pattern') return
-      if (ev.skip !== undefined) skipped++
-      else passed++
+      if (ev.skip === undefined) {
+        passed++
+        return
+      }
+      const outcome = skipOutcome(ev.name)
+      if (outcome?.category === 'unsupported') {
+        unsupportedTests.push({ reason: outcome.reason, test: ev.name })
+      } else if (outcome?.category === 'not run') {
+        notRunTests.push({ cause: outcome.cause, detail: outcome.detail, test: ev.name })
+      } else {
+        unclassifiedSkips.push(ev.name)
+      }
     })
     stream.on('test:fail', (ev) => {
       if (ev.details?.type === 'suite') return
@@ -230,39 +251,53 @@ async function main (): Promise<void> {
     throw runError
   }
 
-  const total = passed + failed
-  const passRatio = total > 0 ? Math.round((passed / total) * 1000) / 10 : 0
+  failed += unclassifiedSkips.length
   const unexpectedErrors = unexpectedErrorReport()
+  const ran = passed + failed + unsupportedTests.length + notRunTests.length
+  const matchedZero = grep !== undefined && ran === 0
+  if (matchedZero) {
+    process.stderr.write(`No TCK tests matched --grep "${grep}"\n`)
+  }
+  // RFC #3344 I1: PASS means everything in the profile ran and passed. A test
+  // that did not run never turns the verdict green; an unsupported one may,
+  // until declarations (I3) decide what is in scope.
+  const verdict = failed === 0
+    && notRunTests.length === 0
+    && unexpectedErrors.count === 0
+    && summarySuccess
+    && ran > 0
+    ? 'PASS'
+    : 'FAIL'
+  const profile = grep === undefined ? 'full' : `full, filtered by --grep "${grep}"`
   const scorecard = {
     adapter: adapter.name,
     failed,
+    notRun: notRunTests,
     passed,
-    passRatio,
-    skipped,
+    profile,
+    unsupported: unsupportedTests,
     unexpectedErrors,
+    verdict,
   }
 
-  // RFC #3315 C1: an unexpected bot error fails the run; the groups say which ones.
-  const unexpectedLines = unexpectedErrors.groups
-    .map((group) => `  ${group.count}x [${group.codeName}] ${group.message}\n`)
-    .join('')
-  process.stdout.write(
-    `\n=== Wechaty TCK Scorecard (${adapter.name}) ===\n` +
-    `Passed: ${passed} | Failed: ${failed} | Skipped (Unsupported): ${skipped} | Pass Ratio: ${passRatio}%\n` +
-    `Unexpected bot errors: ${unexpectedErrors.count}\n` +
-    unexpectedLines,
-  )
+  const lines = [
+    `\n=== Wechaty TCK (${adapter.name}) ===`,
+    `Verdict: ${verdict} (profile: ${profile})`,
+    `Passed: ${passed} | Failed: ${failed} | Unsupported: ${unsupportedTests.length} | Not run: ${notRunTests.length}`,
+    ...unclassifiedSkips.map((test) => `  failed: ${test} skipped without a category (use notRun() or skipIfUnsupported())`),
+    ...unsupportedTests.map(({ reason, test }) => `  unsupported: ${test}: ${reason}`),
+    ...notRunTests.map(({ cause, detail, test }) => `  not run (${cause}): ${test}: ${detail}`),
+    // RFC #3315 C1: an unexpected bot error fails the run; the groups say which ones.
+    `Unexpected bot errors: ${unexpectedErrors.count}`,
+    ...unexpectedErrors.groups.map((group) => `  ${group.count}x [${group.codeName}] ${group.message}`),
+  ]
+  process.stdout.write(lines.join('\n') + '\n')
 
   if (jsonOut) {
     await fs.writeFile(path.resolve(process.cwd(), jsonOut), JSON.stringify(scorecard, null, 2))
   }
 
-  const matchedZero = grep !== undefined && passed + failed + skipped === 0
-  if (matchedZero) {
-    process.stderr.write(`No TCK tests matched --grep "${grep}"\n`)
-  }
-
-  process.exitCode = (failed === 0 && unexpectedErrors.count === 0 && summarySuccess && !matchedZero && (passed + failed + skipped > 0)) ? 0 : 1
+  process.exitCode = verdict === 'PASS' ? 0 : 1
 }
 
 await main()

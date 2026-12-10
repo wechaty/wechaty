@@ -11,6 +11,7 @@ import { describe, test } from 'node:test'
 
 import { createTCKSession, getTCKConfig } from '../context.ts'
 import { skipIfUnsupported } from '../helpers.ts'
+import { notRun } from '../outcomes.ts'
 
 describe('Wechaty TCK: AUTH', () => {
   test('[AUTH-01] Pre-start -> scan QR -> login -> ready', async (t) => {
@@ -59,7 +60,7 @@ describe('Wechaty TCK: AUTH', () => {
     await skipIfUnsupported(t, async () => {
       const cfg = getTCKConfig()
       if (cfg.sharedBot) {
-        t.skip('sharedBot cannot be stopped mid-run')
+        notRun(t, 'harness constraint', 'sharedBot cannot be stopped mid-run')
         return
       }
       await using session = await createTCKSession()
