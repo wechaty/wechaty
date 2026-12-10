@@ -132,11 +132,19 @@ class PuppetMock extends PUPPET.Puppet {
     return next
   }
 
+  /**
+   * Answer `ding(data)` with a `dong` event carrying the same `data`.
+   *
+   * The `dong` is dispatched in a microtask: after `ding()` returns, so a
+   * listener attached in the same synchronous turn still receives it, as it
+   * would from a networked puppet, yet without a timer. A timer would add
+   * latency to every ding/dong round trip and could outlive `stop()`.
+   */
   override ding (data?: string): void {
     log.silly('PuppetMock', 'ding(%s)', data || '')
-    setTimeout(() => this.dispatchEvent(new PUPPET.WechatyEvent('dong', {
+    queueMicrotask(() => this.dispatchEvent(new PUPPET.WechatyEvent('dong', {
       detail: { data: data || '' },
-    })), 1000)
+    })))
   }
 
   /**
