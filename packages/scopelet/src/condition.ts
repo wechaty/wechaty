@@ -30,6 +30,8 @@
  * generations by accident (wechaty/wechaty#2905 §3.4).
  */
 
+import { Code, GError } from 'gerror'
+
 import { validTimeout } from './clock.ts'
 import type {
   LifecycleClock,
@@ -157,7 +159,7 @@ class ConditionBoard {
     const { promise, resolve, reject } = Promise.withResolvers<void>()
     const deadline = timeoutMs === undefined ? undefined : this.#clock.now() + timeoutMs
     let timer: unknown
-    const rejectTimeout = () => reject(new DOMException('The operation was aborted due to timeout', 'TimeoutError'))
+    const rejectTimeout = () => reject(new GError('The operation was aborted due to timeout', { code: Code.DeadlineExceeded }))
 
     const finish = (settle: () => void) => {
       const expired = deadline !== undefined && this.#clock.now() >= deadline

@@ -32,10 +32,8 @@
  * debt) goes through the narrow {@link ScopeHost} interface.
  */
 
-import {
-  LifecycleChildFailureError,
-  LifecycleUnsafeStateError,
-}                           from './errors.ts'
+import { Code, GError } from 'gerror'
+
 import {
   Ledger,
   type Release,
@@ -80,7 +78,7 @@ interface ScopeHost {
    * obligation of the instance (C-SCOPE-11, D31).
    */
   lateRelease (generation: Generation, start: () => Promise<void>): void
-  /** Set or clear a condition; throws `TypeError` for a foreign condition. */
+  /** Set or clear a condition; throws an `INVALID_ARGUMENT` GError for a foreign condition. */
   setCondition (generation: Generation, condition: LifecycleCondition, value: boolean): void
   /** Bind a named condition to this generation. */
   condition (generation: Generation, name: string): LifecycleConditionHandle
@@ -105,7 +103,7 @@ class Generation {
   reachedRunning = false
   /** Retirement has begun: registrations are refused and conditions are frozen. */
   sealed = false
-  /** Thrown to late registrations (C-SCOPE-02); condition waits get `LifecycleSupersededError` with it as `cause` when it is a failure (D28). */
+  /** Thrown to late registrations (C-SCOPE-02); a failure is also the `cause` of the error its condition waits reject with (D28). */
   sealReason: unknown = undefined
   /** Why this run is retiring; `undefined` while it is live. */
   retireReason: LifecycleStopReason | undefined = undefined
@@ -237,7 +235,7 @@ function isPromiseLike (value: unknown): value is PromiseLike<unknown> {
     && typeof (value as { then?: unknown }).then === 'function'
 }
 
-/** Build the disposer for a `use()`d resource, or throw `TypeError`. */
+/** Build the disposer for a `use()`d resource, or throw an `INVALID_ARGUMENT` GError. */
 function disposerOf (resource: AsyncDisposable | Disposable): Release {
   const candidate = resource as Partial<AsyncDisposable & Disposable>
   const asyncDispose = candidate[Symbol.asyncDispose]
@@ -248,7 +246,7 @@ function disposerOf (resource: AsyncDisposable | Disposable): Release {
   if (typeof dispose === 'function') {
     return () => { dispose.call(resource) }
   }
-  throw new TypeError('scope.use() needs a Symbol.asyncDispose or Symbol.dispose method')
+  throw new GError('scope.use() needs a Symbol.asyncDispose or Symbol.dispose method', { code: Code.InvalidArgument })
 }
 
 /**
@@ -404,11 +402,11 @@ function createScope (generation: Generation, host: ScopeHost): LifecycleScope {
       }
       const state = child.state
       if (!(state.kind === 'stopped' || (state.kind === 'failed' && state.cleanupComplete))) {
-        throw new LifecycleUnsafeStateError(`child lifecycle is '${state.kind}', not safe to start`)
+        throw new GError(`child lifecycle is '${state.kind}', not safe to start`, { code: Code.FailedPrecondition })
       }
       const canonicalChild = ((child as any)[CANONICAL_LIFECYCLE] as Lifecycle | undefined) ?? child
       if (OWNED_CHILDREN.has(canonicalChild)) {
-        throw new LifecycleUnsafeStateError('child lifecycle is already owned by another scope')
+        throw new GError('child lifecycle is already owned by another scope', { code: Code.FailedPrecondition })
       }
       OWNED_CHILDREN.add(canonicalChild)
 
@@ -423,8 +421,9 @@ function createScope (generation: Generation, host: ScopeHost): LifecycleScope {
             // Its stop() settled but the child is not `stopped`, typically
             // because it restarted itself while this scope stopped it: a
             // cleanup error that keeps it owned, and the parent's next stop()
-            // stops it again (C-CHILD-07, D32).
-            throw new LifecycleUnsafeStateError(`owned child lifecycle is '${child.state.kind}' after its stop, not 'stopped'`)
+            // stops it again (C-CHILD-07, D32). Cleanup is incomplete until
+            // then, so the code is FAILED_PRECONDITION, as for any dirty state.
+            throw new GError(`owned child lifecycle is '${child.state.kind}' after its stop, not 'stopped'`, { code: Code.FailedPrecondition })
           }
           // Only a successful stop ends ownership; a failed one is retried by
           // this ledger, so no other parent may adopt the child meanwhile.
@@ -445,9 +444,12 @@ function createScope (generation: Generation, host: ScopeHost): LifecycleScope {
           if (generation.sealed) {
             return // this scope is stopping the child
           }
-          host.fail(generation, new LifecycleChildFailureError('an owned child lifecycle exited unexpectedly', {
-            cause: terminal.kind === 'failed' ? terminal.error : undefined,
-          }))
+          // A failed child fails this run with its own error, so its code
+          // reaches the owner's callers and the wire unchanged (C-CHILD-05). A
+          // child that stopped unasked has no error: it is gone, UNAVAILABLE.
+          host.fail(generation, terminal.kind === 'failed'
+            ? terminal.error
+            : new GError('an owned child lifecycle exited unexpectedly', { code: Code.Unavailable }))
         },
         () => {}, // unwatched by the ledger entry
       )

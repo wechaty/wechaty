@@ -42,6 +42,7 @@ import {
 } from 'wechaty-puppet'
 import type { Loggable } from 'brolog'
 import {
+  Code,
   GError,
 } from 'gerror'
 import type {
@@ -54,7 +55,6 @@ import type {
 } from 'scopelet'
 import {
   createLifecycle,
-  LifecycleChildFailureError,
   sleep,
 } from 'scopelet'
 
@@ -102,7 +102,6 @@ import { PluginManager } from '../components/plugin-manager.ts'
 import { UserModuleManager } from '../components/user-module-manager.ts'
 import { IoManager } from '../components/io-manager.ts'
 
-import { isOwnStopCancellation } from './own-stop-cancellation.ts'
 
 let _singletonInstance: Wechaty | undefined
 
@@ -263,10 +262,8 @@ export class Wechaty extends WechatyEventTarget implements Lifecycle, AsyncDispo
     } else if (state.kind === 'stopped' && previous.kind !== 'stopped') {
       this.dispatchEvent(new WechatyEvent('stop'))
     } else if (state.kind === 'failed' && previous.kind !== 'failed') {
-      const err = (state.error instanceof LifecycleChildFailureError && state.error.cause !== undefined)
-        ? state.error.cause
-        : state.error
-      this.emitError(err)
+      // A failed child (the puppet) fails the bot with its own error, so this is the root cause.
+      this.emitError(state.error)
     }
   }
 
@@ -369,8 +366,9 @@ export class Wechaty extends WechatyEventTarget implements Lifecycle, AsyncDispo
 
   /**
    * Resolves when the bot's puppet is ready to handle operations.
-   * Waits created before `start()` bind to the next generation and reject
-   * with `LifecycleSupersededError` if the bot stops or fails before becoming ready.
+   * Waits created before `start()` bind to the next generation. They reject
+   * with a `CANCELLED` GError if the bot stops before becoming ready, and with
+   * the failure's code (the failure as `cause`) if the bot fails first.
    *
    * @param options - Optional wait options (signal).
    * @returns Promise resolving when ready.
@@ -465,20 +463,20 @@ export class Wechaty extends WechatyEventTarget implements Lifecycle, AsyncDispo
    * Report a failure nobody is awaiting (event hydration, dirty refreshes,
    * streams) as an `error` event carrying a `GError`.
    *
-   * A cancellation caused by a deliberate stop of this bot or its puppet is
-   * logged at verbose level instead of emitted: background work that `stop()`
-   * cuts short is expected, not a fault (RFC #3315 A4, contract rule 6). See
-   * `isOwnStopCancellation()` for the exact rule.
+   * A `CANCELLED` failure is logged at verbose level instead of emitted
+   * (ERRORS.md rule 6: `CANCELLED` is never emitted). scopelet rejects work
+   * that a stop, restart or recover of the bot or its puppet cuts short with
+   * `CANCELLED`; that is expected, not a fault. Refusals before the first
+   * `start()` or after a crash are `FAILED_PRECONDITION` and still surface.
+   * Callers pass the original error or `GError.from()` of it, so the code is
+   * on the top-level error.
    */
   emitError (e: unknown): void {
-    const states = this.#puppetManager.hasPuppet
-      ? [ this.state, this.#puppetManager.puppet.state ]
-      : [ this.state ]
-    if (isOwnStopCancellation(e, states)) {
-      log.verbose('Wechaty', 'emitError() not emitted, cancelled by stop(): %s', (e as Error | undefined)?.message ?? String(e))
+    const gerror = GError.from(e)
+    if (gerror.code === Code.Cancelled) {
+      log.verbose('Wechaty', 'emitError() not emitted, cancelled: %s', gerror.message)
       return
     }
-    const gerror = GError.isGError(e) ? e : GError.from(e)
     this.dispatchEvent(new WechatyEvent('error', { detail: gerror }))
   }
 

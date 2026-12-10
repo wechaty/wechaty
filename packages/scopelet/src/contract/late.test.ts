@@ -28,20 +28,22 @@
  * asserts that with `registerLate()`.
  */
 
+import { Code } from 'gerror'
+
 import assert from 'node:assert/strict'
 
 import type { LifecycleScope, LifecycleState } from '../types.ts'
-import { errorName, failedState, flush, ManualClock, observe, shutdown, stateTrace } from './harness.ts'
+import { errorCode, failedState, flush, ManualClock, observe, shutdown, stateTrace } from './harness.ts'
 import type { MakeSubject } from './subject.ts'
 import { contract } from './suite.ts'
 
 /**
  * Register `cleanup` on a retired scope, asserting the late registration throws
  * the retirement reason (C-SCOPE-02): the generation's failure when one is
- * given, otherwise a `LifecycleSupersededError`.
+ * given, otherwise a `CANCELLED` GError.
  */
 function registerLate (scope: LifecycleScope, cleanup: () => unknown, failure?: Error): void {
-  assert.throws(() => scope.defer(cleanup), (error: unknown) => failure ? error === failure : errorName(error) === 'LifecycleSupersededError')
+  assert.throws(() => scope.defer(cleanup), (error: unknown) => failure ? error === failure : errorCode(error) === Code.Cancelled)
 }
 
 /**
@@ -149,7 +151,7 @@ for (const completion of [ 'already released', 'release', 'reject', 'stop', 'tim
     } else if (completion === 'timeout') {
       assert.deepEqual(lifecycle.state, { kind: 'starting', generation: 2 })
       await clock.advance(50)
-      assert.equal(errorName(started.error), 'LifecycleTimeoutError', 'the wait counts against the start deadline')
+      assert.equal(errorCode(started.error), Code.DeadlineExceeded, 'the wait counts against the start deadline')
       gate.resolve()
       await flush()
     } else {
@@ -166,7 +168,7 @@ for (const completion of [ 'already released', 'release', 'reject', 'stop', 'tim
       } else {
         const stopped = observe(lifecycle.stop())
         await flush()
-        assert.equal(errorName(started.error), 'LifecycleSupersededError')
+        assert.equal(errorCode(started.error), Code.Cancelled)
         gate.resolve()
         await flush()
         assert.equal(stopped.status, 'resolved')
@@ -354,7 +356,7 @@ contract('C-SCOPE-11.i', 'a child running a late release reads `stopping`, so it
   await flush()
   const refused = observe(owner!.start(child))
   await flush()
-  assert.equal(errorName(refused.error), 'LifecycleUnsafeStateError')
+  assert.equal(errorCode(refused.error), Code.FailedPrecondition)
   gate.resolve()
   await flush()
   const claimed = observe(owner!.start(child))
@@ -375,7 +377,7 @@ contract('C-SCOPE-11.j', 'two stop()s joining a late release share one deadline 
   const first = observe(lifecycle.stop())
   const second = observe(lifecycle.stop())
   await clock.advance(10)
-  assert.equal(errorName(first.error), 'LifecycleTimeoutError')
+  assert.equal(errorCode(first.error), Code.DeadlineExceeded)
   assert.equal(second.error, first.error, 'the same outcome')
   release.resolve()
   await flush()
@@ -400,7 +402,7 @@ contract('C-SCOPE-11.k', 'one stop deadline spans the live generation\'s onStop 
   await lifecycle.restart()
   const stopped = observe(lifecycle.stop())
   await clock.advance(100)
-  assert.equal(errorName(stopped.error), 'LifecycleTimeoutError', '70 ms of onStop and 70 ms of late release exceed one 100 ms deadline')
+  assert.equal(errorCode(stopped.error), Code.DeadlineExceeded, '70 ms of onStop and 70 ms of late release exceed one 100 ms deadline')
   assert.equal(failedState(lifecycle.state).cleanupComplete, false)
   await clock.advance(100)
   await shutdown(lifecycle)
@@ -449,7 +451,7 @@ for (const command of [ 'stop', 'restart' ] as const) {
       try {
         if (outcome === 'timeout') {
           await clock.advance(40)
-          assert.equal(errorName(result.error), 'LifecycleTimeoutError')
+          assert.equal(errorCode(result.error), Code.DeadlineExceeded)
         } else {
           assert.equal(result.status, 'pending', 'the registration is joined')
           if (outcome === 'fail') {
@@ -583,7 +585,7 @@ contract('C-SCOPE-11.p', 'a release registered on a failed run while it waits fo
   assert.equal(failedState(lifecycle.state).cleanupComplete, false, 'its own release is still running')
   const refused = observe(lifecycle.start())
   await flush()
-  assert.equal(errorName(refused.error), 'LifecycleUnsafeStateError', 'no new run over an unreleased resource')
+  assert.equal(errorCode(refused.error), Code.FailedPrecondition, 'no new run over an unreleased resource')
   own.resolve()
   await flush()
   const state = failedState(lifecycle.state)
@@ -1051,7 +1053,7 @@ for (const where of [ 'idle', 'live' ] as const) {
     await flush()
     const first = observe(lifecycle.stop())
     await clock.advance(100)
-    assert.equal(errorName(first.error), 'LifecycleTimeoutError')
+    assert.equal(errorCode(first.error), Code.DeadlineExceeded)
     gate.reject(reason)
     await flush()
     const second = observe(lifecycle.stop())
@@ -1093,7 +1095,7 @@ contract('C-SCOPE-11.zg', 'an onStop error survives a timeout in a later join ro
   await flush()
   const first = observe(lifecycle.stop())
   await clock.advance(100)
-  assert.equal(errorName(first.error), 'LifecycleTimeoutError')
+  assert.equal(errorCode(first.error), Code.DeadlineExceeded)
   hang.resolve()
   await flush()
   const second = observe(lifecycle.stop())
@@ -1241,13 +1243,13 @@ contract('C-SCOPE-11.zl', 'an error carried by a timed-out debt pass is reported
   const first = observe(lifecycle.stop())
   await flush()
   await clock.advance(100)
-  assert.equal(errorName(first.error), 'LifecycleTimeoutError')
+  assert.equal(errorCode(first.error), Code.DeadlineExceeded)
   firstRetry.reject(reason)
   await flush()
   const second = observe(lifecycle.stop())
   await flush()
   await clock.advance(100)
-  assert.equal(errorName(second.error), 'LifecycleTimeoutError', 'it joins the failed retry, retries again, and times out')
+  assert.equal(errorCode(second.error), Code.DeadlineExceeded, 'it joins the failed retry, retries again, and times out')
   assert.equal(attempts, 3)
   secondRetry.resolve()
   await flush()

@@ -31,10 +31,12 @@
  * the lifecycle state.
  */
 
+import { Code } from 'gerror'
+
 import assert from 'node:assert/strict'
 
 import type { LifecycleRecoverResult, LifecycleScope } from '../types.ts'
-import { errorName, failedState, flush, observe, shutdown, stateTrace } from './harness.ts'
+import { errorCode, failedState, flush, observe, shutdown, stateTrace } from './harness.ts'
 import { contract } from './suite.ts'
 
 /** Resolve once `signal` aborts, at once if it already has. */
@@ -215,7 +217,7 @@ contract('C-REC-04.d', 'a start() that joined a recovery is still superseded by 
   const stopped = observe(lifecycle.stop())
   await flush()
   assert.equal(stopped.status, 'resolved')
-  assert.equal(errorName(started.error), 'LifecycleSupersededError')
+  assert.equal(errorCode(started.error), Code.Cancelled)
   assert.equal(lifecycle.state.kind, 'stopped')
 })
 

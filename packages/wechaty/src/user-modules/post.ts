@@ -296,8 +296,9 @@ class PostMixin extends wechatifyMixinBase() {
    * Sync post payload from puppet, fenced against the active lifecycle generation.
    *
    * @throws {Error} If this post has no `id`.
-   * @throws {LifecycleUnsafeStateError} If the puppet is not currently running (stopped or stopping);
-   *   in-flight calls drain before `stop()` completes.
+   * @throws {GError} `CANCELLED` if the puppet is stopping or stopped;
+   *   `FAILED_PRECONDITION` if it never started or failed. In-flight calls
+   *   drain before `stop()` completes.
    */
   async sync (admittedSignal?: AbortSignal): Promise<void> {
     log.silly('Post', 'sync()')

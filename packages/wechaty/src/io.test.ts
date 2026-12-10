@@ -26,6 +26,8 @@ import assert from 'node:assert/strict'
 import process from 'node:process'
 import { setImmediate } from 'node:timers'
 
+import { Code, GError } from 'gerror'
+
 import { flush, testIo, FakeWechaty } from '../tests/fixtures/io-fakes.ts'
 
 /** The names of the Io events a socket received. */
@@ -140,7 +142,7 @@ test('stop() while the socket is still connecting cancels it without an uncaught
     const started = io.start().then(() => 'resolved', (error: unknown) => error)
     await flush()
     await io.stop()
-    assert.match(String(await started), /Superseded/)
+    assert.equal(GError.from(await started).code, Code.Cancelled)
     await new Promise(resolve => setImmediate(resolve)) // ws reports the abort on the next tick
     assert.deepEqual(uncaught, [])
     assert.equal(io.state.kind, 'stopped')

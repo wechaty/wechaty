@@ -23,13 +23,15 @@
  * They use each implementation's own `AsyncLifecycle` class directly.
  */
 
+import { Code } from 'gerror'
+
 import assert from 'node:assert/strict'
 
-import { errorName } from './harness.ts'
+import { errorCode } from './harness.ts'
 import type { LifecycleBase } from './subject.ts'
 import { contract } from './suite.ts'
 
-contract('C-SHELL-02.a', 'a caller-API method overridden by a subclass, or by an intermediate class, fails construction with LifecycleOverrideError', {}, async ({ impl, shell }) => {
+contract('C-SHELL-02.a', 'a caller-API method overridden by a subclass, or by an intermediate class, fails construction with INVALID_ARGUMENT', {}, async ({ impl, shell }) => {
   if (shell !== 'AsyncLifecycle') {
     return // only the inheritance entry point has subclasses
   }
@@ -41,7 +43,7 @@ contract('C-SHELL-02.a', 'a caller-API method overridden by a subclass, or by an
   class Concrete extends Shadow {
     constructor () { super() }
   }
-  assert.throws(() => new Concrete(), (error: unknown) => errorName(error) === 'LifecycleOverrideError')
+  assert.throws(() => new Concrete(), (error: unknown) => errorCode(error) === Code.InvalidArgument)
 })
 
 contract('C-SHELL-02.b', 'a caller-API member overridden by a class field fails construction with TypeError', {}, async ({ impl, shell }) => {
@@ -99,11 +101,11 @@ const OVERRIDES = {
 
 for (const member of Object.keys(OVERRIDES) as (keyof typeof OVERRIDES)[]) {
   const name = member === 'asyncDispose' ? 'Symbol.asyncDispose' : member
-  contract(`C-SHELL-02.d-${member}`, `overriding ${name} with a method or accessor fails construction with LifecycleOverrideError`, {}, async ({ impl, shell }) => {
+  contract(`C-SHELL-02.d-${member}`, `overriding ${name} with a method or accessor fails construction with INVALID_ARGUMENT`, {}, async ({ impl, shell }) => {
     if (shell !== 'AsyncLifecycle') {
       return
     }
     const Override = OVERRIDES[member](impl.base)
-    assert.throws(() => new Override(), (error: unknown) => errorName(error) === 'LifecycleOverrideError')
+    assert.throws(() => new Override(), (error: unknown) => errorCode(error) === Code.InvalidArgument)
   })
 }

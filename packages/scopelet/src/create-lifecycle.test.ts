@@ -24,13 +24,15 @@
  * through them (INVENTORY.md, "Rules without a test keyed to them").
  */
 
+import { Code, GError } from 'gerror'
+
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
 import { createLifecycle } from './create-lifecycle.ts'
 import type { LifecycleHooks } from './types.ts'
 
-test('createLifecycle() throws TypeError for a missing onStart or a present non-function hook (C-SHELL-03)', () => {
+test('createLifecycle() throws INVALID_ARGUMENT for a missing onStart or a present non-function hook (C-SHELL-03)', () => {
   const invalid: unknown[] = [
     undefined,
     null,
@@ -40,7 +42,7 @@ test('createLifecycle() throws TypeError for a missing onStart or a present non-
     { onStart () {}, onStateChange: 'observer' },
   ]
   for (const hooks of invalid) {
-    assert.throws(() => createLifecycle(hooks as LifecycleHooks), TypeError, JSON.stringify(hooks) ?? String(hooks))
+    assert.throws(() => createLifecycle(hooks as LifecycleHooks), error => GError.isGError(error) && error.code === Code.InvalidArgument, JSON.stringify(hooks) ?? String(hooks))
   }
 })
 

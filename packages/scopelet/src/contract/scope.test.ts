@@ -22,12 +22,14 @@
  * Contract tests for the per-generation scope (README §6, C-SCOPE-*).
  */
 
+import { Code } from 'gerror'
+
 import assert from 'node:assert/strict'
 
 import type { LifecycleScope } from '../types.ts'
 import { EventEmitter } from 'node:events'
 
-import { errorName, failedState, flush, ManualClock, observe, type Observed, shutdown } from './harness.ts'
+import { errorCode, failedState, flush, ManualClock, observe, type Observed, shutdown } from './harness.ts'
 import { contract } from './suite.ts'
 
 contract('C-SCOPE-02.a', 'a retired scope ignores fail() and set(), so the state does not change', {}, async ({ make }) => {
@@ -67,9 +69,9 @@ contract('C-SCOPE-02.b', 'the scope is sealed before an abort listener runs: def
   await entered.promise
   const stopped = observe(lifecycle.stop())
   await flush()
-  assert.equal(errorName(started.error), 'LifecycleSupersededError')
+  assert.equal(errorCode(started.error), Code.Cancelled)
   assert.equal(stopped.status, 'resolved')
-  assert.equal(errorName(thrown), 'LifecycleSupersededError', 'a late registration throws the retirement reason')
+  assert.equal(errorCode(thrown), Code.Cancelled, 'a late registration throws the retirement reason')
   assert.equal(callsWhenThrown, 1, 'the late cleanup ran before defer() threw')
   assert.equal(calls, 1)
 })
@@ -86,8 +88,8 @@ contract('C-SCOPE-08.a', 'two late registrations of the same function are two ob
       throw new Error('retry release')
     }
   }
-  assert.throws(() => retired!.defer(release), (error: unknown) => errorName(error) === 'LifecycleSupersededError')
-  assert.throws(() => retired!.defer(release), (error: unknown) => errorName(error) === 'LifecycleSupersededError')
+  assert.throws(() => retired!.defer(release), (error: unknown) => errorCode(error) === Code.Cancelled)
+  assert.throws(() => retired!.defer(release), (error: unknown) => errorCode(error) === Code.Cancelled)
   await flush()
   assert.equal(lifecycle.state.kind, 'failed', 'a failed release on a retired scope is cleanup debt')
   assert.equal(lifecycle.state.kind === 'failed' && lifecycle.state.cleanupComplete, false)
@@ -110,7 +112,7 @@ contract('C-SCOPE-09.a', 'a failed late release on a retired scope blocks start(
     if (++tries === 1) {
       throw reason
     }
-  }), (error: unknown) => errorName(error) === 'LifecycleSupersededError')
+  }), (error: unknown) => errorCode(error) === Code.Cancelled)
   await flush()
 
   const failed = lifecycle.state
@@ -120,7 +122,7 @@ contract('C-SCOPE-09.a', 'a failed late release on a retired scope blocks start(
 
   const refused = observe(lifecycle.start())
   await flush()
-  assert.equal(errorName(refused.error), 'LifecycleUnsafeStateError')
+  assert.equal(errorCode(refused.error), Code.FailedPrecondition)
 
   const stopped = observe(lifecycle.stop())
   await flush()
@@ -168,7 +170,7 @@ contract('C-SCOPE-02.c', 'a sealed scope releases a late defer() at once and ref
       try {
         saved!.defer(() => { log.push('late released') })
       } catch (error) {
-        log.push(`defer threw ${errorName(error)}`)
+        log.push(`defer threw ${errorCode(error)}`)
       }
       await saved!.acquire(() => { log.push('created') }, () => {}).catch(() => log.push('acquire refused'))
       try {
@@ -183,7 +185,7 @@ contract('C-SCOPE-02.c', 'a sealed scope releases a late defer() at once and ref
   // onStop runs after the seal (C-RET-01 steps 1 and 2).
   await lifecycle.stop()
   assert.deepEqual(log, [
-    'late released', 'defer threw LifecycleSupersededError',
+    'late released', `defer threw ${Code.Cancelled}`,
     'acquire refused', 'spawn refused', 'child refused',
   ])
   assert.equal(child.state.kind, 'stopped')
@@ -234,7 +236,7 @@ contract('C-SCOPE-04.b', 'an acquisition that resolves after retirement began is
       try {
         await scope.acquire(() => gate.promise, r => { log.push(`release ${r}`) })
       } catch (error) {
-        log.push(`rejected ${errorName(error)}`)
+        log.push(`rejected ${errorCode(error)}`)
         throw error
       }
     },
@@ -246,9 +248,9 @@ contract('C-SCOPE-04.b', 'an acquisition that resolves after retirement began is
   gate.resolve('late')
   await flush()
   assert.equal(stopped.status, 'resolved')
-  assert.equal(errorName(started.error), 'LifecycleSupersededError')
+  assert.equal(errorCode(started.error), Code.Cancelled)
   // C-SCOPE-04 requires both, not an order (the Claude source test fixed one).
-  assert.deepEqual([ ...log ].sort(), [ 'rejected LifecycleSupersededError', 'release late' ])
+  assert.deepEqual([ ...log ].sort(), [ `rejected ${Code.Cancelled}`, 'release late' ])
 })
 
 contract('C-SCOPE-04.c', 'a create() that throws releases nothing and fails the attempt cleanly', { needs: [ 'scope.acquire' ] }, async ({ make }) => {
@@ -347,7 +349,7 @@ contract('C-SCOPE-06.a', 'use() accepts AsyncDisposable and Disposable, releases
   })
   await lifecycle.start()
   await lifecycle.stop()
-  assert.ok(refused instanceof TypeError)
+  assert.equal(errorCode(refused), Code.InvalidArgument)
   assert.deepEqual(log, [ 'sync', 'async' ])
 })
 
@@ -415,11 +417,11 @@ contract('C-SCOPE-09.b', 'a stop() that times out on a late release settles, and
       throw new Error('late')
     }
     return gate.promise
-  }), (error: unknown) => errorName(error) === 'LifecycleSupersededError')
+  }), (error: unknown) => errorCode(error) === Code.Cancelled)
   await flush()
   const retry = observe(lifecycle.stop())
   await clock.advance(60)
-  assert.equal(errorName(retry.error), 'LifecycleTimeoutError')
+  assert.equal(errorCode(retry.error), Code.DeadlineExceeded)
   gate.resolve()
   await flush()
   const final = await shutdown(lifecycle)
@@ -445,11 +447,11 @@ contract('C-SCOPE-09.c', 'a late release that fails in joined work is retried by
       return pending.promise
     }
     return undefined
-  }), (error: unknown) => errorName(error) === 'LifecycleSupersededError')
+  }), (error: unknown) => errorCode(error) === Code.Cancelled)
   await flush()
   const timedOut = observe(lifecycle.stop())
   await clock.advance(60)
-  assert.equal(errorName(timedOut.error), 'LifecycleTimeoutError')
+  assert.equal(errorCode(timedOut.error), Code.DeadlineExceeded)
 
   const retry = observe(lifecycle.stop())
   pending.reject(late)
@@ -506,7 +508,7 @@ for (const from of [ 'release', 'onStart', 'onStop' ] as const) {
       await flush()
       const stopped = observe(lifecycle.stop())
       await flush()
-      assert.equal(errorName(started.error), 'LifecycleSupersededError')
+      assert.equal(errorCode(started.error), Code.Cancelled)
       assert.equal(stopped.status, 'resolved')
       assert.deepEqual(lifecycle.state, { kind: 'stopped', generation: 1 })
     }
@@ -520,7 +522,7 @@ contract('C-SCOPE-02.f', 'a sealed scope disposes a late use() at once and throw
   const { lifecycle } = make({ onStart (scope) { saved = scope } })
   await lifecycle.start()
   await lifecycle.stop()
-  assert.throws(() => saved!.use({ [Symbol.dispose] () { disposed++ } }), (error: unknown) => errorName(error) === 'LifecycleSupersededError')
+  assert.throws(() => saved!.use({ [Symbol.dispose] () { disposed++ } }), (error: unknown) => errorCode(error) === Code.Cancelled)
   await flush()
   assert.equal(disposed, 1)
   assert.equal(lifecycle.state.kind, 'stopped')
@@ -623,7 +625,7 @@ for (const value of [ undefined, null ]) {
     await flush()
     const stopped = observe(lifecycle.stop())
     await flush()
-    assert.equal(errorName(started.error), 'LifecycleSupersededError')
+    assert.equal(errorCode(started.error), Code.Cancelled)
     assert.equal(stopped.status, 'rejected')
     assert.ok(Object.is(stopped.error, value))
     const failed = failedState(lifecycle.state)
@@ -658,7 +660,7 @@ contract('C-SCOPE-05.e', 'interrupts are all called at once, newest first; a pen
   assert.deepEqual(interrupts, [ 'second', 'first' ], 'no interrupt waits for another')
   assert.deepEqual(releases, [], 'nothing is released while an interrupt is pending')
   await clock.advance(5)
-  assert.equal(errorName(first.error), 'LifecycleTimeoutError')
+  assert.equal(errorCode(first.error), Code.DeadlineExceeded)
   assert.equal(failedState(lifecycle.state).cleanupComplete, false)
 
   blocked.resolve()
@@ -700,7 +702,7 @@ contract('C-SCOPE-05.f', 'a late acquisition whose interrupt returns a promise t
 
   interrupt.reject(interruptError)
   await flush()
-  assert.equal(errorName(acquired?.error), 'LifecycleSupersededError')
+  assert.equal(errorCode(acquired?.error), Code.Cancelled)
   assert.equal(stopped.error, interruptError)
   assert.equal(interrupts, 1)
   assert.equal(releases, 1)
@@ -759,7 +761,7 @@ contract('C-SCOPE-04.d', 'an acquisition that resolves after retirement began an
   await flush()
   creating.resolve('late')
   await flush()
-  assert.equal(errorName(acquired?.error), 'LifecycleSupersededError')
+  assert.equal(errorCode(acquired?.error), Code.Cancelled)
   assert.equal(stopped.error, releaseError)
   const dirty = failedState(lifecycle.state)
   assert.equal(dirty.cleanupComplete, false, 'recorded as unreleased, not lost')
@@ -838,7 +840,7 @@ for (const pending of [ 'release', 'interrupt' ] as const) {
     creating.resolve('late')
     await flush()
     assert.equal(hookSettled, true, 'acquire() rejected at once, so the awaiting hook settled')
-    assert.equal(errorName(started.error), 'LifecycleSupersededError')
+    assert.equal(errorCode(started.error), Code.Cancelled)
     if (pending === 'interrupt') {
       assert.deepEqual(log, [ 'interrupt' ], 'not released before its interrupt settles (D38)')
       interrupting.resolve()

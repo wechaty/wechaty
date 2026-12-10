@@ -53,8 +53,10 @@ function runChild (source: string): string {
     delete env['DENO_COVERAGE_DIR']
     delete env['NODE_V8_COVERAGE']
     // Under Deno this needs `--allow-run=deno`, which the project's Deno test
-    // and coverage scripts grant.
-    return execFileSync(process.execPath, deno ? [ 'run', '-A', '--no-check', script ] : [ script ], { encoding: 'utf8', env })
+    // and coverage scripts grant. The probe lives outside any package, so
+    // Deno resolves the module's gerror import from node_modules only with
+    // `--node-modules-dir=manual`.
+    return execFileSync(process.execPath, deno ? [ 'run', '-A', '--no-check', '--node-modules-dir=manual', script ] : [ script ], { encoding: 'utf8', env })
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }

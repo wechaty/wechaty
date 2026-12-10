@@ -104,8 +104,9 @@ class RoomInvitationMixin extends wechatifyMixinBase() implements Accepter {
    *   }
    * }
    * .start()
-   * @throws {LifecycleUnsafeStateError} If the puppet is not currently running (stopped or stopping);
-   *   in-flight calls drain before `stop()` completes.
+   * @throws {GError} `CANCELLED` if the puppet is stopping or stopped;
+   *   `FAILED_PRECONDITION` if it never started or failed. In-flight calls
+   *   drain before `stop()` completes.
    */
   async accept (): Promise<void> {
     log.verbose('RoomInvitation', 'accept()')

@@ -23,10 +23,12 @@
  * manual clock, so they need the `clock` capability.
  */
 
+import { Code } from 'gerror'
+
 import assert from 'node:assert/strict'
 
 import type { Lifecycle, LifecycleScope } from '../types.ts'
-import { errorName, failedState, flush, ManualClock, observe, type Observed, shutdown } from './harness.ts'
+import { errorCode, failedState, flush, ManualClock, observe, type Observed, shutdown } from './harness.ts'
 import { contract } from './suite.ts'
 
 /** Resolve once `signal` aborts, at once if it already has. */
@@ -66,12 +68,12 @@ for (const cleanup of [ 'success', 'failure', 'timeout' ] as const) {
 
     const started = observe(lifecycle.start())
     await clock.advance(10)
-    assert.equal(errorName(started.error), 'LifecycleTimeoutError', 'the original caller receives the start timeout')
+    assert.equal(errorCode(started.error), Code.DeadlineExceeded, 'the original caller receives the start timeout')
     assert.ok(stop, 'the abort listener issued stop()')
 
     if (cleanup === 'timeout') {
       await clock.advance(25)
-      assert.equal(errorName(stop.error), 'LifecycleTimeoutError')
+      assert.equal(errorCode(stop.error), Code.DeadlineExceeded)
       assert.ok(lifecycle.state.kind === 'failed' && !lifecycle.state.cleanupComplete)
       gate.resolve()
     } else if (cleanup === 'failure') {
@@ -115,7 +117,7 @@ for (const command of [ 'start', 'restart' ] as const) {
 
     const started = observe(lifecycle.start())
     await clock.advance(10)
-    assert.equal(errorName(started.error), 'LifecycleTimeoutError')
+    assert.equal(errorCode(started.error), Code.DeadlineExceeded)
     assert.deepEqual(lifecycle.state, { kind: 'stopping', generation: 1 })
     assert.ok(replacement)
     assert.equal(replacement.status, 'pending')
@@ -142,7 +144,7 @@ contract('C-TIME-02.c', 'after a start timeout the generation retires, waiting f
   }, { clock, startTimeoutMs: 10 })
   const started = observe(lifecycle.start())
   await clock.advance(10)
-  assert.equal(errorName(started.error), 'LifecycleTimeoutError')
+  assert.equal(errorCode(started.error), Code.DeadlineExceeded)
   assert.deepEqual(lifecycle.state, { kind: 'stopping', generation: 1 }, 'still retiring: the hook has not settled')
 
   const stopped = observe(lifecycle.stop())
@@ -175,14 +177,14 @@ contract('C-TIME-03.a', 'a stop deadline leaves onStop running with live resourc
 
   const first = observe(lifecycle.stop())
   await clock.advance(10)
-  assert.equal(errorName(first.error), 'LifecycleTimeoutError')
+  assert.equal(errorCode(first.error), Code.DeadlineExceeded)
   assert.equal(releases, 0)
   assert.equal(hooks, 1)
   assert.ok(lifecycle.state.kind === 'failed' && !lifecycle.state.cleanupComplete)
 
   const refused = observe(lifecycle.restart())
   await flush()
-  assert.equal(errorName(refused.error), 'LifecycleUnsafeStateError')
+  assert.equal(errorCode(refused.error), Code.FailedPrecondition)
 
   const retry = observe(lifecycle.stop())
   gate.resolve()
@@ -209,7 +211,7 @@ contract('C-TIME-03.b', 'an onStop that rejects after its stop deadline is repor
   await lifecycle.start()
   const first = observe(lifecycle.stop())
   await clock.advance(10)
-  assert.equal(errorName(first.error), 'LifecycleTimeoutError')
+  assert.equal(errorCode(first.error), Code.DeadlineExceeded)
 
   const second = observe(lifecycle.stop())
   gate.reject(cause)
@@ -242,7 +244,7 @@ contract('C-TIME-03.c', 'a stop() joining a timed-out pass retries the release t
   await lifecycle.start()
   const first = observe(lifecycle.stop())
   await clock.advance(10)
-  assert.equal(errorName(first.error), 'LifecycleTimeoutError')
+  assert.equal(errorCode(first.error), Code.DeadlineExceeded)
 
   const joining = observe(lifecycle.stop())
   // Read through a call: an assertion would narrow `joining.status` statically.
@@ -286,7 +288,7 @@ contract('C-TIME-03.d', 'the stop deadline covers joining tasks, and resources s
 
   const first = observe(lifecycle.stop())
   await clock.advance(10)
-  assert.equal(errorName(first.error), 'LifecycleTimeoutError')
+  assert.equal(errorCode(first.error), Code.DeadlineExceeded)
   assert.equal(released, false)
 
   const second = observe(lifecycle.stop())
@@ -301,11 +303,11 @@ contract('C-TIME-03.d', 'the stop deadline covers joining tasks, and resources s
 // Ported from the Claude comparison suite (deleted in S6; see INVENTORY.md)
 // ---------------------------------------------------------------------------
 
-contract('C-TIME-01.a', 'a deadline must be finite, greater than 0 and at most 2^31-1, or construction throws RangeError (D11)', {}, async ({ make }) => {
+contract('C-TIME-01.a', 'a deadline must be finite, greater than 0 and at most 2^31-1, or construction throws INVALID_ARGUMENT (D11)', {}, async ({ make }) => {
   // The Claude source test also accepted 0; D11 refuses it.
   for (const bad of [ Number.NaN, -1, 0, Number.POSITIVE_INFINITY, 2 ** 31 ]) {
-    assert.throws(() => make({ onStart () {} }, { startTimeoutMs: bad }), RangeError, `startTimeoutMs ${bad}`)
-    assert.throws(() => make({ onStart () {} }, { stopTimeoutMs: bad }), RangeError, `stopTimeoutMs ${bad}`)
+    assert.throws(() => make({ onStart () {} }, { startTimeoutMs: bad }), error => errorCode(error) === Code.InvalidArgument, `startTimeoutMs ${bad}`)
+    assert.throws(() => make({ onStart () {} }, { stopTimeoutMs: bad }), error => errorCode(error) === Code.InvalidArgument, `stopTimeoutMs ${bad}`)
   }
   make({ onStart () {} }, { startTimeoutMs: 1, stopTimeoutMs: 2 ** 31 - 1 })
 })
@@ -319,7 +321,7 @@ contract('C-TIME-02.d', 'the start deadline fails the attempt, aborts the scope,
   await clock.advance(99)
   assert.equal(started.status, 'pending')
   await clock.advance(1)
-  assert.equal(errorName(started.error), 'LifecycleTimeoutError')
+  assert.equal(errorCode(started.error), Code.DeadlineExceeded)
   const failed = failedState(lifecycle.state)
   assert.equal(failed.phase, 'start')
   assert.equal(failed.cleanupComplete, true)
@@ -334,7 +336,7 @@ contract('C-TIME-03.e', 'the stop deadline bounds a stop() that waits on an onSt
   await flush()
   const stopped = observe(lifecycle.stop())
   await clock.advance(60)
-  assert.equal(errorName(stopped.error), 'LifecycleTimeoutError')
+  assert.equal(errorCode(stopped.error), Code.DeadlineExceeded)
   assert.equal(started.status, 'rejected')
   assert.equal(failedState(lifecycle.state).cleanupComplete, false)
   gate.resolve()
@@ -350,11 +352,11 @@ contract('C-TIME-03.f', 'an onStart that ignores its start deadline keeps the ge
   const { lifecycle } = make({ onStart: () => gate.promise }, { startTimeoutMs: 100, stopTimeoutMs: 50, clock })
   const started = observe(lifecycle.start())
   await clock.advance(150)
-  assert.equal(errorName(started.error), 'LifecycleTimeoutError')
+  assert.equal(errorCode(started.error), Code.DeadlineExceeded)
   assert.equal(failedState(lifecycle.state).cleanupComplete, false, 'the retirement hit its own deadline waiting for the hook')
   const refused = observe(lifecycle.start())
   await flush()
-  assert.equal(errorName(refused.error), 'LifecycleUnsafeStateError')
+  assert.equal(errorCode(refused.error), Code.FailedPrecondition)
   gate.resolve()
   await flush()
   const final = await shutdown(lifecycle)
@@ -372,7 +374,7 @@ contract('C-TIME-03.g', 'a release that hangs past the stop deadline is joined b
   await lifecycle.start()
   const stopped = observe(lifecycle.stop())
   await clock.advance(100)
-  assert.equal(errorName(stopped.error), 'LifecycleTimeoutError')
+  assert.equal(errorCode(stopped.error), Code.DeadlineExceeded)
   assert.equal(failedState(lifecycle.state).cleanupComplete, false)
   const retry = observe(lifecycle.stop())
   gate.resolve()
@@ -402,7 +404,7 @@ contract('C-TIME-03.h', 'one stop() has one deadline that covers joining earlier
   await clock.advance(49)
   assert.equal(retry.status, 'pending')
   await clock.advance(1)
-  assert.equal(errorName(retry.error), 'LifecycleTimeoutError', 'the retry shares the joining stop()\'s 100 ms')
+  assert.equal(errorCode(retry.error), Code.DeadlineExceeded, 'the retry shares the joining stop()\'s 100 ms')
 })
 
 for (const yields of [ false, true ]) {
@@ -423,7 +425,7 @@ for (const yields of [ false, true ]) {
     const started = observe(lifecycle.start())
     await flush()
     await clock.advance(0)
-    assert.equal(errorName(started.error), 'LifecycleTimeoutError', 'onStart settled after its deadline')
+    assert.equal(errorCode(started.error), Code.DeadlineExceeded, 'onStart settled after its deadline')
     assert.equal(running, 0, 'running is never published past the deadline')
     await shutdown(lifecycle)
   })
@@ -439,7 +441,7 @@ contract('C-TIME-05.b', 'a release that blocks past the stop deadline makes that
   const stopped = observe(lifecycle.stop())
   await flush()
   await clock.advance(0)
-  assert.equal(errorName(stopped.error), 'LifecycleTimeoutError')
+  assert.equal(errorCode(stopped.error), Code.DeadlineExceeded)
   assert.equal(failedState(lifecycle.state).phase, 'stop')
   const final = await shutdown(lifecycle)
   assert.equal(final.status, 'resolved')
@@ -475,7 +477,7 @@ for (const retiring of [ 'starting', 'running', 'late' ] as const) {
     const release = Promise.withResolvers<void>()
     if (retiring === 'late') {
       await lifecycle.stop()
-      assert.throws(() => retired!.defer(() => release.promise), (error: unknown) => errorName(error) === 'LifecycleSupersededError')
+      assert.throws(() => retired!.defer(() => release.promise), (error: unknown) => errorCode(error) === Code.Cancelled)
     }
     const restarted = observe(lifecycle.restart())
     if (retiring !== 'starting') {
@@ -484,7 +486,7 @@ for (const retiring of [ 'starting', 'running', 'late' ] as const) {
     release.resolve()
     await flush()
     await clock.advance(0)
-    assert.equal(errorName(restarted.error), 'LifecycleTimeoutError', 'the stop budget ran from acceptance')
+    assert.equal(errorCode(restarted.error), Code.DeadlineExceeded, 'the stop budget ran from acceptance')
     assert.equal(starts, 1, 'no replacement after a timed-out retirement')
     assert.equal(failedState(lifecycle.state).cleanupComplete, false)
     await shutdown(lifecycle)
@@ -527,7 +529,7 @@ contract('C-TIME-05.d-start', 'time passing after onStart settled but before `ru
     if (started.status === 'resolved') {
       assert.ok(committedAt[0]! <= 10, `turn ${turns}: \`running\` was committed at ${committedAt[0]}, past the 10 ms deadline`)
     } else {
-      assert.equal(errorName(started.error), 'LifecycleTimeoutError', `turn ${turns}`)
+      assert.equal(errorCode(started.error), Code.DeadlineExceeded, `turn ${turns}`)
       assert.deepEqual(committedAt, [], `turn ${turns}: running is never published past the deadline`)
     }
     await shutdown(lifecycle)
@@ -569,7 +571,7 @@ for (const late of [ false, true ]) {
       if (late) {
         await lifecycle.stop()
         committedAt.length = 0
-        assert.throws(() => retired!.defer(() => gate.promise.then(release)), (error: unknown) => errorName(error) === 'LifecycleSupersededError')
+        assert.throws(() => retired!.defer(() => gate.promise.then(release)), (error: unknown) => errorCode(error) === Code.Cancelled)
       }
       const stopped = observe(lifecycle.stop())
       gate.resolve()
@@ -579,7 +581,7 @@ for (const late of [ false, true ]) {
         assert.equal(committedAt.length, 1, `turn ${turns}: stop() resolved with one \`stopped\` commit (C-SCOPE-11)`)
         assert.ok(committedAt[0]! <= 10, `turn ${turns}: \`stopped\` was committed at ${committedAt[0]}, past the 10 ms deadline`)
       } else {
-        assert.equal(errorName(stopped.error), 'LifecycleTimeoutError', `turn ${turns}`)
+        assert.equal(errorCode(stopped.error), Code.DeadlineExceeded, `turn ${turns}`)
         assert.deepEqual(committedAt, [], `turn ${turns}`)
         if (late) {
           assert.equal(joined?.error, stopped.error, `turn ${turns}: the joining stop() gets the same timeout`)
@@ -604,7 +606,7 @@ contract('C-TIME-05.e', 'a late release that fails while a start waits, past the
       const first = retired
       if (first) {
         // The second run's start registers a late release on the first run.
-        assert.throws(() => first.defer(() => (++calls === 1 ? gate.promise : undefined)), (error: unknown) => errorName(error) === 'LifecycleSupersededError')
+        assert.throws(() => first.defer(() => (++calls === 1 ? gate.promise : undefined)), (error: unknown) => errorCode(error) === Code.Cancelled)
       } else {
         retired = scope
       }
@@ -618,7 +620,7 @@ contract('C-TIME-05.e', 'a late release that fails while a start waits, past the
   clock.jump(30) // the thread was blocked past the start deadline
   gate.reject(reason)
   await flush()
-  assert.equal(errorName(started.error), 'LifecycleTimeoutError', 'judged by the clock when the outcome is committed')
+  assert.equal(errorCode(started.error), Code.DeadlineExceeded, 'judged by the clock when the outcome is committed')
   assert.equal(calls, 1, 'the failed start does not retry the debt')
   assert.equal(failedState(lifecycle.state).cleanupComplete, false, 'the debt is left for a stop()')
   const final = await shutdown(lifecycle)
@@ -677,7 +679,7 @@ contract('C-TIME-05.g', 'an observer of `failed` that blocks past the stop deadl
   const stopped = observe(lifecycle.stop())
   gate.resolve()
   await flush()
-  assert.equal(errorName(stopped.error), 'LifecycleTimeoutError', 'judged by the clock before `stopped` is committed')
+  assert.equal(errorCode(stopped.error), Code.DeadlineExceeded, 'judged by the clock before `stopped` is committed')
   assert.ok(!trace.includes('stopped'))
   const state = failedState(lifecycle.state)
   assert.equal(state.error, failure, 'the failure stays')
@@ -707,7 +709,7 @@ contract('C-TIME-03.i', 'an onStop that rejects after its stop deadline, before 
   await lifecycle.start()
   const first = observe(lifecycle.stop())
   await clock.advance(10)
-  assert.equal(errorName(first.error), 'LifecycleTimeoutError')
+  assert.equal(errorCode(first.error), Code.DeadlineExceeded)
   gate.reject(cause)
   await flush()
 

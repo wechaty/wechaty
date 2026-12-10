@@ -30,6 +30,8 @@
  * `node:events`, so it runs in the browser too.
  */
 
+import { Code, GError } from 'gerror'
+
 import type { LifecycleScope } from '../types.ts'
 
 /** An EventEmitter-like target: `on`, plus `off` or `removeListener`. */
@@ -68,7 +70,7 @@ type ListenTarget = EmitterLike | EventTargetLike
  * `target.off(event, listener)` does not remove it either. The wrapper keeps
  * the target's `this` and every argument.
  *
- * @throws TypeError when an EventEmitter-like target has neither `off` nor
+ * @throws GError `INVALID_ARGUMENT` when an EventEmitter-like target has neither `off` nor
  *         `removeListener`, because its listener could never be removed.
  */
 function listen (
@@ -92,7 +94,7 @@ function listen (
   }
   const remove = target.off ?? target.removeListener
   if (typeof remove !== 'function') {
-    throw new TypeError('listen() needs a target with off() or removeListener()')
+    throw new GError('listen() needs a target with off() or removeListener()', { code: Code.InvalidArgument })
   }
   scope.defer(() => { remove.call(target, event, forward) })
   target.on(event, forward)

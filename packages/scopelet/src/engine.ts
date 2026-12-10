@@ -61,6 +61,8 @@
  *    C-TIME-03). Keep both checks next to their commits.
  */
 
+import { Code, GError } from 'gerror'
+
 import {
   defaultClock,
   validTimeout,
@@ -73,11 +75,6 @@ import {
   diagnosticState,
   publishStateChange,
 }                           from './diagnostics.ts'
-import {
-  LifecycleSupersededError,
-  LifecycleTimeoutError,
-  LifecycleUnsafeStateError,
-}                           from './errors.ts'
 import {
   createScope,
   Generation,
@@ -105,7 +102,7 @@ const TIMEOUT = Symbol('timeout')
  * `recover` attempts come from an accepted `scope.recover()`, which already
  * returned (D42). Only a `start()` waits on one: once the replacement is live,
  * a `start()` joins it and maps the recovery's `'superseded'` to
- * `LifecycleSupersededError`; before that, the `start()` replaces the recovery
+ * a `CANCELLED` GError; before that, the `start()` replaces the recovery
  * attempt with its own ({@link LifecycleEngine.#joinableAttempt}), so one
  * replacement still serves both.
  * Settlement is idempotent: the first outcome wins, and an outcome
@@ -142,7 +139,7 @@ class Attempt {
    * Its run failed (C-CMD-17, D35): fix the outcome now, before the run's abort
    * listeners can issue commands, and deliver it at the next commit
    * ({@link Attempt.fail}). From here on a newer command does not supersede it,
-   * so its callers get the failure, not `LifecycleSupersededError`.
+   * so its callers get the failure, not a `CANCELLED` supersession.
    */
   decide (error: unknown): void {
     if (this.#settled || this.#decided) { return }
@@ -158,7 +155,7 @@ class Attempt {
 
   /**
    * A newer command won (C-CMD-07): user callers reject with
-   * `LifecycleSupersededError`; a recovery resolves `'superseded'`, which a
+   * a `CANCELLED` GError; a recovery resolves `'superseded'`, which a
    * `start()` that joined it turns into that error.
    */
   supersede (): void {
@@ -167,7 +164,7 @@ class Attempt {
     if (this.kind === 'recover') {
       this.#deferred.resolve('superseded')
     } else {
-      this.#deferred.reject(new LifecycleSupersededError())
+      this.#deferred.reject(superseded())
     }
   }
 
@@ -213,11 +210,55 @@ function waitFor<T> (shared: Promise<T>, signal: AbortSignal | undefined): Promi
   })
 }
 
-/** Combine cleanup errors: one error as itself, several as an `AggregateError`. */
+/**
+ * Combine cleanup errors: one error as itself, several as an `AggregateError`
+ * (C-RET-04). Not a GError: these are hook and release errors, which scopelet
+ * passes through unchanged, and gerror would replace each member with a new
+ * GError; consumers normalize the aggregate with `GError.from()`.
+ */
 function aggregate (errors: readonly unknown[]): unknown {
   return errors.length === 1
     ? errors[0]
     : new AggregateError(errors, 'lifecycle cleanup failed')
+}
+
+/**
+ * A request cancelled by the lifecycle's owner: a newer command won (C-CMD-07),
+ * or the run it belonged to was stopped, restarted or recovered. The code is
+ * `CANCELLED`, never a failure (wechaty-grpc ERRORS.md rule 6), so consumers
+ * such as Wechaty's `emitError()` do not report it.
+ */
+function superseded (message = 'the lifecycle request was superseded by a newer command'): GError {
+  return new GError(message, { code: Code.Cancelled })
+}
+
+/** A start or stop deadline expired (C-TIME-02, C-TIME-03): `DEADLINE_EXCEEDED`. */
+function lifecycleTimeout (phase: 'start' | 'stop', timeoutMs: number): GError {
+  return new GError(`lifecycle ${phase} did not finish within ${timeoutMs} ms`, { code: Code.DeadlineExceeded })
+}
+
+/**
+ * A command refused in `state`. When the owner stopped or is stopping the
+ * lifecycle, or `current` is retiring at the owner's request (sealed without
+ * a failure), the refusal is the owner's own cancellation: `CANCELLED`.
+ * Otherwise (never started, still starting, or failed) the state does not
+ * allow it: `FAILED_PRECONDITION`. A failed generation is sealed too, so the
+ * failure check keeps a crash from reading as a cancellation.
+ */
+function refusal (state: LifecycleState, current: Generation | undefined, message: string): GError {
+  const retiringByOwner = current?.sealed === true && current.failure === undefined
+  const stoppedByOwner = retiringByOwner
+    || state.kind === 'stopping'
+    || (state.kind === 'stopped' && state.generation > 0)
+  return new GError(message, { code: stoppedByOwner ? Code.Cancelled : Code.FailedPrecondition })
+}
+
+/**
+ * Cleanup that has not finished: the state stays dirty until a `stop()`
+ * completes it (C-CMD-10, C-CMD-13), so it is `FAILED_PRECONDITION`.
+ */
+function cleanupIncomplete (message: string): GError {
+  return new GError(message, { code: Code.FailedPrecondition })
 }
 
 /**
@@ -228,7 +269,7 @@ function aggregate (errors: readonly unknown[]): unknown {
 interface Deadline {
   /** Resolves with {@link TIMEOUT} when the timer fires; never settles without a limit. */
   readonly expired: Promise<typeof TIMEOUT>
-  /** Aborted when the timer fires, with a {@link LifecycleTimeoutError}. */
+  /** Aborted when the timer fires, with a `DEADLINE_EXCEEDED` GError. */
   readonly signal: AbortSignal
   /** Whether `clock.now()` has reached the deadline, even if its timer has not fired. */
   passed (): boolean
@@ -394,7 +435,9 @@ class LifecycleEngine {
     const allowed = this.#state.kind === 'running'
       || (options?.allowStarting === true && this.#state.kind === 'starting')
     if (!allowed || !current || current.sealed) {
-      return Promise.reject(new LifecycleUnsafeStateError(
+      return Promise.reject(refusal(
+        this.#state,
+        current,
         `Cannot run operation: lifecycle is in state '${this.#state.kind}', expected 'running'`,
       ))
     }
@@ -426,7 +469,7 @@ class LifecycleEngine {
       return Promise.reject(signal.reason)
     }
     if (this.#isDirty()) {
-      return Promise.reject(new LifecycleUnsafeStateError('cannot start while cleanup is incomplete'))
+      return Promise.reject(cleanupIncomplete('cannot start while cleanup is incomplete'))
     }
 
     const current = this.#current
@@ -438,7 +481,7 @@ class LifecycleEngine {
     return waitFor(attempt.promise, signal).then(result => {
       // A joined recovery reports supersession as a value; a user caller rejects.
       if (result === 'superseded') {
-        throw new LifecycleSupersededError()
+        throw superseded()
       }
     })
   }
@@ -450,7 +493,7 @@ class LifecycleEngine {
       return Promise.reject(signal.reason)
     }
     this.#supersedePending()
-    this.#board.rejectNext(new LifecycleSupersededError('stopped before the condition wait was bound'))
+    this.#board.rejectNext(superseded('stopped before the condition wait was bound'))
 
     const current = this.#current
     let waiter: PromiseWithResolvers<void>
@@ -496,7 +539,7 @@ class LifecycleEngine {
       return Promise.reject(signal.reason)
     }
     if (this.#isDirty()) {
-      return Promise.reject(new LifecycleUnsafeStateError('cannot restart while cleanup is incomplete'))
+      return Promise.reject(cleanupIncomplete('cannot restart while cleanup is incomplete'))
     }
     // Equivalent concurrent restarts share one attempt: a user attempt that has
     // no generation yet already promises a run that starts after this call.
@@ -581,7 +624,7 @@ class LifecycleEngine {
         const current = this.#current
         if (!current || current.sealed) {
           const action = value ? 'set' : 'clear'
-          throw new LifecycleUnsafeStateError(`cannot ${action} condition '${name}' while lifecycle is in state '${this.#state.kind}'`)
+          throw refusal(this.#state, current, `cannot ${action} condition '${name}' while lifecycle is in state '${this.#state.kind}'`)
         }
         this.#setCondition(current, condition, value)
       },
@@ -618,12 +661,19 @@ class LifecycleEngine {
     return this.#board.wait(condition, target, expected, options, timeoutMs)
   }
 
-  /** Supersede a wait while preserving the generation's failure as its cause. */
-  #conditionRetired (generation: Generation): LifecycleSupersededError {
-    return new LifecycleSupersededError(
-      'the generation retired before the condition wait settled',
-      generation.failure ? { cause: generation.failure.error } : undefined,
-    )
+  /**
+   * The error a condition wait rejects with when its generation retires first
+   * (C-COND-04, D28): a failed generation passes its failure's code on, with the
+   * failure as `cause`; any other retirement is the owner's cancellation.
+   */
+  #conditionRetired (generation: Generation): GError {
+    const failure = generation.failure
+    return failure
+      ? new GError('the generation failed before the condition wait settled', {
+        code: GError.from(failure.error).code,
+        cause: failure.error,
+      })
+      : superseded('the generation retired before the condition wait settled')
   }
 
   /** Update a condition owned by this engine, fencing scope handles to their run. */
@@ -631,7 +681,7 @@ class LifecycleEngine {
     const binding = this.#conditionBindings.get(condition)
     const canonical = binding?.condition ?? condition
     if (!this.#board.owns(canonical)) {
-      throw new TypeError(`condition '${condition.name}' was not declared on this lifecycle`)
+      throw new GError(`condition '${condition.name}' was not declared on this lifecycle`, { code: Code.InvalidArgument })
     }
     if (generation.sealed || (binding && binding.generation !== generation)) {
       return
@@ -733,7 +783,7 @@ class LifecycleEngine {
       generation.sealed = true
       generation.sealReason = generation.failure
         ? generation.failure.error
-        : new LifecycleSupersededError('the generation is retiring')
+        : superseded('the generation is retiring')
       generation.ledger.seal()
       // Its condition waits reject with one error type, whatever ended the run;
       // a failure is the cause (C-COND-04, D28). Late registrations still throw
@@ -748,7 +798,7 @@ class LifecycleEngine {
 
   #abort (generation: Generation): void {
     if (!generation.controller.signal.aborted) {
-      generation.controller.abort(generation.sealReason ?? new LifecycleSupersededError('the generation is retiring'))
+      generation.controller.abort(generation.sealReason ?? superseded('the generation is retiring'))
     }
   }
 
@@ -1072,7 +1122,7 @@ class LifecycleEngine {
     if (result === TIMEOUT || !result.ok) {
       generation.failure = {
         phase: 'start',
-        error: result === TIMEOUT ? new LifecycleTimeoutError('start', this.#startTimeoutMs!) : result.error,
+        error: result === TIMEOUT ? lifecycleTimeout('start', this.#startTimeoutMs!) : result.error,
       }
       generation.debtFailure = lateDebt
       this.#requestRetire(generation, 'failure')
@@ -1214,7 +1264,7 @@ class LifecycleEngine {
         if (tail) {
           keep(work.then(errors => [ ...errors, ...tail() ]))
         }
-        return { errors: [ new LifecycleTimeoutError('stop', this.#stopTimeoutMs!) ], timedOut: true }
+        return { errors: [ lifecycleTimeout('stop', this.#stopTimeoutMs!) ], timedOut: true }
       }
       keep(undefined)
       return { errors: result, timedOut: false }
@@ -1242,7 +1292,7 @@ class LifecycleEngine {
       return { errors, timedOut: false }
     }
     keep(Promise.resolve(errors))
-    return { errors: [ new LifecycleTimeoutError('stop', this.#stopTimeoutMs!) ], timedOut: true }
+    return { errors: [ lifecycleTimeout('stop', this.#stopTimeoutMs!) ], timedOut: true }
   }
 
   /**
@@ -1433,7 +1483,7 @@ class LifecycleEngine {
 
     if (!complete) {
       if (errors.length === 0) {
-        errors.push(new LifecycleUnsafeStateError('a release is still in progress'))
+        errors.push(cleanupIncomplete('a release is still in progress'))
       }
       const cleanupError = aggregate(errors)
       generation.dirty = true
@@ -1476,7 +1526,7 @@ class LifecycleEngine {
           waiter.resolve()
         }
       }
-      own?.fail(failure ? failure.error : stopFailed ? stopError : new LifecycleSupersededError())
+      own?.fail(failure ? failure.error : stopFailed ? stopError : superseded())
       rejectedReplacement?.fail(stopError)
     }
 
@@ -1515,7 +1565,7 @@ class LifecycleEngine {
       // stop() on the second commit. A replacement queued after it starts from
       // the failure instead (C-CMD-08).
       this.#commit(next, () => {
-        own?.fail(failure ? failure.error : new LifecycleSupersededError())
+        own?.fail(failure ? failure.error : superseded())
       })
       if (this.#late.size > 0 || this.#debtors.size > 0) {
         // An observer of `failed` registered a late release (or one failed):
@@ -1530,7 +1580,7 @@ class LifecycleEngine {
         // clock before `stopped` is committed, that stop() is a timeout
         // (C-TIME-05, as C-TIME-05.b). The failure stays; the state is dirty
         // until a stop() commits `stopped` (C-CMD-10), which needs no work.
-        const timeout = new LifecycleTimeoutError('stop', this.#stopTimeoutMs!)
+        const timeout = lifecycleTimeout('stop', this.#stopTimeoutMs!)
         this.#commit({ ...next, cleanupComplete: false, cleanupError: timeout }, () => {
           for (const waiter of stopWaiters) { waiter.reject(timeout) }
         })
@@ -1555,7 +1605,7 @@ class LifecycleEngine {
    */
   #commitDebt (): void {
     const errors = [ ...this.#debtors ].flatMap(debtor => debtor.ledger.failures)
-    const cleanupError = aggregate(errors.length > 0 ? errors : [ new LifecycleUnsafeStateError('a late release failed') ])
+    const cleanupError = aggregate(errors.length > 0 ? errors : [ cleanupIncomplete('a late release failed') ])
     const before = this.#idleBefore ?? this.#state
     this.#idleBefore = undefined
     const earlier = before.kind === 'failed' ? before : undefined
@@ -1645,7 +1695,7 @@ class LifecycleEngine {
       })
       return
     }
-    const cleanupError = aggregate(errors.length > 0 ? errors : [ new LifecycleUnsafeStateError('a late release is still in progress') ])
+    const cleanupError = aggregate(errors.length > 0 ? errors : [ cleanupIncomplete('a late release is still in progress') ])
     this.#commit({
       kind: 'failed', generation, phase: 'stop', error: cleanupError, cleanupComplete: false, cleanupError,
     }, () => {
@@ -1725,7 +1775,7 @@ class LifecycleEngine {
         handle = arm()
         return
       }
-      controller.abort(new LifecycleTimeoutError(phase, timeoutMs))
+      controller.abort(lifecycleTimeout(phase, timeoutMs))
       resolve(TIMEOUT)
     }
     let handle = arm()

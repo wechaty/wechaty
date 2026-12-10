@@ -27,7 +27,7 @@ An error's identity is its **code**: one of the 16 canonical [`google.rpc.Code`]
 
 | Situation | Code | The caller |
 | --- | --- | --- |
-| Our own `stop()`, dispose or the caller's `AbortSignal` cancelled the operation, or refused it because the scope is stopping | `CANCELLED` | does nothing; it is not a failure |
+| Our own `stop()`, `restart()`, recovery, dispose or the caller's `AbortSignal` cancelled or superseded the operation, or it was refused because its owner is stopping or stopped the scope | `CANCELLED` | does nothing; it is not a failure |
 | A failure not classified yet | `UNKNOWN` | reports it as a bug |
 | An argument is malformed or out of range | `INVALID_ARGUMENT` | fixes the call; may get a `BadRequest` detail |
 | The operation did not finish in time | `DEADLINE_EXCEEDED` | may retry if the operation is idempotent |
@@ -35,14 +35,13 @@ An error's identity is its **code**: one of the 16 canonical [`google.rpc.Code`]
 | The entity to create already exists | `ALREADY_EXISTS` | treats it as done, or picks another name |
 | The IM platform forbids this for this account: not the room owner, account restricted | `PERMISSION_DENIED` | doesn't retry |
 | The IM platform or the service throttles this account, or a quota or size limit is hit | `RESOURCE_EXHAUSTED` | retries after the delay if a `RetryInfo` detail is attached, and otherwise doesn't retry |
-| The state doesn't allow it: not logged in, never started, or failed | `FAILED_PRECONDITION` | waits for the state to change (for example, login) and doesn't retry blindly |
-| A competing state transition, other than a stop, superseded this one | `ABORTED` | retries the whole sequence |
+| The state doesn't allow it: not logged in, never started, still starting, failed, or its cleanup is incomplete | `FAILED_PRECONDITION` | waits for the state to change (for example, login) and doesn't retry blindly |
 | The puppet or the transport does not implement this API | `UNIMPLEMENTED` | feature-detects; doesn't retry |
 | An invariant inside the producer broke | `INTERNAL` | reports it as a bug |
-| The puppet service or the IM backend can't be reached right now | `UNAVAILABLE` | retries with backoff; may get a `RetryInfo` detail |
+| The puppet service or the IM backend can't be reached right now, or an owned child lifecycle stopped unasked | `UNAVAILABLE` | retries with backoff; may get a `RetryInfo` detail |
 | The puppet service token is missing, malformed, unknown or expired | `UNAUTHENTICATED` | refreshes the token, and asks for new credentials if that fails |
 
-`OUT_OF_RANGE` and `DATA_LOSS` keep their `google.rpc.Code` meanings. Changing a row in this table is a contract change and needs an issue.
+`ABORTED`, `OUT_OF_RANGE` and `DATA_LOSS` keep their `google.rpc.Code` meanings. Changing a row in this table is a contract change and needs an issue.
 
 ## Using it
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
 # Packs scopelet and checks that the tarball works as a consumer sees it:
-# installs it alone in a temporary project (it has no dependencies),
+# installs it in a temporary project with only its own dependency (gerror),
 # type-checks a smoke test against the published types, and runs it.
 #
 set -euo pipefail
@@ -27,7 +27,7 @@ npm install ./scopelet-*.tgz \
   @types/node \
   @typescript/native@npm:typescript@^7.0.2
 
-# scopelet has no dependencies that would pull in Node's types for the smoke test.
+# scopelet's only dependency, gerror core, does not pull in Node's types for the smoke test.
 npx tsc \
   --types node \
   --target esnext \

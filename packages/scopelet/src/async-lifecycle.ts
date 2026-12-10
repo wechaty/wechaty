@@ -32,9 +32,10 @@
  * prototype overrides and for class-field overrides (v1 design §8).
  */
 
+import { Code, GError } from 'gerror'
+
 import { CANONICAL_LIFECYCLE } from './create-lifecycle.ts'
 import { LifecycleEngine } from './engine.ts'
-import { LifecycleOverrideError } from './errors.ts'
 import type {
   Lifecycle,
   LifecycleConditionHandle,
@@ -201,7 +202,7 @@ abstract class AsyncLifecycle implements Lifecycle {
     while (proto && proto !== base) {
       for (const member of SEALED_MEMBERS) {
         if (Object.hasOwn(proto, member)) {
-          throw new LifecycleOverrideError(typeof member === 'symbol' ? member.toString() : member)
+          throw new GError(`AsyncLifecycle subclasses must not override "${String(member)}"; implement onStart/onStop instead`, { code: Code.InvalidArgument })
         }
       }
       proto = Object.getPrototypeOf(proto) as object | null

@@ -14,7 +14,7 @@ npm install scopelet@next
 import { createLifecycle, AsyncLifecycle } from 'scopelet'
 ```
 
-Node.js 26 or newer, ESM only, no runtime dependencies. The package lives in the [Wechaty monorepo](https://github.com/wechaty/wechaty) at `packages/scopelet` and releases in lockstep with it. The rest of this file is its contract.
+Node.js 26 or newer, ESM only. Its only runtime dependency is [`gerror`](https://github.com/huan/gerror) core, for errors. The package lives in the [Wechaty monorepo](https://github.com/wechaty/wechaty) at `packages/scopelet` and releases in lockstep with it. The rest of this file is its contract.
 
 One lifecycle module for every async layer of Wechaty: `Wechaty`, `Puppet`, `PuppetService`, `PuppetServer` and `Io`. It replaces `state-switch` and hand-written `start` / `stop` / `reset` ([#2905](https://github.com/wechaty/wechaty/issues/2905)).
 
@@ -311,11 +311,11 @@ export class Io extends AsyncLifecycle {
 
 ```ts
 import { EventEmitter } from 'node:events'
+import { Code, GError } from 'gerror'
 import {
   createLifecycle,
   listen,
   operation,
-  LifecycleUnsafeStateError,
   type Lifecycle,
   type LifecycleController,
   type LifecycleScope,
@@ -383,7 +383,7 @@ export abstract class Puppet extends EventEmitter implements Lifecycle {
   // Guarded in-flight operation: awaited before provider shutdown (C-COMP-03, D24)
   send (conversationId: string, text: string): Promise<string> {
     if (!this.#scope) {
-      return Promise.reject(new LifecycleUnsafeStateError('Puppet not started'))
+      return Promise.reject(new GError('the puppet has not finished starting', { code: Code.FailedPrecondition }))
     }
     return operation(this.#scope, (signal: AbortSignal) =>
       this.messageSendText(conversationId, text, signal),
@@ -412,10 +412,10 @@ export abstract class Puppet extends EventEmitter implements Lifecycle {
 
 ```ts
 import { EventEmitter } from 'node:events'
+import { Code, GError } from 'gerror'
 import {
   createLifecycle,
   listen,
-  LifecycleSupersededError,
   type Lifecycle,
   type LifecycleController,
   type LifecycleScope,
@@ -439,7 +439,7 @@ export class Wechaty extends EventEmitter implements Lifecycle {
       onStateChange: (state: LifecycleState) => {
         if (state.kind === 'failed') {
           this.#cancelReadyWaits(
-            new LifecycleSupersededError('the bot failed before the puppet was ready', { cause: state.error }),
+            new GError('the bot failed before the puppet was ready', { code: GError.from(state.error).code, cause: state.error }),
           )
         }
       },
@@ -475,7 +475,7 @@ export class Wechaty extends EventEmitter implements Lifecycle {
   start (options?: LifecycleWaitOptions): Promise<void> { return this.#lifecycle.start(options) }
   stop (options?: LifecycleWaitOptions): Promise<void> {
     if (!options?.signal?.aborted) {
-      this.#cancelReadyWaits(new LifecycleSupersededError('Wechaty stopped before puppet ready'))
+      this.#cancelReadyWaits(new GError('the bot was stopped before the puppet was ready', { code: Code.Cancelled }))
     }
     return this.#lifecycle.stop(options)
   }
@@ -508,7 +508,7 @@ npm install scopelet@next
 - **Deno**: Experimental compatibility (validated against Deno 2.x in CI).
 - **Single-Realm Protection**: Within a JavaScript realm, child lifecycle ownership is guarded by a shared registry on `globalThis` under `Symbol.for('scopelet.owned-children')` (C-CHILD-02).
 - **Cross-Realm Boundaries**: Cross-realm ownership (e.g. crossing Node.js `node:vm` contexts or iframes) is explicitly unsupported per C-CHILD-02.
-- **Zero Dependencies**: Pure standard JavaScript and TypeScript with zero external runtime dependencies.
+- **One Dependency**: Standard JavaScript and TypeScript; the only runtime dependency is `gerror` core, for errors (D20).
 
 **How to read this contract.** Each rule has an ID such as `C-CMD-04`. Tests cite these IDs, and so does the TSDoc in `types.ts`. To change a rule, change it here, give it a decision ID in #2968 §6, and update the tests that cite it. `D…` IDs refer to the decision log in #2968.
 
@@ -616,17 +616,17 @@ stateDiagram-v2
 - **C-CMD-04** `start()` while a generation is `running` and not retiring resolves at once and starts nothing.
 - **C-CMD-05** `start()` while `starting` joins that attempt and never aborts it. This includes the replacement started by a recovery.
 - **C-CMD-06** `start()` during retirement queues one replacement that starts only after the retirement completes. Two generations never overlap.
-- **C-CMD-07** `stop()` supersedes every pending start, restart and recovery. Their callers reject with `LifecycleSupersededError`. A pending recovery is dropped; its `scope.recover()` already returned (C-REC-03).
+- **C-CMD-07** `stop()` supersedes every pending start, restart and recovery. Their callers reject with `CANCELLED`. A pending recovery is dropped; its `scope.recover()` already returned (C-REC-03).
 - **C-CMD-08** `stop()` resolves when the generation it captured is released, even if a newer `start()` is already queued behind it.
 - **C-CMD-09** `stop()` while `stopped` resolves at once. On a clean `failed` state it commits `stopped`, then resolves.
 - **C-CMD-10** `stop()` on `failed { cleanupComplete: false }` retries only the obligations still unreleased. It commits `stopped` and resolves when they are all released; otherwise it stays dirty and rejects with the cleanup error. One exception: a `stop()` that joined unfinished work in which something failed reports that failure even if its retry released everything, and then commits a clean `failed { phase: 'stop' }` instead of `stopped` (C-TIME-03, D36).
-- **C-CMD-11** `restart()` retires the current generation, if any, and resolves only when a new generation commits `running`. It is never a no-op while running. During `starting` it aborts that attempt, and the attempt's `start()` callers reject with `LifecycleSupersededError`; they do not join the replacement. A later `stop()` supersedes it.
+- **C-CMD-11** `restart()` retires the current generation, if any, and resolves only when a new generation commits `running`. It is never a no-op while running. During `starting` it aborts that attempt, and the attempt's `start()` callers reject with `CANCELLED`; they do not join the replacement. A later `stop()` supersedes it.
 - **C-CMD-12** `restart()` from `stopped` or a clean `failed` behaves like `start()`.
-- **C-CMD-13** `start()` and `restart()` on `failed { cleanupComplete: false }` reject at once with `LifecycleUnsafeStateError` and change nothing. Only `stop()` can finish that cleanup (D27).
+- **C-CMD-13** `start()` and `restart()` on `failed { cleanupComplete: false }` reject at once with `FAILED_PRECONDITION` and change nothing. Only `stop()` can finish that cleanup (D27).
 - **C-CMD-14** A failed attempt ends. Nothing retries because the intent is still "running". A new generation needs a new command or an accepted `scope.recover()`.
 - **C-CMD-15** `[Symbol.asyncDispose]()` is `stop()`, and the instance can start again (D4).
 - **C-CMD-16** `whenState(predicate)` resolves with the first snapshot, the current one included, for which `predicate` returns `true`; `failed` snapshots are passed to it like any other. It rejects only on caller abort, or with the error if `predicate` throws.
-- **C-CMD-17** A failed start attempt rejects its callers when the failure is decided, at the first commit after it (normally `stopping`), not when its cleanup completes. A start timeout therefore reaches its callers at the deadline, even if the hook never settles. The outcome is fixed from that moment: a command accepted later, for example a `stop()` from an abort listener, does not turn it into `LifecycleSupersededError` (D35).
+- **C-CMD-17** A failed start attempt rejects its callers when the failure is decided, at the first commit after it (normally `stopping`), not when its cleanup completes. A start timeout therefore reaches its callers at the deadline, even if the hook never settles. The outcome is fixed from that moment: a command accepted later, for example a `stop()` from an abort listener, does not turn it into a `CANCELLED` supersession (D35).
 
 ### Command by state
 
@@ -640,7 +640,7 @@ Adapted from the matrix in [#2905](https://github.com/wechaty/wechaty/issues/290
 | `stopping(G)`, no replacement queued | Queue `G+1` after `G` is released | Join the retirement of `G` | Queue `G+1` after `G` is released |
 | `stopping(G)`, replacement queued | Join the queued `G+1` | Supersede the queued `G+1`; join the retirement of `G` | Join the queued `G+1` |
 | `failed(G)`, clean | New generation | Commit `stopped`, resolve | Same as `start()` |
-| `failed(G)`, dirty | Reject, `LifecycleUnsafeStateError` | Retry remaining cleanup | Reject, `LifecycleUnsafeStateError` (the #2905 matrix retried cleanup first; D27) |
+| `failed(G)`, dirty | Reject, `FAILED_PRECONDITION` | Retry remaining cleanup | Reject, `FAILED_PRECONDITION` (the #2905 matrix retried cleanup first; D27) |
 
 ## 5. Promise contracts
 
@@ -660,11 +660,11 @@ Adapted from the matrix in [#2905](https://github.com/wechaty/wechaty/issues/290
 ## 6. Scope
 
 - **C-SCOPE-01** Each generation has one scope, frozen. Its `generation` and `signal` belong to that generation only.
-- **C-SCOPE-02** When the generation starts retiring, its scope is **sealed**. Then `use` and `defer` release their argument at once (tracked until that succeeds) and throw the retirement reason; `acquire` and `start` reject and `spawn` throws, with the retirement reason, without running anything; `set`, `clear` and `fail` do nothing; `recover` resolves `'superseded'`. The retirement reason is the generation's failure if it failed, otherwise a `LifecycleSupersededError`.
+- **C-SCOPE-02** When the generation starts retiring, its scope is **sealed**. Then `use` and `defer` release their argument at once (tracked until that succeeds) and throw the retirement reason; `acquire` and `start` reject and `spawn` throws, with the retirement reason, without running anything; `set`, `clear` and `fail` do nothing; `recover` resolves `'superseded'`. The retirement reason is the generation's failure if it failed, otherwise a `CANCELLED` GError.
 - **C-SCOPE-03** Obligations are released in the retirement order of C-RET-01.
 - **C-SCOPE-04** `acquire` registers the release before `create` runs. If `create` resolves after retirement began, the resource is released and `acquire` rejects with the retirement reason at once, without waiting for that release to finish, so a hook awaiting it can return (D41). If `create` rejects, `acquire` rejects with that error and leaves no obligation behind, so a retry loop does not grow the ledger.
 - **C-SCOPE-05** An `acquire` `interrupt` runs once, synchronously, in retirement step 4. For a resource still being created, it runs as soon as the resource exists, and always before that resource's release. A synchronous throw is a cleanup error. Every interrupt is called without waiting for another. A promise-like it returns is tracked like a spawned task: it is joined in step 6 under the stop deadline, its rejection is a cleanup error, and its resource is not released before it settles. Any other returned value is ignored (D38).
-- **C-SCOPE-06** `use` takes `Symbol.asyncDispose` when present, otherwise `Symbol.dispose`, and throws `TypeError` for anything else.
+- **C-SCOPE-06** `use` takes `Symbol.asyncDispose` when present, otherwise `Symbol.dispose`, and throws `INVALID_ARGUMENT` for anything else.
 - **C-SCOPE-07** A `spawn` task receives `scope.signal`. A rejection with `signal.reason` is its own cancellation. Any other rejection fails the generation while it is live, or becomes a cleanup error while it is retiring.
 - **C-SCOPE-08** Registering the same function twice creates two obligations.
 - **C-SCOPE-09** A release that fails stays owned and is retried by the next `stop()`. A release that is still running is joined, never started twice.
@@ -705,11 +705,11 @@ Adapted from the matrix in [#2905](https://github.com/wechaty/wechaty/issues/290
 
 ## 8. Deadlines
 
-- **C-TIME-01** `startTimeoutMs` and `stopTimeoutMs` must be finite, greater than 0 and at most 2³¹−1. Anything else throws `RangeError` when the instance is created. Omitted means no deadline (D11).
-- **C-TIME-02** The start deadline runs from the commit of `starting` until the attempt can commit `running`: until `onStart` settles and every late release the generation waits for has finished (C-SCOPE-11). On expiry the attempt fails with `LifecycleTimeoutError` (`phase: 'start'`) and the generation retires. The hook stays tracked until it settles.
-- **C-TIME-03** The stop deadline covers one whole retirement pass: `onStop`, waiting for `onStart`, joining tasks, and releases. It starts when the retirement is requested, that is when the command is accepted, before any abort listener runs. On expiry the state becomes `failed { phase: 'stop', cleanupComplete: false }` with a `LifecycleTimeoutError`. Unfinished work stays tracked. The next `stop()` joins it, and within its own deadline retries, once, every obligation that failed, including one that failed in the work it joined (D36). Errors from the joined work are still reported, because the `stop()` that timed out reported only the timeout: the joining `stop()` rejects with them, and the state is `failed { phase: 'stop' }`, whose `cleanupComplete` says whether the retry released everything. A caller that only wants the instance stopped calls `stop()` again. The two deadlines start at different points on purpose: the stop deadline at acceptance, so that `stop()` settles within `stopTimeoutMs` of the call even if an abort listener blocks; the start deadline at the commit of `starting` (C-TIME-02), so that a `start()` queued behind a slow retirement does not time out before its `onStart` runs.
+- **C-TIME-01** `startTimeoutMs` and `stopTimeoutMs` must be finite, greater than 0 and at most 2³¹−1. Anything else throws `INVALID_ARGUMENT` when the instance is created. Omitted means no deadline (D11).
+- **C-TIME-02** The start deadline runs from the commit of `starting` until the attempt can commit `running`: until `onStart` settles and every late release the generation waits for has finished (C-SCOPE-11). On expiry the attempt fails with `DEADLINE_EXCEEDED` and the generation retires. The hook stays tracked until it settles.
+- **C-TIME-03** The stop deadline covers one whole retirement pass: `onStop`, waiting for `onStart`, joining tasks, and releases. It starts when the retirement is requested, that is when the command is accepted, before any abort listener runs. On expiry the state becomes `failed { phase: 'stop', cleanupComplete: false }` with `DEADLINE_EXCEEDED`. Unfinished work stays tracked. The next `stop()` joins it, and within its own deadline retries, once, every obligation that failed, including one that failed in the work it joined (D36). Errors from the joined work are still reported, because the `stop()` that timed out reported only the timeout: the joining `stop()` rejects with them, and the state is `failed { phase: 'stop' }`, whose `cleanupComplete` says whether the retry released everything. A caller that only wants the instance stopped calls `stop()` again. The two deadlines start at different points on purpose: the stop deadline at acceptance, so that `stop()` settles within `stopTimeoutMs` of the call even if an abort listener blocks; the start deadline at the commit of `starting` (C-TIME-02), so that a `start()` queued behind a slow retirement does not time out before its `onStart` runs.
 - **C-TIME-04** All deadlines use the injected `LifecycleClock`; the default uses the global timers (D12).
-- **C-TIME-05** A deadline is judged by the clock. If `clock.now()` shows that a deadline has passed when an outcome would be committed, the outcome is a timeout, even if the deadline's timer has not fired, for example because a hook blocked the thread. This holds for every outcome: an `onStart` that rejects after the start deadline passed reports `LifecycleTimeoutError`, not its own error. The timer only wakes the reconciler, and a timer that fires before the clock reaches the deadline does not expire it (D30).
+- **C-TIME-05** A deadline is judged by the clock. If `clock.now()` shows that a deadline has passed when an outcome would be committed, the outcome is a timeout, even if the deadline's timer has not fired, for example because a hook blocked the thread. This holds for every outcome: an `onStart` that rejects after the start deadline passed reports `DEADLINE_EXCEEDED`, not its own error. The timer only wakes the reconciler, and a timer that fires before the clock reaches the deadline does not expire it (D30).
 
 ## 9. Failure and recovery
 
@@ -722,24 +722,24 @@ Adapted from the matrix in [#2905](https://github.com/wechaty/wechaty/issues/290
 
 ## 10. Children
 
-- **C-CHILD-01** `scope.start(child)` needs only the `Lifecycle` interface. The child must be `stopped` or cleanly `failed` and not owned by another scope. Otherwise it rejects with `LifecycleUnsafeStateError` and does not touch the child. Whether a child can be claimed is decided by its public `state` alone, which is all a child from another installed copy of the module exposes. A child whose `start()` was accepted but has not committed yet still reads `stopped`, so it can be claimed, and the claim joins that start (D33).
+- **C-CHILD-01** `scope.start(child)` needs only the `Lifecycle` interface. The child must be `stopped` or cleanly `failed` and not owned by another scope. Otherwise it rejects with `FAILED_PRECONDITION` and does not touch the child. Whether a child can be claimed is decided by its public `state` alone, which is all a child from another installed copy of the module exposes. A child whose `start()` was accepted but has not committed yet still reads `stopped`, so it can be claimed, and the claim joins that start (D33).
 - **C-CHILD-02** Ownership is recorded before `child.start()` is called, and released only after this scope's `child.stop()` succeeds. Until then no other scope can own the child, including a scope from another installed copy of the module: every copy in a JS realm shares one ownership registry, kept on `globalThis` under `Symbol.for('scopelet.owned-children')` (D21). The registry is per realm: a child passed into another realm, such as a Node.js `vm` context or a same-origin frame, could be claimed by a parent in each, so cross-realm ownership is unsupported. On a frozen `globalThis` each copy keeps its own registry.
 - **C-CHILD-03** `scope.start(child)` waits for the child with the parent's `scope.signal` as its caller signal. When the parent retires while the child is still starting, the wait rejects with the abort reason at retirement step 3, so the parent's `onStart` can settle (step 5). Ownership is kept, and the child is stopped in step 7. Without this, a parent waiting on a child that keeps retrying, such as an offline `Io`, would hold its own retirement until the stop deadline.
 - **C-CHILD-04** Children start in the order the hook starts them, and stop in retirement step 7, newest first, together with resources.
-- **C-CHILD-05** When a child commits `failed`, or commits `stopped` without the parent asking, the parent generation fails with `LifecycleChildFailureError`; its `cause` is the child's error, or `undefined` for an unrequested stop. A child that restarts or recovers itself (`stopping → starting`) is not escalated. Escalation applies only while the parent generation is live: once it is retiring, a child that stops or fails unasked is not escalated, and step 7 stops it as usual. A clean `failed` child then commits `stopped` (C-CMD-09), a dirty one has its cleanup retried (C-CMD-10), and a failure to stop it is a cleanup error of the parent (D39).
+- **C-CHILD-05** When a child commits `failed`, or commits `stopped` without the parent asking, the parent generation fails with the child's own error, or with `UNAVAILABLE` for an unrequested stop. A child that restarts or recovers itself (`stopping → starting`) is not escalated. Escalation applies only while the parent generation is live: once it is retiring, a child that stops or fails unasked is not escalated, and step 7 stops it as usual. A clean `failed` child then commits `stopped` (C-CMD-09), a dirty one has its cleanup retried (C-CMD-10), and a failure to stop it is a cleanup error of the parent (D39).
 - **C-CHILD-06** When the child's start fails, `scope.start()` rejects with that error, and the module creates no unhandled rejection.
-- **C-CHILD-07** If an owned child restarts itself while its parent is stopping it, so that the child is not `stopped` when the parent's stop of it settles, the parent's retirement reports a `LifecycleUnsafeStateError` cleanup error. The parent ends `failed { cleanupComplete: false }`, keeps owning the child, and its next `stop()` stops the child again (D32).
+- **C-CHILD-07** If an owned child restarts itself while its parent is stopping it, so that the child is not `stopped` when the parent's stop of it settles, the parent's retirement reports a `FAILED_PRECONDITION` cleanup error. The parent ends `failed { cleanupComplete: false }`, keeps owning the child, and its next `stop()` stops the child again (D32).
 
 ## 11. Conditions
 
-- **C-COND-01** Controller conditions are declared per instance by name. A scope returns its own stable handle for the same declaration. `set` and `clear` with a condition declared on another instance throw `TypeError`.
+- **C-COND-01** Controller conditions are declared per instance by name. A scope returns its own stable handle for the same declaration. `set` and `clear` with a condition declared on another instance throw `INVALID_ARGUMENT`.
 - **C-COND-02** A controller's set wait binds to the live generation or the next generation to start, so a wait created before `start()` works. A scope-issued wait always binds to its originating generation.
 - **C-COND-03** A wait resolves when its bound generation sets the condition, or at once if it already has.
-- **C-COND-04** A wait rejects with `LifecycleSupersededError` when its bound generation retires first (the generation's failure, if any, is the `cause`), or when `stop()` is accepted before the wait is bound to a generation. It rejects with the caller's abort reason on abort (D28).
+- **C-COND-04** A wait rejects with `CANCELLED` when its bound generation retires first, or when `stop()` is accepted before the wait is bound to a generation. If that generation failed, the wait rejects with the failure's code instead, with the failure as `cause`. It rejects with the caller's abort reason on abort (D28).
 - **C-COND-05** Results never cross generations. A stale scope or scope-issued handle cannot update a newer generation, and a new generation starts with every condition clear.
 - **C-COND-06** `isSet` is `true` only while the live generation has the condition set (D23). A scope handle reads only its own generation.
-- **C-COND-07** `when(timeoutMs?)` and `whenClear(timeoutMs?)` wait for the requested flag. A controller clear wait resolves immediately when there is no live generation. Once bound, either wait rejects if its generation retires first. A wait made on an already retired scope rejects with `LifecycleSupersededError`.
-- **C-COND-08** Condition deadlines use the lifecycle clock and follow C-TIME-01 and C-TIME-05. Invalid durations reject with `RangeError`. At or beyond the deadline a pending wait rejects with `TimeoutError`, even if the timer has not fired. The timer is cleared when the wait settles.
+- **C-COND-07** `when(timeoutMs?)` and `whenClear(timeoutMs?)` wait for the requested flag. A controller clear wait resolves immediately when there is no live generation. Once bound, either wait rejects if its generation retires first. A wait made on an already retired scope rejects with its retirement reason (C-COND-04).
+- **C-COND-08** Condition deadlines use the lifecycle clock and follow C-TIME-01 and C-TIME-05. Invalid durations reject with `INVALID_ARGUMENT`. At or beyond the deadline a pending wait rejects with `DEADLINE_EXCEEDED`, even if the timer has not fired. The timer is cleared when the wait settles.
 
 Usage notes, not rules:
 
@@ -757,33 +757,34 @@ Usage notes, not rules:
 ## 13. Entry points
 
 - **C-SHELL-01** `createLifecycle(hooks, options)` and `abstract class AsyncLifecycle` share one engine and behave identically; the entry points add no behavior.
-- **C-SHELL-02** The caller API and protected `operation()` on `AsyncLifecycle` are sealed. The base constructor rejects a subclass prototype override with `LifecycleOverrideError`. The constructor installs the sealed members as own, non-configurable properties. Methods are non-writable and getters have no setters. A class field defined over one of these members after the base constructor returns throws a native `TypeError`.
-- **C-SHELL-03** `createLifecycle` throws `TypeError` when `hooks.onStart` is not a function, or `onStop` / `onStateChange` is present but not a function.
+- **C-SHELL-02** The caller API and protected `operation()` on `AsyncLifecycle` are sealed. The base constructor rejects a subclass prototype override with `INVALID_ARGUMENT`. The constructor installs the sealed members as own, non-configurable properties. Methods are non-writable and getters have no setters. A class field defined over one of these members after the base constructor returns throws a native `TypeError`.
+- **C-SHELL-03** `createLifecycle` throws `INVALID_ARGUMENT` when `hooks.onStart` is not a function, or `onStop` / `onStateChange` is present but not a function.
 - **C-SHELL-04** The `name` option is a diagnostics label. It is published (C-OBS-04), so it must not contain secrets.
 
 Choosing an entry point: use `AsyncLifecycle` for a class with no other base (`Io`). Use `createLifecycle` for a class that keeps its base, such as an EventEmitter (`Puppet`, `Wechaty`), or whose subclasses already own the names `onStart` / `onStop` (Puppet providers).
 
 ## 14. Errors
 
-Branch on `code`, or use `isLifecycleError(value, code?)`. Don't rely on `instanceof`: with two installed copies of the module, an error from one copy is not an instance of the other copy's classes (D13).
+Errors the module creates are `GError`s, and the `google.rpc.Code` is their only identity (`packages/wechaty-grpc/ERRORS.md`). Branch on `GError.from(error).code`: it reads the code from any installed copy of `gerror`, where `instanceof` does not (D13).
 
-| Class | `code` | When |
-| --- | --- | --- |
-| `LifecycleError` | (base) | Base of all of the below |
-| `LifecycleSupersededError` | `ERR_LIFECYCLE_SUPERSEDED` | A newer command won (C-CMD-07, C-COND-04), or the retirement reason of a sealed scope |
-| `LifecycleTimeoutError` | `ERR_LIFECYCLE_TIMEOUT` | A start or stop deadline expired, or a `watchdog` was not fed in time; has `phase` (`'start'`, `'stop'` or `'watchdog'`) and `timeoutMs` |
-| `LifecycleUnsafeStateError` | `ERR_LIFECYCLE_UNSAFE_STATE` | A command refused on a dirty state, or an unusable child (C-CMD-13, C-CHILD-01) |
-| `LifecycleChildFailureError` | `ERR_LIFECYCLE_CHILD_FAILURE` | An owned child failed or stopped unasked; `cause` is its error (C-CHILD-05) |
-| `LifecycleOverrideError` | `ERR_LIFECYCLE_OVERRIDE` | A subclass method overrode a caller-API member; has `member`. A class-field override fails with a native `TypeError` instead (C-SHELL-02). |
+| Code | When |
+| --- | --- |
+| `CANCELLED` | A newer command superseded the request (C-CMD-07, C-CMD-11), the retirement reason of a sealed scope that did not fail (C-SCOPE-02), or a command refused because the owner is stopping or stopped the lifecycle |
+| `FAILED_PRECONDITION` | A command refused because the lifecycle never started, is still starting, failed, or its cleanup is incomplete (C-CMD-13, C-CHILD-07), or an unusable child (C-CHILD-01) |
+| `DEADLINE_EXCEEDED` | A start, stop or condition deadline expired, or a `watchdog` was not fed in time (C-TIME-02, C-TIME-03, C-COND-08, C-COMP-02) |
+| `UNAVAILABLE` | An owned child stopped without its parent asking (C-CHILD-05) |
+| `INVALID_ARGUMENT` | Misuse: invalid options or durations, a non-disposable `use`, a foreign condition, a bad listener target, or a caller-API override by a subclass method (C-TIME-01, C-SCOPE-06, C-COND-01, C-COMP-01, C-COMP-02, C-SHELL-02, C-SHELL-03) |
 
-The module also passes through, without wrapping: hook errors as reported (falsy values included), `AggregateError` for several cleanup errors (C-RET-04), `RangeError` for invalid options (C-TIME-01), and `TypeError` for misuse (C-SCOPE-06, C-COND-01, C-SHELL-02 for class-field overrides, C-SHELL-03).
+A failed child fails its parent with the child's own error (C-CHILD-05), and a condition wait whose generation failed takes the failure's code (C-COND-04).
+
+The module also passes through, without wrapping: hook errors as reported (falsy values included), `AggregateError` for several cleanup errors (C-RET-04; not a GError, because a GError would replace its members), and a native `TypeError` for a class-field override (C-SHELL-02).
 
 ## 15. Companions
 
 Helpers built only on the public scope; they need nothing private (D17). Their signatures landed with their implementation in S4 (D26). They import no `node:` module, so they also run in the browser.
 
-- **C-COMP-01** `listen(scope, target, event, listener)` adds `listener` to an EventEmitter-like target (`on`, with `off` or `removeListener`) or an `EventTarget`, and registers its removal on the scope before adding it. For an `EventTarget`, its capture flag is fixed at registration. Retirement removes it, so re-adding it on every start never accumulates duplicates. On a sealed scope it adds nothing and throws the retirement reason (C-SCOPE-02). The target holds a wrapper made for that registration, which keeps the target's `this` and every argument; only that registration's removal detaches it, so a stale registration never removes the same handler a newer generation added. A target with both APIs (a `ws` WebSocket, say) is used as an `EventTarget`, so its listener gets one event object, not the emitter's arguments. An EventEmitter-like target with neither `off` nor `removeListener` is refused with `TypeError`. It replaces the repeated `on` plus `defer(off)` pairs.
-- **C-COMP-02** `watchdog(scope, { timeoutMs, onTimeout, clock? })` arms a timer for the generation and returns `{ feed, disarm }`. Unless fed within `timeoutMs`, it calls `scope.fail(error)` (`onTimeout: 'fail'`) or `scope.recover(error)` (`'recover'`) once, with a `LifecycleTimeoutError` whose `phase` is `'watchdog'`. `feed()` restarts the countdown; `disarm()` stops it until the next `feed()`. Once it fired or its generation began retiring, nothing arms it again, and the generation's retirement clears its timer. `timeoutMs` is required and follows C-TIME-01 (`RangeError` otherwise). `onTimeout` is required; any other value is refused with `TypeError`. On a sealed scope it arms nothing and throws the retirement reason. `clock` defaults to the global timers, because the scope does not expose the lifecycle's clock.
+- **C-COMP-01** `listen(scope, target, event, listener)` adds `listener` to an EventEmitter-like target (`on`, with `off` or `removeListener`) or an `EventTarget`, and registers its removal on the scope before adding it. For an `EventTarget`, its capture flag is fixed at registration. Retirement removes it, so re-adding it on every start never accumulates duplicates. On a sealed scope it adds nothing and throws the retirement reason (C-SCOPE-02). The target holds a wrapper made for that registration, which keeps the target's `this` and every argument; only that registration's removal detaches it, so a stale registration never removes the same handler a newer generation added. A target with both APIs (a `ws` WebSocket, say) is used as an `EventTarget`, so its listener gets one event object, not the emitter's arguments. An EventEmitter-like target with neither `off` nor `removeListener` is refused with `INVALID_ARGUMENT`. It replaces the repeated `on` plus `defer(off)` pairs.
+- **C-COMP-02** `watchdog(scope, { timeoutMs, onTimeout, clock? })` arms a timer for the generation and returns `{ feed, disarm }`. Unless fed within `timeoutMs`, it calls `scope.fail(error)` (`onTimeout: 'fail'`) or `scope.recover(error)` (`'recover'`) once, with a `DEADLINE_EXCEEDED` GError. `feed()` restarts the countdown; `disarm()` stops it until the next `feed()`. Once it fired or its generation began retiring, nothing arms it again, and the generation's retirement clears its timer. `timeoutMs` is required and follows C-TIME-01 (`INVALID_ARGUMENT` otherwise). `onTimeout` is required; any other value is refused with `INVALID_ARGUMENT`. On a sealed scope it arms nothing and throws the retirement reason. `clock` defaults to the global timers, because the scope does not expose the lifecycle's clock.
 - **C-COMP-03** `operation(scope, work)` runs `work(signal)` as an operation of the generation and returns its result (D24). It runs as a spawned task, so `stop()`, `restart()` and a recovery wait for it: retirement joins it with the tasks, before any resource is released, under the stop deadline. `signal` is `scope.signal`, which aborts when the generation starts retiring; an operation that should finish anyway may ignore it. Its result and its error, a synchronous throw included, go only to its caller: a failed operation never fails the generation. On a sealed scope it rejects at once with the retirement reason and does not call `work`. An owner can run domain work in the current running generation through `LifecycleController.operation()` or protected `AsyncLifecycle.operation()`. These entry points reject outside a live running generation. Work that belongs to a particular scope, including initialization, can use `scope.operation()` or the companion.
 
 ## 16. Decisions in this document
@@ -802,19 +803,19 @@ The full log, with sources and history, is #2968 §6. This file follows these:
 | D8 | `onStop` only for a run that reached `running` |
 | D9 | Retirement order of C-RET-01: tasks are joined before anything is released |
 | D10 | `scope.recover()` never throws or rejects; its result is amended by D42 |
-| D11 | Timeouts: finite, > 0, ≤ 2³¹−1, else `RangeError` |
+| D11 | Timeouts: finite, > 0, ≤ 2³¹−1, else `INVALID_ARGUMENT` |
 | D12 | `LifecycleClock` is `{ now, setTimeout, clearTimeout }` |
-| D13 | Errors share `LifecycleError` with a stable `ERR_LIFECYCLE_*` `code`; `isLifecycleError()` checks by shape |
+| D13 | Errors are `GError`s identified by their `google.rpc.Code` alone; no classes or string codes (#3317) |
 | D17 | `listen` and `watchdog` are companions, not scope members |
 | D18 | `onStop` receives `{ generation, reason, signal }` |
-| D20 | Zero-dependency; moved into a standalone package, `scopelet`, before `wechaty-puppet` adopts it (D44) |
+| D20 | The only runtime dependency is `gerror` core (#3317); moved into a standalone package, `scopelet`, before `wechaty-puppet` adopts it (D44) |
 | D21 | Child ownership is one registry per JS realm, shared by every installed copy of the module (C-CHILD-02) |
 | D23 | `condition.isSet` exists; options type is `LifecycleWaitOptions`; the diagnostics channel name is amended by D44 |
 | D24 | In-flight operations use the `operation` companion (C-COMP-03); the `reset()` / `state.active()` shims and the legacy `'start'` / `'stop'` / `'error'` events live in the integration layer, not the module |
 | D25 | `scope.start(child)` returns `Promise<void>` and takes a child, not a factory |
 | D26 | Companion signatures land with their implementation (S4), not in S1: §15, C-COMP-01 to C-COMP-03 |
 | D27 | `restart()` on a dirty `failed` rejects at once, as `start()` does; only `stop()` finishes cleanup |
-| D28 | A condition wait whose generation retires rejects with `LifecycleSupersededError`, with the failure as `cause` |
+| D28 | A condition wait whose generation retires rejects with `CANCELLED`; if the generation failed, with the failure's code and the failure as `cause` |
 | D29 | `defer` cleanups and `acquire` releases are typed to return `unknown`; promise-likes are awaited, other values ignored |
 | D30 | A deadline is judged by the clock when an outcome would be committed (C-TIME-05) |
 | D31 | A late release is an obligation of the instance: new generations wait for it, an idle instance shows `stopping` and then returns to the idle state it left, a failure leaves cleanup debt that a running generation carries until its retirement retries it (C-SCOPE-11) |
@@ -829,7 +830,7 @@ The full log, with sources and history, is #2968 §6. This file follows these:
 | D41 | A late acquisition's `acquire()` rejects at once, without waiting for its release (C-SCOPE-04) |
 | D42 | `scope.recover()` returns its decision synchronously, `'accepted' \| 'superseded' \| 'failed'`; the replacement's outcome is read from the lifecycle. A task requesting recovery cannot deadlock, without async context, on every runtime (C-REC-03, C-REC-05; replaces D19 and D22) |
 | D43 | `node:diagnostics_channel` is looked up at runtime with `process.getBuiltinModule`; without it, as in a browser, diagnostics are a no-op (C-OBS-04) |
-| D44 | The package is `scopelet`, in `packages/scopelet`, in lockstep with the other Wechaty packages. Its runtime identifiers follow the name: the diagnostics channel is `scopelet.state` and the child-ownership key is `Symbol.for('scopelet.owned-children')`. API names and `ERR_LIFECYCLE_*` codes are unchanged (#3021) |
+| D44 | The package is `scopelet`, in `packages/scopelet`, in lockstep with the other Wechaty packages. Its runtime identifiers follow the name: the diagnostics channel is `scopelet.state` and the child-ownership key is `Symbol.for('scopelet.owned-children')`. API names are unchanged (#3021) |
 
 ## 17. Not in this module
 
@@ -844,7 +845,6 @@ The kernel follows the [v1 design §5](https://github.com/wechaty/wechaty/issues
 | Component | File | Owns |
 | --- | --- | --- |
 | Types | `types.ts` | The public contract. No runtime code |
-| Errors | `errors.ts` | `LifecycleError` and its subclasses, their `code`s, `isLifecycleError` |
 | Engine | `engine.ts` | Intent and attempts, caller waits, generation allocation, the single reconciler, retirement and its deadlines, cleanup debt, late releases (C-SCOPE-11), and the commit that publishes a snapshot. Every rule of §3 to §12 is enforced here |
 | Generation scope | `generation.ts` | One run: its `AbortController`, its ledger, its seal, and the scope object its hooks receive. It never commits state or settles a caller; it asks the engine through a narrow host interface. It also holds the realm's child-ownership registry (C-CHILD-02, D21) |
 | Ledger | `ledger.ts` | A generation's obligations with per-entry status: task joins (interrupt promises included, D38) before everything else, then releases newest first, a failed entry retried, a running one joined. It knows nothing about state |

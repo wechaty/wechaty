@@ -23,11 +23,13 @@
  * starts with the clause it checks; `INVENTORY.md` maps every source test here.
  */
 
+import { Code } from 'gerror'
+
 import assert from 'node:assert/strict'
 
 
 import type { Lifecycle, LifecycleScope } from '../types.ts'
-import { errorName, failedState, flush, observe, type Observed, shutdown, stateTrace } from './harness.ts'
+import { errorCode, failedState, flush, observe, type Observed, shutdown, stateTrace } from './harness.ts'
 import { contract } from './suite.ts'
 
 contract('C-CMD-01.a', 'a pre-aborted caller signal rejects with its reason and starts nothing', {}, async ({ make }) => {
@@ -110,7 +112,7 @@ contract('C-CMD-06.a', 'a start() issued while the starting generation aborts wa
 
   release.resolve()
   await flush()
-  assert.equal(errorName(first.error), 'LifecycleSupersededError')
+  assert.equal(errorCode(first.error), Code.Cancelled)
   assert.equal(stopped.status, 'resolved')
   assert.equal(replacement.status, 'resolved')
   assert.equal(scopes.length, 2)
@@ -133,7 +135,7 @@ contract('C-CMD-07.a', 'stop() supersedes a pending start, and the late onStart 
   gate.resolve()
   await flush()
   assert.equal(started.status, 'rejected')
-  assert.equal(errorName(started.error), 'LifecycleSupersededError')
+  assert.equal(errorCode(started.error), Code.Cancelled)
   assert.equal(stopped.status, 'resolved')
   assert.equal(lifecycle.state.kind, 'stopped')
   assert.equal(kinds.includes('running'), false)
@@ -169,7 +171,7 @@ contract('C-CMD-11.a', 'restart() superseded by a later stop() rejects, and the 
   const restarted = observe(lifecycle.restart())
   const stopped = observe(lifecycle.stop())
   await flush()
-  assert.equal(errorName(restarted.error), 'LifecycleSupersededError')
+  assert.equal(errorCode(restarted.error), Code.Cancelled)
   assert.equal(stopped.status, 'resolved')
   assert.equal(lifecycle.state.kind, 'stopped')
 })
@@ -194,7 +196,7 @@ contract('C-CMD-11.b', 'restart() during startup retires the interrupted hook be
   await entered.promise
   const restarted = observe(lifecycle.restart())
   await flush()
-  assert.equal(errorName(first.error), 'LifecycleSupersededError', 'C-CMD-11: restart during starting supersedes start() callers')
+  assert.equal(errorCode(first.error), Code.Cancelled, 'C-CMD-11: restart during starting supersedes start() callers')
   assert.equal(restarted.status, 'resolved')
   assert.deepEqual(trace, [ 'start 1', 'first start interrupted', 'start 2' ])
   await shutdown(lifecycle)
@@ -348,7 +350,7 @@ contract('C-CMD-06.c', 'stop() then start() during a gated onStart starts a fres
   const second = observe(lifecycle.start())
   gate.resolve()
   await flush()
-  assert.equal(errorName(first.error), 'LifecycleSupersededError')
+  assert.equal(errorCode(first.error), Code.Cancelled)
   assert.equal(second.status, 'resolved')
   assert.deepEqual(lifecycle.state, { kind: 'running', generation: 2 })
   assert.equal(trace.kinds.includes('running:1'), false)
@@ -374,7 +376,7 @@ contract('C-CMD-07.b', 'stop() aborts an abort-aware onStart without waiting for
   await flush()
   assert.equal(saved!.signal.aborted, true, 'the abort is what made the abort-aware onStart settle')
   assert.equal(stopped.status, 'resolved')
-  assert.equal(errorName(started.error), 'LifecycleSupersededError')
+  assert.equal(errorCode(started.error), Code.Cancelled)
   assert.deepEqual(trace.kinds, [ 'starting:1', 'stopping:1', 'stopped:1' ])
 })
 
@@ -390,7 +392,7 @@ contract('C-CMD-07.c', 'stop() waits for an onStart that ignores abort, and its 
   assert.equal(stopped.status, 'pending', 'C-RET-01 step 5: stop waits for onStart to settle')
   gate.resolve()
   await flush()
-  assert.equal(errorName(started.error), 'LifecycleSupersededError')
+  assert.equal(errorCode(started.error), Code.Cancelled)
   assert.equal(stopped.status, 'resolved')
   assert.equal(trace.kinds.includes('running:1'), false)
   assert.equal(lifecycle.state.kind, 'stopped')
@@ -420,7 +422,7 @@ contract('C-CMD-10.a', 'a failed release leaves a dirty failure that refuses sta
   const refused = [ observe(lifecycle.start()), observe(lifecycle.restart()) ]
   await flush()
   for (const call of refused) {
-    assert.equal(errorName(call.error), 'LifecycleUnsafeStateError', 'C-CMD-13')
+    assert.equal(errorCode(call.error), Code.FailedPrecondition, 'C-CMD-13')
   }
 
   const retried = observe(lifecycle.stop())
@@ -463,7 +465,7 @@ contract('C-CMD-10.c', 'a stop() that supersedes a gated start releases once, an
   gate.resolve()
   await flush()
   assert.equal(stopped.error, releaseError)
-  assert.equal(errorName(started.error), 'LifecycleSupersededError')
+  assert.equal(errorCode(started.error), Code.Cancelled)
   assert.equal(calls, 1)
   assert.equal(failedState(lifecycle.state).cleanupComplete, false)
 
@@ -507,7 +509,7 @@ contract('C-CMD-11.e', 'a start() from an abort listener during restart() joins 
   const restarted = observe(lifecycle.restart())
   gate.resolve()
   await flush()
-  assert.equal(errorName(first.error), 'LifecycleSupersededError')
+  assert.equal(errorCode(first.error), Code.Cancelled)
   assert.equal(restarted.status, 'resolved')
   assert.equal(joined?.status, 'resolved')
   assert.deepEqual(lifecycle.state, { kind: 'running', generation: 2 })
@@ -532,7 +534,7 @@ contract('C-CMD-11.f', 'a stop() from an abort listener during restart() superse
   gate.resolve()
   await flush()
   assert.equal(first.status, 'rejected')
-  assert.equal(errorName(restarted.error), 'LifecycleSupersededError')
+  assert.equal(errorCode(restarted.error), Code.Cancelled)
   assert.equal(lifecycle.state.kind, 'stopped')
 })
 
@@ -543,7 +545,7 @@ contract('C-CMD-11.g', 'restart() then stop() ends stopped; restart() then start
   const stopped = observe(lifecycle.stop())
   await flush()
   assert.equal(stopped.status, 'resolved')
-  assert.equal(errorName(restarted.error), 'LifecycleSupersededError')
+  assert.equal(errorCode(restarted.error), Code.Cancelled)
   assert.equal(lifecycle.state.kind, 'stopped')
 
   await lifecycle.start()
@@ -662,7 +664,7 @@ contract('C-CMD-17.a', 'a failed start rejects while its cleanup is still runnin
 })
 
 for (const command of [ 'stop', 'restart' ] as const) {
-  contract(`C-CMD-17.b-${command}`, `a ${command}() from the abort listener of a failed start does not turn its failure into LifecycleSupersededError (D35)`, {}, async ({ make }) => {
+  contract(`C-CMD-17.b-${command}`, `a ${command}() from the abort listener of a failed start does not turn its failure into a CANCELLED supersession (D35)`, {}, async ({ make }) => {
     const failure = new Error('onStart failed')
     let lifecycle!: Lifecycle
     let issued: Observed<void> | undefined
@@ -725,7 +727,7 @@ contract('C-CMD-13.a', 'a failed start whose rollback fails leaves failed { star
   const refused = [ observe(lifecycle.start()), observe(lifecycle.restart()) ]
   await flush()
   for (const command of refused) {
-    assert.equal(errorName(command.error), 'LifecycleUnsafeStateError')
+    assert.equal(errorCode(command.error), Code.FailedPrecondition)
   }
   assert.equal(calls, 1, 'a refused command changes nothing')
 
@@ -823,7 +825,7 @@ contract('C-CMD-07.d', 'a stop() accepted at any moment while a stopped generati
     assert.equal(stopped.status, 'resolved', `turn ${turns}`)
     assert.equal(lifecycle.state.kind, 'stopped', `turn ${turns}: the resolved stop() left ${lifecycle.state.kind}(${lifecycle.state.generation})`)
     if (pending) {
-      assert.equal(errorName(queued.error), 'LifecycleSupersededError', `turn ${turns}: the stop() supersedes the start() still pending (C-CMD-07)`)
+      assert.equal(errorCode(queued.error), Code.Cancelled, `turn ${turns}: the stop() supersedes the start() still pending (C-CMD-07)`)
     }
   }
 })

@@ -31,18 +31,18 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
+import { Code, GError } from 'gerror'
+
 import { AsyncLifecycle } from './async-lifecycle.ts'
 import { MAX_TIMEOUT_MS, sleep } from './clock.ts'
 import { CANONICAL_LIFECYCLE, createLifecycle } from './create-lifecycle.ts'
-import {
-  LifecycleOverrideError,
-  LifecycleSupersededError,
-  LifecycleUnsafeStateError,
-} from './errors.ts'
 import { ManualClock } from './contract/harness.ts'
 import { PuppetMock } from './examples/puppet.example.ts'
 import { Wechaty } from './examples/wechaty.example.ts'
 import type { Lifecycle, LifecycleConditionHandle, LifecycleController, LifecycleScope } from './types.ts'
+
+/** Matches a GError with `code`: scopelet's errors are identified by code alone (#3317). */
+const withCode = (code: Code) => (error: unknown): boolean => GError.isGError(error) && error.code === code
 
 test('ADR-04: createLifecycle.attach() installs the caller surface and returns the owner API', async () => {
   let controller!: LifecycleController
@@ -99,7 +99,7 @@ test('ADR-04: createLifecycle.attach() installs the caller surface and returns t
   await exerciseDelegatedLifecycle(service)
 })
 
-test('ADR-01: createLifecycle.attach() detects member collision and throws LifecycleOverrideError', () => {
+test('ADR-01: createLifecycle.attach() detects member collision and throws INVALID_ARGUMENT', () => {
   class CollidingTarget {
 
     public isRunning = true
@@ -114,14 +114,14 @@ test('ADR-01: createLifecycle.attach() detects member collision and throws Lifec
 
   assert.throws(
     () => new CollidingTarget(),
-    LifecycleOverrideError,
+    withCode(Code.InvalidArgument),
   )
 })
 
 test('ADR-01: createLifecycle.attach() validates target extensibility and canonical identity', async () => {
-  assert.throws(() => createLifecycle.attach(Object.preventExtensions({}), { onStart: () => {} }), TypeError)
-  assert.throws(() => createLifecycle.attach(null as any, { onStart: () => {} }), TypeError)
-  assert.throws(() => createLifecycle.attach(42 as any, { onStart: () => {} }), TypeError)
+  assert.throws(() => createLifecycle.attach(Object.preventExtensions({}), { onStart: () => {} }), withCode(Code.InvalidArgument))
+  assert.throws(() => createLifecycle.attach(null as any, { onStart: () => {} }), withCode(Code.InvalidArgument))
+  assert.throws(() => createLifecycle.attach(42 as any, { onStart: () => {} }), withCode(Code.InvalidArgument))
 
   const target = {}
   const controller = createLifecycle.attach(target, { onStart: () => {} })
@@ -129,7 +129,7 @@ test('ADR-01: createLifecycle.attach() validates target extensibility and canoni
   assert.equal((target as any).condition, undefined)
 
   // Colliding on CANONICAL_LIFECYCLE
-  assert.throws(() => createLifecycle.attach(target, { onStart: () => {} }), LifecycleOverrideError)
+  assert.throws(() => createLifecycle.attach(target, { onStart: () => {} }), withCode(Code.InvalidArgument))
 
   // Two scopes starting target and controller detect ownership collision
   const parent1 = createLifecycle({
@@ -143,7 +143,7 @@ test('ADR-01: createLifecycle.attach() validates target extensibility and canoni
     },
   })
   await parent1.start()
-  await assert.rejects(() => parent2.start(), LifecycleUnsafeStateError)
+  await assert.rejects(() => parent2.start(), withCode(Code.FailedPrecondition))
   await parent1.stop()
   await parent2.start()
   await parent2.stop()
@@ -164,13 +164,13 @@ test('ADR-02: Self-sovereign condition handles support set(), clear(), when(), a
   await readyCondition.whenClear()
 
   // Cannot set or clear while stopped
-  assert.throws(() => readyCondition.set(), LifecycleUnsafeStateError)
-  assert.throws(() => readyCondition.clear(), LifecycleUnsafeStateError)
+  assert.throws(() => readyCondition.set(), withCode(Code.FailedPrecondition))
+  assert.throws(() => readyCondition.clear(), withCode(Code.FailedPrecondition))
 
-  await assert.rejects(readyCondition.when(NaN), RangeError)
-  await assert.rejects(readyCondition.whenClear(NaN), RangeError)
-  await assert.rejects(readyCondition.when(-5), RangeError)
-  await assert.rejects(readyCondition.whenClear(-5), RangeError)
+  await assert.rejects(readyCondition.when(NaN), withCode(Code.InvalidArgument))
+  await assert.rejects(readyCondition.whenClear(NaN), withCode(Code.InvalidArgument))
+  await assert.rejects(readyCondition.when(-5), withCode(Code.InvalidArgument))
+  await assert.rejects(readyCondition.whenClear(-5), withCode(Code.InvalidArgument))
 
   await lifecycle.start()
 
@@ -203,13 +203,13 @@ test('ADR-02: Self-sovereign condition handles support set(), clear(), when(), a
   // when(timeoutMs) with ManualClock timing out
   const timeoutWait = readyCondition.when(200)
   await clock.advance(200)
-  await assert.rejects(timeoutWait, (err: any) => err.name === 'TimeoutError')
+  await assert.rejects(timeoutWait, withCode(Code.DeadlineExceeded))
 
   // whenClear(timeoutMs) with ManualClock timing out
   readyCondition.set()
   const timeoutClear = readyCondition.whenClear(200)
   await clock.advance(200)
-  await assert.rejects(timeoutClear, (err: any) => err.name === 'TimeoutError')
+  await assert.rejects(timeoutClear, withCode(Code.DeadlineExceeded))
 
   // waitClear with condition not set resolves immediately
   readyCondition.clear()
@@ -234,8 +234,8 @@ test('ADR-02: Self-sovereign condition handles support set(), clear(), when(), a
   await lifecycle.stop()
 
   // Cannot set or clear on sealed scope
-  assert.throws(() => readyCondition.set(), LifecycleUnsafeStateError)
-  assert.throws(() => readyCondition.clear(), LifecycleUnsafeStateError)
+  assert.throws(() => readyCondition.set(), withCode(Code.Cancelled))
+  assert.throws(() => readyCondition.clear(), withCode(Code.Cancelled))
 })
 
 test('scope condition handles retire with their generation and leave its replacement untouched', async () => {
@@ -248,7 +248,7 @@ test('scope condition handles retire with their generation and leave its replace
   scope.set(first)
   assert.equal(ready.isSet, true)
 
-  const clear = assert.rejects(first.whenClear(100), LifecycleSupersededError)
+  const clear = assert.rejects(first.whenClear(100), withCode(Code.Cancelled))
   await lifecycle.restart()
   await clear
   assert.equal(clock.pending, 0)
@@ -264,9 +264,9 @@ test('scope condition handles retire with their generation and leave its replace
   scope.clear(first)
   assert.equal(ready.isSet, true)
 
-  await assert.rejects(first.wait(), LifecycleSupersededError)
-  await assert.rejects(first.when(), LifecycleSupersededError)
-  await assert.rejects(first.whenClear(), LifecycleSupersededError)
+  await assert.rejects(first.wait(), withCode(Code.Cancelled))
+  await assert.rejects(first.when(), withCode(Code.Cancelled))
+  await assert.rejects(first.whenClear(), withCode(Code.Cancelled))
   const reason = new Error('caller aborted')
   await assert.rejects(first.wait({ signal: AbortSignal.abort(reason) }), error => error === reason)
   await lifecycle.stop()
@@ -279,7 +279,7 @@ test('a task starting a scope condition wait during retirement can finish before
       const ready = scope.condition('ready')
       scope.spawn(async signal => {
         await new Promise<void>(resolve => signal.addEventListener('abort', () => resolve(), { once: true }))
-        await assert.rejects(ready.when(), LifecycleSupersededError)
+        await assert.rejects(ready.when(), withCode(Code.Cancelled))
       })
     },
   })
@@ -295,13 +295,13 @@ test('set and clear deadlines are judged at settlement even if the timer has not
   const ready = lifecycle.condition('ready')
   await lifecycle.start()
 
-  const set = assert.rejects(ready.when(10), { name: 'TimeoutError' })
+  const set = assert.rejects(ready.when(10), withCode(Code.DeadlineExceeded))
   clock.jump(10)
   ready.set()
   await set
   assert.equal(clock.pending, 0)
 
-  const clear = assert.rejects(ready.whenClear(10), { name: 'TimeoutError' })
+  const clear = assert.rejects(ready.whenClear(10), withCode(Code.DeadlineExceeded))
   clock.jump(11)
   ready.clear()
   await clear
@@ -314,7 +314,7 @@ test('set and clear deadlines are judged at settlement even if the timer has not
   await onTime
   assert.equal(clock.pending, 0)
 
-  const retiredAfterDeadline = assert.rejects(ready.whenClear(5), { name: 'TimeoutError' })
+  const retiredAfterDeadline = assert.rejects(ready.whenClear(5), withCode(Code.DeadlineExceeded))
   clock.jump(5)
   await lifecycle.stop()
   await retiredAfterDeadline
@@ -335,7 +335,7 @@ test('a condition deadline rearms a timer delivered early by rounding', async ()
       clearTimeout: () => {},
     },
   })
-  const timed = assert.rejects(lifecycle.condition('ready').when(10), { name: 'TimeoutError' })
+  const timed = assert.rejects(lifecycle.condition('ready').when(10), withCode(Code.DeadlineExceeded))
   now = 9.7
   fire()
   assert.equal(delay, 1)
@@ -490,7 +490,7 @@ test('acquireService joins pending startup after abort before disposal and retri
       if (++stopCalls === 1) throw cleanupError
       allocated = false
     },
-  }), LifecycleSupersededError)
+  }), withCode(Code.Cancelled))
 
   const firstStop = assert.rejects(lifecycle.stop(), error => error === cleanupError)
   const concurrentStop = assert.rejects(lifecycle.stop(), error => error === cleanupError)
@@ -533,7 +533,7 @@ test('acquireService calls abort once when cancellation rejects startup', async 
     },
   })
 
-  const started = assert.rejects(lifecycle.start(), LifecycleSupersededError)
+  const started = assert.rejects(lifecycle.start(), withCode(Code.Cancelled))
   await entered.promise
   await lifecycle.stop()
   await started
@@ -561,7 +561,7 @@ test('a two-hook service reports its early stop failure once and retries it on t
     },
   })
 
-  const started = assert.rejects(lifecycle.start(), LifecycleSupersededError)
+  const started = assert.rejects(lifecycle.start(), withCode(Code.Cancelled))
   await entered.promise
   await assert.rejects(lifecycle.stop(), error => error === cleanupError)
   await started
@@ -616,11 +616,11 @@ test('ADR-04: exported sleep() helper works standalone', async () => {
   await sleep(0, undefined, clock)
   await sleep(-10, undefined, clock)
 
-  // Invalid inputs throw RangeError
-  assert.throws(() => sleep(NaN, undefined, clock), RangeError)
-  assert.throws(() => sleep(Infinity, undefined, clock), RangeError)
-  assert.throws(() => sleep(-Infinity, undefined, clock), RangeError)
-  assert.throws(() => sleep(MAX_TIMEOUT_MS + 1, undefined, clock), RangeError)
+  // Invalid inputs throw INVALID_ARGUMENT
+  assert.throws(() => sleep(NaN, undefined, clock), withCode(Code.InvalidArgument))
+  assert.throws(() => sleep(Infinity, undefined, clock), withCode(Code.InvalidArgument))
+  assert.throws(() => sleep(-Infinity, undefined, clock), withCode(Code.InvalidArgument))
+  assert.throws(() => sleep(MAX_TIMEOUT_MS + 1, undefined, clock), withCode(Code.InvalidArgument))
 
   // AbortSignal
   const ac = new AbortController()
@@ -642,7 +642,7 @@ test('ADR-06: controller.operation() routes directly to active generation withou
   // Refused before start
   await assert.rejects(
     () => lifecycle.operation(async () => 'result'),
-    LifecycleUnsafeStateError,
+    withCode(Code.FailedPrecondition),
   )
 
   await lifecycle.start()
@@ -659,8 +659,34 @@ test('ADR-06: controller.operation() routes directly to active generation withou
   // Refused after stop
   await assert.rejects(
     () => lifecycle.operation(async () => 'result'),
-    LifecycleUnsafeStateError,
+    withCode(Code.Cancelled),
   )
+})
+
+test('a failed run refuses operations and condition writes with FAILED_PRECONDITION, not CANCELLED', async () => {
+  // A failed generation is sealed like a stopped one, and stays current while
+  // its cleanup is incomplete; the refusal must still read as a failure, or
+  // consumers that drop CANCELLED would hide the crash.
+  for (const releaseFails of [ false, true ]) {
+    let fail!: (error: unknown) => void
+    const lifecycle = createLifecycle({
+      onStart: scope => {
+        fail = error => scope.fail(error)
+        scope.defer(() => {
+          if (releaseFails) { throw new Error('release failed') }
+        })
+      },
+    })
+    const ready = lifecycle.condition('ready')
+    await lifecycle.start()
+    fail(new Error('crash'))
+    const failed = await lifecycle.whenState(state => state.kind === 'failed')
+    assert.equal(failed.kind === 'failed' && failed.cleanupComplete, !releaseFails)
+
+    await assert.rejects(() => lifecycle.operation(async () => 'result'), withCode(Code.FailedPrecondition))
+    assert.throws(() => ready.set(), withCode(Code.FailedPrecondition))
+    await lifecycle.stop().catch(() => undefined)
+  }
 })
 
 test('ADR-06: AsyncLifecycle.operation() routes directly to active generation without #scope caching', async () => {
@@ -680,10 +706,10 @@ test('ADR-06: AsyncLifecycle.operation() routes directly to active generation wi
 
   const puppet = new TestPuppet()
 
-  // Before start: throws LifecycleUnsafeStateError
+  // Before start: rejects with FAILED_PRECONDITION
   await assert.rejects(
     () => puppet.sendText('hi'),
-    LifecycleUnsafeStateError,
+    withCode(Code.FailedPrecondition),
   )
 
   await puppet.start()
@@ -693,7 +719,7 @@ test('ADR-06: AsyncLifecycle.operation() routes directly to active generation wi
   await puppet.stop()
   await assert.rejects(
     () => puppet.sendText('hi'),
-    LifecycleUnsafeStateError,
+    withCode(Code.Cancelled),
   )
 })
 
@@ -893,7 +919,7 @@ test('Companions: destructuring safety and options forwarding', async () => {
       wd2.feed()
       wd2.disarm()
 
-      assert.throws(() => watchdog({ timeoutMs: 50, onTimeout: 'invalid' as any }), TypeError)
+      assert.throws(() => watchdog({ timeoutMs: 50, onTimeout: 'invalid' as any }), withCode(Code.InvalidArgument))
     },
   }, { clock })
 
@@ -995,7 +1021,7 @@ test('AsyncLifecycle & example classes coverage: getters, awaiters, prototype me
     protected override onStart (): void {}
 
   }
-  assert.throws(() => new OverrideLifecycleProto(), LifecycleOverrideError)
+  assert.throws(() => new OverrideLifecycleProto(), withCode(Code.InvalidArgument))
 
   class OverrideLifecycleField extends AsyncLifecycle {
 

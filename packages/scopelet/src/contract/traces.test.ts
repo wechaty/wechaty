@@ -30,11 +30,13 @@
  * so an implementation that hangs fails the test instead of hanging the run.
  */
 
+import { Code, GError } from 'gerror'
+
 import assert from 'node:assert/strict'
 import { EventEmitter } from 'node:events'
 
 import type { LifecycleScope } from '../types.ts'
-import { errorName, failedState, flush, ManualClock, observe, shutdown } from './harness.ts'
+import { errorCode, failedState, flush, ManualClock, observe, shutdown } from './harness.ts'
 import { contract } from './suite.ts'
 
 /** A hook body that waits on a gate the test opens, logging entry and exit. */
@@ -106,8 +108,8 @@ contract('2905-B-restart-starting', 'a supervisor restart() during a blocked onS
     gate.resolve()
   }
   await flush()
-  assert.equal(errorName(started.error), 'LifecycleSupersededError', 'the restart superseded the blocked start')
-  assert.equal(errorName(reset.error), 'LifecycleSupersededError', 'the user stop() superseded the restart')
+  assert.equal(errorCode(started.error), Code.Cancelled, 'the restart superseded the blocked start')
+  assert.equal(errorCode(reset.error), Code.Cancelled, 'the user stop() superseded the restart')
   assert.equal(stopped.status, 'resolved')
   assert.deepEqual(trace, [ 'onStart>', 'onStart<' ], 'one onStart, rolled back without onStop, and no replacement')
   assert.equal(stops.length, 0)
@@ -152,7 +154,7 @@ for (const supervisor of [ 'recover', 'restart' ] as const) {
     await flush()
     assert.equal(stopped.status, 'resolved')
     if (restarted) {
-      assert.equal(errorName(restarted.error), 'LifecycleSupersededError')
+      assert.equal(errorCode(restarted.error), Code.Cancelled)
     }
     assert.deepEqual(trace, [ 'onStart>', 'onStart<', 'onStop>', 'onStop<' ], 'the service is not started again')
     assert.deepEqual(lifecycle.state, { kind: 'stopped', generation: 1 })
@@ -174,14 +176,14 @@ contract('2905-C', 'stop() during a slow onStart that ignores abort never report
   await flush()
   const stopped = observe(lifecycle.stop())
   await clock.advance(5000)
-  assert.equal(errorName(stopped.error), 'LifecycleTimeoutError', 'a timeout is not a successful stop')
+  assert.equal(errorCode(stopped.error), Code.DeadlineExceeded, 'a timeout is not a successful stop')
   const dirty = failedState(lifecycle.state)
   assert.equal(dirty.phase, 'stop')
   assert.equal(dirty.cleanupComplete, false, 'the hook is still running')
 
   starts[0]!.resolve()
   await flush()
-  assert.equal(errorName(started.error), 'LifecycleSupersededError')
+  assert.equal(errorCode(started.error), Code.Cancelled)
   assert.deepEqual(running, [], 'the late completion never publishes running')
   const final = await shutdown(lifecycle)
   assert.equal(final.status, 'resolved')
@@ -222,7 +224,7 @@ contract('2905-E', 'after a failing onStart, start() rejects, a readiness wait r
   assert.equal(started.error, boom)
   assert.equal(settled.value?.kind, 'failed')
   assert.equal(ready.status, 'rejected', 'the readiness wait settles')
-  assert.equal(errorName(ready.error), 'LifecycleSupersededError', 'D28')
+  assert.equal(errorCode(ready.error), GError.from(boom).code, 'D28: the failure\'s code')
   assert.equal((ready.error as Error).cause, boom)
 })
 

@@ -27,11 +27,13 @@
  * levels across both entry points.
  */
 
+import { Code, GError } from 'gerror'
+
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
 import { AsyncLifecycle } from '../async-lifecycle.ts'
-import { errorName, flush, ManualClock, observe } from '../contract/harness.ts'
+import { errorCode, flush, ManualClock, observe } from '../contract/harness.ts'
 import type { LifecycleScope, LifecycleState } from '../types.ts'
 import { Io } from './io.example.ts'
 import { Puppet } from './puppet.example.ts'
@@ -124,7 +126,7 @@ test('a failed start emits \'error\' with the failure, and a ready() wait create
   await assert.rejects(bot.start())
   await flush()
   assert.equal(ready.status, 'rejected')
-  assert.equal(errorName(ready.error), 'LifecycleSupersededError')
+  assert.equal(errorCode(ready.error), GError.from(failure).code, 'the failure\'s code')
   assert.deepEqual(errors, [ failure ], "the puppet's start error, as scope.start() rejected with it (C-CHILD-06)")
 })
 
@@ -133,7 +135,7 @@ test('stop() before the puppet is ready rejects pending ready() waits', async ()
   const ready = observe(bot.ready())
   await bot.stop()
   await flush()
-  assert.equal(errorName(ready.error), 'LifecycleSupersededError')
+  assert.equal(errorCode(ready.error), Code.Cancelled)
 })
 
 test('stop() waits for a say() in flight, which the puppet runs as an operation (D24)', async () => {

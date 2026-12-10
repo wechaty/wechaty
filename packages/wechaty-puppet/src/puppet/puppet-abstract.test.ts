@@ -23,7 +23,6 @@ import type {
 }                                 from '../schemas/room.ts'
 
 import * as PUPPET from '../mods/mod.ts'
-import { LifecycleUnsafeStateError } from 'scopelet'
 import { Code, GError } from 'gerror'
 
 /**
@@ -1098,7 +1097,7 @@ test('stop-while-starting (padlocal#116) triggers onStop and settles start clean
 
   const puppet = new HangingStartPuppet()
   const startPromise = puppet.start()
-  const startRejection = assert.rejects(startPromise, /LifecycleSupersededError/)
+  const startRejection = assert.rejects(startPromise, (error: unknown) => GError.from(error).code === Code.Cancelled)
 
   await entered.promise
   assert.equal(puppet.state.kind, 'starting')
@@ -1122,7 +1121,7 @@ test('stop during memory loading never enters provider hooks', async t => {
   const startProvider = t.mock.method(puppet, 'onStart')
   const stopProvider = t.mock.method(puppet, 'onStop')
 
-  const startup = assert.rejects(puppet.start(), { name: 'LifecycleSupersededError' })
+  const startup = assert.rejects(puppet.start(), (error: unknown) => GError.from(error).code === Code.Cancelled)
   await loading.promise
   const stop = puppet.stop()
   loaded.resolve()
@@ -1195,16 +1194,16 @@ test('operation() returns a rejected promise when puppet is idle', async () => {
   const puppet = new PuppetTest()
   assert.equal(puppet.state.kind, 'stopped')
 
-  // Calling operation() when not running must return a Promise rejecting with LifecycleUnsafeStateError
+  // Calling operation() before the first start must return a Promise rejecting with FAILED_PRECONDITION
   // rather than throwing synchronously, allowing non-async callers to chain .catch() safely.
   let rejected = false
   const p = puppet.operation(async () => 'not executed').catch(err => {
     rejected = true
-    assert.ok(err instanceof LifecycleUnsafeStateError)
+    assert.equal(GError.from(err).code, Code.FailedPrecondition)
   })
 
   await p
-  assert.equal(rejected, true, 'operation() promise must reject with LifecycleUnsafeStateError when idle')
+  assert.equal(rejected, true, 'operation() promise must reject with FAILED_PRECONDITION when idle')
 })
 
 test('executeOperation() succeeds in the handoff window between onStart() settling and running commit', async () => {

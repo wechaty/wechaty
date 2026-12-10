@@ -27,6 +27,8 @@
  * ever touching global timers directly.
  */
 
+import { Code, GError } from 'gerror'
+
 import type { LifecycleClock } from './types.ts'
 
 /**
@@ -50,11 +52,11 @@ const MAX_TIMEOUT_MS = 2 ** 31 - 1
  * value would expire at once or never instead of meaning a deadline, and a
  * value above 2³¹−1 overflows the timer and fires at once, so each is refused.
  *
- * @throws RangeError when `value` is not finite, greater than 0 and at most 2³¹−1.
+ * @throws GError `INVALID_ARGUMENT` when `value` is not finite, greater than 0 and at most 2³¹−1.
  */
 function validTimeout (name: string, value: number | undefined): number | undefined {
   if (value !== undefined && !(Number.isFinite(value) && value > 0 && value <= MAX_TIMEOUT_MS)) {
-    throw new RangeError(`${name} must be a finite number of milliseconds, greater than 0 and at most ${MAX_TIMEOUT_MS}, got ${String(value)}`)
+    throw new GError(`${name} must be a finite number of milliseconds, greater than 0 and at most ${MAX_TIMEOUT_MS}, got ${String(value)}`, { code: Code.InvalidArgument })
   }
   return value
 }
@@ -69,7 +71,7 @@ function validTimeout (name: string, value: number | undefined): number | undefi
  * @param ms Delay in milliseconds. Finite number at most 2³¹−1. Values <= 0 resolve immediately.
  * @param signal Optional AbortSignal. If aborted, rejects with signal.reason.
  * @param clock Timer source, defaults to `defaultClock`.
- * @throws RangeError when `ms` is not a finite number or is greater than 2³¹−1 (MAX_TIMEOUT_MS).
+ * @throws GError `INVALID_ARGUMENT` when `ms` is not a finite number or is greater than 2³¹−1 (MAX_TIMEOUT_MS).
  */
 function sleep (
   ms: number,
@@ -77,7 +79,7 @@ function sleep (
   clock: LifecycleClock = defaultClock,
 ): Promise<void> {
   if (Number.isNaN(ms) || !Number.isFinite(ms) || ms > MAX_TIMEOUT_MS) {
-    throw new RangeError(`sleep ms must be a finite number <= ${MAX_TIMEOUT_MS}, got ${String(ms)}`)
+    throw new GError(`sleep ms must be a finite number <= ${MAX_TIMEOUT_MS}, got ${String(ms)}`, { code: Code.InvalidArgument })
   }
   if (signal?.aborted) {
     return Promise.reject(signal.reason)

@@ -27,6 +27,8 @@
  * lifecycle implementation, so it also serves the final kernel (S4).
  */
 
+import { type Code, GError } from 'gerror'
+
 import type { LifecycleClock, LifecycleState } from '../types.ts'
 
 /**
@@ -179,14 +181,12 @@ async function expectFailure (body: () => Promise<void>, reason: string): Promis
 }
 
 /**
- * The `name` of an error, or `undefined`. Tests identify errors by name (the S1
- * class names) rather than with `instanceof`, so an implementation with its own
- * error classes, such as another installed copy of the module, passes too.
+ * The `google.rpc.Code` of a GError, or `undefined` for anything else. scopelet
+ * identifies its errors by code alone (wechaty/wechaty#3317), never by class or
+ * name, so the contract asserts the code, and only a real GError has one.
  */
-function errorName (error: unknown): string | undefined {
-  return typeof error === 'object' && error !== null && 'name' in error && typeof error.name === 'string'
-    ? error.name
-    : undefined
+function errorCode (error: unknown): Code | undefined {
+  return GError.isGError(error) ? error.code : undefined
 }
 
 /**
@@ -224,7 +224,7 @@ export type {
   Observed,
 }
 export {
-  errorName,
+  errorCode,
   expectFailure,
   failedState,
   flush,

@@ -22,10 +22,12 @@
  * Contract tests for retirement (README §7, C-RET-*).
  */
 
+import { Code } from 'gerror'
+
 import assert from 'node:assert/strict'
 
 import type { LifecycleScope } from '../types.ts'
-import { errorName, failedState, flush, observe, shutdown } from './harness.ts'
+import { errorCode, failedState, flush, observe, shutdown } from './harness.ts'
 import { contract } from './suite.ts'
 
 contract('C-RET-01.a', 'retirement order: onStop, abort, the task finishes with live resources, then releases newest first', {}, async ({ make }) => {
@@ -268,7 +270,7 @@ contract('C-RET-05.a', 'a stop() during a retry pass joins it and requests no ex
     calls++
     await gate.promise
     throw new Error('late')
-  }), (error: unknown) => errorName(error) === 'LifecycleSupersededError')
+  }), (error: unknown) => errorCode(error) === Code.Cancelled)
   gate.resolve()
   await flush()
   gate = Promise.withResolvers<void>()

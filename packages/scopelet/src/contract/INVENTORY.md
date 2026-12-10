@@ -52,14 +52,14 @@ Source tests that assert behavior contradicting an accepted decision. Each is po
 | codex: stop from the start timeout listener; restarting during startup; start deadline reports dirty failure | Expected `onStop` for a generation that never reached `running` | D8: no `onStop`; ported without it |
 | codex: start deadline reports dirty failure until the same startup hook settles | Expected an immediate dirty `failed` and a refused `start()` | C-RET-01 step 5, C-TIME-02: `stopping` while waiting for the hook; a `start()` queues |
 | codex: a task failure interrupts startup and parks the failed attempt | Expected phase `run` before `running` | C-STATE-05: phase `start` |
-| codex: conditions are local to their owner | Expected a foreign condition to be silently ignored | C-COND-01: `TypeError` |
-| codex, claude, copilot: condition wait on a failed generation | All reject with the failure or a plain `Error` | D28: `LifecycleSupersededError` with the failure as `cause` |
+| codex: conditions are local to their owner | Expected a foreign condition to be silently ignored | C-COND-01: `INVALID_ARGUMENT` |
+| codex, claude, copilot: condition wait on a failed generation | All reject with the failure or a plain `Error` | D28: the failure's code, with the failure as `cause` |
 | claude: a deadline that is not a finite, non-negative number is refused | Accepts 0 | D11: 0 is refused |
 | claude: recover() rejects when the replacement fails; recover() before running | Rejects | D10, D42: returns `failed` at once before `running`; after an accepted recovery the state ends `failed` |
 | claude: a user start() during recovery supersedes it and still runs; copilot: the same, twice in its bundled #2905 test | The recovery reports `superseded` | C-REC-03 (D37): the start joins the replacement (since D42 no result reports the recovery's outcome) |
 | claude: #2905 C: stop() aborts a pending abort-aware onStart at once | Requires the abort synchronously inside `stop()` | Not in the contract (C-CMD-01 requires only synchronous intent); ported as "aborted before onStart settles" |
 | claude: an acquisition that resolves after retirement began | Requires `acquire()` to reject before the release runs | C-SCOPE-04 requires both, not an order |
-| codex, claude: inheritance rejects command overrides | Throw a plain `Error` | D13: `LifecycleOverrideError` |
+| codex, claude: inheritance rejects command overrides | Throw a plain `Error` | C-SHELL-02: `INVALID_ARGUMENT` |
 | codex: start waiting for detached cleanup joins the surviving run | `start()` on a running generation waits for an old late release | C-CMD-04: it resolves at once (D31 makes only new generations wait) |
 | codex: a parent cannot claim a child's queued start / restart; a clean failed child with an accepted stop cannot be claimed | Refuses through private knowledge of the child's pending command | D33: decided by public state alone |
 | codex: a start deadline reports dirty failure; claude: an onStart that ignores its timeout | A failed start rejects only after cleanup | D35: it rejects when the failure is decided |
@@ -148,7 +148,7 @@ One table per source suite, added as each is ported.
 | a three-level mix of the facades starts top-down and retires nested resources in reverse | ported, one entry point per run; the mixed variant needs cross-entry-point construction (next S2 PR) | `C-CHILD-04.a` |
 | a failure observer cannot recover over a stop accepted in that same observer | dropped: owner-level `recover(observed)` is not in S1; "a user command wins" is covered by `C-REC-03.a` | |
 | inheritance rejects command overrides from intermediate classes and class fields | ported, D13 form | `C-SHELL-02.a`, `C-SHELL-02.b` |
-| conditions are local to their owner and stale generations cannot make a replacement ready | ported, C-COND-01 form (`TypeError`) | `C-COND-01.a`, `C-COND-04.e`, `C-COND-05.a` |
+| conditions are local to their owner and stale generations cannot make a replacement ready | ported, C-COND-01 form (`INVALID_ARGUMENT`) | `C-COND-01.a`, `C-COND-04.e`, `C-COND-05.a` |
 | diagnostics are synchronous, post-commit, and structural | ported, merged with the Claude diagnostics test | `C-OBS-04.a` |
 
 `socket.integration.test.ts`:
@@ -243,7 +243,7 @@ One table per source suite, added as each is ported.
 | an owned task may trigger recovery with void scope.recover() | ported | `C-REC-05.a` |
 | recover() rejects when the replacement fails or retirement is dirty | ported, D42 form (`recover()` returns `accepted`; the state ends `failed`) | `C-REC-03.d` |
 | recover() before running behaves like fail() and is safe to ignore | covered, D10 form | `C-REC-03.b` |
-| startTimeoutMs fails the attempt with LifecycleTimeoutError and aborts the scope | ported | `C-TIME-02.d` |
+| startTimeoutMs fails the attempt with DEADLINE_EXCEEDED and aborts the scope | ported | `C-TIME-02.d` |
 | a deadline that is not a finite, non-negative number is refused | ported, D11 form (0 refused) | `C-TIME-01.a` |
 | stopTimeoutMs bounds a stop() that waits on an onStart ignoring abort | ported | `C-TIME-03.e` |
 | an onStart that ignores its timeout keeps the generation dirty until it settles | ported | `C-TIME-03.f` |
@@ -265,7 +265,7 @@ Other files:
 
 | Source | Status | Contract test or reason |
 | --- | --- | --- |
-| `async-lifecycle.test.ts`: a prototype override of a caller-API member throws at construction | ported, D13 form (`LifecycleOverrideError`) | `C-SHELL-02.a` |
+| `async-lifecycle.test.ts`: a prototype override of a caller-API member throws at construction | ported, C-SHELL-02 form (`INVALID_ARGUMENT`) | `C-SHELL-02.a` |
 | `async-lifecycle.test.ts`: a class-field override of a caller-API member throws at construction | ported | `C-SHELL-02.b` |
 | `async-lifecycle.test.ts`: caller-API members are own, non-writable properties | ported | `C-SHELL-02.c` |
 | `diagnostics.test.ts`: records carry kind, generation and phase, never errors | ported, merged with the Codex diagnostics test | `C-OBS-04.a` |

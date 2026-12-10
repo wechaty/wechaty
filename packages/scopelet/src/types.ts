@@ -121,9 +121,9 @@ interface Lifecycle extends AsyncDisposable {
    * Resolves when the attempt this call joined commits `running`, or at once if
    * a generation is running and not retiring. Rejects with the start error when
    * that attempt fails, as soon as the failure is decided rather than after its
-   * cleanup (a start timeout rejects at the deadline), with `LifecycleSupersededError` when a later `stop()`, or a
+   * cleanup (a start timeout rejects at the deadline), with a `CANCELLED` GError when a later `stop()`, or a
    * `restart()` accepted while it is `starting`, supersedes it (C-CMD-07,
-   * C-CMD-11), with `LifecycleUnsafeStateError` while the state is
+   * C-CMD-11), with a `FAILED_PRECONDITION` GError while the state is
    * `failed { cleanupComplete: false }`, or with the caller's abort reason.
    */
   start (options?: LifecycleWaitOptions): Promise<void>
@@ -235,9 +235,10 @@ interface LifecycleCondition {
    * A controller handle binds to the live or next generation, so
    * `const p = ready.wait(); await start()` works. A scope handle binds to its
    * issuing generation. Resolves at once if the bound generation has it set. Rejects
-   * with `LifecycleSupersededError` when that generation retires first (its
-   * failure, if any, is the `cause`) or when `stop()` is accepted before the
-   * wait is bound, and with the caller's abort reason.
+   * when that generation retires first (a `CANCELLED` GError, or, if it failed,
+   * a GError with the failure's code and the failure as `cause`) or with a
+   * `CANCELLED` GError when `stop()` is accepted before the wait is bound, and
+   * with the caller's abort reason.
    */
   wait (options?: LifecycleWaitOptions): Promise<void>
 
@@ -253,7 +254,7 @@ interface LifecycleConditionHandle extends LifecycleCondition {
   clear (): void
   /**
    * Same binding as `wait()`, with an optional deadline on the lifecycle clock.
-   * Rejects with `TimeoutError` on expiry or `RangeError` for an invalid duration.
+   * Rejects with `DEADLINE_EXCEEDED` on expiry or `INVALID_ARGUMENT` for an invalid duration.
    */
   when (timeoutMs?: number): Promise<void>
   /**
@@ -350,7 +351,7 @@ interface LifecycleScope {
 
   /**
    * Own an existing disposable and return it unchanged (C-SCOPE-06). Uses
-   * `Symbol.asyncDispose` when present, else `Symbol.dispose`; throws `TypeError`
+   * `Symbol.asyncDispose` when present, else `Symbol.dispose`; throws `INVALID_ARGUMENT`
    * for anything else.
    */
   use<T extends AsyncDisposable | Disposable> (resource: T): T
@@ -380,9 +381,9 @@ interface LifecycleScope {
    * Needs only the {@link Lifecycle} interface, so a child built with either
    * entry point, or another installed copy of this module, works. The child must
    * be `stopped` or cleanly `failed` and not owned by another scope; otherwise
-   * this rejects with `LifecycleUnsafeStateError` and leaves the child untouched.
-   * When the child fails, or stops without this scope asking, this generation
-   * fails with `LifecycleChildFailureError`. A child that restarts or recovers
+   * this rejects with a `FAILED_PRECONDITION` GError and leaves the child untouched.
+   * When the child fails, this generation fails with the child's own error; when
+   * it stops without this scope asking, with an `UNAVAILABLE` GError. A child that restarts or recovers
    * itself is not escalated.
    *
    * The wait uses `scope.signal` as its caller signal (C-CHILD-03): if this
@@ -401,7 +402,7 @@ interface LifecycleScope {
   /**
    * Get the named condition bound to this generation (ADR-02). The same name
    * returns the same handle within this scope. When the scope retires, reads
-   * are clear, updates do nothing, and waits reject with LifecycleSupersededError.
+   * are clear, updates do nothing, and waits reject as {@link LifecycleConditionHandle.wait} describes.
    */
   condition (name: string): LifecycleConditionHandle
 
@@ -548,7 +549,7 @@ interface LifecycleOptions {
 
   /**
    * Start deadline in milliseconds (C-TIME-01, C-TIME-02). Must be finite, greater
-   * than 0 and at most 2³¹−1, or construction throws `RangeError` (D11). Omitted
+   * than 0 and at most 2³¹−1, or construction throws `INVALID_ARGUMENT` (D11). Omitted
    * means no deadline. It runs from the commit of `starting` until the attempt
    * can commit `running`, so it includes waiting for late releases (C-SCOPE-11).
    * Judged by `clock.now()` when an outcome would be committed, not only by its
@@ -596,8 +597,10 @@ interface LifecycleController extends Lifecycle {
   /**
    * Run `work` as an owned operation of the active generation (ADR-01).
    * Retirement aborts its signal and joins the operation before releasing resources.
-   * Rejects with {@link LifecycleUnsafeStateError} outside a live running generation
-   * unless `options.allowStarting` is `true` while `'starting'`.
+   * Rejects outside a live running generation, unless `options.allowStarting` is
+   * `true` while `'starting'`: with a `CANCELLED` GError when the lifecycle is
+   * stopping, stopped after a run, or retiring, and with a `FAILED_PRECONDITION`
+   * GError when it never started, is starting, or failed.
    * A failure from `work` rejects the returned promise and leaves the lifecycle running.
    */
   operation<T> (

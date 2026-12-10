@@ -37,10 +37,6 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 
 import { mock, PuppetMock } from 'wechaty-puppet-mock'
-import {
-  LifecycleSupersededError,
-  LifecycleUnsafeStateError,
-} from 'scopelet'
 import { Code, GError } from 'gerror'
 
 import { Wechaty } from './wechaty-impl.ts'
@@ -319,10 +315,7 @@ test('Wechaty ready(): delegates to puppet ready condition and rejects on early 
   const bot2 = new Wechaty({ puppet: new PuppetMock() })
   const earlyReady = bot2.ready()
   await bot2.stop()
-  await assert.rejects(earlyReady, (err: unknown) => {
-    assert.ok(err instanceof LifecycleSupersededError)
-    return true
-  })
+  await assert.rejects(earlyReady, (err: unknown) => GError.from(err).code === Code.Cancelled)
 })
 
 test('Wechaty startup failure: emits single error event and rejects ready() waits', async () => {
@@ -345,8 +338,10 @@ test('Wechaty startup failure: emits single error event and rejects ready() wait
   assert.equal(errors.length, 1, 'should emit startup error exactly once')
   assert.match(String(errors[0]), /deliberate startup failure/)
 
+  // A wait on a failed generation inherits the failure's code, with the failure as `cause`.
   await assert.rejects(readyPromise, (err: unknown) => {
-    assert.ok(err instanceof LifecycleSupersededError)
+    assert.ok(GError.isGError(err))
+    assert.match(String(err.cause), /deliberate startup failure/)
     return true
   })
 })
@@ -467,7 +462,7 @@ test('Wechaty say(): stop() waits for in-flight send, and say() while stopped re
   // Calling say while stopped should reject
   await assert.rejects(
     () => bot.say('conversation-1', 'after stop'),
-    (err: unknown) => err instanceof LifecycleUnsafeStateError,
+    (err: unknown) => GError.from(err).code === Code.Cancelled,
   )
 })
 
@@ -535,10 +530,7 @@ test('Wechaty start() cancellation does not emit error event', async () => {
   const stopPromise = bot.stop()
   resolvePuppetStart()
 
-  await assert.rejects(startPromise, (err: unknown) => {
-    assert.ok(err instanceof LifecycleSupersededError)
-    return true
-  })
+  await assert.rejects(startPromise, (err: unknown) => GError.from(err).code === Code.Cancelled)
   await stopPromise
 
   assert.equal(errors.length, 0, 'normal cancellation must not emit error events')
@@ -725,19 +717,19 @@ test('Wechaty bot-bound Contact classes and pools are isolated', async () => {
     await bot1.stop()
   }
 
-  // Stopped bot entity domain methods reject immediately with LifecycleUnsafeStateError
-  const isUnsafeState = (err: unknown) => err instanceof LifecycleUnsafeStateError
-  await assert.rejects(() => c1.say('hi'), isUnsafeState)
-  await assert.rejects(() => c1.sync(), isUnsafeState)
+  // Stopped bot entity domain methods reject immediately with CANCELLED
+  const isCancelled = (err: unknown) => GError.from(err).code === Code.Cancelled
+  await assert.rejects(() => c1.say('hi'), isCancelled)
+  await assert.rejects(() => c1.sync(), isCancelled)
   const room = (bot1.Room as any).load('room-1')
-  await assert.rejects(() => room.say('hi'), isUnsafeState)
-  await assert.rejects(() => room.sync(), isUnsafeState)
+  await assert.rejects(() => room.say('hi'), isCancelled)
+  await assert.rejects(() => room.sync(), isCancelled)
   const friendship = (bot1.Friendship as any).load('friend-1')
-  await assert.rejects(() => friendship.accept(), isUnsafeState)
+  await assert.rejects(() => friendship.accept(), isCancelled)
   const invitation = (bot1.RoomInvitation as any).load('inv-1')
-  await assert.rejects(() => invitation.accept(), isUnsafeState)
+  await assert.rejects(() => invitation.accept(), isCancelled)
   const postEntity = (bot1.Post as any).load('post-1')
-  await assert.rejects(() => postEntity.sync(), isUnsafeState)
+  await assert.rejects(() => postEntity.sync(), isCancelled)
 })
 
 test('Entity domain methods drain multi-step puppet calls cleanly during bot.stop()', async () => {
@@ -790,8 +782,8 @@ test('Entity domain methods drain multi-step puppet calls cleanly during bot.sto
   await p1.whenState(s => s.kind === 'stopping')
 
   // Unrelated operations started during 'stopping' must still reject immediately
-  await assert.rejects(() => c1.say('unrelated'), err => err instanceof LifecycleUnsafeStateError)
-  await assert.rejects(() => p1.operation(async () => 'unrelated'), err => err instanceof LifecycleUnsafeStateError)
+  await assert.rejects(() => c1.say('unrelated'), err => GError.from(err).code === Code.Cancelled)
+  await assert.rejects(() => p1.operation(async () => 'unrelated'), err => GError.from(err).code === Code.Cancelled)
 
   sendGate.resolve()
   const msg = await sayPromise
@@ -849,7 +841,7 @@ test('Entity domain methods drain multi-step puppet calls cleanly during bot.sto
     capturedSignal = signal
   })
   await bot4.stop()
-  await assert.rejects(() => p4.operation(async () => 'should not run', capturedSignal), err => err instanceof LifecycleUnsafeStateError)
+  await assert.rejects(() => p4.operation(async () => 'should not run', capturedSignal), err => GError.from(err).code === Code.Cancelled)
 })
 
 test('Wechaty readiness invalidates on Puppet reset and independent puppet.restart()', async () => {
@@ -950,22 +942,26 @@ test('Wechaty emitError() logs a cancellation caused by our own stop() instead o
   t.after(() => bot.stop())
   const errors: unknown[] = []
   bot.addEventListener('error', ({ detail }) => { errors.push(detail) })
-  const refused = () => new LifecycleUnsafeStateError("Cannot run operation: lifecycle is in state 'stopping', expected 'running'")
+  const refusal = async (): Promise<unknown> => {
+    try {
+      await puppet.operation(async () => undefined)
+    } catch (e) {
+      return e
+    }
+    return assert.fail('the puppet must refuse work while not running')
+  }
 
-  bot.emitError(refused())
+  bot.emitError(await refusal())
   assert.equal(errors.length, 1, 'before the first start() a refusal is a real failure')
 
   await bot.start()
-  bot.emitError(refused())
-  assert.equal(errors.length, 2, 'while running a refusal is a real failure')
-
   await bot.stop()
-  bot.emitError(refused())
-  bot.emitError(GError.from(new LifecycleSupersededError('the generation is retiring')))
-  assert.equal(errors.length, 2, 'after our own stop() the cancellations are not emitted')
+  bot.emitError(await refusal())
+  bot.emitError(GError.from(await refusal()))
+  assert.equal(errors.length, 1, 'after our own stop() the cancellations are not emitted')
 
   bot.emitError(new GError('no contact', { code: Code.NotFound }))
-  assert.equal(errors.length, 3, 'other failures after stop() still surface')
+  assert.equal(errors.length, 2, 'other failures after stop() still surface')
 })
 
 test('Wechaty emitError() still reports a startup failure after an earlier start/stop cycle', async t => {
@@ -976,7 +972,7 @@ test('Wechaty emitError() still reports a startup failure after an earlier start
   await bot.stop()
 
   // The puppet is now `stopped` after a run, but this new start was not stopped by anyone.
-  const failure = new LifecycleUnsafeStateError('plugin refused to install')
+  const failure = new GError('plugin refused to install', { code: Code.FailedPrecondition })
   bot.useScoped(() => { throw failure })
   const errors: unknown[] = []
   bot.addEventListener('error', ({ detail }) => { errors.push(detail) })

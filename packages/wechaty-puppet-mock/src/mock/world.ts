@@ -119,7 +119,7 @@ export async function createMockWorld (
     await puppet.pendingLogout
     assertActive()
     if (puppet.state.kind !== 'running' || puppet.state.generation !== generation) {
-      throw new GError('PuppetMock stopped or restarted during world.loginReady()', { code: Code.Aborted })
+      throw new GError('PuppetMock stopped or restarted during world.loginReady()', { code: Code.Cancelled })
     }
 
     mocker.start()
@@ -127,7 +127,7 @@ export async function createMockWorld (
       await puppet.logout()
       assertActive()
       if (puppet.state.kind !== 'running' || puppet.state.generation !== generation) {
-        throw new GError('PuppetMock stopped or restarted during world.loginReady()', { code: Code.Aborted })
+        throw new GError('PuppetMock stopped or restarted during world.loginReady()', { code: Code.Cancelled })
       }
     }
 

@@ -23,10 +23,12 @@
  * and reentrant commands from observers.
  */
 
+import { Code } from 'gerror'
+
 import assert from 'node:assert/strict'
 
 import type { Lifecycle, LifecycleScope } from '../types.ts'
-import { errorName, flush, observe, shutdown, stateTrace } from './harness.ts'
+import { errorCode, flush, observe, shutdown, stateTrace } from './harness.ts'
 import { contract } from './suite.ts'
 
 contract('C-OBS-03.a', 'a stop() from the running observer does not turn the finished start into a rejection', {}, async ({ make }) => {
@@ -61,7 +63,7 @@ contract('C-OBS-03.b', 'a stop() from the starting observer supersedes the start
   }))
   const start = observe(lifecycle.start())
   await flush()
-  assert.equal(errorName(start.error), 'LifecycleSupersededError')
+  assert.equal(errorCode(start.error), Code.Cancelled)
   assert.ok(stop)
   assert.equal(stop.status, 'resolved')
   assert.equal(lifecycle.state.kind, 'stopped')
@@ -171,7 +173,7 @@ contract('C-OBS-03.f', 'an onStart that calls stop() synchronously is superseded
   ;({ lifecycle } = make({ onStart () { starts++; void lifecycle.stop() } }))
   const started = observe(lifecycle.start())
   await flush()
-  assert.equal(errorName(started.error), 'LifecycleSupersededError')
+  assert.equal(errorCode(started.error), Code.Cancelled)
   assert.equal(starts, 1)
   assert.equal(lifecycle.state.kind, 'stopped')
 })

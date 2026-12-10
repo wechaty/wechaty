@@ -28,10 +28,12 @@
  * so an implementation that hangs fails the test instead of hanging the run.
  */
 
+import { Code } from 'gerror'
+
 import assert from 'node:assert/strict'
 
 import type { LifecycleRecoverResult } from '../types.ts'
-import { flush, observe } from './harness.ts'
+import { errorCode, flush, observe } from './harness.ts'
 import { contract } from './suite.ts'
 
 contract('B1', 'stop() after a cleanly failed start commits `stopped`, and the rejection follows the failure\'s commit', {}, async ({ make }) => {
@@ -119,6 +121,6 @@ contract('B3', 'stop() during onStart rolls the start back without calling onSto
   assert.equal(stopped.status, 'resolved')
   assert.equal(lifecycle.state.kind, 'stopped')
   assert.equal(started.status, 'rejected')
-  assert.equal((started.error as Error).name, 'LifecycleSupersededError')
+  assert.equal(errorCode(started.error), Code.Cancelled)
   assert.equal(onStopCalls, 0, 'onStop must not run for a generation that never reached running')
 })
