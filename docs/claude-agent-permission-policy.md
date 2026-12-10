@@ -9,7 +9,7 @@ Favor productive autonomous development over command-by-command approval. Claude
 - Only the existing trusted-human trigger and the action's write-access verification may initiate work.
 - Use Claude Code's `--dangerously-skip-permissions` in the trusted interactive job so Bash, Node.js, Python, Git, npm, Deno, edits, tests and debugging do not require per-tool approval. This is intentionally more permissive than an allowlist.
 - Disable the Claude Bash sandbox for interactive work on disposable GitHub-hosted runners. Do not force subprocess environment scrubbing, and set `restrict_untrusted_prs: false` for authorized maintainer commands on outside-authored PRs. Retain action-level collaborator checks, guarded tag-mode branch behavior, and checkout with `persist-credentials: false`. These protections do not make arbitrary code safe.
-- Retain `id-token: write` for both jobs because Claude Code Action exchanges the Actions OIDC identity for its GitHub App token. Explicitly grant `contents: write`, `pull_requests: write`, and `issues: write` through the action's `additional_permissions`, rather than relying on implicit App-token defaults. Protected-branch rules, required checks and human merge decisions remain in force.
+- Retain `id-token: write` for both jobs because Claude Code Action exchanges the Actions OIDC identity for its GitHub App token. Use job-level `permissions: write-all` for the trusted Claude jobs and request `actions: read`, `checks: read`, `discussions: write`, and `workflows: write` in the action's `additional_permissions`. The three default App write grants are merged automatically. See [empirical permission report](research/claude-agent-permission-experiment.md). Protected-branch rules, required checks and human merge decisions remain in force.
 - Do not grant repository administration, secrets management, ruleset modification or an intentional direct-to-main merge workflow.
 
 ## Automatic PR reviewer
@@ -17,7 +17,7 @@ Favor productive autonomous development over command-by-command approval. Claude
 - Same-repository non-draft PRs only; retain bot exclusions, Claude-authored synchronize exception, revision-specific status and deduplication.
 - Grant broad Bash, Read, Glob, Grep, Edit and Write tools. The reviewer has explicit repository source-write capability, even though automatic review events should normally report findings without silently modifying the revision under review.
 - Grant `contents: write`, `pull-requests: write`, and `issues: write` at both job and Claude App token levels. Keep the dedicated inline-comment tool. Normal automatic reviews should report findings; separate human-directed tasks can request code changes.
-- Do not interpret a green job as proof that comments were published. A review with no findings can legitimately publish no comments.
+- Do not interpret a green job as proof that comments were published. A review with no findings still requires a fresh native review for the reviewed commit under the current review contract.
 
 ## Security tradeoffs and limitations
 
