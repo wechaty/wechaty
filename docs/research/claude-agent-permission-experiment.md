@@ -125,3 +125,16 @@ State the exact proposition and scope; distinguish facts, assumptions, history a
 ## Final decision and cleanup
 
 Retain T10 in production. No need for a production permission change. Update the repository policy and retire temporary workflows/scripts/docs; preserve this report and issue #3356 as the evidence ledger. Discussions write, protected read distinctions, original 422 logs, broader provider grants and other #3354 verifier issues remain outside the proven conclusion. Do not claim Cursor's external learned rule was edited unless verified. No general claim that every installation behaves identically.
+
+## Follow-up: tool flag capability comparison (#3367)
+
+Four issue-context agent-mode runs on main 4d0cb2c retained bypass permissions, T10 grants and official Docker GitHub MCP. Reports are natural-language self-verification, not independent exhaustive inventory.
+
+| Configuration | tools default | allowedTools | Evidence |
+|---|---|---|---|
+| Baseline | yes | wildcard + inline | [run 48612849906](https://github.com/wechaty/wechaty/actions/runs/48612849906) |
+| Native default | no | wildcard + inline | [run 48612870254](https://github.com/wechaty/wechaty/actions/runs/48612870254) |
+| Explicit MCP | no | inline only | [run 48612885814](https://github.com/wechaty/wechaty/actions/runs/48612885814) |
+| No allowlist | no | omitted | [run 48612904397](https://github.com/wechaty/wechaty/actions/runs/48612904397) |
+
+All four exercised Bash, Read, Write, Edit, gh read, official MCP read and issue-comment write. Glob/Grep absent from reported inventories in all four; Bash search remains available. Other tools listed but not exercised. Baseline harness refused a compound rm command; literal cleanup succeeded. No claim of unrestricted harness or exhaustive write capability. Source at d305b0f (src/mcp/install-mcp-server.ts) conditionally registers specialized inline/CI/comment servers based on explicit allowedTools; wildcard alone does not request them. Removing inline allowlist intentionally removes specialized inline server in PR context; official MCP and gh remain. PR-context inline/native review under simplified flags not yet tested. Retain T10, remove both tool flags and unused classify_inline_comments, consolidate review contract in AGENTS.md, retire temporary workflows. No production privilege changes.
