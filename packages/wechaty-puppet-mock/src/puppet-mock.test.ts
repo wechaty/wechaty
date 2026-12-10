@@ -51,3 +51,20 @@ test('PuppetMock rejects a file request for an unknown message', async () => {
 
   await assert.rejects(() => puppet.messageFile('missing-message'), /no filebox cache/)
 })
+
+test('PuppetMock answers ding with a dong after ding() returns, without a timer', async () => {
+  const puppet = new PuppetMock()
+  const dongs: string[] = []
+  const listener = (event: Event) => { dongs.push((event as CustomEvent<{ data: string }>).detail.data) }
+  try {
+    puppet.ding('ping')
+    // Attached after ding() returns: the dong must still reach it.
+    puppet.addEventListener('dong', listener)
+    assert.deepEqual(dongs, [], 'dong must not be dispatched inside ding()')
+    // One microtask turn, not a timer: a delayed dong would still be missing here.
+    await Promise.resolve()
+    assert.deepEqual(dongs, ['ping'])
+  } finally {
+    puppet.removeEventListener('dong', listener)
+  }
+})
