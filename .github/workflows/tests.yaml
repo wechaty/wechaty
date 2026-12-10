@@ -96,6 +96,15 @@ jobs:
         env:
           CI: true
           SCOPELET_TCP_TEST: 1
+      # The unit run above executes the TCK suites but not the CLI's verdict:
+      # failed tests or unexpected bot errors exit 1 (RFC #3315 C1, C6). The
+      # service preset adds the ConnectRPC wire to the same mock.
+      - name: Wechaty TCK scorecard on the mock and service presets
+        if: needs.changes.outputs.full == 'true'
+        timeout-minutes: 5
+        run: |
+          node packages/wechaty-tck/bin/wechaty-tck.ts
+          npm run test:service -w wechaty-tck
       - name: Verify native Node test failure exit
         if: needs.changes.outputs.full == 'true'
         run: |
