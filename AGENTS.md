@@ -45,6 +45,7 @@ Treat source comments as maintained architectural and behavioral contracts for f
 
 ## PR Collaboration & Multi-Agent Review
 
+- **Agent-owned outcomes:** Prefer natural-language goals and acceptance criteria over procedural orchestration when an AI agent can independently execute, verify, and recover using existing tools. Retain deterministic code for security boundaries, hard invariants, and demonstrated reliability gaps.
 - **Natural-language-first collaboration:** Prefer human-readable natural language, Markdown, and existing resource links over custom machine-readable markers or communication protocols. Introduce structured formats only when deterministic computation genuinely requires them.
 
 - **Hierarchical `AGENTS.md`:** Keep repo-wide rules concise in root `AGENTS.md`; place local-only rules in subfolder `AGENTS.md` files.
