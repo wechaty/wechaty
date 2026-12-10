@@ -11,7 +11,7 @@ import { PuppetMock }   from 'wechaty-puppet-mock'
 
 import { Wechaty } from '../wechaty/mod.ts'
 
-test('Tag.add() and Tag.remove() reject with the puppet error code', async t => {
+test('Tag.add() and Tag.remove() reject with the puppet error code', { timeout: 10_000 }, async t => {
   const puppet = new PuppetMock()
   const wechaty = new Wechaty({ puppet })
   wechaty.addEventListener('error', () => {})

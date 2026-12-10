@@ -102,7 +102,7 @@ test('Contact.find() after logout emits no "not logged in" error', async t => {
   assert.deepEqual(errors.map(e => String((e as Error).message)), [])
 })
 
-test('Contact refusals carry the code that tells the caller what to do', async t => {
+test('Contact refusals carry the code that tells the caller what to do', { timeout: 10_000 }, async t => {
   const wechaty = new Wechaty({ puppet: new PuppetMock() })
   await wechaty.start()
   t.after(() => wechaty.stop())

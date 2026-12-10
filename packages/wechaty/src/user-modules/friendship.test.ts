@@ -135,7 +135,7 @@ test('accept emits the final synchronization error and still syncs the contact',
   }
 })
 
-test('Friendship.del() is refused as UNIMPLEMENTED, so callers can feature-detect it', async t => {
+test('Friendship.del() is refused as UNIMPLEMENTED, so callers can feature-detect it', { timeout: 10_000 }, async t => {
   const wechaty = new Wechaty({ puppet: new PuppetMock() })
   await wechaty.start()
   t.after(() => wechaty.stop())

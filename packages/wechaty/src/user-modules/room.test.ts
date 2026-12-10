@@ -186,7 +186,7 @@ test('ProtectedProperties', async _t => {
   assert.ok(noOneLeft, 'should match Wechaty properties for every protected property')
 })
 
-test('Room refusals carry the code that tells the caller what to do', async t => {
+test('Room refusals carry the code that tells the caller what to do', { timeout: 10_000 }, async t => {
   const wechaty = new Wechaty({ puppet: new PuppetMock() })
   await wechaty.start()
   t.after(() => wechaty.stop())

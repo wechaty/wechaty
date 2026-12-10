@@ -1,4 +1,9 @@
 #!/usr/bin/env node
+/**
+ * Contract test for `guardQrCodeValue()`: a value that cannot fit in a QR code
+ * means the puppet broke its contract (usually by returning an image as
+ * base64), so it is refused as `INTERNAL`, a bug to report.
+ */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 
