@@ -21,4 +21,8 @@ timeout 5m bash "$installer" >/dev/null
 wait "$pull_pid"
 pull_pid=''
 printf '%s\n' "$HOME/.local/bin" >> "$GITHUB_PATH"
+node --version
+deno --version
+timeout 15s "$HOME/.local/bin/agy" --version
+docker image inspect "$mcp_image" --format '{{.Id}}'
 printf 'mcp-image=%s\n' "$mcp_image" >> "$GITHUB_OUTPUT"

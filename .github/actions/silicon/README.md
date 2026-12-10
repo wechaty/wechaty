@@ -17,7 +17,7 @@ No verdict file, journal, deterministic publisher or metadata protocol exists in
 | `model` | Optional CLI model; no effort override |
 | `prompt` | Optional trusted additional policy; never a substitute for authorization |
 
-Requested mentions select Node 26 regardless of engineering intent. Automatic and explicitly dispatched reviews use the runner’s default Node.
+All authorized runs provision Node 26 and Deno v2 using standard setup actions. Runtime availability does not authorize execution of untrusted PR code.
 Each authorized run installs Antigravity while pulling the latest GitHub MCP
 image. Both must succeed before the action mints the App token. Upstream
 releases take effect on the next run without changing the workflow.

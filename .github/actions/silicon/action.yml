@@ -37,9 +37,13 @@ runs:
           const { authorize } = await import(pathToFileURL(`${process.env.ACTION_PATH}/authorize.ts`).href)
           await authorize({ github, context, core, env: process.env })
     - uses: actions/setup-node@v5
-      if: steps.context.outputs.authorized == 'true' && steps.context.outputs.mode == 'interaction'
+      if: steps.context.outputs.authorized == 'true'
       with:
         node-version: '26'
+    - uses: denoland/setup-deno@v2
+      if: steps.context.outputs.authorized == 'true'
+      with:
+        deno-version: v2.x
     - name: Prepare engineering tools
       id: prepare
       if: steps.context.outputs.authorized == 'true'
