@@ -30,10 +30,10 @@ function fixture(eventName = 'issue_comment', options = {}) {
 }
 
 for (const event of ['issue_comment', 'issues', 'pull_request_review_comment', 'pull_request_review']) {
-  test(`${event}: human mention resolves requested review`, async () => {
+  test(`${event}: human mention preserves natural-language request`, async () => {
     const f = fixture(event); await authorize(f.args)
-    assert.equal(f.output.authorized, 'true'); assert.equal(f.output.mode, 'review')
-    assert.equal(f.output.task, 'focus'); assert.equal(f.output.sha, 'head')
+    assert.equal(f.output.authorized, 'true'); assert.equal(f.output.mode, 'interaction')
+    assert.equal(f.output.task, 'review focus'); assert.equal(f.output.sha, 'head')
     assert.deepEqual(f.checked, ['human', 'rerunner'])
   })
 }
@@ -43,10 +43,11 @@ for (const body of ['@huanx review', 'text @huan review', '@huan: review']) {
     assert.deepEqual(f.output, {}); assert.deepEqual(f.checked, [])
   })
 }
-test('case, whitespace and review keyword boundary', async () => {
-  for (const [body, mode] of [['@HUAN\nReViEw focus', 'review'], ['@huan reviewer task', 'interaction']]) {
+test('case and whitespace preserve intent for the agent', async () => {
+  for (const [body, task] of [['@HUAN\nReViEw focus', 'ReViEw focus'], ['@huan reviewer task', 'reviewer task'], ['@huan please assess this PR', 'please assess this PR']]) {
     const f = fixture('issue_comment', { source: { body } }); await authorize(f.args)
-    assert.equal(f.output.mode, mode)
+    assert.equal(f.output.mode, 'interaction')
+    assert.equal(f.output.task, task)
   }
 })
 test('custom mention is a literal prefix', async () => {
@@ -99,18 +100,16 @@ test('bot source and bot sender cannot invoke agent', async () => {
     const f = fixture('issue_comment', options); await authorize(f.args); assert.deepEqual(f.output, {})
   }
 })
-test('fork PR allows maintainer-requested review but rejects interaction', async () => {
+test('fork PR requires explicit review dispatch', async () => {
   const f = fixture('issue_comment', { pr: { head: { sha: 'head', repo: { full_name: 'fork/repo' } } } })
-  await authorize(f.args)
-  assert.equal(f.output.authorized, 'true')
-  assert.equal(f.output.mode, 'review')
-  assert.equal(f.output.sha, 'head')
+  await assert.rejects(authorize(f.args), /Fork PRs require explicit review dispatch/)
+  assert.deepEqual(f.output, {})
 
   const g = fixture('issue_comment', {
     pr: { head: { sha: 'head', repo: { full_name: 'fork/repo' } } },
     source: { body: '@huan fix this' },
   })
-  await assert.rejects(authorize(g.args), /Fork PRs only support review mode/)
+  await assert.rejects(authorize(g.args), /Fork PRs require explicit review dispatch/)
   assert.deepEqual(g.output, {})
 
   const dReview = fixture('workflow_dispatch', {
@@ -126,7 +125,7 @@ test('fork PR allows maintainer-requested review but rejects interaction', async
       pr: { head: { sha: 'head', repo: { full_name: 'fork/repo' } } },
       env,
     })
-    await assert.rejects(authorize(dInter.args), /Fork PRs only support review mode/)
+    await assert.rejects(authorize(dInter.args), /Fork PRs require explicit review dispatch/)
     assert.deepEqual(dInter.output, {})
   }
 

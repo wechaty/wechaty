@@ -17,7 +17,7 @@ No verdict file, journal, deterministic publisher or metadata protocol exists in
 | `model` | Optional CLI model; no effort override |
 | `prompt` | Optional trusted additional policy; never a substitute for authorization |
 
-Engineering interactions select Node 26. Reviews use the runner’s default Node.
+Requested mentions select Node 26 regardless of engineering intent. Automatic and explicitly dispatched reviews use the runner’s default Node.
 Each authorized run installs Antigravity while pulling the latest GitHub MCP
 image. Both must succeed before the action mints the App token. Upstream
 releases take effect on the next run without changing the workflow.
@@ -33,7 +33,7 @@ stacked PRs. GitHub reads the workflow definition from the PR merge ref; the
 checkout pins the local action to the default branch. Same-repository authors
 with write access can change the workflow definition. Automatic events filter
 forks, drafts and bots before setup and recheck them in authorization;
-maintainer-requested reviews allow fork PRs in `review` mode only.
+fork PR reviews require an explicit maintainer workflow dispatch in `review` mode. Mentions preserve natural-language intent and do not grant fork access.
 Do not add PR checkout, dependency installation or test execution to this job.
 All paths, scripts and prompt come from trusted code. Human source author, event
 actor/sender, rerun initiator and automatic PR author need write/maintain/admin.
