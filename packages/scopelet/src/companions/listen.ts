@@ -70,8 +70,9 @@ type ListenTarget = EmitterLike | EventTargetLike
  * `target.off(event, listener)` does not remove it either. The wrapper keeps
  * the target's `this` and every argument.
  *
- * @throws GError `INVALID_ARGUMENT` when an EventEmitter-like target has neither `off` nor
- *         `removeListener`, because its listener could never be removed.
+ * @throws GError `INVALID_ARGUMENT` when `target` is not an object, or when an
+ *         EventEmitter-like target has neither `off` nor `removeListener`,
+ *         because its listener could never be removed.
  */
 function listen (
   scope: LifecycleScope,
@@ -82,6 +83,10 @@ function listen (
 ): void {
   const forward = function (this: unknown, ...args: unknown[]): unknown {
     return listener.apply(this, args)
+  }
+  // A JavaScript caller can pass anything; `in` would throw a native TypeError.
+  if (target === null || (typeof target !== 'object' && typeof target !== 'function')) {
+    throw new GError('listen() needs an EventTarget or an EventEmitter-like target', { code: Code.InvalidArgument })
   }
   if ('addEventListener' in target) {
     const registration = typeof options === 'boolean'

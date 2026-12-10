@@ -12,6 +12,9 @@ import {
   Mocker,
   SimpleWorldBehavior,
 } from './mod.ts'
+import { Code, GError } from 'gerror'
+import type { Puppet } from 'wechaty-puppet'
+
 import { PuppetMock } from '../puppet-mock.ts'
 
 describe('MockWorld & WorldBehavior', () => {
@@ -69,6 +72,50 @@ describe('MockWorld & WorldBehavior', () => {
     assert.equal(stopped, true)
     await assert.rejects(() => disposedWorld.loginReady(), /disposed/)
     assert.throws(() => disposedWorld.use(() => () => undefined), /disposed/)
+  })
+
+  test('loginReady() interrupted by a failure that is still draining rejects FAILED_PRECONDITION, not CANCELLED', { timeout: 5_000 }, async (t) => {
+    // A failed run drains in `stopping` before `failed` is committed: the held
+    // onStop() keeps it there while loginReady() resumes after its logout wait.
+    // PuppetMock.onStart() ignores the scope; the base class still passes it.
+    type Scope = Parameters<Puppet['onStart']>[1]
+    class DrainingPuppetMock extends PuppetMock {
+      scope?: Scope
+      readonly logoutGate = Promise.withResolvers<void>()
+      readonly stopGate = Promise.withResolvers<void>()
+      override get pendingLogout (): Promise<void> { return this.logoutGate.promise }
+      override async onStart (signal?: AbortSignal, scope?: Scope): Promise<void> {
+        this.scope = scope
+        return super.onStart(signal)
+      }
+
+      override async onStop (): Promise<void> {
+        await this.stopGate.promise
+        return super.onStop()
+      }
+    }
+    const puppet = new DrainingPuppetMock()
+    t.after(() => {
+      puppet.stopGate.resolve()
+      return puppet.stop().catch(() => undefined)
+    })
+    await using world = await createMockWorld(puppet)
+    await puppet.start()
+
+    const pending = world.loginReady()
+    const runFailure = new GError('provider lost', { code: Code.Unavailable })
+    puppet.scope!.fail(runFailure)
+    for (let turn = 0; turn < 100 && puppet.state.kind !== 'stopping'; turn++) {
+      await new Promise(resolve => setTimeout(resolve, 0))
+    }
+    assert.equal(puppet.state.kind, 'stopping', 'the failure is still draining')
+    puppet.logoutGate.resolve()
+
+    await assert.rejects(pending, (err: unknown) => {
+      assert.equal(GError.from(err).code, Code.FailedPrecondition)
+      return true
+    })
+    puppet.stopGate.resolve()
   })
 
   test('Mocker.use()/start() rollback failed batches and Mocker.unuse() scopes cleanup', { timeout: 5_000 }, async () => {

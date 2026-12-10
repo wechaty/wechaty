@@ -87,7 +87,8 @@ interface Watchdog {
 function watchdog (scope: LifecycleScope, options: WatchdogOptions): Watchdog {
   // Required here: validTimeout() accepts `undefined` because a lifecycle
   // deadline is optional, but a watchdog without one would fire at once.
-  if (options.timeoutMs === undefined) {
+  // Optional chaining: a JavaScript caller may omit `options` altogether.
+  if (options?.timeoutMs === undefined) {
     throw new GError('watchdog timeoutMs is required', { code: Code.InvalidArgument })
   }
   const timeoutMs = validTimeout('watchdog timeoutMs', options.timeoutMs)!

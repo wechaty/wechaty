@@ -93,7 +93,7 @@ contract('C-COMP-02.d', 'disarm() stops the countdown until the next feed()', {}
   assert.equal(lifecycle.state.kind, 'failed', 'armed again by the feed')
 })
 
-contract('C-COMP-02.e', 'a watchdog refuses an invalid timeoutMs, as a lifecycle deadline does (C-TIME-01), and an onTimeout other than `fail` or `recover`, with INVALID_ARGUMENT', {}, async ({ make }) => {
+contract('C-COMP-02.e', 'a watchdog refuses missing options, an invalid timeoutMs, as a lifecycle deadline does (C-TIME-01), and an onTimeout other than `fail` or `recover`, with INVALID_ARGUMENT', {}, async ({ make }) => {
   const refused: unknown[] = []
   let badAction: unknown
   const { lifecycle } = make({
@@ -107,6 +107,14 @@ contract('C-COMP-02.e', 'a watchdog refuses an invalid timeoutMs, as a lifecycle
           refused.push(error)
         }
       }
+      // A JavaScript caller that omitted the options altogether.
+      for (const options of [ undefined, null ]) {
+        try {
+          watchdog(scope, options as unknown as Parameters<typeof watchdog>[1])
+        } catch (error) {
+          refused.push(error)
+        }
+      }
       try {
         // A JavaScript caller's typo: there is no default to fall back on.
         watchdog(scope, { timeoutMs: 100, onTimeout: 'recovr' as 'recover', clock: new ManualClock() })
@@ -116,7 +124,7 @@ contract('C-COMP-02.e', 'a watchdog refuses an invalid timeoutMs, as a lifecycle
     },
   })
   await lifecycle.start()
-  assert.equal(refused.length, 6)
+  assert.equal(refused.length, 8)
   assert.ok(refused.every(error => errorCode(error) === Code.InvalidArgument))
   assert.equal(errorCode(badAction), Code.InvalidArgument)
   await shutdown(lifecycle)

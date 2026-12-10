@@ -335,21 +335,25 @@ contract('C-SCOPE-05.c', 'a late interrupt that throws is a cleanup error, and t
 
 contract('C-SCOPE-06.a', 'use() accepts AsyncDisposable and Disposable, releases them newest first, and refuses anything else', {}, async ({ make }) => {
   const log: string[] = []
-  let refused: unknown
+  const refused: unknown[] = []
   const { lifecycle } = make({
     onStart (scope) {
       scope.use({ [Symbol.asyncDispose]: async () => { log.push('async') } })
       scope.use({ [Symbol.dispose]: () => { log.push('sync') } })
-      try {
-        scope.use({} as Disposable)
-      } catch (error) {
-        refused = error
+      // The last two: a JavaScript caller's null or undefined.
+      for (const resource of [ {}, null, undefined ]) {
+        try {
+          scope.use(resource as unknown as Disposable)
+        } catch (error) {
+          refused.push(error)
+        }
       }
     },
   })
   await lifecycle.start()
   await lifecycle.stop()
-  assert.equal(errorCode(refused), Code.InvalidArgument)
+  assert.equal(refused.length, 3)
+  assert.ok(refused.every(error => errorCode(error) === Code.InvalidArgument))
   assert.deepEqual(log, [ 'sync', 'async' ])
 })
 

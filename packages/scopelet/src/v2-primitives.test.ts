@@ -689,6 +689,28 @@ test('a failed run refuses operations and condition writes with FAILED_PRECONDIT
   }
 })
 
+test('a failure value that cannot be normalized still retires the generation; its condition waits reject UNKNOWN with it as cause', async () => {
+  const hostile = function hostile () {}
+  Object.defineProperty(hostile, 'name', { get () { throw new Error('hostile getter') } })
+  assert.throws(() => GError.from(hostile), 'precondition: GError.from() throws on this value')
+  let fail!: (error: unknown) => void
+  const lifecycle = createLifecycle({ onStart: scope => { fail = error => scope.fail(error) } })
+  const ready = lifecycle.condition('ready')
+  await lifecycle.start()
+  const waiting = ready.wait()
+  fail(hostile)
+  await assert.rejects(waiting, (err: unknown) => {
+    assert.equal(GError.isGError(err) && err.code, Code.Unknown)
+    assert.equal((err as Error).cause, hostile)
+    return true
+  })
+  await lifecycle.whenState(state => state.kind === 'failed')
+  const state = lifecycle.state
+  assert.equal(state.kind === 'failed' && state.error, hostile)
+  await lifecycle.stop()
+  assert.equal(lifecycle.state.kind, 'stopped')
+})
+
 test('a failure wins over the owner\'s stop: refusals while a failed run drains, or after a failed stop(), are FAILED_PRECONDITION', async () => {
   // A failed generation drains in `stopping` while its cleanup runs; the
   // refusal must not read as the owner's cancellation, which consumers drop.

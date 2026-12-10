@@ -257,6 +257,20 @@ function refusal (state: LifecycleState, current: Generation | undefined, messag
 }
 
 /**
+ * The code a failure value carries, or `UNKNOWN` when normalizing it throws
+ * (a JavaScript caller may fail a generation with any value, such as one with a
+ * throwing getter). Retirement reads it while sealing: a throw there would skip
+ * the abort and leave the lifecycle stuck.
+ */
+function codeOf (error: unknown): Code {
+  try {
+    return GError.from(error).code
+  } catch {
+    return Code.Unknown
+  }
+}
+
+/**
  * Cleanup that has not finished: the state stays dirty until a `stop()`
  * completes it (C-CMD-10, C-CMD-13), so it is `FAILED_PRECONDITION`.
  */
@@ -677,12 +691,13 @@ class LifecycleEngine {
    * The error a condition wait rejects with when its generation retires first
    * (C-COND-04, D28): a failed generation passes its failure's code on, with the
    * failure as `cause`; any other retirement is the owner's cancellation.
+   * Called synchronously while sealing, so it must not throw (see {@link codeOf}).
    */
   #conditionRetired (generation: Generation): GError {
     const failure = generation.failure
     return failure
       ? new GError('the generation failed before the condition wait settled', {
-        code: GError.from(failure.error).code,
+        code: codeOf(failure.error),
         cause: failure.error,
       })
       : superseded('the generation retired before the condition wait settled')

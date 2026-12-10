@@ -237,7 +237,9 @@ function isPromiseLike (value: unknown): value is PromiseLike<unknown> {
 
 /** Build the disposer for a `use()`d resource, or throw an `INVALID_ARGUMENT` GError. */
 function disposerOf (resource: AsyncDisposable | Disposable): Release {
-  const candidate = resource as Partial<AsyncDisposable & Disposable>
+  // `?? {}`: a JavaScript caller's null or undefined must reach the
+  // INVALID_ARGUMENT below, not throw a native TypeError at the symbol lookup.
+  const candidate = (resource ?? {}) as Partial<AsyncDisposable & Disposable>
   const asyncDispose = candidate[Symbol.asyncDispose]
   if (typeof asyncDispose === 'function') {
     return () => asyncDispose.call(resource)

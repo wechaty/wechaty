@@ -60,7 +60,7 @@ contract('C-COND-04.a', 'a wait created before start() rejects with the failure\
   await flush()
   assert.equal(started.error, failure)
   assert.equal(waited.status, 'rejected')
-  assert.equal(errorCode(waited.error), GError.from(failure).code, 'D28: a failed generation passes its failure\'s code on')
+  assert.equal(errorCode(waited.error), Code.Unknown, 'D28: a failed generation passes its failure\'s code on; a plain Error is UNKNOWN')
   assert.equal((waited.error as Error).cause, failure)
 })
 
@@ -269,14 +269,15 @@ contract('C-COND-04.f', 'waits bound to a starting generation reject when restar
 })
 
 contract('C-COND-04.g', 'a run failure rejects its waits with the failure\'s code, cause = the failure (D28)', {}, async ({ make }) => {
-  const crash = new Error('crash')
+  // A coded failure, so a wait that always rejected UNKNOWN would fail here.
+  const crash = new GError('crash', { code: Code.Unavailable })
   let saved: LifecycleScope | undefined
   const subject = make({ onStart (scope) { saved = scope } })
   await subject.lifecycle.start()
   const waited = observe(subject.condition('ready').wait())
   saved!.fail(crash)
   await flush()
-  assert.equal(errorCode(waited.error), GError.from(crash).code)
+  assert.equal(errorCode(waited.error), Code.Unavailable)
   assert.equal((waited.error as Error).cause, crash)
 })
 
