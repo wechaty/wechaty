@@ -69,6 +69,13 @@ export interface WechatyTCKAdapter {
   friendSearchTarget?: { phone?: string; handle?: string; name?: string }
   /** Optional separate stranger target for inbound `FRIEND-03` on shared live bots. */
   inboundFriendTarget?: { phone?: string; handle?: string; name?: string }
-  /** Optional public/adapter room-invitation trigger for `ROOM-INV-01..02`. */
+  /**
+   * Optional trigger for `ROOM-INV-01..02`: the bot invites `contact` to `room`.
+   *
+   * Must send an invitation that the invitee accepts or declines (the accepter
+   * joins, the decliner does not), never add the contact directly. Resolves
+   * once the invitation is sent; the suites wait for `room-join` themselves.
+   * Without it both tests are skipped.
+   */
   inviteToRoom?: (room: Room, contact: Contact) => Promise<void>
 }
