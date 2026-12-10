@@ -13,8 +13,7 @@ The workflow starts accepting eligible events after merge. Configure the existin
 `ANTIGRAVITY_MODEL` is optional. Each authorized run uses the official
 Antigravity installer and pulls the official GitHub MCP Server's `latest` tag.
 Upstream updates take effect on the next run without a workflow edit.
-Automatic reviews request repository contents read, pull requests write, and
-issues write. Requested tasks inherit the repository installation grants.
+All authorized runs inherit the repository-scoped App installation grants. Actual grants and operation-specific restrictions require live validation.
 
 Before merging, let in-flight legacy runs finish and inventory active Huan reviews
 on open PRs. A review that depends on the previous reconciler may remain active
