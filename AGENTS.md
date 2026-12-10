@@ -45,6 +45,7 @@ Treat source comments as maintained architectural and behavioral contracts for f
 
 ## PR Collaboration & Multi-Agent Review
 
+- **Adaptive intelligence:** Let AI agents determine the appropriate reasoning depth, execution strategy, and verification effort based on task complexity and risk. Prefer native model defaults over custom effort-selection algorithms unless empirical evidence demonstrates a need for explicit control.
 - **Agent-owned outcomes:** Prefer natural-language goals and acceptance criteria over procedural orchestration when an AI agent can independently execute, verify, and recover using existing tools. Retain deterministic code for security boundaries, hard invariants, and demonstrated reliability gaps.
 - **Natural-language-first collaboration:** Prefer human-readable natural language, Markdown, and existing resource links over custom machine-readable markers or communication protocols. Introduce structured formats only when deterministic computation genuinely requires them.
 
