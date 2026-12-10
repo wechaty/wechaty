@@ -819,15 +819,18 @@ class MessageMixin extends MixinBase implements SayableSayer {
       return
     }
 
-    this.payload = await this.wechaty.puppet.messagePayload(this.id, admittedSignal)
+    // Published only after the room, talker and listener load: `isReady()`
+    // reads `payload`, so assigning it first would let a failed `ready()` leave
+    // a message whose next `ready()` skips that hydration.
+    const payload = await this.wechaty.puppet.messagePayload(this.id, admittedSignal)
 
-    let talkerId = this.payload.talkerId
+    let talkerId = payload.talkerId
     if (!talkerId) {
       /**
        * `fromId` is deprecated: this code block will be removed in v2.0
        */
-      if (this.payload.fromId) {
-        talkerId = this.payload.fromId
+      if (payload.fromId) {
+        talkerId = payload.fromId
       } else {
         throw new GError('no talkerId found for talker', { code: Code.Internal })
       }
@@ -837,14 +840,14 @@ class MessageMixin extends MixinBase implements SayableSayer {
       console.error(new Error().stack)
     }
 
-    const roomId = this.payload.roomId
+    const roomId = payload.roomId
 
-    let listenerId = this.payload.listenerId
-    if (!listenerId && this.payload.toId) {
+    let listenerId = payload.listenerId
+    if (!listenerId && payload.toId) {
       /**
        * `fromId` is deprecated: this code block will be removed in v2.0
        */
-      listenerId = this.payload.toId
+      listenerId = payload.toId
 
       log.warn('Message', 'ready() payload.listenerId should be set! See: https://github.com/wechaty/puppet/issues/187')
       console.error('Puppet: %s@%s', this.wechaty.puppet.name(), this.wechaty.puppet.version())
@@ -860,6 +863,8 @@ class MessageMixin extends MixinBase implements SayableSayer {
     if (listenerId) {
       await (this.wechaty.Contact as any).find({ id: listenerId }, admittedSignal)
     }
+
+    this.payload = payload
   }
 
   //       case WebMsgType.APP:

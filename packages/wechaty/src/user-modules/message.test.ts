@@ -170,5 +170,14 @@ test('Message.findAll() skips only vanished messages and rejects other failures'
   search.mock.mockImplementation(async () => [ 'kept', 'unavailable' ])
   await assert.rejects(wechaty.Message.findAll(), (e: unknown) => GError.hasCode(e, Code.Unavailable), 'a failed lookup rejects findAll()')
 
+  const failing = (wechaty.Message as any).load('talker-unavailable')
+  t.mock.method(puppet, 'messagePayload', async (id: string) => ({ id, talkerId: 'unavailable', text: id, timestamp: Date.now(), type: PUPPET.types.Message.Text }) as PUPPET.payloads.Message)
+  const contactPayload = t.mock.method(puppet, 'contactPayload', async () => { throw new GError('backend down', { code: Code.Unavailable }) })
+  await assert.rejects(failing.ready(), (e: unknown) => GError.hasCode(e, Code.Unavailable), 'a talker that fails to load rejects ready()')
+  assert.equal(failing.isReady(), false, 'a failed ready() leaves the message not ready, so the next ready() retries')
+  contactPayload.mock.mockImplementation(async (id: string) => ({ id, name: id, type: PUPPET.types.Contact.Individual }) as PUPPET.payloads.Contact)
+  await failing.ready()
+  assert.equal(failing.isReady(), true, 'the message is ready once its talker loads')
+
   assert.deepEqual(errors, [], 'a lookup with a caller never also emits')
 })
