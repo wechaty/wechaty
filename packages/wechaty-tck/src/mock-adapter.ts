@@ -3,12 +3,13 @@
  *
  * Why this module exists:
  * Centralizes TCK peer role lookups (`Anna`, `Dave`, `Iris`, `Ryan`, `Sara`),
- * reactive peer event handlers (`tck:squad-ping`, `tck:add-friend`), and
+ * reactive peer event handlers (`tck:squad-ping`, `tck:add-friend`), the
+ * outbound room-invitation trigger (`inviteToRoom`), and
  * `withWatchdog`-bounded `session.act()` execution so simulated presets only
  * define how their `Wechaty` + `TCKMockWorld` instance is constructed and disposed.
  */
 
-import { types, type Wechaty } from 'wechaty'
+import { types, type Contact, type Room, type Wechaty } from 'wechaty'
 
 import { invokeAdapterPrompt, withWatchdog } from './helpers.ts'
 import type { TCKMockWorld } from './mock-world.ts'
@@ -61,6 +62,25 @@ function attachTCKPeerListeners (bot: Wechaty, world: TCKMockWorld, signal: Abor
 }
 
 /**
+ * Sends `contact` an invitation to `room` from the bot, so the invitee decides
+ * whether to join (`ROOM-INV-01..02`).
+ *
+ * Wechaty's public `Room.add()` has no invite-only mode, so this uses the
+ * Puppet SPI's `roomAdd(roomId, contactId, inviteOnly = true)` on the room's
+ * own bot. On the `service` preset the call crosses the gRPC wire and the
+ * server-side `PuppetMock` delivers the invitation to the `TCKMockWorld`
+ * contact, whose behavior (`Anna` accepts, `Dave` ignores) decides the outcome.
+ * It must never fall back to a direct add: that would make the decliner join
+ * and turn the suite's negative check into a false failure, or hide a puppet
+ * that ignores `inviteOnly`.
+ *
+ * Resolves once the invitation is sent, not when it is accepted.
+ */
+async function inviteToRoom (room: Room, contact: Contact): Promise<void> {
+  await room.wechaty.puppet.roomAdd(room.id, contact.id, true)
+}
+
+/**
  * Builds a complete `WechatyTCKAdapter` around a simulated `Wechaty` +
  * `TCKMockWorld` runtime factory, keeping presets free of duplicated peer
  * protocol and `act()` boilerplate.
@@ -96,6 +116,7 @@ export function createSimulatedTCKAdapter (options: SimulatedTCKAdapterOptions):
     findInitiator: async (bot) => (await bot.Contact.find({ name: 'Iris' }))!,
     findResponder: async (bot) => (await bot.Contact.find({ name: 'Ryan' }))!,
     friendSearchTarget: { handle: 'sara_wx', name: 'Sara', phone: '+15550199' },
+    inviteToRoom,
     name: options.name,
     negativeObservationMs: 200,
     ...(options.teardown ? { teardown: options.teardown } : {}),
