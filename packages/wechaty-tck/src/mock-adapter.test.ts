@@ -9,7 +9,9 @@ import { test } from 'node:test'
 import { withWatchdog } from './helpers.ts'
 import mockPreset from './presets/mock.ts'
 
-test('inviteToRoom() sends an invitation and leaves joining to the invitee', async () => {
+// The whole test is bounded, not only the wait for the invitation: session
+// startup, the invite, the acceptance, the sync and the disposal can all stall.
+test('inviteToRoom() sends an invitation and leaves joining to the invitee', { timeout: 10_000 }, async () => {
   const inviteToRoom = mockPreset.inviteToRoom
   const findAccepter = mockPreset.findAccepter
   const findDecliner = mockPreset.findDecliner
