@@ -10,14 +10,14 @@
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
 
-import { getTCKConfig } from '../context.ts'
+import { createTCKSession, getTCKConfig } from '../context.ts'
 import { skipIfUnsupported, waitForMessage } from '../helpers.ts'
 
 describe('Wechaty TCK: MSG-TEXT', () => {
   test('[MSG-TEXT-01] Bot sends tck:ding -> responder replies tck:dong', async (t) => {
     await skipIfUnsupported(t, async () => {
       const cfg = getTCKConfig()
-      await using session = await cfg.createSession()
+      await using session = await createTCKSession()
       const peer = await cfg.findResponder(session.bot)
       const ac = new AbortController()
       const dongFuture = waitForMessage(session.bot, {
@@ -50,7 +50,7 @@ describe('Wechaty TCK: MSG-TEXT', () => {
         t.skip('findInitiator not configured')
         return
       }
-      await using session = await cfg.createSession()
+      await using session = await createTCKSession()
       const initiator = await cfg.findInitiator(session.bot)
       const ac = new AbortController()
       const inboundFuture = waitForMessage(session.bot, {

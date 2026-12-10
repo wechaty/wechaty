@@ -9,13 +9,13 @@
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
 
-import { getTCKConfig } from '../context.ts'
+import { createTCKSession, getTCKConfig } from '../context.ts'
 import { captureBotError, skipIfUnsupported } from '../helpers.ts'
 
 describe('Wechaty TCK: CONTACT', () => {
   test('[CONTACT-01] Contact.find() & Contact.findAll() locate responder', async (t) => {
     await skipIfUnsupported(t, async () => {
-      await using session = await getTCKConfig().createSession()
+      await using session = await createTCKSession()
       const responder = await getTCKConfig().findResponder(session.bot)
       const found = await session.bot.Contact.find({ id: responder.id })
       assert.ok(found)
@@ -27,7 +27,7 @@ describe('Wechaty TCK: CONTACT', () => {
 
   test('[CONTACT-02] Contact alias & phone read/write', async (t) => {
     await skipIfUnsupported(t, async () => {
-      await using session = await getTCKConfig().createSession()
+      await using session = await createTCKSession()
       const responder = await getTCKConfig().findResponder(session.bot)
       const origAlias = await responder.alias()
       const origPhones = await responder.phone()
@@ -46,7 +46,7 @@ describe('Wechaty TCK: CONTACT', () => {
 
   test('[CONTACT-03] Tag CRUD (get, add, tags, remove)', async (t) => {
     await skipIfUnsupported(t, async () => {
-      await using session = await getTCKConfig().createSession()
+      await using session = await createTCKSession()
       const responder = await getTCKConfig().findResponder(session.bot)
       const tag = await session.bot.Tag.get('tck-vip')
       const hadTag = (await captureBotError(session.bot, () => responder.tags())).some((item) => item.id === tag.id)

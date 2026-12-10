@@ -12,7 +12,7 @@ import { describe, test } from 'node:test'
 
 import { types } from 'wechaty'
 
-import { getTCKConfig } from '../context.ts'
+import { createTCKSession, getTCKConfig } from '../context.ts'
 import { skipIfUnsupported, waitForFriendshipConfirm } from '../helpers.ts'
 
 function toSingleSearchQuery (target: { phone?: string; handle?: string }): { phone: string } | { handle: string } {
@@ -29,7 +29,7 @@ describe('Wechaty TCK: FRIEND', () => {
         t.skip('friendSearchTarget not configured')
         return
       }
-      await using session = await cfg.createSession()
+      await using session = await createTCKSession()
       const contact = await session.bot.Friendship.search(toSingleSearchQuery(cfg.friendSearchTarget))
       assert.ok(contact, 'Friendship.search() returns matching contact')
       if (cfg.friendSearchTarget.name) {
@@ -45,7 +45,7 @@ describe('Wechaty TCK: FRIEND', () => {
         t.skip('friendSearchTarget not configured')
         return
       }
-      await using session = await cfg.createSession()
+      await using session = await createTCKSession()
       const target = await session.bot.Friendship.search(toSingleSearchQuery(cfg.friendSearchTarget))
       assert.ok(target)
       const ac = new AbortController()
@@ -76,7 +76,7 @@ describe('Wechaty TCK: FRIEND', () => {
         t.skip('inboundFriendTarget / friendSearchTarget not configured')
         return
       }
-      await using session = await cfg.createSession()
+      await using session = await createTCKSession()
       const ac = new AbortController()
       let expectedContactId: string | undefined
       const confirmDone = new Promise<void>((resolve, reject) => {
@@ -116,7 +116,7 @@ describe('Wechaty TCK: FRIEND', () => {
         t.skip('findDecliner not configured')
         return
       }
-      await using session = await cfg.createSession()
+      await using session = await createTCKSession()
       const decliner = await cfg.findDecliner(session.bot)
       let confirmed = false
       const ac = new AbortController()

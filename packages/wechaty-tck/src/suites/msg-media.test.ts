@@ -13,7 +13,7 @@ import { describe, test } from 'node:test'
 import { FileBox } from 'file-box'
 import { types } from 'wechaty'
 
-import { getTCKConfig } from '../context.ts'
+import { createTCKSession, getTCKConfig } from '../context.ts'
 import { skipIfUnsupported } from '../helpers.ts'
 
 const PNG_1X1_BASE64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII='
@@ -21,7 +21,7 @@ const PNG_1X1_BASE64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR4
 describe('Wechaty TCK: MSG-MEDIA & ACTIONS', () => {
   test('[MSG-MEDIA-01] Send FileBox attachment and verify downloaded bytes', async (t) => {
     await skipIfUnsupported(t, async () => {
-      await using session = await getTCKConfig().createSession()
+      await using session = await createTCKSession()
       const responder = await getTCKConfig().findResponder(session.bot)
       const fileBox = FileBox.fromBase64(btoa('tck-attachment'), 'tck-doc.txt')
       const msg = await responder.say(fileBox)
@@ -44,7 +44,7 @@ describe('Wechaty TCK: MSG-MEDIA & ACTIONS', () => {
 
   test('[MSG-MEDIA-02] Send FileBox image and verify non-empty artwork bytes', async (t) => {
     await skipIfUnsupported(t, async () => {
-      await using session = await getTCKConfig().createSession()
+      await using session = await createTCKSession()
       const responder = await getTCKConfig().findResponder(session.bot)
       const imageBox = FileBox.fromBase64(PNG_1X1_BASE64, 'tck-pixel.png')
       const imgMsg = await responder.say(imageBox)
@@ -67,7 +67,7 @@ describe('Wechaty TCK: MSG-MEDIA & ACTIONS', () => {
 
   test('[MSG-CARD-01] Send UrlLink card', async (t) => {
     await skipIfUnsupported(t, async () => {
-      await using session = await getTCKConfig().createSession()
+      await using session = await createTCKSession()
       const responder = await getTCKConfig().findResponder(session.bot)
       const urlLink = new session.bot.UrlLink({
         description: 'Wechaty TCK',
@@ -87,7 +87,7 @@ describe('Wechaty TCK: MSG-MEDIA & ACTIONS', () => {
 
   test('[MSG-CARD-02] Send Location card', async (t) => {
     await skipIfUnsupported(t, async () => {
-      await using session = await getTCKConfig().createSession()
+      await using session = await createTCKSession()
       const responder = await getTCKConfig().findResponder(session.bot)
       const location = new session.bot.Location({
         accuracy: 10,
@@ -113,7 +113,7 @@ describe('Wechaty TCK: MSG-MEDIA & ACTIONS', () => {
         t.skip('findAccepter not configured')
         return
       }
-      await using session = await cfg.createSession()
+      await using session = await createTCKSession()
       const responder = await cfg.findResponder(session.bot)
       const accepter = await cfg.findAccepter(session.bot)
 
@@ -166,7 +166,7 @@ describe('Wechaty TCK: MSG-MEDIA & ACTIONS', () => {
   test('[MSG-ACT-02] msg.recall() + toRecalled()', async (t) => {
     await skipIfUnsupported(t, async () => {
       const cfg = getTCKConfig()
-      await using session = await cfg.createSession()
+      await using session = await createTCKSession()
       const responder = await cfg.findResponder(session.bot)
 
       const sent = await responder.say('tck:recall-me')

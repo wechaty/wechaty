@@ -10,7 +10,7 @@
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
 
-import { getTCKConfig } from '../context.ts'
+import { createTCKSession, getTCKConfig } from '../context.ts'
 import { skipIfUnsupported } from '../helpers.ts'
 
 describe('Wechaty TCK: ROOM', () => {
@@ -21,7 +21,7 @@ describe('Wechaty TCK: ROOM', () => {
         t.skip('findAccepter not configured')
         return
       }
-      await using session = await cfg.createSession()
+      await using session = await createTCKSession()
       const responder = await cfg.findResponder(session.bot)
       const accepter = await cfg.findAccepter(session.bot)
       const room = await session.bot.Room.create([responder, accepter], 'TCK Squad')
@@ -61,7 +61,7 @@ describe('Wechaty TCK: ROOM', () => {
         return
       }
       const inviteToRoom = cfg.inviteToRoom
-      await using session = await cfg.createSession()
+      await using session = await createTCKSession()
       const responder = await cfg.findResponder(session.bot)
       const accepter = await cfg.findAccepter(session.bot)
       const initiator = await cfg.findInitiator(session.bot)
@@ -97,7 +97,7 @@ describe('Wechaty TCK: ROOM', () => {
         return
       }
       const inviteToRoom = cfg.inviteToRoom
-      await using session = await cfg.createSession()
+      await using session = await createTCKSession()
       const responder = await cfg.findResponder(session.bot)
       const decliner = await cfg.findDecliner(session.bot)
       const secondPeer = cfg.findInitiator
@@ -139,7 +139,7 @@ describe('Wechaty TCK: ROOM', () => {
         t.skip('findInitiator not configured')
         return
       }
-      await using session = await cfg.createSession()
+      await using session = await createTCKSession()
       const initiator = await cfg.findInitiator(session.bot)
       const ac = new AbortController()
       let invitedTopic: string | undefined

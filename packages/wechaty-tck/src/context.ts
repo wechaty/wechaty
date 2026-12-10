@@ -1,44 +1,45 @@
 /**
- * Global TCK adapter registry (`setTCKConfig` / `getTCKConfig`).
+ * Global TCK adapter registry (`setTCKConfig` / `getTCKConfig`) and the
+ * session factory the suites use (`createTCKSession`).
  *
  * Why this module exists:
  * Allows flat `node:test` suite files (`src/suites/*.test.ts`) to resolve the
  * active `WechatyTCKAdapter` without wrapper boilerplate, defaulting to
  * `mockPreset` when run directly via `node --test`, `deno test`, or Chromium.
  *
- * The registered adapter is wrapped so every session's bot is watched by the
- * unexpected-error ledger (`./unexpected-errors.ts`, RFC #3315 C1). The wrapper
- * inherits from the adapter and overrides only `createSession()`, so
- * class-based adapters keep their methods and `this`.
+ * The registered adapter is stored and returned unchanged: adapters are user
+ * code (class instances with `#private` state, frozen objects), so the registry
+ * never wraps or mutates them. Suites open sessions with `createTCKSession()`,
+ * which also hands each session's bot to the unexpected-error ledger
+ * (`./unexpected-errors.ts`, RFC #3315 C1).
  */
 
 import mockPreset from './presets/mock.ts'
-import type { WechatyTCKAdapter } from './types.ts'
+import type { WechatyTCKAdapter, WechatyTCKSession } from './types.ts'
 import { watchUnexpectedErrors } from './unexpected-errors.ts'
 
-/** Returns `adapter` with `createSession()` also watching each session's bot for unexpected errors. */
-function withUnexpectedErrorLedger (adapter: WechatyTCKAdapter): WechatyTCKAdapter {
-  const wrapped: WechatyTCKAdapter = Object.create(adapter)
-  wrapped.createSession = async (options) => {
-    const session = await adapter.createSession(options)
-    watchUnexpectedErrors(session.bot)
-    return session
-  }
-  return wrapped
-}
-
-let activeConfig: WechatyTCKAdapter = withUnexpectedErrorLedger(mockPreset)
+let activeConfig: WechatyTCKAdapter = mockPreset
 
 /** Sets the active `WechatyTCKAdapter` for subsequent TCK suites. */
 export function setTCKConfig (adapter: WechatyTCKAdapter): void {
-  activeConfig = withUnexpectedErrorLedger(adapter)
+  activeConfig = adapter
+}
+
+/** Returns the active `WechatyTCKAdapter` (defaults to `PuppetMock`), exactly as registered. */
+export function getTCKConfig (): WechatyTCKAdapter {
+  return activeConfig
 }
 
 /**
- * Returns the active `WechatyTCKAdapter` (defaults to `PuppetMock`). It
- * inherits every property of the adapter passed to `setTCKConfig()`, with
- * `createSession()` wrapped to watch for unexpected bot errors.
+ * Opens a session from the active adapter (`adapter.createSession(options)`,
+ * called on the adapter itself) and starts watching its bot for unexpected
+ * `error` events. Suites use this instead of calling `createSession()`
+ * directly, so every session counts towards the scorecard.
  */
-export function getTCKConfig (): WechatyTCKAdapter {
-  return activeConfig
+export async function createTCKSession (
+  options?: { autoLogin?: boolean },
+): Promise<WechatyTCKSession> {
+  const session = await activeConfig.createSession(options)
+  watchUnexpectedErrors(session.bot)
+  return session
 }

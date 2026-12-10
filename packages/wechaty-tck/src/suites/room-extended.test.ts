@@ -9,7 +9,7 @@
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
 
-import { getTCKConfig } from '../context.ts'
+import { createTCKSession, getTCKConfig } from '../context.ts'
 import { skipIfUnsupported } from '../helpers.ts'
 
 describe('Wechaty TCK: ROOM EXTENDED', () => {
@@ -20,7 +20,7 @@ describe('Wechaty TCK: ROOM EXTENDED', () => {
         t.skip('findAccepter not configured')
         return
       }
-      await using session = await cfg.createSession()
+      await using session = await createTCKSession()
       const responder = await cfg.findResponder(session.bot)
       const accepter = await cfg.findAccepter(session.bot)
       const room = await session.bot.Room.create([responder, accepter], 'TCK Mention Room')
@@ -51,7 +51,7 @@ describe('Wechaty TCK: ROOM EXTENDED', () => {
         t.skip('supportsRoomTopic disabled by adapter')
         return
       }
-      await using session = await cfg.createSession()
+      await using session = await createTCKSession()
       const responder = await cfg.findResponder(session.bot)
       const accepter = await cfg.findAccepter(session.bot)
       const room = await session.bot.Room.create([responder, accepter], 'TCK Meta Room')
@@ -89,7 +89,7 @@ describe('Wechaty TCK: ROOM EXTENDED', () => {
         t.skip('findAccepter not configured')
         return
       }
-      await using session = await cfg.createSession()
+      await using session = await createTCKSession()
       const responder = await cfg.findResponder(session.bot)
       const accepter = await cfg.findAccepter(session.bot)
       const room = await session.bot.Room.create([responder, accepter], 'TCK Mod Room')

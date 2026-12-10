@@ -16,11 +16,13 @@
  *   capturing errors on that bot (`captureBotError()`) is the test's own
  *   result, not an unexpected one.
  * - A report grouped by GError code and message (`unexpectedErrorReport()`).
+ *   It covers the whole process: the CLI reads it once, after every suite ran.
  *
  * Boundaries: portable (no `node:*`), so the suites keep running under
- * Node.js, Deno and Chromium. Errors a bot emits before its adapter's
- * `createSession()` resolves are not seen, because the ledger only learns
- * about a bot from the session.
+ * Node.js, Deno and Chromium. Bots are registered by `createTCKSession()` in
+ * `./context.ts`; errors a bot emits before its adapter's `createSession()`
+ * resolves are not seen, because the ledger only learns about a bot from the
+ * session.
  */
 
 import { Code } from 'gerror'
@@ -89,6 +91,10 @@ export function watchUnexpectedErrors (bot: Wechaty): void {
  * Runs `fn` with a capture window open on `bot`: `error` events it emits in
  * the meantime belong to the caller and are not counted as unexpected.
  * Windows nest, and the window closes when `fn` settles, also on rejection.
+ *
+ * Only errors emitted while `fn` is pending are covered: an error that the
+ * captured call causes later (after `fn` settled) counts as unexpected. C1's
+ * enforced step decides whether that needs a longer window.
  */
 export async function expectingErrors<T> (bot: Wechaty, fn: () => Promise<T>): Promise<T> {
   captureDepth.set(bot, (captureDepth.get(bot) ?? 0) + 1)
@@ -106,9 +112,4 @@ export function unexpectedErrorReport (): UnexpectedErrorReport {
     count: snapshot.reduce((total, group) => total + group.count, 0),
     groups: snapshot,
   }
-}
-
-/** Forgets every counted error; bots stay watched. For tests of the ledger itself. */
-export function resetUnexpectedErrors (): void {
-  groups.clear()
 }
