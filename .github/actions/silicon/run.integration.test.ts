@@ -26,7 +26,7 @@ for (const failure of ['', 'agent', 'auth']) {
         if [ "$1" = mcp ]; then exit 0; fi
         printf '%s\\n' "$@" > "$ARGUMENTS"
         mkdir -p "$HOME/.gemini"; printf private > "$HOME/.gemini/private"
-        printf sensitive-session-output
+        printf '%s\\n' '{"event":"init","init":{"tools":["test"],"permission_mode":"always-proceed","secret":"sensitive-session-output"}}' '{"event":"result","result":{"status":"SUCCESS","duration_seconds":1,"num_turns":1,"response":"sensitive-session-output"}}'
         if [ "$FAILURE" = agent ]; then exit 7; fi`,
     }
     for (const [name, body] of Object.entries(commands)) writeFileSync(join(bin, name), '#!/bin/bash\n' + body + '\n', { mode: 0o755 })
@@ -45,7 +45,7 @@ for (const failure of ['', 'agent', 'auth']) {
         },
       })
       assert.ifError(result.error)
-      assert.equal(result.status, failure ? 1 : 0)
+      assert.equal(result.status, failure === 'agent' ? 7 : failure ? 1 : 0)
       assert.deepEqual(readdirSync(temp), [])
       assert.doesNotMatch(result.stdout + result.stderr, /subscription-test-secret|sensitive-session-output|installation-test-token/)
       if (failure === 'auth') {
@@ -53,6 +53,10 @@ for (const failure of ['', 'agent', 'auth']) {
       } else {
         const args = readFileSync(join(root, 'arguments'), 'utf8')
         assert.match(args, /--dangerously-skip-permissions/)
+        assert.match(args, /--output-format\nstream-json/)
+        assert.doesNotMatch(args, /--print-timeout/)
+        assert.match(result.stdout, /"tool_count":1/)
+        assert.match(result.stdout, /"duration_seconds":1/)
         assert.match(args, /Original HEAD: head/)
         assert.match(args, /https:\/\/github\.com\/owner\/repo\/actions\/runs\/123\/attempts\/1/)
         assert.match(args, /review \$\(false\)/)
