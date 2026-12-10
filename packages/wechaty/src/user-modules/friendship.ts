@@ -295,9 +295,10 @@ class FriendshipMixin extends MixinBase implements Accepter {
         await retryPolicy.execute(doSync, signal)
 
       } catch (e) {
-        this.wechaty.emitError(e)
+        // Not reported here: the final sync below decides the outcome. It
+        // resolves `accept()` once the contact is in sync, or rejects with its
+        // own error (ERRORS.md rule 6: reject, never emit).
         log.warn('Friendship', 'accept() contact %s not ready because of %s', contact, (e && (e as Error).message) || e)
-        // console.error(e)
       }
 
       if (signal.aborted) {

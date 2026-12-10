@@ -105,31 +105,17 @@ class RoomInvitationMixin extends wechatifyMixinBase() implements Accepter {
    *   }
    * }
    * .start()
-   * @throws {GError} `CANCELLED` if the puppet is stopping or stopped;
+   * @throws {GError} the puppet's error, with its code, when it does not accept
+   *   the invitation; `CANCELLED` if the puppet is stopping or stopped;
    *   `FAILED_PRECONDITION` if it never started or failed. In-flight calls
    *   drain before `stop()` completes.
    */
   async accept (): Promise<void> {
     log.verbose('RoomInvitation', 'accept()')
 
-    return this.wechaty.puppet.operation(async signal => {
-      try {
-        await this.wechaty.puppet.roomInvitationAccept(this.id)
-
-        const inviter = await this.inviter(signal)
-        const topic   = await this.topic(signal)
-
-        log.verbose('RoomInvitation', 'accept() with room(%s) & inviter(%s) ready()',
-          topic,
-          inviter,
-        )
-      } catch (e) {
-        this.wechaty.emitError(e)
-        log.warn('RoomInvitation', 'accept() rejection: %s',
-          (e && (e as Error).message) || e,
-        )
-      }
-    })
+    // Resolves once the puppet accepts: nothing after that may reject, or a
+    // caller would retry an invitation that already joined the room.
+    return this.wechaty.puppet.operation(() => this.wechaty.puppet.roomInvitationAccept(this.id))
   }
 
   /**

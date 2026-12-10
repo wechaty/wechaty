@@ -2,6 +2,7 @@
  * `PuppetService`: client-side `wechaty-puppet` implementation connecting
  * to a remote puppet service over ConnectRPC and standard gRPC.
  */
+import { Code, GError } from 'gerror'
 import type { LifecycleClock, LifecycleScope } from 'scopelet'
 import * as PUPPET from 'wechaty-puppet'
 
@@ -61,9 +62,10 @@ class PuppetService extends PUPPET.Puppet {
   private authQueue: Promise<void> = Promise.resolve()
 
   protected _grpcManager?: GrpcManager
+  /** The connection to the service; throws `FAILED_PRECONDITION` before `start()` or after `stop()`. */
   get grpcManager (): GrpcManager {
     if (!this._grpcManager) {
-      throw new Error('no grpc manager')
+      throw new GError('no grpc manager: the puppet is not started', { code: Code.FailedPrecondition })
     }
     return this._grpcManager
   }
@@ -311,10 +313,26 @@ class PuppetService extends PUPPET.Puppet {
     }
   }
 
+  /**
+   * Sends `ding` to the service and returns at once: the answer arrives as a
+   * `dong` event. `ding()` returns `void`, so no caller awaits the RPC; its
+   * rejection (a `GError` with the service's code) is emitted on `error`
+   * (ERRORS.md rule 6), and only logged when nothing listens for `error`.
+   * `CANCELLED` is not a failure and is never emitted. Throws
+   * `FAILED_PRECONDITION` synchronously when the puppet is not started.
+   */
   override ding (data: string): void {
     log.silly('PuppetService', 'ding(%s)', data)
     this.grpcManager.client.ding({ data: data || '' }).catch(error => {
-      log.error('PuppetService', 'ding() rejection: %s', error)
+      if (GError.hasCode(error, Code.Cancelled)) {
+        log.verbose('PuppetService', 'ding() cancelled: %s', error)
+        return
+      }
+      try {
+        this.emit('error', error)
+      } catch {
+        log.error('PuppetService', 'ding() rejection: %s', error)
+      }
     })
   }
 

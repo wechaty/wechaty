@@ -11,19 +11,23 @@ import { PuppetMock }   from 'wechaty-puppet-mock'
 
 import { Wechaty } from '../wechaty/mod.ts'
 
-test('Tag.add() and Tag.remove() reject with the puppet error code', { timeout: 10_000 }, async t => {
+test('Tag.add(), Tag.remove() and Tag.delete() reject with the puppet error code and emit nothing', { timeout: 10_000 }, async t => {
   const puppet = new PuppetMock()
   const wechaty = new Wechaty({ puppet })
-  wechaty.addEventListener('error', () => {})
+  const errors: unknown[] = []
+  wechaty.addEventListener('error', ({ detail }) => { errors.push(detail) })
   await wechaty.start()
   t.after(() => wechaty.stop())
 
   const notFound = async () => { throw new GError('no such tag', { code: Code.NotFound }) }
   t.mock.method(puppet, 'tagContactAdd', notFound)
   t.mock.method(puppet, 'tagContactRemove', notFound)
+  t.mock.method(puppet, 'tagContactDelete', notFound)
 
   const tag = await wechaty.Tag.get('tag-id')
   const contact = (wechaty.Contact as any).load('contact-id')
   await assert.rejects(tag.add(contact), (e: unknown) => GError.hasCode(e, Code.NotFound))
   await assert.rejects(tag.remove(contact), (e: unknown) => GError.hasCode(e, Code.NotFound))
+  await assert.rejects(wechaty.Tag.delete(tag), (e: unknown) => GError.hasCode(e, Code.NotFound))
+  assert.deepEqual(errors, [], 'the caller owns the failure (ERRORS.md rule 6)')
 })

@@ -243,25 +243,21 @@ test('Wechaty start() loads default MemoryCard when options.memory is omitted', 
   await bot.stop()
 })
 
-test('Wechaty ding() routes errors through error event when puppet ding throws', async () => {
+test('Wechaty ding() throws the puppet error to its caller and does not emit it', async () => {
   class DingFailingPuppet extends PuppetMock {
     override ding (): void {
-      throw new Error('deliberate ding error')
+      throw new GError('deliberate ding error', { code: Code.Unavailable })
     }
   }
 
   const puppet = new DingFailingPuppet()
   const bot = new Wechaty({ puppet })
 
-  let receivedError: Error | undefined
-  bot.addEventListener('error', (event) => {
-    receivedError = (event.detail as any)?.gerror || event.detail
-  })
+  const errors: unknown[] = []
+  bot.addEventListener('error', ({ detail }) => { errors.push(detail) })
 
-  // ding() should not crash synchronously
-  assert.doesNotThrow(() => bot.ding('ping'))
-  assert.ok(receivedError, 'error should have been routed through error event')
-  assert.match(String(receivedError), /deliberate ding error/)
+  assert.throws(() => bot.ding('ping'), (e: unknown) => GError.hasCode(e, Code.Unavailable))
+  assert.deepEqual(errors, [], 'the caller owns the failure (ERRORS.md rule 6)')
 })
 
 test('Wechaty lifecycle: legacy events follow state transitions across start, reset, and stop', async () => {

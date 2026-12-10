@@ -198,22 +198,6 @@ export class IoClient {
 
   private async onMessage (msg: Message) {
     log.verbose('IoClient', 'onMessage(%s)', msg)
-
-    // const from = m.from()
-    // const to = m.to()
-    // const content = m.toString()
-    // const room = m.room()
-
-    // log.info('Bot', '%s<%s>:%s'
-    //               , (room ? '['+room.topic()+']' : '')
-    //               , from.name()
-    //               , m.toStringDigest()
-    //         )
-
-    // if (/^wechaty|chatie|botie/i.test(m.text()) && !m.self()) {
-    //   await m.say('https://www.chatie.io')
-    //     .then(_ => log.info('Bot', 'REPLIED to magic word "chatie"'))
-    // }
   }
 
 }

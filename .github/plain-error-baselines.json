@@ -4,7 +4,7 @@
   "wechaty-puppet": 9,
   "wechaty-puppet-mock": 20,
   "wechaty-grpc": 3,
-  "wechaty-puppet-service": 29,
-  "wechaty": 9,
+  "wechaty-puppet-service": 28,
+  "wechaty": 8,
   "wechaty-tck": 1
 }
