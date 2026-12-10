@@ -25,13 +25,18 @@ printf '\nIdentity: %s\nMode: %s\nTarget: %s\nRequest: %s\nOriginal HEAD: %s\nOr
   "$AGENT_NAME" "$MODE" "$TARGET_URL" "$REQUEST_URL" "$HEAD_SHA" "$BASE_SHA" "$TASK" "$EXTRA_PROMPT" >> "$private_dir/prompt.md"
 printf '\nExecution: %s/%s/actions/runs/%s/attempts/%s\n' \
   "${GITHUB_SERVER_URL:-https://github.com}" "$GITHUB_REPOSITORY" "${GITHUB_RUN_ID:-}" "${GITHUB_RUN_ATTEMPT:-}" >> "$private_dir/prompt.md"
-set -- --dangerously-skip-permissions --print-timeout 39m
+set -- --dangerously-skip-permissions --output-format stream-json
 if [[ -n "${ANTIGRAVITY_MODEL:-}" ]]; then set -- "$@" --model "$ANTIGRAVITY_MODEL"; fi
 echo 'Starting Antigravity task.'
-if timeout --kill-after=15s 40m agy "$@" \
-  -p "$(cat "$private_dir/prompt.md")" > "$private_dir/agent.out" 2> "$private_dir/agent.err"; then
+rc=0
+timeout --kill-after=15s 40m agy "$@" \
+  -p "$(cat "$private_dir/prompt.md")" > "$private_dir/agent.out" 2> "$private_dir/agent.err" || rc=$?
+# Publish only bounded native metadata, never arbitrary agent text or tool results.
+jq -Rrc 'fromjson? | select(.event=="init" or .event=="result") | if .event=="init" then {event,tool_count:(.init.tools|length),permission_mode:(.init.permission_mode|if .=="always-proceed" or .=="request-review" then . else "other" end)} else {event,status:(.result.status|if .=="SUCCESS" or .=="ERROR" then . else "other" end),duration_seconds:(.result.duration_seconds|numbers),num_turns:(.result.num_turns|numbers)} end' "$private_dir/agent.out" || echo '::warning::Native diagnostic metadata unavailable.'
+echo "Antigravity process exit: $rc"
+if [[ "$rc" == 0 ]]; then
   echo 'Agent process completed. Inspect native GitHub activity for engineering results.' >> "$GITHUB_STEP_SUMMARY"
 else
-  echo '::error::Agent failed. Inspect GitHub activity before retrying; private session output is not published.'
-  exit 1
+  echo '::error::Agent process failed. Inspect native diagnostics and GitHub activity before retrying.'
+  exit "$rc"
 fi
