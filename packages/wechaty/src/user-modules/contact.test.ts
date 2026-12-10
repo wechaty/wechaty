@@ -140,3 +140,35 @@ test('Contact.find() resolves undefined only for NOT_FOUND, and findAll() skips 
 
   assert.deepEqual(errors, [], 'a lookup with a caller never also emits')
 })
+
+test('ContactSelf.find() rejects real failures instead of resolving undefined', { timeout: 10_000 }, async t => {
+  const puppet = new PuppetMock()
+  const wechaty = new Wechaty({ puppet })
+  await wechaty.start()
+  t.after(() => wechaty.stop())
+
+  const [ user, friend ] = puppet.mocker.createContacts(2) as [ typeof puppet.mocker.ContactMock.prototype, typeof puppet.mocker.ContactMock.prototype ]
+  await puppet.mocker.login(user)
+
+  t.mock.method(puppet, 'contactPayload', async () => { throw new GError('backend down', { code: Code.Unavailable }) })
+  await assert.rejects(wechaty.ContactSelf.find({ id: friend.id }), (e: unknown) => GError.hasCode(e, Code.Unavailable))
+})
+
+test('ContactSelf.find() resolves undefined when the puppet logs out before the bot notices', { timeout: 10_000 }, async t => {
+  const puppet = new PuppetMock()
+  const wechaty = new Wechaty({ puppet })
+  await wechaty.start()
+  t.after(() => wechaty.stop())
+
+  const [ user ] = puppet.mocker.createContacts(1) as [ typeof puppet.mocker.ContactMock.prototype ]
+  await puppet.mocker.login(user)
+
+  // The bot's login state lags the puppet's while the bridge handles `logout`.
+  Object.defineProperty(wechaty, 'isLoggedIn', { configurable: true, get: () => true })
+  t.after(() => { Reflect.deleteProperty(wechaty, 'isLoggedIn') })
+  await puppet.logout()
+  assert.equal(puppet.isLoggedIn, false)
+
+  assert.equal(await wechaty.ContactSelf.find({ id: user.id }), undefined, 'no self once the puppet is logged out, and no FAILED_PRECONDITION')
+})
+

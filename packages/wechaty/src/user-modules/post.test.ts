@@ -96,3 +96,29 @@ test('Post.find() resolves undefined only for NOT_FOUND', { timeout: 10_000 }, a
   assert.equal(await wechaty.Post.find({ id: 'gone' }), undefined, 'a missing post is undefined')
   await assert.rejects(wechaty.Post.find({ id: 'unavailable' }), (e: unknown) => GError.hasCode(e, Code.Unavailable), 'any other failure rejects')
 })
+
+test('Post.findAll() skips only vanished posts and rejects other failures', { timeout: 10_000 }, async t => {
+  const puppet = new PuppetMock()
+  const wechaty = new Wechaty({ puppet })
+  const errors: unknown[] = []
+  wechaty.addEventListener('error', ({ detail }) => { errors.push(detail) })
+  await wechaty.start()
+  t.after(() => wechaty.stop())
+
+  const search = t.mock.method(puppet, 'postSearch', async () => ({ response: [ 'kept', 'gone' ] }))
+  t.mock.method(puppet, 'postPayload', async (id: string) => {
+    if (id === 'gone') { throw new GError('gone', { code: Code.NotFound }) }
+    if (id === 'unavailable') { throw new GError('backend down', { code: Code.Unavailable }) }
+    return { contactId: 'author', counter: {}, id, sayableList: [], timestamp: Date.now() } as PUPPET.payloads.PostServer
+  })
+
+  const [ postList ] = await wechaty.Post.findAll({})
+  assert.deepEqual(postList.map(p => p.id), [ 'kept' ], 'a post that vanished after the search is skipped')
+  search.mock.mockImplementation(async () => ({ response: [ 'kept', 'unavailable' ] }))
+  await assert.rejects(wechaty.Post.findAll({}), (e: unknown) => GError.hasCode(e, Code.Unavailable), 'a failed lookup rejects findAll()')
+  search.mock.mockImplementation(async () => { throw new GError('backend down', { code: Code.Unavailable }) })
+  await assert.rejects(wechaty.Post.findAll({}), (e: unknown) => GError.hasCode(e, Code.Unavailable), 'a failed search rejects findAll()')
+
+  assert.deepEqual(errors, [], 'a lookup with a caller never also emits')
+})
+
