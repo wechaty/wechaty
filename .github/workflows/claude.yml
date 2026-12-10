@@ -45,16 +45,9 @@ jobs:
       cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 50
-    permissions:
-      actions: write
-      checks: write
-      contents: write
-      deployments: write
-      id-token: write
-      issues: write
-      packages: write
-      pull-requests: write
-      statuses: write
+    # Maximum workflow token grants; includes OIDC id-token: write.
+    # The separately issued Claude App token has its own permission ceiling.
+    permissions: write-all
     steps:
       - name: Resolve Claude effort
         id: effort
@@ -136,11 +129,13 @@ jobs:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           classify_inline_comments: false
           show_full_output: true
+          # Default App grants already include contents, issues and pull requests.
+          # https://github.com/anthropics/claude-code-action/blob/main/docs/configuration.md#additional-permissions-for-cicd-integration
           additional_permissions: |
             actions: read
-            contents: write
-            pull_requests: write
-            issues: write
+            checks: read
+            discussions: write
+            workflows: write
           claude_args: |
             --effort ${{ steps.effort.outputs.level }}
             --tools default
@@ -203,16 +198,9 @@ jobs:
       cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 50
-    permissions:
-      actions: write
-      checks: write
-      contents: write
-      deployments: write
-      id-token: write
-      issues: write
-      packages: write
-      pull-requests: write
-      statuses: write
+    # Maximum workflow token grants; includes OIDC id-token: write.
+    # The separately issued Claude App token has its own permission ceiling.
+    permissions: write-all
     steps:
       - uses: actions/checkout@v5
         with:
@@ -260,11 +248,13 @@ jobs:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           classify_inline_comments: false
           show_full_output: true
+          # Default App grants already include contents, issues and pull requests.
+          # https://github.com/anthropics/claude-code-action/blob/main/docs/configuration.md#additional-permissions-for-cicd-integration
           additional_permissions: |
             actions: read
-            contents: write
-            pull_requests: write
-            issues: write
+            checks: read
+            discussions: write
+            workflows: write
           claude_args: |
             --tools default
             --permission-mode bypassPermissions
