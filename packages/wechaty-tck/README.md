@@ -28,7 +28,7 @@ npx wechaty-tck --config ./tck.config.ts --grep "AUTH" --json ./scorecard.json
 - `--preset <mock|service>`: Prints a standalone preset config (`mock` or `service`) to `stdout` and exits `0` so you can inspect, save, or pipe it into `--config -`. It cannot be combined with `--config`, `--grep`, or `--json`.
 - `--config <path | ->`: Path to a module whose default export implements `WechatyTCKAdapter`, or `-` to read the config module from `stdin` (cannot be combined with `--preset`).
 - `--grep <regex>`: Regular expression passed to `node:test` `testNamePatterns` to filter tests. Exits non-zero if no tests match.
-- `--json <path>`: Writes the JSON scorecard (`adapter`, `passed`, `failed`, `skipped`, `passRatio`) to `<path>`.
+- `--json <path>`: Writes the JSON scorecard (`adapter`, `passed`, `failed`, `skipped`, `passRatio`, `unexpectedErrors`) to `<path>`.
 - `-h`, `--help`: Prints usage to `stdout` and exits `0` without running any suite.
 - `--version`: Prints the package version and exits `0`.
 
@@ -43,6 +43,7 @@ A run exits `1` when a test fails, no test runs, or the run cannot complete.
 - `Failed`: Tests or suite hooks that failed.
 - `Skipped (Unsupported)`: Tests skipped via `UnsupportedError` or missing optional adapter roles/capabilities.
 - `Pass Ratio`: `passed / (passed + failed)` (skipped unsupported tests are excluded from the denominator).
+- `Unexpected bot errors`: bot `error` events that no test captured, grouped by GError code and message (`unexpectedErrors: { count, groups: [{ code, codeName, message, count }] }` in the JSON). Errors a test captures on purpose (`captureBotError()`) are not counted, and neither are errors emitted before the adapter's `createSession()` resolves. This is **report-only** for now: it does not fail tests or change the exit code. A later step ([wechaty/wechaty#3315](https://github.com/wechaty/wechaty/issues/3315) C1) will fail tests on them and let a test declare the errors it expects.
 
 ## Writing an Adapter
 
