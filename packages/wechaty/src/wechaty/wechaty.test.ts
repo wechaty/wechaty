@@ -41,6 +41,7 @@ import {
   LifecycleSupersededError,
   LifecycleUnsafeStateError,
 } from 'scopelet'
+import { Code, GError } from 'gerror'
 
 import { Wechaty } from './wechaty-impl.ts'
 
@@ -942,3 +943,27 @@ test('Wechaty start() rethrows non-"already loaded" memory load errors', async (
 
 
 
+
+test('Wechaty emitError() logs a cancellation caused by our own stop() instead of emitting it', async t => {
+  const puppet = new PuppetMock()
+  const bot = new Wechaty({ puppet })
+  t.after(() => bot.stop())
+  const errors: unknown[] = []
+  bot.addEventListener('error', ({ detail }) => { errors.push(detail) })
+  const refused = () => new LifecycleUnsafeStateError("Cannot run operation: lifecycle is in state 'stopping', expected 'running'")
+
+  bot.emitError(refused())
+  assert.equal(errors.length, 1, 'before the first start() a refusal is a real failure')
+
+  await bot.start()
+  bot.emitError(refused())
+  assert.equal(errors.length, 2, 'while running a refusal is a real failure')
+
+  await bot.stop()
+  bot.emitError(refused())
+  bot.emitError(GError.from(new LifecycleSupersededError('the generation is retiring')))
+  assert.equal(errors.length, 2, 'after our own stop() the cancellations are not emitted')
+
+  bot.emitError(new GError('no contact', { code: Code.NotFound }))
+  assert.equal(errors.length, 3, 'other failures after stop() still surface')
+})
