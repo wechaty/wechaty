@@ -57,7 +57,7 @@ Examples:
   wechaty-tck --config ./tck.config.ts --grep AUTH --json ./scorecard.json
 
 Exit codes:
-  0  every selected test passed
+  0  every selected test passed and the bot emitted no unexpected error
   1  a test failed, the bot emitted an unexpected error, no test ran,
      or the run could not complete
   2  invalid command-line arguments
