@@ -54,13 +54,13 @@ export async function authorize({ github, context, core, env }) {
     const { data: repository } = await github.rest.repos.get({ owner, repo })
     sha = (await github.rest.repos.getBranch({ owner, repo, branch: repository.default_branch })).data.commit.sha
   }
-  let task = source ? source.body.replace(prefix, '').trim() : (env.INPUT_TASK ?? '').trim()
-  const reviewCommand = source && isPR && /^review(?:\s|$)/i.test(task)
-  const mode = (automatic || (source ? reviewCommand : env.INPUT_MODE === 'review')) ? 'review' : 'interaction'
+  const task = source ? source.body.replace(prefix, '').trim() : (env.INPUT_TASK ?? '').trim()
+  const mode = automatic || (!source && env.INPUT_MODE === 'review') ? 'review' : 'interaction'
   if (mode === 'review' && !isPR) throw new Error('Review mode requires a pull request')
-  // Fork PRs are excluded from automatic runs and interaction tasks, but maintainers can request diff-only reviews.
-  if (isForkPR && mode !== 'review') throw new Error('Fork PRs only support review mode')
-  if (reviewCommand) task = task.slice('review'.length).trim()
+  // A fork review requires explicit dispatch; natural-language intent is not an authorization boundary.
+  if (isForkPR && (context.eventName !== 'workflow_dispatch' || mode !== 'review')) {
+    throw new Error('Fork PRs require explicit review dispatch')
+  }
   if (!source && mode === 'interaction' && !task) throw new Error('Interaction dispatch requires a task')
   const request_url = source?.html_url ?? ''
   for (const [key, value] of Object.entries({ number, sha, base, task, mode, target_url, request_url, authorized: 'true' })) {
