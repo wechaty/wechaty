@@ -8,7 +8,7 @@ Build the simplest system that solves a real problem, on top of what already exi
 - **Real callers only:** Design for callers, users and use cases that exist today, and name them. Never design for imagined ones ("another language might need it").
 - **Reuse before building:** Before designing, survey existing dependencies, platform APIs and standards, and research current tools. Build on them, not beside them.
 - **Challenge every solution:** The first solution is rarely the best. For any new concept, compare real alternatives, including doing nothing, and keep the one you can justify against them.
-- **Delete first (Occam's razor):** For everything you add or touch, ask "What breaks if it's deleted?" If nothing breaks, delete it. Reach the outcome with the fewest new concepts, files and lines. A test that keeps two copies in sync means one copy should go.
+- **Delete first (Occam's razor):** For everything you add or touch within the change's scope, ask "What breaks if it's deleted?" If nothing breaks, delete it. Reach the outcome with the fewest new concepts, files and lines. A test that keeps two copies in sync means one copy should go.
 - **AGENTS.md sets direction, not implementation:** Write rules as goals, problems, invariants and boundaries, never as step-by-step solutions, so agents stay free to pick the best strategy.
 
 ## Engineering rules
