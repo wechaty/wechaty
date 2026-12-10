@@ -58,4 +58,3 @@ jobs:
           app-client-id: ${{ vars.APP_CLIENT_ID_HUAN }}
           app-private-key: ${{ secrets.APP_PRIVATE_KEY_HUAN }}
           antigravity-auth: ${{ secrets.ANTIGRAVITY_AUTH_JSON }}
-          model: ${{ vars.ANTIGRAVITY_MODEL }}

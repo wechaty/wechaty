@@ -14,7 +14,6 @@ No verdict file, journal, deterministic publisher or metadata protocol exists in
 | `antigravity-auth` | Existing subscription JSON, restored to a private session file |
 | `agent-name` | Defaults to Huanˢⁱ ⚡ |
 | `mention` | Literal, case-insensitive prefix, followed by whitespace/end; default `@huan` |
-| `model` | Optional CLI model; no effort override |
 | `prompt` | Optional trusted additional policy; never a substitute for authorization |
 
 All authorized runs provision Node 26 and Deno v2 using standard setup actions. Runtime availability does not authorize execution of untrusted PR code.
@@ -44,7 +43,7 @@ The token action revokes it in post-job cleanup; expiry is fallback. No PAT fall
 Subscription JSON is removed from the agent environment after seeding the owner-only
 Antigravity session file. A private HOME keeps CLI/git configuration and session files disposable;
 normal exit, authentication failure and agent failure run cleanup. Timeouts bound
-processes; SIGKILL/runner loss can prevent traps. Raw session output is private and not uploaded. Native stream-json init/result metadata is projected to fixed status and numeric fields in public logs; process exit status is preserved. The optional model override remains until its effect is measured. Native print timeout is omitted; the outer process and job limits remain. The App key bootstrap, unrestricted agent, sudo and Docker still share
+processes; SIGKILL/runner loss can prevent traps. Raw session output is private and not uploaded. Native stream-json init/result metadata is projected to fixed status and numeric fields in public logs; process exit status is preserved. Model and reasoning effort use native Antigravity defaults. Public logs also count native event categories without exposing payloads. Native print timeout is omitted; the outer process and job limits remain. The App key bootstrap, unrestricted agent, sudo and Docker still share
 a runner: this is **not hostile-process isolation**. Prompt injection can exercise
 whatever capabilities the installation token permits. Native rules and human
 oversight remain necessary; do not imply that prompt policy enforces token scope.

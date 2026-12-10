@@ -10,7 +10,7 @@ progress. GitHub stores the review and run history.
 
 The workflow starts accepting eligible events after merge. Configure the existing
 `APP_CLIENT_ID_HUAN`, `APP_PRIVATE_KEY_HUAN`, and `ANTIGRAVITY_AUTH_JSON`.
-`ANTIGRAVITY_MODEL` is optional. Each authorized run uses the official
+Model and reasoning effort use native Antigravity defaults. Each authorized run uses the official
 Antigravity installer and pulls the official GitHub MCP Server's `latest` tag.
 Upstream updates take effect on the next run without a workflow edit.
 All authorized runs inherit the repository-scoped App installation grants. Actual grants and operation-specific restrictions require live validation.
