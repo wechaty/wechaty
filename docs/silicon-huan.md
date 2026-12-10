@@ -23,7 +23,7 @@ replacement commit or restore the previous workflows from Git history.
 
 ## Review behavior
 
-The launcher captures HEAD and BASE. The agent reviews their merge-base comparison
+The launcher captures HEAD and BASE and supplies a visible execution link. The agent retrieves its own review context; the launcher does not prefetch PR data. The agent reviews their merge-base comparison
 using commit-pinned evidence. Before publishing a formal verdict, it checks the
 live PR is open and still reports both reviewed SHAs. If the comparison changes,
 the agent publishes a comment with existing findings and identifies the reviewed

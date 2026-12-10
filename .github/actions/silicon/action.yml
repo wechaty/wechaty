@@ -68,7 +68,6 @@ runs:
         ANTIGRAVITY_MODEL: ${{ inputs.model }}
         AGENT_NAME: ${{ inputs.agent-name }}
         EXTRA_PROMPT: ${{ inputs.prompt }}
-        NUMBER: ${{ steps.context.outputs.number }}
         TARGET_URL: ${{ steps.context.outputs.target_url }}
         REQUEST_URL: ${{ steps.context.outputs.request_url }}
         TASK: ${{ steps.context.outputs.task }}
