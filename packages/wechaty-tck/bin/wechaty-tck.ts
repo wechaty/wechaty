@@ -6,8 +6,8 @@
  * Loads a `WechatyTCKAdapter` via `--config <path | ->` (defaulting to
  * `mockPreset`), executes `src/suites/*.test.ts` via `node:test`'s
  * `run({ files, isolation: 'none' })`, prints the Passed/Failed/Skipped/Ratio
- * Scorecard with the unexpected bot errors seen during the run (report-only,
- * RFC #3315 C1: they do not change the exit code yet), and calls
+ * Scorecard with the unexpected bot errors seen during the run (any of them
+ * fails the run, RFC #3315 C1), and calls
  * `adapter.teardown?.()` in `finally`. It also prints
  * `--help`, `--version`, or a standalone `--preset <mock|service>` config.
  * Argument parsing and the usage text live in `src/node/cli-args.ts`.
@@ -242,14 +242,14 @@ async function main (): Promise<void> {
     unexpectedErrors,
   }
 
-  // Report-only (RFC #3315 C1): unexpected bot errors are listed, not yet counted as failures.
+  // RFC #3315 C1: an unexpected bot error fails the run; the groups say which ones.
   const unexpectedLines = unexpectedErrors.groups
     .map((group) => `  ${group.count}x [${group.codeName}] ${group.message}\n`)
     .join('')
   process.stdout.write(
     `\n=== Wechaty TCK Scorecard (${adapter.name}) ===\n` +
     `Passed: ${passed} | Failed: ${failed} | Skipped (Unsupported): ${skipped} | Pass Ratio: ${passRatio}%\n` +
-    `Unexpected bot errors: ${unexpectedErrors.count} (report-only)\n` +
+    `Unexpected bot errors: ${unexpectedErrors.count}\n` +
     unexpectedLines,
   )
 
@@ -262,7 +262,7 @@ async function main (): Promise<void> {
     process.stderr.write(`No TCK tests matched --grep "${grep}"\n`)
   }
 
-  process.exitCode = (failed === 0 && summarySuccess && !matchedZero && (passed + failed + skipped > 0)) ? 0 : 1
+  process.exitCode = (failed === 0 && unexpectedErrors.count === 0 && summarySuccess && !matchedZero && (passed + failed + skipped > 0)) ? 0 : 1
 }
 
 await main()

@@ -58,7 +58,8 @@ Examples:
 
 Exit codes:
   0  every selected test passed
-  1  a test failed, no test ran, or the run could not complete
+  1  a test failed, the bot emitted an unexpected error, no test ran,
+     or the run could not complete
   2  invalid command-line arguments
 `
 

@@ -1,13 +1,13 @@
 /**
- * Ledger of unexpected bot `error` events during a TCK run (RFC #3315 C1,
- * report-only).
+ * Ledger of unexpected bot `error` events during a TCK run (RFC #3315 C1).
  *
  * Why this module exists:
- * A bot `error` event that no test asked for is a conformance signal even when
- * every assertion passes (background hydration, dirty refreshes, teardown
- * races). The ledger counts them so the CLI scorecard can report them. It does
- * not fail tests yet: C1's enforced step comes after the Wechaty API contract
- * (B-6) and lets tests declare expected errors by reason.
+ * A bot `error` event that no test asked for is a conformance failure even
+ * when every assertion passes (background hydration, dirty refreshes, teardown
+ * races). The ledger counts them; the CLI lists them in the scorecard and
+ * fails the run when there is any (`bin/wechaty-tck.ts`). It does not fail the
+ * individual test: errors are attributed by GError code and message, not by
+ * test.
  *
  * What it owns:
  * - One `error` listener per bot (`watchUnexpectedErrors()`, idempotent), so a
@@ -93,8 +93,8 @@ export function watchUnexpectedErrors (bot: Wechaty): void {
  * Windows nest, and the window closes when `fn` settles, also on rejection.
  *
  * Only errors emitted while `fn` is pending are covered: an error that the
- * captured call causes later (after `fn` settled) counts as unexpected. C1's
- * enforced step decides whether that needs a longer window.
+ * captured call causes later (after `fn` settled) counts as unexpected, and so
+ * fails the CLI run.
  */
 export async function expectingErrors<T> (bot: Wechaty, fn: () => Promise<T>): Promise<T> {
   captureDepth.set(bot, (captureDepth.get(bot) ?? 0) + 1)
