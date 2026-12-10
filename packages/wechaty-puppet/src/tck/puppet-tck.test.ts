@@ -24,6 +24,11 @@ class InMemoryTCKPuppet extends PuppetTest {
   readonly #files = new Map<string, FileBox>()
   #msgSeq = 0
 
+  /** Creates the error this puppet throws; a subclass can swap the gerror copy that creates it. */
+  protected error (message: string, code: Code): Error {
+    return new GError(message, { code })
+  }
+
   override async onStart (_signal?: AbortSignal): Promise<void> {}
   override async onStop (): Promise<void> {}
 
@@ -69,7 +74,7 @@ class InMemoryTCKPuppet extends PuppetTest {
   }
 
   override async contactSelfName (_name: string): Promise<void> {
-    if (!this.isLoggedIn) throw new GError('not logged in', { code: Code.FailedPrecondition })
+    if (!this.isLoggedIn) throw this.error('not logged in', Code.FailedPrecondition)
   }
 
   override async contactList (): Promise<string[]> {
@@ -78,7 +83,7 @@ class InMemoryTCKPuppet extends PuppetTest {
 
   override async contactRawPayload (id: string): Promise<PUPPET.payloads.Contact> {
     const payload = this.#contacts.get(id)
-    if (!payload) throw new GError(`missing contact ${id}`, { code: Code.NotFound })
+    if (!payload) throw this.error(`missing contact ${id}`, Code.NotFound)
     return payload
   }
 
@@ -102,7 +107,7 @@ class InMemoryTCKPuppet extends PuppetTest {
 
   override async roomRawPayload (id: string): Promise<PUPPET.payloads.Room> {
     const payload = this.#rooms.get(id)
-    if (!payload) throw new GError(`missing room ${id}`, { code: Code.NotFound })
+    if (!payload) throw this.error(`missing room ${id}`, Code.NotFound)
     return payload
   }
 
@@ -123,7 +128,7 @@ class InMemoryTCKPuppet extends PuppetTest {
   }
 
   override async roomInvitationRawPayload (id: string): Promise<PUPPET.payloads.RoomInvitation> {
-    throw new GError(`missing invitation ${id}`, { code: Code.NotFound })
+    throw this.error(`missing invitation ${id}`, Code.NotFound)
   }
 
   override async roomInvitationRawPayloadParser (raw: PUPPET.payloads.RoomInvitation): Promise<PUPPET.payloads.RoomInvitation> {
@@ -131,7 +136,7 @@ class InMemoryTCKPuppet extends PuppetTest {
   }
 
   override async friendshipRawPayload (id: string): Promise<PUPPET.payloads.Friendship> {
-    throw new GError(`missing friendship ${id}`, { code: Code.NotFound })
+    throw this.error(`missing friendship ${id}`, Code.NotFound)
   }
 
   override async friendshipRawPayloadParser (raw: PUPPET.payloads.Friendship): Promise<PUPPET.payloads.Friendship> {
@@ -140,7 +145,7 @@ class InMemoryTCKPuppet extends PuppetTest {
 
   override async messageRawPayload (id: string): Promise<PUPPET.payloads.Message> {
     const payload = this.#messages.get(id)
-    if (!payload) throw new GError(`missing message ${id}`, { code: Code.NotFound })
+    if (!payload) throw this.error(`missing message ${id}`, Code.NotFound)
     return payload
   }
 
@@ -150,7 +155,7 @@ class InMemoryTCKPuppet extends PuppetTest {
 
   /** Stores a sent text message and returns its generated ID; requires login. */
   override async messageSendText (conversationId: string, text: string): Promise<string> {
-    if (!this.isLoggedIn) throw new GError('not logged in', { code: Code.FailedPrecondition })
+    if (!this.isLoggedIn) throw this.error('not logged in', Code.FailedPrecondition)
     const id = `msg-${++this.#msgSeq}`
     this.#messages.set(id, {
       id,
@@ -165,7 +170,7 @@ class InMemoryTCKPuppet extends PuppetTest {
 
   /** Stores a sent attachment message and its `FileBox`; requires login. */
   override async messageSendFile (conversationId: string, file: FileBox): Promise<string> {
-    if (!this.isLoggedIn) throw new GError('not logged in', { code: Code.FailedPrecondition })
+    if (!this.isLoggedIn) throw this.error('not logged in', Code.FailedPrecondition)
     const id = `msg-${++this.#msgSeq}`
     this.#files.set(id, file)
     this.#messages.set(id, {
@@ -180,7 +185,7 @@ class InMemoryTCKPuppet extends PuppetTest {
 
   override async messageFile (messageId: string): Promise<FileBox> {
     const f = this.#files.get(messageId)
-    if (!f) throw new GError(`missing file ${messageId}`, { code: Code.NotFound })
+    if (!f) throw this.error(`missing file ${messageId}`, Code.NotFound)
     return f
   }
 
@@ -206,7 +211,7 @@ class InMemoryTCKPuppet extends PuppetTest {
   }
 
   override async postPublish (): Promise<string> {
-    if (!this.isLoggedIn) throw new GError('not logged in', { code: Code.FailedPrecondition })
+    if (!this.isLoggedIn) throw this.error('not logged in', Code.FailedPrecondition)
     return 'post-1'
   }
 
@@ -216,22 +221,53 @@ class InMemoryTCKPuppet extends PuppetTest {
     pagination?: PUPPET.filters.PaginationRequest,
   ): Promise<PUPPET.filters.PaginationResponse<string[]>> {
     if (pagination?.pageSize !== undefined && pagination.pageSize <= 0) {
-      throw new GError('invalid pageSize', { code: Code.InvalidArgument })
+      throw this.error('invalid pageSize', Code.InvalidArgument)
     }
     if (pagination?.pageToken !== undefined && !/^\d+$/.test(pagination.pageToken)) {
-      throw new GError('invalid pageToken', { code: Code.InvalidArgument })
+      throw this.error('invalid pageToken', Code.InvalidArgument)
     }
     return { response: [] }
   }
 
   override async tap (): Promise<void | boolean> {
-    if (!this.isLoggedIn) throw new GError('not logged in', { code: Code.FailedPrecondition })
+    if (!this.isLoggedIn) throw this.error('not logged in', Code.FailedPrecondition)
     return true
   }
 
   /** Rejects lookups for unknown post IDs so TCK error-boundary checks pass. */
   override async tapSearch (): Promise<PUPPET.filters.PaginationResponse<Record<PUPPET.types.Tap, { contactId: string[]; timestamp: number[] }>>> {
-    throw new GError('missing post', { code: Code.NotFound })
+    throw this.error('missing post', Code.NotFound)
+  }
+
+}
+
+/**
+ * A GError as another installed gerror copy creates it (for example a
+ * provider's own dependency): this copy's `GError.isGError()` rejects it, but
+ * `GError.from()` keeps its code, as it does for a real second copy.
+ */
+function foreignCopyGError (message: string, code: Code): Error {
+  const snapshot = new GError(message, { code }).toJSON()
+  return Object.assign(new Error(message), { name: 'GError', toJSON: () => snapshot })
+}
+
+/**
+ * `InMemoryTCKPuppet` whose every error is a GError from another gerror copy,
+ * and whose Post/Tap SPI is unsupported. The TCK must judge it by code alone:
+ * the same results, and a skip (not a failure) for Post/Tap.
+ */
+class ForeignCopyTCKPuppet extends InMemoryTCKPuppet {
+
+  protected override error (message: string, code: Code): Error {
+    return foreignCopyGError(message, code)
+  }
+
+  override async postSearch (): Promise<never> {
+    throw foreignCopyGError('postSearch() is not supported', Code.Unimplemented)
+  }
+
+  override async tapSearch (): Promise<never> {
+    throw foreignCopyGError('tapSearch() is not supported', Code.Unimplemented)
   }
 
 }
@@ -239,6 +275,16 @@ class InMemoryTCKPuppet extends PuppetTest {
 runPuppetTCK({
   createPuppet: (options) => new InMemoryTCKPuppet(options),
   name: 'InMemoryTCKPuppet (minimal)',
+})
+
+runPuppetTCK({
+  authenticated: {
+    prepare: async (puppet) => {
+      (puppet as ForeignCopyTCKPuppet).seed()
+    },
+  },
+  createPuppet: (options) => new ForeignCopyTCKPuppet(options),
+  name: 'ForeignCopyTCKPuppet (GErrors from another gerror copy)',
 })
 
 runPuppetTCK({

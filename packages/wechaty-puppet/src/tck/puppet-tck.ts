@@ -28,8 +28,11 @@ import * as PUPPET from '../mods/mod.ts'
  * code must survive the puppet-service wire (wechaty/wechaty#3320).
  */
 const rejectsWith = (code: Code, what: string) => (err: unknown): boolean => {
-  assert.ok(GError.isGError(err), `${what}: should reject with a GError, got ${String(err)}`)
-  assert.equal(err.code, code, `${what}: should reject with ${codeName(code)}, got ${codeName(err.code)}: ${err.message}`)
+  // GError.from(), not isGError(): a provider built against another installed
+  // gerror copy throws GErrors this copy's brand check rejects, but from() keeps
+  // their code. A non-GError normalizes to Unknown, so it still fails here.
+  const gerror = GError.from(err)
+  assert.equal(gerror.code, code, `${what}: should reject with ${codeName(code)}, got ${codeName(gerror.code)}: ${gerror.message}`)
   return true
 }
 
@@ -288,7 +291,7 @@ export function runPuppetTCK (options: PuppetTCKOptions): void {
           // input error must carry its own code.
           let unsupported = false
           const rejectsUnlessUnsupported = (code: Code, what: string) => (err: unknown): boolean => {
-            if (GError.isGError(err) && err.code === Code.Unimplemented) {
+            if (GError.from(err).code === Code.Unimplemented) {
               unsupported = true
               return true
             }

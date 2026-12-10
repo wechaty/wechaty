@@ -71,6 +71,17 @@ describe('wechaty-tck helpers', () => {
     })
     assert.equal(skippedMsg, 'postPublish() is not supported', 'should skip on Code.Unimplemented')
 
+    // A GError from another installed gerror copy (a provider's own dependency):
+    // this copy's isGError() rejects it, but its code still says Unimplemented.
+    const snapshot = new GError('tapSearch() is not supported', { code: Code.Unimplemented }).toJSON()
+    const foreignCopy = Object.assign(new Error(snapshot.message), { name: 'GError', toJSON: () => snapshot })
+    assert.equal(GError.isGError(foreignCopy), false, 'the stand-in must fail the brand check, like a real second copy')
+    skippedMsg = undefined
+    await skipIfUnsupported({ skip: (msg) => { skippedMsg = msg } }, async () => {
+      throw foreignCopy
+    })
+    assert.equal(skippedMsg, 'tapSearch() is not supported', 'should skip on Code.Unimplemented from another gerror copy')
+
     await assert.rejects(
       skipIfUnsupported({ skip: () => undefined }, async () => {
         throw new Error('[unimplemented] Wechaty Puppet Unsupported API Error.')
