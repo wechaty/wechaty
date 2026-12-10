@@ -11,7 +11,7 @@ import {
   type FileBoxInterface,
 }                       from 'file-box'
 import {
-  timeoutPromise,
+  TimeoutPromiseGError,
 }                       from '../pure-functions/async-error.ts'
 import { MemoryCard }   from 'memory-card'
 import type {
@@ -104,6 +104,9 @@ import type {
   TapType,
 }                                 from '../schemas/tap.ts'
 import { typeName }               from '../schemas/type-name.ts'
+
+/** How long `__dirtyPayloadAwait()` waits for the `dirty` echo before logging a warning. */
+const DIRTY_ECHO_TIMEOUT_MS = 5_000
 
 const filebox = (fb: string | FileBoxInterface): FileBoxInterface =>
   typeof fb === 'string' ? FileBox.fromJSON(fb) : fb
@@ -337,10 +340,19 @@ abstract class PuppetImpl extends PuppetSkeleton implements Lifecycle {
     return this.#cacheCleanCallbackList
   }
 
-  dirtyPayload (
+  /**
+   * Announce that the cached payload `type`/`id` is stale by dispatching a
+   * `dirty` event, which purges it from the cache (see {@link onDirty}).
+   *
+   * The event is dispatched on a later task, never inside this call. Providers
+   * with a remote cache override this to ask the remote side, which echoes the
+   * `dirty` event back; a rejection means the request failed and no echo will
+   * come.
+   */
+  async dirtyPayload (
     type : DirtyType,
     id   : string,
-  ): void {
+  ): Promise<void> {
     log.verbose('Puppet', 'dirtyPayload(%s<%s>, %s)', typeName(DirtyType, type), type, id)
     setTimeout(() => this.dispatchEvent(new WechatyEvent('dirty', {
       detail: {
@@ -383,6 +395,18 @@ abstract class PuppetImpl extends PuppetSkeleton implements Lifecycle {
     dirtyFunc(payloadId)
   }
 
+  /**
+   * Mark the payload `type`/`id` dirty and wait for its `dirty` echo, so the
+   * stale entry is purged before this resolves. Backs the `*PayloadDirty()`
+   * methods.
+   *
+   * The wait is a Puppet operation: `stop()` ends it at once, and its listener
+   * and timer never outlive the run. It resolves without waiting when the
+   * puppet is not logged in, is not running, or starts stopping, because
+   * `stop()` clears the whole cache. A missing echo is logged after
+   * {@link DIRTY_ECHO_TIMEOUT_MS} and not thrown, as there is nothing a caller
+   * could retry. A failed `dirtyPayload()` request rejects with its error.
+   */
   async __dirtyPayloadAwait (
     type : DirtyType,
     id   : string,
@@ -393,30 +417,53 @@ abstract class PuppetImpl extends PuppetSkeleton implements Lifecycle {
       return
     }
 
-    const isCurrentDirtyEvent = (event: EventDirtyPayload) =>
-      event.payloadId === id && event.payloadType === type
-
-    const onDirtyResolve = (resolve: () => void) => {
-      const onDirty = (event: EventDirtyPayload) => {
-        if (isCurrentDirtyEvent(event)) {
-          resolve()
-        }
+    let admitted = false
+    try {
+      await this.#lifecycle.operation(signal => {
+        admitted = true
+        return this.#dirtyAndAwaitEcho(type, id, signal)
+      }, { allowStarting: true })
+    } catch (e) {
+      // Refused admission: the puppet is stopping or stopped, and the cache with it.
+      if (!admitted && e instanceof LifecycleUnsafeStateError) {
+        log.verbose('Puppet', '__dirtyPayloadAwait() skipped: the puppet is not running')
+        return
       }
-      return onDirty
+      throw e
+    }
+  }
+
+  /** {@link __dirtyPayloadAwait} inside an admitted operation whose `signal` aborts on `stop()`. */
+  async #dirtyAndAwaitEcho (
+    type   : DirtyType,
+    id     : string,
+    signal : AbortSignal,
+  ): Promise<void> {
+    if (signal.aborted) {
+      return
     }
 
-    let onDirty: ReturnType<typeof onDirtyResolve>
-    const future = new Promise<void>(resolve => {
-      onDirty = onDirtyResolve(resolve)
-      this.on('dirty', onDirty)
-    })
+    const echo = Promise.withResolvers<void>()
+    const onDirty = (event: EventDirtyPayload) => {
+      if (event.payloadId === id && event.payloadType === type) {
+        echo.resolve()
+      }
+    }
+    const onAbort = () => echo.resolve()
+    const timer = setTimeout(() => echo.reject(new TimeoutPromiseGError(DIRTY_ECHO_TIMEOUT_MS)), DIRTY_ECHO_TIMEOUT_MS)
+    this.on('dirty', onDirty)
+    signal.addEventListener('abort', onAbort, { once: true })
 
-    this.dirtyPayload(type, id)
+    // Not awaited on its own: a provider request may stay pending until its
+    // transport closes, and stop() must not wait for it. A failure still ends the wait.
+    this.dirtyPayload(type, id).catch(e => echo.reject(e))
 
     try {
-      await timeoutPromise(future, 5 * 1000)
-        .finally(() => this.off('dirty', onDirty))
+      await echo.promise
     } catch (e) {
+      if (!(e instanceof TimeoutPromiseGError)) {
+        throw e
+      }
       log.warn('Puppet',
         [
           '__dirtyPayloadAwait() timeout.',
@@ -425,16 +472,22 @@ abstract class PuppetImpl extends PuppetSkeleton implements Lifecycle {
           'payloadType: %s(%s)',
           'payloadId: %s',
           'error: %s',
-          'stack: %s',
         ].join('\n  '),
         typeName(DirtyType, type),
         type,
         id,
-        (e as Error).message,
-        (e as Error).stack,
+        e.message,
       )
+    } finally {
+      clearTimeout(timer)
+      this.off('dirty', onDirty)
+      signal.removeEventListener('abort', onAbort)
     }
 
+    if (signal.aborted) {
+      return
+    }
+    // Let `dirty` listeners that purge asynchronously (PuppetService's payload store) finish.
     await new Promise<void>(resolve => setTimeout(resolve, 0))
   }
 

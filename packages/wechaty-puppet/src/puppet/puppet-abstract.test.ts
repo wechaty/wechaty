@@ -24,6 +24,7 @@ import type {
 
 import * as PUPPET from '../mods/mod.ts'
 import { LifecycleUnsafeStateError } from 'scopelet'
+import { Code, GError } from 'gerror'
 
 /**
  * The Fixture
@@ -1262,3 +1263,75 @@ test('logout() during async onStop() keeps currentUserId fenced until shutdown c
 
 
 
+
+/** Settle with `promise`, or reject after `ms` so a stalled wait fails instead of hanging. */
+function within<T> (promise: Promise<T>, ms: number, what: string): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const watchdog = new Promise<never>((_resolve, reject) => {
+    timer = setTimeout(() => reject(new Error(`${what} did not settle within ${ms} ms`)), ms)
+  })
+  return Promise.race([ promise, watchdog ]).finally(() => clearTimeout(timer))
+}
+
+/** A provider whose dirty request is answered by `answer`, never by a `dirty` echo. */
+class PuppetDirtyNoEcho extends PuppetTest {
+
+  answer: () => Promise<void> = () => Promise.resolve()
+
+  override dirtyPayload (): Promise<void> {
+    return this.answer()
+  }
+
+}
+
+test('a dirty-await resolves on its dirty echo and removes its listener', async () => {
+  const puppet = new PuppetTest()
+  await puppet.start()
+  try {
+    puppet.login('user-dirty')
+    const listeners = puppet.listenerCount('dirty')
+    await within(puppet.contactPayloadDirty('c1'), 1_000, 'contactPayloadDirty()')
+    assert.equal(puppet.listenerCount('dirty'), listeners, 'the echo listener is removed')
+  } finally {
+    await puppet.stop()
+  }
+})
+
+test('stop() ends a pending dirty-await at once and removes its listener', async () => {
+  const puppet = new PuppetDirtyNoEcho()
+  // Counted before start(): stop() also removes the cache's own `dirty` listener.
+  const idleListeners = puppet.listenerCount('dirty')
+  await puppet.start()
+  puppet.login('user-dirty')
+  const listeners = puppet.listenerCount('dirty')
+
+  let settled = false
+  const pending = puppet.roomPayloadDirty('r1').finally(() => { settled = true })
+  await new Promise(resolve => setTimeout(resolve, 10))
+  assert.equal(settled, false, 'without an echo the dirty-await is still waiting')
+  assert.equal(puppet.listenerCount('dirty'), listeners + 1)
+
+  // Without the lifecycle tie the wait ran its full 5 s echo timeout.
+  await within(Promise.all([ puppet.stop(), pending ]), 1_000, 'stop() with a pending dirty-await')
+  assert.equal(puppet.listenerCount('dirty'), idleListeners, 'no dirty listener outlives stop()')
+})
+
+test('a failed dirtyPayload() request rejects the dirty-await with its error', async () => {
+  const puppet = new PuppetDirtyNoEcho()
+  const failure = new GError('dirty request failed', { code: Code.Unavailable })
+  puppet.answer = () => Promise.reject(failure)
+  await puppet.start()
+  try {
+    puppet.login('user-dirty')
+    const listeners = puppet.listenerCount('dirty')
+    await assert.rejects(within(puppet.contactPayloadDirty('c1'), 1_000, 'contactPayloadDirty()'), error => error === failure)
+    assert.equal(puppet.listenerCount('dirty'), listeners, 'the echo listener is removed')
+  } finally {
+    await puppet.stop()
+  }
+})
+
+test('a dirty-await on a puppet that is not running returns without waiting', async () => {
+  const puppet = new PuppetDirtyNoEcho()
+  await within(puppet.contactPayloadDirty('c1'), 1_000, 'contactPayloadDirty() on a stopped puppet')
+})
