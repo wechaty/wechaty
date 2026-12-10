@@ -71,6 +71,7 @@
     "shx": "^0.3.4"
   },
   "files": [
+    "ERRORS.md",
     "dist/",
     "proto/",
     "src/"

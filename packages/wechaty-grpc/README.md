@@ -260,6 +260,9 @@ Check out [RESOURCES.md](RESOURCES.md) file for learning resources.
    Go or network access
 1. Breaking: the `openApi` export is removed, and grpc-web stubs are no longer generated
 1. Tests use `node:test`, run under Node.js and Deno, and close their clients and bind free ports
+1. [ERRORS.md](ERRORS.md): the ecosystem error contract. The `google.rpc.Code` is the only error
+   identity, with no Wechaty reason registry
+   ([#3338](https://github.com/wechaty/wechaty/issues/3338))
 
 ### master v1.0 (Mar 14, 2022)
 
