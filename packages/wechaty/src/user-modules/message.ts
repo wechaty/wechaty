@@ -104,6 +104,9 @@ class MessageMixin extends MixinBase implements SayableSayer {
 
   /**
    * Find message in cache
+   *
+   * @returns The first matching message, or `undefined` when none exists.
+   * Any other failure rejects with its `GError` code, never `undefined`.
    */
   static async find (
     query : string | PUPPET.filters.Message,
@@ -129,6 +132,9 @@ class MessageMixin extends MixinBase implements SayableSayer {
 
   /**
    * Find messages in cache
+   *
+   * @returns The matching messages that exist; `[]` when none match. A failed
+   * search or lookup rejects with its `GError` code, never `[]`.
    */
   static async findAll (
     query? : PUPPET.filters.Message,
@@ -140,26 +146,25 @@ class MessageMixin extends MixinBase implements SayableSayer {
 
     const invalidDict: { [id: string]: true } = {}
 
-    try {
-      const MessageIdList = await this.wechaty.puppet.messageSearch(query, admittedSignal)
-      const messageList = MessageIdList.map(id => this.load(id))
-      await Promise.all(
-        messageList.map(
-          message => (message as MessageImpl).ready(admittedSignal)
-            .catch(e => {
-              log.warn('Room', 'findAll() message.ready() rejection: %s', e)
-              invalidDict[message.id] = true
-            }),
-        ),
-      )
-
-      return messageList.filter(message => !invalidDict[message.id])
-
-    } catch (e) {
-      this.wechaty.emitError(e)
-      log.warn('Message', 'findAll() rejected: %s', (e as Error).message)
-      return [] // fail safe
+    const MessageIdList = await this.wechaty.puppet.messageSearch(query, admittedSignal)
+    const messageList = MessageIdList.map(id => this.load(id))
+    // A message that vanished after the search is skipped; any other failure
+    // rejects `findAll()` (#3315 B-6). Every `ready()` settles first, so no
+    // lookup outlives the call.
+    const results = await Promise.allSettled(
+      messageList.map(message => (message as MessageImpl).ready(admittedSignal)),
+    )
+    for (const [ idx, result ] of results.entries()) {
+      if (result.status === 'fulfilled') {
+        continue
+      }
+      if (!GError.hasCode(result.reason, Code.NotFound)) {
+        throw GError.from(result.reason)
+      }
+      invalidDict[messageList[idx]!.id] = true
     }
+
+    return messageList.filter(message => !invalidDict[message.id])
   }
 
   /**
@@ -189,6 +194,16 @@ class MessageMixin extends MixinBase implements SayableSayer {
    *
    */
   payload?: PUPPET.payloads.Message
+
+  /**
+   * Orders payload fetches on this instance. Each fetch takes the next number
+   * when it starts, and publishes its payload only if no newer fetch has
+   * published already. So an older in-flight fetch (a slow `ready()` left
+   * running by a rejected `findAll()`, or one racing `sync()`) never overwrites
+   * a newer payload, and an awaited `ready()` always leaves one published.
+   */
+  #payloadFetches = 0
+  #payloadPublished = 0
 
   /**
    * @hideconstructor
@@ -814,15 +829,19 @@ class MessageMixin extends MixinBase implements SayableSayer {
       return
     }
 
-    this.payload = await this.wechaty.puppet.messagePayload(this.id, admittedSignal)
+    // Published only after the room, talker and listener load: `isReady()`
+    // reads `payload`, so assigning it first would let a failed `ready()` leave
+    // a message whose next `ready()` skips that hydration.
+    const fetch = ++this.#payloadFetches
+    const payload = await this.wechaty.puppet.messagePayload(this.id, admittedSignal)
 
-    let talkerId = this.payload.talkerId
+    let talkerId = payload.talkerId
     if (!talkerId) {
       /**
        * `fromId` is deprecated: this code block will be removed in v2.0
        */
-      if (this.payload.fromId) {
-        talkerId = this.payload.fromId
+      if (payload.fromId) {
+        talkerId = payload.fromId
       } else {
         throw new GError('no talkerId found for talker', { code: Code.Internal })
       }
@@ -832,14 +851,14 @@ class MessageMixin extends MixinBase implements SayableSayer {
       console.error(new Error().stack)
     }
 
-    const roomId = this.payload.roomId
+    const roomId = payload.roomId
 
-    let listenerId = this.payload.listenerId
-    if (!listenerId && this.payload.toId) {
+    let listenerId = payload.listenerId
+    if (!listenerId && payload.toId) {
       /**
        * `fromId` is deprecated: this code block will be removed in v2.0
        */
-      listenerId = this.payload.toId
+      listenerId = payload.toId
 
       log.warn('Message', 'ready() payload.listenerId should be set! See: https://github.com/wechaty/puppet/issues/187')
       console.error('Puppet: %s@%s', this.wechaty.puppet.name(), this.wechaty.puppet.version())
@@ -854,6 +873,11 @@ class MessageMixin extends MixinBase implements SayableSayer {
     }
     if (listenerId) {
       await (this.wechaty.Contact as any).find({ id: listenerId }, admittedSignal)
+    }
+
+    if (fetch > this.#payloadPublished) {
+      this.#payloadPublished = fetch
+      this.payload = payload
     }
   }
 

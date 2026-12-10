@@ -149,3 +149,67 @@ test('Message refusals carry the code that tells the caller what to do', { timeo
   await assert.rejects(message.toFileBox(), (e: unknown) => GError.hasCode(e, Code.InvalidArgument), 'toFileBox() on a text message')
   await assert.rejects(message.toRecalled(), (e: unknown) => GError.hasCode(e, Code.InvalidArgument), 'toRecalled() on a text message')
 })
+
+test('Message.findAll() skips only vanished messages and rejects other failures', { timeout: 10_000 }, async t => {
+  const puppet = new PuppetMock()
+  const wechaty = new Wechaty({ puppet })
+  const errors: unknown[] = []
+  wechaty.addEventListener('error', ({ detail }) => { errors.push(detail) })
+  await wechaty.start()
+  t.after(() => wechaty.stop())
+
+  const search = t.mock.method(puppet, 'messageSearch', async () => [ 'kept', 'gone' ])
+  t.mock.method(puppet, 'messagePayload', async (id: string) => {
+    if (id === 'gone') { throw new GError('gone', { code: Code.NotFound }) }
+    if (id === 'unavailable') { throw new GError('backend down', { code: Code.Unavailable }) }
+    return { id, talkerId: 'talker', text: id, timestamp: Date.now(), type: PUPPET.types.Message.Text } as PUPPET.payloads.Message
+  })
+  t.mock.method(puppet, 'contactPayload', async (id: string) => ({ id, name: id, type: PUPPET.types.Contact.Individual }) as PUPPET.payloads.Contact)
+
+  assert.deepEqual((await wechaty.Message.findAll()).map(m => m.id), [ 'kept' ], 'a message that vanished after the search is skipped')
+  search.mock.mockImplementation(async () => [ 'kept', 'unavailable' ])
+  await assert.rejects(wechaty.Message.findAll(), (e: unknown) => GError.hasCode(e, Code.Unavailable), 'a failed lookup rejects findAll()')
+  search.mock.mockImplementation(async () => { throw new GError('backend down', { code: Code.Unavailable }) })
+  await assert.rejects(wechaty.Message.findAll(), (e: unknown) => GError.hasCode(e, Code.Unavailable), 'a failed search rejects findAll()')
+
+  const failing = (wechaty.Message as any).load('talker-unavailable')
+  t.mock.method(puppet, 'messagePayload', async (id: string) => ({ id, talkerId: 'unavailable', text: id, timestamp: Date.now(), type: PUPPET.types.Message.Text }) as PUPPET.payloads.Message)
+  const contactPayload = t.mock.method(puppet, 'contactPayload', async () => { throw new GError('backend down', { code: Code.Unavailable }) })
+  await assert.rejects(failing.ready(), (e: unknown) => GError.hasCode(e, Code.Unavailable), 'a talker that fails to load rejects ready()')
+  assert.equal(failing.isReady(), false, 'a failed ready() leaves the message not ready, so the next ready() retries')
+  contactPayload.mock.mockImplementation(async (id: string) => ({ id, name: id, type: PUPPET.types.Contact.Individual }) as PUPPET.payloads.Contact)
+  await failing.ready()
+  assert.equal(failing.isReady(), true, 'the message is ready once its talker loads')
+
+  assert.deepEqual(errors, [], 'a lookup with a caller never also emits')
+})
+
+test('an older in-flight Message fetch never overwrites a newer payload', { timeout: 10_000 }, async t => {
+  const puppet = new PuppetMock()
+  const wechaty = new Wechaty({ puppet })
+  await wechaty.start()
+  t.after(() => wechaty.stop())
+
+  // The first fetch is held until released and returns stale data; later ones return fresh data.
+  let release: () => void = () => {}
+  let fetches = 0
+  const fetchFor = async <T> (stale: T, fresh: T): Promise<T> => {
+    if (++fetches === 1) {
+      await new Promise<void>(resolve => { release = resolve })
+      return stale
+    }
+    return fresh
+  }
+  t.mock.method(puppet, 'messagePayload', async (id: string) => fetchFor(
+    { id, talkerId: 'talker', text: 'stale', timestamp: 0, type: PUPPET.types.Message.Text } as PUPPET.payloads.Message,
+    { id, talkerId: 'talker', text: 'fresh', timestamp: 0, type: PUPPET.types.Message.Text } as PUPPET.payloads.Message,
+  ))
+  t.mock.method(puppet, 'contactPayload', async (id: string) => ({ id, name: id, type: PUPPET.types.Contact.Individual }) as PUPPET.payloads.Contact)
+
+  const message = (wechaty.Message as any).load('message-id')
+  const slow = message.ready()
+  await message.ready()
+  release()
+  await slow
+  assert.equal(message.text(), 'fresh')
+})

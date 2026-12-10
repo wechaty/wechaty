@@ -55,6 +55,13 @@ const MixinBase = poolifyMixin(
  */
 class ContactSelfMixin extends MixinBase {
 
+  /**
+   * Find the logged-in user.
+   *
+   * @returns The bot's own contact, or `undefined` when logged out or when the
+   * query matches no contact, or a contact that is not the bot. Any other
+   * failure rejects with its `GError` code, as `Contact.find()` does.
+   */
   static override async find (
     query : string | PUPPET.filters.Contact,
   ): Promise<undefined | ContactSelf> {
@@ -62,13 +69,12 @@ class ContactSelfMixin extends MixinBase {
       return undefined
     }
 
-    try {
-      const contact = await super.find(query)
-      if (contact && contact.id === this.wechaty.puppet.currentUserId) {
-        return contact as ContactSelf
-      }
-    } catch (e) {
-      log.silly('ContactSelf', 'find() exception: %s', (e as Error).message)
+    const contact = await super.find(query)
+    // The puppet can log out while the lookup runs (the bridge resolves the
+    // `logout` contact this way), and then there is no self: check its own
+    // state, because `currentUserId` throws once it is logged out.
+    if (contact && this.wechaty.puppet.isLoggedIn && contact.id === this.wechaty.puppet.currentUserId) {
+      return contact as ContactSelf
     }
     return undefined
   }

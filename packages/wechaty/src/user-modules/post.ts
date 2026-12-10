@@ -59,7 +59,7 @@ import {
 }                       from '../sayable/mod.ts'
 
 import type { Contact } from './contact.ts'
-import { concurrencyExecuter } from 'rx-queue'
+import { lookupAll } from '../pure-functions/lookup-all.ts'
 
 interface Tap {
   contact: Contact
@@ -155,6 +155,12 @@ class PostMixin extends wechatifyMixinBase() {
     return post
   }
 
+  /**
+   * Find one post by id or filter.
+   *
+   * @returns The post, or `undefined` when none exists. Any other failure
+   * rejects with its `GError` code, never `undefined`.
+   */
   static async find (
     filter: PUPPET.filters.Post,
     admittedSignal?: AbortSignal,
@@ -165,7 +171,16 @@ class PostMixin extends wechatifyMixinBase() {
 
     if (filter.id) {
       const post = this.wechaty.Post.load(filter.id)
-      await (post as PostImpl).ready(admittedSignal)
+      try {
+        await (post as PostImpl).ready(admittedSignal)
+      } catch (e) {
+        // `undefined` means only "no such post" (#3315 B-6); every other
+        // failure rejects the caller.
+        if (GError.hasCode(e, Code.NotFound)) {
+          return undefined
+        }
+        throw GError.from(e)
+      }
       return post
     }
 
@@ -176,6 +191,12 @@ class PostMixin extends wechatifyMixinBase() {
     return undefined
   }
 
+  /**
+   * Find one page of posts matching `filter`.
+   *
+   * @returns The posts that exist and the next page token; an empty list when
+   * none match. A failed search or lookup rejects with its `GError` code.
+   */
   static async findAll (
     filter      : PUPPET.filters.Post,
     pagination? : PUPPET.filters.PaginationRequest,
@@ -196,23 +217,10 @@ class PostMixin extends wechatifyMixinBase() {
       pagination,
     )
 
-    const idToPost = async (id: string) =>
-      this.wechaty.Post.find({ id })
-        .catch(e => this.wechaty.emitError(e))
-
-    /**
-     * we need to use concurrencyExecuter to reduce the parallel number of the requests
-     */
-    const CONCURRENCY = 17
-    const postIterator = concurrencyExecuter(CONCURRENCY)(idToPost)(postIdList)
-
-    const postList: Post[] = []
-    for await (const post of postIterator) {
-      if (post) {
-        postList.push(post)
-      }
-    }
-
+    // `find()` resolves `undefined` for a post that vanished after the search,
+    // which is skipped; any other failure rejects `findAll()` once the lookups
+    // already running have settled.
+    const postList = await lookupAll(postIdList, id => this.wechaty.Post.find({ id }))
     return [ postList, nextPageToken ]
   }
 

@@ -23,7 +23,7 @@ import assert from 'node:assert/strict'
 
 import { Code, GError } from 'gerror'
 
-import type * as PUPPET from 'wechaty-puppet'
+import * as PUPPET from 'wechaty-puppet'
 import { PuppetMock }   from 'wechaty-puppet-mock'
 
 import { Wechaty } from '../wechaty/mod.ts'
@@ -195,3 +195,107 @@ test('Room refusals carry the code that tells the caller what to do', { timeout:
   await assert.rejects(wechaty.Room.create([ contact ]), (e: unknown) => GError.hasCode(e, Code.InvalidArgument), 'create() with one contact')
   await assert.rejects((wechaty.Room as any).load('room-id').topic(), (e: unknown) => GError.hasCode(e, Code.FailedPrecondition), 'topic() before ready()')
 })
+
+test('Room.find() resolves undefined only for NOT_FOUND; ready() skips vanished members and rejects other failures', { timeout: 10_000 }, async t => {
+  const puppet = new PuppetMock()
+  const wechaty = new Wechaty({ puppet })
+  const errors: unknown[] = []
+  wechaty.addEventListener('error', ({ detail }) => { errors.push(detail) })
+  await wechaty.start()
+  t.after(() => wechaty.stop())
+
+  const notFound = new GError('gone', { code: Code.NotFound })
+  const unavailable = new GError('backend down', { code: Code.Unavailable })
+  let members = [ 'member', 'gone' ]
+  t.mock.method(puppet, 'roomPayload', async (id: string) => {
+    if (id === 'unavailable') { throw unavailable }
+    if (id === 'gone') { throw notFound }
+    return { adminIdList: [], id, memberIdList: members, topic: id } as PUPPET.payloads.Room
+  })
+  t.mock.method(puppet, 'roomMemberList', async () => members)
+  t.mock.method(puppet, 'contactPayload', async (id: string) => {
+    if (id === 'gone') { throw notFound }
+    if (id === 'unavailable') { throw unavailable }
+    return { id, name: id, type: PUPPET.types.Contact.Individual } as PUPPET.payloads.Contact
+  })
+
+  assert.equal(await wechaty.Room.find({ id: 'gone' }), undefined, 'a missing room is undefined')
+  await assert.rejects(wechaty.Room.find({ id: 'unavailable' }), (e: unknown) => GError.hasCode(e, Code.Unavailable), 'any other failure rejects')
+  assert.ok(await wechaty.Room.find({ id: 'room' }), 'a member that left is skipped while the room loads')
+
+  members = [ 'member', 'unavailable' ]
+  await assert.rejects(wechaty.Room.find({ id: 'room-2' }), (e: unknown) => GError.hasCode(e, Code.Unavailable), 'a member that fails to load rejects the room')
+  await assert.rejects(wechaty.Room.find({ id: 'room-2' }), (e: unknown) => GError.hasCode(e, Code.Unavailable), 'a failed ready() leaves the room not ready, so the next find() retries')
+  members = [ 'member' ]
+  assert.ok(await wechaty.Room.find({ id: 'room-2' }), 'the room loads once its members do')
+
+  members = [ 'member' ]
+  const search = t.mock.method(puppet, 'roomSearch', async () => [ 'room-3', 'gone' ])
+  assert.deepEqual((await wechaty.Room.findAll()).map(r => r.id), [ 'room-3' ], 'a room that vanished after the search is skipped')
+  search.mock.mockImplementation(async () => [ 'room-3', 'unavailable' ])
+  await assert.rejects(wechaty.Room.findAll(), (e: unknown) => GError.hasCode(e, Code.Unavailable), 'a failed lookup rejects findAll()')
+  search.mock.mockImplementation(async () => { throw unavailable })
+  await assert.rejects(wechaty.Room.findAll(), (e: unknown) => GError.hasCode(e, Code.Unavailable), 'a failed search rejects findAll()')
+
+  assert.deepEqual(errors, [], 'a lookup with a caller never also emits')
+})
+
+test('an older in-flight Room fetch never overwrites a newer payload', { timeout: 10_000 }, async t => {
+  const puppet = new PuppetMock()
+  const wechaty = new Wechaty({ puppet })
+  await wechaty.start()
+  t.after(() => wechaty.stop())
+
+  // The first fetch is held until released and returns stale data; later ones return fresh data.
+  let release: () => void = () => {}
+  let fetches = 0
+  const fetchFor = async <T> (stale: T, fresh: T): Promise<T> => {
+    if (++fetches === 1) {
+      await new Promise<void>(resolve => { release = resolve })
+      return stale
+    }
+    return fresh
+  }
+  t.mock.method(puppet, 'roomPayload', async (id: string) => fetchFor(
+    { adminIdList: [], id, memberIdList: [], topic: 'stale' } as PUPPET.payloads.Room,
+    { adminIdList: [], id, memberIdList: [], topic: 'fresh' } as PUPPET.payloads.Room,
+  ))
+  t.mock.method(puppet, 'roomMemberList', async () => [])
+
+  const room = (wechaty.Room as any).load('room-id')
+  const slow = room.ready()
+  await room.ready(true)
+  release()
+  await slow
+  assert.equal(await room.topic(), 'fresh')
+})
+
+test('an awaited Room ready() leaves a payload even while a newer fetch is in flight', { timeout: 10_000 }, async t => {
+  const puppet = new PuppetMock()
+  const wechaty = new Wechaty({ puppet })
+  await wechaty.start()
+  t.after(() => wechaty.stop())
+
+  // The first fetch answers at once; the second is held until released.
+  let release: () => void = () => {}
+  let fetches = 0
+  t.mock.method(puppet, 'roomPayload', async (id: string) => {
+    const topic = ++fetches === 1 ? 'first' : 'second'
+    if (topic === 'second') {
+      await new Promise<void>(resolve => { release = resolve })
+    }
+    return { adminIdList: [], id, memberIdList: [], topic } as PUPPET.payloads.Room
+  })
+  t.mock.method(puppet, 'roomMemberList', async () => [])
+
+  const room = (wechaty.Room as any).load('room-id')
+  const first = room.ready(true)
+  const second = room.ready(true)
+  await first
+  assert.equal(room.isReady(), true, 'the awaited ready() published although a newer fetch is still running')
+  assert.equal(await room.topic(), 'first')
+  release()
+  await second
+  assert.equal(await room.topic(), 'second', 'the newer fetch publishes when it finishes')
+})
+
