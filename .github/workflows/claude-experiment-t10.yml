@@ -12,7 +12,7 @@ jobs:
     if: >-
       github.event.issue.number == 3356 && !github.event.issue.pull_request && github.event.comment.user.type == 'User' && github.event.comment.user.login == 'huan' && github.actor == 'huan' && (github.event.comment.body == '/experiment all' || github.event.comment.body == '/experiment T10' || github.event.comment.body == '/experiment combined')
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v5
         with:
@@ -33,7 +33,7 @@ jobs:
           claude_args: '--allowedTools Bash --max-turns 5'
           prompt: |
             Run exactly node .github/scripts/claude-experiment.ts probe using the action-provided GH_TOKEN.
-            Do not inspect issue comments, print credentials, modify files or perform other operations.
+            Do not inspect issue comments, print credentials or perform operations outside the script. The script creates and cleans disposable branch/PR fixtures.
             If the command fails, report failure without attempting alternate credentials.
   report:
     needs: probe
