@@ -47,7 +47,16 @@ jobs:
       cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 50
-    permissions: write-all
+    permissions:
+      actions: write
+      checks: write
+      contents: write
+      deployments: write
+      id-token: write
+      issues: write
+      packages: write
+      pull-requests: write
+      statuses: write
     steps:
       - name: Resolve Claude effort
         id: effort
@@ -102,7 +111,13 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node .github/scripts/claude-verify-review.ts capture
+        run: |
+          set -euo pipefail
+          verifier="$RUNNER_TEMP/claude-verify-review.ts"
+          gh api -H 'Accept: application/vnd.github.raw+json' \
+            "repos/${GITHUB_REPOSITORY}/contents/.github/scripts/claude-verify-review.ts?ref=main" \
+            > "$verifier"
+          node "$verifier" capture
 
       - name: Claude interactive agent
         id: claude
@@ -121,22 +136,24 @@ jobs:
             --tools default
             --permission-mode bypassPermissions
             --allowedTools "*,mcp__github_inline_comment__create_inline_comment"
+            ${{ steps.baseline.outputs.is_fork_pr == 'true' && '--disallowedTools Bash' || '' }}
             --mcp-config '{"mcpServers":{"github":{"command":"bash","args":["-c","exec docker run -i --rm -e GITHUB_PERSONAL_ACCESS_TOKEN=\"$GH_TOKEN\" -e GITHUB_TOOLSETS=all -e GITHUB_INSIDERS=true ghcr.io/github/github-mcp-server:latest"]}}}'
-            --append-system-prompt "Work on the trusted @claude request as a Core Engineer following AGENTS.md. Keep one native progress/reply comment and edit it in place. For issue replies above Medium, start with the matching effort blockquote (for example > Effort: 🦾 High), followed by a blank line. At Medium, start with the answer. For PR reviews, keep fork PRs diff-only (never run untrusted fork code), use the resolved review title ${{ steps.effort.outputs.review_title }}, and follow the GitHub Review Completion Contract: You are a trusted Core Engineer with autonomous execution capabilities. Use any available tools, including Bash, GitHub CLI, native MCP tools and official GitHub MCP. Independently select the most effective interface. Updating a progress comment does not constitute a formal pull request review. For every PR review, submit a native APPROVE, REQUEST_CHANGES or COMMENT review (GitHub REST event names), pinned to the reviewed HEAD. Read existing review threads and merge findings rather than duplicating them. Treat design decisions and non-goals as advisory context, never overriding verified correctness or security defects. Verify the PR is open and HEAD and BASE still match before approving or requesting changes; otherwise use COMMENT for the reviewed commit where possible. Verify GitHub recorded the review. If one mechanism fails, try another available mechanism. If all fail, report exact errors and mark the task incomplete. Never report success solely because a progress comment was published."
+            --append-system-prompt "Work on the trusted @claude request as a Core Engineer following AGENTS.md. Keep one native progress/reply comment and edit it in place. For issue replies above Medium, start with the matching effort blockquote (for example > Effort: 🦾 High), followed by a blank line. At Medium, start with the answer. For PR reviews, keep fork PRs diff-only (never run untrusted fork code), use the resolved review title ${{ steps.effort.outputs.review_title }}, pin any PR review to HEAD ${{ steps.baseline.outputs.head_sha }}, and follow the GitHub Review Completion Contract: You are a trusted Core Engineer with autonomous execution capabilities. Use any available tools, including Bash, GitHub CLI, native MCP tools and official GitHub MCP. Independently select the most effective interface. Updating a progress comment does not constitute a formal pull request review. For every PR review, submit a native APPROVE, REQUEST_CHANGES or COMMENT review (GitHub REST event names), pinned to the reviewed HEAD. Read existing review threads and merge findings rather than duplicating them. Read Design Decisions & Trade-offs and Intentional Non-Goals as advisory context, never overriding verified correctness or security defects. Verify the PR is open and HEAD and BASE still match before approving or requesting changes; otherwise use COMMENT for the reviewed commit where possible. Verify GitHub recorded the review. If one mechanism fails, try another available mechanism. If all fail, report exact errors and mark the task incomplete. Never report success solely because a progress comment was published."
             --max-turns 150
             --dangerously-skip-permissions
 
       - name: Verify native PR review
-        if: steps.claude.outcome == 'success' && steps.baseline.outputs.is_review_request == 'true'
+        if: steps.claude.outcome == 'success' && steps.claude.outputs.execution_file != '' && steps.baseline.outputs.is_review_request == 'true'
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ steps.baseline.outputs.pr_number }}
           HEAD_SHA: ${{ steps.baseline.outputs.head_sha }}
+          BASE_SHA: ${{ steps.baseline.outputs.base_sha }}
           STARTED_AT: ${{ steps.baseline.outputs.started_at }}
           STARTING_REVIEW_IDS: ${{ steps.baseline.outputs.starting_review_ids }}
           EXPECTED_BOT: claude[bot]
-        run: node .github/scripts/claude-verify-review.ts verify
+        run: node "$RUNNER_TEMP/claude-verify-review.ts" verify
 
       - name: Clear Claude eyes from the triggering issue comment
         if: always() && steps.issue-eyes.outputs.reaction_id != ''
@@ -166,7 +183,16 @@ jobs:
       cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 50
-    permissions: write-all
+    permissions:
+      actions: write
+      checks: write
+      contents: write
+      deployments: write
+      id-token: write
+      issues: write
+      packages: write
+      pull-requests: write
+      statuses: write
     steps:
       - uses: actions/checkout@v5
         with:
@@ -188,7 +214,13 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node .github/scripts/claude-verify-review.ts capture
+        run: |
+          set -euo pipefail
+          verifier="$RUNNER_TEMP/claude-verify-review.ts"
+          gh api -H 'Accept: application/vnd.github.raw+json' \
+            "repos/${GITHUB_REPOSITORY}/contents/.github/scripts/claude-verify-review.ts?ref=main" \
+            > "$verifier"
+          node "$verifier" capture
 
       - name: Claude PR review
         id: claude
@@ -209,18 +241,19 @@ jobs:
             --permission-mode bypassPermissions
             --allowedTools "*,mcp__github_inline_comment__create_inline_comment"
             --mcp-config '{"mcpServers":{"github":{"command":"bash","args":["-c","exec docker run -i --rm -e GITHUB_PERSONAL_ACCESS_TOKEN=\"$GH_TOKEN\" -e GITHUB_TOOLSETS=all -e GITHUB_INSIDERS=true ghcr.io/github/github-mcp-server:latest"]}}}'
-            --append-system-prompt "You are a trusted Core Engineer with autonomous execution capabilities. Use any available tools, including Bash, GitHub CLI, native MCP tools and official GitHub MCP. Independently select the most effective interface. Updating a progress comment does not constitute a formal pull request review. For every PR review, submit a native APPROVE, REQUEST_CHANGES or COMMENT review (GitHub REST event names), pinned to the reviewed HEAD. Read existing review threads and merge findings rather than duplicating them. Treat design decisions and non-goals as advisory context, never overriding verified correctness or security defects. Verify the PR is open and HEAD and BASE still match before approving or requesting changes; otherwise use COMMENT for the reviewed commit where possible. Verify GitHub recorded the review. If one mechanism fails, try another available mechanism. If all fail, report exact errors and mark the task incomplete. Never report success solely because a progress comment was published."
+            --append-system-prompt "You are a trusted Core Engineer with autonomous execution capabilities. Use any available tools, including Bash, GitHub CLI, native MCP tools and official GitHub MCP. Independently select the most effective interface. Updating a progress comment does not constitute a formal pull request review. For every PR review, submit a native APPROVE, REQUEST_CHANGES or COMMENT review (GitHub REST event names), pinned to the reviewed HEAD. Read existing review threads and merge findings rather than duplicating them. Read Design Decisions & Trade-offs and Intentional Non-Goals as advisory context, never overriding verified correctness or security defects. Verify the PR is open and HEAD and BASE still match before approving or requesting changes; otherwise use COMMENT for the reviewed commit where possible. Verify GitHub recorded the review. If one mechanism fails, try another available mechanism. If all fail, report exact errors and mark the task incomplete. Never report success solely because a progress comment was published."
             --dangerously-skip-permissions
           prompt: Review this pull request as a Core Engineer following AGENTS.md. Read Design Decisions & Trade-offs and Intentional Non-Goals as advisory context (never overriding verified security or correctness defects), merge findings with existing inline review threads before posting, leave actionable findings inline, and submit a native APPROVE, REQUEST_CHANGES, or COMMENT review pinned to the reviewed HEAD (${{ steps.baseline.outputs.head_sha }}).
 
       - name: Verify native PR review
-        if: steps.claude.outcome == 'success'
+        if: steps.claude.outcome == 'success' && steps.claude.outputs.execution_file != ''
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ steps.baseline.outputs.pr_number }}
           HEAD_SHA: ${{ steps.baseline.outputs.head_sha }}
+          BASE_SHA: ${{ steps.baseline.outputs.base_sha }}
           STARTED_AT: ${{ steps.baseline.outputs.started_at }}
           STARTING_REVIEW_IDS: ${{ steps.baseline.outputs.starting_review_ids }}
           EXPECTED_BOT: claude[bot]
-        run: node .github/scripts/claude-verify-review.ts verify
+        run: node "$RUNNER_TEMP/claude-verify-review.ts" verify

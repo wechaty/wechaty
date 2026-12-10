@@ -13,29 +13,52 @@ import { pathToFileURL } from 'node:url'
 
 const ACCEPTABLE_STATES = new Set(['APPROVED', 'CHANGES_REQUESTED', 'COMMENTED'])
 
+export interface PullRequestReview {
+  id?: number
+  user?: { login?: string } | null
+  commit_id?: string | null
+  state?: string | null
+  submitted_at?: string | null
+}
+
+export interface PullRequestPayload {
+  number?: number
+  head?: { sha?: string; repo?: { full_name?: string } | null } | null
+  base?: { sha?: string } | null
+}
+
+export interface EventPayload {
+  pull_request?: PullRequestPayload | null
+  issue?: { number?: number; pull_request?: unknown } | null
+  comment?: { body?: string | null } | null
+  review?: { body?: string | null } | null
+}
+
 /**
- * Determine whether an interactive GitHub event is a PR review request that
- * must satisfy native review verification.
+ * Determine whether an interactive GitHub event is an explicit PR review
+ * request that must satisfy native review verification.
  */
-export function isInteractiveReviewRequest (eventName: string, eventPayload: Record<string, any>): boolean {
-  const isPR = Boolean(eventPayload?.pull_request || eventPayload?.issue?.pull_request)
+export function isInteractiveReviewRequest (eventName: string, eventPayload: EventPayload): boolean {
+  const isPR = Boolean(eventPayload.pull_request || eventPayload.issue?.pull_request)
   if (!isPR) return false
 
   let body = ''
   if (eventName === 'issue_comment' || eventName === 'pull_request_review_comment') {
-    body = eventPayload?.comment?.body ?? ''
+    body = eventPayload.comment?.body ?? ''
   } else if (eventName === 'pull_request_review') {
-    body = eventPayload?.review?.body ?? ''
+    body = eventPayload.review?.body ?? ''
   }
 
-  return /\breview\b/i.test(body)
+  // Match explicit `@claude review` commands at the start of the request,
+  // avoiding false positives on `@claude fix the review comments`, etc.
+  return /^\s*@claude\b[\s,:-]*(?:please\s+)?(?:(?:do|perform|submit|run)\s+(?:a\s+|an\s+)?)?(?:code\s+|pr\s+)?review\b/i.test(body)
 }
 
 /**
  * Extract the pull request number from a GitHub Actions event payload.
  */
-export function extractPrNumber (eventPayload: Record<string, any>): number | undefined {
-  const raw = eventPayload?.pull_request?.number ?? (eventPayload?.issue?.pull_request ? eventPayload?.issue?.number : undefined)
+export function extractPrNumber (eventPayload: EventPayload): number | undefined {
+  const raw = eventPayload.pull_request?.number ?? (eventPayload.issue?.pull_request ? eventPayload.issue.number : undefined)
   return typeof raw === 'number' && Number.isSafeInteger(raw) && raw > 0 ? raw : undefined
 }
 
@@ -43,16 +66,16 @@ export function extractPrNumber (eventPayload: Record<string, any>): number | un
  * Flatten paginated `gh api --paginate --slurp` output into a single array of
  * review objects, tolerating either a flat array or an array of pages.
  */
-export function flattenReviews (parsed: unknown): Array<Record<string, any>> {
+export function flattenReviews (parsed: unknown): PullRequestReview[] {
   if (!Array.isArray(parsed)) return []
-  const reviews: Array<Record<string, any>> = []
+  const reviews: PullRequestReview[] = []
   for (const item of parsed) {
     if (Array.isArray(item)) {
       for (const inner of item) {
-        if (inner && typeof inner === 'object') reviews.push(inner)
+        if (inner && typeof inner === 'object') reviews.push(inner as PullRequestReview)
       }
     } else if (item && typeof item === 'object') {
-      reviews.push(item)
+      reviews.push(item as PullRequestReview)
     }
   }
   return reviews
@@ -60,32 +83,38 @@ export function flattenReviews (parsed: unknown): Array<Record<string, any>> {
 
 /**
  * Find the first newly submitted native review matching the expected bot,
- * reviewed commit SHA, acceptable state, and run freshness constraints.
+ * reviewed commit SHA, acceptable state (respecting base/head drift), and
+ * run freshness constraints.
  */
 export function findMatchingReview (
-  reviews: Array<Record<string, any>>,
+  reviews: PullRequestReview[],
   options: {
     expectedBot: string
     headSha: string
     startedAt: string
     startingReviewIds: Set<number>
+    headOrBaseMoved?: boolean
   },
-): Record<string, any> | undefined {
-  const { expectedBot, headSha, startedAt, startingReviewIds } = options
+): PullRequestReview | undefined {
+  const { expectedBot, headSha, startedAt, startingReviewIds, headOrBaseMoved = false } = options
   const expectedBotLower = expectedBot.toLowerCase()
+  const startedAtMs = startedAt ? Date.parse(startedAt) : Number.NaN
 
   return reviews.find((review) => {
-    const login = String(review?.user?.login ?? '').toLowerCase()
-    const id = Number(review?.id)
-    const commitId = String(review?.commit_id ?? '')
-    const state = String(review?.state ?? '')
-    const submittedAt = String(review?.submitted_at ?? '')
+    const login = String(review.user?.login ?? '').toLowerCase()
+    const id = Number(review.id)
+    const commitId = String(review.commit_id ?? '')
+    const state = String(review.state ?? '')
+    const submittedAt = String(review.submitted_at ?? '')
+    const submittedAtMs = submittedAt ? Date.parse(submittedAt) : Number.NaN
 
     if (login !== expectedBotLower) return false
     if (!Number.isSafeInteger(id) || startingReviewIds.has(id)) return false
     if (commitId !== headSha) return false
     if (!ACCEPTABLE_STATES.has(state)) return false
-    if (!submittedAt || (startedAt && submittedAt < startedAt)) return false
+    if (headOrBaseMoved && state !== 'COMMENTED') return false
+    if (!Number.isFinite(submittedAtMs)) return false
+    if (Number.isFinite(startedAtMs) && submittedAtMs < startedAtMs) return false
 
     return true
   })
@@ -95,17 +124,18 @@ export function findMatchingReview (
  * Format actionable diagnostics when no matching native review is found.
  */
 export function formatMissingReviewDiagnostics (
-  reviews: Array<Record<string, any>>,
+  reviews: PullRequestReview[],
   options: {
     expectedBot: string
     headSha: string
     startedAt: string
     startingReviewIds: Set<number>
+    headOrBaseMoved?: boolean
   },
 ): string {
-  const { expectedBot, headSha, startedAt, startingReviewIds } = options
+  const { expectedBot, headSha, startedAt, startingReviewIds, headOrBaseMoved = false } = options
   const botReviews = reviews.filter(
-    (r) => String(r?.user?.login ?? '').toLowerCase() === expectedBot.toLowerCase(),
+    (r) => String(r.user?.login ?? '').toLowerCase() === expectedBot.toLowerCase(),
   )
   const summary = botReviews.map((r) => ({
     id: r.id,
@@ -116,7 +146,7 @@ export function formatMissingReviewDiagnostics (
   }))
 
   return [
-    `Expected a new native review by ${expectedBot} on commit ${headSha} submitted at or after ${startedAt}.`,
+    `Expected a new native review by ${expectedBot} on commit ${headSha} submitted at or after ${startedAt}${headOrBaseMoved ? ' (COMMENTED only because HEAD/BASE moved)' : ''}.`,
     `Total PR reviews inspected: ${reviews.length}; reviews by ${expectedBot}: ${botReviews.length}.`,
     `Bot reviews: ${JSON.stringify(summary)}`,
   ].join(' ')
@@ -131,21 +161,21 @@ function ghApiJson (endpoint: string, paginate = false): unknown {
 }
 
 function writeOutputs (outputs: Record<string, string>): void {
-  const outputFile = process.env.GITHUB_OUTPUT
+  const outputFile = process.env['GITHUB_OUTPUT']
   if (!outputFile) return
   const lines = Object.entries(outputs).map(([k, v]) => `${k}=${v}\n`).join('')
   appendFileSync(outputFile, lines, 'utf8')
 }
 
 function runCapture (): void {
-  const repo = process.env.GITHUB_REPOSITORY
-  const eventName = process.env.GITHUB_EVENT_NAME ?? ''
-  const eventPath = process.env.GITHUB_EVENT_PATH
+  const repo = process.env['GITHUB_REPOSITORY']
+  const eventName = process.env['GITHUB_EVENT_NAME'] ?? ''
+  const eventPath = process.env['GITHUB_EVENT_PATH']
   if (!repo || !eventPath) {
     throw new Error('GITHUB_REPOSITORY and GITHUB_EVENT_PATH are required for capture.')
   }
 
-  const eventPayload = JSON.parse(readFileSync(eventPath, 'utf8'))
+  const eventPayload = JSON.parse(readFileSync(eventPath, 'utf8')) as EventPayload
   const prNumber = extractPrNumber(eventPayload)
   const startedAt = new Date().toISOString().replace(/\.\d{3}Z$/, 'Z')
 
@@ -157,6 +187,7 @@ function runCapture (): void {
       base_sha: '',
       starting_review_ids: '',
       is_review_request: 'false',
+      is_fork_pr: 'false',
     })
     return
   }
@@ -165,18 +196,21 @@ function runCapture (): void {
     ? 'true'
     : String(isInteractiveReviewRequest(eventName, eventPayload))
 
-  let headSha = String(eventPayload?.pull_request?.head?.sha ?? '')
-  let baseSha = String(eventPayload?.pull_request?.base?.sha ?? '')
-  if (!headSha || !baseSha) {
-    const pr = ghApiJson(`repos/${repo}/pulls/${prNumber}`) as Record<string, any>
-    headSha = String(pr?.head?.sha ?? '')
-    baseSha = String(pr?.base?.sha ?? '')
+  let headSha = String(eventPayload.pull_request?.head?.sha ?? '')
+  let baseSha = String(eventPayload.pull_request?.base?.sha ?? '')
+  let headRepo = eventPayload.pull_request?.head?.repo?.full_name ?? ''
+  if (!headSha || !baseSha || !headRepo) {
+    const pr = ghApiJson(`repos/${repo}/pulls/${prNumber}`) as PullRequestPayload
+    headSha = String(pr.head?.sha ?? '')
+    baseSha = String(pr.base?.sha ?? '')
+    headRepo = String(pr.head?.repo?.full_name ?? '')
   }
 
+  const isForkPr = String(headRepo !== repo)
   const rawReviews = ghApiJson(`repos/${repo}/pulls/${prNumber}/reviews?per_page=100`, true)
   const reviews = flattenReviews(rawReviews)
   const startingIds = reviews
-    .map((r) => Number(r?.id))
+    .map((r) => Number(r.id))
     .filter((id) => Number.isSafeInteger(id))
     .join(',')
 
@@ -187,20 +221,30 @@ function runCapture (): void {
     base_sha: baseSha,
     starting_review_ids: startingIds,
     is_review_request: isReviewRequest,
+    is_fork_pr: isForkPr,
   })
 }
 
 function runVerify (): void {
-  const repo = process.env.GITHUB_REPOSITORY
-  const prNumber = process.env.PR_NUMBER
-  const headSha = process.env.HEAD_SHA ?? ''
-  const startedAt = process.env.STARTED_AT ?? ''
-  const expectedBot = process.env.EXPECTED_BOT || 'claude[bot]'
-  const rawStartingIds = process.env.STARTING_REVIEW_IDS ?? ''
+  const repo = process.env['GITHUB_REPOSITORY']
+  const prNumber = process.env['PR_NUMBER']
+  const headSha = process.env['HEAD_SHA'] ?? ''
+  const baseSha = process.env['BASE_SHA'] ?? ''
+  const startedAt = process.env['STARTED_AT'] ?? ''
+  const expectedBot = process.env['EXPECTED_BOT'] || 'claude[bot]'
+  const rawStartingIds = process.env['STARTING_REVIEW_IDS'] ?? ''
 
   if (!repo || !prNumber || !headSha) {
     throw new Error('GITHUB_REPOSITORY, PR_NUMBER, and HEAD_SHA are required for verify.')
   }
+
+  const pr = ghApiJson(`repos/${repo}/pulls/${prNumber}`) as PullRequestPayload
+  const currentHeadSha = String(pr.head?.sha ?? '')
+  const currentBaseSha = String(pr.base?.sha ?? '')
+  const headOrBaseMoved = Boolean(
+    (currentHeadSha && currentHeadSha !== headSha) ||
+    (baseSha && currentBaseSha && currentBaseSha !== baseSha),
+  )
 
   const startingReviewIds = new Set(
     rawStartingIds
@@ -216,6 +260,7 @@ function runVerify (): void {
     headSha,
     startedAt,
     startingReviewIds,
+    headOrBaseMoved,
   })
 
   if (!match) {
@@ -224,6 +269,7 @@ function runVerify (): void {
       headSha,
       startedAt,
       startingReviewIds,
+      headOrBaseMoved,
     })
     console.error(`::error::${diagnostics}`)
     process.exitCode = 1
