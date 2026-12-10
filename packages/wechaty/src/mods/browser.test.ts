@@ -4,8 +4,7 @@
  *
  * Why this module exists:
  * Verifies that `packages/wechaty/src/mods/browser.ts` exports the browser-safe SDK surface
- * (builder, user modules, types, payloads, the error reason registry) while omitting
- * server-side transports (IoClient).
+ * (builder, user modules, types, payloads) while omitting server-side transports (IoClient).
  *
  * Architectural boundaries:
  * Part of `wechaty`. Portable unit test executed across Node.js, Deno, and Chromium.
@@ -37,11 +36,4 @@ test('wechaty/browser allows new Wechaty(options) instantiation', () => {
   const bot = new BROWSER.Wechaty()
   assert.ok(bot, 'new Wechaty() must succeed in browser export')
   assert.ok(BROWSER.Wechaty.valid(bot), 'Wechaty.valid(bot) must return true in browser export')
-})
-
-test('wechaty/browser exports the error reason registry', () => {
-  const err = BROWSER.wechatyError(BROWSER.Reason.PayloadNotFound, 'contact not found')
-  assert.equal(err.code, BROWSER.REASON_CODE.PAYLOAD_NOT_FOUND)
-  assert.equal(err.info?.domain, BROWSER.WECHATY_ERROR_DOMAIN)
-  assert.equal(BROWSER.wechatyErrorReason(err), BROWSER.Reason.PayloadNotFound)
 })

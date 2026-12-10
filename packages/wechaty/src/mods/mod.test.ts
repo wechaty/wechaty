@@ -36,8 +36,6 @@ test('Export of the Framework', async _t => {
   assert.ok(WECHATY.types,     'should export types.*')
   assert.ok(WECHATY.IoClient,  'should export IoClient')
   assert.ok(WECHATY.log,       'should export log')
-  assert.equal(WECHATY.Reason.UnsupportedApi, 'UNSUPPORTED_API', 'should export the error reason registry')
-  assert.equal(typeof WECHATY.wechatyErrorReason, 'function', 'should export wechatyErrorReason()')
 })
 
 test('Config setting', async _t => {

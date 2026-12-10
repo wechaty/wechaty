@@ -1,6 +1,5 @@
 /**
  * Main `wechaty-puppet` entry point: the abstract `Puppet`, `log`, `VERSION`,
- * the error reason registry (`Reason`, `wechatyError()`, `wechatyErrorReason()`),
  * and the `types`, `payloads`, `filters`, `impls` and `helpers` namespaces.
  */
 /**
@@ -55,16 +54,6 @@ import {
 import {
   throwUnsupportedError,
 }                             from '../throw-unsupported-error.ts'
-import {
-  Reason,
-  REASON_CODE,
-  WECHATY_ERROR_DOMAIN,
-  wechatyError,
-  wechatyErrorReason,
-}                             from '../error-reason.ts'
-import type {
-  WechatyErrorOptions,
-}                             from '../error-reason.ts'
 
 export type {
   PuppetInterface,
@@ -74,7 +63,6 @@ export type {
   PuppetEventEmitterInterface,
   PuppetOptions,
   EventIteratorOptions,
-  WechatyErrorOptions,
 }
 export {
   EventEmitter,
@@ -84,13 +72,8 @@ export {
   Puppet,
   PuppetImpl,
   PuppetEventEmitter,
-  Reason,
-  REASON_CODE,
   throwUnsupportedError,
   VERSION,
-  WECHATY_ERROR_DOMAIN,
-  wechatyError,
-  wechatyErrorReason,
 }
 
 export type { WrapAsync } from '../pure-functions/async-error.ts'

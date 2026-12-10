@@ -24,7 +24,6 @@ function generate_proto_stub () {
     --proto_path=$REPO_DIR/third-party \
     --proto_path=/usr/local/include/ \
     wechaty/puppet.proto \
-    wechaty/error/v1/reason.proto \
   "
   $PROTOC_CMD \
     --python_betterproto_out=${OUT_DIR}

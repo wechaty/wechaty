@@ -40,14 +40,6 @@ export * as helpers     from './helpers.ts'
 export {
   ScanStatus,
 }                       from 'wechaty-puppet/types'
-export {
-  Reason,
-  REASON_CODE,
-  WECHATY_ERROR_DOMAIN,
-  wechatyError,
-  wechatyErrorReason,
-  type WechatyErrorOptions,
-}                       from 'wechaty-puppet'
 
 export {
   log,
