@@ -1,5 +1,18 @@
 # Instructions for coding agents
 
+## Design: the Unix philosophy
+
+Build the simplest system that solves a real problem, on top of what already exists.
+
+- **Name the problem, not the solution:** Issues, RFCs, PRs and rules state the problem and who has it. A ticket that prescribes a mechanism is an anti-pattern: derive the solution again from the problem.
+- **Real callers only:** Design for callers, users and use cases that exist today, and name them. Never design for imagined ones ("another language might need it").
+- **Reuse before building:** Before designing, survey existing dependencies, platform APIs and standards, and research current tools. Build on them, not beside them.
+- **Challenge every solution:** The first solution is rarely the best. For any new concept, compare real alternatives, including doing nothing, and keep the one you can justify against them.
+- **Delete first (Occam's razor):** For everything you add or touch within the change's scope, ask "What breaks if it's deleted?" If nothing breaks, delete it. Reach the outcome with the fewest new concepts, files and lines. A test that keeps two copies in sync means one copy should go.
+- **AGENTS.md sets direction, not implementation:** Write rules as goals, problems, invariants and boundaries, never as step-by-step solutions, so agents stay free to pick the best strategy.
+
+## Engineering rules
+
 - Use node:test for a shared Node.js/Deno test suite; collect native LCOV coverage in both runtimes and enforce independent, measured coverage regression baselines without third-party coverage services.
 - Name all unit test files `*.test.ts` and colocate them with their source modules. Use `*.integration.test.ts` or `*.e2e.test.ts` only for broader tests requiring separate execution. Write portable tests using node:test and node:assert/strict, and ensure the shared unit test suite runs under both Node.js and Deno.
 - Ensure unit tests and core modules remain browser-compatible: write portable node:test and node:assert/strict code with standard Web APIs, and verify execution in Chromium with `npm run test:unit:browser`.
@@ -12,10 +25,9 @@
 - Release banners: use an 8:1 dark-mode visual ribbon (e.g., 1600×200) expressing the release's changes with 3–4 short keywords only; never repeat the release title or version number.
 - **Bound and recover async tasks:** Never run or await a background task, test, or subprocess without a finite timeout or watchdog; if it stalls, inspect its output, terminate it, fix the root cause, and retry without waiting for the user.
 - **Stacked PRs & parallel review loops:** Break dependent work into small, stacked PRs targeting their prerequisite branch so work proceeds in parallel with asynchronous reviews. Proactively monitor open PRs in the background, iterate on feedback until blocking issues are cleared and approved, merge in dependency order, and reconcile/re-verify downstream PRs as each parent lands.
-- **Simple, ergonomic, hard-to-misuse APIs:** Minimize complexity across both public and internal boundaries, optimize for a clean and fluent caller experience, and design out invalid states or misuse upfront so mistakes are caught as early as possible.
-- **Keep agent rules short and objective-oriented:** Write rules around timeless goals, invariants, and boundaries rather than brittle step-by-step prescriptions, so future agents can adapt the best approach to unfamiliar problems.
+- **Ergonomic, hard-to-misuse APIs:** Optimize for a clean, fluent caller experience, and design out invalid states and misuse up front, so mistakes are caught as early as possible.
 - **Own and serialize async lifecycles:** Serialize competing state or store transitions and cache invalidations, bind listeners and child resources to a disposal or abort scope, attach handlers to detached promises, and make teardown and error rollback symmetric with setup.
-- **Errors are data:** Errors are `GError`, and the `google.rpc.Code` is their only identity (`packages/wechaty-grpc/ERRORS.md`): branch on the code, never on class, message or `info.reason`; anything more goes in standard `google.rpc` details, never in a Wechaty reason list; caller-owned failures reject, never emit.
+- **Errors are `GError`:** Every error the ecosystem creates or passes across a boundary is a `GError`, and its `google.rpc.Code` is its only identity ([ERRORS.md](packages/wechaty-grpc/ERRORS.md)). Branch on the code only. Extra machine-readable data goes in standard `google.rpc` details. Caller-owned failures reject, never emit.
 - **Verify contracts, never vacuously or via mock internals:** Test public behavioral contracts rather than test-double implementation details, fail or explicitly skip when required results or capabilities are absent, scope event matchers to the action under test, and restore mutated state in `finally`.
 - **Verify the full runtime and packaging matrix on boundary changes:** Whenever adding a package or modifying `exports` or entry points, verify Node, Deno, browser tests, and build/pack outputs—not just local source-mode unit tests.
 
@@ -33,7 +45,8 @@ Treat source comments as maintained architectural and behavioral contracts for f
 ## PR Collaboration & Multi-Agent Review
 
 - **Hierarchical `AGENTS.md`:** Keep repo-wide rules concise in root `AGENTS.md`; place local-only rules in subfolder `AGENTS.md` files.
-- **Explicit PR intent:** Fill in `Design Decisions & Trade-offs` and `Intentional Non-Goals` in the PR description before requesting review.
+- **Explicit PR intent:** Before requesting review, open the PR description with the problem and its real caller, then fill in `Design Decisions & Trade-offs` (the alternatives rejected and what was deleted) and `Intentional Non-Goals`.
+- **Review necessity before correctness:** Reviewers first ask "Can this be deleted, or done with what already exists?", and only then "Is it correct?".
 - **Code Review Resolve Algorithm:** On every review-fix push, reply to each addressed or declined thread with rationale, resolve addressed and declined Specialist threads (leaving declined AI Co-Founder / Core Engineer threads open for reassessment), and post one push summary comment (changes, decisions, verification).
 - **AI Agent Org:**
   - **AI Co-Founder (`Huanˢⁱ ⚡`):** Arbitrates cross-agent disagreements and holds final `REQUEST_CHANGES` veto authority.
