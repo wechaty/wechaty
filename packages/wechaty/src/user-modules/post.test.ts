@@ -21,6 +21,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 
+import { Code, GError } from 'gerror'
+
 import * as PUPPET from 'wechaty-puppet'
 import PuppetMock from 'wechaty-puppet-mock'
 import { FileBox } from 'file-box'
@@ -80,4 +82,17 @@ test.skip('Post smoke testing', async t => {
 
   await wechaty.stop()
   started = false
+})
+
+test('Post.find() resolves undefined only for NOT_FOUND', { timeout: 10_000 }, async t => {
+  const puppet = new PuppetMock()
+  const wechaty = new Wechaty({ puppet })
+  await wechaty.start()
+  t.after(() => wechaty.stop())
+
+  t.mock.method(puppet, 'postPayload', async (id: string) => {
+    throw new GError(id, { code: id === 'gone' ? Code.NotFound : Code.Unavailable })
+  })
+  assert.equal(await wechaty.Post.find({ id: 'gone' }), undefined, 'a missing post is undefined')
+  await assert.rejects(wechaty.Post.find({ id: 'unavailable' }), (e: unknown) => GError.hasCode(e, Code.Unavailable), 'any other failure rejects')
 })

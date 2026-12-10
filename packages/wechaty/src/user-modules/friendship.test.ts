@@ -127,7 +127,7 @@ test('accept emits the final synchronization error and still syncs the contact',
 
     assert.equal(acceptCalls, 1, 'does not repeat the provider acceptance')
     assert.equal(contactPayloadCalls, 4, 'makes the initial synchronization call plus three retries')
-    assert.equal(emittedErrors.length, 5, 'emits each contact error and the final acceptance error')
+    assert.equal(emittedErrors.length, 1, 'emits only the final acceptance error: contact.ready() rejects without also emitting')
     assert.ok(emittedErrors.every(error => error instanceof Error && error.message === finalError.message), 'preserves the final error message')
     assert.equal(syncCalls, 1, 'runs the final contact sync after retries are exhausted')
   } finally {

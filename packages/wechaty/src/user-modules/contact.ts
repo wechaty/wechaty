@@ -89,7 +89,8 @@ class ContactMixin extends MixinBase implements SayableSayer {
    *
    * @static
    * @param {string | ContactQueryFilter} query `string` will search `name` & `alias`
-   * @returns {(Promise<undefined | Contact>)} If can find the contact, return Contact, or return null
+   * @returns {(Promise<undefined | Contact>)} The contact, or `undefined` when none exists.
+   * Any other failure rejects with its `GError` code, never `undefined`.
    * @example
    * const bot = new Wechaty()
    * await bot.start()
@@ -115,12 +116,15 @@ class ContactMixin extends MixinBase implements SayableSayer {
         contact = (this.wechaty.Contact as any as typeof ContactImpl).load(query.id)
       }
 
-      // const contact = (this.wechaty.Contact as any as typeof ContactImpl).load(query.id)
       try {
         await contact.ready(false, admittedSignal)
       } catch (e) {
-        this.wechaty.emitError(e)
-        return undefined
+        // `undefined` means only "no such contact" (#3315 B-6); every other
+        // failure rejects the caller, who decides whether to retry.
+        if (GError.hasCode(e, Code.NotFound)) {
+          return undefined
+        }
+        throw GError.from(e)
       }
 
       return contact
@@ -165,7 +169,8 @@ class ContactMixin extends MixinBase implements SayableSayer {
    *
    * @static
    * @param {string | ContactQueryFilter} [queryArg] `string` will search `name` & `alias`
-   * @returns {Promise<Contact[]>}
+   * @returns {Promise<Contact[]>} The contacts that exist; `[]` when none match.
+   * A failed search or lookup rejects with its `GError` code, never `[]`.
    * @example
    * const bot = new Wechaty()
    * await bot.start()
@@ -178,32 +183,27 @@ class ContactMixin extends MixinBase implements SayableSayer {
   ): Promise<Contact[]> {
     log.verbose('Contact', 'findAll(%s)', JSON.stringify(query, stringifyFilter) || '')
 
-    try {
-      const contactIdList: string[] = await this.wechaty.puppet.contactSearch(query)
+    const contactIdList: string[] = await this.wechaty.puppet.contactSearch(query)
 
-      const idToContact = async (id: string) => this.wechaty.Contact.find({ id }).catch(e => this.wechaty.emitError(e))
+    // `find()` resolves `undefined` for a contact that vanished after the
+    // search, which is skipped; any other failure rejects `findAll()`.
+    const idToContact = async (id: string) => this.wechaty.Contact.find({ id })
 
-      /**
-       * we need to use concurrencyExecuter to reduce the parallel number of the requests
-       */
-      const CONCURRENCY = 17
-      const contactIterator = concurrencyExecuter(CONCURRENCY)(idToContact)(contactIdList)
+    /**
+     * we need to use concurrencyExecuter to reduce the parallel number of the requests
+     */
+    const CONCURRENCY = 17
+    const contactIterator = concurrencyExecuter(CONCURRENCY)(idToContact)(contactIdList)
 
-      const contactList: Contact[] = []
+    const contactList: Contact[] = []
 
-      for await (const contact of contactIterator) {
-        if (contact) {
-          contactList.push(contact)
-        }
+    for await (const contact of contactIterator) {
+      if (contact) {
+        contactList.push(contact)
       }
-
-      return contactList
-
-    } catch (e) {
-      this.wechaty.emitError(e)
-      log.error('Contact', 'this.wechaty.puppet.contactFindAll() rejected: %s', (e as Error).message)
-      return [] // fail safe
     }
+
+    return contactList
   }
 
   // TODO
@@ -714,18 +714,8 @@ class ContactMixin extends MixinBase implements SayableSayer {
       return
     }
 
-    try {
-      this.payload = await this.wechaty.puppet.contactPayload(this.id, admittedSignal)
-      // log.silly('Contact', `ready() this.wechaty.puppet.contactPayload(%s) resolved`, this)
-
-    } catch (e) {
-      this.wechaty.emitError(e)
-      log.verbose('Contact', 'ready() this.wechaty.puppet.contactPayload(%s) exception: %s',
-        this.id,
-        (e as Error).message,
-      )
-      throw e
-    }
+    // Rejects only: the caller owns the failure (ERRORS.md rule 6).
+    this.payload = await this.wechaty.puppet.contactPayload(this.id, admittedSignal)
   }
 
   async readMark (hasRead: boolean): Promise<void>

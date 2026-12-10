@@ -132,7 +132,8 @@ class RoomMixin extends MixinBase implements SayableSayer {
    *
    * @static
    * @param {RoomQueryFilter} [query]
-   * @returns {Promise<Room[]>}
+   * @returns {Promise<Room[]>} The rooms that exist; `[]` when none match.
+   * A failed search or lookup rejects with its `GError` code, never `[]`.
    * @example
    * const bot = new Wechaty()
    * await bot.start()
@@ -145,34 +146,27 @@ class RoomMixin extends MixinBase implements SayableSayer {
   ): Promise<Room[]> {
     log.verbose('Room', 'findAll(%s)', JSON.stringify(query, stringifyFilter) || '')
 
-    try {
-      const roomIdList = await this.wechaty.puppet.roomSearch(query)
+    const roomIdList = await this.wechaty.puppet.roomSearch(query)
 
-      const idToRoom = async (id: string) =>
-        this.wechaty.Room.find({ id })
-          .catch(e => this.wechaty.emitError(e))
+    // `find()` resolves `undefined` for a room that vanished after the search,
+    // which is skipped; any other failure rejects `findAll()`.
+    const idToRoom = async (id: string) => this.wechaty.Room.find({ id })
 
-      /**
-       * we need to use concurrencyExecuter to reduce the parallel number of the requests
-       */
-      const CONCURRENCY = 17
-      const roomIterator = concurrencyExecuter(CONCURRENCY)(idToRoom)(roomIdList)
+    /**
+     * we need to use concurrencyExecuter to reduce the parallel number of the requests
+     */
+    const CONCURRENCY = 17
+    const roomIterator = concurrencyExecuter(CONCURRENCY)(idToRoom)(roomIdList)
 
-      const roomList: Room[] = []
+    const roomList: Room[] = []
 
-      for await (const room of roomIterator) {
-        if (room) {
-          roomList.push(room)
-        }
+    for await (const room of roomIterator) {
+      if (room) {
+        roomList.push(room)
       }
-
-      return roomList
-
-    } catch (e) {
-      this.wechaty.emitError(e)
-      log.verbose('Room', 'findAll() rejected: %s', (e as Error).message)
-      return [] as Room[] // fail safe
     }
+
+    return roomList
   }
 
   /**
@@ -184,7 +178,8 @@ class RoomMixin extends MixinBase implements SayableSayer {
    * after a log-in.
    *
    * @param {RoomQueryFilter} query
-   * @returns {Promise<undefined | Room>} If can find the room, return Room, or return null
+   * @returns {Promise<undefined | Room>} The room, or `undefined` when none exists.
+   * Any other failure rejects with its `GError` code, never `undefined`.
    * @example
    * const bot = new Wechaty()
    * await bot.start()
@@ -207,8 +202,12 @@ class RoomMixin extends MixinBase implements SayableSayer {
       try {
         await room.ready()
       } catch (e) {
-        this.wechaty.emitError(e)
-        return undefined
+        // `undefined` means only "no such room" (#3315 B-6); every other
+        // failure rejects the caller.
+        if (GError.hasCode(e, Code.NotFound)) {
+          return undefined
+        }
+        throw GError.from(e)
       }
 
       return room
@@ -333,12 +332,10 @@ class RoomMixin extends MixinBase implements SayableSayer {
      */
     const memberIdList = await this.wechaty.puppet.roomMemberList(this.id)
 
+    // A member that no longer exists resolves `undefined` and is skipped; any
+    // other failure rejects `ready()`, whose caller owns it (ERRORS.md rule 6).
     const doReady = async (id: string): Promise<void> => {
-      try {
-        await (this.wechaty.Contact as any).find({ id }, admittedSignal)
-      } catch (e) {
-        this.wechaty.emitError(e)
-      }
+      await (this.wechaty.Contact as any).find({ id }, admittedSignal)
     }
 
     /**

@@ -104,6 +104,9 @@ class MessageMixin extends MixinBase implements SayableSayer {
 
   /**
    * Find message in cache
+   *
+   * @returns The first matching message, or `undefined` when none exists.
+   * Any other failure rejects with its `GError` code, never `undefined`.
    */
   static async find (
     query : string | PUPPET.filters.Message,
@@ -129,6 +132,9 @@ class MessageMixin extends MixinBase implements SayableSayer {
 
   /**
    * Find messages in cache
+   *
+   * @returns The matching messages that exist; `[]` when none match. A failed
+   * search or lookup rejects with its `GError` code, never `[]`.
    */
   static async findAll (
     query? : PUPPET.filters.Message,
@@ -140,26 +146,25 @@ class MessageMixin extends MixinBase implements SayableSayer {
 
     const invalidDict: { [id: string]: true } = {}
 
-    try {
-      const MessageIdList = await this.wechaty.puppet.messageSearch(query, admittedSignal)
-      const messageList = MessageIdList.map(id => this.load(id))
-      await Promise.all(
-        messageList.map(
-          message => (message as MessageImpl).ready(admittedSignal)
-            .catch(e => {
-              log.warn('Room', 'findAll() message.ready() rejection: %s', e)
-              invalidDict[message.id] = true
-            }),
-        ),
-      )
-
-      return messageList.filter(message => !invalidDict[message.id])
-
-    } catch (e) {
-      this.wechaty.emitError(e)
-      log.warn('Message', 'findAll() rejected: %s', (e as Error).message)
-      return [] // fail safe
+    const MessageIdList = await this.wechaty.puppet.messageSearch(query, admittedSignal)
+    const messageList = MessageIdList.map(id => this.load(id))
+    // A message that vanished after the search is skipped; any other failure
+    // rejects `findAll()` (#3315 B-6). Every `ready()` settles first, so no
+    // lookup outlives the call.
+    const results = await Promise.allSettled(
+      messageList.map(message => (message as MessageImpl).ready(admittedSignal)),
+    )
+    for (const [ idx, result ] of results.entries()) {
+      if (result.status === 'fulfilled') {
+        continue
+      }
+      if (!GError.hasCode(result.reason, Code.NotFound)) {
+        throw GError.from(result.reason)
+      }
+      invalidDict[messageList[idx]!.id] = true
     }
+
+    return messageList.filter(message => !invalidDict[message.id])
   }
 
   /**

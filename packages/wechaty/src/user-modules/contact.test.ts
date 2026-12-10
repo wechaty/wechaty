@@ -23,6 +23,7 @@ import assert from 'node:assert/strict'
 
 import { Code, GError } from 'gerror'
 
+import * as PUPPET from 'wechaty-puppet'
 import { PuppetMock } from 'wechaty-puppet-mock'
 import { Wechaty } from '../wechaty/mod.ts'
 
@@ -109,4 +110,33 @@ test('Contact refusals carry the code that tells the caller what to do', { timeo
 
   const contact = (wechaty.Contact as any).load('contact-id')
   await assert.rejects(contact.alias(), (e: unknown) => GError.hasCode(e, Code.FailedPrecondition), 'alias() before ready()')
+})
+
+test('Contact.find() resolves undefined only for NOT_FOUND, and findAll() skips only vanished contacts', { timeout: 10_000 }, async t => {
+  const puppet = new PuppetMock()
+  const wechaty = new Wechaty({ puppet })
+  const errors: unknown[] = []
+  wechaty.addEventListener('error', ({ detail }) => { errors.push(detail) })
+  await wechaty.start()
+  t.after(() => wechaty.stop())
+
+  const notFound = new GError('gone', { code: Code.NotFound })
+  const unavailable = new GError('backend down', { code: Code.Unavailable })
+  t.mock.method(puppet, 'contactPayload', async (id: string) => {
+    if (id === 'unavailable') { throw unavailable }
+    if (id === 'gone') { throw notFound }
+    return { id, name: id, type: PUPPET.types.Contact.Individual } as PUPPET.payloads.Contact
+  })
+
+  assert.equal(await wechaty.Contact.find({ id: 'gone' }), undefined, 'a missing contact is undefined')
+  await assert.rejects(wechaty.Contact.find({ id: 'unavailable' }), (e: unknown) => GError.hasCode(e, Code.Unavailable), 'any other failure rejects')
+
+  const search = t.mock.method(puppet, 'contactSearch', async () => [ 'kept', 'gone' ])
+  assert.deepEqual((await wechaty.Contact.findAll()).map(c => c.id), [ 'kept' ], 'a contact that vanished after the search is skipped')
+  search.mock.mockImplementation(async () => [ 'kept', 'unavailable' ])
+  await assert.rejects(wechaty.Contact.findAll(), (e: unknown) => GError.hasCode(e, Code.Unavailable), 'a failed lookup rejects findAll()')
+  search.mock.mockImplementation(async () => { throw unavailable })
+  await assert.rejects(wechaty.Contact.findAll(), (e: unknown) => GError.hasCode(e, Code.Unavailable), 'a failed search rejects findAll()')
+
+  assert.deepEqual(errors, [], 'a lookup with a caller never also emits')
 })

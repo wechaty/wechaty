@@ -23,7 +23,7 @@ import assert from 'node:assert/strict'
 
 import { Code, GError } from 'gerror'
 
-import type * as PUPPET from 'wechaty-puppet'
+import * as PUPPET from 'wechaty-puppet'
 import { PuppetMock }   from 'wechaty-puppet-mock'
 
 import { Wechaty } from '../wechaty/mod.ts'
@@ -194,4 +194,40 @@ test('Room refusals carry the code that tells the caller what to do', { timeout:
   const contact = (wechaty.Contact as any).load('contact-id')
   await assert.rejects(wechaty.Room.create([ contact ]), (e: unknown) => GError.hasCode(e, Code.InvalidArgument), 'create() with one contact')
   await assert.rejects((wechaty.Room as any).load('room-id').topic(), (e: unknown) => GError.hasCode(e, Code.FailedPrecondition), 'topic() before ready()')
+})
+
+test('Room.find() resolves undefined only for NOT_FOUND; ready() skips vanished members and rejects other failures', { timeout: 10_000 }, async t => {
+  const puppet = new PuppetMock()
+  const wechaty = new Wechaty({ puppet })
+  const errors: unknown[] = []
+  wechaty.addEventListener('error', ({ detail }) => { errors.push(detail) })
+  await wechaty.start()
+  t.after(() => wechaty.stop())
+
+  const notFound = new GError('gone', { code: Code.NotFound })
+  const unavailable = new GError('backend down', { code: Code.Unavailable })
+  let members = [ 'member', 'gone' ]
+  t.mock.method(puppet, 'roomPayload', async (id: string) => {
+    if (id === 'unavailable') { throw unavailable }
+    if (id === 'gone') { throw notFound }
+    return { adminIdList: [], id, memberIdList: members, topic: id } as PUPPET.payloads.Room
+  })
+  t.mock.method(puppet, 'roomMemberList', async () => members)
+  t.mock.method(puppet, 'contactPayload', async (id: string) => {
+    if (id === 'gone') { throw notFound }
+    if (id === 'unavailable') { throw unavailable }
+    return { id, name: id, type: PUPPET.types.Contact.Individual } as PUPPET.payloads.Contact
+  })
+
+  assert.equal(await wechaty.Room.find({ id: 'gone' }), undefined, 'a missing room is undefined')
+  await assert.rejects(wechaty.Room.find({ id: 'unavailable' }), (e: unknown) => GError.hasCode(e, Code.Unavailable), 'any other failure rejects')
+  assert.ok(await wechaty.Room.find({ id: 'room' }), 'a member that left is skipped while the room loads')
+
+  members = [ 'member', 'unavailable' ]
+  await assert.rejects(wechaty.Room.find({ id: 'room-2' }), (e: unknown) => GError.hasCode(e, Code.Unavailable), 'a member that fails to load rejects the room')
+
+  t.mock.method(puppet, 'roomSearch', async () => { throw unavailable })
+  await assert.rejects(wechaty.Room.findAll(), (e: unknown) => GError.hasCode(e, Code.Unavailable), 'a failed search rejects findAll()')
+
+  assert.deepEqual(errors, [], 'a lookup with a caller never also emits')
 })
