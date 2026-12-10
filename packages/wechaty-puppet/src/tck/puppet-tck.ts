@@ -291,7 +291,7 @@ export function runPuppetTCK (options: PuppetTCKOptions): void {
           // input error must carry its own code.
           let unsupported = false
           const rejectsUnlessUnsupported = (code: Code, what: string) => (err: unknown): boolean => {
-            if (GError.from(err).code === Code.Unimplemented) {
+            if (GError.hasCode(err, Code.Unimplemented)) {
               unsupported = true
               return true
             }

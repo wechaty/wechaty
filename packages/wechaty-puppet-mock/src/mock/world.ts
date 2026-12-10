@@ -102,13 +102,6 @@ export async function createMockWorld (
   }
 
   /**
-   * Executes one serialized login-and-readiness transition for `botUser`:
-   * requires `puppet` to be `'running'` and `world` undisposed, drains any
-   * external/in-flight `puppet.logout()`, logs out any different logged-in
-   * contact, logs in `botUser`, dispatches `'ready'` if needed, and awaits
-   * `puppet.ready({ signal: worldAc.signal })`.
-   */
-  /**
    * Why `loginReady()` cannot finish, called once the generation it started on
    * is gone. A failure must never read as a cancellation, which Wechaty does not
    * report, and `puppet.state` cannot tell them apart: a failed run drains in
@@ -132,6 +125,13 @@ export async function createMockWorld (
     return new GError(message, { code: Code.Cancelled })
   }
 
+  /**
+   * Executes one serialized login-and-readiness transition for `botUser`:
+   * requires `puppet` to be `'running'` and `world` undisposed, drains any
+   * external/in-flight `puppet.logout()`, logs out any different logged-in
+   * contact, logs in `botUser`, dispatches `'ready'` if needed, and awaits
+   * `puppet.ready({ signal: worldAc.signal })`.
+   */
   const runLoginReady = async (): Promise<void> => {
     assertActive()
     const startState = puppet.state

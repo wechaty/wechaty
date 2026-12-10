@@ -53,8 +53,9 @@ import { Code, GError } from 'gerror'
 // Produce: the code is the identity; info is optional and for tracing only.
 throw new GError('contact not found', { code: Code.NotFound })
 
-// Consume: GError.from() also accepts a GError from another gerror copy, from JSON or from the wire.
-if (GError.from(err).code === Code.Unimplemented) { /* ... */ }
+// Consume: hasCode() also accepts a GError from another gerror copy, from JSON or from the wire,
+// and never throws. Use GError.from() when you need the GError itself (its message or details).
+if (GError.hasCode(err, Code.Unimplemented)) { /* ... */ }
 ```
 
 Standard details are packed with `gerror-protobuf`, at the puppet-service and gRPC boundary, so `wechaty-puppet` core needs no protobuf runtime:

@@ -110,13 +110,13 @@ const DIRTY_ECHO_TIMEOUT_MS = 5_000
 /**
  * Whether scopelet refused the work because the puppet is not running:
  * `CANCELLED` while it is stopping or after a stop, `FAILED_PRECONDITION` before
- * its first start or after a failure. Matched by code, so a scopelet from
- * another installed copy is recognized too.
+ * its first start or after a failure. Matched by code with `GError.hasCode()`,
+ * so a scopelet from another installed copy is recognized too, and a value
+ * that cannot be normalized is not a refusal instead of a throw from this
+ * check inside the caller's `catch`.
  */
-const isLifecycleRefusal = (error: unknown): boolean => {
-  const code = GError.from(error).code
-  return code === Code.Cancelled || code === Code.FailedPrecondition
-}
+const isLifecycleRefusal = (error: unknown): boolean =>
+  GError.hasCode(error, Code.Cancelled) || GError.hasCode(error, Code.FailedPrecondition)
 
 const filebox = (fb: string | FileBoxInterface): FileBoxInterface =>
   typeof fb === 'string' ? FileBox.fromJSON(fb) : fb
