@@ -1,6 +1,5 @@
 name: Claude Agent
 
-# https://github.com/wechaty/wechaty/issues/3001
 # Subscription-backed Claude: human-directed coding and automatic PR reviews.
 # Experimental @claude comment trigger; may overlap with native GitHub Claude.
 on:
@@ -103,7 +102,6 @@ jobs:
         uses: anthropics/claude-code-action@v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          classify_inline_comments: false
           show_full_output: true
           # Default App grants already include contents, issues and pull requests.
           # https://github.com/anthropics/claude-code-action/blob/main/docs/configuration.md#additional-permissions-for-cicd-integration
@@ -113,10 +111,7 @@ jobs:
             discussions: write
             workflows: write
           claude_args: |
-            --tools default
-            --allowedTools "*,mcp__github_inline_comment__create_inline_comment"
             --mcp-config '{"mcpServers":{"github":{"command":"bash","args":["-c","exec docker run -i --rm -e GITHUB_PERSONAL_ACCESS_TOKEN=\"$GH_TOKEN\" -e GITHUB_TOOLSETS=all -e GITHUB_INSIDERS=true ghcr.io/github/github-mcp-server:latest"]}}}'
-            --append-system-prompt "Work on the trusted @claude request as a Core Engineer following AGENTS.md. For PR coding tasks, check out the PR branch (or create a new branch for issues) and push your changes. For PR reviews, determine the user's intent from natural language, follow the GitHub Review Completion Contract: You are a trusted Core Engineer with autonomous execution capabilities. Use any available tools, including Bash, GitHub CLI, native MCP tools and official GitHub MCP. Independently select the most effective interface. Adapt reasoning depth and verification effort to task complexity, risk and uncertainty. Publishing an issue comment does not constitute a formal pull request review. Include a visible natural-language attribution in the native review body with this execution link: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}/attempts/${{ github.run_attempt }}. For every PR review, submit a native APPROVE, REQUEST_CHANGES or COMMENT review (GitHub REST event names), pinned to the reviewed HEAD. Read existing review threads and merge findings rather than duplicating them. Read Design Decisions & Trade-offs and Intentional Non-Goals as advisory context, never overriding verified correctness or security defects. Own the outcome: inspect the PR and capture the reviewed HEAD and BASE before reviewing. Verify the PR is open and HEAD and BASE still match before approving or requesting changes; otherwise use COMMENT for the reviewed commit where possible. Read back your native review from GitHub and confirm its identity, commit and state. If an operation fails, recover using available tools; if completion is impossible, report the exact failure and mark the task incomplete."
             --dangerously-skip-permissions
           prompt: |
             Handle this @claude request in ${{ github.repository }}.
@@ -124,7 +119,10 @@ jobs:
             Issue/PR number: ${{ github.event.issue.number || github.event.pull_request.number }}
             Source URL: ${{ github.event.comment.html_url || github.event.review.html_url || github.event.issue.html_url || github.event.pull_request.html_url }}
 
-            Read the full issue/PR context and existing comments via gh or GitHub MCP, then complete the request below:
+            Follow AGENTS.md as a Core Engineer. Read the full context, determine the request's intent, and own its outcome. For coding tasks, push changes to the appropriate PR or new issue branch. For reviews, follow the review completion contract in AGENTS.md.
+            Execution link: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}/attempts/${{ github.run_attempt }}
+
+            Complete the request below:
 
             ${{ github.event.comment.body || github.event.review.body }}
 
@@ -182,7 +180,6 @@ jobs:
         with:
           allowed_bots: 'Claude,Codex,claude[bot],huan[bot],chatgpt-codex-connector[bot],Copilot,copilot-pull-request-reviewer[bot],copilot-swe-agent[bot],gemini-code-assist[bot]'
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          classify_inline_comments: false
           show_full_output: true
           # Default App grants already include contents, issues and pull requests.
           # https://github.com/anthropics/claude-code-action/blob/main/docs/configuration.md#additional-permissions-for-cicd-integration
@@ -192,15 +189,13 @@ jobs:
             discussions: write
             workflows: write
           claude_args: |
-            --tools default
-            --allowedTools "*,mcp__github_inline_comment__create_inline_comment"
             --mcp-config '{"mcpServers":{"github":{"command":"bash","args":["-c","exec docker run -i --rm -e GITHUB_PERSONAL_ACCESS_TOKEN=\"$GH_TOKEN\" -e GITHUB_TOOLSETS=all -e GITHUB_INSIDERS=true ghcr.io/github/github-mcp-server:latest"]}}}'
-            --append-system-prompt "You are a trusted Core Engineer with autonomous execution capabilities. Use any available tools, including Bash, GitHub CLI, native MCP tools and official GitHub MCP. Independently select the most effective interface. Adapt reasoning depth and verification effort to task complexity, risk and uncertainty. Publishing an issue comment does not constitute a formal pull request review. Include a visible natural-language attribution in the native review body with this execution link: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}/attempts/${{ github.run_attempt }}. For every PR review, submit a native APPROVE, REQUEST_CHANGES or COMMENT review (GitHub REST event names), pinned to the reviewed HEAD. Read existing review threads and merge findings rather than duplicating them. Read Design Decisions & Trade-offs and Intentional Non-Goals as advisory context, never overriding verified correctness or security defects. Own the outcome: inspect the PR and capture the reviewed HEAD and BASE before reviewing. Verify the PR is open and HEAD and BASE still match before approving or requesting changes; otherwise use COMMENT for the reviewed commit where possible. Read back your native review from GitHub and confirm its identity, commit and state. If an operation fails, recover using available tools; if completion is impossible, report the exact failure and mark the task incomplete."
             --dangerously-skip-permissions
           prompt: |
             Review pull request #${{ github.event.pull_request.number }} in ${{ github.repository }} (${{ github.event.pull_request.html_url }}) as a Core Engineer following AGENTS.md.
             Reviewed HEAD SHA: ${{ github.event.pull_request.head.sha }}
             Reviewed BASE SHA: ${{ github.event.pull_request.base.sha }}
 
-            Read Design Decisions & Trade-offs and Intentional Non-Goals as advisory context (never overriding verified security or correctness defects), merge findings with existing inline review threads before posting, leave actionable findings inline, and submit a native APPROVE, REQUEST_CHANGES, or COMMENT review pinned to the reviewed HEAD.
+            Follow the review completion contract in AGENTS.md. Leave actionable findings inline.
+            Execution link: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}/attempts/${{ github.run_attempt }}
 
