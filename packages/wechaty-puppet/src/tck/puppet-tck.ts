@@ -361,7 +361,7 @@ export function runPuppetTCK (options: PuppetTCKOptions): void {
           const dirtyAc = new AbortController()
           const dirtyFuture = new Promise<PUPPET.payloads.EventDirty>((resolve) => {
             puppet.addEventListener('dirty', ({ detail }) => {
-              if (detail.payloadType === PUPPET.types.Payload.Contact && detail.payloadId === contactId) {
+              if (detail.payloadType === PUPPET.types.Dirty.Contact && detail.payloadId === contactId) {
                 resolve(detail)
               }
             }, { signal: dirtyAc.signal })
@@ -370,7 +370,7 @@ export function runPuppetTCK (options: PuppetTCKOptions): void {
           try {
             await puppet.contactAlias(contactId, 'tck-updated-alias')
             const dirty = await withWatchdog(dirtyFuture, 3_000, 'C-EVENT-03 dirty event')
-            assert.equal(dirty.payloadType, PUPPET.types.Payload.Contact)
+            assert.equal(dirty.payloadType, PUPPET.types.Dirty.Contact)
             assert.equal(dirty.payloadId, contactId)
 
             const refreshed = await puppet.contactPayload(contactId)

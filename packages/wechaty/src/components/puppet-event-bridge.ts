@@ -341,25 +341,39 @@ function registerPuppetEventBridge (
         addListener(async ({ payloadType, payloadId }: PUPPET.payloads.EventDirty) => {
           try {
             switch (payloadType) {
-              case PUPPET.types.Payload.RoomMember:
-              case PUPPET.types.Payload.Contact:
+              case PUPPET.types.Dirty.Contact:
                 await dependencies.contactReady(payloadId)
                 break
 
-              case PUPPET.types.Payload.Room:
+              /**
+               * Room members are cached per room, so a `RoomMember` dirty event
+               * carries a room id: refreshing the room reloads its members.
+               * Treating it as a contact id made every membership change fail
+               * a contact lookup.
+               */
+              case PUPPET.types.Dirty.Room:
+              case PUPPET.types.Dirty.RoomMember:
                 await dependencies.roomReady(payloadId)
                 break
 
               /**
-               * Huan(202008): noop for the following
+               * Nothing to refresh: these entities are not cached as live
+               * objects in Wechaty, so they are re-read on next access.
                */
-              case PUPPET.types.Payload.Friendship:
-              case PUPPET.types.Payload.Message:
+              case PUPPET.types.Dirty.Friendship:
+              case PUPPET.types.Dirty.Message:
+              case PUPPET.types.Dirty.Post:
                 break
 
-              case PUPPET.types.Payload.Unspecified:
-              default:
-                throw new GError('unknown payload type: ' + payloadType, { code: Code.InvalidArgument })
+              case PUPPET.types.Dirty.Unspecified:
+                throw new GError('unspecified dirty payload type', { code: Code.InvalidArgument })
+
+              default: {
+                // Compile-time: every DirtyType is handled above. Runtime: a
+                // newer puppet (or the wire) can still send an unknown number.
+                const unknownType: never = payloadType
+                throw new GError('unknown dirty payload type: ' + String(unknownType), { code: Code.InvalidArgument })
+              }
             }
           } catch (e) {
             dependencies.emitError(GError.from(e))

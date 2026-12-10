@@ -204,6 +204,58 @@ test('login, friendship, and room-join handlers preserve their event forwarding'
   assert.deepEqual(context.trace.filter(event => event === 'bot:room-join' || event === 'room:join'), ['bot:room-join', 'room:join'], 'should emit room-join before room forwarding')
 })
 
+test('dirty events refresh the right entity for every DirtyType', async () => {
+  const puppet = new PuppetMock()
+  const context = createBridgeTestContext({
+    contactReady: async id => { context.trace.push(`contactReady:${id}`) },
+    roomReady: async id => { context.trace.push(`roomReady:${id}`) },
+  })
+  registerPuppetEventBridge(puppet, context.dependencies)
+
+  const Dirty = PUPPET.types.Dirty
+  const routes: Array<[PUPPET.types.Dirty, string[]]> = [
+    [ Dirty.Contact, [ 'contactReady:id-2' ] ],
+    [ Dirty.Room, [ 'roomReady:id-3' ] ],
+    // A RoomMember dirty event carries a room id, not a contact id.
+    [ Dirty.RoomMember, [ 'roomReady:id-4' ] ],
+    [ Dirty.Message, [] ],
+    [ Dirty.Friendship, [] ],
+    [ Dirty.Post, [] ],
+  ]
+  for (const [ payloadType, expected ] of routes) {
+    context.trace.length = 0
+    puppet.emit('dirty', { payloadType, payloadId: `id-${payloadType}` })
+    await flushEvents()
+    assert.deepEqual(context.trace, expected, `DirtyType ${payloadType} should route to ${JSON.stringify(expected)}`)
+  }
+  assert.deepEqual(context.errorList, [], 'no handled DirtyType should emit an error')
+
+  // Every DirtyType is covered above, so a new one fails this test until routed.
+  const covered = new Set<number>([ ...routes.map(([ type ]) => type), Dirty.Unspecified ])
+  assert.deepEqual(
+    Object.values(Dirty).filter(type => !covered.has(type)),
+    [],
+    'every DirtyType should have a routing assertion',
+  )
+})
+
+test('dirty events with an unspecified or unknown type emit an InvalidArgument GError', async () => {
+  const puppet = new PuppetMock()
+  const context = createBridgeTestContext()
+  registerPuppetEventBridge(puppet, context.dependencies)
+
+  puppet.emit('dirty', { payloadType: PUPPET.types.Dirty.Unspecified, payloadId: 'x' })
+  puppet.emit('dirty', { payloadType: 99 as PUPPET.types.Dirty, payloadId: 'y' })
+  await flushEvents()
+
+  assert.equal(context.errorList.length, 2)
+  for (const error of context.errorList) {
+    assert.ok(GError.isGError(error))
+    assert.equal(error.code, GErrorCode.InvalidArgument)
+  }
+  assert.match(context.errorList[1]!.message, /unknown dirty payload type: 99/)
+})
+
 test('ready and scan events update readiness and emit in order', async () => {
   const puppet = new PuppetMock()
   const context = createBridgeTestContext()
