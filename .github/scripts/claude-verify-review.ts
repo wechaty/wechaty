@@ -11,6 +11,11 @@ import { appendFileSync, readFileSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import { pathToFileURL } from 'node:url'
 
+/** Match a complete visible URL, not a prefix of another execution link. */
+function hasReviewUrl (body: string | null | undefined, url: string): boolean {
+  return (body ?? '').match(/https?:\/\/[^\s<>()\[\]"']+/g)?.some(candidate => candidate === url) ?? false
+}
+
 const ACCEPTABLE_STATES = new Set(['APPROVED', 'CHANGES_REQUESTED', 'COMMENTED'])
 
 export interface PullRequestReview {
@@ -91,14 +96,14 @@ export function findMatchingReview (
   reviews: PullRequestReview[],
   options: {
     expectedBot: string
-    expectedMarker?: string
+    expectedUrl?: string
     headSha: string
     startedAt: string
     startingReviewIds: Set<number>
     headOrBaseMoved?: boolean
   },
 ): PullRequestReview | undefined {
-  const { expectedBot, expectedMarker, headSha, startedAt, startingReviewIds, headOrBaseMoved = false } = options
+  const { expectedBot, expectedUrl, headSha, startedAt, startingReviewIds, headOrBaseMoved = false } = options
   const expectedBotLower = expectedBot.toLowerCase()
   const startedAtMs = startedAt ? Date.parse(startedAt) : Number.NaN
 
@@ -111,7 +116,7 @@ export function findMatchingReview (
     const submittedAtMs = submittedAt ? Date.parse(submittedAt) : Number.NaN
 
     if (login !== expectedBotLower) return false
-    if (expectedMarker && !review.body?.split(/\r?\n/).some(line => line.trim() === expectedMarker)) return false
+    if (expectedUrl && !hasReviewUrl(review.body, expectedUrl)) return false
     if (!Number.isSafeInteger(id) || startingReviewIds.has(id)) return false
     if (commitId !== headSha) return false
     if (!ACCEPTABLE_STATES.has(state)) return false
@@ -130,14 +135,14 @@ export function formatMissingReviewDiagnostics (
   reviews: PullRequestReview[],
   options: {
     expectedBot: string
-    expectedMarker?: string
+    expectedUrl?: string
     headSha: string
     startedAt: string
     startingReviewIds: Set<number>
     headOrBaseMoved?: boolean
   },
 ): string {
-  const { expectedBot, expectedMarker, headSha, startedAt, startingReviewIds, headOrBaseMoved = false } = options
+  const { expectedBot, expectedUrl, headSha, startedAt, startingReviewIds, headOrBaseMoved = false } = options
   const botReviews = reviews.filter(
     (r) => String(r.user?.login ?? '').toLowerCase() === expectedBot.toLowerCase(),
   )
@@ -146,13 +151,13 @@ export function formatMissingReviewDiagnostics (
     state: r.state,
     commit_id: r.commit_id,
     submitted_at: r.submitted_at,
-    marker_matches: expectedMarker ? r.body?.split(/\r?\n/).some(line => line.trim() === expectedMarker) ?? false : undefined,
+    url_matches: expectedUrl ? hasReviewUrl(r.body, expectedUrl) : undefined,
     in_starting_ids: startingReviewIds.has(Number(r.id)),
   }))
 
   return [
     `Expected a new native review by ${expectedBot} on commit ${headSha} submitted at or after ${startedAt}${headOrBaseMoved ? ' (COMMENTED only because HEAD/BASE moved)' : ''}.`,
-    `Expected run marker: ${expectedMarker ?? '(legacy)'}.`,
+    `Expected execution URL: ${expectedUrl ?? '(legacy)'}.`,
     `Total PR reviews inspected: ${reviews.length}; reviews by ${expectedBot}: ${botReviews.length}.`,
     `Bot reviews: ${JSON.stringify(summary)}`,
   ].join(' ')
@@ -238,7 +243,7 @@ function runVerify (): void {
   const baseSha = process.env['BASE_SHA'] ?? ''
   const startedAt = process.env['STARTED_AT'] ?? ''
   const expectedBot = process.env['EXPECTED_BOT'] || 'claude[bot]'
-  const expectedMarker = process.env['EXPECTED_REVIEW_MARKER']
+  const expectedUrl = process.env['EXPECTED_REVIEW_URL']
   const rawStartingIds = process.env['STARTING_REVIEW_IDS'] ?? ''
 
   if (!repo || !prNumber || !headSha) {
@@ -264,7 +269,7 @@ function runVerify (): void {
   const reviews = flattenReviews(rawReviews)
   const match = findMatchingReview(reviews, {
     expectedBot,
-    expectedMarker,
+    expectedUrl,
     headSha,
     startedAt,
     startingReviewIds,
@@ -274,7 +279,7 @@ function runVerify (): void {
   if (!match) {
     const diagnostics = formatMissingReviewDiagnostics(reviews, {
       expectedBot,
-      expectedMarker,
+      expectedUrl,
       headSha,
       startedAt,
       startingReviewIds,

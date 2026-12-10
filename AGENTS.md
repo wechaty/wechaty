@@ -45,6 +45,8 @@ Treat source comments as maintained architectural and behavioral contracts for f
 
 ## PR Collaboration & Multi-Agent Review
 
+- **Natural-language-first collaboration:** Prefer human-readable natural language, Markdown, and existing resource links over custom machine-readable markers or communication protocols. Introduce structured formats only when deterministic computation genuinely requires them.
+
 - **Hierarchical `AGENTS.md`:** Keep repo-wide rules concise in root `AGENTS.md`; place local-only rules in subfolder `AGENTS.md` files.
 - **Explicit PR intent:** Before requesting review, open the PR description with the problem and its real caller, then fill in `Design Decisions & Trade-offs` (the alternatives rejected and what was deleted) and `Intentional Non-Goals`.
 - **Review necessity before correctness:** Reviewers first ask "Can this be deleted, or done with what already exists?", and only then "Is it correct?".
