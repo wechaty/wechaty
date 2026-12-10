@@ -55,8 +55,6 @@ if [[ "$MODE" == 'review' && -n "${NUMBER:-}" ]]; then
 fi
 set -- --dangerously-skip-permissions --print-timeout 39m
 if [[ -n "${ANTIGRAVITY_MODEL:-}" ]]; then set -- "$@" --model "$ANTIGRAVITY_MODEL"; fi
-printf 'started=%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
-bash "$ACTION_PATH/reaction.sh" rocket || echo '::warning::Could not update working reaction.'
 echo 'Starting Antigravity task.'
 if timeout --kill-after=15s 40m agy "$@" \
   -p "$(cat "$private_dir/prompt.md")" > "$private_dir/agent.out" 2> "$private_dir/agent.err"; then
