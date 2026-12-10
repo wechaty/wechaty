@@ -16,8 +16,6 @@ inputs:
   mention:
     description: Request prefix (consumer event filters must agree)
     default: '@huan'
-  model:
-    description: Optional Antigravity model
   prompt:
     description: Additional trusted task policy
 runs:
@@ -69,7 +67,6 @@ runs:
         GH_TOKEN: ${{ steps.app-token.outputs.token }}
         GITHUB_PERSONAL_ACCESS_TOKEN: ${{ steps.app-token.outputs.token }}
         ANTIGRAVITY_AUTH_JSON: ${{ inputs.antigravity-auth }}
-        ANTIGRAVITY_MODEL: ${{ inputs.model }}
         AGENT_NAME: ${{ inputs.agent-name }}
         EXTRA_PROMPT: ${{ inputs.prompt }}
         TARGET_URL: ${{ steps.context.outputs.target_url }}
