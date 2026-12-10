@@ -198,4 +198,3 @@ test('PuppetService.ding() emits the service rejection with its code on error', 
   const payload = await emitted as PUPPET.payloads.EventError
   assert.ok(GError.hasCode(GError.fromJSON(payload.gerror), Code.Unavailable))
 })
-

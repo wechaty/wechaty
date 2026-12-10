@@ -318,3 +318,17 @@ test('Room.create(), readMark() and RoomInvitation.accept() reject with the pupp
   await assert.rejects(wechaty.RoomInvitation.load('invitation-id').accept(), isDenied, 'RoomInvitation.accept()')
   assert.deepEqual(errors, [], 'the caller owns the failure (ERRORS.md rule 6)')
 })
+
+test('RoomInvitation.accept() resolves once the puppet accepts, even if the invitation payload is gone', { timeout: 10_000 }, async t => {
+  const puppet = new PuppetMock()
+  const wechaty = new Wechaty({ puppet })
+  await wechaty.start()
+  t.after(() => wechaty.stop())
+
+  const accepted: string[] = []
+  t.mock.method(puppet, 'roomInvitationAccept', async (id: string) => { accepted.push(id) })
+  t.mock.method(puppet, 'roomInvitationPayload', async () => { throw new GError('gone', { code: Code.NotFound }) })
+  await wechaty.RoomInvitation.load('invitation-id').accept()
+  assert.deepEqual(accepted, [ 'invitation-id' ])
+})
+
