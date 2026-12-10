@@ -59,7 +59,7 @@ Read original HEAD/BASE supplied by authorization. Finish that investigation if 
 PR changes. Agent checks current comparison before a verdict; changed comparisons
 receive COMMENT with reviewed commits and preserved findings. Old inline positions
 fall back to summary/PR comments. REQUEST_CHANGES is reassessed on later reviews.
-The agent owns progress and review verification under AGENTS.md. A zero process exit does not establish that a review was published. There is no deterministic publication guard, reaction state machine, exactly-once guarantee, atomic freshness check or custom recovery system.
+The agent retrieves its own review context using GitHub or git, and owns progress and review verification under AGENTS.md. The launcher supplies the initial revisions and visible execution link. A zero process exit does not establish that a review was published. There is no deterministic publication guard, reaction state machine, exactly-once guarantee, atomic freshness check or custom recovery system.
 
 ## Local checks
 
