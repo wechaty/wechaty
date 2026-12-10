@@ -238,18 +238,21 @@ function lifecycleTimeout (phase: 'start' | 'stop', timeoutMs: number): GError {
 }
 
 /**
- * A command refused in `state`. When the owner stopped or is stopping the
- * lifecycle, or `current` is retiring at the owner's request (sealed without
- * a failure), the refusal is the owner's own cancellation: `CANCELLED`.
- * Otherwise (never started, still starting, or failed) the state does not
- * allow it: `FAILED_PRECONDITION`. A failed generation is sealed too, so the
- * failure check keeps a crash from reading as a cancellation.
+ * A command refused in `state`. A failure wins: when the lifecycle failed, or
+ * `current` failed and is draining, the state does not allow the command:
+ * `FAILED_PRECONDITION`. Only without a failure is a refusal while the owner
+ * stops or has stopped the lifecycle, or while `current` retires at its
+ * request, the owner's own cancellation: `CANCELLED`. Never started or still
+ * starting is `FAILED_PRECONDITION`. Consumers drop `CANCELLED` (ERRORS.md
+ * rule 6), so a failure must never read as one.
  */
 function refusal (state: LifecycleState, current: Generation | undefined, message: string): GError {
-  const retiringByOwner = current?.sealed === true && current.failure === undefined
-  const stoppedByOwner = retiringByOwner
+  const failed = state.kind === 'failed' || current?.failure !== undefined
+  const stoppedByOwner = !failed && (
+    current?.sealed === true
     || state.kind === 'stopping'
     || (state.kind === 'stopped' && state.generation > 0)
+  )
   return new GError(message, { code: stoppedByOwner ? Code.Cancelled : Code.FailedPrecondition })
 }
 
@@ -435,9 +438,7 @@ class LifecycleEngine {
     const allowed = this.#state.kind === 'running'
       || (options?.allowStarting === true && this.#state.kind === 'starting')
     if (!allowed || !current || current.sealed) {
-      return Promise.reject(refusal(
-        this.#state,
-        current,
+      return Promise.reject(this.#refusal(
         `Cannot run operation: lifecycle is in state '${this.#state.kind}', expected 'running'`,
       ))
     }
@@ -624,7 +625,7 @@ class LifecycleEngine {
         const current = this.#current
         if (!current || current.sealed) {
           const action = value ? 'set' : 'clear'
-          throw refusal(this.#state, current, `cannot ${action} condition '${name}' while lifecycle is in state '${this.#state.kind}'`)
+          throw this.#refusal(`cannot ${action} condition '${name}' while lifecycle is in state '${this.#state.kind}'`)
         }
         this.#setCondition(current, condition, value)
       },
@@ -659,6 +660,17 @@ class LifecycleEngine {
     const current = generation ?? this.#current
     const target = current && !current.sealed ? current.number : 'next'
     return this.#board.wait(condition, target, expected, options, timeoutMs)
+  }
+
+  /**
+   * The error for a command refused now (see {@link refusal}). Late releases
+   * that interrupt an idle `stopped` or clean `failed` state commit `stopping`
+   * (D31); the refusal is judged by the state they interrupted, so a failed
+   * instance keeps refusing with `FAILED_PRECONDITION` while they run.
+   */
+  #refusal (message: string): GError {
+    const state = this.#state.kind === 'stopping' && this.#idleBefore ? this.#idleBefore : this.#state
+    return refusal(state, this.#current, message)
   }
 
   /**

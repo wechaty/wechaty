@@ -689,6 +689,82 @@ test('a failed run refuses operations and condition writes with FAILED_PRECONDIT
   }
 })
 
+test('a failure wins over the owner\'s stop: refusals while a failed run drains, or after a failed stop(), are FAILED_PRECONDITION', async () => {
+  // A failed generation drains in `stopping` while its cleanup runs; the
+  // refusal must not read as the owner's cancellation, which consumers drop.
+  {
+    const gate = Promise.withResolvers<void>()
+    let fail!: (error: unknown) => void
+    const lifecycle = createLifecycle({
+      onStart: scope => {
+        fail = error => scope.fail(error)
+        scope.defer(() => gate.promise)
+      },
+    })
+    const ready = lifecycle.condition('ready')
+    await lifecycle.start()
+    fail(new Error('crash'))
+    await lifecycle.whenState(state => state.kind === 'stopping')
+    await assert.rejects(() => lifecycle.operation(async () => 'result'), withCode(Code.FailedPrecondition))
+    assert.throws(() => ready.set(), withCode(Code.FailedPrecondition))
+    gate.resolve()
+    await lifecycle.whenState(state => state.kind === 'failed')
+    await lifecycle.stop().catch(() => undefined)
+  }
+  // A release that fails during the owner's stop() leaves
+  // failed { phase: 'stop', cleanupComplete: false } with the sealed
+  // generation still current: the failure, not the stop, decides.
+  {
+    let releases = 0
+    const lifecycle = createLifecycle({
+      onStart: scope => {
+        scope.defer(() => {
+          if (++releases === 1) { throw new Error('release failed') }
+        })
+      },
+    })
+    const ready = lifecycle.condition('ready')
+    await lifecycle.start()
+    await lifecycle.stop().catch(() => undefined)
+    const state = lifecycle.state
+    assert.equal(state.kind, 'failed')
+    assert.equal(state.kind === 'failed' && state.phase, 'stop')
+    assert.equal(state.kind === 'failed' && state.cleanupComplete, false)
+    await assert.rejects(() => lifecycle.operation(async () => 'result'), withCode(Code.FailedPrecondition))
+    assert.throws(() => ready.set(), withCode(Code.FailedPrecondition))
+    await lifecycle.stop()
+    assert.equal(lifecycle.state.kind, 'stopped')
+  }
+  // A late release on an idle instance commits `stopping` (D31). The refusal
+  // is judged by the idle state it interrupted: CANCELLED after the owner's
+  // stop(), FAILED_PRECONDITION on a failed instance.
+  for (const from of [ 'stopped', 'failed' ] as const) {
+    const gate = Promise.withResolvers<void>()
+    let retired!: LifecycleScope
+    const lifecycle = createLifecycle({
+      onStart: scope => {
+        retired = scope
+        if (from === 'failed') { throw new Error('onStart failed') }
+      },
+    })
+    const ready = lifecycle.condition('ready')
+    if (from === 'failed') {
+      await lifecycle.start().catch(() => undefined)
+    } else {
+      await lifecycle.start()
+      await lifecycle.stop()
+    }
+    // A late registration throws the retirement reason but still runs (C-SCOPE-02).
+    assert.throws(() => retired.defer(() => gate.promise))
+    await lifecycle.whenState(state => state.kind === 'stopping')
+    const expected = from === 'failed' ? Code.FailedPrecondition : Code.Cancelled
+    await assert.rejects(() => lifecycle.operation(async () => 'result'), withCode(expected), from)
+    assert.throws(() => ready.set(), withCode(expected), from)
+    gate.resolve()
+    await lifecycle.whenState(state => state.kind === from)
+  }
+})
+
 test('ADR-06: AsyncLifecycle.operation() routes directly to active generation without #scope caching', async () => {
   class TestPuppet extends AsyncLifecycle {
 
