@@ -55,7 +55,8 @@ export async function withWatchdog<T> (
  * `Code.Unimplemented` (what `throwUnsupportedError()` throws, and what an
  * unimplemented RPC decodes to through puppet-service), marks
  * `t.skip(err.message)` instead of failing. It branches on the code, never on
- * message text.
+ * message text, and reads the code through `GError.from()` so a GError from
+ * any installed gerror copy counts.
  */
 export async function skipIfUnsupported (
   t: { skip: (message?: string) => void },
@@ -64,11 +65,11 @@ export async function skipIfUnsupported (
   try {
     await fn()
   } catch (err) {
-    if (
-      err instanceof UnsupportedError ||
-      (GError.isGError(err) && err.code === Code.Unimplemented)
-    ) {
-      t.skip(err.message)
+    // GError.from(), not isGError(): an Unimplemented GError from another
+    // installed gerror copy (a provider's own dependency) must skip too.
+    const gerror = GError.from(err)
+    if (err instanceof UnsupportedError || gerror.code === Code.Unimplemented) {
+      t.skip(gerror.message)
       return
     }
     throw err
