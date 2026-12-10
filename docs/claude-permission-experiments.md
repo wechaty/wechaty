@@ -1,0 +1,7 @@
+# Claude permission experiments (#3356)
+
+After merge, huan can comment /experiment all, /experiment T00 through T13, /experiment defaults, /experiment individual, or /experiment combined on #3356. Other comments are ignored. All tests pin the same upstream action revision and use write-all for the probe. A separate reporter uses the workflow token and posts even when the probe job fails. The batch is the triggering comment ID. The reporter checks the Claude bot's marker and only displays allowlisted status values. No full agent output is enabled.
+
+T00 omitted; T01 empty; T02 explicit defaults; T03 actions read; T04 defaults + actions; T05 checks read; T06 discussions read; T07 discussions write; T08 workflows read; T09 workflows write; T10 all documented max; T11 all read; T12 discussions write/workflows read; T13 discussions read/workflows write. T05–T13 include actions read.
+
+This initial suite tests action execution and read endpoints plus issue-comment write. Public read endpoints may not establish specific token scopes. Discussions and workflow write operations are not tested. A missing marker is inconclusive unless the job failed; inspect the linked job logs for token-exchange errors or provider validation skips. No raw logs or credentials are copied. Summary aggregation and disposable write probes are follow-up work. Workflow validation may skip new files before merge. No production workflow changes.
