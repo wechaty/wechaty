@@ -51,7 +51,7 @@ The above puppet provider is just for mocking and easy to understand. It will be
 
 1. `FileBox` (npm module `file-box`) MUST be imported from `wechaty-puppet` because all the Wechaty Framework needs to check `instanceof FileBox`, we must be sure all `FileBox` is the same version.
 2. `MemoryCard` (npm module `memory-card`) MUST be imported from `wechaty-puppet` because all the Wechaty Framework needs to check `instanceof MemoryCard`, we must be sure all `MemoryCard` is the same version.
-3. `GError` (npm module `gerror`) is the error class of the whole Wechaty ecosystem. A Puppet Provider MUST depend on `gerror` with the same caret range as `wechaty-puppet` (`^2.1.0`), and on `gerror-protobuf` and `gerror-connect` with that range too if it uses them, and MUST NOT bundle them: a second installed copy has its own `GError` class, so errors thrown from it lose their code and become `Code.Unknown` ([wechaty/wechaty#3316](https://github.com/wechaty/wechaty/issues/3316)).
+3. `GError` (npm module `gerror`) is the error class of the whole Wechaty ecosystem. A Puppet Provider MUST depend on `gerror` with the same caret range as `wechaty-puppet` (`^2.3.0`), and on `gerror-protobuf` and `gerror-connect` with that range too if it uses them, and MUST NOT bundle them: a second installed copy has its own `GError` class, so `GError.isGError()` rejects its errors, and `toStatus()` / `toConnectError()` fail closed to `Internal` on them. Only `GError.from()` bridges their code (since gerror 2.2), and the Puppet Service server boundary relies on it ([wechaty/wechaty#3316](https://github.com/wechaty/wechaty/issues/3316)).
 
 ## Peer Dependence
 
@@ -151,7 +151,7 @@ Set the max size for wechaty entities in LRU Cache.
    `typeof types.Friendship.Confirm`
 1. `crypto.randomUUID()` instead of `uuid`
 1. Tests use `node:test` and run under both Node.js and Deno
-1. `gerror` 2.1.0 on a caret range shared by every package; error payloads are `GErrorJSON`
+1. `gerror` 2.3.0 on a caret range shared by every package; error payloads are `GErrorJSON`
    (`JSON.stringify(gerror)`, read back with `GError.fromJSON()`)
 1. Errors are GErrors with a code: `NotFound` for unknown ids, `FailedPrecondition` when not
    logged in, `InvalidArgument` for bad queries, and `throwUnsupportedError(detail)` throws

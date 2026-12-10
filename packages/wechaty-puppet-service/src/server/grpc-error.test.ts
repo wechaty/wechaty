@@ -2,7 +2,8 @@
  * Unit tests for the server error boundary: `toConnectError()`,
  * `logLevelOf()` and `serverErrorInterceptor()` (wechaty/wechaty#3320).
  *
- * The wire keeps a GError's own code and message, a plain Error keeps its
+ * The wire keeps a GError's own code and message (also for a GError from
+ * another gerror copy, bridged by `GError.from()` since gerror 2.2), a plain Error keeps its
  * message as `Unknown`, foreign `.code` properties are ignored, and caller
  * errors are not logged at ERR level. Wire round trips with the client live in
  * `client/gerror-client.test.ts`.
@@ -52,6 +53,33 @@ test('toConnectError() keeps a GError code and message on the wire', () => quiet
     const connectErr = toConnectError('testAll', new GError(`code-${code}`, { code: code as number as GCode }))
     assert.equal(connectErr.code, code, `should keep ${Code[code]}, Unknown included`)
     assert.equal(connectErr.rawMessage, `code-${code}`)
+  }
+}))
+
+/**
+ * A GError thrown by a second gerror copy (a duplicate install or another
+ * realm), as this copy sees it: a native `Error` without this copy's brand,
+ * whose `toJSON()` yields canonical GErrorJSON. The snapshot comes from a real
+ * GError, so it is what any gerror 2.x copy produces.
+ */
+function foreignCopyGError (message: string, code: GCode): Error {
+  const snapshot = new GError(message, { code }).toJSON()
+  class ForeignGError extends Error {
+
+    readonly code = code
+    toJSON () { return snapshot }
+
+  }
+  return new ForeignGError(message)
+}
+
+test('toConnectError() keeps the code of a GError from another gerror copy', () => quietly(() => {
+  for (const code of Object.values(Code).filter((v): v is Code => typeof v === 'number')) {
+    const foreign = foreignCopyGError(`foreign-${code}`, code as number as GCode)
+    assert.equal(GError.isGError(foreign), false, 'the stand-in is not branded by this copy')
+    const connectErr = toConnectError('testForeign', foreign)
+    assert.equal(connectErr.code, code, `should keep ${Code[code]} across gerror copies`)
+    assert.equal(connectErr.rawMessage, `foreign-${code}`)
   }
 }))
 
