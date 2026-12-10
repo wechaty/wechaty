@@ -28,7 +28,7 @@
  * Owned by `Wechaty`. Internal to `packages/wechaty/src/components/`.
  */
 import { log } from 'wechaty-puppet'
-import { GError } from 'gerror'
+import { Code, GError } from 'gerror'
 import type { LifecycleScope } from 'scopelet'
 import type { Io } from '../io.ts'
 import type { WechatyOptions } from '../schemas/wechaty-options.ts'
@@ -47,7 +47,7 @@ export class IoManager {
 
   get io (): Io {
     if (!this.#io) {
-      throw new Error('NO IO')
+      throw new GError('NO IO', { code: Code.FailedPrecondition })
     }
     return this.#io
   }

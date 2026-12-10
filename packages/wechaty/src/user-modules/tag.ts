@@ -21,6 +21,7 @@ import {
   log,
 }                     from 'wechaty-puppet'
 
+import { GError }            from 'gerror'
 import type { Constructor }  from 'clone-class'
 
 import { type Contact, ContactImpl }  from './contact.ts'
@@ -150,7 +151,7 @@ class TagMixin extends MixinBase {
     } catch (e) {
       this.wechaty.emitError(e)
       log.error('Tag', 'add() exception: %s', (e as Error).message)
-      throw new Error(`add error : ${(e as Error)}`)
+      throw GError.from(e)
     }
   }
 
@@ -182,7 +183,7 @@ class TagMixin extends MixinBase {
     } catch (e) {
       this.wechaty.emitError(e)
       log.error('Tag', 'remove() exception: %s', (e as Error).message)
-      throw new Error(`remove error : ${e}`)
+      throw GError.from(e)
     }
   }
 

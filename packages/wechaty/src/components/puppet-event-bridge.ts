@@ -383,7 +383,7 @@ function registerPuppetEventBridge (
 
       default: {
         const unsupportedEvent: never = eventName
-        throw new Error('eventName ' + unsupportedEvent + ' unsupported!')
+        throw new GError('eventName ' + unsupportedEvent + ' unsupported!', { code: Code.Internal })
       }
     }
   }

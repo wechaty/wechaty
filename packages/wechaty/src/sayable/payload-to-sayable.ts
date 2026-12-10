@@ -3,6 +3,7 @@
  * item, for example) into a Wechaty sayable bound to the bot's user
  * modules: text, contact, file box, URL link, mini program, location or post.
  */
+import { Code, GError } from 'gerror'
 import * as PUPPET from 'wechaty-puppet'
 import { log }  from 'wechaty-puppet'
 
@@ -45,7 +46,7 @@ const payloadToSayableWechaty: (w: Wechaty) => (p: PUPPET.payloads.Sayable) => P
       return new wechaty.Post(sayable.payload)
 
     default:
-      throw new Error('payloadToSayable() not support payload: ' + JSON.stringify(sayable))
+      throw new GError('payloadToSayable() not support payload: ' + JSON.stringify(sayable), { code: Code.Unimplemented })
   }
 }
 

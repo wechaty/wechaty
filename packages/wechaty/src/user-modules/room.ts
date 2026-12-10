@@ -17,6 +17,7 @@
  *   limitations under the License.
  *
  */
+import { Code, GError } from 'gerror'
 import type * as PUPPET           from 'wechaty-puppet'
 import type { FileBoxInterface }  from 'file-box'
 import { concurrencyExecuter }    from 'rx-queue'
@@ -99,7 +100,7 @@ class RoomMixin extends MixinBase implements SayableSayer {
     log.verbose('Room', 'create(%s, %s)', contactList.join(','), topic)
 
     if (contactList.length < 2) {
-      throw new Error('contactList need at least 2 contact to create a new room')
+      throw new GError('contactList need at least 2 contact to create a new room', { code: Code.InvalidArgument })
     }
 
     try {
@@ -478,7 +479,7 @@ class RoomMixin extends MixinBase implements SayableSayer {
         if (varList.length > 0) {
           const allIsContact = varList.every(c => ContactImpl.valid(c))
           if (!allIsContact) {
-            throw new Error('mentionList must be contact when not using TemplateStringsArray function call.')
+            throw new GError('mentionList must be contact when not using TemplateStringsArray function call.', { code: Code.InvalidArgument })
           }
 
           mentionList = [ ...varList as any ]
@@ -551,7 +552,7 @@ class RoomMixin extends MixinBase implements SayableSayer {
       const textListLength = textList.length
       const varListLength  = varList.length
       if (textListLength - varListLength !== 1) {
-        throw new Error('Can not say message, invalid Template String Array.')
+        throw new GError('Can not say message, invalid Template String Array.', { code: Code.InvalidArgument })
       }
       let finalText = ''
 
@@ -797,7 +798,7 @@ class RoomMixin extends MixinBase implements SayableSayer {
     log.verbose('Room', 'topic(%s)', newTopic || '')
     if (!this.isReady()) {
       log.warn('Room', 'topic() room not ready')
-      throw new Error('not ready')
+      throw new GError('not ready', { code: Code.FailedPrecondition })
     }
 
     if (typeof newTopic === 'undefined') {

@@ -1,4 +1,5 @@
 /// <reference path="json-rpc-peer.d.ts"/>
+import { Code, GError } from 'gerror'
 import jsonRpcPeer from 'json-rpc-peer'
 
 // // https://stackoverflow.com/a/50375286/1123955
@@ -59,7 +60,7 @@ const getPeer = (options: IoPeerOptions) => {
     } else if (isJsonRpcError(message)) {
       // NOOP: we are server
     } else {
-      throw new Error('unknown json-rpc message: ' + JSON.stringify(message))
+      throw new GError('unknown json-rpc message: ' + JSON.stringify(message), { code: Code.InvalidArgument })
     }
     console.info(JSON.stringify(message))
   }

@@ -119,7 +119,7 @@ export class Wechaty extends WechatyEventTarget implements Lifecycle, AsyncDispo
     if (!options.puppet || typeof options.puppet === 'string') {
       const puppetName = options.puppet || config.systemPuppetName()
       if (!puppetName) {
-        throw new Error(NO_PUPPET_MESSAGE)
+        throw new GError(NO_PUPPET_MESSAGE, { code: Code.InvalidArgument })
       }
       const puppetInstance = await PUPPET.helpers.resolvePuppet({
         puppet: puppetName,
@@ -280,7 +280,7 @@ export class Wechaty extends WechatyEventTarget implements Lifecycle, AsyncDispo
   // --- Core State & Subsystem Getters ---
   get memory (): MemoryCard {
     if (!this.#memory) {
-      throw new Error('NOMEMORY')
+      throw new GError('NOMEMORY', { code: Code.FailedPrecondition })
     }
     return this.#memory
   }

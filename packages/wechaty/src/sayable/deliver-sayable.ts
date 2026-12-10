@@ -1,3 +1,4 @@
+import { Code, GError } from 'gerror'
 import type * as PUPPET from 'wechaty-puppet'
 import { FileBox } from 'file-box'
 
@@ -99,7 +100,7 @@ const deliverSayableConversationPuppet = (puppet: PUPPET.Puppet) => (conversatio
       sayable.payload,
     )
   } else {
-    throw new Error('unsupported arg: ' + sayable)
+    throw new GError('unsupported arg: ' + sayable, { code: Code.InvalidArgument })
   }
 
   return msgId

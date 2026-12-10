@@ -17,11 +17,18 @@
  *   limitations under the License.
  *
  */
+import { Code, GError } from 'gerror'
+
 const MAX_LEN = 7089
 
+/**
+ * Returns a QR code value from the puppet unchanged, after checking it fits in
+ * a QR code. Throws `INTERNAL` when it does not: the puppet broke its contract,
+ * usually by returning an image as base64 instead of the code's text.
+ */
 export function guardQrCodeValue (value: string): string {
   if (value.length > MAX_LEN) {
-    throw new Error('QR Code Value is larger than the max len. Did you return the image base64 text by mistake? See: https://github.com/wechaty/wechaty/issues/1889')
+    throw new GError('QR Code Value is larger than the max len. Did you return the image base64 text by mistake? See: https://github.com/wechaty/wechaty/issues/1889', { code: Code.Internal })
   }
   return value
 }

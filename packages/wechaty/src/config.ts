@@ -27,6 +27,7 @@
  */
 /// <reference path="./io-peer/json-rpc-peer.d.ts" />
 
+import { Code, GError } from 'gerror'
 import {
   log,
 }                   from 'wechaty-puppet'
@@ -131,7 +132,7 @@ export class Config {
     if (/^[a-zA-Z0-9.\-_]+:?[0-9]*$/.test(apihost)) {
       return true
     }
-    throw new Error('validApiHost() fail for ' + apihost)
+    throw new GError('validApiHost() fail for ' + apihost, { code: Code.InvalidArgument })
   }
 
 }

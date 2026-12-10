@@ -44,6 +44,7 @@
  * oldest events. There is no acknowledgement from the server, so an event a
  * socket accepted just before the connection silently died can still be lost.
  */
+import { Code, GError } from 'gerror'
 import WebSocket        from 'ws'
 
 import type * as PUPPET from 'wechaty-puppet'
@@ -229,7 +230,7 @@ export class Io extends AsyncLifecycle {
     log.verbose('Io', 'onStart()')
 
     if (!this.options.apihost) {
-      throw new Error('no apihost')
+      throw new GError('no apihost', { code: Code.InvalidArgument })
     }
 
     const retry = this.#reconnecting
@@ -417,7 +418,7 @@ export class Io extends AsyncLifecycle {
             // so an outage of such attempts does not pile sockets up in the run.
             if (ws.readyState !== WebSocket.OPEN) {
               await this.closeWebSocket(ws)
-              throw new Error(`websocket closed as it opened (readyState ${ws.readyState})`)
+              throw new GError(`websocket closed as it opened (readyState ${ws.readyState})`, { code: Code.Unavailable })
             }
             this.watchSocket(scope, ws)
             return ws
@@ -449,7 +450,7 @@ export class Io extends AsyncLifecycle {
     const onClose = (code: number, reason: Buffer) => {
       log.warn('Io', 'onStart() websocket closed [%d: %s], recovering', code, reason.toString())
       this.#failures++
-      if (scope.recover(new Error(`websocket closed: ${code}`)) === 'accepted') {
+      if (scope.recover(new GError(`websocket closed: ${code}`, { code: Code.Unavailable })) === 'accepted') {
         this.#reconnecting = true
       }
     }
@@ -511,7 +512,7 @@ export class Io extends AsyncLifecycle {
         }
         const onOpen = () => settle()
         const onError = (e: Error) => settle(e)
-        const onClose = (code: number) => settle(new Error(`websocket closed while connecting: ${code}`))
+        const onClose = (code: number) => settle(new GError(`websocket closed while connecting: ${code}`, { code: Code.Unavailable }))
         const onAbort = () => settle(signal.reason)
         ws.once('open', onOpen)
         ws.once('error', onError)
@@ -659,9 +660,10 @@ export class Io extends AsyncLifecycle {
       case 'reset':
         log.verbose('Io', 'on(reset): %s', ioEvent.payload)
         this.options.wechaty.emitError(
-          new Error(
+          new GError(
             'reset by server: '
             + JSON.stringify(ioEvent.payload),
+            { code: Code.Unavailable },
           ),
         )
         await this.options.wechaty.reset()
@@ -718,7 +720,7 @@ export class Io extends AsyncLifecycle {
           }
 
           if (!this.jsonRpc) {
-            throw new Error('jsonRpc not initialized!')
+            throw new GError('jsonRpc not initialized!', { code: Code.Internal })
           }
 
           const response = await this.jsonRpc.exec(request)

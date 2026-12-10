@@ -22,6 +22,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 
+import { Code, GError } from 'gerror'
+
 import * as PUPPET        from 'wechaty-puppet'
 import { PuppetMock }     from 'wechaty-puppet-mock'
 import { Wechaty } from '../wechaty/mod.ts'
@@ -126,4 +128,24 @@ test('ProtectedProperties', async _t => {
 
   const noOneLeft: NotExistTest = true
   assert.ok(noOneLeft, 'should match Wechaty properties for every protected property')
+})
+
+test('Message refusals carry the code that tells the caller what to do', async t => {
+  const wechaty = new Wechaty({ puppet: new PuppetMock() })
+  await wechaty.start()
+  t.after(() => wechaty.stop())
+
+  const message = (wechaty.Message as any).load('message-id')
+  assert.throws(() => message.talker(), (e: unknown) => GError.hasCode(e, Code.FailedPrecondition), 'no payload before ready()')
+
+  message.payload = {
+    id        : 'message-id',
+    talkerId  : 'talker-id',
+    text      : 'hello',
+    timestamp : Date.now(),
+    type      : PUPPET.types.Message.Text,
+  }
+  assert.throws(() => message.toImage(), (e: unknown) => GError.hasCode(e, Code.InvalidArgument), 'toImage() on a text message')
+  await assert.rejects(message.toFileBox(), (e: unknown) => GError.hasCode(e, Code.InvalidArgument), 'toFileBox() on a text message')
+  await assert.rejects(message.toRecalled(), (e: unknown) => GError.hasCode(e, Code.InvalidArgument), 'toRecalled() on a text message')
 })

@@ -39,6 +39,7 @@
  *
  *  @see https://github.com/wechaty/wechaty/issues/2245#issuecomment-914886835
  */
+import { Code, GError } from 'gerror'
 import * as PUPPET      from 'wechaty-puppet'
 import { log }          from 'wechaty-puppet'
 
@@ -103,7 +104,7 @@ class PostBuilder {
 
   reply (post: Post): this {
     if (!post.id) {
-      throw new Error('can not link to a post without id: ' + JSON.stringify(post))
+      throw new GError('can not link to a post without id: ' + JSON.stringify(post), { code: Code.InvalidArgument })
     }
 
     this.payload.parentId = post.payload.id
@@ -218,7 +219,7 @@ class PostMixin extends wechatifyMixinBase() {
   protected _payload?: PUPPET.payloads.Post
   get payload (): PUPPET.payloads.Post {
     if (!this._payload) {
-      throw new Error('no payload, need to call `ready()` first.')
+      throw new GError('no payload, need to call `ready()` first.', { code: Code.FailedPrecondition })
     }
     return this._payload
   }
@@ -264,7 +265,7 @@ class PostMixin extends wechatifyMixinBase() {
 
     const author = await this.wechaty.Contact.find(this.payload.contactId)
     if (!author) {
-      throw new Error('no author for id: ' + this.payload.contactId)
+      throw new GError('no author for id: ' + this.payload.contactId, { code: Code.NotFound })
     }
     return author
   }
@@ -308,7 +309,7 @@ class PostMixin extends wechatifyMixinBase() {
   /** Fetch and store the post payload without opening a new `operation()` fence. */
   async #sync (admittedSignal?: AbortSignal): Promise<void> {
     if (!this.id) {
-      throw new Error('no post id found')
+      throw new GError('no post id found', { code: Code.FailedPrecondition })
     }
 
     this._payload = await this.wechaty.puppet.postPayload(this.id, admittedSignal)
@@ -318,7 +319,7 @@ class PostMixin extends wechatifyMixinBase() {
     log.silly('Post', 'ready()')
 
     if (!this.id) {
-      throw new Error('no post id found')
+      throw new GError('no post id found', { code: Code.FailedPrecondition })
     }
 
     if (this._payload) {
@@ -448,7 +449,7 @@ class PostMixin extends wechatifyMixinBase() {
 
     if (!this.id) {
       console.error('You can only call `reply()` on received posts, but it seems that you are trying to call reply on a post created from local.')
-      throw new Error('no post id found')
+      throw new GError('no post id found', { code: Code.FailedPrecondition })
     }
 
     const builder = this.wechaty.Post.builder()
@@ -508,7 +509,7 @@ class PostMixin extends wechatifyMixinBase() {
     )
 
     if (!this.id) {
-      throw new Error('can not tap for post without id')
+      throw new GError('can not tap for post without id', { code: Code.FailedPrecondition })
     }
 
     return this.wechaty.puppet.tap(this.id, type, status)
@@ -524,7 +525,7 @@ class PostMixin extends wechatifyMixinBase() {
     log.verbose('Post', 'tapFind()')
 
     if (!this.id) {
-      throw new Error('can not get tapFind for client created post')
+      throw new GError('can not get tapFind for client created post', { code: Code.FailedPrecondition })
     }
 
     const {

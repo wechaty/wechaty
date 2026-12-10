@@ -17,6 +17,7 @@
  *   limitations under the License.
  *
  */
+import { Code, GError } from 'gerror'
 import type * as PUPPET          from 'wechaty-puppet'
 
 import { log } from '../config.ts'
@@ -151,7 +152,7 @@ class RoomInvitationMixin extends wechatifyMixinBase() implements Accepter {
     const inviter = await (this.wechaty.Contact as any).find({ id: payload.inviterId }, admittedSignal)
 
     if (!inviter) {
-      throw new Error('can not found inviter with id: ' + payload.inviterId)
+      throw new GError('can not found inviter with id: ' + payload.inviterId, { code: Code.NotFound })
     }
     return inviter
   }

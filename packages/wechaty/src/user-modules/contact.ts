@@ -17,6 +17,7 @@
  *   limitations under the License.
  *
  */
+import { Code, GError } from 'gerror'
 import * as PUPPET      from 'wechaty-puppet'
 import type {
   FileBoxInterface,
@@ -411,7 +412,7 @@ class ContactMixin extends MixinBase implements SayableSayer {
     )
 
     if (!this.payload) {
-      throw new Error('no payload')
+      throw new GError('no payload', { code: Code.FailedPrecondition })
     }
 
     if (typeof newAlias === 'undefined') {
@@ -463,7 +464,7 @@ class ContactMixin extends MixinBase implements SayableSayer {
     log.silly('Contact', 'phone(%s)', phoneList === undefined ? '' : JSON.stringify(phoneList))
 
     if (!this.payload) {
-      throw new Error('no payload')
+      throw new GError('no payload', { code: Code.FailedPrecondition })
     }
 
     if (typeof phoneList === 'undefined') {
@@ -486,7 +487,7 @@ class ContactMixin extends MixinBase implements SayableSayer {
     log.silly('Contact', 'corporation(%s)', remark)
 
     if (!this.payload) {
-      throw new Error('no payload')
+      throw new GError('no payload', { code: Code.FailedPrecondition })
     }
 
     if (typeof remark === 'undefined') {
@@ -494,7 +495,7 @@ class ContactMixin extends MixinBase implements SayableSayer {
     }
 
     if (this.payload.type !== PUPPET.types.Contact.Individual) {
-      throw new Error('Can not set corporation remark on non individual contact.')
+      throw new GError('Can not set corporation remark on non individual contact.', { code: Code.InvalidArgument })
     }
 
     try {
@@ -513,7 +514,7 @@ class ContactMixin extends MixinBase implements SayableSayer {
     log.silly('Contact', 'description(%s)', newDescription)
 
     if (!this.payload) {
-      throw new Error('no payload')
+      throw new GError('no payload', { code: Code.FailedPrecondition })
     }
 
     if (typeof newDescription === 'undefined') {
@@ -532,7 +533,7 @@ class ContactMixin extends MixinBase implements SayableSayer {
 
   title (): string | null {
     if (!this.payload) {
-      throw new Error('no payload')
+      throw new GError('no payload', { code: Code.FailedPrecondition })
     }
 
     return this.payload.title || null
@@ -540,7 +541,7 @@ class ContactMixin extends MixinBase implements SayableSayer {
 
   coworker (): boolean {
     if (!this.payload) {
-      throw new Error('no payload')
+      throw new GError('no payload', { code: Code.FailedPrecondition })
     }
 
     return !!this.payload.coworker
@@ -584,7 +585,7 @@ class ContactMixin extends MixinBase implements SayableSayer {
    */
   type (): PUPPET.types.Contact {
     if (!this.payload) {
-      throw new Error('no payload')
+      throw new GError('no payload', { code: Code.FailedPrecondition })
     }
     return this.payload.type
   }
