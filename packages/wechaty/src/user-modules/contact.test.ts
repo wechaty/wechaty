@@ -80,3 +80,22 @@ test('ProtectedProperties', async _t => {
   const noOneLeft: NotExistTest = true
   assert.ok(noOneLeft, 'should match Wechaty properties for every protected property')
 })
+
+test('Contact.find() after logout emits no "not logged in" error', async t => {
+  const puppet = new PuppetMock()
+  const wechaty = new Wechaty({ puppet })
+  t.after(() => wechaty.stop())
+  const errors: unknown[] = []
+  wechaty.addEventListener('error', ({ detail }) => { errors.push(detail) })
+
+  const [ user, friend ] = puppet.mocker.createContacts(2) as [ typeof puppet.mocker.ContactMock.prototype, typeof puppet.mocker.ContactMock.prototype ]
+  await wechaty.start()
+  await puppet.mocker.login(user)
+  await wechaty.logout()
+  assert.equal(wechaty.isLoggedIn, false)
+
+  // A dirty refresh can still look a contact up after logout (RFC #3315 A4).
+  const contact = await wechaty.Contact.find({ id: friend.id })
+  assert.ok(contact, 'the contact is still found')
+  assert.deepEqual(errors.map(e => String((e as Error).message)), [])
+})

@@ -103,7 +103,9 @@ class ContactMixin extends MixinBase implements SayableSayer {
 
     if (typeof query === 'object' && query.id) {
       let contact: ContactImpl
-      if (this.wechaty.puppet.currentUserId === query.id) {
+      // `puppet.currentUserId` throws when logged out; a refresh can still arrive
+      // after logout (RFC #3315 A4), and then no id is the current user's.
+      if (this.wechaty.isLoggedIn && this.wechaty.puppet.currentUserId === query.id) {
         /**
          * When the contact id is the currentUserId, return a ContactSelfImpl as the Contact
          */

@@ -102,6 +102,8 @@ import { PluginManager } from '../components/plugin-manager.ts'
 import { UserModuleManager } from '../components/user-module-manager.ts'
 import { IoManager } from '../components/io-manager.ts'
 
+import { isOwnStopCancellation } from './own-stop-cancellation.ts'
+
 let _singletonInstance: Wechaty | undefined
 
 export class Wechaty extends WechatyEventTarget implements Lifecycle, AsyncDisposable, SayableSayer {
@@ -459,7 +461,23 @@ export class Wechaty extends WechatyEventTarget implements Lifecycle, AsyncDispo
     await sleep(milliseconds)
   }
 
+  /**
+   * Report a failure nobody is awaiting (event hydration, dirty refreshes,
+   * streams) as an `error` event carrying a `GError`.
+   *
+   * A cancellation caused by a deliberate stop of this bot or its puppet is
+   * logged at verbose level instead of emitted: background work that `stop()`
+   * cuts short is expected, not a fault (RFC #3315 A4, contract rule 6). See
+   * `isOwnStopCancellation()` for the exact rule.
+   */
   emitError (e: unknown): void {
+    const states = this.#puppetManager.hasPuppet
+      ? [ this.state, this.#puppetManager.puppet.state ]
+      : [ this.state ]
+    if (isOwnStopCancellation(e, states)) {
+      log.verbose('Wechaty', 'emitError() not emitted, cancelled by stop(): %s', (e as Error | undefined)?.message ?? String(e))
+      return
+    }
     const gerror = GError.isGError(e) ? e : GError.from(e)
     this.dispatchEvent(new WechatyEvent('error', { detail: gerror }))
   }
