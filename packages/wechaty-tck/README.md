@@ -35,7 +35,7 @@ npx wechaty-tck --config ./tck.config.ts --grep "AUTH" --json ./scorecard.json
 Unknown options, positional arguments, missing values, and conflicting options
 are usage errors: the CLI prints the reason to `stderr` and exits `2` without
 running any suite, so a mistyped `--config` never falls back to the mock preset.
-A run exits `1` when a test fails, no test runs, or the run cannot complete.
+A run exits `1` when a test fails, the bot emits an unexpected error, no test runs, or the run cannot complete.
 
 ### Scorecard Semantics
 
@@ -43,7 +43,7 @@ A run exits `1` when a test fails, no test runs, or the run cannot complete.
 - `Failed`: Tests or suite hooks that failed.
 - `Skipped (Unsupported)`: Tests skipped via `UnsupportedError` or missing optional adapter roles/capabilities.
 - `Pass Ratio`: `passed / (passed + failed)` (skipped unsupported tests are excluded from the denominator).
-- `Unexpected bot errors`: bot `error` events that no test captured, grouped by GError code and message (`unexpectedErrors: { count, groups: [{ code, codeName, message, count }] }` in the JSON). Errors a test captures on purpose (`captureBotError()`) are not counted, and neither are errors emitted before the adapter's `createSession()` resolves. This is **report-only** for now: it does not fail tests or change the exit code. A later step ([wechaty/wechaty#3315](https://github.com/wechaty/wechaty/issues/3315) C1) will fail tests on them and let a test declare the errors it expects.
+- `Unexpected bot errors`: bot `error` events that no test captured, grouped by GError code and message (`unexpectedErrors: { count, groups: [{ code, codeName, message, count }] }` in the JSON). Errors a test captures on purpose (`captureBotError()`) are not counted, and neither are errors emitted before the adapter's `createSession()` resolves. Any of them fails the run (exit `1`, [wechaty/wechaty#3315](https://github.com/wechaty/wechaty/issues/3315) C1); the groups say which errors, not which test.
 
 ## Writing an Adapter
 

@@ -1,6 +1,6 @@
 /**
  * Unit tests for the unexpected-error ledger (`unexpected-errors.ts`,
- * RFC #3315 C1 report-only): what is counted, what a capture window excludes,
+ * RFC #3315 C1): what is counted, what a capture window excludes,
  * and the grouped report.
  *
  * The ledger is module-global and Deno runs every test file in one process,
