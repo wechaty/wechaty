@@ -26,6 +26,7 @@
  * injection (`instanceWechatyMap` `WeakMap`), preserving `instanceof` identity
  * across bots while keeping per-bot `pool` and `wechaty` contexts isolated.
  */
+import { Code, GError }     from 'gerror'
 import { log }              from 'wechaty-puppet'
 import type { Constructor } from 'clone-class'
 
@@ -64,10 +65,10 @@ function withWechaty<R> (target: Function, wechaty: Wechaty, fn: () => R): R {
 }
 
 const throwWechatifyError = (WechatyUserClass: Function): never => {
-  throw new Error([
+  throw new GError([
     `${WechatyUserClass.name}: Wechaty User Class (WUC) can not be instantiated directly!`,
     'See: https://github.com/wechaty/wechaty/issues/1217',
-  ].join('\n'))
+  ].join('\n'), { code: Code.FailedPrecondition })
 }
 
 /**

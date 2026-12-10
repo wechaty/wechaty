@@ -23,6 +23,7 @@
  *   limitations under the License.
  *
  */
+import { Code, GError } from 'gerror'
 import { EventEmitter }   from 'wechaty-puppet'
 import * as PUPPET        from 'wechaty-puppet'
 import type {
@@ -273,7 +274,7 @@ class MessageMixin extends MixinBase implements SayableSayer {
    */
   talker (): Contact {
     if (!this.payload) {
-      throw new Error('no payload')
+      throw new GError('no payload', { code: Code.FailedPrecondition })
     }
 
     let talkerId = this.payload.talkerId
@@ -284,7 +285,7 @@ class MessageMixin extends MixinBase implements SayableSayer {
       if (this.payload.fromId) {
         talkerId = this.payload.fromId
       } else {
-        throw new Error('no talkerId found for talker')
+        throw new GError('no talkerId found for talker', { code: Code.Internal })
       }
 
       log.warn('Message', 'talker() payload.talkerId not exist! See: https://github.com/wechaty/puppet/issues/187')
@@ -337,7 +338,7 @@ class MessageMixin extends MixinBase implements SayableSayer {
    */
   listener (): undefined | Contact {
     if (!this.payload) {
-      throw new Error('no payload')
+      throw new GError('no payload', { code: Code.FailedPrecondition })
     }
 
     let listenerId = this.payload.listenerId
@@ -389,7 +390,7 @@ class MessageMixin extends MixinBase implements SayableSayer {
    */
   room (): undefined | Room {
     if (!this.payload) {
-      throw new Error('no payload')
+      throw new GError('no payload', { code: Code.FailedPrecondition })
     }
     const roomId = this.payload.roomId
     if (!roomId) {
@@ -422,7 +423,7 @@ class MessageMixin extends MixinBase implements SayableSayer {
    */
   text (): string {
     if (!this.payload) {
-      throw new Error('no payload')
+      throw new GError('no payload', { code: Code.FailedPrecondition })
     }
 
     return this.payload.text || ''
@@ -444,7 +445,7 @@ class MessageMixin extends MixinBase implements SayableSayer {
    */
   async toRecalled (): Promise<undefined | Message> {
     if (this.type() !== PUPPET.types.Message.Recalled) {
-      throw new Error('Can not call toRecalled() on message which is not recalled type.')
+      throw new GError('Can not call toRecalled() on message which is not recalled type.', { code: Code.InvalidArgument })
     }
     /**
      * Huan(202501): cannot recall why using `this.text()` as `messageId` here...
@@ -452,7 +453,7 @@ class MessageMixin extends MixinBase implements SayableSayer {
      */
     const originalMessageId = this.text()
     if (!originalMessageId) {
-      throw new Error('Can not find recalled message')
+      throw new GError('Can not find recalled message', { code: Code.NotFound })
     }
     try {
       const message = await this.wechaty.Message.find({ id: originalMessageId })
@@ -615,7 +616,7 @@ class MessageMixin extends MixinBase implements SayableSayer {
    */
   type (): PUPPET.types.Message {
     if (!this.payload) {
-      throw new Error('no payload')
+      throw new GError('no payload', { code: Code.FailedPrecondition })
     }
     return this.payload.type || PUPPET.types.Message.Unknown
   }
@@ -823,7 +824,7 @@ class MessageMixin extends MixinBase implements SayableSayer {
       if (this.payload.fromId) {
         talkerId = this.payload.fromId
       } else {
-        throw new Error('no talkerId found for talker')
+        throw new GError('no talkerId found for talker', { code: Code.Internal })
       }
 
       log.warn('Message', 'ready() payload.talkerId not exist! See: https://github.com/wechaty/puppet/issues/187')
@@ -935,7 +936,7 @@ class MessageMixin extends MixinBase implements SayableSayer {
    */
   date (): Date {
     if (!this.payload) {
-      throw new Error('no payload')
+      throw new GError('no payload', { code: Code.FailedPrecondition })
     }
 
     const timestamp = this.payload.timestamp
@@ -972,7 +973,7 @@ class MessageMixin extends MixinBase implements SayableSayer {
   async toFileBox (): Promise<FileBoxInterface> {
     log.verbose('Message', 'toFileBox()')
     if (this.type() === PUPPET.types.Message.Text) {
-      throw new Error('text message no file')
+      throw new GError('text message no file', { code: Code.InvalidArgument })
     }
     const fileBox = await this.wechaty.puppet.messageFile(this.id)
     return fileBox
@@ -994,7 +995,7 @@ class MessageMixin extends MixinBase implements SayableSayer {
   toImage (): Image {
     log.verbose('Message', 'toImage() for message id: %s', this.id)
     if (this.type() !== PUPPET.types.Message.Image) {
-      throw new Error(`not a image type message. type: ${this.type()}`)
+      throw new GError(`not a image type message. type: ${this.type()}`, { code: Code.InvalidArgument })
     }
     return this.wechaty.Image.create(this.id)
   }
@@ -1010,18 +1011,18 @@ class MessageMixin extends MixinBase implements SayableSayer {
     log.verbose('Message', 'toContact()')
 
     if (this.type() !== PUPPET.types.Message.Contact) {
-      throw new Error('message not a ShareCard')
+      throw new GError('message not a ShareCard', { code: Code.InvalidArgument })
     }
 
     const contactId = await this.wechaty.puppet.messageContact(this.id)
 
     if (!contactId) {
-      throw new Error(`can not get Contact id by message: ${contactId}`)
+      throw new GError(`can not get Contact id by message: ${contactId}`, { code: Code.NotFound })
     }
 
     const contact = await this.wechaty.Contact.find({ id: contactId })
     if (!contact) {
-      throw new Error(`can not get Contact payload by from id: ${contactId}`)
+      throw new GError(`can not get Contact payload by from id: ${contactId}`, { code: Code.NotFound })
     }
 
     return contact
@@ -1031,11 +1032,11 @@ class MessageMixin extends MixinBase implements SayableSayer {
     log.verbose('Message', 'toUrlLink()')
 
     if (!this.payload) {
-      throw new Error('no payload')
+      throw new GError('no payload', { code: Code.FailedPrecondition })
     }
 
     if (this.type() !== PUPPET.types.Message.Url) {
-      throw new Error('message not a Url Link')
+      throw new GError('message not a Url Link', { code: Code.InvalidArgument })
     }
 
     const urlPayload = await this.wechaty.puppet.messageUrl(this.id)
@@ -1047,11 +1048,11 @@ class MessageMixin extends MixinBase implements SayableSayer {
     log.verbose('Message', 'toMiniProgram()')
 
     if (!this.payload) {
-      throw new Error('no payload')
+      throw new GError('no payload', { code: Code.FailedPrecondition })
     }
 
     if (this.type() !== PUPPET.types.Message.MiniProgram) {
-      throw new Error('message not a MiniProgram')
+      throw new GError('message not a MiniProgram', { code: Code.InvalidArgument })
     }
 
     const miniProgramPayload = await this.wechaty.puppet.messageMiniProgram(this.id)
@@ -1063,11 +1064,11 @@ class MessageMixin extends MixinBase implements SayableSayer {
     log.verbose('Message', 'toLocation()')
 
     if (!this.payload) {
-      throw new Error('no payload')
+      throw new GError('no payload', { code: Code.FailedPrecondition })
     }
 
     if (this.type() !== PUPPET.types.Message.Location) {
-      throw new Error('message not a Location')
+      throw new GError('message not a Location', { code: Code.InvalidArgument })
     }
 
     const locationPayload = await this.wechaty.puppet.messageLocation(this.id)
@@ -1079,11 +1080,11 @@ class MessageMixin extends MixinBase implements SayableSayer {
     log.verbose('Message', 'toPost()')
 
     if (!this.payload) {
-      throw new Error('no payload')
+      throw new GError('no payload', { code: Code.FailedPrecondition })
     }
 
     if (this.type() !== PUPPET.types.Message.Post) {
-      throw new Error('message type not a Post')
+      throw new GError('message type not a Post', { code: Code.InvalidArgument })
     }
 
     const post = this.wechaty.Post.load(this.id)

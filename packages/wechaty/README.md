@@ -377,6 +377,28 @@ Accept room invitation
 | method | [`date(): Promise<Date>`](https://wechaty.github.io/wechaty/#RoomInvitation+date) | the time it was created |
 | method | [`age(): Promise<number>`](https://wechaty.github.io/wechaty/#RoomInvitation+age) | the number of seconds since it has been created |
 
+### 5 Errors
+
+Wechaty's errors are [`GError`](https://www.npmjs.com/package/gerror)s, and so are those of conforming puppets. The `google.rpc.Code` tells you what to do, so branch on the code, never on the message:
+
+```ts
+import { Code, GError } from 'gerror'
+
+try {
+  await message.toFileBox()
+} catch (e) {
+  if (GError.hasCode(e, Code.InvalidArgument)) {
+    // a text message has no file: fix the call
+  } else if (GError.hasCode(e, Code.FailedPrecondition)) {
+    // not ready yet: call `ready()` first, or wait for login
+  } else {
+    throw e
+  }
+}
+```
+
+The codes and what each one asks of you are in [ERRORS.md](https://github.com/wechaty/wechaty/blob/main/packages/wechaty-grpc/ERRORS.md).
+
 ## TEST
 
 [![NPM](https://github.com/wechaty/wechaty/workflows/NPM/badge.svg)](https://github.com/wechaty/wechaty/actions?query=workflow%3ANPM)

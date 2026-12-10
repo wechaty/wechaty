@@ -21,6 +21,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 
+import { Code, GError } from 'gerror'
+
 import { PuppetMock } from 'wechaty-puppet-mock'
 import { Wechaty } from '../wechaty/mod.ts'
 
@@ -98,4 +100,13 @@ test('Contact.find() after logout emits no "not logged in" error', async t => {
   const contact = await wechaty.Contact.find({ id: friend.id })
   assert.ok(contact, 'the contact is still found')
   assert.deepEqual(errors.map(e => String((e as Error).message)), [])
+})
+
+test('Contact refusals carry the code that tells the caller what to do', { timeout: 10_000 }, async t => {
+  const wechaty = new Wechaty({ puppet: new PuppetMock() })
+  await wechaty.start()
+  t.after(() => wechaty.stop())
+
+  const contact = (wechaty.Contact as any).load('contact-id')
+  await assert.rejects(contact.alias(), (e: unknown) => GError.hasCode(e, Code.FailedPrecondition), 'alias() before ready()')
 })

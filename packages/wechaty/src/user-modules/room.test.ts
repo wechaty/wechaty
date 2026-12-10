@@ -21,6 +21,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 
+import { Code, GError } from 'gerror'
+
 import type * as PUPPET from 'wechaty-puppet'
 import { PuppetMock }   from 'wechaty-puppet-mock'
 
@@ -182,4 +184,14 @@ test('ProtectedProperties', async _t => {
 
   const noOneLeft: NotExistTest = true
   assert.ok(noOneLeft, 'should match Wechaty properties for every protected property')
+})
+
+test('Room refusals carry the code that tells the caller what to do', { timeout: 10_000 }, async t => {
+  const wechaty = new Wechaty({ puppet: new PuppetMock() })
+  await wechaty.start()
+  t.after(() => wechaty.stop())
+
+  const contact = (wechaty.Contact as any).load('contact-id')
+  await assert.rejects(wechaty.Room.create([ contact ]), (e: unknown) => GError.hasCode(e, Code.InvalidArgument), 'create() with one contact')
+  await assert.rejects((wechaty.Room as any).load('room-id').topic(), (e: unknown) => GError.hasCode(e, Code.FailedPrecondition), 'topic() before ready()')
 })

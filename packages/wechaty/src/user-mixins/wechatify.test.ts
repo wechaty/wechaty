@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { Code, GError } from 'gerror'
 import type { Wechaty } from '../mods/mod.ts'
 
 import {
@@ -64,4 +65,9 @@ test('bindUserModule() stack unwinding, cross-class guard, and subclass instance
   assert.ok(sub instanceof CustomOuter)
   assert.ok(sub instanceof BoundOuter)
   assert.ok(sub instanceof OuterClass)
+})
+
+test('instantiating an unbound user class is refused as FAILED_PRECONDITION', async _t => {
+  class UnboundUserClass extends wechatifyMixin(Object) {}
+  assert.throws(() => new UnboundUserClass(), (e: unknown) => GError.hasCode(e, Code.FailedPrecondition))
 })

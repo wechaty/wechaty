@@ -23,6 +23,7 @@
  *   limitations under the License.
  *
  */
+import { Code, GError } from 'gerror'
 import { EventEmitter }     from 'wechaty-puppet'
 import * as PUPPET          from 'wechaty-puppet'
 import { log }              from 'wechaty-puppet'
@@ -167,7 +168,7 @@ class FriendshipMixin extends MixinBase implements Accepter {
     contact: Contact,
   ): Promise<void> {
     log.verbose('Friendship', 'static del(%s)', contact.id)
-    throw new Error('to be implemented')
+    throw new GError('to be implemented', { code: Code.Unimplemented })
   }
 
   /**
@@ -266,11 +267,11 @@ class FriendshipMixin extends MixinBase implements Accepter {
 
     return this.wechaty.puppet.operation(async signal => {
       if (!this.payload) {
-        throw new Error('no payload')
+        throw new GError('no payload', { code: Code.FailedPrecondition })
       }
 
       if (this.payload.type !== PUPPET.types.Friendship.Receive) {
-        throw new Error('accept() need type to be FriendshipType.Receive, but it got a ' + PUPPET.helpers.typeName(FriendshipImpl.Type, this.payload.type))
+        throw new GError('accept() need type to be FriendshipType.Receive, but it got a ' + PUPPET.helpers.typeName(FriendshipImpl.Type, this.payload.type), { code: Code.InvalidArgument })
       }
 
       log.silly('Friendship', 'accept() to %s', this.payload.contactId)
@@ -286,7 +287,7 @@ class FriendshipMixin extends MixinBase implements Accepter {
           }
           await (contact as ContactImpl).ready(false, signal)
           if (!contact.isReady()) {
-            throw new Error('Friendship.accept() contact.ready() not ready')
+            throw new GError('Friendship.accept() contact.ready() not ready', { code: Code.FailedPrecondition })
           }
           log.verbose('Friendship', 'accept() with contact %s ready()', contact.name())
         }
@@ -328,7 +329,7 @@ class FriendshipMixin extends MixinBase implements Accepter {
    */
   hello (): string {
     if (!this.payload) {
-      throw new Error('no payload')
+      throw new GError('no payload', { code: Code.FailedPrecondition })
     }
     return this.payload.hello || ''
   }
@@ -348,7 +349,7 @@ class FriendshipMixin extends MixinBase implements Accepter {
    */
   contact (): Contact {
     if (!this.payload) {
-      throw new Error('no payload')
+      throw new GError('no payload', { code: Code.FailedPrecondition })
     }
 
     const contact = (this.wechaty.Contact as typeof ContactImpl).load(this.payload.contactId)
@@ -404,7 +405,7 @@ class FriendshipMixin extends MixinBase implements Accepter {
     log.verbose('Friendship', 'toJSON()')
 
     if (!this.isReady()) {
-      throw new Error(`Friendship<${this.id}> needs to be ready. Please call ready() before toJSON()`)
+      throw new GError(`Friendship<${this.id}> needs to be ready. Please call ready() before toJSON()`, { code: Code.FailedPrecondition })
     }
     return JSON.stringify(this.payload)
   }

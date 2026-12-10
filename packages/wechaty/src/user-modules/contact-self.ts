@@ -17,6 +17,7 @@
  *   limitations under the License.
  *
  */
+import { Code, GError } from 'gerror'
 import type * as PUPPET from 'wechaty-puppet'
 import {
   log,
@@ -111,7 +112,7 @@ class ContactSelfMixin extends MixinBase {
     }
 
     if (this.id !== this.wechaty.puppet.currentUserId) {
-      throw new Error('set avatar only available for user self')
+      throw new GError('set avatar only available for user self', { code: Code.FailedPrecondition })
     }
 
     await this.wechaty.puppet.contactAvatar(this.id, file)
@@ -134,7 +135,7 @@ class ContactSelfMixin extends MixinBase {
   public async qrcode (): Promise<string> {
     log.verbose('Contact', 'qrcode()')
     if (this.id !== this.wechaty.puppet.currentUserId) {
-      throw new Error('only can get qrcode for the currentUser')
+      throw new GError('only can get qrcode for the currentUser', { code: Code.FailedPrecondition })
     }
 
     const qrcodeValue = await this.wechaty.puppet.contactSelfQRCode()
@@ -168,7 +169,7 @@ class ContactSelfMixin extends MixinBase {
     }
 
     if (this.id !== this.wechaty.puppet.currentUserId) {
-      throw new Error('only can set name for user self')
+      throw new GError('only can set name for user self', { code: Code.FailedPrecondition })
     }
 
     return this.wechaty.puppet.contactSelfName(name).then(() => this.sync())
@@ -193,7 +194,7 @@ class ContactSelfMixin extends MixinBase {
     log.verbose('ContactSelf', 'signature()')
 
     if (this.id !== this.wechaty.puppet.currentUserId) {
-      throw new Error('only can change signature for user self')
+      throw new GError('only can change signature for user self', { code: Code.FailedPrecondition })
     }
 
     return this.wechaty.puppet.contactSelfSignature(signature).then(() => this.sync())

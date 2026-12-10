@@ -1,5 +1,6 @@
 #!/usr/bin/env -S node --import=tsx/esm
 import assert from 'node:assert/strict'
+import { Code, GError } from 'gerror'
 import {
   test,
 }           from 'node:test'
@@ -132,4 +133,15 @@ test('accept emits the final synchronization error and still syncs the contact',
   } finally {
     await wechaty.stop()
   }
+})
+
+test('Friendship.del() is refused as UNIMPLEMENTED, so callers can feature-detect it', { timeout: 10_000 }, async t => {
+  const wechaty = new Wechaty({ puppet: new PuppetMock() })
+  await wechaty.start()
+  t.after(() => wechaty.stop())
+
+  await assert.rejects(
+    wechaty.Friendship.del((wechaty.Contact as any).load('contact-id')),
+    (e: unknown) => GError.hasCode(e, Code.Unimplemented),
+  )
 })

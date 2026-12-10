@@ -27,6 +27,7 @@
  * Architectural boundaries:
  * Owned by `Wechaty`. Internal to `packages/wechaty/src/components/`.
  */
+import { Code, GError } from 'gerror'
 import * as PUPPET from 'wechaty-puppet'
 import { log, WechatyEvent } from 'wechaty-puppet'
 
@@ -68,7 +69,7 @@ export class PuppetManager {
 
   get puppet (): PUPPET.Puppet {
     if (!this.#puppet) {
-      throw new Error('NOPUPPET')
+      throw new GError('NOPUPPET', { code: Code.FailedPrecondition })
     }
     return this.#puppet
   }
@@ -94,7 +95,7 @@ export class PuppetManager {
     if (!this.#puppet) {
       const puppet = this.#options.puppet || config.systemPuppetName()
       if (!puppet) {
-        throw new Error(NO_PUPPET_MESSAGE)
+        throw new GError(NO_PUPPET_MESSAGE, { code: Code.InvalidArgument })
       }
 
       log.verbose('PuppetManager', 'init() instantiating puppet instance ...')
