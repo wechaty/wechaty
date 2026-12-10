@@ -1,6 +1,5 @@
 name: Claude Agent
 
-# RFC #3001 explains how issue difficulty and PR risk select Claude's effort.
 # https://github.com/wechaty/wechaty/issues/3001
 # Subscription-backed Claude: human-directed coding and automatic PR reviews.
 # Experimental @claude comment trigger; may overlap with native GitHub Claude.
@@ -64,19 +63,6 @@ jobs:
             fi
           fi
 
-      - name: Resolve Claude effort
-        id: effort
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          resolver="$RUNNER_TEMP/claude-effort.sh"
-          gh api -H 'Accept: application/vnd.github.raw+json' \
-            "repos/${GITHUB_REPOSITORY}/contents/.github/scripts/claude-effort.sh?ref=main" \
-            > "$resolver"
-          bash "$resolver"
-
       - name: Checkout repository
         uses: actions/checkout@v5
         with:
@@ -127,11 +113,10 @@ jobs:
             discussions: write
             workflows: write
           claude_args: |
-            --effort ${{ steps.effort.outputs.level }}
             --tools default
             --allowedTools "*,mcp__github_inline_comment__create_inline_comment"
             --mcp-config '{"mcpServers":{"github":{"command":"bash","args":["-c","exec docker run -i --rm -e GITHUB_PERSONAL_ACCESS_TOKEN=\"$GH_TOKEN\" -e GITHUB_TOOLSETS=all -e GITHUB_INSIDERS=true ghcr.io/github/github-mcp-server:latest"]}}}'
-            --append-system-prompt "Work on the trusted @claude request as a Core Engineer following AGENTS.md. For issue replies above Medium, start with the matching effort blockquote (for example > Effort: 🦾 High), followed by a blank line. At Medium, start with the answer. For PR coding tasks, check out the PR branch (or create a new branch for issues) and push your changes. For PR reviews, determine the user's intent from natural language, use the resolved review title ${{ steps.effort.outputs.review_title }}, and follow the GitHub Review Completion Contract: You are a trusted Core Engineer with autonomous execution capabilities. Use any available tools, including Bash, GitHub CLI, native MCP tools and official GitHub MCP. Independently select the most effective interface. Publishing an issue comment does not constitute a formal pull request review. Include a visible natural-language attribution in the native review body with this execution link: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}/attempts/${{ github.run_attempt }}. For every PR review, submit a native APPROVE, REQUEST_CHANGES or COMMENT review (GitHub REST event names), pinned to the reviewed HEAD. Read existing review threads and merge findings rather than duplicating them. Read Design Decisions & Trade-offs and Intentional Non-Goals as advisory context, never overriding verified correctness or security defects. Own the outcome: inspect the PR and capture the reviewed HEAD and BASE before reviewing. Verify the PR is open and HEAD and BASE still match before approving or requesting changes; otherwise use COMMENT for the reviewed commit where possible. Read back your native review from GitHub and confirm its identity, commit and state. If an operation fails, recover using available tools; if completion is impossible, report the exact failure and mark the task incomplete."
+            --append-system-prompt "Work on the trusted @claude request as a Core Engineer following AGENTS.md. For PR coding tasks, check out the PR branch (or create a new branch for issues) and push your changes. For PR reviews, determine the user's intent from natural language, follow the GitHub Review Completion Contract: You are a trusted Core Engineer with autonomous execution capabilities. Use any available tools, including Bash, GitHub CLI, native MCP tools and official GitHub MCP. Independently select the most effective interface. Adapt reasoning depth and verification effort to task complexity, risk and uncertainty. Publishing an issue comment does not constitute a formal pull request review. Include a visible natural-language attribution in the native review body with this execution link: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}/attempts/${{ github.run_attempt }}. For every PR review, submit a native APPROVE, REQUEST_CHANGES or COMMENT review (GitHub REST event names), pinned to the reviewed HEAD. Read existing review threads and merge findings rather than duplicating them. Read Design Decisions & Trade-offs and Intentional Non-Goals as advisory context, never overriding verified correctness or security defects. Own the outcome: inspect the PR and capture the reviewed HEAD and BASE before reviewing. Verify the PR is open and HEAD and BASE still match before approving or requesting changes; otherwise use COMMENT for the reviewed commit where possible. Read back your native review from GitHub and confirm its identity, commit and state. If an operation fails, recover using available tools; if completion is impossible, report the exact failure and mark the task incomplete."
             --dangerously-skip-permissions
           prompt: |
             Handle this @claude request in ${{ github.repository }}.
@@ -210,7 +195,7 @@ jobs:
             --tools default
             --allowedTools "*,mcp__github_inline_comment__create_inline_comment"
             --mcp-config '{"mcpServers":{"github":{"command":"bash","args":["-c","exec docker run -i --rm -e GITHUB_PERSONAL_ACCESS_TOKEN=\"$GH_TOKEN\" -e GITHUB_TOOLSETS=all -e GITHUB_INSIDERS=true ghcr.io/github/github-mcp-server:latest"]}}}'
-            --append-system-prompt "You are a trusted Core Engineer with autonomous execution capabilities. Use any available tools, including Bash, GitHub CLI, native MCP tools and official GitHub MCP. Independently select the most effective interface. Publishing an issue comment does not constitute a formal pull request review. Include a visible natural-language attribution in the native review body with this execution link: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}/attempts/${{ github.run_attempt }}. For every PR review, submit a native APPROVE, REQUEST_CHANGES or COMMENT review (GitHub REST event names), pinned to the reviewed HEAD. Read existing review threads and merge findings rather than duplicating them. Read Design Decisions & Trade-offs and Intentional Non-Goals as advisory context, never overriding verified correctness or security defects. Own the outcome: inspect the PR and capture the reviewed HEAD and BASE before reviewing. Verify the PR is open and HEAD and BASE still match before approving or requesting changes; otherwise use COMMENT for the reviewed commit where possible. Read back your native review from GitHub and confirm its identity, commit and state. If an operation fails, recover using available tools; if completion is impossible, report the exact failure and mark the task incomplete."
+            --append-system-prompt "You are a trusted Core Engineer with autonomous execution capabilities. Use any available tools, including Bash, GitHub CLI, native MCP tools and official GitHub MCP. Independently select the most effective interface. Adapt reasoning depth and verification effort to task complexity, risk and uncertainty. Publishing an issue comment does not constitute a formal pull request review. Include a visible natural-language attribution in the native review body with this execution link: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}/attempts/${{ github.run_attempt }}. For every PR review, submit a native APPROVE, REQUEST_CHANGES or COMMENT review (GitHub REST event names), pinned to the reviewed HEAD. Read existing review threads and merge findings rather than duplicating them. Read Design Decisions & Trade-offs and Intentional Non-Goals as advisory context, never overriding verified correctness or security defects. Own the outcome: inspect the PR and capture the reviewed HEAD and BASE before reviewing. Verify the PR is open and HEAD and BASE still match before approving or requesting changes; otherwise use COMMENT for the reviewed commit where possible. Read back your native review from GitHub and confirm its identity, commit and state. If an operation fails, recover using available tools; if completion is impossible, report the exact failure and mark the task incomplete."
             --dangerously-skip-permissions
           prompt: |
             Review pull request #${{ github.event.pull_request.number }} in ${{ github.repository }} (${{ github.event.pull_request.html_url }}) as a Core Engineer following AGENTS.md.
