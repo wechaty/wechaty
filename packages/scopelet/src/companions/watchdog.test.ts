@@ -26,14 +26,16 @@
  * to each adapter's scope. The watchdog takes its own clock, so no `clock` capability is needed.
  */
 
+import { Code } from 'gerror'
+
 import assert from 'node:assert/strict'
 
-import { errorName, failedState, flush, ManualClock, shutdown } from '../contract/harness.ts'
+import { errorCode, failedState, flush, ManualClock, shutdown } from '../contract/harness.ts'
 import { contract } from '../contract/suite.ts'
 import type { LifecycleScope } from '../types.ts'
 import { type Watchdog, watchdog } from './watchdog.ts'
 
-contract('C-COMP-02.a', 'an unfed watchdog fails the generation with LifecycleTimeoutError (phase `watchdog`); a feed restarts the countdown', {}, async ({ make }) => {
+contract('C-COMP-02.a', 'an unfed watchdog fails the generation with DEADLINE_EXCEEDED; a feed restarts the countdown', {}, async ({ make }) => {
   const clock = new ManualClock()
   let dog: Watchdog | undefined
   const { lifecycle } = make({ onStart (scope) { dog = watchdog(scope, { timeoutMs: 100, onTimeout: 'fail', clock }) } })
@@ -45,9 +47,8 @@ contract('C-COMP-02.a', 'an unfed watchdog fails the generation with LifecycleTi
   await clock.advance(10)
   const failed = failedState(lifecycle.state)
   assert.equal(failed.phase, 'run')
-  assert.equal(errorName(failed.error), 'LifecycleTimeoutError')
-  assert.equal((failed.error as { phase?: unknown }).phase, 'watchdog')
-  assert.equal((failed.error as { timeoutMs?: unknown }).timeoutMs, 100)
+  assert.equal(errorCode(failed.error), Code.DeadlineExceeded)
+  assert.match((failed.error as Error).message, /watchdog was not fed within 100 ms/)
   assert.equal(clock.pending, 0, 'it fires once and arms nothing after')
 })
 
@@ -92,7 +93,7 @@ contract('C-COMP-02.d', 'disarm() stops the countdown until the next feed()', {}
   assert.equal(lifecycle.state.kind, 'failed', 'armed again by the feed')
 })
 
-contract('C-COMP-02.e', 'a watchdog refuses an invalid timeoutMs with RangeError, as a lifecycle deadline does (C-TIME-01), and an onTimeout other than `fail` or `recover` with TypeError', {}, async ({ make }) => {
+contract('C-COMP-02.e', 'a watchdog refuses missing options, an invalid timeoutMs, as a lifecycle deadline does (C-TIME-01), and an onTimeout other than `fail` or `recover`, with INVALID_ARGUMENT', {}, async ({ make }) => {
   const refused: unknown[] = []
   let badAction: unknown
   const { lifecycle } = make({
@@ -106,6 +107,14 @@ contract('C-COMP-02.e', 'a watchdog refuses an invalid timeoutMs with RangeError
           refused.push(error)
         }
       }
+      // A JavaScript caller that omitted the options altogether.
+      for (const options of [ undefined, null ]) {
+        try {
+          watchdog(scope, options as unknown as Parameters<typeof watchdog>[1])
+        } catch (error) {
+          refused.push(error)
+        }
+      }
       try {
         // A JavaScript caller's typo: there is no default to fall back on.
         watchdog(scope, { timeoutMs: 100, onTimeout: 'recovr' as 'recover', clock: new ManualClock() })
@@ -115,9 +124,9 @@ contract('C-COMP-02.e', 'a watchdog refuses an invalid timeoutMs with RangeError
     },
   })
   await lifecycle.start()
-  assert.equal(refused.length, 6)
-  assert.ok(refused.every(error => error instanceof RangeError))
-  assert.ok(badAction instanceof TypeError)
+  assert.equal(refused.length, 8)
+  assert.ok(refused.every(error => errorCode(error) === Code.InvalidArgument))
+  assert.equal(errorCode(badAction), Code.InvalidArgument)
   await shutdown(lifecycle)
 })
 
@@ -127,7 +136,7 @@ contract('C-COMP-02.f', 'a watchdog on a sealed scope arms nothing and throws th
   const { lifecycle } = make({ onStart (scope) { saved = scope } })
   await lifecycle.start()
   await lifecycle.stop()
-  assert.throws(() => watchdog(saved!, { timeoutMs: 100, onTimeout: 'fail', clock }), (error: unknown) => errorName(error) === 'LifecycleSupersededError')
+  assert.throws(() => watchdog(saved!, { timeoutMs: 100, onTimeout: 'fail', clock }), (error: unknown) => errorCode(error) === Code.Cancelled)
   assert.equal(clock.pending, 0)
   await flush()
 })

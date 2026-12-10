@@ -29,11 +29,12 @@
  * stays with the caller (D7).
  */
 
+import { Code, GError } from 'gerror'
+
 import {
   defaultClock,
   validTimeout,
 }                           from '../clock.ts'
-import { LifecycleTimeoutError } from '../errors.ts'
 import type {
   LifecycleClock,
   LifecycleScope,
@@ -47,7 +48,7 @@ interface WatchdogOptions {
    */
   readonly timeoutMs: number
   /**
-   * What an expiry does, with a `LifecycleTimeoutError` (`phase: 'watchdog'`):
+   * What an expiry does, with a `DEADLINE_EXCEEDED` GError:
    * `'fail'` ends the generation with no replacement (`scope.fail`);
    * `'recover'` asks for a replacement (`scope.recover`). Required: neither is
    * the obvious default.
@@ -74,11 +75,11 @@ interface Watchdog {
 
 /**
  * Arm a watchdog for this generation: unless fed within `timeoutMs`, it calls
- * `scope.fail` or `scope.recover` with a `LifecycleTimeoutError` (`phase:
- * 'watchdog'`), once (C-COMP-02).
+ * `scope.fail` or `scope.recover` with a `DEADLINE_EXCEEDED` GError, once
+ * (C-COMP-02).
  *
- * @throws RangeError for a missing or invalid `timeoutMs`.
- * @throws TypeError when `onTimeout` is neither `'fail'` nor `'recover'`: there
+ * @throws GError `INVALID_ARGUMENT` for a missing or invalid `timeoutMs`, or
+ *         when `onTimeout` is neither `'fail'` nor `'recover'`: there
  *         is no default, so a typo from JavaScript must not silently fail.
  * @throws the scope's retirement reason when called on a sealed scope
  *         (C-SCOPE-02); no timer is armed then.
@@ -86,12 +87,13 @@ interface Watchdog {
 function watchdog (scope: LifecycleScope, options: WatchdogOptions): Watchdog {
   // Required here: validTimeout() accepts `undefined` because a lifecycle
   // deadline is optional, but a watchdog without one would fire at once.
-  if (options.timeoutMs === undefined) {
-    throw new RangeError('watchdog timeoutMs is required')
+  // Optional chaining: a JavaScript caller may omit `options` altogether.
+  if (options?.timeoutMs === undefined) {
+    throw new GError('watchdog timeoutMs is required', { code: Code.InvalidArgument })
   }
   const timeoutMs = validTimeout('watchdog timeoutMs', options.timeoutMs)!
   if (options.onTimeout !== 'fail' && options.onTimeout !== 'recover') {
-    throw new TypeError(`watchdog onTimeout must be 'fail' or 'recover', got ${String(options.onTimeout)}`)
+    throw new GError(`watchdog onTimeout must be 'fail' or 'recover', got ${String(options.onTimeout)}`, { code: Code.InvalidArgument })
   }
   const clock = options.clock ?? defaultClock
   let handle: unknown
@@ -110,7 +112,7 @@ function watchdog (scope: LifecycleScope, options: WatchdogOptions): Watchdog {
       return
     }
     done = true
-    const error = new LifecycleTimeoutError('watchdog', timeoutMs)
+    const error = new GError(`lifecycle watchdog was not fed within ${timeoutMs} ms`, { code: Code.DeadlineExceeded })
     if (options.onTimeout === 'recover') {
       scope.recover(error)
     } else {

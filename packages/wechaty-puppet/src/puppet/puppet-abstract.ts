@@ -24,7 +24,6 @@ import type {
 }                       from 'scopelet'
 import {
   createLifecycle,
-  LifecycleUnsafeStateError,
 }                       from 'scopelet'
 import {
   Code,
@@ -107,6 +106,17 @@ import { typeName }               from '../schemas/type-name.ts'
 
 /** How long `__dirtyPayloadAwait()` waits for the `dirty` echo before logging a warning. */
 const DIRTY_ECHO_TIMEOUT_MS = 5_000
+
+/**
+ * Whether scopelet refused the work because the puppet is not running:
+ * `CANCELLED` while it is stopping or after a stop, `FAILED_PRECONDITION` before
+ * its first start or after a failure. Matched by code, so a scopelet from
+ * another installed copy is recognized too.
+ */
+const isLifecycleRefusal = (error: unknown): boolean => {
+  const code = GError.from(error).code
+  return code === Code.Cancelled || code === Code.FailedPrecondition
+}
 
 const filebox = (fb: string | FileBoxInterface): FileBoxInterface =>
   typeof fb === 'string' ? FileBox.fromJSON(fb) : fb
@@ -220,7 +230,8 @@ abstract class PuppetImpl extends PuppetSkeleton implements Lifecycle {
    *
    * @param options - Optional wait options (signal, timeout).
    * @returns Promise resolving when ready.
-   * @throws {LifecycleSupersededError} If retirement occurs before reaching ready.
+   * @throws {GError} `CANCELLED` if the puppet is stopped or restarted before it
+   *   is ready; the failure's code if it fails first.
    */
   ready (options?: LifecycleWaitOptions): Promise<void> {
     return this.#ready.wait(options)
@@ -299,7 +310,7 @@ abstract class PuppetImpl extends PuppetSkeleton implements Lifecycle {
         handle.clear()
       }
     } catch (error) {
-      if (!(error instanceof LifecycleUnsafeStateError)) {
+      if (!isLifecycleRefusal(error)) {
         throw error
       }
     }
@@ -431,7 +442,7 @@ abstract class PuppetImpl extends PuppetSkeleton implements Lifecycle {
       }, { allowStarting: true })
     } catch (e) {
       // Refused admission: the puppet is stopping or stopped. No echo will come.
-      if (!admitted && e instanceof LifecycleUnsafeStateError) {
+      if (!admitted && isLifecycleRefusal(e)) {
         log.verbose('Puppet', '__dirtyPayloadAwait() skipped: the puppet is not running')
         this.onDirty({ payloadId: id, payloadType: type })
         return
@@ -549,12 +560,13 @@ abstract class PuppetImpl extends PuppetSkeleton implements Lifecycle {
    * on this Puppet instance, `work` reuses that signal and executes immediately even
    * during `'stopping'` drain. Detached or unrelated calls without a live
    * `admittedSignal` route through `this.#lifecycle.operation()` and reject with
-   * `LifecycleUnsafeStateError` when stopped or stopping.
+   * a `CANCELLED` GError when stopped or stopping (`FAILED_PRECONDITION` if the
+   * puppet never started or failed).
    *
    * @param work - Callback receiving an AbortSignal that aborts when retirement begins.
    * @param admittedSignal - Optional `AbortSignal` from an enclosing active `operation()`.
-   * @returns Promise resolving to the result of `work`, or rejected with `LifecycleUnsafeStateError`
-   *          if the puppet is not currently running.
+   * @returns Promise resolving to the result of `work`, or rejected with that
+   *          GError if the puppet is not currently running.
    */
   operation<T> (
     work: (signal: AbortSignal) => Promise<T>,

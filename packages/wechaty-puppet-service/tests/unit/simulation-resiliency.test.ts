@@ -7,6 +7,7 @@ import net from 'node:net'
 import { test } from 'node:test'
 
 import { UniformResourceNameRegistry } from 'file-box'
+import { Code, GError } from 'gerror'
 import type { LifecycleClock } from 'scopelet'
 import type { PuppetOptions } from 'wechaty-puppet'
 import { PuppetMock } from 'wechaty-puppet-mock'
@@ -350,7 +351,7 @@ test('Resiliency and authentication simulation between PuppetService and PuppetS
 
       const stopPromise = assert.rejects(
         client.stop(),
-        (err: any) => err?.code === 'ERR_LIFECYCLE_TIMEOUT' && err?.timeoutMs === 250,
+        (err: unknown) => GError.from(err).code === Code.DeadlineExceeded && /within 250 ms/.test(GError.from(err).message),
       )
       await new Promise(resolve => setImmediate(resolve))
       await clock.advanceBy(250)

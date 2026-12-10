@@ -25,10 +25,12 @@
  * are operations that `stop()` waits for (D24).
  */
 
+import { Code } from 'gerror'
+
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { errorName, flush, observe } from '../contract/harness.ts'
+import { errorCode, flush, observe } from '../contract/harness.ts'
 import { Puppet, PuppetMock } from './puppet.example.ts'
 
 /** A provider whose hooks are scripted by the test; it logs every call. */
@@ -108,13 +110,13 @@ test('a provider whose onStart() settles only after onStop() is called can be st
   assert.equal(puppet.state.kind, 'starting')
   await puppet.stop()
   assert.deepEqual(puppet.log, [ 'onStart', 'onStop' ], 'onStop() called once, at abort')
-  assert.equal(errorName(started.error), 'LifecycleSupersededError')
+  assert.equal(errorCode(started.error), Code.Cancelled)
   assert.equal(puppet.state.kind, 'stopped')
 })
 
 test('send() is an operation of the run: refused before start, waited for by stop(), and refused after it (D24)', async () => {
   const puppet = new ScriptedPuppet()
-  await assert.rejects(puppet.send('room', 'early'), (error: unknown) => errorName(error) === 'LifecycleUnsafeStateError')
+  await assert.rejects(puppet.send('room', 'early'), (error: unknown) => errorCode(error) === Code.FailedPrecondition)
 
   await puppet.start()
   const wire = Promise.withResolvers<string>()
@@ -130,7 +132,7 @@ test('send() is an operation of the run: refused before start, waited for by sto
   assert.deepEqual(puppet.log, [ 'onStart', 'send:hello', 'onStop' ])
   assert.equal(stopped.status, 'resolved')
 
-  await assert.rejects(puppet.send('room', 'late'), (error: unknown) => errorName(error) === 'LifecycleSupersededError')
+  await assert.rejects(puppet.send('room', 'late'), (error: unknown) => errorCode(error) === Code.Cancelled)
 })
 
 test('a send during the provider\'s startup is refused, so a stop() while starting never stops the provider under it', async () => {
@@ -141,10 +143,10 @@ test('a send during the provider\'s startup is refused, so a stop() while starti
   const started = observe(puppet.start())
   await flush()
   assert.equal(puppet.state.kind, 'starting')
-  await assert.rejects(puppet.send('room', 'too early'), (error: unknown) => errorName(error) === 'LifecycleUnsafeStateError')
+  await assert.rejects(puppet.send('room', 'too early'), (error: unknown) => errorCode(error) === Code.FailedPrecondition)
   await puppet.stop()
   assert.deepEqual(puppet.log, [ 'onStart', 'onStop' ], 'no send ran')
-  assert.equal(errorName(started.error), 'LifecycleSupersededError')
+  assert.equal(errorCode(started.error), Code.Cancelled)
 })
 
 test('a failed send goes to its caller and leaves the puppet running', async () => {

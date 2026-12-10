@@ -43,6 +43,8 @@
 
 import { EventEmitter } from 'node:events'
 
+import { Code, GError } from 'gerror'
+
 import type {
   Lifecycle,
   LifecycleController,
@@ -50,7 +52,6 @@ import type {
   LifecycleState,
   LifecycleWaitOptions,
 }                           from '../types.ts'
-import { LifecycleSupersededError } from '../errors.ts'
 import type { Io } from './io.example.ts'
 import { createLifecycle, listen } from '../mod.ts'
 import type { Puppet } from './puppet.example.ts'
@@ -120,7 +121,7 @@ export class Wechaty extends EventEmitter<WechatyEvents> implements Lifecycle {
 
   /**
    * @param puppet - Must be idle and not owned by another lifecycle when `start()`
-   *   runs, or the start fails with `LifecycleUnsafeStateError` (C-CHILD-01).
+   *   runs, or the start fails with a `FAILED_PRECONDITION` GError (C-CHILD-01).
    * @param io - Same requirement as `puppet`.
    */
   constructor (puppet: Puppet, io?: Io) {
@@ -140,7 +141,7 @@ export class Wechaty extends EventEmitter<WechatyEvents> implements Lifecycle {
 
     // Children start in order and stop in reverse (C-CHILD-04). If the Io fails
     // to start, the puppet is stopped by the ledger with no extra code. If either
-    // child fails later, this generation fails with LifecycleChildFailureError.
+    // child fails later, this generation fails with that child's error.
     await scope.start(this.puppet)
     if (this.io) {
       await scope.start(this.io)
@@ -158,7 +159,7 @@ export class Wechaty extends EventEmitter<WechatyEvents> implements Lifecycle {
       this.emit('stop')
     } else if (state.kind === 'failed') {
       // Also covers a start that failed before the puppet was ever owned.
-      this.#cancelReadyWaits(new LifecycleSupersededError('the bot failed before the puppet was ready', { cause: state.error }))
+      this.#cancelReadyWaits(new GError('the bot failed before the puppet was ready', { code: GError.from(state.error).code, cause: state.error }))
       if (this.listenerCount('error') > 0) {
         this.emit('error', state.error)
       }
@@ -176,9 +177,9 @@ export class Wechaty extends EventEmitter<WechatyEvents> implements Lifecycle {
 
   /**
    * Resolves when the puppet's current, or next, generation is ready, so it
-   * works before `start()`. Rejects with `LifecycleSupersededError` when that
-   * puppet generation retires first (C-COND-04), and also when this bot accepts
-   * `stop()` or fails before then, even if it never owned the puppet. Rejects with
+   * works before `start()`. Rejects when that puppet generation retires first
+   * (C-COND-04), and also when this bot accepts `stop()` (`CANCELLED`) or fails
+   * (the failure's code) before then, even if it never owned the puppet. Rejects with
    * the caller's abort reason on abort.
    */
   ready (options?: LifecycleWaitOptions): Promise<void> {
@@ -231,7 +232,7 @@ export class Wechaty extends EventEmitter<WechatyEvents> implements Lifecycle {
   stop (options?: LifecycleWaitOptions): Promise<void> {
     // A pre-aborted call accepts nothing (C-CMD-01), so it cancels nothing either.
     if (!options?.signal?.aborted) {
-      this.#cancelReadyWaits(new LifecycleSupersededError('the bot was stopped before the puppet was ready'))
+      this.#cancelReadyWaits(new GError('the bot was stopped before the puppet was ready', { code: Code.Cancelled }))
     }
     return this.#lifecycle.stop(options)
   }

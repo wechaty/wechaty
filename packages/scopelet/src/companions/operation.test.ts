@@ -26,9 +26,11 @@
  * applied to each adapter's scope.
  */
 
+import { Code } from 'gerror'
+
 import assert from 'node:assert/strict'
 
-import { errorName, failedState, flush, ManualClock, observe, shutdown } from '../contract/harness.ts'
+import { errorCode, failedState, flush, ManualClock, observe, shutdown } from '../contract/harness.ts'
 import { contract } from '../contract/suite.ts'
 import type { LifecycleScope } from '../types.ts'
 import { operation } from './operation.ts'
@@ -87,7 +89,7 @@ contract('C-COMP-03.c', 'an operation on a sealed scope rejects at once with the
   await lifecycle.stop()
   const late = observe(operation(saved!, () => { calls++ }))
   await flush()
-  assert.equal(errorName(late.error), 'LifecycleSupersededError')
+  assert.equal(errorCode(late.error), Code.Cancelled)
   assert.equal(calls, 0)
 })
 
@@ -100,7 +102,7 @@ contract('C-COMP-03.d', 'an operation that ignores its signal holds the retireme
   const pending = observe(operation(saved!, () => hung.promise))
   const first = observe(lifecycle.stop())
   await clock.advance(100)
-  assert.equal(errorName(first.error), 'LifecycleTimeoutError')
+  assert.equal(errorCode(first.error), Code.DeadlineExceeded)
   assert.equal(failedState(lifecycle.state).cleanupComplete, false, 'the operation is still owned')
   hung.resolve()
   const second = await shutdown(lifecycle)

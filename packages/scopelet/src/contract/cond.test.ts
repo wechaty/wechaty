@@ -22,10 +22,12 @@
  * Contract tests for generation-bound conditions (README §11, C-COND-*).
  */
 
+import { Code, GError } from 'gerror'
+
 import assert from 'node:assert/strict'
 
 import type { LifecycleCondition, LifecycleScope } from '../types.ts'
-import { errorName, flush, observe, shutdown } from './harness.ts'
+import { errorCode, flush, observe, shutdown } from './harness.ts'
 import { contract } from './suite.ts'
 
 contract('C-COND-02.a', 'a wait created during retirement binds to the next generation, not the retiring one', {}, async ({ make }) => {
@@ -49,7 +51,7 @@ contract('C-COND-02.a', 'a wait created during retirement binds to the next gene
   await shutdown(lifecycle)
 })
 
-contract('C-COND-04.a', 'a wait created before start() rejects with LifecycleSupersededError, cause = failure, when that generation fails', {}, async ({ make }) => {
+contract('C-COND-04.a', 'a wait created before start() rejects with the failure\'s code, cause = failure, when that generation fails', {}, async ({ make }) => {
   const failure = new Error('fail generation')
   const subject = make({ onStart () { throw failure } })
   const ready = subject.condition('ready')
@@ -58,7 +60,7 @@ contract('C-COND-04.a', 'a wait created before start() rejects with LifecycleSup
   await flush()
   assert.equal(started.error, failure)
   assert.equal(waited.status, 'rejected')
-  assert.equal(errorName(waited.error), 'LifecycleSupersededError', 'D28: one error type, whatever ended the generation')
+  assert.equal(errorCode(waited.error), Code.Unknown, 'D28: a failed generation passes its failure\'s code on; a plain Error is UNKNOWN')
   assert.equal((waited.error as Error).cause, failure)
 })
 
@@ -87,10 +89,10 @@ for (const queued of [ false, true ]) {
 
     assert.equal(stopped.status, 'resolved')
     for (const wait of waits) {
-      assert.equal(errorName(wait.error), 'LifecycleSupersededError')
+      assert.equal(errorCode(wait.error), Code.Cancelled)
     }
     if (start) {
-      assert.equal(errorName(start.error), 'LifecycleSupersededError')
+      assert.equal(errorCode(start.error), Code.Cancelled)
     }
     assert.equal(lifecycle.state.kind, 'stopped')
     if (!queued) {
@@ -139,8 +141,8 @@ contract('C-COND-04.d', 'stop() superseding a queued replacement also rejects wa
   await flush()
   assert.equal(retiring.status, 'resolved')
   assert.equal(stopped.status, 'resolved')
-  assert.equal(errorName(replacement.error), 'LifecycleSupersededError')
-  assert.equal(errorName(waited.error), 'LifecycleSupersededError')
+  assert.equal(errorCode(replacement.error), Code.Cancelled)
+  assert.equal(errorCode(waited.error), Code.Cancelled)
   assert.deepEqual(lifecycle.state, { kind: 'stopped', generation: 1 })
 })
 
@@ -164,18 +166,18 @@ contract('C-COND-05.a', 'a set() from a stale scope does nothing, and a retired 
 
   await lifecycle.stop()
   await flush()
-  assert.equal(errorName(second.error), 'LifecycleSupersededError')
+  assert.equal(errorCode(second.error), Code.Cancelled)
 })
 
-contract('C-COND-01.a', 'set() with a condition declared on another lifecycle throws TypeError', {}, async ({ make }) => {
-  // Codex source test expected a silent no-op; C-COND-01 decides on TypeError.
+contract('C-COND-01.a', 'set() with a condition declared on another lifecycle throws INVALID_ARGUMENT', {}, async ({ make }) => {
+  // Codex source test expected a silent no-op; C-COND-01 decides on INVALID_ARGUMENT.
   let scope: LifecycleScope | undefined
   const subject = make({ onStart (current) { scope = current } })
   const other = make({ onStart () {} })
   const foreign = other.condition('ready')
   await subject.lifecycle.start()
-  assert.throws(() => scope!.set(foreign), TypeError)
-  assert.throws(() => scope!.clear(foreign), TypeError)
+  assert.throws(() => scope!.set(foreign), error => errorCode(error) === Code.InvalidArgument)
+  assert.throws(() => scope!.clear(foreign), error => errorCode(error) === Code.InvalidArgument)
   await shutdown(subject.lifecycle)
 })
 
@@ -262,19 +264,20 @@ contract('C-COND-04.f', 'waits bound to a starting generation reject when restar
   gate.resolve()
   await flush()
   assert.equal(restarted.error, releaseError)
-  assert.equal(errorName(started.error), 'LifecycleSupersededError')
+  assert.equal(errorCode(started.error), Code.Cancelled)
   assert.equal(ready.status, 'rejected')
 })
 
-contract('C-COND-04.g', 'a run failure rejects its waits with LifecycleSupersededError, cause = the failure (D28)', {}, async ({ make }) => {
-  const crash = new Error('crash')
+contract('C-COND-04.g', 'a run failure rejects its waits with the failure\'s code, cause = the failure (D28)', {}, async ({ make }) => {
+  // A coded failure, so a wait that always rejected UNKNOWN would fail here.
+  const crash = new GError('crash', { code: Code.Unavailable })
   let saved: LifecycleScope | undefined
   const subject = make({ onStart (scope) { saved = scope } })
   await subject.lifecycle.start()
   const waited = observe(subject.condition('ready').wait())
   saved!.fail(crash)
   await flush()
-  assert.equal(errorName(waited.error), 'LifecycleSupersededError')
+  assert.equal(errorCode(waited.error), Code.Unavailable)
   assert.equal((waited.error as Error).cause, crash)
 })
 
@@ -318,7 +321,7 @@ contract('C-COND-04.h', 'a stop() accepted while an earlier stop() is still reti
   assert.equal(waited.status, 'pending', 'C-COND-02: it waits for the next generation')
   const second = observe(lifecycle.stop())
   await flush()
-  assert.equal(errorName(waited.error), 'LifecycleSupersededError', 'the wait was not bound when the second stop() was accepted')
+  assert.equal(errorCode(waited.error), Code.Cancelled, 'the wait was not bound when the second stop() was accepted')
   gate.resolve()
   await flush()
   assert.equal(first.status, 'resolved')

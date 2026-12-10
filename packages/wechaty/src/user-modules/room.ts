@@ -293,8 +293,9 @@ class RoomMixin extends MixinBase implements SayableSayer {
    * Force reload data for Room, Sync data from puppet API again.
    *
    * @returns {Promise<void>}
-   * @throws {LifecycleUnsafeStateError} If the puppet is not currently running (stopped or stopping);
-   *   in-flight calls drain before `stop()` completes.
+   * @throws {GError} `CANCELLED` if the puppet is stopping or stopped;
+   *   `FAILED_PRECONDITION` if it never started or failed. In-flight calls
+   *   drain before `stop()` completes.
    * @example
    * await room.sync()
    */
@@ -444,8 +445,9 @@ class RoomMixin extends MixinBase implements SayableSayer {
    * })
    * await room.say(location)
    * const msg = await room.say(location)
-   * @throws {LifecycleUnsafeStateError} If the puppet is not currently running (stopped or stopping);
-   *   in-flight calls drain before `stop()` completes.
+   * @throws {GError} `CANCELLED` if the puppet is stopping or stopped;
+   *   `FAILED_PRECONDITION` if it never started or failed. In-flight calls
+   *   drain before `stop()` completes.
    */
   async say (
     sayable    : Sayable | TemplateStringsArray,

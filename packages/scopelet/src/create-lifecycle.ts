@@ -27,8 +27,9 @@
  * Adds no behaviour of its own (v1 design rule 1, "one engine, two shells").
  */
 
+import { Code, GError } from 'gerror'
+
 import { LifecycleEngine } from './engine.ts'
-import { LifecycleOverrideError } from './errors.ts'
 import type {
   LifecycleController,
   LifecycleHooks,
@@ -43,11 +44,11 @@ const CANONICAL_LIFECYCLE = Symbol.for('scopelet.canonical-lifecycle')
  * @param hooks   `onStart`, and optionally `onStop` and `onStateChange`.
  * @param options Diagnostics name, deadlines and timer source.
  * @returns A frozen {@link LifecycleController} with the caller API and owner capabilities.
- * @throws TypeError when `hooks.onStart` is not a function, or `onStop` /
+ * @throws GError `INVALID_ARGUMENT` when `hooks.onStart` is not a function, or `onStop` /
  *   `onStateChange` is present but not a function (C-SHELL-03): a mistake in
  *   JavaScript, or in hooks built at runtime, surfaces here instead of at the
  *   first start or stop.
- * @throws RangeError when a timeout option is invalid (C-TIME-01).
+ *   It is also `INVALID_ARGUMENT` when a timeout option is invalid (C-TIME-01).
  */
 function createLifecycle (
   hooks: LifecycleHooks,
@@ -88,7 +89,7 @@ function createLifecycle (
  * Attach the {@link Lifecycle} caller API to an extensible target (ADR-04).
  *
  * @returns The controller that owns this lifecycle, including `condition()` and `operation()`.
- * @throws TypeError for a non-extensible target, or LifecycleOverrideError for a member collision.
+ * @throws GError `INVALID_ARGUMENT` for a non-extensible target or a member collision.
  */
 function attach<T extends object> (
   target: T,
@@ -96,7 +97,7 @@ function attach<T extends object> (
   options?: LifecycleOptions,
 ): LifecycleController {
   if ((typeof target !== 'object' && typeof target !== 'function') || target === null || !Object.isExtensible(target)) {
-    throw new TypeError('createLifecycle.attach() needs an extensible object or function target')
+    throw new GError('createLifecycle.attach() needs an extensible object or function target', { code: Code.InvalidArgument })
   }
   const members = [
     'state', 'isRunning', 'isActive', 'isStarting', 'isStopping', 'isStopped', 'isFailed', 'isSettled',
@@ -108,7 +109,7 @@ function attach<T extends object> (
     let curr: object | null = target
     while (curr && curr !== Object.prototype) {
       if (Object.hasOwn(curr, member)) {
-        throw new LifecycleOverrideError(typeof member === 'symbol' ? member.toString() : member)
+        throw new GError(`createLifecycle.attach() target already defines "${String(member)}"; rename it or attach to another object`, { code: Code.InvalidArgument })
       }
       curr = Object.getPrototypeOf(curr)
     }
@@ -207,17 +208,17 @@ function attach<T extends object> (
 
 createLifecycle.attach = attach
 
-/** C-SHELL-03: throw `TypeError` for a missing `onStart` or a non-function hook. */
+/** C-SHELL-03: throw an `INVALID_ARGUMENT` GError for a missing `onStart` or a non-function hook. */
 function assertHooks (hooks: LifecycleHooks): void {
   if (typeof hooks !== 'object' || hooks === null) {
-    throw new TypeError('createLifecycle() needs a hooks object')
+    throw new GError('createLifecycle() needs a hooks object', { code: Code.InvalidArgument })
   }
   if (typeof hooks.onStart !== 'function') {
-    throw new TypeError('createLifecycle() needs an onStart function')
+    throw new GError('createLifecycle() needs an onStart function', { code: Code.InvalidArgument })
   }
   for (const name of [ 'onStop', 'onStateChange' ] as const) {
     if (hooks[name] !== undefined && typeof hooks[name] !== 'function') {
-      throw new TypeError(`createLifecycle(): ${name} must be a function when present`)
+      throw new GError(`createLifecycle(): ${name} must be a function when present`, { code: Code.InvalidArgument })
     }
   }
 }

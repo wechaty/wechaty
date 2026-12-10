@@ -108,6 +108,30 @@ export async function createMockWorld (
    * contact, logs in `botUser`, dispatches `'ready'` if needed, and awaits
    * `puppet.ready({ signal: worldAc.signal })`.
    */
+  /**
+   * Why `loginReady()` cannot finish, called once the generation it started on
+   * is gone. A failure must never read as a cancellation, which Wechaty does not
+   * report, and `puppet.state` cannot tell them apart: a failed run drains in
+   * `stopping` before `failed` is committed. So a stopping, stopped or failed
+   * puppet is asked to admit a no-op operation, and its lifecycle's refusal
+   * decides: `FAILED_PRECONDITION` while a failure drains or after it, otherwise
+   * `CANCELLED`. A puppet that is starting or running again was restarted by its
+   * owner: `CANCELLED`.
+   */
+  const interrupted = async (): Promise<GError> => {
+    const message = 'PuppetMock stopped, restarted or failed during world.loginReady()'
+    const { kind } = puppet.state
+    if (kind === 'stopping' || kind === 'stopped' || kind === 'failed') {
+      try {
+        await puppet.operation(async () => undefined)
+      } catch (error) {
+        const refusal = GError.from(error)
+        return new GError(message, { code: refusal.code, cause: refusal })
+      }
+    }
+    return new GError(message, { code: Code.Cancelled })
+  }
+
   const runLoginReady = async (): Promise<void> => {
     assertActive()
     const startState = puppet.state
@@ -119,7 +143,7 @@ export async function createMockWorld (
     await puppet.pendingLogout
     assertActive()
     if (puppet.state.kind !== 'running' || puppet.state.generation !== generation) {
-      throw new GError('PuppetMock stopped or restarted during world.loginReady()', { code: Code.Aborted })
+      throw await interrupted()
     }
 
     mocker.start()
@@ -127,7 +151,7 @@ export async function createMockWorld (
       await puppet.logout()
       assertActive()
       if (puppet.state.kind !== 'running' || puppet.state.generation !== generation) {
-        throw new GError('PuppetMock stopped or restarted during world.loginReady()', { code: Code.Aborted })
+        throw await interrupted()
       }
     }
 

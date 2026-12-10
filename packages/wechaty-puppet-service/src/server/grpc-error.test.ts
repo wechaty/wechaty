@@ -88,7 +88,7 @@ test('toConnectError() keeps a plain Error message as Code.Unknown and ignores f
   assert.equal(plain.code, Code.Unknown)
   assert.equal(plain.rawMessage, 'database connection lost', 'should not fail closed to "internal error"')
 
-  for (const code of [ 'ECONNRESET', 'ERR_LIFECYCLE_TIMEOUT', 'InvalidArgument', 5 ]) {
+  for (const code of [ 'ECONNRESET', 'ERR_INVALID_ARG_TYPE', 'InvalidArgument', 5 ]) {
     const err = toConnectError('testForeign', Object.assign(new Error('x'), { code }))
     assert.equal(err.code, Code.Unknown, `should ignore .code ${JSON.stringify(code)}`)
   }

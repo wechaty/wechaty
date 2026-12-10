@@ -26,10 +26,12 @@
  * to each adapter's scope.
  */
 
+import { Code } from 'gerror'
+
 import assert from 'node:assert/strict'
 import { EventEmitter } from 'node:events'
 
-import { errorName, shutdown } from '../contract/harness.ts'
+import { errorCode, shutdown } from '../contract/harness.ts'
 import { contract } from '../contract/suite.ts'
 import type { LifecycleScope } from '../types.ts'
 import { listen } from './listen.ts'
@@ -78,26 +80,30 @@ contract('C-COMP-01.d', 'listen() on a sealed scope adds nothing and throws the 
   const { lifecycle } = make({ onStart (scope) { saved = scope } })
   await lifecycle.start()
   await lifecycle.stop()
-  assert.throws(() => listen(saved!, emitter, 'ready', () => { calls++ }), (error: unknown) => errorName(error) === 'LifecycleSupersededError')
-  assert.throws(() => listen(saved!, target, 'ready', () => { calls++ }), (error: unknown) => errorName(error) === 'LifecycleSupersededError')
+  assert.throws(() => listen(saved!, emitter, 'ready', () => { calls++ }), (error: unknown) => errorCode(error) === Code.Cancelled)
+  assert.throws(() => listen(saved!, target, 'ready', () => { calls++ }), (error: unknown) => errorCode(error) === Code.Cancelled)
   assert.equal(emitter.listenerCount('ready'), 0)
   target.dispatchEvent(new Event('ready'))
   assert.equal(calls, 0)
 })
 
-contract('C-COMP-01.e', 'listen() refuses, with TypeError, an emitter whose listener could never be removed', {}, async ({ make }) => {
-  let refused: unknown
+contract('C-COMP-01.e', 'listen() refuses, with INVALID_ARGUMENT, an emitter whose listener could never be removed, or a target that is not an object', {}, async ({ make }) => {
+  const refused: unknown[] = []
   const { lifecycle } = make({
     onStart (scope) {
-      try {
-        listen(scope, { on: () => {} }, 'ready', () => {})
-      } catch (error) {
-        refused = error
+      // The last three: a JavaScript caller's null, undefined or primitive.
+      for (const target of [ { on: () => {} }, null, undefined, 42 ]) {
+        try {
+          listen(scope, target as unknown as Parameters<typeof listen>[1], 'ready', () => {})
+        } catch (error) {
+          refused.push(error)
+        }
       }
     },
   })
   await lifecycle.start()
-  assert.ok(refused instanceof TypeError)
+  assert.equal(refused.length, 4)
+  assert.ok(refused.every(error => errorCode(error) === Code.InvalidArgument))
   await shutdown(lifecycle)
 })
 

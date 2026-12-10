@@ -29,12 +29,13 @@ import { cpSync, mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, relative } from 'node:path'
 import { test } from 'node:test'
-import { pathToFileURL } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+
+import { Code, GError } from 'gerror'
 
 import { createLifecycle } from './create-lifecycle.ts'
 import { defaultClock } from './clock.ts'
 import type { LifecycleScope } from './types.ts'
-import { LifecycleUnsafeStateError } from './errors.ts'
 
 import { createScope, Generation, OWNED_CHILDREN_KEY, ownedChildren, type ScopeHost } from './generation.ts'
 
@@ -89,6 +90,13 @@ test('two installed copies share one child-ownership registry, so only one paren
         return !path.startsWith('contract') && !path.startsWith('examples') && !path.endsWith('.test.ts')
       },
     })
+    // The copy imports gerror, so it gets its own copy of gerror too: a link
+    // would need unscoped write access under Deno. Its GErrors are then from
+    // another gerror copy, so the check below uses GError.from(), as every
+    // cross-copy consumer must.
+    const resolved = import.meta.resolve('gerror')
+    const gerrorDir = fileURLToPath(resolved.slice(0, resolved.lastIndexOf('/node_modules/gerror/') + '/node_modules/gerror'.length))
+    cpSync(gerrorDir, join(dir, 'node_modules', 'gerror'), { recursive: true })
     const copy = await import(pathToFileURL(join(dir, 'mod.ts')).href) as typeof import('./mod.ts')
     assert.notEqual(copy.createLifecycle, createLifecycle, 'a separate module instance')
 
@@ -108,8 +116,7 @@ test('two installed copies share one child-ownership registry, so only one paren
     const refused = otherScope!.start(child).then(() => undefined, (error: unknown) => error)
     await claimed
     const error = await refused
-    assert.ok(error instanceof copy.LifecycleUnsafeStateError, 'the other copy sees the child as owned')
-    assert.ok(!(error instanceof LifecycleUnsafeStateError), 'each copy has its own error classes')
+    assert.equal(GError.from(error).code, Code.FailedPrecondition, 'the other copy sees the child as owned')
     assert.match((error as Error).message, /already owned/)
     assert.equal(kind(), 'running')
 

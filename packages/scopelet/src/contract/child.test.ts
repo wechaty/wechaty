@@ -23,12 +23,14 @@
  * children are built on the same implementation and entry point.
  */
 
+import { Code } from 'gerror'
+
 import assert from 'node:assert/strict'
 
 import { EventEmitter } from 'node:events'
 
 import type { Lifecycle, LifecycleScope } from '../types.ts'
-import { errorName, failedState, flush, ManualClock, observe, shutdown, stateTrace } from './harness.ts'
+import { errorCode, failedState, flush, ManualClock, observe, shutdown, stateTrace } from './harness.ts'
 import { contract } from './suite.ts'
 
 contract('C-CHILD-05.a', 'a child that stops without the parent asking fails the parent generation, phase `run`', {}, async ({ make }) => {
@@ -40,10 +42,11 @@ contract('C-CHILD-05.a', 'a child that stops without the parent asking fails the
   const state = parent.state
   assert.ok(state.kind === 'failed')
   assert.equal(state.phase, 'run')
+  assert.equal(errorCode(state.error), Code.Unavailable, 'a child gone without an error is UNAVAILABLE')
   await shutdown(parent)
 })
 
-contract('C-CHILD-05.b', 'a child failure fails the parent with an error whose cause is the child\'s error', {}, async ({ make }) => {
+contract('C-CHILD-05.b', 'a child failure fails the parent with the child\'s own error, so its code reaches the parent\'s callers', {}, async ({ make }) => {
   const reason = new Error('child run failed')
   let childScope: LifecycleScope | undefined
   const child = make({ onStart (scope) { childScope = scope } }).lifecycle
@@ -53,8 +56,7 @@ contract('C-CHILD-05.b', 'a child failure fails the parent with an error whose c
   await flush()
   const state = parent.state
   assert.ok(state.kind === 'failed')
-  assert.ok(state.error instanceof Error)
-  assert.equal(state.error.cause, reason)
+  assert.equal(state.error, reason)
   await shutdown(parent)
 })
 
@@ -73,7 +75,7 @@ contract('C-CHILD-03.a', 'stopping the parent while its child is still starting 
   await entered.promise
   const stopped = observe(parent.stop())
   await flush()
-  assert.equal(errorName(started.error), 'LifecycleSupersededError')
+  assert.equal(errorCode(started.error), Code.Cancelled)
   assert.equal(stopped.status, 'resolved')
   assert.equal(childAborted, true)
   assert.equal(child.state.kind, 'stopped')
@@ -107,7 +109,7 @@ contract('C-CHILD-02.a', 'a child stays owned until its first parent has release
   await flush()
   const refused = observe(another.start())
   await flush()
-  assert.equal(errorName(refused.error), 'LifecycleUnsafeStateError')
+  assert.equal(errorCode(refused.error), Code.FailedPrecondition)
 
   gate.resolve()
   await flush()
@@ -159,13 +161,13 @@ contract('C-CHILD-04.a', 'three nested levels start top-down and release bottom-
 // Ported from the Claude comparison suite (deleted in S6; see INVENTORY.md)
 // ---------------------------------------------------------------------------
 
-contract('C-CHILD-01.a', 'scope.start() refuses a child that is already running, with LifecycleUnsafeStateError', {}, async ({ make }) => {
+contract('C-CHILD-01.a', 'scope.start() refuses a child that is already running, with FAILED_PRECONDITION', {}, async ({ make }) => {
   const child = make({ onStart () {} }).lifecycle
   await child.start()
   const { lifecycle } = make({ onStart: scope => scope.start(child) })
   const started = observe(lifecycle.start())
   await flush()
-  assert.equal(errorName(started.error), 'LifecycleUnsafeStateError')
+  assert.equal(errorCode(started.error), Code.FailedPrecondition)
   assert.equal(child.state.kind, 'running', 'a refused claim leaves the child untouched')
   await shutdown(child)
 })
@@ -179,7 +181,7 @@ contract('C-CHILD-01.b', 'two parents cannot own the same child', {}, async ({ m
   await flush()
   const startB = observe(b.start())
   await flush()
-  assert.equal(errorName(startB.error), 'LifecycleUnsafeStateError')
+  assert.equal(errorCode(startB.error), Code.FailedPrecondition)
   gate.resolve()
   await flush()
   assert.equal(startA.status, 'resolved')
@@ -199,7 +201,7 @@ contract('C-CHILD-02.b', 'a child whose stop failed stays owned until its owner\
   assert.equal(child.state.kind, 'stopped')
   const refused = observe(b.start())
   await flush()
-  assert.equal(errorName(refused.error), 'LifecycleUnsafeStateError', 'still owned by the first parent')
+  assert.equal(errorCode(refused.error), Code.FailedPrecondition, 'still owned by the first parent')
 
   const retried = observe(a.stop())
   await flush()
@@ -247,7 +249,7 @@ contract('C-CHILD-05.c', 'escalation waits for the child to commit failed: the p
   await flush()
   const state = failedState(lifecycle.state)
   assert.equal(state.phase, 'run')
-  assert.equal((state.error as Error).cause, exit)
+  assert.equal(state.error, exit)
 })
 
 contract('C-CHILD-05.d', 'a child that recovers itself does not fail its parent', { needs: [ 'scope.recover' ] }, async ({ make }) => {
@@ -280,7 +282,7 @@ contract('C-CHILD-07.a', 'a child that restarts itself while its parent stops it
 
   const first = observe(parent.stop())
   await flush()
-  assert.equal(errorName(first.error), 'LifecycleUnsafeStateError', 'the child was not stopped when its stop settled')
+  assert.equal(errorCode(first.error), Code.FailedPrecondition, 'the child was not stopped when its stop settled')
   assert.equal(restarted?.status, 'resolved')
   assert.equal(child.state.kind, 'running')
   assert.equal(failedState(parent.state).cleanupComplete, false, 'the parent still owns a running child')
@@ -323,7 +325,7 @@ for (const command of [ 'start', 'restart', 'stop-after-failure' ] as const) {
       await parent.stop()
       assert.equal(kind(), 'stopped', 'the parent owned it')
     } else {
-      assert.equal(errorName(claimed.error), 'LifecycleUnsafeStateError', `it read \`${seen.kind}\`, so it could not be claimed`)
+      assert.equal(errorCode(claimed.error), Code.FailedPrecondition, `it read \`${seen.kind}\`, so it could not be claimed`)
       await shutdown(parent)
       await shutdown(child)
     }
@@ -332,7 +334,7 @@ for (const command of [ 'start', 'restart', 'stop-after-failure' ] as const) {
 
 for (const how of [ 'stops', 'fails' ] as const) {
   contract(`C-CHILD-05.e-${how}`, `a child that ${how === 'stops' ? 'is stopped by someone else' : 'fails'} while its parent is retiring does not fail the parent; the parent stops it as usual (D39)`, {}, async ({ make }) => {
-    // The Copilot source ended the parent `failed` with LifecycleChildFailureError.
+    // The Copilot source ended the parent `failed` with a child-failure error.
     const gate = Promise.withResolvers<void>()
     let childScope: LifecycleScope | undefined
     const child = make({ onStart (scope) { childScope = scope } }).lifecycle
@@ -364,7 +366,7 @@ for (const how of [ 'stops', 'fails' ] as const) {
 
 for (const part of [ 'escalate', 'stop' ] as const) {
   const title = part === 'escalate'
-    ? 'a child whose own recovery fails to start a replacement fails its parent, with the failure as cause; a recovery that succeeds does not (C-REC-06)'
+    ? 'a child whose own recovery fails to start a replacement fails its parent with that failure; a recovery that succeeds does not (C-REC-06)'
     : 'after a child\'s failed recovery fails its parent, the parent\'s retirement stops the cleanly failed child (C-CMD-09)'
   contract(`C-CHILD-05.f-${part}`, title, { needs: [ 'scope.recover' ] }, async ({ make }) => {
     // Split so each implementation's known failure covers only its own part:
@@ -395,7 +397,7 @@ for (const part of [ 'escalate', 'stop' ] as const) {
     if (part === 'escalate') {
       const failed = failedState(parent.state)
       assert.equal(failed.phase, 'run')
-      assert.equal((failed.error as Error).cause, boom)
+      assert.equal(failed.error, boom)
     } else {
       assert.equal(parent.state.kind, 'failed')
       assert.equal(child.state.kind, 'stopped')
@@ -420,7 +422,7 @@ contract('C-CHILD-05.g', 'when one child stops on its own, the parent fails and 
   assert.equal(parent.state.kind, 'failed')
   assert.deepEqual(log, [ 'b', 'c', 'a' ], 'b stopped on its own, then c and a newest first')
   assert.ok(children.every(child => child.state.kind === 'stopped'))
-  assert.equal(errorName(failedState(parent.state).error), 'LifecycleChildFailureError')
+  assert.equal(errorCode(failedState(parent.state).error), Code.Unavailable)
   await shutdown(parent)
 })
 

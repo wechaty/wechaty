@@ -5,8 +5,7 @@
  * which turns it into a `ConnectError` with `toConnectError()`. The wire keeps
  * the GError's own code, message and details, so the client can decode it with
  * `fromConnectError()` (see `client/gerror-client.ts`); this module never
- * re-maps codes or reads foreign `.code` properties (Node `'ECONNRESET'`,
- * scopelet `'ERR_LIFECYCLE_*'`).
+ * re-maps codes or reads foreign `.code` properties (Node `'ECONNRESET'`).
  *
  * Producers should throw GErrors. A non-GError is wrapped with `GError.from()`
  * first, which keeps its message (as `Code.Unknown`) instead of gerror-connect's

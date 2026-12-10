@@ -21,14 +21,17 @@
 /**
  * Entry point of `scopelet`, the async lifecycle package (wechaty/wechaty#2968).
  *
- * Exports the public contract (types and errors, wechaty/wechaty#2969), the two
+ * Exports the public contract (types, wechaty/wechaty#2969), the two
  * entry points `createLifecycle` and `AsyncLifecycle`, the `listen`,
  * `operation` and `watchdog` companions (README §15), and the diagnostics
  * channel name and the package `VERSION`. The kernel behind them is built in S4
  * (wechaty/wechaty#2972). README §18 describes the internal components.
  *
- * Boundary: the bottom layer of the monorepo (D20, wechaty/wechaty#3021). The
- * package has no runtime dependency and never imports a package that uses it.
+ * Errors are `GError`s from gerror, identified by their `google.rpc.Code`
+ * alone (wechaty/wechaty#3317, wechaty-grpc ERRORS.md); the package exports no
+ * error classes. Boundary: the bottom layer of the monorepo (D20,
+ * wechaty/wechaty#3021). Its only runtime dependency is gerror core, and it
+ * never imports a package that uses it.
  * It gets `node:diagnostics_channel` at runtime through `process.getBuiltinModule`, and
  * runs without it where it is missing, as in a browser (D43). The
  * contract suite in `contract/` is test code: its one adapter (`final.ts`) runs it
@@ -68,19 +71,6 @@ export {
 export {
   CHANNEL_NAME as LIFECYCLE_DIAGNOSTICS_CHANNEL,
 }                             from './diagnostics.ts'
-export {
-  isLifecycleError,
-  LifecycleChildFailureError,
-  LifecycleError,
-  LifecycleOverrideError,
-  LifecycleSupersededError,
-  LifecycleTimeoutError,
-  LifecycleUnsafeStateError,
-}                             from './errors.ts'
-export type {
-  LifecycleErrorCode,
-  LifecycleErrorLike,
-}                             from './errors.ts'
 export {
   sleep,
 }                             from './clock.ts'

@@ -36,6 +36,8 @@
 
 import { EventEmitter } from 'node:events'
 
+import { Code, GError } from 'gerror'
+
 import type {
   Lifecycle,
   LifecycleCondition,
@@ -44,7 +46,6 @@ import type {
   LifecycleState,
   LifecycleWaitOptions,
 }                           from '../types.ts'
-import { LifecycleUnsafeStateError } from '../errors.ts'
 import { createLifecycle, listen, operation } from '../mod.ts'
 
 /** Today's provider events that the base turns into conditions. */
@@ -105,13 +106,13 @@ export abstract class Puppet extends EventEmitter<PuppetEvents> implements Lifec
    * waits for it before the provider's `onStop()`, and its error goes to this
    * caller without failing the puppet.
    *
-   * @throws LifecycleUnsafeStateError when no provider has finished starting
+   * @throws GError `FAILED_PRECONDITION` when no provider has finished starting
    *   yet; the retirement reason when the latest started generation is retiring
    *   or retired (a send during a restart's startup gets this too).
    */
   send (conversationId: string, text: string): Promise<string> {
     if (!this.#scope) {
-      return Promise.reject(new LifecycleUnsafeStateError('the puppet has not finished starting'))
+      return Promise.reject(new GError('the puppet has not finished starting', { code: Code.FailedPrecondition }))
     }
     return operation(this.#scope, signal => this.messageSendText(conversationId, text, signal))
   }

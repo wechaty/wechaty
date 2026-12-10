@@ -6,6 +6,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
+import { Code, GError } from 'gerror'
+
 import { PuppetMock } from './puppet-mock.ts'
 
 /** A provider whose startup waits until onStop releases it, as in Padlocal. */
@@ -89,7 +91,7 @@ for (const { name, create } of providers) {
     assert.equal(puppet.state.generation, generation + 1)
     assert.equal(puppet.isLoggedIn, false)
     assert.equal(puppet.isReady, false)
-    const abandonedReady = assert.rejects(puppet.ready(), { name: 'LifecycleSupersededError' })
+    const abandonedReady = assert.rejects(puppet.ready(), (error: unknown) => GError.from(error).code === Code.Cancelled)
     await puppet.stop()
     await abandonedReady
     assert.equal(puppet.isStopped, true)
@@ -121,7 +123,7 @@ for (const { name, create } of providers) {
     assert.equal(stopCalls, 1)
     await assert.rejects(puppet.executeOperation(() => {
       assert.fail('unreleased provider resources must not be used as idle resources')
-    }), { name: 'LifecycleUnsafeStateError' })
+    }), (error: unknown) => GError.from(error).code === Code.FailedPrecondition)
 
     await puppet.stop()
     assert.equal(allocated, false)
@@ -133,13 +135,13 @@ for (const { name, create } of providers) {
 test('Padlocal-style fixture: stop unblocks startup exactly once', async () => {
   const puppet = new BlockingStartPuppet()
   const entered = puppet.blockStartup()
-  const cancelled = assert.rejects(puppet.start(), { name: 'LifecycleSupersededError' })
+  const cancelled = assert.rejects(puppet.start(), (error: unknown) => GError.from(error).code === Code.Cancelled)
   await entered
 
   assert.equal(puppet.isStarting, true)
   await assert.rejects(puppet.operation(async () => {
     assert.fail('public operation must wait for the running state')
-  }), { name: 'LifecycleUnsafeStateError' })
+  }), (error: unknown) => GError.from(error).code === Code.FailedPrecondition)
   const startupSignal = await puppet.executeOperation(signal => signal)
   assert.equal(startupSignal?.aborted, false)
 

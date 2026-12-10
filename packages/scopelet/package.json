@@ -55,6 +55,9 @@
     "url": "https://github.com/wechaty/wechaty/issues"
   },
   "homepage": "https://github.com/wechaty/wechaty/tree/main/packages/scopelet#readme",
+  "dependencies": {
+    "gerror": "^2.4.0"
+  },
   "devDependencies": {
     "shx": "^0.3.4"
   },
