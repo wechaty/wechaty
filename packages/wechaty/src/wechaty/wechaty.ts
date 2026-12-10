@@ -97,11 +97,12 @@ import type {
 import type { Io } from '../io.ts'
 
 import { PuppetManager } from '../components/puppet-manager.ts'
-import { isOwnStopCancellation } from './own-stop-cancellation.ts'
 import { AuthManager } from '../components/auth-manager.ts'
 import { PluginManager } from '../components/plugin-manager.ts'
 import { UserModuleManager } from '../components/user-module-manager.ts'
 import { IoManager } from '../components/io-manager.ts'
+
+import { isOwnStopCancellation } from './own-stop-cancellation.ts'
 
 let _singletonInstance: Wechaty | undefined
 

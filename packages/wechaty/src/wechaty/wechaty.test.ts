@@ -967,3 +967,22 @@ test('Wechaty emitError() logs a cancellation caused by our own stop() instead o
   bot.emitError(new GError('no contact', { code: Code.NotFound }))
   assert.equal(errors.length, 3, 'other failures after stop() still surface')
 })
+
+test('Wechaty emitError() still reports a startup failure after an earlier start/stop cycle', async t => {
+  const puppet = new PuppetMock()
+  const bot = new Wechaty({ puppet })
+  t.after(() => bot.stop())
+  await bot.start()
+  await bot.stop()
+
+  // The puppet is now `stopped` after a run, but this new start was not stopped by anyone.
+  const failure = new LifecycleUnsafeStateError('plugin refused to install')
+  bot.useScoped(() => { throw failure })
+  const errors: unknown[] = []
+  bot.addEventListener('error', ({ detail }) => { errors.push(detail) })
+
+  await assert.rejects(bot.start())
+  await bot.whenState(s => s.kind === 'failed' || s.kind === 'stopped')
+  assert.equal(errors.length, 1, 'the startup failure is emitted')
+  assert.equal((errors[0] as Error).message, failure.message)
+})

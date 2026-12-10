@@ -51,6 +51,12 @@ test('the same rejection outside a requested stop is a real failure', () => {
   assert.equal(isOwnStopCancellation(refused(), []), false, 'no lifecycle to check')
 })
 
+test('a failed lifecycle wins over a sibling that is stopped after a run', () => {
+  // A later start of the bot fails while the puppet is still stopped from the earlier run.
+  assert.equal(isOwnStopCancellation(refused(), [ failed, stopped ]), false)
+  assert.equal(isOwnStopCancellation(superseded(), [ stopping, failed ]), false)
+})
+
 test('other errors during a stop are still real failures', () => {
   const others: unknown[] = [
     new GError('no contact', { code: Code.NotFound }),

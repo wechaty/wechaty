@@ -51,8 +51,16 @@ function hasRetirementCode (error: unknown): boolean {
 
 /**
  * Whether `error` is a cancellation caused by a deliberate stop: it carries
- * a scopelet retirement code (directly or as a `cause`), and at least one of
- * `states` (the bot's, the puppet's) is stopping or stopped after a run.
+ * a scopelet retirement code (directly or as a `cause`), at least one of
+ * `states` (the bot's, the puppet's) is stopping or stopped after a run, and
+ * none of them has failed.
+ *
+ * A `failed` state wins over a sibling's `stopped`: after a start/stop cycle
+ * the puppet stays `stopped` (generation 1), so a later startup failure of the
+ * bot would otherwise be hidden although nobody stopped that run.
+ *
+ * Limit: during a requested stop, a retirement-coded rejection from unrelated
+ * misuse is suppressed as well. It is still logged at verbose level.
  *
  * Pure and total: it never throws, whatever `error` is.
  */
@@ -60,7 +68,9 @@ function isOwnStopCancellation (
   error  : unknown,
   states : readonly LifecycleState[],
 ): boolean {
-  return states.some(isStoppedByRequest) && hasRetirementCode(error)
+  return !states.some(state => state.kind === 'failed')
+    && states.some(isStoppedByRequest)
+    && hasRetirementCode(error)
 }
 
 export { isOwnStopCancellation }
