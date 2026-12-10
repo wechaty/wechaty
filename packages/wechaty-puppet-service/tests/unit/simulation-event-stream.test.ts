@@ -164,7 +164,7 @@ test('Event streaming simulation from PuppetServer to PuppetService', async t =>
     await t.test('streams "dirty" event with payloadType and payloadId', async () => {
       const expected = {
         payloadId: 'dirty-payload-999',
-        payloadType: PUPPET.types.Payload.Contact,
+        payloadType: PUPPET.types.Dirty.Contact,
       }
       const future = waitForEvent<typeof expected>('dirty')
       puppet.emit('dirty', expected)

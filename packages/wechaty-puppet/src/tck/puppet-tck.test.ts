@@ -93,7 +93,7 @@ class InMemoryTCKPuppet extends PuppetTest {
     const c = await this.contactRawPayload(contactId)
     if (alias === undefined) return c.alias ?? ''
     c.alias = alias ?? ''
-    this.dirtyPayload(PUPPET.types.Payload.Contact, contactId)
+    this.dirtyPayload(PUPPET.types.Dirty.Contact, contactId)
   }
 
   override async roomList (): Promise<string[]> {
