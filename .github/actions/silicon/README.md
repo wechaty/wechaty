@@ -39,9 +39,7 @@ All paths, scripts and prompt come from trusted code. Human source author, event
 actor/sender, rerun initiator and automatic PR author need write/maintain/admin.
 Missing identities or permission API failures cannot publish authorization outputs.
 
-Automatic tokens request only contents read, pull requests write and issues write
-(progress/reactions). Requested tasks inherit the existing installation grants in
-this repository. The App private key is absent from the agent environment, prompt,
+All authorized runs inherit the existing App installation grants, scoped to this repository. This intentionally broadens automatic review authority; actual grants must be measured, and prompt policy is not isolation. The App private key is absent from the agent environment, prompt,
 MCP configuration and files. Both gh and MCP receive the installation token directly.
 The token action revokes it in post-job cleanup; expiry is fallback. No PAT fallback.
 

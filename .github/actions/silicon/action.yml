@@ -55,10 +55,7 @@ runs:
         private-key: ${{ inputs.app-private-key }}
         owner: ${{ github.repository_owner }}
         repositories: ${{ github.event.repository.name }}
-        # Requested tasks preserve existing installation grants; automatic runs are narrow.
-        permission-contents: ${{ github.event_name == 'pull_request' && 'read' || '' }}
-        permission-pull-requests: ${{ github.event_name == 'pull_request' && 'write' || '' }}
-        permission-issues: ${{ github.event_name == 'pull_request' && 'write' || '' }}
+        # Inherit all installation grants for this repository on every authorized run.
     - name: Run agent
       id: agent
       if: steps.context.outputs.authorized == 'true'
