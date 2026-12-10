@@ -156,6 +156,7 @@ Set the max size for wechaty entities in LRU Cache.
 1. Errors are GErrors with a code: `NotFound` for unknown ids, `FailedPrecondition` when not
    logged in, `InvalidArgument` for bad queries, and `throwUnsupportedError(detail)` throws
    `Unimplemented` with the detail in its message. The Puppet TCK asserts these codes
+1. Breaking: the deprecated `types.Payload` alias is removed; use `types.Dirty`
 
 ### master v1.0 - Initial Release
 
