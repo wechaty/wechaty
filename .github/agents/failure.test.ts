@@ -40,3 +40,10 @@ test('workflow publisher is explicitly attributed', () => {
   assert.ok(failureNotice('Claude', 'execution', execution, 'workflow').endsWith('GitHub Actions (infrastructure notification for Claude)'))
   assert.ok(failureNotice('Claude', 'execution', execution).endsWith('— Claude'))
 })
+
+test('persistence failure is explicitly identified', () => {
+  const notice = failureNotice('Claude', 'persistence', execution, 'workflow')
+  assert.ok(notice.includes('Failure stage: persistence'))
+  assert.ok(notice.includes('Status: Incomplete'))
+  assert.ok(notice.includes(execution))
+})

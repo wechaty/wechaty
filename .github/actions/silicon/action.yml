@@ -72,6 +72,15 @@ runs:
       env:
         ACTION_PATH: ${{ github.action_path }}
       run: bash "$ACTION_PATH/prepare.sh"
+    - name: Prepare mandatory AgentFS worktree
+      if: steps.context.outputs.authorized == 'true'
+      id: agentfs
+      shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+      run: |
+        echo "AGENTFS_TRUSTED_SHA=$(git -C "$GITHUB_WORKSPACE" rev-parse HEAD)" >> "$GITHUB_ENV"
+        node "$ACTION_PATH/../../agents/agentfs.ts" prepare
     - name: Run agent
       id: agent
       if: steps.context.outputs.authorized == 'true'
@@ -82,6 +91,7 @@ runs:
         GITHUB_PERSONAL_ACCESS_TOKEN: ${{ steps.app-token.outputs.token }}
         ANTIGRAVITY_AUTH_JSON: ${{ inputs.antigravity-auth }}
         AGENT_NAME: ${{ inputs.agent-name }}
+        AGENT_MENTION: ${{ inputs.mention }}
         EXTRA_PROMPT: ${{ inputs.prompt }}
         TARGET_URL: ${{ steps.context.outputs.target_url }}
         REQUEST_URL: ${{ steps.context.outputs.request_url }}
@@ -91,6 +101,15 @@ runs:
         BASE_SHA: ${{ steps.context.outputs.base }}
         MCP_IMAGE: ${{ steps.prepare.outputs.mcp-image }}
       run: bash "$ACTION_PATH/run.sh"
+    - name: Verify AgentFS persistence
+      if: '!cancelled() && steps.agentfs.outcome == \'success\''
+      id: agentfs-verify
+      shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+      run: |
+        git -C "$GITHUB_WORKSPACE" show "$AGENTFS_TRUSTED_SHA:.github/agents/agentfs.ts" > "$RUNNER_TEMP/agentfs-verify.ts"
+        node "$RUNNER_TEMP/agentfs-verify.ts" verify
     - name: Report unsuccessful agent execution
       if: failure() && steps.context.outputs.authorized == 'true' && steps.app-token.outcome == 'success'
       continue-on-error: true
@@ -98,7 +117,7 @@ runs:
       env:
         ACTION_PATH: ${{ github.action_path }}
         AGENT_NAME: ${{ inputs.agent-name }}
-        FAILURE_STAGE: ${{ steps.agent.outcome == 'failure' && 'execution' || 'setup' }}
+        FAILURE_STAGE: ${{ steps.agentfs-verify.outcome == 'failure' && 'persistence' || steps.agent.outcome == 'failure' && 'execution' || 'setup' }}
         TARGET_URL: ${{ steps.context.outputs.target_url }}
       with:
         github-token: ${{ steps.app-token.outputs.token }}

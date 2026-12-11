@@ -7,7 +7,7 @@
  * @throws Error('Invalid execution link') for any invalid or noncanonical execution URL.
  * @throws Error('Invalid agent identity') for an unsafe display name.
  */
-export function failureNotice(identity: string, stage: 'setup' | 'execution', execution: string, publisher: 'agent' | 'workflow' = 'agent'): string {
+export function failureNotice(identity: string, stage: 'setup' | 'execution' | 'persistence', execution: string, publisher: 'agent' | 'workflow' = 'agent'): string {
   if (!URL.canParse(execution)) throw new Error('Invalid execution link')
   const url = new URL(execution)
   if (url.origin !== 'https://github.com' || !/^\/[\w.-]+\/[\w.-]+\/actions\/runs\/\d+\/attempts\/\d+$/.test(url.pathname) || execution !== url.origin + url.pathname) {
