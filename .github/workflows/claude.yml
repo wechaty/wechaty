@@ -162,12 +162,13 @@ jobs:
           TARGET_NUMBER: ${{ github.event.issue.number || github.event.pull_request.number }}
         with:
           script: |
-            const { pathToFileURL } = await import('node:url')
-            const { failureNotice } = await import(pathToFileURL(process.env.GITHUB_WORKSPACE + '/.github/agents/failure.ts').href)
+            const source = await github.rest.repos.getContent({ ...context.repo, path: '.github/agents/failure.ts', ref: context.payload.repository.default_branch })
+            if (source.data.type !== 'file' || source.data.encoding !== 'base64') throw new Error('Trusted failure formatter unavailable')
+            const { failureNotice } = await import('data:text/javascript;base64,' + source.data.content.replace(/\s/g, ''))
             const number = Number(process.env.TARGET_NUMBER)
             if (!Number.isSafeInteger(number) || number <= 0) throw new Error('Invalid failure target')
             const execution = `https://github.com/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}/attempts/${process.env.GITHUB_RUN_ATTEMPT}`
-            const body = failureNotice('Claude', process.env.FAILURE_STAGE, execution).replace(/\n\n— Claude$/, '\n\n— GitHub Actions (infrastructure notification for Claude)')
+            const body = failureNotice('Claude', process.env.FAILURE_STAGE, execution, 'workflow')
             await github.rest.issues.createComment({ ...context.repo, issue_number: number, body })
 
   review:
@@ -277,12 +278,13 @@ jobs:
           TARGET_NUMBER: ${{ github.event.issue.number || github.event.pull_request.number }}
         with:
           script: |
-            const { pathToFileURL } = await import('node:url')
-            const { failureNotice } = await import(pathToFileURL(process.env.GITHUB_WORKSPACE + '/.github/agents/failure.ts').href)
+            const source = await github.rest.repos.getContent({ ...context.repo, path: '.github/agents/failure.ts', ref: context.payload.repository.default_branch })
+            if (source.data.type !== 'file' || source.data.encoding !== 'base64') throw new Error('Trusted failure formatter unavailable')
+            const { failureNotice } = await import('data:text/javascript;base64,' + source.data.content.replace(/\s/g, ''))
             const number = Number(process.env.TARGET_NUMBER)
             if (!Number.isSafeInteger(number) || number <= 0) throw new Error('Invalid failure target')
             const execution = `https://github.com/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}/attempts/${process.env.GITHUB_RUN_ATTEMPT}`
-            const body = failureNotice('Claude', process.env.FAILURE_STAGE, execution).replace(/\n\n— Claude$/, '\n\n— GitHub Actions (infrastructure notification for Claude)')
+            const body = failureNotice('Claude', process.env.FAILURE_STAGE, execution, 'workflow')
             await github.rest.issues.createComment({ ...context.repo, issue_number: number, body })
       - name: Report workflow validation restriction
         if: success() && steps.claude.outcome == 'success' && steps.claude.outputs.conclusion != 'success'
@@ -290,8 +292,9 @@ jobs:
         uses: actions/github-script@v8
         with:
           script: |
-            const { pathToFileURL } = await import('node:url')
-            const { workflowRestrictionNotice } = await import(pathToFileURL(process.env.GITHUB_WORKSPACE + '/.github/agents/failure.ts').href)
+            const source = await github.rest.repos.getContent({ ...context.repo, path: '.github/agents/failure.ts', ref: context.payload.repository.default_branch })
+            if (source.data.type !== 'file' || source.data.encoding !== 'base64') throw new Error('Trusted failure formatter unavailable')
+            const { workflowRestrictionNotice } = await import('data:text/javascript;base64,' + source.data.content.replace(/\s/g, ''))
             const path = '.github/workflows/claude.yml'
             const pr = context.payload.pull_request
             const get = async ref => (await github.rest.repos.getContent({ ...context.repo, path, ref })).data

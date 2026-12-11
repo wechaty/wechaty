@@ -35,3 +35,8 @@ test('workflow restriction notice attributes uncertainty to infrastructure', () 
   assert.ok(notice.endsWith('GitHub Actions (infrastructure notification for Claude)'))
   assert.throws(() => workflowRestrictionNotice('not-a-url'), /Invalid execution link/)
 })
+
+test('workflow publisher is explicitly attributed', () => {
+  assert.ok(failureNotice('Claude', 'execution', execution, 'workflow').endsWith('GitHub Actions (infrastructure notification for Claude)'))
+  assert.ok(failureNotice('Claude', 'execution', execution).endsWith('— Claude'))
+})
