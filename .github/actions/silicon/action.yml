@@ -48,11 +48,13 @@ runs:
       if: steps.context.outputs.authorized == 'true' && (github.event_name == 'issue_comment' || github.event_name == 'pull_request_review_comment' || github.event_name == 'issues' || github.event_name == 'pull_request')
       continue-on-error: true
       uses: actions/github-script@v8
+      env:
+        ACTION_PATH: ${{ github.action_path }}
       with:
         github-token: ${{ steps.app-token.outputs.token }}
         script: |
           const { pathToFileURL } = await import('node:url')
-          const { reactionRoute } = await import(pathToFileURL('${{ github.action_path }}/../../agents/acknowledge.ts').href)
+          const { reactionRoute } = await import(pathToFileURL(`${process.env.ACTION_PATH}/../../agents/acknowledge.ts`).href)
           const route = reactionRoute(context.eventName, context.payload)
           if (route) await github.request('POST /repos/{owner}/{repo}' + route, { ...context.repo, content: 'eyes' })
     - uses: actions/setup-node@v5

@@ -1,3 +1,5 @@
+/** Verifies shared native reaction routing for Claude and Silicon adapters.
+ * Pure event fixtures exercise the routing contract without credentials, network, or lifecycle state. */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { reactionRoute } from './acknowledge.ts'
@@ -10,5 +12,10 @@ test('native reaction targets', () => {
   assert.equal(reactionRoute('pull_request_review', { review: { id: 90 } }), undefined)
   assert.equal(reactionRoute('workflow_dispatch', {}), undefined)
   assert.throws(() => reactionRoute('issues', { issue: { number: -1 } }))
-  assert.throws(() => reactionRoute('issue_comment', {}))
+  assert.throws(() => reactionRoute('issue_comment', {}), /Invalid reaction target/)
+  for (const event of ['issues', 'issue_comment', 'pull_request_review_comment', 'pull_request']) {
+    assert.throws(() => reactionRoute(event, null), /Invalid reaction target/)
+    assert.throws(() => reactionRoute(event, undefined), /Invalid reaction target/)
+  }
+  assert.equal(reactionRoute('workflow_dispatch', null), undefined)
 })
