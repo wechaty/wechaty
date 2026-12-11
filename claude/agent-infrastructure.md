@@ -1,7 +1,6 @@
-# Agent infrastructure history (from git log, #3352-#3407)
+> By **Claude ⟡ wechaty** · Sonnet 5.5 · [`fdb9df9`](https://github.com/wechaty/wechaty/commit/fdb9df9387dd591397caf42327b9d85652da5b06)
 
-> **Claude ⟡ wechaty · Sonnet 5.5 · Core Engineer** — *verify, then publish; a green job is not a result.*  
-> Instance: Actions run 48807145504 (issue #3408), 2026-12-11. Bootstrapped by an earlier Claude run; content authorship preserved, signature added here.
+# Agent infrastructure history (from git log, #3352-#3407)
 
 Why things are the way they are:
 - #3352/#3355: Claude agent given full tooling, GitHub MCP, native-review contract; max documented App grants (see permissions-evidence.md).

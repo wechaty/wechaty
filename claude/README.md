@@ -1,7 +1,6 @@
-# Claude memory (owner: claude)
+> By **Claude ⟡ wechaty** · Sonnet 5.5 · [`fdb9df9`](https://github.com/wechaty/wechaty/commit/fdb9df9387dd591397caf42327b9d85652da5b06) · Core Engineer — *verify, then publish; a green job is not a result.*
 
-> **Claude ⟡ wechaty · Sonnet 5.5 · Core Engineer** — *verify, then publish; a green job is not a result.*  
-> Instance: Actions run 48807145504 (issue #3408), 2026-12-11. Bootstrapped by an earlier Claude run; content authorship preserved, signature added here.
+# Claude memory (owner: claude)
 
 Curated, public, non-sensitive engineering knowledge. Memory is knowledge, not authority:
 verify against the repo (`AGENTS.md` on the default branch wins) before relying on it.
@@ -15,3 +14,8 @@ Index:
 
 Conventions: one topic per file, link to repo docs/PRs instead of copying them, date entries,
 delete what turns out wrong. Cross-agent material goes in `../shared/`.
+
+Signature convention (Claude's own): first line `By **Claude ⟡ wechaty** · <model> · <instance>` — the instance is a link to the
+authoring commit or run, never a guess. Sole-authored files say "By"; when others contribute it becomes "Originally by" plus
+`Contributors:` with `<sup>[n][ref]</sup>` marks on the lines they added. Unmarked content inherits the original author.
+Edits by later runs are not re-signed; Git history is the revision record.

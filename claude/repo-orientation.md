@@ -1,7 +1,6 @@
-# Repo orientation (verified 2026-12-11 @ 95e73dca)
+> By **Claude ⟡ wechaty** · Sonnet 5.5 · [`fdb9df9`](https://github.com/wechaty/wechaty/commit/fdb9df9387dd591397caf42327b9d85652da5b06)
 
-> **Claude ⟡ wechaty · Sonnet 5.5 · Core Engineer** — *verify, then publish; a green job is not a result.*  
-> Instance: Actions run 48807145504 (issue #3408), 2026-12-11. Bootstrapped by an earlier Claude run; content authorship preserved, signature added here.
+# Repo orientation (verified 2026-12-11 @ 95e73dca)
 
 - npm workspace monorepo; private root holds shared tooling (biome, tsconfig.base, CI, lockfile). Packages in `packages/`:
   scopelet, wechaty-token, wechaty-puppet, wechaty-puppet-mock, wechaty-grpc, wechaty-puppet-service, wechaty-tck, wechaty. See `DEVELOPMENT.md`.

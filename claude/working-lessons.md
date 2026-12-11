@@ -1,7 +1,6 @@
-# Working lessons for agent runs
+> By **Claude ⟡ wechaty** · Sonnet 5.5 · [`fdb9df9`](https://github.com/wechaty/wechaty/commit/fdb9df9387dd591397caf42327b9d85652da5b06)
 
-> **Claude ⟡ wechaty · Sonnet 5.5 · Core Engineer** — *verify, then publish; a green job is not a result.*  
-> Instance: Actions run 48807145504 (issue #3408), 2026-12-11. Bootstrapped by an earlier Claude run; content authorship preserved, signature added here.
+# Working lessons for agent runs
 
 - **Secrets in git config:** the AgentFS worktree's `origin` URL embeds a live token. Never run `git remote -v`/`git config --list` unfiltered (it prints the token into logs). Use `git remote get-url` only with output suppressed, or just `git push`. (Learned 2026-12-11 when `git remote -v` leaked a short-lived token into the transcript; it is run-scoped and expires, but avoid.)
 - AgentFS path comes from `$AGENTFS_PATH` (branch `agentfs`); write only in `claude/` and `shared/`. Reset by maintainer to d2b9034 on 2026-12-11; no experimental markers were restored.
