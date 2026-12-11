@@ -1,0 +1,72 @@
+name: Temporary failure visibility fixture (#3398)
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+jobs:
+  fixture:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'test/failure-visibility-3398'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    continue-on-error: ${{ matrix.scenario != 'success' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        agent: [Claude, Silicon]
+        scenario: [setup, execution, success]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - name: Synthetic setup
+        id: setup
+        if: matrix.scenario == 'setup'
+        run: node -e "process.exit(1)"
+      - name: Synthetic agent
+        id: agent
+        env:
+          SCENARIO: ${{ matrix.scenario }}
+        run: node -e "process.exit(process.env.SCENARIO === 'execution' ? 1 : 0)"
+      - name: Exercise failure gate and shared formatter
+        id: report
+        if: failure()
+        uses: actions/github-script@v8
+        env:
+          STAGE: ${{ steps.agent.outcome == 'failure' && 'execution' || 'setup' }}
+          AGENT: ${{ matrix.agent }}
+        with:
+          script: |
+            const { pathToFileURL } = await import('node:url')
+            const { failureNotice } = await import(pathToFileURL(process.env.GITHUB_WORKSPACE + '/.github/agents/failure.ts').href)
+            const execution = `https://github.com/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}/attempts/${process.env.GITHUB_RUN_ATTEMPT}`
+            const claude = process.env.AGENT === 'Claude'
+            const body = failureNotice(claude ? 'Claude' : 'Huanˢⁱ ⚡', process.env.STAGE, execution, claude ? 'workflow' : 'agent')
+            core.setOutput('stage', process.env.STAGE)
+            core.setOutput('body', body)
+      - name: Verify fixture result
+        if: always()
+        uses: actions/github-script@v8
+        env:
+          SCENARIO: ${{ matrix.scenario }}
+          REPORT: ${{ steps.report.outcome }}
+          STAGE: ${{ steps.report.outputs.stage }}
+          BODY: ${{ steps.report.outputs.body }}
+          AGENT: ${{ matrix.agent }}
+        with:
+          script: |
+            const assert = await import('node:assert/strict')
+            const { SCENARIO, REPORT, STAGE, BODY, AGENT } = process.env
+            if (SCENARIO === 'success') {
+              assert.equal(REPORT, 'skipped')
+              assert.equal(BODY, '')
+            } else {
+              assert.equal(REPORT, 'success')
+              assert.equal(STAGE, SCENARIO)
+              assert.ok(BODY.includes('Failure stage: ' + SCENARIO))
+              assert.ok(BODY.includes('No automatic retry'))
+              assert.ok(BODY.endsWith(AGENT === 'Claude' ? 'GitHub Actions (infrastructure notification for Claude)' : '— Huanˢⁱ ⚡'))
+            }
+            core.notice('FIXTURE PASS: ' + AGENT + ' / ' + SCENARIO)
