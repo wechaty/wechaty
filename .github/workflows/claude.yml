@@ -152,6 +152,22 @@ jobs:
             Task/focus: ${{ steps.context.outputs.task }}
 
 
+      - name: Report unsuccessful Claude execution
+        if: failure() && steps.context.outputs.authorized == 'true' && steps.prompt.outcome != 'skipped' && steps.claude.outcome == 'failure'
+        continue-on-error: true
+        uses: actions/github-script@v8
+        env:
+          TARGET_NUMBER: ${{ github.event.issue.number || github.event.pull_request.number }}
+        with:
+          script: |
+            const { pathToFileURL } = await import('node:url')
+            const { failureNotice } = await import(pathToFileURL(process.env.GITHUB_WORKSPACE + '/.github/agents/failure.ts').href)
+            const number = Number(process.env.TARGET_NUMBER)
+            if (!Number.isSafeInteger(number) || number <= 0) throw new Error('Invalid failure target')
+            const execution = `https://github.com/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}/attempts/${process.env.GITHUB_RUN_ATTEMPT}`
+            const body = failureNotice('Claude', 'execution', execution).replace(/\n\n— Claude$/, '\n\n— GitHub Actions (infrastructure notification for Claude)')
+            await github.rest.issues.createComment({ ...context.repo, issue_number: number, body })
+
   review:
     # Single automatic reviewer. Draft PRs wait until ready_for_review.
     # Never execute a subscription-authenticated review on fork PR code.
@@ -249,3 +265,19 @@ jobs:
             Original HEAD: ${{ github.event.pull_request.head.sha }}
             Original BASE: ${{ github.event.pull_request.base.sha }}
             Execution: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}/attempts/${{ github.run_attempt }}
+
+      - name: Report unsuccessful Claude execution
+        if: failure() && steps.claude.outcome == 'failure'
+        continue-on-error: true
+        uses: actions/github-script@v8
+        env:
+          TARGET_NUMBER: ${{ github.event.issue.number || github.event.pull_request.number }}
+        with:
+          script: |
+            const { pathToFileURL } = await import('node:url')
+            const { failureNotice } = await import(pathToFileURL(process.env.GITHUB_WORKSPACE + '/.github/agents/failure.ts').href)
+            const number = Number(process.env.TARGET_NUMBER)
+            if (!Number.isSafeInteger(number) || number <= 0) throw new Error('Invalid failure target')
+            const execution = `https://github.com/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}/attempts/${process.env.GITHUB_RUN_ATTEMPT}`
+            const body = failureNotice('Claude', 'execution', execution).replace(/\n\n— Claude$/, '\n\n— GitHub Actions (infrastructure notification for Claude)')
+            await github.rest.issues.createComment({ ...context.repo, issue_number: number, body })
