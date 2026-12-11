@@ -23,7 +23,7 @@ replacement commit or restore the previous workflows from Git history.
 
 ## Request acknowledgment
 
-After authorization, the launcher mints its existing repository-scoped App token and attempts an 👀 reaction on issue/PR comments, inline review comments or issue bodies before runtime setup. This means the request was accepted, not that engineering succeeded. The agent owns subsequent reaction changes and communication. No second token or deterministic reaction cleanup is used. Submitted review bodies and events without a supported request source are not acknowledged by this step.
+After authorization, the launcher mints its existing repository-scoped App token and attempts an 👀 reaction on issue/PR comments, inline review comments, issue bodies or automatic PR bodies before runtime setup. This means the request was accepted, not that engineering succeeded. The agent owns subsequent reaction changes and communication. No second token or deterministic reaction cleanup is used. Submitted review bodies and events without a supported request source are not acknowledged by this step.
 
 ## Review behavior
 

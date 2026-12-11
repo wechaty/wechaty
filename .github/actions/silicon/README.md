@@ -19,9 +19,9 @@ No verdict file, journal, deterministic publisher or metadata protocol exists in
 All authorized runs provision Node 26 and Deno v2 using standard setup actions. Runtime availability does not authorize execution of untrusted PR code.
 The action mints its single App token immediately after authorization, before runtime
 and tool setup. It attempts an 👀 acknowledgment on issue/PR comments, inline review
-comments and issue bodies using that token. Acknowledgment failure is nonblocking.
+comments, issue bodies and automatic PR bodies using that token. Acknowledgment failure is nonblocking.
 The agent owns subsequent reaction and progress decisions; no reaction IDs or cleanup
-state machine are maintained. Submitted review bodies, automatic PR events and manual
+state machine are maintained. Submitted review bodies and manual
 dispatch have no startup reaction.
 
 Each authorized run installs Antigravity while pulling the latest GitHub MCP image.
