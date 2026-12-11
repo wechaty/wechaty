@@ -168,7 +168,7 @@ jobs:
 
 
       - name: Verify AgentFS persistence
-        if: '!cancelled() && steps.agentfs.outcome == \'success\''
+        if: ${{ !cancelled() && steps.agentfs.outcome == 'success' }}
         id: agentfs-verify
         uses: actions/github-script@v8
         with:
@@ -312,7 +312,7 @@ jobs:
             Execution: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}/attempts/${{ github.run_attempt }}
 
       - name: Verify AgentFS persistence
-        if: '!cancelled() && steps.agentfs.outcome == \'success\''
+        if: ${{ !cancelled() && steps.agentfs.outcome == 'success' }}
         id: agentfs-verify
         uses: actions/github-script@v8
         with:

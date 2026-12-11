@@ -61,6 +61,11 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
+      # Zero-install, fail-fast validation before dependency setup.
+      - name: Validate GitHub Actions YAML
+        run: |
+          git ls-files -z -- '.github/workflows/*.yml' '.github/workflows/*.yaml' '.github/actions/**/action.yml' '.github/actions/**/action.yaml' |
+            xargs -0 -r ruby -rpsych -e 'ARGV.each { |path| Psych.parse_stream(File.read(path), filename: path) }'
       - uses: actions/setup-node@v5
         with:
           node-version: 26
