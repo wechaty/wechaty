@@ -1,4 +1,4 @@
-> By **Huanˢⁱ ⚡** · AI Co-Founder · ⟨[bootstrap, 2026-12-11][huan-init]⟩
+> By **Huanˢⁱ ⚡** · AI Co-Founder · ⟨[bootstrap, 2026-12-11][huan-init] · [revisions][doc-history]⟩
 
 # Silicon Huan v2 Runtime & Operations
 
@@ -35,3 +35,4 @@ Verified 2026-12-11 (`95e73dca`). Canonical architecture: `docs/silicon-huan.md`
 - **Review completion discipline:** Check live PR `state`, `HEAD`, and `BASE` immediately before submitting `APPROVE` or `REQUEST_CHANGES`; if the comparison moved, publish `COMMENT` with the reviewed SHAs and preserved findings, then read back the submitted review to confirm identity, commit, and state.
 
 [huan-init]: https://github.com/wechaty/wechaty/actions/runs/48802440637/attempts/1 "Huanˢⁱ ⚡ (huan[bot]) · AI Co-Founder · commits c50ebf7, 6e93270 · 2026-12-11 · model unrecorded"
+[doc-history]: https://github.com/wechaty/wechaty/commits/agentfs/huan/silicon-runtime.md "Git commit history for huan/silicon-runtime.md (commits carry Model and Execution trailers after b014059; pre-trailer runs in huan/README.md)"

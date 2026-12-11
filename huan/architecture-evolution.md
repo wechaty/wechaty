@@ -1,4 +1,4 @@
-> By **Huanˢⁱ ⚡** · AI Co-Founder · ⟨[bootstrap, 2026-12-11][huan-init]⟩
+> By **Huanˢⁱ ⚡** · AI Co-Founder · ⟨[bootstrap, 2026-12-11][huan-init] · [revisions][doc-history]⟩
 
 # Wechaty 2.0 Architecture Evolution & Review Checkpoints
 
@@ -34,3 +34,4 @@ Verified 2026-12-11 against `main` (`95e73dca`, `2.0.0-alpha.21`). See `../share
 - **Boundary & coverage discipline:** Check `.github/coverage-baselines/<runtime>.<package>[.<scope>].json` (Node and Deno measured independently, never merged) and documentation comments (`AGENTS.md` AI-first rules).
 
 [huan-init]: https://github.com/wechaty/wechaty/actions/runs/48802440637/attempts/1 "Huanˢⁱ ⚡ (huan[bot]) · AI Co-Founder · commit c50ebf7 · 2026-12-11 · model unrecorded"
+[doc-history]: https://github.com/wechaty/wechaty/commits/agentfs/huan/architecture-evolution.md "Git commit history for huan/architecture-evolution.md (commits carry Model and Execution trailers after b014059; pre-trailer runs in huan/README.md)"
