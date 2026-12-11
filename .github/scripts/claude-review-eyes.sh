@@ -1,46 +1,35 @@
 #!/usr/bin/env bash
-# Shared by the Claude workflow to mark active PR reviews and issue replies.
-# Uses the Claude App identity for reactions. The PR path also checks revision
-# freshness and deduplication using GH_TOKEN. Both paths require id-token: write.
+# Best-effort startup acknowledgment; the agent owns subsequent reactions.
+# Automatic PR acknowledgment checks live revision freshness.
 set -euo pipefail
 set +x
 
-mode="${1:?usage: claude-review-eyes.sh start|finish}"
+# Resolve the native reaction target from the event payload, never comment text.
 repo="$GITHUB_REPOSITORY"
-if [[ -n "${ISSUE_COMMENT_ID:-}" ]]; then
-  reactions="https://api.github.com/repos/$repo/issues/comments/$ISSUE_COMMENT_ID/reactions"
-else
-  pr="${PR_NUMBER:?}"
-  reactions="https://api.github.com/repos/$repo/issues/$pr/reactions"
-fi
-
-if [[ "$mode" == start && -z "${ISSUE_COMMENT_ID:-}" ]]; then
-  # A review queued behind another agent must not acknowledge a stale revision.
-  target="$(gh api "repos/$repo/pulls/$pr")"
-  if [[ "$(jq -r .head.sha <<<"$target")" != "$EXPECTED_SHA" ||
-        "$(jq -r .base.sha <<<"$target")" != "$EXPECTED_BASE_SHA" ]]; then
-    echo "current=false" >> "$GITHUB_OUTPUT"
-    echo "review_needed=false" >> "$GITHUB_OUTPUT"
-    echo "::warning::PR changed while queued; skipping stale Claude review."
-    exit 0
-  fi
-  echo "current=true" >> "$GITHUB_OUTPUT"
-
-  statuses="$(gh api "repos/$repo/commits/$EXPECTED_SHA/statuses?per_page=100")"
-  if jq -e --arg ctx "claude-agent/review/$EXPECTED_BASE_SHA" \
-    'any(.[]; .context == $ctx and .state == "success" and .creator.login == "github-actions[bot]")' \
-    <<<"$statuses" >/dev/null; then
-    echo "review_needed=false" >> "$GITHUB_OUTPUT"
-    echo "Already reviewed this exact HEAD/BASE revision." >> "$GITHUB_STEP_SUMMARY"
-    exit 0
-  fi
-  echo "review_needed=true" >> "$GITHUB_OUTPUT"
-elif [[ "$mode" == finish ]]; then
-  [[ -n "${REACTION_ID:-}" ]] || exit 0
-elif [[ "$mode" != start ]]; then
-  echo "::error::Expected start or finish" >&2
-  exit 2
-fi
+case "$GITHUB_EVENT_NAME" in
+  issue_comment)
+    id="$(jq -er '.comment.id' "$GITHUB_EVENT_PATH")"
+    reactions="https://api.github.com/repos/$repo/issues/comments/$id/reactions"
+    ;;
+  pull_request_review_comment)
+    id="$(jq -er '.comment.id' "$GITHUB_EVENT_PATH")"
+    reactions="https://api.github.com/repos/$repo/pulls/comments/$id/reactions"
+    ;;
+  pull_request)
+    pr="$(jq -er '.pull_request.number' "$GITHUB_EVENT_PATH")"
+    target="$(gh api "repos/$repo/pulls/$pr")"
+    if ! jq -e --slurpfile event "$GITHUB_EVENT_PATH" --arg repo "$repo" '
+      .state == "open" and (.draft | not) and .head.repo.full_name == $repo
+      and .head.sha == $event[0].pull_request.head.sha
+      and .base.sha == $event[0].pull_request.base.sha
+    ' <<<"$target" >/dev/null; then
+      echo '::notice::Skipping acknowledgment for stale or ineligible PR.'
+      exit 0
+    fi
+    reactions="https://api.github.com/repos/$repo/issues/$pr/reactions"
+    ;;
+  *) exit 0 ;;
+esac
 
 # Authenticate like Anthropic's default action: OIDC audience, POST without a body.
 TOKEN=''
@@ -59,7 +48,7 @@ app_api() {
 }
 
 react() {
-  local oidc response existing reaction id code
+  local oidc response reaction
   oidc="$(curl -fsSG -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
     --data-urlencode 'audience=claude-code-github-action' \
     "$ACTIONS_ID_TOKEN_REQUEST_URL" | jq -er '.value')" || return 1
@@ -70,25 +59,10 @@ react() {
   unset response
   echo "::add-mask::$TOKEN"
 
-  if [[ "$mode" == start ]]; then
-    existing="$(app_api "$reactions?per_page=100")" || return 1
-    if jq -e 'any(.[]; .content == "eyes" and .user.login == "claude[bot]")' \
-      <<<"$existing" >/dev/null; then
-      echo "Existing claude[bot] reaction retained."
-      return 0
-    fi
-    reaction="$(app_api -X POST -H 'Content-Type: application/json' \
-      -d '{"content":"eyes"}' "$reactions")" || return 1
-    id="$(jq -er 'select(.user.login == "claude[bot]") | .id' \
-      <<<"$reaction")" || return 1
-    echo "reaction_id=$id" >>"$GITHUB_OUTPUT"
-    echo "claude[bot] eyes reaction added."
-  else
-    code="$(curl -sS -o /dev/null -w '%{http_code}' -X DELETE \
-      -H "Authorization: Bearer $TOKEN" "$reactions/$REACTION_ID")" || return 1
-    [[ "$code" == 204 || "$code" == 404 ]] || return 1
-    echo "claude[bot] eyes reaction cleared."
-  fi
+  reaction="$(app_api -X POST -H 'Content-Type: application/json' \
+    -d '{"content":"eyes"}' "$reactions")" || return 1
+  jq -e '.user.login == "claude[bot]" and .content == "eyes"' <<<"$reaction" >/dev/null || return 1
+  echo "claude[bot] eyes reaction acknowledged."
 }
 
 # The emoji is best-effort. Never fail a valid code review because of it.

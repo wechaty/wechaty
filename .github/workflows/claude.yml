@@ -65,6 +65,12 @@ jobs:
             fi
           fi
 
+      - name: Acknowledge authorized comment 👀
+        if: steps.context.outputs.authorized == 'true' && (github.event_name == 'issue_comment' || github.event_name == 'pull_request_review_comment')
+        continue-on-error: true
+        shell: bash
+        run: bash .github/scripts/claude-review-eyes.sh
+
       - name: Load trusted shared prompt
         id: prompt
         if: steps.context.outputs.authorized == 'true'
@@ -92,20 +98,6 @@ jobs:
         uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
-
-      - name: React to the triggering issue comment 👀
-        if: steps.context.outputs.authorized == 'true' && github.event_name == 'issue_comment' && !github.event.issue.pull_request
-        id: issue-eyes
-        continue-on-error: true
-        shell: bash
-        env:
-          ISSUE_COMMENT_ID: ${{ github.event.comment.id }}
-        run: |
-          set -euo pipefail
-          script="$RUNNER_TEMP/claude-issue-eyes.sh"
-          curl -fsSL --retry 3 --output "$script" \
-            "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/main/.github/scripts/claude-review-eyes.sh"
-          bash "$script" start
 
       - name: Pull GitHub MCP server image
         if: steps.context.outputs.authorized == 'true'
