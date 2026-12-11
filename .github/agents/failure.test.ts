@@ -5,16 +5,24 @@ import assert from 'node:assert/strict'
 import { failureNotice } from './failure.ts'
 
 const execution = 'https://github.com/wechaty/wechaty/actions/runs/123/attempts/1'
-test('failure notice identifies the agent and links execution', () => {
-  for (const identity of ['Claude', 'Silicon'] as const) {
-    const notice = failureNotice(identity, execution)
-    assert.ok(notice.includes(identity === 'Claude' ? 'Claude' : 'Huanˢⁱ ⚡'))
+test('failure notice identifies the configured agent, stage and status', () => {
+  for (const [identity, stage, heading] of [
+    ['Claude', 'execution', '**Claude — Execution failed ⚠️**'],
+    ['Huanˢⁱ ⚡', 'setup', '**Huanˢⁱ ⚡ — Execution failed ⚠️**'],
+  ] as const) {
+    const notice = failureNotice(identity, stage, execution)
+    assert.ok(notice.startsWith(heading))
     assert.ok(notice.includes(execution))
+    assert.ok(notice.includes('Status: Incomplete'))
+    assert.ok(notice.includes('Failure stage: ' + stage))
     assert.ok(notice.includes('No automatic retry'))
   }
 })
 test('failure notice rejects noncanonical or sensitive links', () => {
-  for (const url of ['https://example.com/run', execution + '?token=secret', execution + '#fragment', 'https://user:secret@github.com/wechaty/wechaty/actions/runs/123/attempts/1']) {
-    assert.throws(() => failureNotice('Claude', url), /Invalid execution link/)
+  for (const url of ['', 'not-a-url', 'https://example.com/run', execution + '?token=secret', execution + '#fragment', execution + '?', execution + '#', execution.replace('/wechaty/wechaty/', '/a/../wechaty/wechaty/'), 'https://user:secret@github.com/wechaty/wechaty/actions/runs/123/attempts/1']) {
+    assert.throws(() => failureNotice('Claude', 'execution', url), { name: 'Error', message: 'Invalid execution link' })
   }
+})
+test('failure notice rejects unsafe identity text', () => {
+  assert.throws(() => failureNotice('@claude', 'execution', execution), /Invalid agent identity/)
 })

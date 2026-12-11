@@ -1,10 +1,18 @@
 /** Formats credential-safe infrastructure failure notices for engineering agents.
  * Shared by runtime adapters; owns message construction, not authentication or publication. */
-export function failureNotice(identity: 'Claude' | 'Silicon', execution: string): string {
+
+/**
+ * Formats GitHub Markdown for a trusted configured agent display name and failed stage.
+ * Requires a canonical HTTPS GitHub Actions run-attempt URL without credentials, query or fragment.
+ * @throws Error('Invalid execution link') for any invalid or noncanonical execution URL.
+ * @throws Error('Invalid agent identity') for an unsafe display name.
+ */
+export function failureNotice(identity: string, stage: 'setup' | 'execution', execution: string): string {
+  if (!URL.canParse(execution)) throw new Error('Invalid execution link')
   const url = new URL(execution)
-  if (url.origin !== 'https://github.com' || !/^\/[\w.-]+\/[\w.-]+\/actions\/runs\/\d+\/attempts\/\d+$/.test(url.pathname) || url.search || url.hash || url.username || url.password) {
+  if (url.origin !== 'https://github.com' || !/^\/[\w.-]+\/[\w.-]+\/actions\/runs\/\d+\/attempts\/\d+$/.test(url.pathname) || execution !== url.origin + url.pathname) {
     throw new Error('Invalid execution link')
   }
-  const name = identity === 'Claude' ? 'Claude' : 'Huanˢⁱ ⚡'
-  return `**${name} — Execution failed ⚠️**\n\nExecution terminated unsuccessfully. Task completion is not confirmed. No automatic retry was attempted.\n\n[Execution logs](${url.href})\n\n— ${name}`
+  if (!/^[\p{L}\p{N} ⚡🧠_-]{1,80}$/u.test(identity)) throw new Error('Invalid agent identity')
+  return `**${identity} — Execution failed ⚠️**\n\nStatus: Incomplete (task completion is not confirmed).\n\nFailure stage: ${stage}. No automatic retry was attempted.\n\n[Execution logs](${url.href})\n\n— ${identity}`
 }
