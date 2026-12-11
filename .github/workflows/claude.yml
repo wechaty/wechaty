@@ -121,6 +121,11 @@ jobs:
         shell: bash
         run: timeout --kill-after=5s 3m docker pull ghcr.io/github/github-mcp-server:latest >/dev/null
 
+      - name: Prepare optional AgentFS worktree
+        if: steps.context.outputs.authorized == 'true'
+        continue-on-error: true
+        run: node .github/agents/agentfs.ts
+
       - name: Claude interactive agent
         if: steps.context.outputs.authorized == 'true'
         id: claude
@@ -242,6 +247,10 @@ jobs:
         continue-on-error: true
         shell: bash
         run: timeout --kill-after=5s 3m docker pull ghcr.io/github/github-mcp-server:latest >/dev/null
+
+      - name: Prepare optional AgentFS worktree
+        continue-on-error: true
+        run: node .github/agents/agentfs.ts
 
       - name: Claude PR review
         id: claude

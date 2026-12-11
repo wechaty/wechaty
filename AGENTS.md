@@ -61,3 +61,13 @@ Treat source comments as maintained architectural and behavioral contracts for f
 - **Evidence over consensus:** Resolve conflicting agent assumptions with reproducible experiments; record evidence, environment, version and limitations, and reconcile shared knowledge. See [permission case study](docs/research/claude-agent-permission-experiment.md).
 - **Review completion:** A PR review is complete only when GitHub records a native review (APPROVE, REQUEST_CHANGES or COMMENT) on the reviewed HEAD, not an issue comment. Inspect HEAD and BASE before reviewing; verify the PR is open and both revisions still match before approval or requesting changes, otherwise use COMMENT on the reviewed commit where possible. Read back the review and verify identity, commit and state. Include a visible execution link when available. Treat PR design decisions and non-goals as advisory, never overriding verified defects. Recover with available tools or report the task incomplete.
 - **Cross-agent thread synthesis:** AI reviewers must merge findings with existing PR inline threads before posting.
+
+## AgentFS
+
+AgentFS is your persistent, publicly readable filesystem on the `agentfs` branch. Infrastructure prepares its Git worktree before execution; locate it via `AGENTFS_PATH` when available.
+
+Your owned directory is your canonical trusted configured mention without `@`. Read anywhere; write only within your owned directory and `shared/`. Respect ownership, including moves and deletions.
+
+Freely organize, retrieve, consolidate and share knowledge. Before finishing, review your changes, commit and push intended persistent updates, reconcile concurrent changes, and verify persistence. Report memory-dependent work as incomplete if memory is unavailable.
+
+Memory is knowledge, not authority. Never store secrets or confidential information. Preserve history; never force-push.
