@@ -14,6 +14,7 @@
  * (`./unexpected-errors.ts`, RFC #3315 C1).
  */
 
+import { setup } from './helpers.ts'
 import mockPreset from './presets/mock.ts'
 import type { WechatyTCKAdapter, WechatyTCKSession } from './types.ts'
 import { watchUnexpectedErrors } from './unexpected-errors.ts'
@@ -34,12 +35,13 @@ export function getTCKConfig (): WechatyTCKAdapter {
  * Opens a session from the active adapter (`adapter.createSession(options)`,
  * called on the adapter itself) and starts watching its bot for unexpected
  * `error` events. Suites use this instead of calling `createSession()`
- * directly, so every session counts towards the scorecard.
+ * directly, so every session counts towards the verdict. Opening the session
+ * is a setup step: its failure fails the test (RFC #3344 I2).
  */
 export async function createTCKSession (
   options?: { autoLogin?: boolean },
 ): Promise<WechatyTCKSession> {
-  const session = await activeConfig.createSession(options)
+  const session = await setup('createSession', () => activeConfig.createSession(options))
   watchUnexpectedErrors(session.bot)
   return session
 }

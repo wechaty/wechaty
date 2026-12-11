@@ -134,8 +134,8 @@ describe('wechaty-tck service preset', () => {
       stdin: serviceSource,
       timeoutMs: 45_000,
     })
-    assert.match(output, /Wechaty TCK Scorecard \(PuppetService \(ConnectRPC\)\)/)
-    assert.match(output, /Passed: 1 \| Failed: 0 \|.*Pass Ratio: 100%/)
+    assert.match(output, /=== Wechaty TCK \(PuppetService \(ConnectRPC\)\) ===\nVerdict: PASS \(profile: full, filtered by --grep "MSG-TEXT-01"\)/)
+    assert.match(output, /Passed: 1 \| Failed: 0 \| Unsupported: 0 \| Not run: 0\n/)
     assert.match(output, /Unexpected bot errors: 0\n/)
 
     // Verify ./ relative imports inside --config - resolve against process.cwd().
@@ -151,8 +151,8 @@ describe('wechaty-tck service preset', () => {
         stdin: relConfig,
         timeoutMs: 30_000,
       })
-      assert.match(relOut, /Wechaty TCK Scorecard \(Relative CWD Adapter\)/)
-      assert.match(relOut, /Passed: 1 \| Failed: 0 \|.*Pass Ratio: 100%/)
+      assert.match(relOut, /=== Wechaty TCK \(Relative CWD Adapter\) ===\nVerdict: PASS/)
+      assert.match(relOut, /Passed: 1 \| Failed: 0 \| Unsupported: 0 \| Not run: 0\n/)
     } finally {
       fs.rmSync(tmpDir, { force: true, recursive: true })
     }
@@ -195,6 +195,7 @@ describe('wechaty-tck service preset', () => {
           return true
         },
       )
+      assert.match(output, /Verdict: FAIL/)
       assert.match(output, /Passed: 2 \| Failed: 0 \|/)
       assert.match(output, /Unexpected bot errors: 2\n {2}2x \[Internal\] stray background failure/)
 
@@ -206,6 +207,91 @@ describe('wechaty-tck service preset', () => {
     } finally {
       fs.rmSync(tmpDir, { force: true, recursive: true })
     }
+  })
+
+  test('CLI fails the verdict when a test did not run or a setup step is UNIMPLEMENTED, naming each cause', async (t) => {
+    if ('Deno' in globalThis) {
+      t.skip('execFile node CLI check runs under Node.js')
+      return
+    }
+    const pkgRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..')
+    const cli = path.join(pkgRoot, 'bin', 'wechaty-tck.ts')
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'wechaty-tck-verdict-'))
+    const run = async (config: string, grep: string) => {
+      const jsonPath = path.join(tmpDir, 'verdict.json')
+      let output = ''
+      await assert.rejects(
+        runNode([cli, '--config', '-', '--grep', grep, '--json', jsonPath], pkgRoot, { stdin: config, timeoutMs: 30_000 }),
+        (err: Error & { cause?: { code?: unknown } }) => {
+          assert.equal(err.cause?.code, 1, 'exit code')
+          output = err.message
+          return true
+        },
+      )
+      return { output, verdict: JSON.parse(fs.readFileSync(jsonPath, 'utf8')) }
+    }
+    try {
+      // Every test that runs passes, but one could not run: not green (RFC #3344 I1).
+      const noPeer = await run([
+        "import { mockPreset } from 'wechaty-tck'",
+        "export default { ...mockPreset, name: 'No Initiator', findInitiator: undefined }",
+      ].join('\n'), 'MSG-TEXT-0[12]')
+      assert.match(noPeer.output, /Verdict: FAIL/)
+      assert.match(noPeer.output, /Passed: 1 \| Failed: 0 \| Unsupported: 0 \| Not run: 1\n/)
+      assert.match(noPeer.output, /not run \(missing peer\): \[MSG-TEXT-02\][^\n]*: findInitiator not configured/)
+      assert.equal(noPeer.verdict.verdict, 'FAIL')
+      assert.deepEqual(noPeer.verdict.notRun.map((entry: { cause: string }) => entry.cause), [ 'missing peer' ])
+
+      // UNIMPLEMENTED from a precondition fails the test; it is not an unsupported feature (I2).
+      const brokenSetup = await run([
+        "import { Code, GError } from 'gerror'",
+        "import { mockPreset } from 'wechaty-tck'",
+        'export default {',
+        '  ...mockPreset,',
+        "  name: 'Broken Precondition',",
+        "  findResponder: async () => { throw new GError('contactValidate() is not supported', { code: Code.Unimplemented }) },",
+        '}',
+      ].join('\n'), 'CONTACT-01')
+      assert.match(brokenSetup.output, /Verdict: FAIL/)
+      assert.match(brokenSetup.output, /Passed: 0 \| Failed: 1 \| Unsupported: 0 \| Not run: 0\n/)
+      assert.match(brokenSetup.output, /setup step findResponder failed: contactValidate\(\) is not supported/)
+      assert.deepEqual(brokenSetup.verdict.unsupported, [])
+    } finally {
+      fs.rmSync(tmpDir, { force: true, recursive: true })
+    }
+  })
+
+  test('CLI calls every adapter method on the adapter itself, so a class-based adapter keeps #private state', async (t) => {
+    if ('Deno' in globalThis) {
+      t.skip('execFile node CLI check runs under Node.js')
+      return
+    }
+    const pkgRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..')
+    const cli = path.join(pkgRoot, 'bin', 'wechaty-tck.ts')
+    // Each method reads a #private field, which throws a TypeError if the
+    // suites call it detached from the adapter.
+    const classConfig = [
+      "import { mockPreset } from 'wechaty-tck'",
+      'class PrivateAdapter {',
+      "  name = 'Private Class Adapter'",
+      '  timeoutSeconds = mockPreset.timeoutSeconds',
+      '  #preset = mockPreset',
+      '  createSession (options) { return this.#preset.createSession(options) }',
+      '  findResponder (bot) { return this.#preset.findResponder(bot) }',
+      '  findAccepter (bot) { return this.#preset.findAccepter(bot) }',
+      '  findDecliner (bot) { return this.#preset.findDecliner(bot) }',
+      '  findInitiator (bot) { return this.#preset.findInitiator(bot) }',
+      '  inviteToRoom (room, contact) { return this.#preset.inviteToRoom(room, contact) }',
+      '}',
+      'export default new PrivateAdapter()',
+    ].join('\n')
+    const output = await runNode(
+      [cli, '--config', '-', '--grep', 'MSG-TEXT-02|MSG-ACT-01|FRIEND-04|ROOM-'],
+      pkgRoot,
+      { stdin: classConfig, timeoutMs: 45_000 },
+    )
+    assert.match(output, /Verdict: PASS/)
+    assert.match(output, /Passed: 10 \| Failed: 0 \| Unsupported: 0 \| Not run: 0\n/)
   })
 
   test('createSession() failure rolls back PuppetMock, os.homedir, and tempHome cleanly', async () => {

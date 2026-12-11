@@ -1,6 +1,9 @@
 /**
- * Portable helpers for `wechaty-tck` suites: bounded watchdogs, `UnsupportedError`
- * skipping, and event waiters.
+ * Portable helpers for `wechaty-tck` suites: bounded watchdogs, the split
+ * between a test's setup and its own action (`setup()`, `skipIfUnsupported()`),
+ * and event waiters.
+ *
+ * `context.ts` imports this module, so it must never import `context.ts`.
  *
  * Why this module exists:
  * Keeps all TCK suites concise, free of leaked timers, and compatible across
@@ -10,12 +13,15 @@
 import { Code, GError } from 'gerror'
 import { types, type Contact, type Message, type Wechaty } from 'wechaty'
 
+import { unsupported } from './outcomes.ts'
 import type { WechatyTCKAdapter } from './types.ts'
 import { expectingErrors } from './unexpected-errors.ts'
 
 /**
- * Thrown by adapters or role lookups when a capability or role is unsupported;
- * caught by `skipIfUnsupported()` to call `t.skip()`.
+ * Thrown by an adapter when it does not offer the test's own action (for
+ * example `inviteToRoom`); `skipIfUnsupported()` records the test as
+ * "unsupported". Thrown from a setup step (a session or a role lookup), it
+ * fails the test instead: see {@link setup}.
  */
 export class UnsupportedError extends Error {
 
@@ -51,15 +57,18 @@ export async function withWatchdog<T> (
 }
 
 /**
- * Runs `fn`; if it throws `UnsupportedError` or a GError with
+ * Runs `fn`, the test body; if it throws `UnsupportedError` or a GError with
  * `Code.Unimplemented` (what `throwUnsupportedError()` throws, and what an
- * unimplemented RPC decodes to through puppet-service), marks
- * `t.skip(err.message)` instead of failing. It branches on the code, never on
- * message text, and reads the code through `GError.from()` so a GError from
- * any installed gerror copy counts.
+ * unimplemented RPC decodes to through puppet-service), records the test as
+ * "unsupported" (`./outcomes.ts`) and skips it instead of failing. It
+ * branches on the code, never on message text, and reads the code through
+ * `GError.from()` so a GError from any installed gerror copy counts.
+ *
+ * Only the test's own action may be unsupported: wrap its setup steps in
+ * {@link setup}, whose failures fail the test (RFC #3344 I2).
  */
 export async function skipIfUnsupported (
-  t: { skip: (message?: string) => void },
+  t: { name: string; skip: (message?: string) => void },
   fn: () => Promise<void>,
 ): Promise<void> {
   try {
@@ -69,10 +78,33 @@ export async function skipIfUnsupported (
     // installed gerror copy (a provider's own dependency) must skip too.
     const gerror = GError.from(err)
     if (err instanceof UnsupportedError || gerror.code === Code.Unimplemented) {
-      t.skip(gerror.message)
+      unsupported(t, gerror.message)
       return
     }
     throw err
+  }
+}
+
+/**
+ * Runs one setup step of a test: something the test needs but does not test,
+ * such as a session, a peer role or a room to invite into. Its failure fails
+ * the test, naming `step`, even when the provider answered `UNIMPLEMENTED`:
+ * a broken precondition is not an unsupported feature (RFC #3344 I2). It
+ * rejects with `FAILED_PRECONDITION`, whose `cause` is the original error, so
+ * {@link skipIfUnsupported} cannot mistake it for the test's own action.
+ *
+ * An `UnsupportedError` fails here too: a session or a mandatory role can't
+ * be unsupported, and an adapter without an optional peer leaves its finder
+ * unset, which the suites report as "not run (missing peer)".
+ */
+export async function setup<T> (step: string, fn: () => Promise<T>): Promise<T> {
+  try {
+    return await fn()
+  } catch (err) {
+    throw new GError(`setup step ${step} failed: ${GError.from(err).message}`, {
+      cause: err,
+      code: Code.FailedPrecondition,
+    })
   }
 }
 

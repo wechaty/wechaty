@@ -39,14 +39,14 @@ export class TCKUsageError extends Error {
 /** Help text printed by `--help`. Keep it in step with the README's CLI section. */
 export const USAGE = `Usage: wechaty-tck [options]
 
-Run the Wechaty TCK suites against a puppet adapter and print a scorecard.
+Run the Wechaty TCK suites against a puppet adapter and print a PASS or FAIL verdict.
 Without --config, the suites run against the built-in mock preset.
 
 Options:
   --config <path|->  Load the adapter from a module's default export,
                      or from stdin with "-"
   --grep <regex>     Run only tests whose names match <regex>
-  --json <path>      Also write the scorecard as JSON to <path>
+  --json <path>      Also write the verdict and its counts as JSON to <path>
   --preset <name>    Print the "mock" or "service" preset config and exit
   -h, --help         Show this help and exit
   --version          Show the version and exit
@@ -57,9 +57,10 @@ Examples:
   wechaty-tck --config ./tck.config.ts --grep AUTH --json ./scorecard.json
 
 Exit codes:
-  0  every selected test passed and the bot emitted no unexpected error
-  1  a test failed, the bot emitted an unexpected error, no test ran,
-     or the run could not complete
+  0  PASS: every selected test ran and passed (or is unsupported), and
+     the bot emitted no unexpected error
+  1  FAIL: a test failed or did not run, the bot emitted an unexpected
+     error, no test ran, or the run could not complete
   2  invalid command-line arguments
 `
 

@@ -19,7 +19,7 @@ npx wechaty-tck --preset service
 # Pipe Preset 2 (PuppetService -> background PuppetServer + PuppetMock) into stdin
 npx wechaty-tck --preset service | npx wechaty-tck --config -
 
-# Custom adapter config with test filter and JSON scorecard output
+# Custom adapter config with test filter and JSON verdict output
 npx wechaty-tck --config ./tck.config.ts --grep "AUTH" --json ./scorecard.json
 ```
 
@@ -28,28 +28,32 @@ npx wechaty-tck --config ./tck.config.ts --grep "AUTH" --json ./scorecard.json
 - `--preset <mock|service>`: Prints a standalone preset config (`mock` or `service`) to `stdout` and exits `0` so you can inspect, save, or pipe it into `--config -`. It cannot be combined with `--config`, `--grep`, or `--json`.
 - `--config <path | ->`: Path to a module whose default export implements `WechatyTCKAdapter`, or `-` to read the config module from `stdin` (cannot be combined with `--preset`).
 - `--grep <regex>`: Regular expression passed to `node:test` `testNamePatterns` to filter tests. Exits non-zero if no tests match.
-- `--json <path>`: Writes the JSON scorecard (`adapter`, `passed`, `failed`, `skipped`, `passRatio`, `unexpectedErrors`) to `<path>`.
+- `--json <path>`: Writes the verdict as JSON (`adapter`, `profile`, `grep` when given, `verdict`, `passed`, `failed`, `unsupported: [{ test, reason }]`, `notRun: [{ test, cause, detail }]`, `unexpectedErrors`) to `<path>`.
 - `-h`, `--help`: Prints usage to `stdout` and exits `0` without running any suite.
 - `--version`: Prints the package version and exits `0`.
 
 Unknown options, positional arguments, missing values, and conflicting options
 are usage errors: the CLI prints the reason to `stderr` and exits `2` without
 running any suite, so a mistyped `--config` never falls back to the mock preset.
-A run exits `1` when a test fails, the bot emits an unexpected error, no test runs, or the run cannot complete.
+A run exits `0` only for a `PASS` verdict, and `1` for `FAIL`: a test failed or did not run, the bot emitted an unexpected error, no test ran, or the run could not complete.
 
-### Scorecard Semantics
+### Verdict
+
+The run ends with one verdict, `PASS` or `FAIL`, over a named profile ([RFC #3344](https://github.com/wechaty/wechaty/issues/3344) I1). `PASS` means every test in the profile ran and passed; there is no pass ratio. Until adapters can declare capabilities out of scope (I3), the profile is always `full`, narrowed only by `--grep`. The line beneath the verdict counts four outcome categories (I2), and each skipped test is listed with its reason:
 
 - `Passed`: Tests that ran and passed.
-- `Failed`: Tests or suite hooks that failed.
-- `Skipped (Unsupported)`: Tests skipped via `UnsupportedError` or missing optional adapter roles/capabilities.
-- `Pass Ratio`: `passed / (passed + failed)` (skipped unsupported tests are excluded from the denominator).
+- `Failed`: Tests or suite hooks that failed, including a setup step that failed. A broken precondition (a session, a peer role, a room to invite into) fails the test even when the provider answered `UNIMPLEMENTED`; it is not an unsupported feature. A `say()` or `publish()` that returns nothing also fails.
+- `Unsupported`: The provider answered `UNIMPLEMENTED` for the test's own action, or the adapter threw `UnsupportedError`. It does not fail the verdict until I3 replaces it with declarations.
+- `Not run`: The test could not start, and the line names why: an `adapter option` (for example `inviteToRoom not configured`), a `missing peer` (for example `findAccepter not configured`), or a `harness constraint` (for example a `sharedBot` that cannot be stopped). A test that did not run fails the verdict.
 - `Unexpected bot errors`: bot `error` events that no test captured, grouped by GError code and message (`unexpectedErrors: { count, groups: [{ code, codeName, message, count }] }` in the JSON). Errors a test captures on purpose (`captureBotError()`) are not counted, and neither are errors emitted before the adapter's `createSession()` resolves. Any of them fails the run (exit `1`, [wechaty/wechaty#3315](https://github.com/wechaty/wechaty/issues/3315) C1); the groups say which errors, not which test.
+
+The output format is not stable until I3 lands.
 
 ## Writing an Adapter
 
 Implement `WechatyTCKAdapter` (`src/types.ts`):
 
 - `name`, `timeoutSeconds`, `createSession({ autoLogin })`
-- `findResponder(bot)` (required) and optional `findAccepter`, `findDecliner`, `findInitiator`, `friendSearchTarget`, `inboundFriendTarget`, `inviteToRoom`
-- `inviteToRoom(room, contact)` makes the bot send `contact` an invitation to `room` that the invitee accepts or declines; it must never add the contact directly. `ROOM-INV-01..02` are skipped without it. The built-in presets implement it with the Puppet SPI's invite-only `roomAdd(roomId, contactId, true)`; in their simulated world Anna accepts invitations and Dave ignores them.
+- `findResponder(bot)` (required) and optional `findAccepter`, `findDecliner`, `findInitiator`, `friendSearchTarget`, `inboundFriendTarget`, `inviteToRoom`. Leave an optional peer's finder unset when the adapter has no such peer: the tests that need it are then "not run (missing peer)". A finder that throws, even `UnsupportedError`, fails those tests as a broken setup step. The suites call every adapter method on the adapter itself, so class-based adapters keep `this` and `#private` state.
+- `inviteToRoom(room, contact)` makes the bot send `contact` an invitation to `room` that the invitee accepts or declines; it must never add the contact directly. `ROOM-INV-01..02` are not run without it, which fails the verdict. The built-in presets implement it with the Puppet SPI's invite-only `roomAdd(roomId, contactId, true)`; in their simulated world Anna accepts invitations and Dave ignores them.
 - Optional `onPrompt(prompt, bot)` for human-in-the-loop runs, `sharedBot` / `readOnlyProfile` flags, and `teardown()`

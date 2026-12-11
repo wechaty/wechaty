@@ -38,7 +38,7 @@ export interface WechatyTCKSession extends AsyncDisposable {
  * Adapter configuring `wechaty-tck` for a specific `Puppet` / Wechaty setup.
  */
 export interface WechatyTCKAdapter {
-  /** Human-readable adapter name printed in the Scorecard. */
+  /** Human-readable adapter name printed with the verdict. */
   name: string
   /** Global timeout in seconds per `act()` step. */
   timeoutSeconds: number
@@ -48,7 +48,7 @@ export interface WechatyTCKAdapter {
   teardown?: () => Promise<void> | void
   /** Optional prompt handler for human-in-the-loop runs (write to `stderr` or diagnostic). */
   onPrompt?: (prompt: string, bot: Wechaty) => Promise<void> | void
-  /** Set true when the adapter reuses one shared bot across suites (skips `AUTH-03` `bot.stop()`). */
+  /** Set true when the adapter reuses one shared bot across suites (`AUTH-03`, which calls `bot.stop()`, is then not run). */
   sharedBot?: boolean
   /** Set true when the account profile cannot be mutated (skips `AUTH-02` name write). */
   readOnlyProfile?: boolean
@@ -75,7 +75,7 @@ export interface WechatyTCKAdapter {
    * Must send an invitation that the invitee accepts or declines (the accepter
    * joins, the decliner does not), never add the contact directly. Resolves
    * once the invitation is sent; the suites wait for `room-join` themselves.
-   * Without it both tests are skipped.
+   * Without it both tests are not run, which fails the verdict.
    */
   inviteToRoom?: (room: Room, contact: Contact) => Promise<void>
 }
