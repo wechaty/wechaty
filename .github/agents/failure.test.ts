@@ -2,7 +2,7 @@
  * Runtime adapters own publication and authentication; this suite covers formatting and safe links. */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { failureNotice } from './failure.ts'
+import { failureNotice, workflowRestrictionNotice } from './failure.ts'
 
 const execution = 'https://github.com/wechaty/wechaty/actions/runs/123/attempts/1'
 test('failure notice identifies the configured agent, stage and status', () => {
@@ -25,4 +25,13 @@ test('failure notice rejects noncanonical or sensitive links', () => {
 })
 test('failure notice rejects unsafe identity text', () => {
   assert.throws(() => failureNotice('@claude', 'execution', execution), /Invalid agent identity/)
+})
+
+test('workflow restriction notice attributes uncertainty to infrastructure', () => {
+  const notice = workflowRestrictionNotice(execution)
+  assert.ok(notice.includes('Review not confirmed'))
+  assert.ok(notice.includes('Anthropic requires identical workflow definitions'))
+  assert.ok(notice.includes(execution))
+  assert.ok(notice.endsWith('GitHub Actions (infrastructure notification for Claude)'))
+  assert.throws(() => workflowRestrictionNotice('not-a-url'), /Invalid execution link/)
 })

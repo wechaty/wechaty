@@ -16,3 +16,9 @@ export function failureNotice(identity: string, stage: 'setup' | 'execution', ex
   if (!/^[\p{L}\p{N} ⚡🧠_-]{1,80}$/u.test(identity)) throw new Error('Invalid agent identity')
   return `**${identity} — Execution failed ⚠️**\n\nStatus: Incomplete (task completion is not confirmed).\n\nFailure stage: ${stage}. No automatic retry was attempted.\n\n[Execution logs](${url.href})\n\n— ${identity}`
 }
+
+/** Reports an expected workflow-policy restriction, without claiming an observed model failure. */
+export function workflowRestrictionNotice(execution: string): string {
+  const link = failureNotice('Claude', 'execution', execution)
+  return '**Claude — Review not confirmed ⏭️**\n\nThe PR workflow differs from the default-branch workflow. Anthropic requires identical workflow definitions; Claude may have skipped execution under this policy. Review completion is not confirmed. No automatic retry was attempted.\n\n' + link.slice(link.indexOf('[Execution logs]')).replace(/\n\n— Claude$/, '\n\n— GitHub Actions (infrastructure notification for Claude)')
+}
