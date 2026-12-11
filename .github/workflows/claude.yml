@@ -14,27 +14,12 @@ on:
 
 jobs:
   interactive:
-    # Trusted human commands only. Action also checks actual write access.
-    # Experimental start-of-comment @claude trigger with command boundary.
+    # Coarse mention prefilter; exact lexical match and human grants checked before execution.
     if: >-
-      (github.event_name == 'issue_comment' &&
-       github.event.comment.user.type != 'Bot' &&
-       (github.event.comment.author_association == 'OWNER' ||
-        github.event.comment.author_association == 'MEMBER' ||
-        github.event.comment.author_association == 'COLLABORATOR') &&
-       (github.event.comment.body == '@claude' || startsWith(github.event.comment.body, '@claude ') || startsWith(github.event.comment.body, format('@claude{0}', fromJSON('"\n"'))) || startsWith(github.event.comment.body, format('@claude{0}', fromJSON('"\r\n"'))))) ||
-      (github.event_name == 'pull_request_review_comment' &&
-       github.event.comment.user.type != 'Bot' &&
-       (github.event.comment.author_association == 'OWNER' ||
-        github.event.comment.author_association == 'MEMBER' ||
-        github.event.comment.author_association == 'COLLABORATOR') &&
-       (github.event.comment.body == '@claude' || startsWith(github.event.comment.body, '@claude ') || startsWith(github.event.comment.body, format('@claude{0}', fromJSON('"\n"'))) || startsWith(github.event.comment.body, format('@claude{0}', fromJSON('"\r\n"'))))) ||
-      (github.event_name == 'pull_request_review' &&
-       github.event.review.user.type != 'Bot' &&
-       (github.event.review.author_association == 'OWNER' ||
-        github.event.review.author_association == 'MEMBER' ||
-        github.event.review.author_association == 'COLLABORATOR') &&
-       (github.event.review.body == '@claude' || startsWith(github.event.review.body, '@claude ') || startsWith(github.event.review.body, format('@claude{0}', fromJSON('"\n"'))) || startsWith(github.event.review.body, format('@claude{0}', fromJSON('"\r\n"')))))
+      (github.event_name == 'issue_comment' || github.event_name == 'pull_request_review_comment' || github.event_name == 'pull_request_review') &&
+      github.event.sender.type == 'User' &&
+      (github.event.comment.user.type == 'User' || github.event.review.user.type == 'User') &&
+      contains(github.event.comment.body || github.event.review.body, '@claude')
     # Serialize human-directed tasks for the same issue/PR.
     # GitHub queue:max holds up to 100 pending jobs; overflow is canceled.
     concurrency:
@@ -47,7 +32,25 @@ jobs:
     # The separately issued Claude App token has its own permission ceiling.
     permissions: write-all
     steps:
+      - name: Checkout trusted authorization code
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+
+      - name: Authorize exact mention
+        id: context
+        uses: actions/github-script@v8
+        env:
+          MENTION: '@claude'
+        with:
+          script: |
+            const { pathToFileURL } = await import('node:url')
+            const { authorize } = await import(pathToFileURL(process.env.GITHUB_WORKSPACE + '/.github/actions/silicon/authorize.ts').href)
+            await authorize({ github, context, core, env: process.env })
+
       - name: Reject untrusted PR code
+        if: steps.context.outputs.authorized == 'true'
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -63,23 +66,26 @@ jobs:
           fi
 
       - name: Checkout repository
+        if: steps.context.outputs.authorized == 'true'
         uses: actions/checkout@v5
         with:
           fetch-depth: 0
           persist-credentials: false
 
       - name: Set up Node.js
+        if: steps.context.outputs.authorized == 'true'
         uses: actions/setup-node@v5
         with:
           node-version: '26'
 
       - name: Set up Deno
+        if: steps.context.outputs.authorized == 'true'
         uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
 
       - name: React to the triggering issue comment 👀
-        if: github.event_name == 'issue_comment' && !github.event.issue.pull_request
+        if: steps.context.outputs.authorized == 'true' && github.event_name == 'issue_comment' && !github.event.issue.pull_request
         id: issue-eyes
         continue-on-error: true
         shell: bash
@@ -93,11 +99,13 @@ jobs:
           bash "$script" start
 
       - name: Pull GitHub MCP server image
+        if: steps.context.outputs.authorized == 'true'
         continue-on-error: true
         shell: bash
         run: timeout --kill-after=5s 3m docker pull ghcr.io/github/github-mcp-server:latest >/dev/null
 
       - name: Claude interactive agent
+        if: steps.context.outputs.authorized == 'true'
         id: claude
         uses: anthropics/claude-code-action@v1
         with:
@@ -121,6 +129,8 @@ jobs:
 
             Follow AGENTS.md as a Core Engineer. Read the full context, determine the request's intent, and own its outcome. For coding tasks, push changes to the appropriate PR or new issue branch. For reviews, follow the review completion contract in AGENTS.md.
             Execution link: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}/attempts/${{ github.run_attempt }}
+
+            Interpret the complete original message. A mention may be a direct request or merely a reference; if no task is addressed to you, do not invent work.
 
             Complete the request below:
 
