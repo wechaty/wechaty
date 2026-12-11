@@ -52,6 +52,7 @@ jobs:
             await authorize({ github, context, core, env: process.env })
 
       - name: Reject untrusted PR code
+        id: trusted-pr
         if: steps.context.outputs.authorized == 'true'
         shell: bash
         env:
@@ -152,6 +153,27 @@ jobs:
             Task/focus: ${{ steps.context.outputs.task }}
 
 
+      - name: Report unsuccessful Claude execution
+        if: failure() && steps.context.outputs.authorized == 'true' && steps.trusted-pr.outcome == 'success'
+        continue-on-error: true
+        uses: actions/github-script@v8
+        env:
+          FAILURE_STAGE: ${{ steps.claude.outcome == 'failure' && 'execution' || 'setup' }}
+          TARGET_NUMBER: ${{ github.event.issue.number || github.event.pull_request.number }}
+        with:
+          script: |
+            const source = await github.rest.repos.getContent({ ...context.repo, path: '.github/agents/failure.ts', ref: context.payload.repository.default_branch })
+            if (source.data.type !== 'file' || source.data.encoding !== 'base64') throw new Error('Trusted failure formatter unavailable')
+            const { stripTypeScriptTypes } = await import('node:module')
+            const js = stripTypeScriptTypes(Buffer.from(source.data.content, 'base64').toString('utf8'))
+            const { failureNotice } = await import('data:text/javascript;base64,' + Buffer.from(js).toString('base64'))
+            const number = Number(process.env.TARGET_NUMBER)
+            if (!Number.isSafeInteger(number) || number <= 0) throw new Error('Invalid failure target')
+            const execution = `https://github.com/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}/attempts/${process.env.GITHUB_RUN_ATTEMPT}`
+            const body = failureNotice('Claude', process.env.FAILURE_STAGE, execution, 'workflow')
+            const attributed = body.endsWith('— Claude') ? body.slice(0, -'— Claude'.length) + '— GitHub Actions (infrastructure notification for Claude)' : body
+            await github.rest.issues.createComment({ ...context.repo, issue_number: number, body: attributed })
+
   review:
     # Single automatic reviewer. Draft PRs wait until ready_for_review.
     # Never execute a subscription-authenticated review on fork PR code.
@@ -249,3 +271,42 @@ jobs:
             Original HEAD: ${{ github.event.pull_request.head.sha }}
             Original BASE: ${{ github.event.pull_request.base.sha }}
             Execution: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}/attempts/${{ github.run_attempt }}
+
+      - name: Report unsuccessful Claude execution
+        if: failure()
+        continue-on-error: true
+        uses: actions/github-script@v8
+        env:
+          FAILURE_STAGE: ${{ steps.claude.outcome == 'failure' && 'execution' || 'setup' }}
+          TARGET_NUMBER: ${{ github.event.issue.number || github.event.pull_request.number }}
+        with:
+          script: |
+            const source = await github.rest.repos.getContent({ ...context.repo, path: '.github/agents/failure.ts', ref: context.payload.repository.default_branch })
+            if (source.data.type !== 'file' || source.data.encoding !== 'base64') throw new Error('Trusted failure formatter unavailable')
+            const { stripTypeScriptTypes } = await import('node:module')
+            const js = stripTypeScriptTypes(Buffer.from(source.data.content, 'base64').toString('utf8'))
+            const { failureNotice } = await import('data:text/javascript;base64,' + Buffer.from(js).toString('base64'))
+            const number = Number(process.env.TARGET_NUMBER)
+            if (!Number.isSafeInteger(number) || number <= 0) throw new Error('Invalid failure target')
+            const execution = `https://github.com/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}/attempts/${process.env.GITHUB_RUN_ATTEMPT}`
+            const body = failureNotice('Claude', process.env.FAILURE_STAGE, execution, 'workflow')
+            const attributed = body.endsWith('— Claude') ? body.slice(0, -'— Claude'.length) + '— GitHub Actions (infrastructure notification for Claude)' : body
+            await github.rest.issues.createComment({ ...context.repo, issue_number: number, body: attributed })
+      - name: Report workflow validation restriction
+        if: success() && steps.claude.outcome == 'success' && steps.claude.outputs.conclusion != 'success'
+        continue-on-error: true
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const source = await github.rest.repos.getContent({ ...context.repo, path: '.github/agents/failure.ts', ref: context.payload.repository.default_branch })
+            if (source.data.type !== 'file' || source.data.encoding !== 'base64') throw new Error('Trusted failure formatter unavailable')
+            const { stripTypeScriptTypes } = await import('node:module')
+            const js = stripTypeScriptTypes(Buffer.from(source.data.content, 'base64').toString('utf8'))
+            const { workflowRestrictionNotice } = await import('data:text/javascript;base64,' + Buffer.from(js).toString('base64'))
+            const path = '.github/workflows/claude.yml'
+            const pr = context.payload.pull_request
+            const get = async ref => (await github.rest.repos.getContent({ ...context.repo, path, ref })).data
+            const [candidate, trusted] = await Promise.all([get(context.sha), get(context.payload.repository.default_branch)])
+            if (candidate.sha === trusted.sha) return
+            const execution = `https://github.com/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}/attempts/${process.env.GITHUB_RUN_ATTEMPT}`
+            await github.rest.issues.createComment({ ...context.repo, issue_number: pr.number, body: typeof workflowRestrictionNotice === 'function' ? workflowRestrictionNotice(execution) : '**Claude — Review not confirmed ⏭️**\n\nThe PR workflow differs from the default branch. Anthropic requires identical workflow definitions; Claude may have skipped execution. Review completion is not confirmed. No automatic retry was attempted.\n\n[Execution logs](' + execution + ')\n\n— GitHub Actions (infrastructure notification for Claude)' })
