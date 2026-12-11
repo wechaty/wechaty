@@ -91,4 +91,25 @@ runs:
         BASE_SHA: ${{ steps.context.outputs.base }}
         MCP_IMAGE: ${{ steps.prepare.outputs.mcp-image }}
       run: bash "$ACTION_PATH/run.sh"
-
+    - name: Report unsuccessful agent execution
+      if: failure() && steps.context.outputs.authorized == 'true' && steps.app-token.outcome == 'success'
+      continue-on-error: true
+      uses: actions/github-script@v8
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+        AGENT_NAME: ${{ inputs.agent-name }}
+        FAILURE_STAGE: ${{ steps.agent.outcome == 'failure' && 'execution' || 'setup' }}
+        TARGET_URL: ${{ steps.context.outputs.target_url }}
+      with:
+        github-token: ${{ steps.app-token.outputs.token }}
+        script: |
+          const { pathToFileURL } = await import('node:url')
+          const { failureNotice } = await import(pathToFileURL(`${process.env.ACTION_PATH}/../../agents/failure.ts`).href)
+          const target = new URL(process.env.TARGET_URL)
+          const prefix = '/' + context.repo.owner + '/' + context.repo.repo + '/'
+          if (target.origin !== 'https://github.com' || !target.pathname.startsWith(prefix)) throw new Error('Invalid failure target')
+          const match = /^(?:issues|pull)\/(\d+)$/.exec(target.pathname.slice(prefix.length))
+          if (!match) throw new Error('Invalid failure target')
+          const execution = `https://github.com/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}/attempts/${process.env.GITHUB_RUN_ATTEMPT}`
+          const body = failureNotice(process.env.AGENT_NAME, process.env.FAILURE_STAGE, execution)
+          await github.rest.issues.createComment({ ...context.repo, issue_number: Number(match[1]), body })
