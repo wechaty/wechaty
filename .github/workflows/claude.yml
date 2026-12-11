@@ -121,9 +121,9 @@ jobs:
         shell: bash
         run: timeout --kill-after=5s 3m docker pull ghcr.io/github/github-mcp-server:latest >/dev/null
 
-      - name: Prepare optional AgentFS worktree
+      - name: Prepare mandatory AgentFS worktree
         if: steps.context.outputs.authorized == 'true'
-        continue-on-error: true
+        id: agentfs
         run: node .github/agents/agentfs.ts
 
       - name: Claude interactive agent
@@ -157,6 +157,10 @@ jobs:
 
             Task/focus: ${{ steps.context.outputs.task }}
 
+
+      - name: Verify AgentFS persistence
+        if: always() && steps.agentfs.outcome == 'success'
+        run: node .github/agents/agentfs-check.ts
 
       - name: Report unsuccessful Claude execution
         if: failure() && steps.context.outputs.authorized == 'true' && steps.trusted-pr.outcome == 'success'
@@ -248,8 +252,8 @@ jobs:
         shell: bash
         run: timeout --kill-after=5s 3m docker pull ghcr.io/github/github-mcp-server:latest >/dev/null
 
-      - name: Prepare optional AgentFS worktree
-        continue-on-error: true
+      - name: Prepare mandatory AgentFS worktree
+        id: agentfs
         run: node .github/agents/agentfs.ts
 
       - name: Claude PR review
@@ -279,6 +283,10 @@ jobs:
             Original HEAD: ${{ github.event.pull_request.head.sha }}
             Original BASE: ${{ github.event.pull_request.base.sha }}
             Execution: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}/attempts/${{ github.run_attempt }}
+
+      - name: Verify AgentFS persistence
+        if: always() && steps.agentfs.outcome == 'success'
+        run: node .github/agents/agentfs-check.ts
 
       - name: Report unsuccessful Claude execution
         if: failure()

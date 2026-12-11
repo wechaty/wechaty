@@ -1,9 +1,9 @@
-/** Prepares optional persistent agent memory without managing its contents or credentials. */
+/** Prepares mandatory persistent agent memory without managing its contents or credentials. */
 import { execFileSync } from 'node:child_process'
 import { appendFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
-/** Fetches the public AgentFS branch and creates a sibling worktree. Failure is nonfatal. */
+/** Fetches the public AgentFS branch and creates a sibling worktree. Failure blocks agent execution. */
 function prepare(): void {
   const workspace = process.env.GITHUB_WORKSPACE
   const envFile = process.env.GITHUB_ENV
@@ -15,8 +15,4 @@ function prepare(): void {
   appendFileSync(envFile, 'AGENTFS_PATH=' + path + '\n')
 }
 
-try {
-  prepare()
-} catch {
-  console.log('::warning::AgentFS unavailable; continue without persistent memory.')
-}
+prepare()

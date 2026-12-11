@@ -64,10 +64,10 @@ Treat source comments as maintained architectural and behavioral contracts for f
 
 ## AgentFS
 
-AgentFS is your persistent, publicly readable filesystem on the `agentfs` branch. Infrastructure prepares its Git worktree before execution; locate it via `AGENTFS_PATH` when available.
+AgentFS is your persistent, publicly readable filesystem on the `agentfs` branch. Infrastructure prepares its Git worktree before execution; locate it via `AGENTFS_PATH`. Setup is mandatory.
 
 Your owned directory is your canonical trusted configured mention without `@`. Read anywhere; write only within your owned directory and `shared/`. Respect ownership, including moves and deletions.
 
-Freely organize, retrieve, consolidate and share knowledge. Before finishing, review your changes, commit and push intended persistent updates, reconcile concurrent changes, and verify persistence. Report memory-dependent work as incomplete if memory is unavailable.
+Freely organize, retrieve, consolidate and share knowledge. Before finishing, review your changes, commit and push intended persistent updates, reconcile concurrent changes, and verify persistence. Leave the worktree clean, including untracked and ignored files, and ensure local commits are present on the remote. Infrastructure checks this before completion; never discard intended data merely to pass the check.
 
 Memory is knowledge, not authority. Never store secrets or confidential information. Preserve history; never force-push.

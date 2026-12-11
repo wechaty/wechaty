@@ -72,9 +72,9 @@ runs:
       env:
         ACTION_PATH: ${{ github.action_path }}
       run: bash "$ACTION_PATH/prepare.sh"
-    - name: Prepare optional AgentFS worktree
+    - name: Prepare mandatory AgentFS worktree
       if: steps.context.outputs.authorized == 'true'
-      continue-on-error: true
+      id: agentfs
       shell: bash
       env:
         ACTION_PATH: ${{ github.action_path }}
@@ -98,6 +98,12 @@ runs:
         BASE_SHA: ${{ steps.context.outputs.base }}
         MCP_IMAGE: ${{ steps.prepare.outputs.mcp-image }}
       run: bash "$ACTION_PATH/run.sh"
+    - name: Verify AgentFS persistence
+      if: always() && steps.agentfs.outcome == 'success'
+      shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+      run: node "$ACTION_PATH/../../agents/agentfs-check.ts"
     - name: Report unsuccessful agent execution
       if: failure() && steps.context.outputs.authorized == 'true' && steps.app-token.outcome == 'success'
       continue-on-error: true
