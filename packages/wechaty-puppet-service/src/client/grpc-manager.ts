@@ -496,7 +496,8 @@ class GrpcManager extends EventEmitter implements Lifecycle {
     const transport = createGrpcTransport({
       baseUrl,
       // Every call gets a finite deadline unless it opts out with
-      // `timeoutMs: 0`: the event stream, file transfers and the remote start.
+      // `timeoutMs: 0`: the event stream, calls that carry a file (see
+      // `FILE_CALL` in puppet-service.ts) and the remote start.
       // Connect aborts a call at once for a default of 0, so 0 means none.
       defaultTimeoutMs: (this.options.callTimeoutMs ?? DEFAULT_CALL_TIMEOUT_MS) || undefined,
       sessionManager: this.sessionManager,

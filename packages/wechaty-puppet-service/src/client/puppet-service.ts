@@ -36,6 +36,13 @@ import {
 import { PayloadStore } from './payload-store.ts'
 import { millisecondsFromTimestamp } from '../pure-functions/timestamp.ts'
 
+/**
+ * Call options for an RPC whose duration follows a file's size: the service
+ * fetches, stores or sends the file before it answers. Like `upload` and
+ * `download`, it opts out of `callTimeoutMs` instead of failing a large file.
+ */
+const FILE_CALL = { timeoutMs: 0 } as const
+
 export type PuppetServiceOptions = PUPPET.PuppetOptions & {
   authority?     : string
   /** Optional clock for deterministic reconnect backoff and stop-timeout testing. */
@@ -47,7 +54,8 @@ export type PuppetServiceOptions = PUPPET.PuppetOptions & {
    * 60 000; `0` disables it). A call still running at the deadline rejects
    * with `DEADLINE_EXCEEDED`, which means the outcome is unknown: a write may
    * still have taken effect, so retrying it can repeat it (RFC #3353 D2, D3).
-   * It does not bound the event stream, file uploads and downloads, or the
+   * It does not bound the event stream, the calls that carry a file (avatars,
+   * message files and images, file sends, uploads and downloads), or the
    * remote `start`, whose own lifecycle bounds it.
    */
   callTimeoutMs? : number
@@ -492,10 +500,10 @@ class PuppetService extends PUPPET.Puppet {
     log.verbose('PuppetService', 'contactAvatar(%s, %s)', contactId, fileBox)
     if (fileBox) {
       const serialized = await this.serializeFileBox(fileBox)
-      await this.grpcManager.client.contactAvatar({ id: contactId, fileBox: serialized })
+      await this.grpcManager.client.contactAvatar({ id: contactId, fileBox: serialized }, FILE_CALL)
       return
     }
-    const response = await this.grpcManager.client.contactAvatar({ id: contactId })
+    const response = await this.grpcManager.client.contactAvatar({ id: contactId }, FILE_CALL)
     return this.FileBoxUuid.fromJSON(response.fileBox)
   }
 
@@ -552,13 +560,13 @@ class PuppetService extends PUPPET.Puppet {
 
   override async messageFile (messageId: string): Promise<FileBoxInterface> {
     log.verbose('PuppetService', 'messageFile(%s)', messageId)
-    const response = await this.grpcManager.client.messageFile({ id: messageId })
+    const response = await this.grpcManager.client.messageFile({ id: messageId }, FILE_CALL)
     return this.FileBoxUuid.fromJSON(response.fileBox)
   }
 
   override async messageImage (messageId: string, imageType: PUPPET.types.Image): Promise<FileBoxInterface> {
     log.verbose('PuppetService', 'messageImage(%s, %s)', messageId, imageType)
-    const response = await this.grpcManager.client.messageImage({ id: messageId, type: imageType })
+    const response = await this.grpcManager.client.messageImage({ id: messageId, type: imageType }, FILE_CALL)
     return this.FileBoxUuid.fromJSON(response.fileBox)
   }
 
@@ -577,7 +585,7 @@ class PuppetService extends PUPPET.Puppet {
   override async messageSendFile (conversationId: string, file: FileBoxInterface): Promise<void | string> {
     log.verbose('PuppetService', 'messageSendFile(%s, %s)', conversationId, file)
     const serialized = await this.serializeFileBox(file)
-    const response = await this.grpcManager.client.messageSendFile({ conversationId, fileBox: serialized })
+    const response = await this.grpcManager.client.messageSendFile({ conversationId, fileBox: serialized }, FILE_CALL)
     return response.id || undefined
   }
 
@@ -696,7 +704,7 @@ class PuppetService extends PUPPET.Puppet {
 
   override async roomAvatar (roomId: string): Promise<FileBoxInterface> {
     log.verbose('PuppetService', 'roomAvatar(%s)', roomId)
-    const res = await this.grpcManager.client.roomAvatar({ id: roomId })
+    const res = await this.grpcManager.client.roomAvatar({ id: roomId }, FILE_CALL)
     return this.FileBoxUuid.fromJSON(res.fileBox)
   }
 

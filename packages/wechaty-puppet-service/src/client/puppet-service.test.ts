@@ -10,6 +10,7 @@ import { freePort } from '../../tests/fixtures/free-port.ts'
 import { useTempHome } from '../../tests/fixtures/temp-home.ts'
 
 import { PuppetMock } from 'wechaty-puppet-mock'
+import { FileBox } from 'file-box'
 
 import { PuppetService } from './puppet-service.ts'
 import { PuppetServer } from '../mod.ts'
@@ -235,7 +236,7 @@ test('PuppetService.ding() throws FAILED_PRECONDITION before start()', { timeout
 })
 
 
-test('PuppetService: a call past callTimeoutMs rejects DEADLINE_EXCEEDED, while the event stream outlives it', { timeout: 10_000 }, async t => {
+test('PuppetService: a call past callTimeoutMs rejects DEADLINE_EXCEEDED, while the event stream and file calls outlive it', { timeout: 10_000 }, async t => {
   const token = `insecure_${crypto.randomUUID()}`
   const endpoint = `127.0.0.1:${await freePort()}`
   const { mock, server, service } = useServiceFixture(t, endpoint, token, { callTimeoutMs: 200 })
@@ -252,6 +253,13 @@ test('PuppetService: a call past callTimeoutMs rejects DEADLINE_EXCEEDED, while 
   } finally {
     release()
   }
+
+  // A call that carries a file may outlast the deadline: its time follows the file.
+  mock.messageFile = async () => {
+    await new Promise(resolve => setTimeout(resolve, 400))
+    return FileBox.fromBase64(btoa('hello'), 'hello.txt')
+  }
+  assert.equal((await service.messageFile('message-id')).name, 'hello.txt', 'a file call has no call deadline')
 
   // The stream has now been open far longer than 200 ms and still delivers.
   await new Promise(resolve => setTimeout(resolve, 300))
