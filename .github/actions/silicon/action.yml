@@ -102,7 +102,7 @@ runs:
         MCP_IMAGE: ${{ steps.prepare.outputs.mcp-image }}
       run: bash "$ACTION_PATH/run.sh"
     - name: Verify AgentFS persistence
-      if: '!cancelled() && steps.agentfs.outcome == \'success\''
+      if: ${{ !cancelled() && steps.agentfs.outcome == 'success' }}
       id: agentfs-verify
       shell: bash
       env:
