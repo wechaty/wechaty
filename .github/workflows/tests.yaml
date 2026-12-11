@@ -45,7 +45,7 @@ jobs:
             (f.startsWith('.github/workflows/') && f !== '.github/workflows/tests.yaml')
           )
           const touchesSilicon = files.some((f) =>
-            f.startsWith('.github/actions/silicon/') || f === '.github/workflows/silicon-huan.yml'
+            f.startsWith('.github/agents/') || f.startsWith('.github/actions/silicon/') || f === '.github/workflows/silicon-huan.yml'
           )
           fs.appendFileSync(
             process.env.GITHUB_OUTPUT,
@@ -138,7 +138,7 @@ jobs:
         run: env -i PATH="$PATH" HOME="$HOME" CI="${CI:-}" deno test --no-check --allow-read=.,/tmp --allow-write=/tmp --allow-env=TMPDIR,TMP,TEMP --allow-run=git scripts
       - name: Silicon Deno tests
         if: needs.changes.outputs.silicon == 'true'
-        run: env -i PATH="$PATH" HOME="$HOME" CI="${CI:-}" deno test --no-check .github/actions/silicon/authorize.test.ts
+        run: env -i PATH="$PATH" HOME="$HOME" CI="${CI:-}" deno test --no-check .github/agents/*.test.ts
       - name: Deno workspace tests with native coverage
         if: needs.changes.outputs.full == 'true'
         run: npm run coverage:deno

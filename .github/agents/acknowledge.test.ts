@@ -1,0 +1,14 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { reactionRoute } from './acknowledge.ts'
+
+test('native reaction targets', () => {
+  assert.equal(reactionRoute('issues', { issue: { number: 12 } }), '/issues/12/reactions')
+  assert.equal(reactionRoute('issue_comment', { issue: { number: 12 }, comment: { id: 34 } }), '/issues/comments/34/reactions')
+  assert.equal(reactionRoute('pull_request_review_comment', { comment: { id: 56 } }), '/pulls/comments/56/reactions')
+  assert.equal(reactionRoute('pull_request', { pull_request: { number: 78 } }), '/issues/78/reactions')
+  assert.equal(reactionRoute('pull_request_review', { review: { id: 90 } }), undefined)
+  assert.equal(reactionRoute('workflow_dispatch', {}), undefined)
+  assert.throws(() => reactionRoute('issues', { issue: { number: -1 } }))
+  assert.throws(() => reactionRoute('issue_comment', {}))
+})

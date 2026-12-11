@@ -34,8 +34,8 @@
     "coverage": "npm run coverage:node",
     "coverage:node": "npm run coverage:node --workspaces --if-present",
     "coverage:deno": "npm run coverage:deno --workspaces --if-present",
-    "test:silicon": "node --test .github/actions/silicon/*.test.ts",
-    "test:silicon:deno": "deno test --no-check .github/actions/silicon/authorize.test.ts"
+    "test:silicon": "node --test .github/agents/*.test.ts .github/actions/silicon/*.test.ts",
+    "test:silicon:deno": "deno test --no-check .github/agents/*.test.ts"
   },
   "repository": {
     "type": "git",
