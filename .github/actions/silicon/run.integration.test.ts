@@ -38,7 +38,7 @@ for (const failure of ['', 'agent', 'auth']) {
           ARGUMENTS: join(root, 'arguments'), FAILURE: failure,
           GH_TOKEN: 'installation-test-token', GITHUB_PERSONAL_ACCESS_TOKEN: 'installation-test-token',
           ANTIGRAVITY_AUTH_JSON: failure === 'auth' ? '{}' : '{"token":{"refresh_token":"subscription-test-secret"},"auth_method":"test"}',
-          AGENT_NAME: 'Test agent', MODE: 'review', TARGET_URL: 'https://github.com/owner/repo/pull/1',
+          AGENT_NAME: 'Test agent', AGENT_MENTION: '@test', MODE: 'review', TARGET_URL: 'https://github.com/owner/repo/pull/1',
           REQUEST_URL: '', TASK: 'review $(false)', EXTRA_PROMPT: '', HEAD_SHA: 'head', BASE_SHA: 'base',
           MCP_IMAGE: 'ghcr.io/github/github-mcp-server:latest', GITHUB_REPOSITORY: 'owner/repo', GITHUB_RUN_ID: '123', GITHUB_RUN_ATTEMPT: '1', GITHUB_OUTPUT: join(root, 'outputs'),
           GITHUB_STEP_SUMMARY: join(root, 'summary'),

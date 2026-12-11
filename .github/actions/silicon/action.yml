@@ -78,7 +78,9 @@ runs:
       shell: bash
       env:
         ACTION_PATH: ${{ github.action_path }}
-      run: node "$ACTION_PATH/../../agents/agentfs.ts" prepare
+      run: |
+        echo "AGENTFS_TRUSTED_SHA=$(git -C "$GITHUB_WORKSPACE" rev-parse HEAD)" >> "$GITHUB_ENV"
+        node "$ACTION_PATH/../../agents/agentfs.ts" prepare
     - name: Run agent
       id: agent
       if: steps.context.outputs.authorized == 'true'
@@ -105,7 +107,9 @@ runs:
       shell: bash
       env:
         ACTION_PATH: ${{ github.action_path }}
-      run: node "$ACTION_PATH/../../agents/agentfs.ts" verify
+      run: |
+        git -C "$GITHUB_WORKSPACE" show "$AGENTFS_TRUSTED_SHA:.github/agents/agentfs.ts" > "$RUNNER_TEMP/agentfs-verify.ts"
+        node "$RUNNER_TEMP/agentfs-verify.ts"
     - name: Report unsuccessful agent execution
       if: failure() && steps.context.outputs.authorized == 'true' && steps.app-token.outcome == 'success'
       continue-on-error: true

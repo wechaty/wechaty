@@ -27,7 +27,7 @@ test('prepare, reuse, dirty and unpublished checks, then published verification'
     git(workspace, 'checkout', '-b', 'main')
     git(workspace, 'commit', '--allow-empty', '-m', 'initial')
     git(workspace, 'push', 'origin', 'HEAD:agentfs')
-    const env = { GITHUB_WORKSPACE: workspace, GITHUB_ENV: envFile, AGENTFS_PATH: path }
+    const env = { ...process.env, GITHUB_WORKSPACE: workspace, GITHUB_ENV: envFile, AGENTFS_PATH: path }
     prepare(env)
     assert.ok(readFileSync(envFile, 'utf8').includes('AGENTFS_PATH=' + path))
     prepare(env)

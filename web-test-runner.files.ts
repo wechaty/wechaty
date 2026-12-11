@@ -7,6 +7,7 @@
 export const browserTestFiles: string[] = [
   'tests/browser-shims/shims.test.ts',
   '.github/agents/*.test.ts',
+  '!.github/agents/agentfs.test.ts',
   'packages/scopelet/src/**/*.test.ts',
   '!packages/scopelet/src/**/*.{native,integration}.test.ts',
   // These suites use the filesystem and subprocesses.
