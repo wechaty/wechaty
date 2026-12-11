@@ -17,7 +17,8 @@ export function failureNotice(identity: string, stage: 'setup' | 'execution', ex
   return `**${identity} — Execution failed ⚠️**\n\nStatus: Incomplete (task completion is not confirmed).\n\nFailure stage: ${stage}. No automatic retry was attempted.\n\n[Execution logs](${url.href})\n\n— ${publisher === 'workflow' ? 'GitHub Actions (infrastructure notification for ' + identity + ')' : identity}`
 }
 
-/** Reports an expected workflow-policy restriction, without claiming an observed model failure. */
+/** Reports an expected workflow-policy restriction, without claiming an observed model failure.
+ * @throws Error('Invalid execution link') for invalid or noncanonical execution URLs. */
 export function workflowRestrictionNotice(execution: string): string {
   const link = failureNotice('Claude', 'execution', execution, 'workflow')
   return '**Claude — Review not confirmed ⏭️**\n\nThe PR workflow differs from the default-branch workflow. Anthropic requires identical workflow definitions; Claude may have skipped execution under this policy. Review completion is not confirmed. No automatic retry was attempted.\n\n' + link.slice(link.indexOf('[Execution logs]'))

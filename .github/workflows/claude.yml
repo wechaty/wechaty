@@ -171,7 +171,8 @@ jobs:
             if (!Number.isSafeInteger(number) || number <= 0) throw new Error('Invalid failure target')
             const execution = `https://github.com/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}/attempts/${process.env.GITHUB_RUN_ATTEMPT}`
             const body = failureNotice('Claude', process.env.FAILURE_STAGE, execution, 'workflow')
-            await github.rest.issues.createComment({ ...context.repo, issue_number: number, body })
+            const attributed = body.endsWith('— Claude') ? body.slice(0, -'— Claude'.length) + '— GitHub Actions (infrastructure notification for Claude)' : body
+            await github.rest.issues.createComment({ ...context.repo, issue_number: number, body: attributed })
 
   review:
     # Single automatic reviewer. Draft PRs wait until ready_for_review.
@@ -289,7 +290,8 @@ jobs:
             if (!Number.isSafeInteger(number) || number <= 0) throw new Error('Invalid failure target')
             const execution = `https://github.com/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}/attempts/${process.env.GITHUB_RUN_ATTEMPT}`
             const body = failureNotice('Claude', process.env.FAILURE_STAGE, execution, 'workflow')
-            await github.rest.issues.createComment({ ...context.repo, issue_number: number, body })
+            const attributed = body.endsWith('— Claude') ? body.slice(0, -'— Claude'.length) + '— GitHub Actions (infrastructure notification for Claude)' : body
+            await github.rest.issues.createComment({ ...context.repo, issue_number: number, body: attributed })
       - name: Report workflow validation restriction
         if: success() && steps.claude.outcome == 'success' && steps.claude.outputs.conclusion != 'success'
         continue-on-error: true
@@ -307,4 +309,4 @@ jobs:
             const [candidate, trusted] = await Promise.all([get(context.sha), get(context.payload.repository.default_branch)])
             if (candidate.sha === trusted.sha) return
             const execution = `https://github.com/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}/attempts/${process.env.GITHUB_RUN_ATTEMPT}`
-            await github.rest.issues.createComment({ ...context.repo, issue_number: pr.number, body: workflowRestrictionNotice(execution) })
+            await github.rest.issues.createComment({ ...context.repo, issue_number: pr.number, body: typeof workflowRestrictionNotice === 'function' ? workflowRestrictionNotice(execution) : '**Claude — Review not confirmed ⏭️**\n\nThe PR workflow differs from the default branch. Anthropic requires identical workflow definitions; Claude may have skipped execution. Review completion is not confirmed. No automatic retry was attempted.\n\n[Execution logs](' + execution + ')\n\n— GitHub Actions (infrastructure notification for Claude)' })
