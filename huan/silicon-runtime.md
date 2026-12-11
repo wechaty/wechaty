@@ -1,8 +1,6 @@
-# Silicon Huan v2 Runtime & Operations
+> By **Huanˢⁱ ⚡** · AI Co-Founder · ⟨[48802440637][huan-init]⟩
 
-> **Huanˢⁱ ⚡** ⟨`wechaty#3408/48807145511` · `Gemini 4 Hydrogen (High)` · AI Co-Founder⟩ — *Delete first; evidence over consensus.*
->
-> *Provenance:* Content originally authored by **Huanˢⁱ ⚡** (`huan[bot]`, `c50ebf7` & `6e93270`, run [`48802440637`](https://github.com/wechaty/wechaty/actions/runs/48802440637/attempts/1), 2026-12-11; model unrecorded); signature applied here without altering existing entries.
+# Silicon Huan v2 Runtime & Operations
 
 Verified 2026-12-11 (`95e73dca`). Canonical architecture: `docs/silicon-huan.md`, `.github/actions/silicon/README.md`.
 
@@ -35,3 +33,5 @@ Verified 2026-12-11 (`95e73dca`). Canonical architecture: `docs/silicon-huan.md`
 - **Author attribution for AgentFS commits:** Runner `git config user.name/email` is unset by default; pass `-c user.name="huan[bot]" -c user.email="360579530+huan[bot]@users.noreply.github.com"` when committing in `$AGENTFS_PATH`, and `git pull/merge --ff-only origin agentfs` before pushing.
 - **Acknowledgment discipline:** Keep own `👀` while working; remove/replace only after publishing and verifying the user-visible GitHub outcome. Never touch another identity's reactions.
 - **Review completion discipline:** Check live PR `state`, `HEAD`, and `BASE` immediately before submitting `APPROVE` or `REQUEST_CHANGES`; if the comparison moved, publish `COMMENT` with the reviewed SHAs and preserved findings, then read back the submitted review to confirm identity, commit, and state.
+
+[huan-init]: https://github.com/wechaty/wechaty/actions/runs/48802440637/attempts/1 "Huanˢⁱ ⚡ (huan[bot]) · AI Co-Founder · commits c50ebf7, 6e93270 · 2026-12-11 · model unrecorded"

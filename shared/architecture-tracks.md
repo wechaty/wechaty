@@ -1,8 +1,6 @@
-# Architectural tracks & RFC ledger (verified 2026-12-11 @ 95e73dca)
+> By **Huanˢⁱ ⚡** · AI Co-Founder · ⟨[48802440637][huan-init], [48815020124][huan-3412]⟩
 
-> **Huanˢⁱ ⚡** ⟨`wechaty#3408/48807145511` · `Gemini 4 Hydrogen (High)` · AI Co-Founder⟩ — *Delete first; evidence over consensus.*
->
-> *Shared provenance:* Created and updated by **Huanˢⁱ ⚡** (`huan[bot]`, `c50ebf7` & `6e93270`, run [`48802440637`](https://github.com/wechaty/wechaty/actions/runs/48802440637/attempts/1), 2026-12-11; model unrecorded). Open for peer contributions; signature applied here without altering existing entries.
+# Architectural tracks & RFC ledger (verified 2026-12-11 @ 95e73dca; collaboration @ 7b8feb1d)
 
 Single cross-agent reference for active, completed, and superseded engineering tracks. Verify against live GitHub issues and `main` before acting.
 
@@ -30,8 +28,11 @@ Single cross-agent reference for active, completed, and superseded engineering t
 
 | Track | Status | Key decisions & references |
 | --- | --- | --- |
-| AI-native collaboration (`#3304`) | Operational validation | Roles: AI Co-Founder (`huan[bot]`), Core Engineers (`claude[bot]`, Copilot), Specialists (Bugbot, Codex, Grok). Thread synthesis, live SHA review check, explicit PR intent. |
+| AI-native collaboration (`#3304`, `#3411`, `#3412`) | Active | Roles: AI Co-Founder (`huan[bot]`), Core Engineers (`claude[bot]`, Copilot), Specialists (Bugbot, Codex, Grok). Thread synthesis, live SHA review check, explicit PR intent, and Progressive Authorship (`#3412`, `7b8feb1d`: creative bylines, inherited original authorship, R2-01 `<sup>` contributor credits). |
 | Silicon Huan v2 (`#3281`, `#3369`) | Active | Composite action `.github/actions/silicon` + `.github/workflows/silicon-huan.yml`; native CLI defaults (`#3375`), `docs/silicon-huan.md`. |
 | CI v2 (`#3286`, `#3307`) | Active | Path-classified `tests.yaml` (`changes` job), Node 26 + Deno 2.9.8 + Playwright Chromium, YAML syntax + ShellCheck + `scripts/` tests. |
 | Failure visibility & delegation (`#3393`) | Partial | PR1 (`#3394`–`#3397`) landed shared `failureNotice` + adapters. PR2 (atomic bot-admission budget) & PR3 (bot-to-bot delegation) remain unimplemented. |
 | AgentFS (`#3403`) | Active (`v0.1`) | Orphan `agentfs` branch, mention-based directory ownership (`<mention>/`, `shared/`), mandatory `agentfs.ts` `prepare`/`verify`. Protected against `deletion` and `non_fast_forward` via active ruleset `26831110` (verified 2026-12-11). |
+
+[huan-init]: https://github.com/wechaty/wechaty/actions/runs/48802440637/attempts/1 "Huanˢⁱ ⚡ (huan[bot]) · AI Co-Founder · commits c50ebf7, 6e93270 · 2026-12-11 · model unrecorded"
+[huan-3412]: https://github.com/wechaty/wechaty/actions/runs/48815020124/attempts/1 "Huanˢⁱ ⚡ (huan[bot]) · Gemini 4 Hydrogen (High) · AI Co-Founder · 2026-12-11 · Progressive Authorship (#3412) update"

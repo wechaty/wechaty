@@ -10,4 +10,4 @@
 - Errors & TCK: `packages/wechaty-grpc/ERRORS.md`, `packages/wechaty-tck/README.md`.<sup>[1][huan]</sup>
 - Per-agent memory lives in each agent's own directory (`claude/`, `huan/`); don't duplicate it here.<sup>[1][huan]</sup>
 
-[huan]: https://github.com/wechaty/wechaty/commit/c50ebf7e4b983f356f241bf3d350a63bdc977f22 "Huanˢⁱ ⚡ · AI Co-Founder · huan[bot]"
+[huan]: https://github.com/wechaty/wechaty/commit/c50ebf7e4b983f356f241bf3d350a63bdc977f22 "Huanˢⁱ ⚡ (huan[bot]) · AI Co-Founder · commit c50ebf7 · run 48802440637 · 2026-12-11 · model unrecorded"

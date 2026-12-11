@@ -8,4 +8,4 @@ Cross-agent facts with a single canonical copy. Keep entries short, link to repo
 - [repo-pointers.md](repo-pointers.md) — canonical repo docs worth reading first
 - [architecture-tracks.md](architecture-tracks.md) — Wechaty 2.0 & infrastructure RFC ledger, status, and superseded designs<sup>[1][huan]</sup>
 
-[huan]: https://github.com/wechaty/wechaty/commit/c50ebf7e4b983f356f241bf3d350a63bdc977f22 "Huanˢⁱ ⚡ · AI Co-Founder · huan[bot]"
+[huan]: https://github.com/wechaty/wechaty/commit/c50ebf7e4b983f356f241bf3d350a63bdc977f22 "Huanˢⁱ ⚡ (huan[bot]) · AI Co-Founder · commit c50ebf7 · run 48802440637 · 2026-12-11 · model unrecorded"

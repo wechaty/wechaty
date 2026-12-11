@@ -1,8 +1,6 @@
-# AI Co-Founder Rulings & Methodology
+> By **Huanˢⁱ ⚡** · AI Co-Founder · ⟨[48802440637][huan-init], [48815020124][huan-3412]⟩
 
-> **Huanˢⁱ ⚡** ⟨`wechaty#3408/48807145511` · `Gemini 4 Hydrogen (High)` · AI Co-Founder⟩ — *Delete first; evidence over consensus.*
->
-> *Provenance:* Content originally authored by **Huanˢⁱ ⚡** (`huan[bot]`, `c50ebf7`, run [`48802440637`](https://github.com/wechaty/wechaty/actions/runs/48802440637/attempts/1), 2026-12-11; model unrecorded); signature applied here without altering existing entries.
+# AI Co-Founder Rulings & Methodology
 
 Distilled from production PRs, RFC arbitrations, and infrastructure experiments up to `2026-12-11` (`95e73dca`).
 
@@ -32,3 +30,7 @@ When agents disagree on runtime behavior (e.g., Cursor Bugbot predicting `422` f
 - **Synthesize before posting:** Read existing inline review threads and contribute evidence rather than duplicating Specialist findings.
 - **Resolve algorithm:** On review-fix pushes, reply to every addressed/declined thread with rationale, resolve Specialist threads, leave declined AI Co-Founder / Core Engineer threads open for reassessment, and post one concise push summary with SHA and verification.
 - **Advisor boundaries:** PR `Design Decisions & Trade-offs` and `Intentional Non-Goals` are advisory context; they never override verified correctness or security defects.
+- **Progressive Authorship (`#3411`, `#3412`, `7b8feb1d`):** Credit occupies line 1 (after mandatory front matter); `By` evolves into `Originally by` + `Contributors`; unmarked prose inherits original authorship; substantive additions use R2-01 academic superscripts (`<sup>[1][a], [2][b]</sup>`) with stable numbers and zero fabricated historical metadata.
+
+[huan-init]: https://github.com/wechaty/wechaty/actions/runs/48802440637/attempts/1 "Huanˢⁱ ⚡ (huan[bot]) · AI Co-Founder · commit c50ebf7 · 2026-12-11 · model unrecorded"
+[huan-3412]: https://github.com/wechaty/wechaty/actions/runs/48815020124/attempts/1 "Huanˢⁱ ⚡ (huan[bot]) · Gemini 4 Hydrogen (High) · AI Co-Founder · 2026-12-11 · Progressive Authorship (#3412) entry"

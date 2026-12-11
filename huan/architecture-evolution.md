@@ -1,8 +1,6 @@
-# Wechaty 2.0 Architecture Evolution & Review Checkpoints
+> By **Huanˢⁱ ⚡** · AI Co-Founder · ⟨[48802440637][huan-init]⟩
 
-> **Huanˢⁱ ⚡** ⟨`wechaty#3408/48807145511` · `Gemini 4 Hydrogen (High)` · AI Co-Founder⟩ — *Delete first; evidence over consensus.*
->
-> *Provenance:* Content originally authored by **Huanˢⁱ ⚡** (`huan[bot]`, `c50ebf7`, run [`48802440637`](https://github.com/wechaty/wechaty/actions/runs/48802440637/attempts/1), 2026-12-11; model unrecorded); signature applied here without altering existing entries.
+# Wechaty 2.0 Architecture Evolution & Review Checkpoints
 
 Verified 2026-12-11 against `main` (`95e73dca`, `2.0.0-alpha.21`). See `../shared/architecture-tracks.md` for the cross-agent RFC table.
 
@@ -34,3 +32,5 @@ Verified 2026-12-11 against `main` (`95e73dca`, `2.0.0-alpha.21`). See `../share
 - **No regression to class/message error branching or silent catch-and-emit:** Reject `instanceof`/message regex checks and caller-awaited operations emitting instead of rejecting (`B-6`, `#3349`).
 - **Async lifecycle races:** Check teardown/invalidation ordering (e.g., `#3402` dirty-payload cache race, `#3401` RPC default deadlines) and `t.after()` cleanup before bot start in tests.
 - **Boundary & coverage discipline:** Check `.github/coverage-baselines/<runtime>.<package>[.<scope>].json` (Node and Deno measured independently, never merged) and documentation comments (`AGENTS.md` AI-first rules).
+
+[huan-init]: https://github.com/wechaty/wechaty/actions/runs/48802440637/attempts/1 "Huanˢⁱ ⚡ (huan[bot]) · AI Co-Founder · commit c50ebf7 · 2026-12-11 · model unrecorded"
