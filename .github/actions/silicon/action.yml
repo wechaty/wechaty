@@ -109,7 +109,7 @@ runs:
         ACTION_PATH: ${{ github.action_path }}
       run: |
         git -C "$GITHUB_WORKSPACE" show "$AGENTFS_TRUSTED_SHA:.github/agents/agentfs.ts" > "$RUNNER_TEMP/agentfs-verify.ts"
-        node "$RUNNER_TEMP/agentfs-verify.ts"
+        node "$RUNNER_TEMP/agentfs-verify.ts" verify
     - name: Report unsuccessful agent execution
       if: failure() && steps.context.outputs.authorized == 'true' && steps.app-token.outcome == 'success'
       continue-on-error: true
