@@ -6,35 +6,39 @@ set +x
 
 # Resolve the native reaction target from the event payload, never comment text.
 repo="$GITHUB_REPOSITORY"
-case "$GITHUB_EVENT_NAME" in
-  issues)
-    issue="$(jq -er '.issue.number' "$GITHUB_EVENT_PATH")"
-    reactions="https://api.github.com/repos/$repo/issues/$issue/reactions"
-    ;;
-  issue_comment)
-    id="$(jq -er '.comment.id' "$GITHUB_EVENT_PATH")"
-    reactions="https://api.github.com/repos/$repo/issues/comments/$id/reactions"
-    ;;
-  pull_request_review_comment)
-    id="$(jq -er '.comment.id' "$GITHUB_EVENT_PATH")"
-    reactions="https://api.github.com/repos/$repo/pulls/comments/$id/reactions"
-    ;;
-  pull_request)
-    pr="$(jq -er '.pull_request.number' "$GITHUB_EVENT_PATH")"
-    target="$(gh api "repos/$repo/pulls/$pr")"
-    if ! jq -e --slurpfile event "$GITHUB_EVENT_PATH" --arg repo "$repo" '
-      .state == "open" and (.draft | not) and .head.repo.full_name == $repo
-      and .head.sha == $event[0].pull_request.head.sha
-      and .base.sha == $event[0].pull_request.base.sha
-    ' <<<"$target" >/dev/null; then
-      echo '::notice::Skipping acknowledgment for stale or ineligible PR.'
-      exit 0
-    fi
-    reactions="https://api.github.com/repos/$repo/issues/$pr/reactions"
-    ;;
-  *) exit 0 ;;
-esac
+resolve_target() {
+  case "$GITHUB_EVENT_NAME" in
+    issues)
+      issue="$(jq -er '.issue.number' "$GITHUB_EVENT_PATH")" || return 1
+      reactions="https://api.github.com/repos/$repo/issues/$issue/reactions"
+      ;;
+    issue_comment)
+      id="$(jq -er '.comment.id' "$GITHUB_EVENT_PATH")" || return 1
+      reactions="https://api.github.com/repos/$repo/issues/comments/$id/reactions"
+      ;;
+    pull_request_review_comment)
+      id="$(jq -er '.comment.id' "$GITHUB_EVENT_PATH")" || return 1
+      reactions="https://api.github.com/repos/$repo/pulls/comments/$id/reactions"
+      ;;
+    pull_request)
+      pr="$(jq -er '.pull_request.number' "$GITHUB_EVENT_PATH")" || return 1
+      target="$(gh api "repos/$repo/pulls/$pr")" || return 1
+      if ! jq -e --slurpfile event "$GITHUB_EVENT_PATH" --arg repo "$repo" '
+        .state == "open" and (.draft | not) and .head.repo.full_name == $repo
+        and .head.sha == $event[0].pull_request.head.sha
+        and .base.sha == $event[0].pull_request.base.sha
+      ' <<<"$target" >/dev/null; then
+        echo '::notice::Skipping acknowledgment for stale or ineligible PR.'
+        exit 0
+      fi
+      reactions="https://api.github.com/repos/$repo/issues/$pr/reactions"
+      ;;
+    *) exit 0 ;;
+  esac
+  
+}
 
+resolve_target || { echo '::warning::Claude acknowledgment target lookup failed; workflow continues.'; exit 0; }
 # Authenticate like Anthropic's default action: OIDC audience, POST without a body.
 TOKEN=''
 revoke() {

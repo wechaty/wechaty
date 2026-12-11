@@ -168,6 +168,13 @@ jobs:
           ref: ${{ github.event.repository.default_branch }}
           persist-credentials: false
 
+      - name: Acknowledge eligible automatic review 👀
+        continue-on-error: true
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/claude-review-eyes.sh
+
       - name: Load trusted shared prompt
         id: prompt
         uses: actions/github-script@v8
