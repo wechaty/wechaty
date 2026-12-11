@@ -124,7 +124,7 @@ jobs:
       - name: Prepare mandatory AgentFS worktree
         if: steps.context.outputs.authorized == 'true'
         id: agentfs
-        run: node .github/agents/agentfs.ts
+        run: node .github/agents/agentfs.ts prepare
 
       - name: Claude interactive agent
         if: steps.context.outputs.authorized == 'true'
@@ -160,7 +160,7 @@ jobs:
 
       - name: Verify AgentFS persistence
         if: always() && steps.agentfs.outcome == 'success'
-        run: node .github/agents/agentfs-check.ts
+        run: node .github/agents/agentfs.ts verify
 
       - name: Report unsuccessful Claude execution
         if: failure() && steps.context.outputs.authorized == 'true' && steps.trusted-pr.outcome == 'success'
@@ -254,7 +254,7 @@ jobs:
 
       - name: Prepare mandatory AgentFS worktree
         id: agentfs
-        run: node .github/agents/agentfs.ts
+        run: node .github/agents/agentfs.ts prepare
 
       - name: Claude PR review
         id: claude
@@ -286,7 +286,7 @@ jobs:
 
       - name: Verify AgentFS persistence
         if: always() && steps.agentfs.outcome == 'success'
-        run: node .github/agents/agentfs-check.ts
+        run: node .github/agents/agentfs.ts verify
 
       - name: Report unsuccessful Claude execution
         if: failure()

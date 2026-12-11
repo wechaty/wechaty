@@ -78,7 +78,7 @@ runs:
       shell: bash
       env:
         ACTION_PATH: ${{ github.action_path }}
-      run: node "$ACTION_PATH/../../agents/agentfs.ts"
+      run: node "$ACTION_PATH/../../agents/agentfs.ts" prepare
     - name: Run agent
       id: agent
       if: steps.context.outputs.authorized == 'true'
@@ -103,7 +103,7 @@ runs:
       shell: bash
       env:
         ACTION_PATH: ${{ github.action_path }}
-      run: node "$ACTION_PATH/../../agents/agentfs-check.ts"
+      run: node "$ACTION_PATH/../../agents/agentfs.ts" verify
     - name: Report unsuccessful agent execution
       if: failure() && steps.context.outputs.authorized == 'true' && steps.app-token.outcome == 'success'
       continue-on-error: true
