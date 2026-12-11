@@ -7,6 +7,10 @@ set +x
 # Resolve the native reaction target from the event payload, never comment text.
 repo="$GITHUB_REPOSITORY"
 case "$GITHUB_EVENT_NAME" in
+  issues)
+    issue="$(jq -er '.issue.number' "$GITHUB_EVENT_PATH")"
+    reactions="https://api.github.com/repos/$repo/issues/$issue/reactions"
+    ;;
   issue_comment)
     id="$(jq -er '.comment.id' "$GITHUB_EVENT_PATH")"
     reactions="https://api.github.com/repos/$repo/issues/comments/$id/reactions"

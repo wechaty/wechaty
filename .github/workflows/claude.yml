@@ -3,6 +3,8 @@ name: Claude Agent
 # Subscription-backed Claude: human-directed coding and automatic PR reviews.
 # Experimental @claude comment trigger; may overlap with native GitHub Claude.
 on:
+  issues:
+    types: [opened]
   issue_comment:
     types: [created]
   pull_request_review_comment:
@@ -16,10 +18,10 @@ jobs:
   interactive:
     # Coarse mention prefilter; exact lexical match and human grants checked before execution.
     if: >-
-      (github.event_name == 'issue_comment' || github.event_name == 'pull_request_review_comment' || github.event_name == 'pull_request_review') &&
+      (github.event_name == 'issues' || github.event_name == 'issue_comment' || github.event_name == 'pull_request_review_comment' || github.event_name == 'pull_request_review') &&
       github.event.sender.type == 'User' &&
-      (github.event.comment.user.type == 'User' || github.event.review.user.type == 'User') &&
-      contains(github.event.comment.body || github.event.review.body, '@claude')
+      (github.event.comment.user.type == 'User' || github.event.review.user.type == 'User' || (github.event_name == 'issues' && github.event.issue.user.type == 'User')) &&
+      contains(github.event.comment.body || github.event.review.body || (github.event_name == 'issues' && github.event.issue.body) || '', '@claude')
     # Serialize human-directed tasks for the same issue/PR.
     # GitHub queue:max holds up to 100 pending jobs; overflow is canceled.
     concurrency:
@@ -65,8 +67,8 @@ jobs:
             fi
           fi
 
-      - name: Acknowledge authorized comment 👀
-        if: steps.context.outputs.authorized == 'true' && (github.event_name == 'issue_comment' || github.event_name == 'pull_request_review_comment')
+      - name: Acknowledge authorized request 👀
+        if: steps.context.outputs.authorized == 'true' && (github.event_name == 'issues' || github.event_name == 'issue_comment' || github.event_name == 'pull_request_review_comment')
         continue-on-error: true
         shell: bash
         run: bash .github/scripts/claude-review-eyes.sh
