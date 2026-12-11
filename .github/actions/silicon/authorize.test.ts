@@ -1,7 +1,7 @@
 /** Public authorization contracts: no privileged execution without every required human grant. */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { authorize } from './authorize.ts'
+import { authorize, hasMention } from './authorize.ts'
 
 /** Supply API boundary responses and observe only published authorization/context. */
 function fixture(eventName = 'issue_comment', options = {}) {
@@ -44,7 +44,7 @@ for (const body of ['@huanx review', '@huan-other review', 'user@huan.com', '@@h
   })
 }
 test('case and whitespace preserve intent for the agent', async () => {
-  for (const body of ['@HUAN\\nReViEw focus', '@huan reviewer task', 'Hey @huan, please assess this PR', '@claude @huan review', 'Please review, @huan', '  @huan: review', 'I agree with @huan’s analysis']) {
+  for (const body of ['@HUAN\nReViEw focus', '@huan reviewer task', 'Hey @huan, please assess this PR', '@claude @huan review', 'Please review, @huan', 'line one\n@huan review', '  @huan: review', 'I agree with @huan’s analysis']) {
     const f = fixture('issue_comment', { source: { body } }); await authorize(f.args)
     assert.equal(f.output.mode, 'interaction')
     assert.equal(f.output.task, body)
@@ -175,4 +175,15 @@ test('untrusted and self bot automatic events are rejected', async () => {
     await authorize(f.args)
     assert.deepEqual(f.output, {})
   }
+})
+
+test('literal mention boundaries', () => {
+  for (const body of ['@huan', '@huan.', '(@huan)', '@huan[bot]', 'hello @HUAN!', 'line one\n@huan', '@claude @huan']) {
+    assert.equal(hasMention(body, '@huan'), true, body)
+  }
+  for (const body of ['@huanx', '@huan-other', 'user@huan.com', '@@huan', 'no mention']) {
+    assert.equal(hasMention(body, '@huan'), false, body)
+  }
+  assert.equal(hasMention('@h. review', '@h.'), true)
+  assert.equal(hasMention('@hX review', '@h.'), false)
 })

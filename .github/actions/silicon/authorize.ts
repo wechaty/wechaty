@@ -1,9 +1,3 @@
-/** Match literal agent mentions anywhere; reject longer usernames and email-like prefixes. */
-export function hasMention(body: string, mention: string): boolean {
-  const escaped = mention.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-  return new RegExp('(?:^|[^\\w@-])' + escaped + '(?![\\w-])', 'i').test(body)
-}
-
 /** Authorizes humans and trusted automatic-review agents and resolves immutable context before credentials or agent setup.
  * Uses the caller-supplied GitHub client; never evaluates request content as code. */
 /** Fail closed on API errors; ineligible automatic events produce no authorization output. */
@@ -21,7 +15,6 @@ export async function authorize({ github, context, core, env }) {
   const eventBots = new Set([p.sender, eventPR?.user].filter(user => user?.type === 'Bot' && trustedBots.has(user.login)).map(user => user.login))
   const source = p.comment ?? p.review ?? (context.eventName === 'issues' ? p.issue : undefined)
   const mention = env.MENTION || '@huan'
-
   if (!automatic && context.eventName !== 'workflow_dispatch' && !source) return
   if (source && (source.user.type !== 'User' || !hasMention(source.body ?? '', mention))) return
   const actor = source?.user.login ?? context.actor
@@ -79,4 +72,12 @@ export async function authorize({ github, context, core, env }) {
   for (const [key, value] of Object.entries({ number, sha, base, task, mode, target_url, request_url, authorized: 'true' })) {
     core.setOutput(key, String(value))
   }
+}
+
+/** Match literal agent mentions anywhere; reject longer usernames and email-like prefixes.
+ * Punctuation, including the [bot] display suffix, is a boundary; human references
+ * may activate the agent, but bot-authored commands remain unauthorized. */
+export function hasMention(body: string, mention: string): boolean {
+  const escaped = mention.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  return new RegExp('(?:^|[^\\w@-])' + escaped + '(?![\\w-])', 'i').test(body)
 }
