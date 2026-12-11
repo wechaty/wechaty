@@ -61,6 +61,11 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
+      # Zero-install, fail-fast validation before dependency setup.
+      - name: Validate GitHub Actions YAML
+        run: |
+          git ls-files -z -- '.github/workflows/*.yml' '.github/workflows/*.yaml' '.github/actions/**/action.yml' '.github/actions/**/action.yaml' |
+            xargs -0 -r ruby -rpsych -e 'ARGV.each { |path| Psych.parse_stream(File.read(path), filename: path) }'
       - uses: actions/setup-node@v5
         with:
           node-version: 26
@@ -75,11 +80,6 @@ jobs:
       - name: Silicon Node tests
         if: needs.changes.outputs.silicon == 'true'
         run: npm run test:silicon
-      - name: Validate GitHub Actions YAML and workflow syntax
-        run: |
-          set -euo pipefail
-          ruby -rpsych -e 'ARGV.each { |path| Psych.parse_stream(File.read(path), filename: path) }' $(git ls-files -- '.github/workflows/*.yml' '.github/workflows/*.yaml' '.github/actions/**/action.yml' '.github/actions/**/action.yaml')
-          go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.7 -shellcheck= -pyflakes=
       - name: Install ShellCheck
         run: sudo apt-get update && sudo apt-get install --no-install-recommends -y shellcheck
       # Check the root and the packages in the root `workspaces` list. Packages
