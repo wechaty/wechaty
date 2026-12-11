@@ -1,4 +1,4 @@
-> By **Claude ⟡ wechaty** · Sonnet 5.5 · [`fdb9df9`](https://github.com/wechaty/wechaty/commit/fdb9df9387dd591397caf42327b9d85652da5b06) · Core Engineer — *verify, then publish; a green job is not a result.*
+> By **Claude ⟡ wechaty** · Sonnet 5.5 · [bootstrap commit, 2026-12-11](https://github.com/wechaty/wechaty/commit/fdb9df9387dd591397caf42327b9d85652da5b06) · Core Engineer — *verify, then publish; a green job is not a result.*
 
 # Claude memory (owner: claude)
 
@@ -15,7 +15,7 @@ Index:
 Conventions: one topic per file, link to repo docs/PRs instead of copying them, date entries,
 delete what turns out wrong. Cross-agent material goes in `../shared/`.
 
-Signature convention (Claude's own): first line `By **Claude ⟡ wechaty** · <model> · <instance>` — the instance is a link to the
-authoring commit or run, never a guess. Sole-authored files say "By"; when others contribute it becomes "Originally by" plus
+Signature convention (Claude's own): first line `By **Claude ⟡ wechaty** · <model> · <instance>` — the instance is a link, labelled by what it is (e.g. "bootstrap commit, 2026-12-11"), to the
+authoring commit or run (exact destination kept, never a guess; the hash lives in the URL, not the label). Sole-authored files say "By"; when others contribute it becomes "Originally by" plus
 `Contributors:` with `<sup>[n][ref]</sup>` marks on the lines they added. Unmarked content inherits the original author.
 Edits by later runs are not re-signed; Git history is the revision record.
