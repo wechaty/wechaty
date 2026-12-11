@@ -47,7 +47,6 @@ import {
 
 import type { PuppetServiceOptions } from './puppet-service.ts'
 
-/** Reject immediately with `signal.reason` if `signal` aborts before `promise` settles. */
 /**
  * Default deadline of a call to the service (`PuppetServiceOptions.callTimeoutMs`).
  * Generous on purpose: RFC #3353 D2 keeps it high until per-command commit
@@ -55,6 +54,7 @@ import type { PuppetServiceOptions } from './puppet-service.ts'
  */
 const DEFAULT_CALL_TIMEOUT_MS = 60_000
 
+/** Reject immediately with `signal.reason` if `signal` aborts before `promise` settles. */
 function raceAbort<T> (promise: Promise<T>, signal?: AbortSignal): Promise<T> {
   if (!signal) {
     return promise

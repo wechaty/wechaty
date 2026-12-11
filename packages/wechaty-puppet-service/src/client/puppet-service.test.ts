@@ -235,7 +235,6 @@ test('PuppetService.ding() throws FAILED_PRECONDITION before start()', { timeout
   assert.throws(() => service.ding('data'), (e: unknown) => GError.hasCode(e, Code.FailedPrecondition))
 })
 
-
 test('PuppetService: a call past callTimeoutMs rejects DEADLINE_EXCEEDED, while the event stream and file calls outlive it', { timeout: 10_000 }, async t => {
   const token = `insecure_${crypto.randomUUID()}`
   const endpoint = `127.0.0.1:${await freePort()}`
@@ -268,8 +267,8 @@ test('PuppetService: a call past callTimeoutMs rejects DEADLINE_EXCEEDED, while 
   assert.equal(((await dong) as PUPPET.payloads.EventDong).data, 'after-deadline', 'the event stream has no call deadline')
 })
 
-test('PuppetService: callTimeoutMs 0 disables the deadline; a negative or non-finite value is refused at construction', { timeout: 10_000 }, async t => {
-  for (const callTimeoutMs of [ -1, Number.NaN, Number.POSITIVE_INFINITY ]) {
+test('PuppetService: callTimeoutMs 0 disables the deadline; a negative, non-finite or overflowing value is refused at construction', { timeout: 10_000 }, async t => {
+  for (const callTimeoutMs of [ -1, Number.NaN, Number.POSITIVE_INFINITY, 2 ** 31 ]) {
     assert.throws(() => new PuppetService({ callTimeoutMs, token: 'test' }), (e: unknown) => GError.hasCode(e, Code.InvalidArgument), `callTimeoutMs ${callTimeoutMs}`)
   }
 

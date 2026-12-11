@@ -43,6 +43,9 @@ import { millisecondsFromTimestamp } from '../pure-functions/timestamp.ts'
  */
 const FILE_CALL = { timeoutMs: 0 } as const
 
+/** The longest delay a timer holds (`2 ** 31 - 1` ms, about 24.8 days). */
+const MAX_CALL_TIMEOUT_MS = 2 ** 31 - 1
+
 export type PuppetServiceOptions = PUPPET.PuppetOptions & {
   authority?     : string
   /** Optional clock for deterministic reconnect backoff and stop-timeout testing. */
@@ -51,7 +54,7 @@ export type PuppetServiceOptions = PUPPET.PuppetOptions & {
   stopTimeoutMs? : number
   /**
    * Default deadline, in milliseconds, for each call to the service (default
-   * 60 000; `0` disables it). A call still running at the deadline rejects
+   * 60 000; `0` disables it; at most `2 ** 31 - 1`). A call still running at the deadline rejects
    * with `DEADLINE_EXCEEDED`, which means the outcome is unknown: a write may
    * still have taken effect, so retrying it can repeat it (RFC #3353 D2, D3).
    * It does not bound the event stream, the calls that carry a file (avatars,
@@ -96,8 +99,10 @@ class PuppetService extends PUPPET.Puppet {
   ) {
     super(options)
     const { callTimeoutMs } = options
-    if (callTimeoutMs !== undefined && !(Number.isFinite(callTimeoutMs) && callTimeoutMs >= 0)) {
-      throw new GError(`callTimeoutMs must be a finite number of milliseconds >= 0, got ${callTimeoutMs}`, { code: Code.InvalidArgument })
+    // Timers hold a signed 32-bit delay: a larger one fires after 1 ms, so it
+    // would fail every call at once instead of waiting longer.
+    if (callTimeoutMs !== undefined && !(Number.isFinite(callTimeoutMs) && callTimeoutMs >= 0 && callTimeoutMs <= MAX_CALL_TIMEOUT_MS)) {
+      throw new GError(`callTimeoutMs must be milliseconds from 0 to ${MAX_CALL_TIMEOUT_MS}, got ${callTimeoutMs}`, { code: Code.InvalidArgument })
     }
     this._payloadStore = new PayloadStore({
       token: envVars.WECHATY_PUPPET_SERVICE_TOKEN(this.options.token),
