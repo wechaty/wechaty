@@ -65,6 +65,15 @@ jobs:
             fi
           fi
 
+      - name: Load trusted shared prompt
+        id: prompt
+        if: steps.context.outputs.authorized == 'true'
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const fs = await import('node:fs/promises')
+            core.setOutput('policy', await fs.readFile('.github/agents/PROMPT.md', 'utf8'))
+
       - name: Checkout repository
         if: steps.context.outputs.authorized == 'true'
         uses: actions/checkout@v5
@@ -122,29 +131,19 @@ jobs:
             --mcp-config '{"mcpServers":{"github":{"command":"bash","args":["-c","exec docker run -i --rm -e GITHUB_PERSONAL_ACCESS_TOKEN=\"$GH_TOKEN\" -e GITHUB_TOOLSETS=all -e GITHUB_INSIDERS=true ghcr.io/github/github-mcp-server:latest"]}}}'
             --dangerously-skip-permissions
           prompt: |
-            Handle this @claude request in ${{ github.repository }}.
-            Event: ${{ github.event_name }}
-            Issue/PR number: ${{ github.event.issue.number || github.event.pull_request.number }}
-            Source URL: ${{ github.event.comment.html_url || github.event.review.html_url || github.event.issue.html_url || github.event.pull_request.html_url }}
+            ${{ steps.prompt.outputs.policy }}
 
-            Follow AGENTS.md as a Core Engineer. Read the full context, determine the request's intent, and own its outcome. For coding tasks, push changes to the appropriate PR or new issue branch. For reviews, follow the review completion contract in AGENTS.md.
-            Execution link: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}/attempts/${{ github.run_attempt }}
+            Identity: Claude
+            Role: Core Engineer
+            Mode: interaction
+            Target: ${{ steps.context.outputs.target_url }}
+            Request: ${{ steps.context.outputs.request_url }}
+            Original HEAD: ${{ steps.context.outputs.sha }}
+            Original BASE: ${{ steps.context.outputs.base }}
+            Execution: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}/attempts/${{ github.run_attempt }}
 
-            Interpret the complete original message. A mention may be a direct request or merely a reference; if no task is addressed to you, do not invent work.
+            Task/focus: ${{ steps.context.outputs.task }}
 
-            Complete the request below:
-
-            ${{ github.event.comment.body || github.event.review.body }}
-
-
-      - name: Clear Claude eyes from the triggering issue comment
-        if: always() && steps.issue-eyes.outputs.reaction_id != ''
-        continue-on-error: true
-        shell: bash
-        env:
-          ISSUE_COMMENT_ID: ${{ github.event.comment.id }}
-          REACTION_ID: ${{ steps.issue-eyes.outputs.reaction_id }}
-        run: bash "$RUNNER_TEMP/claude-issue-eyes.sh" finish
 
   review:
     # Single automatic reviewer. Draft PRs wait until ready_for_review.
@@ -169,6 +168,20 @@ jobs:
     # The separately issued Claude App token has its own permission ceiling.
     permissions: write-all
     steps:
+      - name: Checkout trusted prompt
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+
+      - name: Load trusted shared prompt
+        id: prompt
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const fs = await import('node:fs/promises')
+            core.setOutput('policy', await fs.readFile('.github/agents/PROMPT.md', 'utf8'))
+
       - uses: actions/checkout@v5
         with:
           fetch-depth: 0
@@ -202,10 +215,12 @@ jobs:
             --mcp-config '{"mcpServers":{"github":{"command":"bash","args":["-c","exec docker run -i --rm -e GITHUB_PERSONAL_ACCESS_TOKEN=\"$GH_TOKEN\" -e GITHUB_TOOLSETS=all -e GITHUB_INSIDERS=true ghcr.io/github/github-mcp-server:latest"]}}}'
             --dangerously-skip-permissions
           prompt: |
-            Review pull request #${{ github.event.pull_request.number }} in ${{ github.repository }} (${{ github.event.pull_request.html_url }}) as a Core Engineer following AGENTS.md.
-            Reviewed HEAD SHA: ${{ github.event.pull_request.head.sha }}
-            Reviewed BASE SHA: ${{ github.event.pull_request.base.sha }}
+            ${{ steps.prompt.outputs.policy }}
 
-            Follow the review completion contract in AGENTS.md. Leave actionable findings inline.
-            Execution link: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}/attempts/${{ github.run_attempt }}
-
+            Identity: Claude
+            Role: Core Engineer
+            Mode: review
+            Target: ${{ github.event.pull_request.html_url }}
+            Original HEAD: ${{ github.event.pull_request.head.sha }}
+            Original BASE: ${{ github.event.pull_request.base.sha }}
+            Execution: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}/attempts/${{ github.run_attempt }}
