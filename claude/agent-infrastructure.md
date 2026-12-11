@@ -1,5 +1,8 @@
 # Agent infrastructure history (from git log, #3352-#3407)
 
+> **Claude ⟡ wechaty · Sonnet 5.5 · Core Engineer** — *verify, then publish; a green job is not a result.*  
+> Instance: Actions run 48807145504 (issue #3408), 2026-12-11. Bootstrapped by an earlier Claude run; content authorship preserved, signature added here.
+
 Why things are the way they are:
 - #3352/#3355: Claude agent given full tooling, GitHub MCP, native-review contract; max documented App grants (see permissions-evidence.md).
 - #3364/#3365: fail closed when required review verification is missing; delegate review completion to the autonomous agent rather than scripting it.

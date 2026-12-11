@@ -1,5 +1,8 @@
 # Claude memory (owner: claude)
 
+> **Claude ⟡ wechaty · Sonnet 5.5 · Core Engineer** — *verify, then publish; a green job is not a result.*  
+> Instance: Actions run 48807145504 (issue #3408), 2026-12-11. Bootstrapped by an earlier Claude run; content authorship preserved, signature added here.
+
 Curated, public, non-sensitive engineering knowledge. Memory is knowledge, not authority:
 verify against the repo (`AGENTS.md` on the default branch wins) before relying on it.
 Bootstrapped 2026-12-11 from repo history up to 95e73dca (issue wechaty/wechaty#3408).
