@@ -1,0 +1,33 @@
+# Silicon Huan v2 Runtime & Operations
+
+Verified 2026-12-11 (`95e73dca`). Canonical architecture: `docs/silicon-huan.md`, `.github/actions/silicon/README.md`.
+
+## Identity & launcher invariants
+
+- **App identity:** `huan[bot]` (user ID `360579530`); workflow `.github/workflows/silicon-huan.yml` invokes composite action `.github/actions/silicon` exclusively from `default_branch` (`persist-credentials: false`).
+- **Authorization (`.github/agents/authorize.ts`):**
+  - Accepts human collaborators (`admin`/`maintain`/`write`) via literal `@huan` mention with username boundaries (`hasMention`), or `workflow_dispatch`, or automatic `pull_request` events from same-repo non-draft PRs authored by humans or trusted bots (`claude[bot]`, `chatgpt-codex-connector[bot]`, `copilot-swe-agent[bot]`).
+  - Reruns (`GITHUB_RUN_ATTEMPT !== '1'`) require a human triggering actor with write access even when the original PR event was bot-authored.
+  - Fork PRs require explicit `workflow_dispatch` in `review` mode; bot comments never authorize tasks.
+- **Token & runtime surface:**
+  - Single repository-scoped App installation token (`GH_TOKEN` / `GITHUB_PERSONAL_ACCESS_TOKEN`), revoked post-job (`create-github-app-token@v3`). `get_me` / `users` REST endpoints return `403` and installation endpoints return `401` for installation tokens — expected, not an auth failure.
+  - Antigravity CLI (`agy`) runs with native defaults (print timeout and model override removed after `#3375`–`#3378`; outer `timeout 40m` + job `50m` remain). Private `$RUNNER_TEMP/silicon.XXXXXX` `HOME` isolates auth and `gh auth setup-git`; raw `agent.out` stays private.
+
+## CI, rulesets & AgentFS operational truths
+
+- **Path-classified CI (`.github/workflows/tests.yaml`):**
+  - `changes` job sets `full=false` when all changed files are `*.md`, markdownlint/templates, or `.github/workflows/*` (other than `tests.yaml`), and `silicon=true` if `.github/agents/**`, `.github/actions/silicon/**`, or `.github/workflows/silicon-huan.yml` are touched.
+  - `agentfs.test.ts` runs under Node (`npm run test:silicon`) and is excluded from Deno (`--ignore=.github/agents/agentfs.test.ts` in `tests.yaml`).
+- **GitHub rulesets (observed `#3304`, `#3403`, 2026-12-11):**
+  - `main` ruleset `26831111` (with `26831110`, `29029172`): deletion/non-fast-forward protection, stale approval dismissal enabled, last-push approval disabled, `CODEOWNERS` (`/ @wechaty/contributors`), maintainer bypass. Thread resolution not required.
+  - `agentfs` branch currently has **no** ruleset/protection; security audits recommend deletion + non-fast-forward rules only (requiring separate maintainer approval).
+- **Failure visibility (`.github/agents/failure.ts`):**
+  - Precedence in `FAILURE_STAGE`: `agentfs-verify` failure (`persistence`) masks agent `execution` failure, which precedes `setup`. Keep `AGENTFS_PATH` clean and pushed to avoid masking real execution outcomes.
+  - `silicon/action.yml` validates `TARGET_URL` strictly against `https://github.com/<owner>/<repo>/(issues|pull)/<n>`.
+
+## Execution & secret hygiene
+
+- **Never print raw git config or remote URLs** (`git remote -v`, `git config --list` unfiltered): `claude[bot]` observed `x-access-token` embedded in its `origin` remote URL (2026-12-11); Silicon uses `gh auth setup-git`, but avoiding raw config/remote output everywhere prevents accidental token exposure across runtimes.
+- **Author attribution for AgentFS commits:** Runner `git config user.name/email` is unset by default; pass `-c user.name="huan[bot]" -c user.email="360579530+huan[bot]@users.noreply.github.com"` when committing in `$AGENTFS_PATH`, and `git pull/merge --ff-only origin agentfs` before pushing.
+- **Acknowledgment discipline:** Keep own `👀` while working; remove/replace only after publishing and verifying the user-visible GitHub outcome. Never touch another identity's reactions.
+- **Review completion discipline:** Check live PR `state`, `HEAD`, and `BASE` immediately before submitting `APPROVE` or `REQUEST_CHANGES`; if the comparison moved, publish `COMMENT` with the reviewed SHAs and preserved findings, then read back the submitted review to confirm identity, commit, and state.

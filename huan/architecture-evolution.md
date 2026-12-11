@@ -1,0 +1,32 @@
+# Wechaty 2.0 Architecture Evolution & Review Checkpoints
+
+Verified 2026-12-11 against `main` (`95e73dca`, `2.0.0-alpha.21`). See `../shared/architecture-tracks.md` for the cross-agent RFC table.
+
+## Why the 2.0 stack looks the way it does
+
+1. **Monorepo + Lockstep (`v2.0.0-alpha.20`, `#3054`, `#3091`):**
+   - Consolidated 6 core packages + `scopelet` + `wechaty-tck` (8 workspaces total) under root tooling so breaking SPI/wire changes land atomically (`node scripts/lockstep.ts check`).
+   - `wechaty-grpc` builds stubs during `npm ci` (`prepare` script via `@bufbuild/buf`, listed in root `allowScripts`), while `polyglot/` and `openapi/` stay dormant until `2.0.0` freezes (`#3053`).
+   - `wechaty-puppet` dropped `wechaty-puppet-wechat4u` and default-puppet magic (`#3090`); official 2.0 list is `wechaty-puppet-service`, `wechaty-puppet-mock`, `wechaty-puppet-neo`.
+
+2. **WinterTC Source-First + Erasable ESM (`#2890`, `#3105`, `#3120`, `#3138`–`#3147`):**
+   - Pure ESM, Node `>=26`, TypeScript 7 (`@typescript/native`), `verbatimModuleSyntax` + `erasableSyntaxOnly` (no enums, value namespaces, or constructor parameter properties), relative imports end in `.ts`.
+   - `exports["."]` exposes `types`, `browser`, `node`, `default` pointing straight to `src/`; `scripts/pack-exports.ts` rewrites to `dist/` only on pack/release. Any boundary change requires Node, Deno, Chromium (`npm run test:unit:browser`), and packed browser smoke (`npm run test:pack:browser`).
+
+3. **Composition Facade & Scopelet v2 (`v2.0.0-alpha.21`, `#2905`, `#2938`, `#3189`):**
+   - Retired `FP.pipe` mixin towers, `WechatyBuilder`, `Wechaty.init()`, `Wechaty.use()`, `wechaty/impls`, `state-switch`, `BooleanIndicator`, `BusyIndicator`.
+   - Replaced with `#private` subsystem managers (`PuppetManager`, `AuthManager`, `PluginManager`, `UserModuleManager`, `IoManager`), `bindUserModule` Proxy (`#3239`), `puppet.operation()` fencing (`#3242`), `bot.useScoped()` (`#3238`), and `WechatyEventTarget` / `Symbol.asyncDispose`.
+   - `scopelet` (`#3015`–`#3026`, `#3131`) enforces one realm-wide child-ownership registry, LIFO teardown, and synchronous `scope.recover()` decisions; child failures escalate cleanly instead of leaving zombie timers/reconnects.
+
+4. **GError & Honest TCK (`#3315`, `#3338`, `#3344`, `#3347`–`#3351`):**
+   - `google.rpc.Code` is the sole error identity (`packages/wechaty-grpc/ERRORS.md`). `node scripts/plain-errors.ts check` ratchets `new Error(` counts down via `.github/plain-error-baselines.json`.
+   - One hoisted `gerror` range (`^2.5.0`) is enforced by `scripts/lockstep.ts` because a second copy breaks cross-copy identity (`GError.hasCode()` handles cross-copy normalization).
+   - `wechaty-tck` enforces binary `PASS`/`FAIL`, explicit `Unsupported` vs `Not run` vs `Failed`, and fails on unexpected bot `error` events (`0` on both mock and service presets as of `8b37e719`).
+
+## High-signal PR review checkpoints
+
+- **No 1.x compatibility baggage:** Reject `V2` suffixes, deprecation shims, `'@all'` sentinel strings, ID separator hacks, or `null` for "absent" (`CONTRIBUTING.md`).
+- **No cherry-picks from `@juzi/wechaty`:** Reimplement cleanly bottom-up (`wechaty-puppet` -> `wechaty-grpc` -> `wechaty-puppet-service` -> `wechaty` + `wechaty-puppet-mock`) and link references.
+- **No regression to class/message error branching or silent catch-and-emit:** Reject `instanceof`/message regex checks and caller-awaited operations emitting instead of rejecting (`B-6`, `#3349`).
+- **Async lifecycle races:** Check teardown/invalidation ordering (e.g., `#3402` dirty-payload cache race, `#3401` RPC default deadlines) and `t.after()` cleanup before bot start in tests.
+- **Boundary & coverage discipline:** Check `.github/coverage-baselines/<runtime>.<package>[.<scope>].json` (Node and Deno measured independently, never merged) and documentation comments (`AGENTS.md` AI-first rules).
