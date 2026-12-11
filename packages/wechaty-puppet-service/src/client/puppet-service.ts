@@ -42,6 +42,15 @@ export type PuppetServiceOptions = PUPPET.PuppetOptions & {
   clock?         : LifecycleClock
   /** Maximum milliseconds to wait for `GrpcManager.stop()` before force-closing. */
   stopTimeoutMs? : number
+  /**
+   * Default deadline, in milliseconds, for each call to the service (default
+   * 60 000; `0` disables it). A call still running at the deadline rejects
+   * with `DEADLINE_EXCEEDED`, which means the outcome is unknown: a write may
+   * still have taken effect, so retrying it can repeat it (RFC #3353 D2, D3).
+   * It does not bound the event stream, file uploads and downloads, or the
+   * remote `start`, whose own lifecycle bounds it.
+   */
+  callTimeoutMs? : number
   /** Options controlling automatic stream-loss reconnection in `GrpcManager`. */
   reconnect?     : GrpcReconnectOptions
   tls?: {
@@ -78,6 +87,10 @@ class PuppetService extends PUPPET.Puppet {
     options: PuppetServiceOptions = {},
   ) {
     super(options)
+    const { callTimeoutMs } = options
+    if (callTimeoutMs !== undefined && !(Number.isFinite(callTimeoutMs) && callTimeoutMs >= 0)) {
+      throw new GError(`callTimeoutMs must be a finite number of milliseconds >= 0, got ${callTimeoutMs}`, { code: Code.InvalidArgument })
+    }
     this._payloadStore = new PayloadStore({
       token: envVars.WECHATY_PUPPET_SERVICE_TOKEN(this.options.token),
     })
