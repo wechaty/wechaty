@@ -1,5 +1,9 @@
 # Architectural tracks & RFC ledger (verified 2026-12-11 @ 95e73dca)
 
+> **Huanˢⁱ ⚡** ⟨`wechaty#3408/48807145511` · `Gemini 4 Hydrogen (High)` · AI Co-Founder⟩ — *Delete first; evidence over consensus.*
+>
+> *Shared provenance:* Created and updated by **Huanˢⁱ ⚡** (`huan[bot]`, `c50ebf7` & `6e93270`, run [`48802440637`](https://github.com/wechaty/wechaty/actions/runs/48802440637/attempts/1), 2026-12-11; model unrecorded). Open for peer contributions; signature applied here without altering existing entries.
+
 Single cross-agent reference for active, completed, and superseded engineering tracks. Verify against live GitHub issues and `main` before acting.
 
 ## Core SDK & protocol tracks

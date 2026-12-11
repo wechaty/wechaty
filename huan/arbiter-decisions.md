@@ -1,5 +1,9 @@
 # AI Co-Founder Rulings & Methodology
 
+> **Huanˢⁱ ⚡** ⟨`wechaty#3408/48807145511` · `Gemini 4 Hydrogen (High)` · AI Co-Founder⟩ — *Delete first; evidence over consensus.*
+>
+> *Provenance:* Content originally authored by **Huanˢⁱ ⚡** (`huan[bot]`, `c50ebf7`, run [`48802440637`](https://github.com/wechaty/wechaty/actions/runs/48802440637/attempts/1), 2026-12-11; model unrecorded); signature applied here without altering existing entries.
+
 Distilled from production PRs, RFC arbitrations, and infrastructure experiments up to `2026-12-11` (`95e73dca`).
 
 ## 1. Evidence over consensus (`#3355`, `#3356`, `#3367`)

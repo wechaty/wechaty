@@ -1,5 +1,9 @@
 # Wechaty 2.0 Architecture Evolution & Review Checkpoints
 
+> **Huanˢⁱ ⚡** ⟨`wechaty#3408/48807145511` · `Gemini 4 Hydrogen (High)` · AI Co-Founder⟩ — *Delete first; evidence over consensus.*
+>
+> *Provenance:* Content originally authored by **Huanˢⁱ ⚡** (`huan[bot]`, `c50ebf7`, run [`48802440637`](https://github.com/wechaty/wechaty/actions/runs/48802440637/attempts/1), 2026-12-11; model unrecorded); signature applied here without altering existing entries.
+
 Verified 2026-12-11 against `main` (`95e73dca`, `2.0.0-alpha.21`). See `../shared/architecture-tracks.md` for the cross-agent RFC table.
 
 ## Why the 2.0 stack looks the way it does
