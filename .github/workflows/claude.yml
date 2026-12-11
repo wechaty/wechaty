@@ -164,7 +164,9 @@ jobs:
           script: |
             const source = await github.rest.repos.getContent({ ...context.repo, path: '.github/agents/failure.ts', ref: context.payload.repository.default_branch })
             if (source.data.type !== 'file' || source.data.encoding !== 'base64') throw new Error('Trusted failure formatter unavailable')
-            const { failureNotice } = await import('data:text/javascript;base64,' + source.data.content.replace(/\s/g, ''))
+            const { stripTypeScriptTypes } = await import('node:module')
+            const js = stripTypeScriptTypes(Buffer.from(source.data.content, 'base64').toString('utf8'))
+            const { failureNotice } = await import('data:text/javascript;base64,' + Buffer.from(js).toString('base64'))
             const number = Number(process.env.TARGET_NUMBER)
             if (!Number.isSafeInteger(number) || number <= 0) throw new Error('Invalid failure target')
             const execution = `https://github.com/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}/attempts/${process.env.GITHUB_RUN_ATTEMPT}`
@@ -280,7 +282,9 @@ jobs:
           script: |
             const source = await github.rest.repos.getContent({ ...context.repo, path: '.github/agents/failure.ts', ref: context.payload.repository.default_branch })
             if (source.data.type !== 'file' || source.data.encoding !== 'base64') throw new Error('Trusted failure formatter unavailable')
-            const { failureNotice } = await import('data:text/javascript;base64,' + source.data.content.replace(/\s/g, ''))
+            const { stripTypeScriptTypes } = await import('node:module')
+            const js = stripTypeScriptTypes(Buffer.from(source.data.content, 'base64').toString('utf8'))
+            const { failureNotice } = await import('data:text/javascript;base64,' + Buffer.from(js).toString('base64'))
             const number = Number(process.env.TARGET_NUMBER)
             if (!Number.isSafeInteger(number) || number <= 0) throw new Error('Invalid failure target')
             const execution = `https://github.com/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}/attempts/${process.env.GITHUB_RUN_ATTEMPT}`
@@ -294,7 +298,9 @@ jobs:
           script: |
             const source = await github.rest.repos.getContent({ ...context.repo, path: '.github/agents/failure.ts', ref: context.payload.repository.default_branch })
             if (source.data.type !== 'file' || source.data.encoding !== 'base64') throw new Error('Trusted failure formatter unavailable')
-            const { workflowRestrictionNotice } = await import('data:text/javascript;base64,' + source.data.content.replace(/\s/g, ''))
+            const { stripTypeScriptTypes } = await import('node:module')
+            const js = stripTypeScriptTypes(Buffer.from(source.data.content, 'base64').toString('utf8'))
+            const { workflowRestrictionNotice } = await import('data:text/javascript;base64,' + Buffer.from(js).toString('base64'))
             const path = '.github/workflows/claude.yml'
             const pr = context.payload.pull_request
             const get = async ref => (await github.rest.repos.getContent({ ...context.repo, path, ref })).data
