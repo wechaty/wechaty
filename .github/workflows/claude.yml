@@ -132,19 +132,13 @@ jobs:
 
             Interpret the complete original message. A mention may be a direct request or merely a reference; if no task is addressed to you, do not invent work.
 
+            Publish the requested result on the source issue or PR and verify it is visible before removing or replacing your own 👀. If blocked, publish the failure first. Follow the acknowledgment lifecycle in AGENTS.md.
+
             Complete the request below:
 
             ${{ github.event.comment.body || github.event.review.body }}
 
 
-      - name: Clear Claude eyes from the triggering issue comment
-        if: always() && steps.issue-eyes.outputs.reaction_id != ''
-        continue-on-error: true
-        shell: bash
-        env:
-          ISSUE_COMMENT_ID: ${{ github.event.comment.id }}
-          REACTION_ID: ${{ steps.issue-eyes.outputs.reaction_id }}
-        run: bash "$RUNNER_TEMP/claude-issue-eyes.sh" finish
 
   review:
     # Single automatic reviewer. Draft PRs wait until ready_for_review.

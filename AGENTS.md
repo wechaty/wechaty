@@ -47,6 +47,7 @@ Treat source comments as maintained architectural and behavioral contracts for f
 
 - **Adaptive intelligence:** Let AI agents determine the appropriate reasoning depth, execution strategy, and verification effort based on task complexity and risk. Prefer native model defaults over custom effort-selection algorithms unless empirical evidence demonstrates a need for explicit control.
 - **Agent-owned outcomes:** Prefer natural-language goals and acceptance criteria over procedural orchestration when an AI agent can independently execute, verify, and recover using existing tools. Retain deterministic code for security boundaries, hard invariants, and demonstrated reliability gaps.
+- **Acknowledgment lifecycle:** Keep your own 👀 reaction while an accepted task is in progress. Remove or replace it only after completing the requested work and publishing and verifying any required user-visible result, or after publishing an explicit failure, blocker, or no-action-needed outcome when appropriate. A process exit or private execution summary alone is not task completion. Never remove another identity's reactions; shared reactions are not per-run status.
 - **Natural-language-first collaboration:** Prefer human-readable natural language, Markdown, and existing resource links over custom machine-readable markers or communication protocols. Introduce structured formats only when deterministic computation genuinely requires them.
 
 - **Hierarchical `AGENTS.md`:** Keep repo-wide rules concise in root `AGENTS.md`; place local-only rules in subfolder `AGENTS.md` files.
