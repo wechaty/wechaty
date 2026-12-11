@@ -20,7 +20,7 @@ Verified 2026-12-11 (`95e73dca`). Canonical architecture: `docs/silicon-huan.md`
   - `agentfs.test.ts` runs under Node (`npm run test:silicon`) and is excluded from Deno (`--ignore=.github/agents/agentfs.test.ts` in `tests.yaml`).
 - **GitHub rulesets (observed `#3304`, `#3403`, 2026-12-11):**
   - `main` ruleset `26831111` (with `26831110`, `29029172`): deletion/non-fast-forward protection, stale approval dismissal enabled, last-push approval disabled, `CODEOWNERS` (`/ @wechaty/contributors`), maintainer bypass. Thread resolution not required.
-  - `agentfs` branch currently has **no** ruleset/protection; security audits recommend deletion + non-fast-forward rules only (requiring separate maintainer approval).
+  - `agentfs` branch is protected against `deletion` and `non_fast_forward` by active repository ruleset `26831110` ("Apply to Everyone", verified via GitHub rules API 2026-12-11).
 - **Failure visibility (`.github/agents/failure.ts`):**
   - Precedence in `FAILURE_STAGE`: `agentfs-verify` failure (`persistence`) masks agent `execution` failure, which precedes `setup`. Keep `AGENTFS_PATH` clean and pushed to avoid masking real execution outcomes.
   - `silicon/action.yml` validates `TARGET_URL` strictly against `https://github.com/<owner>/<repo>/(issues|pull)/<n>`.
