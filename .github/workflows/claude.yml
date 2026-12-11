@@ -48,9 +48,7 @@ jobs:
         with:
           script: |
             const { pathToFileURL } = await import('node:url')
-            const { existsSync } = await import('node:fs')
-            const shared = process.env.GITHUB_WORKSPACE + '/.github/agents/authorize.ts'
-            const { authorize } = await import(pathToFileURL(existsSync(shared) ? shared : process.env.GITHUB_WORKSPACE + '/.github/actions/silicon/authorize.ts').href)
+            const { authorize } = await import(pathToFileURL(process.env.GITHUB_WORKSPACE + '/.github/agents/authorize.ts').href)
             await authorize({ github, context, core, env: process.env })
 
       - name: Reject untrusted PR code
