@@ -124,7 +124,15 @@ jobs:
       - name: Prepare mandatory AgentFS worktree
         if: steps.context.outputs.authorized == 'true'
         id: agentfs
-        run: node .github/agents/agentfs.ts prepare
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const source = await github.rest.repos.getContent({ ...context.repo, path: '.github/agents/agentfs.ts', ref: context.payload.repository.default_branch })
+            if (source.data.type !== 'file' || source.data.encoding !== 'base64') throw new Error('Trusted AgentFS helper unavailable')
+            const { stripTypeScriptTypes } = await import('node:module')
+            const js = stripTypeScriptTypes(Buffer.from(source.data.content, 'base64').toString('utf8'))
+            const { prepare } = await import('data:text/javascript;base64,' + Buffer.from(js).toString('base64'))
+            prepare()
 
       - name: Claude interactive agent
         if: steps.context.outputs.authorized == 'true'
@@ -147,6 +155,7 @@ jobs:
             ${{ steps.prompt.outputs.policy }}
 
             Identity: Claude
+            Mention: @claude
             Role: Core Engineer
             Mode: interaction
             Target: ${{ steps.context.outputs.target_url }}
@@ -159,15 +168,24 @@ jobs:
 
 
       - name: Verify AgentFS persistence
-        if: always() && steps.agentfs.outcome == 'success'
-        run: node .github/agents/agentfs.ts verify
+        if: '!cancelled() && steps.agentfs.outcome == \'success\''
+        id: agentfs-verify
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const source = await github.rest.repos.getContent({ ...context.repo, path: '.github/agents/agentfs.ts', ref: context.payload.repository.default_branch })
+            if (source.data.type !== 'file' || source.data.encoding !== 'base64') throw new Error('Trusted AgentFS helper unavailable')
+            const { stripTypeScriptTypes } = await import('node:module')
+            const js = stripTypeScriptTypes(Buffer.from(source.data.content, 'base64').toString('utf8'))
+            const { verify } = await import('data:text/javascript;base64,' + Buffer.from(js).toString('base64'))
+            verify()
 
       - name: Report unsuccessful Claude execution
         if: failure() && steps.context.outputs.authorized == 'true' && steps.trusted-pr.outcome == 'success'
         continue-on-error: true
         uses: actions/github-script@v8
         env:
-          FAILURE_STAGE: ${{ steps.claude.outcome == 'failure' && 'execution' || 'setup' }}
+          FAILURE_STAGE: ${{ steps.agentfs-verify.outcome == 'failure' && 'persistence' || steps.claude.outcome == 'failure' && 'execution' || 'setup' }}
           TARGET_NUMBER: ${{ github.event.issue.number || github.event.pull_request.number }}
         with:
           script: |
@@ -254,7 +272,15 @@ jobs:
 
       - name: Prepare mandatory AgentFS worktree
         id: agentfs
-        run: node .github/agents/agentfs.ts prepare
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const source = await github.rest.repos.getContent({ ...context.repo, path: '.github/agents/agentfs.ts', ref: context.payload.repository.default_branch })
+            if (source.data.type !== 'file' || source.data.encoding !== 'base64') throw new Error('Trusted AgentFS helper unavailable')
+            const { stripTypeScriptTypes } = await import('node:module')
+            const js = stripTypeScriptTypes(Buffer.from(source.data.content, 'base64').toString('utf8'))
+            const { prepare } = await import('data:text/javascript;base64,' + Buffer.from(js).toString('base64'))
+            prepare()
 
       - name: Claude PR review
         id: claude
@@ -277,6 +303,7 @@ jobs:
             ${{ steps.prompt.outputs.policy }}
 
             Identity: Claude
+            Mention: @claude
             Role: Core Engineer
             Mode: review
             Target: ${{ github.event.pull_request.html_url }}
@@ -285,15 +312,24 @@ jobs:
             Execution: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}/attempts/${{ github.run_attempt }}
 
       - name: Verify AgentFS persistence
-        if: always() && steps.agentfs.outcome == 'success'
-        run: node .github/agents/agentfs.ts verify
+        if: '!cancelled() && steps.agentfs.outcome == \'success\''
+        id: agentfs-verify
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const source = await github.rest.repos.getContent({ ...context.repo, path: '.github/agents/agentfs.ts', ref: context.payload.repository.default_branch })
+            if (source.data.type !== 'file' || source.data.encoding !== 'base64') throw new Error('Trusted AgentFS helper unavailable')
+            const { stripTypeScriptTypes } = await import('node:module')
+            const js = stripTypeScriptTypes(Buffer.from(source.data.content, 'base64').toString('utf8'))
+            const { verify } = await import('data:text/javascript;base64,' + Buffer.from(js).toString('base64'))
+            verify()
 
       - name: Report unsuccessful Claude execution
         if: failure()
         continue-on-error: true
         uses: actions/github-script@v8
         env:
-          FAILURE_STAGE: ${{ steps.claude.outcome == 'failure' && 'execution' || 'setup' }}
+          FAILURE_STAGE: ${{ steps.agentfs-verify.outcome == 'failure' && 'persistence' || steps.claude.outcome == 'failure' && 'execution' || 'setup' }}
           TARGET_NUMBER: ${{ github.event.issue.number || github.event.pull_request.number }}
         with:
           script: |

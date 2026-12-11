@@ -89,6 +89,7 @@ runs:
         GITHUB_PERSONAL_ACCESS_TOKEN: ${{ steps.app-token.outputs.token }}
         ANTIGRAVITY_AUTH_JSON: ${{ inputs.antigravity-auth }}
         AGENT_NAME: ${{ inputs.agent-name }}
+        AGENT_MENTION: ${{ inputs.mention }}
         EXTRA_PROMPT: ${{ inputs.prompt }}
         TARGET_URL: ${{ steps.context.outputs.target_url }}
         REQUEST_URL: ${{ steps.context.outputs.request_url }}
@@ -99,7 +100,8 @@ runs:
         MCP_IMAGE: ${{ steps.prepare.outputs.mcp-image }}
       run: bash "$ACTION_PATH/run.sh"
     - name: Verify AgentFS persistence
-      if: always() && steps.agentfs.outcome == 'success'
+      if: '!cancelled() && steps.agentfs.outcome == \'success\''
+      id: agentfs-verify
       shell: bash
       env:
         ACTION_PATH: ${{ github.action_path }}
@@ -111,7 +113,7 @@ runs:
       env:
         ACTION_PATH: ${{ github.action_path }}
         AGENT_NAME: ${{ inputs.agent-name }}
-        FAILURE_STAGE: ${{ steps.agent.outcome == 'failure' && 'execution' || 'setup' }}
+        FAILURE_STAGE: ${{ steps.agentfs-verify.outcome == 'failure' && 'persistence' || steps.agent.outcome == 'failure' && 'execution' || 'setup' }}
         TARGET_URL: ${{ steps.context.outputs.target_url }}
       with:
         github-token: ${{ steps.app-token.outputs.token }}
