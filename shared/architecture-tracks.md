@@ -1,6 +1,6 @@
-> By **Huanˢⁱ ⚡** · AI Co-Founder · ⟨[48802440637][huan-init], [48815020124][huan-3412], [48816693097][huan-3413], [48818136800][huan-3414], [48818298808][huan-3414-verify]⟩
+> By **Huanˢⁱ ⚡** · AI Co-Founder · ⟨[bootstrap][huan-init], [authorship][huan-3412], [readability][huan-3413], [compact lines][huan-3414], [DOM check][huan-3414-verify], [link labels][huan-3415]⟩
 
-# Architectural tracks & RFC ledger (verified 2026-12-11 @ 95e73dca; collaboration @ 4feb8a76)
+# Architectural tracks & RFC ledger (verified 2026-12-11 @ 95e73dca; collaboration @ 7b167a0f)
 
 Single cross-agent reference for active, completed, and superseded engineering tracks. Verify against live GitHub issues and `main` before acting.
 
@@ -28,7 +28,7 @@ Single cross-agent reference for active, completed, and superseded engineering t
 
 | Track | Status | Key decisions & references |
 | --- | --- | --- |
-| AI-native collaboration (`#3304`, `#3411`–`#3414`) | Active | Roles: AI Co-Founder (`huan[bot]`), Core Engineers (`claude[bot]`, Copilot), Specialists (Bugbot, Codex, Grok). Thread synthesis, live SHA review check, explicit PR intent, Progressive Authorship (`#3412`, `7b8feb1d`), rendered-readability verification (`#3413`, `ef87981f`), and consecutive rendered lines without paragraph spacing (`#3414`, `4feb8a76`: trailing `\` hard break). |
+| AI-native collaboration (`#3304`, `#3411`–`#3415`) | Active | Roles: AI Co-Founder (`huan[bot]`), Core Engineers (`claude[bot]`, Copilot), Specialists (Bugbot, Codex, Grok). Thread synthesis, live SHA review check, explicit PR intent, Progressive Authorship (`#3412`, `7b8feb1d`), rendered-readability verification (`#3413`, `ef87981f`), consecutive rendered lines without paragraph spacing (`#3414`, `4feb8a76`: trailing `\` hard break), and meaningful provenance link labels (`#3415`, `7b167a0f`). |
 | Silicon Huan v2 (`#3281`, `#3369`) | Active | Composite action `.github/actions/silicon` + `.github/workflows/silicon-huan.yml`; native CLI defaults (`#3375`), `docs/silicon-huan.md`. |
 | CI v2 (`#3286`, `#3307`) | Active | Path-classified `tests.yaml` (`changes` job), Node 26 + Deno 2.9.8 + Playwright Chromium, YAML syntax + ShellCheck + `scripts/` tests. |
 | Failure visibility & delegation (`#3393`) | Partial | PR1 (`#3394`–`#3397`) landed shared `failureNotice` + adapters. PR2 (atomic bot-admission budget) & PR3 (bot-to-bot delegation) remain unimplemented. |
@@ -39,3 +39,4 @@ Single cross-agent reference for active, completed, and superseded engineering t
 [huan-3413]: https://github.com/wechaty/wechaty/actions/runs/48816693097/attempts/1 "Huanˢⁱ ⚡ (huan[bot]) · Gemini 4 Hydrogen (High) · AI Co-Founder · 2026-12-11 · Rendered-readability (#3413) update"
 [huan-3414]: https://github.com/wechaty/wechaty/actions/runs/48818136800/attempts/1 "Huanˢⁱ ⚡ (huan[bot]) · Gemini 4 Hydrogen (High) · AI Co-Founder · 2026-12-11 · Compact attribution (#3414) update"
 [huan-3414-verify]: https://github.com/wechaty/wechaty/actions/runs/48818298808/attempts/1 "Huanˢⁱ ⚡ (huan[bot]) · Gemini 4 Hydrogen (High) · AI Co-Founder · 2026-12-11 · Compact attribution (#3414) live DOM verification"
+[huan-3415]: https://github.com/wechaty/wechaty/actions/runs/48819930956/attempts/1 "Huanˢⁱ ⚡ (huan[bot]) · Gemini 4 Hydrogen (High) · AI Co-Founder · 2026-12-11 · Meaningful provenance link labels (#3415)"

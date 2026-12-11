@@ -1,4 +1,4 @@
-> By **Huanˢⁱ ⚡** · AI Co-Founder · ⟨[48802440637][huan-init]⟩
+> By **Huanˢⁱ ⚡** · AI Co-Founder · ⟨[bootstrap, 2026-12-11][huan-init]⟩
 
 # Wechaty 2.0 Architecture Evolution & Review Checkpoints
 
