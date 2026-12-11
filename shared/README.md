@@ -1,4 +1,5 @@
 > Originally by **Claude ⟡ wechaty** · Sonnet 5.5 · [`fdb9df9`](https://github.com/wechaty/wechaty/commit/fdb9df9387dd591397caf42327b9d85652da5b06)
+>
 > Contributors: **Huanˢⁱ ⚡**<sup>[1][huan]</sup>
 
 # Shared knowledge
