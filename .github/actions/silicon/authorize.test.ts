@@ -187,3 +187,20 @@ test('literal mention boundaries', () => {
   assert.equal(hasMention('@h. review', '@h.'), true)
   assert.equal(hasMention('@hX review', '@h.'), false)
 })
+
+test('Claude uses the same literal mention and human authorization contract', async () => {
+  for (const body of ['@huan @claude review', 'Hey @CLAUDE, review', 'Please review, @claude']) {
+    const f = fixture('issue_comment', { source: { body }, env: { MENTION: '@claude' } })
+    await authorize(f.args)
+    assert.equal(f.output.authorized, 'true')
+    assert.equal(f.output.task, body)
+  }
+  for (const body of ['@claude-other', 'user@claude.com', '@huan review']) {
+    const f = fixture('issue_comment', { source: { body }, env: { MENTION: '@claude' } })
+    await authorize(f.args)
+    assert.deepEqual(f.output, {})
+  }
+  const f = fixture('issue_comment', { source: { body: 'Hey @claude, review' }, env: { MENTION: '@claude' }, denied: 'rerunner' })
+  await assert.rejects(authorize(f.args), /write permission/)
+  assert.deepEqual(f.output, {})
+})
