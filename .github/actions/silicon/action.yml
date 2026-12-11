@@ -34,6 +34,33 @@ runs:
           const { pathToFileURL } = await import('node:url')
           const { authorize } = await import(pathToFileURL(`${process.env.ACTION_PATH}/authorize.ts`).href)
           await authorize({ github, context, core, env: process.env })
+    # Acknowledge authorized requests before potentially slow runtime and tool setup.
+    - id: app-token
+      if: steps.context.outputs.authorized == 'true'
+      uses: actions/create-github-app-token@v3
+      with:
+        client-id: ${{ inputs.app-client-id }}
+        private-key: ${{ inputs.app-private-key }}
+        owner: ${{ github.repository_owner }}
+        repositories: ${{ github.event.repository.name }}
+        # Inherit all installation grants for this repository on every authorized run.
+    - name: Acknowledge authorized request 👀
+      if: steps.context.outputs.authorized == 'true' && (github.event_name == 'issue_comment' || github.event_name == 'pull_request_review_comment' || github.event_name == 'issues')
+      continue-on-error: true
+      uses: actions/github-script@v8
+      with:
+        github-token: ${{ steps.app-token.outputs.token }}
+        script: |
+          const { owner, repo } = context.repo
+          const content = 'eyes'
+          const { comment, issue } = context.payload
+          if (context.eventName === 'issue_comment') {
+            await github.rest.reactions.createForIssueComment({ owner, repo, comment_id: comment.id, content })
+          } else if (context.eventName === 'pull_request_review_comment') {
+            await github.rest.reactions.createForPullRequestReviewComment({ owner, repo, comment_id: comment.id, content })
+          } else if (context.eventName === 'issues') {
+            await github.rest.reactions.createForIssue({ owner, repo, issue_number: issue.number, content })
+          }
     - uses: actions/setup-node@v5
       if: steps.context.outputs.authorized == 'true'
       with:
@@ -49,15 +76,6 @@ runs:
       env:
         ACTION_PATH: ${{ github.action_path }}
       run: bash "$ACTION_PATH/prepare.sh"
-    - id: app-token
-      if: steps.context.outputs.authorized == 'true'
-      uses: actions/create-github-app-token@v3
-      with:
-        client-id: ${{ inputs.app-client-id }}
-        private-key: ${{ inputs.app-private-key }}
-        owner: ${{ github.repository_owner }}
-        repositories: ${{ github.event.repository.name }}
-        # Inherit all installation grants for this repository on every authorized run.
     - name: Run agent
       id: agent
       if: steps.context.outputs.authorized == 'true'
