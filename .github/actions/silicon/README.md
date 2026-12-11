@@ -17,9 +17,15 @@ No verdict file, journal, deterministic publisher or metadata protocol exists in
 | `prompt` | Optional trusted additional policy; never a substitute for authorization |
 
 All authorized runs provision Node 26 and Deno v2 using standard setup actions. Runtime availability does not authorize execution of untrusted PR code.
-Each authorized run installs Antigravity while pulling the latest GitHub MCP
-image. The action mints its single App token immediately after authorization, before runtime and tool setup. It attempts an 👀 acknowledgment on issue/PR comments, inline review comments and issue bodies using that token. Acknowledgment failure is nonblocking. The agent owns subsequent reaction and progress decisions; no reaction IDs or cleanup state machine are maintained. Submitted review bodies, automatic PR events and manual dispatch have no startup reaction. Upstream
-releases take effect on the next run without changing the workflow.
+The action mints its single App token immediately after authorization, before runtime
+and tool setup. It attempts an 👀 acknowledgment on issue/PR comments, inline review
+comments and issue bodies using that token. Acknowledgment failure is nonblocking.
+The agent owns subsequent reaction and progress decisions; no reaction IDs or cleanup
+state machine are maintained. Submitted review bodies, automatic PR events and manual
+dispatch have no startup reaction.
+
+Each authorized run installs Antigravity while pulling the latest GitHub MCP image.
+Upstream releases take effect on the next run without changing the workflow.
 
 Actions use version tags as required by repository policy. The consumer's mention
 filter must match a changed `mention` input. Use only on ephemeral hosted Ubuntu.

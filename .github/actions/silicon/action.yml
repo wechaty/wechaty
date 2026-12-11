@@ -34,6 +34,7 @@ runs:
           const { pathToFileURL } = await import('node:url')
           const { authorize } = await import(pathToFileURL(`${process.env.ACTION_PATH}/authorize.ts`).href)
           await authorize({ github, context, core, env: process.env })
+    # Acknowledge authorized requests before potentially slow runtime and tool setup.
     - id: app-token
       if: steps.context.outputs.authorized == 'true'
       uses: actions/create-github-app-token@v3
