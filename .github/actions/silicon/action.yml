@@ -45,7 +45,7 @@ runs:
         repositories: ${{ github.event.repository.name }}
         # Inherit all installation grants for this repository on every authorized run.
     - name: Acknowledge authorized request 👀
-      if: steps.context.outputs.authorized == 'true' && (github.event_name == 'issue_comment' || github.event_name == 'pull_request_review_comment' || github.event_name == 'issues')
+      if: steps.context.outputs.authorized == 'true' && (github.event_name == 'issue_comment' || github.event_name == 'pull_request_review_comment' || github.event_name == 'issues' || github.event_name == 'pull_request')
       continue-on-error: true
       uses: actions/github-script@v8
       with:
@@ -53,13 +53,13 @@ runs:
         script: |
           const { owner, repo } = context.repo
           const content = 'eyes'
-          const { comment, issue } = context.payload
+          const { comment, issue, pull_request } = context.payload
           if (context.eventName === 'issue_comment') {
             await github.rest.reactions.createForIssueComment({ owner, repo, comment_id: comment.id, content })
           } else if (context.eventName === 'pull_request_review_comment') {
             await github.rest.reactions.createForPullRequestReviewComment({ owner, repo, comment_id: comment.id, content })
-          } else if (context.eventName === 'issues') {
-            await github.rest.reactions.createForIssue({ owner, repo, issue_number: issue.number, content })
+          } else if (context.eventName === 'issues' || context.eventName === 'pull_request') {
+            await github.rest.reactions.createForIssue({ owner, repo, issue_number: (issue ?? pull_request).number, content })
           }
     - uses: actions/setup-node@v5
       if: steps.context.outputs.authorized == 'true'
