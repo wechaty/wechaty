@@ -1,3 +1,9 @@
+/** Match literal agent mentions anywhere; reject longer usernames and email-like prefixes. */
+export function hasMention(body: string, mention: string): boolean {
+  const escaped = mention.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  return new RegExp('(?:^|[^\\w@-])' + escaped + '(?![\\w-])', 'i').test(body)
+}
+
 /** Authorizes humans and trusted automatic-review agents and resolves immutable context before credentials or agent setup.
  * Uses the caller-supplied GitHub client; never evaluates request content as code. */
 /** Fail closed on API errors; ineligible automatic events produce no authorization output. */
@@ -15,9 +21,9 @@ export async function authorize({ github, context, core, env }) {
   const eventBots = new Set([p.sender, eventPR?.user].filter(user => user?.type === 'Bot' && trustedBots.has(user.login)).map(user => user.login))
   const source = p.comment ?? p.review ?? (context.eventName === 'issues' ? p.issue : undefined)
   const mention = env.MENTION || '@huan'
-  const prefix = new RegExp('^' + mention.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?:\\s|$)', 'i')
+
   if (!automatic && context.eventName !== 'workflow_dispatch' && !source) return
-  if (source && (source.user.type !== 'User' || !prefix.test(source.body ?? ''))) return
+  if (source && (source.user.type !== 'User' || !hasMention(source.body ?? '', mention))) return
   const actor = source?.user.login ?? context.actor
   // Authorize the event actor, rerun initiator, and (for automatic reviews) the PR author.
   const actors = new Set([actor, context.actor, p.sender?.login ?? context.actor, env.GITHUB_TRIGGERING_ACTOR])
@@ -61,7 +67,7 @@ export async function authorize({ github, context, core, env }) {
     const { data: repository } = await github.rest.repos.get({ owner, repo })
     sha = (await github.rest.repos.getBranch({ owner, repo, branch: repository.default_branch })).data.commit.sha
   }
-  const task = source ? source.body.replace(prefix, '').trim() : (env.INPUT_TASK ?? '').trim()
+  const task = source ? source.body : (env.INPUT_TASK ?? '').trim()
   const mode = automatic || (!source && env.INPUT_MODE === 'review') ? 'review' : 'interaction'
   if (mode === 'review' && !isPR) throw new Error('Review mode requires a pull request')
   // A fork review requires explicit dispatch; natural-language intent is not an authorization boundary.

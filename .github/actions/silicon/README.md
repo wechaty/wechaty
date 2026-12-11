@@ -13,7 +13,7 @@ No verdict file, journal, deterministic publisher or metadata protocol exists in
 | `app-client-id`, `app-private-key` | Existing repository installation; key goes only to the token action |
 | `antigravity-auth` | Existing subscription JSON, restored to a private session file |
 | `agent-name` | Defaults to Huanˢⁱ ⚡ |
-| `mention` | Literal, case-insensitive prefix, followed by whitespace/end; default `@huan` |
+| `mention` | Literal, case-insensitive mention anywhere, with username boundaries; default `@huan` |
 | `prompt` | Optional trusted additional policy; never a substitute for authorization |
 
 All authorized runs provision Node 26 and Deno v2 using standard setup actions. Runtime availability does not authorize execution of untrusted PR code.
@@ -28,7 +28,7 @@ Each authorized run installs Antigravity while pulling the latest GitHub MCP ima
 Upstream releases take effect on the next run without changing the workflow.
 
 Actions use version tags as required by repository policy. The consumer's mention
-filter must match a changed `mention` input. Use only on ephemeral hosted Ubuntu.
+prefilter must match a changed `mention` input. Use only on ephemeral hosted Ubuntu.
 
 ## Security boundary
 

@@ -33,24 +33,24 @@ for (const event of ['issue_comment', 'issues', 'pull_request_review_comment', '
   test(`${event}: human mention preserves natural-language request`, async () => {
     const f = fixture(event); await authorize(f.args)
     assert.equal(f.output.authorized, 'true'); assert.equal(f.output.mode, 'interaction')
-    assert.equal(f.output.task, 'review focus'); assert.equal(f.output.sha, 'head')
+    assert.equal(f.output.task, '@huan review focus'); assert.equal(f.output.sha, 'head')
     assert.deepEqual(f.checked, ['human', 'rerunner'])
   })
 }
-for (const body of ['@huanx review', 'text @huan review', '@huan: review']) {
+for (const body of ['@huanx review', '@huan-other review', 'user@huan.com', '@@huan review', 'no mention']) {
   test(`reject unrelated mention ${body}`, async () => {
     const f = fixture('issue_comment', { source: { body } }); await authorize(f.args)
     assert.deepEqual(f.output, {}); assert.deepEqual(f.checked, [])
   })
 }
 test('case and whitespace preserve intent for the agent', async () => {
-  for (const [body, task] of [['@HUAN\nReViEw focus', 'ReViEw focus'], ['@huan reviewer task', 'reviewer task'], ['@huan please assess this PR', 'please assess this PR']]) {
+  for (const body of ['@HUAN\\nReViEw focus', '@huan reviewer task', 'Hey @huan, please assess this PR', '@claude @huan review', 'Please review, @huan', '  @huan: review', 'I agree with @huan’s analysis']) {
     const f = fixture('issue_comment', { source: { body } }); await authorize(f.args)
     assert.equal(f.output.mode, 'interaction')
-    assert.equal(f.output.task, task)
+    assert.equal(f.output.task, body)
   }
 })
-test('custom mention is a literal prefix', async () => {
+test('custom mention is literal', async () => {
   const f = fixture('issue_comment', { source: { body: '@h. review' }, env: { MENTION: '@h.' } })
   await authorize(f.args); assert.equal(f.output.authorized, 'true')
   const g = fixture('issue_comment', { source: { body: '@hX review' }, env: { MENTION: '@h.' } })

@@ -14,7 +14,7 @@ inputs:
     description: Agent identity
     default: Huanˢⁱ ⚡
   mention:
-    description: Request prefix (consumer event filters must agree)
+    description: Request mention (consumer event prefilters must agree)
     default: '@huan'
   prompt:
     description: Additional trusted task policy

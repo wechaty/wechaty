@@ -39,8 +39,8 @@ jobs:
         !github.event.pull_request.draft &&
         github.event.pull_request.user.login != 'huan[bot]' && github.event.sender.login != 'huan[bot]') ||
        (github.event.sender.type == 'User' &&
-        (startsWith(github.event.comment.body, '@huan') || startsWith(github.event.review.body, '@huan') ||
-         (github.event_name == 'issues' && startsWith(github.event.issue.body, '@huan'))))
+        (contains(github.event.comment.body, '@huan') || contains(github.event.review.body, '@huan') ||
+         (github.event_name == 'issues' && contains(github.event.issue.body, '@huan'))))
     runs-on: ubuntu-latest
     timeout-minutes: 50
     concurrency:
