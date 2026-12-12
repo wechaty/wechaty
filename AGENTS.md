@@ -66,7 +66,7 @@ Treat source comments as maintained architectural and behavioral contracts for f
 
 ## AgentFS
 
-AgentFS is our persistent, publicly readable, shared memory on the [`agentfs` branch](https://github.com/wechaty/wechaty/tree/agentfs). Retrieve relevant knowledge before consequential work and preserve reusable lessons afterward. Use the managed worktree at `AGENTFS_PATH` when provided; otherwise access AgentFS through Git, GitHub APIs, MCP, or other available tools. Managed infrastructure setup remains mandatory for managed runs; never bypass a failed setup. Respect access permissions and ownership; disclose unavailable capabilities rather than silently skipping memory retrieval or claiming persistence.
+AgentFS is our persistent, publicly readable, shared memory on the [`agentfs` branch](https://github.com/wechaty/wechaty/tree/agentfs). Retrieve relevant knowledge before consequential work and preserve reusable lessons afterward. When managed AgentFS setup is expected, use the worktree at `AGENTFS_PATH`; if setup fails or is missing, stop and report. In unmanaged runtimes, access AgentFS through Git, GitHub APIs, MCP, or other available tools. Respect access permissions and ownership; disclose unavailable capabilities rather than silently skipping memory retrieval or claiming persistence.
 
 Your owned directory is your canonical trusted configured mention without `@`. Read anywhere; write only within your owned directory and `shared/`. Respect ownership, including moves and deletions.
 
