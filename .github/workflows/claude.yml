@@ -139,7 +139,7 @@ jobs:
         id: claude
         uses: anthropics/claude-code-action@v1
         env:
-          # Temporary workaround: https://github.com/anthropics/claude-code-action/issues/1499
+          # TODO(#3424): Remove after upstream #1500 ships in v1 and background-task smoke tests pass.
           CLAUDE_CODE_DISABLE_BACKGROUND_TASKS: '1'
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
@@ -289,7 +289,7 @@ jobs:
         id: claude
         uses: anthropics/claude-code-action@v1
         env:
-          # Temporary workaround: https://github.com/anthropics/claude-code-action/issues/1499
+          # TODO(#3424): Remove after upstream #1500 ships in v1 and background-task smoke tests pass.
           CLAUDE_CODE_DISABLE_BACKGROUND_TASKS: '1'
         with:
           allowed_bots: 'Claude,Codex,claude[bot],huan[bot],chatgpt-codex-connector[bot],Copilot,copilot-pull-request-reviewer[bot],copilot-swe-agent[bot],gemini-code-assist[bot]'
