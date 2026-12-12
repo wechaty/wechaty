@@ -478,7 +478,11 @@ class MessageMixin extends MixinBase implements SayableSayer {
    * You can use {@link https://www.npmjs.com/package/file-box|FileBox} to send file
    * @param {(Contact|Contact[])} [mention]
    * If this is a room message, when you set mention param, you can `@` Contact in the room.
-   * @returns {Promise<void | Message>}
+   * @returns {Promise<void | Message>} The sent message, or `undefined` when the
+   *   puppet returns no message id. It sends through `Room.say()` or
+   *   `Contact.say()`, and rejects as they do: `DEADLINE_EXCEEDED` with the
+   *   sent message's id in a `google.rpc.ResourceInfo` detail when it could
+   *   not be read back within 60 s (don't send it again).
    *
    * @example
    * import { FileBox }  from 'file-box'
@@ -846,7 +850,7 @@ class MessageMixin extends MixinBase implements SayableSayer {
     }
 
     if (roomId) {
-      await this.wechaty.Room.find({ id: roomId })
+      await (this.wechaty.Room as any).find({ id: roomId }, admittedSignal)
     }
     if (talkerId) {
       await (this.wechaty.Contact as any).find({ id: talkerId }, admittedSignal)
@@ -905,7 +909,8 @@ class MessageMixin extends MixinBase implements SayableSayer {
    * @throws {GError} `DEADLINE_EXCEEDED` if the puppet returned a message id but
    *   the copy could not be read back within 60 s. The copy was sent: its id
    *   is in the error's `google.rpc.ResourceInfo` detail, so don't forward
-   *   again. `CANCELLED` if the puppet stops first.
+   *   again. `CANCELLED` if the puppet stops first; `FAILED_PRECONDITION` if
+   *   it never started or failed.
    * @example
    * const bot = new Wechaty()
    * bot
@@ -1137,7 +1142,8 @@ const SENT_MESSAGE_RETRY_MAX_MS = 5_000
  * The platform has already accepted the message, so only the lookup is
  * retried, never the send: a payload that is not readable yet (the provider
  * returned the id before its store or event caught up) is looked up again
- * with backoff until `SENT_MESSAGE_LOOKUP_MS` has passed.
+ * with backoff until `SENT_MESSAGE_LOOKUP_MS` has passed. The deadline also
+ * bounds a single lookup that stalls.
  *
  * `cockatiel`, used elsewhere in this package, is not used here: its retry
  * backoff ignores the abort signal, so `stop()` would wait out a pending
@@ -1150,8 +1156,9 @@ const SENT_MESSAGE_RETRY_MAX_MS = 5_000
  *   runs even when `stop()` has already aborted it, so a send in flight drains
  *   like any other admitted call; the abort only ends the retries.
  * @returns The sent `Message`, never a partially read one.
- * @throws {GError} `DEADLINE_EXCEEDED` when the message is still unreadable
- *   after `SENT_MESSAGE_LOOKUP_MS`. The message *was* sent: the error carries
+ * @throws {GError} `DEADLINE_EXCEEDED` when the message is still unreadable,
+ *   or a lookup is still pending, after `SENT_MESSAGE_LOOKUP_MS`. The message
+ *   *was* sent: the error carries
  *   its id in a `google.rpc.ResourceInfo` detail (`resource_type: 'message'`),
  *   so the caller must not send again. When `admittedSignal` aborts, the
  *   signal's reason (`CANCELLED` on `stop()`); a rejected lookup propagates
@@ -1164,18 +1171,44 @@ async function findSentMessage (
 ): Promise<Message> {
   const deadline = Date.now() + SENT_MESSAGE_LOOKUP_MS
   for (let delayMs = SENT_MESSAGE_RETRY_FIRST_MS; ; delayMs = Math.min(delayMs * 2, SENT_MESSAGE_RETRY_MAX_MS)) {
-    const message = await Message.find({ id }, admittedSignal)
+    // A lookup that stalls must not outlast the deadline either.
+    const message = await beforeDeadline(Message.find({ id }, admittedSignal), deadline - Date.now())
+    if (message === TIMED_OUT) {
+      break
+    }
     if (message) {
       return message
     }
     const remainingMs = deadline - Date.now()
     if (remainingMs <= 0) {
-      throw new GError('the message was sent, but could not be read back before the deadline', {
-        code: Code.DeadlineExceeded,
-        details: [ packDetail(ResourceInfoSchema, { resourceType: 'message', resourceName: id }) ],
-      })
+      break
     }
     await abortableDelay(Math.min(delayMs, remainingMs), admittedSignal)
+  }
+  // A stop that began while the last lookup ran wins over the deadline.
+  admittedSignal?.throwIfAborted()
+  throw new GError('the message was sent, but could not be read back before the deadline', {
+    code: Code.DeadlineExceeded,
+    details: [ packDetail(ResourceInfoSchema, { resourceType: 'message', resourceName: id }) ],
+  })
+}
+
+const TIMED_OUT = Symbol('timed out')
+
+/**
+ * Settles like `promise`, or with `TIMED_OUT` once `ms` has passed. It stops
+ * the wait, not the work: a lookup still running is left to finish, and its
+ * outcome is ignored (the race has already attached its handlers).
+ */
+async function beforeDeadline<T> (promise: Promise<T>, ms: number): Promise<T | typeof TIMED_OUT> {
+  let timer: undefined | ReturnType<typeof setTimeout>
+  const expiry = new Promise<typeof TIMED_OUT>(resolve => {
+    timer = setTimeout(() => resolve(TIMED_OUT), ms)
+  })
+  try {
+    return await Promise.race([ promise, expiry ])
+  } finally {
+    clearTimeout(timer)
   }
 }
 

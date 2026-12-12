@@ -158,6 +158,9 @@ class RoomMixin extends MixinBase implements SayableSayer {
    * after a log-in.
    *
    * @param {RoomQueryFilter} query
+   * @param admittedSignal - Optional signal of an enclosing `operation()`, so a
+   *   lookup by id inside it (such as a sent message's room) drains on `stop()`
+   *   instead of being refused.
    * @returns {Promise<undefined | Room>} The room, or `undefined` when none exists.
    * Any other failure rejects with its `GError` code, never `undefined`.
    * @example
@@ -170,6 +173,7 @@ class RoomMixin extends MixinBase implements SayableSayer {
 
   static async find (
     query : string | PUPPET.filters.Room,
+    admittedSignal?: AbortSignal,
   ): Promise<undefined | Room> {
     log.silly('Room', 'find(%s)', JSON.stringify(query, stringifyFilter))
 
@@ -180,7 +184,7 @@ class RoomMixin extends MixinBase implements SayableSayer {
     if (query.id) {
       const room = (this.wechaty.Room as any as typeof RoomImpl).load(query.id)
       try {
-        await room.ready()
+        await room.ready(false, admittedSignal)
       } catch (e) {
         // `undefined` means only "no such room" (#3315 B-6); every other
         // failure rejects the caller.
