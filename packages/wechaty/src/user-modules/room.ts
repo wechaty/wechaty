@@ -56,8 +56,9 @@ import {
   type Contact,
   ContactImpl,
 }                       from './contact.ts'
-import type {
-  Message,
+import {
+  type Message,
+  findSentMessage,
 }                       from './message.ts'
 
 const MixinBase = wechatifyMixin(
@@ -157,6 +158,9 @@ class RoomMixin extends MixinBase implements SayableSayer {
    * after a log-in.
    *
    * @param {RoomQueryFilter} query
+   * @param admittedSignal - Optional signal of an enclosing `operation()`, so a
+   *   lookup by id inside it (such as a sent message's room) drains on `stop()`
+   *   instead of being refused.
    * @returns {Promise<undefined | Room>} The room, or `undefined` when none exists.
    * Any other failure rejects with its `GError` code, never `undefined`.
    * @example
@@ -169,6 +173,7 @@ class RoomMixin extends MixinBase implements SayableSayer {
 
   static async find (
     query : string | PUPPET.filters.Room,
+    admittedSignal?: AbortSignal,
   ): Promise<undefined | Room> {
     log.silly('Room', 'find(%s)', JSON.stringify(query, stringifyFilter))
 
@@ -179,7 +184,7 @@ class RoomMixin extends MixinBase implements SayableSayer {
     if (query.id) {
       const room = (this.wechaty.Room as any as typeof RoomImpl).load(query.id)
       try {
-        await room.ready()
+        await room.ready(false, admittedSignal)
       } catch (e) {
         // `undefined` means only "no such room" (#3315 B-6); every other
         // failure rejects the caller.
@@ -367,7 +372,8 @@ class RoomMixin extends MixinBase implements SayableSayer {
    * @param {(string | Contact | FileBox)} textOrContactOrFileOrUrlOrMini - Send `text` or `media file` inside Room. <br>
    * You can use {@link https://www.npmjs.com/package/file-box|FileBox} to send file
    * @param {(Contact | Contact[])} [mention] - Optional parameter, send content inside Room, and mention @replyTo contact or contactList.
-   * @returns {Promise<void | Message>}
+   * @returns {Promise<void | Message>} The sent message, or `undefined` when the
+   *   puppet returns no message id.
    *
    * @example
    * const bot = new Wechaty()
@@ -438,6 +444,10 @@ class RoomMixin extends MixinBase implements SayableSayer {
    * })
    * await room.say(location)
    * const msg = await room.say(location)
+   * @throws {GError} `DEADLINE_EXCEEDED` if the puppet returned a message id but
+   *   the message could not be read back within 60 s. The message was sent:
+   *   its id is in the error's `google.rpc.ResourceInfo` detail, so don't
+   *   send it again.
    * @throws {GError} `CANCELLED` if the puppet is stopping or stopped;
    *   `FAILED_PRECONDITION` if it never started or failed. In-flight calls
    *   drain before `stop()` completes.
@@ -495,11 +505,9 @@ class RoomMixin extends MixinBase implements SayableSayer {
         msgId = await deliverSayableConversationPuppet(this.wechaty.puppet)(this.id)(sayable)
       }
 
-      if (msgId) {
-        const msg = await (this.wechaty.Message as any).find({ id: msgId }, signal)
-        return msg
-      }
-      return undefined
+      return msgId
+        ? findSentMessage(this.wechaty.Message, msgId, signal)
+        : undefined
     })
   }
 
