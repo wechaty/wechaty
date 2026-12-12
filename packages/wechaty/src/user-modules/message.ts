@@ -2,7 +2,9 @@
  * `MessageImpl`: the message user module. It wraps a puppet message payload
  * and offers the talker, room, listener, text, mentions, files and other
  * typed contents, and `say()`/`forward()`/`recall()`, plus static
- * `find()` and `findAll()`.
+ * `find()` and `findAll()`. It also owns `findSentMessage()`, the read-back
+ * every send uses to turn a platform message id into a `Message` (RFC #3353
+ * D1a).
  */
 /**
  *   Wechaty Chatbot SDK - https://github.com/wechaty/wechaty
@@ -24,6 +26,10 @@
  *
  */
 import { Code, GError } from 'gerror'
+import {
+  packDetail,
+  ResourceInfoSchema,
+}                         from 'gerror-protobuf'
 import { EventEmitter }   from 'wechaty-puppet'
 import * as PUPPET        from 'wechaty-puppet'
 import type {
@@ -893,9 +899,13 @@ class MessageMixin extends MixinBase implements SayableSayer {
   /**
    * Forward the received message.
    *
-   * @param {(Sayable | Sayable[])} to Room or Contact
-   * The recipient of the message, the room, or the contact
-   * @returns {Promise<void>}
+   * @param {(Room | Contact)} to The room or contact to forward the message to.
+   * @returns {Promise<void | Message>} The forwarded copy, or `undefined` when
+   *   the puppet returns no message id.
+   * @throws {GError} `DEADLINE_EXCEEDED` if the puppet returned a message id but
+   *   the copy could not be read back within 60 s. The copy was sent: its id
+   *   is in the error's `google.rpc.ResourceInfo` detail, so don't forward
+   *   again. `CANCELLED` if the puppet stops first.
    * @example
    * const bot = new Wechaty()
    * bot
@@ -911,22 +921,15 @@ class MessageMixin extends MixinBase implements SayableSayer {
   async forward (to: Room | Contact): Promise<void | Message> {
     log.verbose('Message', 'forward(%s)', to)
 
-    // let roomId
-    // let contactId
-
-    try {
+    return this.wechaty.puppet.operation(async signal => {
       const msgId = await this.wechaty.puppet.messageForward(
         to.id,
         this.id,
       )
-      if (msgId) {
-        const msg = await this.wechaty.Message.find({ id: msgId })
-        return msg
-      }
-    } catch (e) {
-      log.error('Message', 'forward(%s) exception: %s', to, e)
-      throw e
-    }
+      return msgId
+        ? findSentMessage(this.wechaty.Message, msgId, signal)
+        : undefined
+    })
   }
 
   /**
@@ -1116,6 +1119,89 @@ type MessageConstructor = Constructor<
   Omit<typeof MessageImpl, 'load'>
 >
 
+/**
+ * How long a send waits to read back the message the platform accepted.
+ * It is generous because the RFC #3353 D2 per-write deadline is not wired
+ * yet and nothing has measured accept-to-readable lag per adapter; the same
+ * 60 s is `wechaty-puppet-service`'s default call deadline.
+ */
+const SENT_MESSAGE_LOOKUP_MS = 60_000
+/** The first retry waits this long; each later one twice as long. */
+const SENT_MESSAGE_RETRY_FIRST_MS = 100
+/** No retry waits longer than this. */
+const SENT_MESSAGE_RETRY_MAX_MS = 5_000
+
+/**
+ * Turns the id a send returned into the sent `Message` (RFC #3353 D1a).
+ *
+ * The platform has already accepted the message, so only the lookup is
+ * retried, never the send: a payload that is not readable yet (the provider
+ * returned the id before its store or event caught up) is looked up again
+ * with backoff until `SENT_MESSAGE_LOOKUP_MS` has passed.
+ *
+ * `cockatiel`, used elsewhere in this package, is not used here: its retry
+ * backoff ignores the abort signal, so `stop()` would wait out a pending
+ * backoff, and its timeout gives up before the first lookup when the signal
+ * has already aborted, which breaks the drain described below.
+ *
+ * @param Message - The bot's `Message` class, which reads through its puppet.
+ * @param id - The message id the send returned.
+ * @param admittedSignal - The enclosing `operation()` signal. The first lookup
+ *   runs even when `stop()` has already aborted it, so a send in flight drains
+ *   like any other admitted call; the abort only ends the retries.
+ * @returns The sent `Message`, never a partially read one.
+ * @throws {GError} `DEADLINE_EXCEEDED` when the message is still unreadable
+ *   after `SENT_MESSAGE_LOOKUP_MS`. The message *was* sent: the error carries
+ *   its id in a `google.rpc.ResourceInfo` detail (`resource_type: 'message'`),
+ *   so the caller must not send again. When `admittedSignal` aborts, the
+ *   signal's reason (`CANCELLED` on `stop()`); a rejected lookup propagates
+ *   unchanged.
+ */
+async function findSentMessage (
+  Message: { find (query: PUPPET.filters.Message, admittedSignal?: AbortSignal): Promise<undefined | Message> },
+  id: string,
+  admittedSignal?: AbortSignal,
+): Promise<Message> {
+  const deadline = Date.now() + SENT_MESSAGE_LOOKUP_MS
+  for (let delayMs = SENT_MESSAGE_RETRY_FIRST_MS; ; delayMs = Math.min(delayMs * 2, SENT_MESSAGE_RETRY_MAX_MS)) {
+    const message = await Message.find({ id }, admittedSignal)
+    if (message) {
+      return message
+    }
+    const remainingMs = deadline - Date.now()
+    if (remainingMs <= 0) {
+      throw new GError('the message was sent, but could not be read back before the deadline', {
+        code: Code.DeadlineExceeded,
+        details: [ packDetail(ResourceInfoSchema, { resourceType: 'message', resourceName: id }) ],
+      })
+    }
+    await abortableDelay(Math.min(delayMs, remainingMs), admittedSignal)
+  }
+}
+
+/**
+ * Resolves after `ms`, or rejects with `signal.reason` as soon as `signal`
+ * aborts, at once if it already has; either way no timer or listener
+ * outlives it.
+ */
+function abortableDelay (ms: number, signal?: AbortSignal): Promise<void> {
+  return new Promise((resolve, reject) => {
+    if (signal?.aborted) {
+      reject(signal.reason)
+      return
+    }
+    const onAbort = () => {
+      clearTimeout(timer)
+      reject(signal!.reason)
+    }
+    const timer = setTimeout(() => {
+      signal?.removeEventListener('abort', onAbort)
+      resolve()
+    }, ms)
+    signal?.addEventListener('abort', onAbort, { once: true })
+  })
+}
+
 export type {
   Message,
   MessageInterface,
@@ -1124,4 +1210,5 @@ export type {
 }
 export {
   MessageImpl,
+  findSentMessage,
 }
