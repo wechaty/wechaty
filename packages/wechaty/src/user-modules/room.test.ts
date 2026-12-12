@@ -332,3 +332,50 @@ test('RoomInvitation.accept() resolves once the puppet accepts, even if the invi
   assert.deepEqual(accepted, [ 'invitation-id' ])
 })
 
+test('Room.topic(newTopic) rejects with the puppet\'s error, and a read after a successful set sees the new topic', { timeout: 10_000 }, async t => {
+  const puppet = new PuppetMock()
+  const wechaty = new Wechaty({ puppet })
+  const errors: unknown[] = []
+  wechaty.addEventListener('error', ({ detail }) => { errors.push(detail) })
+  await wechaty.start()
+  t.after(() => wechaty.stop())
+
+  // The backend's topic. Mocking the raw payload keeps the Puppet's payload
+  // cache in the path, so the read-back must invalidate it. `roomTopic` emits
+  // no `room-topic` event here, so only `Room` itself can refresh the topic.
+  let backendTopic = 'old'
+  let backendDown = false
+  t.mock.method(puppet, 'roomRawPayload', async (id: string) => {
+    if (backendDown) { throw new GError('backend down', { code: Code.Unavailable }) }
+    return { adminIdList: [], id, memberIdList: [], topic: backendTopic } as PUPPET.payloads.Room
+  })
+  t.mock.method(puppet, 'roomMemberList', async () => [])
+  t.mock.method(puppet, 'roomTopic', async (_id: string, topic?: string): Promise<string | undefined> => {
+    if (topic === undefined) { return backendTopic }
+    if (topic === 'denied') { throw new GError('not the room owner', { code: Code.PermissionDenied }) }
+    backendTopic = topic
+    return undefined
+  })
+
+  const room = await wechaty.Room.find({ id: 'room-id' })
+  assert.ok(room)
+
+  await assert.rejects(room.topic('denied'), (e: unknown) => GError.hasCode(e, Code.PermissionDenied), 'a refused set rejects with the puppet\'s code')
+  assert.equal(await room.topic(), 'old', 'a refused set leaves the topic unchanged')
+
+  await room.topic('new')
+  assert.equal(await room.topic(), 'new', 'the read after a successful set returns the new topic')
+
+  assert.deepEqual(errors, [], 'a refused set rejects its caller and never also emits')
+
+  // A set that took effect never rejects for a failed read-back: the read
+  // rejects instead, with the read's code, and the next read retries. (The
+  // read's dirty step also starts the bridge's background room refresh, which
+  // has no caller and may report the outage on `error`, so `errors` is not
+  // checked from here on.)
+  backendDown = true
+  await room.topic('newer')
+  await assert.rejects(room.topic(), (e: unknown) => GError.hasCode(e, Code.Unavailable), 'the read-back failure belongs to the read')
+  backendDown = false
+  assert.equal(await room.topic(), 'newer', 'the next read catches up with the set')
+})
