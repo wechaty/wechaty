@@ -11,6 +11,7 @@ Build the simplest system that solves a real problem, on top of what already exi
 - **Challenge the solution space:** Don't just question the answer; question the question. Don't just explore alternatives; explore alternative ways of thinking. Don't just optimize the solution; challenge the space in which you optimize. Treat initial proposals as hypotheses, not boundaries. Seek disconfirming evidence before converging, with effort proportional to uncertainty and consequences.
 - **Delete first (Occam's razor):** For everything you add or touch within the change's scope, ask "What breaks if it's deleted?" If nothing breaks, delete it. Reach the outcome with the fewest new concepts, files and lines. A test that keeps two copies in sync means one copy should go.
 - **AGENTS.md sets direction, not implementation:** Write rules as goals, problems, invariants and boundaries, never as step-by-step solutions, so agents stay free to pick the best strategy.
+- **Write for the reader:** Write for agents with no prior project context. Use simple, familiar language and established principles. Validate instructions with fresh agents, not only those who wrote them.
 
 ## Engineering rules
 
