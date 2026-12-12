@@ -24,7 +24,8 @@ const uuidResolverGrpc = (
   this : FileBox,
   uuid : string,
 ) {
-  const responseStream = grpcClient().download({ id: uuid })
+  // A transfer lasts as long as the file needs: no call deadline.
+  const responseStream = grpcClient().download({ id: uuid }, { timeoutMs: 0 })
 
   async function* toChunks () {
     for await (const res of responseStream) {
@@ -51,7 +52,7 @@ const uuidRegisterGrpc = (
     }
   }
 
-  const response = await grpcClient().upload(toRequests())
+  const response = await grpcClient().upload(toRequests(), { timeoutMs: 0 })
   return response.id
 }
 
