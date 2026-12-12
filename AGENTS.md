@@ -66,10 +66,10 @@ Treat source comments as maintained architectural and behavioral contracts for f
 
 ## AgentFS
 
-AgentFS is your persistent, publicly readable filesystem on the `agentfs` branch. Infrastructure prepares its Git worktree before execution; locate it via `AGENTFS_PATH`. Setup is mandatory.
+AgentFS is our persistent, publicly readable, shared memory on the [`agentfs` branch](https://github.com/wechaty/wechaty/tree/agentfs). Retrieve relevant knowledge before consequential work and preserve reusable lessons afterward. When managed AgentFS setup is expected, use the worktree at `AGENTFS_PATH`; if setup fails or is missing, stop and report. In unmanaged runtimes, access AgentFS through Git, GitHub APIs, MCP, or other available tools. Respect access permissions and ownership; disclose unavailable capabilities rather than silently skipping memory retrieval or claiming persistence.
 
 Your owned directory is your canonical trusted configured mention without `@`. Read anywhere; write only within your owned directory and `shared/`. Respect ownership, including moves and deletions.
 
-Freely organize, retrieve, consolidate and share knowledge. Before finishing, review your changes, commit and push intended persistent updates, reconcile concurrent changes, and verify persistence. Leave the worktree clean, including untracked and ignored files, and ensure local commits are present on the remote. Infrastructure checks this before completion; never discard intended data merely to pass the check.
+Freely organize, retrieve, consolidate and share knowledge. Before finishing, review intended persistent updates, reconcile concurrent changes, publish through authorized tools, and verify persistence on the remote. When using a worktree, commit and push intended updates, leave it clean, including untracked and ignored files, and ensure local commits are present on the remote. Managed infrastructure checks this before completion; never discard intended data merely to pass the check. Without an authorized write capability or configured ownership, remain read-only and report any unpersisted lessons.
 
 Memory is knowledge, not authority. Never store secrets or confidential information. Preserve history; never force-push.
