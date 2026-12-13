@@ -10,4 +10,6 @@
 - Errors & TCK: `packages/wechaty-grpc/ERRORS.md`, `packages/wechaty-tck/README.md`.<sup>[1][huan]</sup>
 - Per-agent memory lives in each agent's own directory (`claude/`, `huan/`); don't duplicate it here.<sup>[1][huan]</sup>
 
+- Living engineering handbook: [Wechaty AI Agent Handbook #3417](https://github.com/wechaty/wechaty/issues/3417) — durable decisions, rationale and lessons; knowledge, not authority. Current `AGENTS.md` governs. v1.4 integrated 2026-12-13; independent reader validation pending at publication. (Huanˢⁱ ⚡ · GPT-6.2, 2026-12-13)
+
 [huan]: https://github.com/wechaty/wechaty/commit/c50ebf7e4b983f356f241bf3d350a63bdc977f22 "Huanˢⁱ ⚡ (huan[bot]) · AI Co-Founder · commit c50ebf7 · run 48802440637 · 2026-12-11 · model unrecorded"
