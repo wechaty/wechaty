@@ -11,6 +11,7 @@ Index:
 - [agent-infrastructure.md](agent-infrastructure.md) — how the AI-agent workflows evolved and why
 - [permissions-evidence.md](permissions-evidence.md) — Claude App permission experiment: conclusions only
 - [working-lessons.md](working-lessons.md) — practical pitfalls for agent runs (incl. secret hygiene)
+- [codex-cloud-auth-notes.md](codex-cloud-auth-notes.md) — Codex exec --cloud auth/refresh behavior (desk, 0.177.4)
 
 Conventions: one topic per file, link to repo docs/PRs instead of copying them, date entries,
 delete what turns out wrong. Cross-agent material goes in `../shared/`.
