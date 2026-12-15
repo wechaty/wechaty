@@ -1,0 +1,71 @@
+name: Agent HQ
+description: Route GitHub events and authorize workloads at execution time
+inputs:
+  agent:
+    description: Empty for routing, otherwise recheck the selected worker before credentials
+    default: ''
+  workload:
+    description: Route selected by the caller
+    default: ''
+outputs:
+  mention:
+    description: Registered mention
+    value: ${{ steps.hq.outputs.mention }}
+  silicon:
+    description: HQ silicon result
+    value: ${{ steps.hq.outputs.silicon }}
+  claude:
+    description: HQ claude result
+    value: ${{ steps.hq.outputs.claude }}
+  authorized:
+    description: HQ authorized result
+    value: ${{ steps.hq.outputs.authorized }}
+  number:
+    description: HQ number result
+    value: ${{ steps.hq.outputs.number }}
+  sha:
+    description: HQ sha result
+    value: ${{ steps.hq.outputs.sha }}
+  base:
+    description: HQ base result
+    value: ${{ steps.hq.outputs.base }}
+  target_url:
+    description: HQ target_url result
+    value: ${{ steps.hq.outputs.target_url }}
+  request_url:
+    description: HQ request_url result
+    value: ${{ steps.hq.outputs.request_url }}
+  mode:
+    description: HQ mode result
+    value: ${{ steps.hq.outputs.mode }}
+  task:
+    description: HQ task result
+    value: ${{ steps.hq.outputs.task }}
+runs:
+  using: composite
+  steps:
+    - id: hq
+      uses: actions/github-script@v8
+      env:
+        HQ_PATH: ${{ github.action_path }}
+        HQ_WORKLOAD: ${{ inputs.workload }}
+        HQ_AGENT: ${{ inputs.agent }}
+        INPUT_NUMBER: ${{ github.event.inputs.number }}
+        INPUT_TASK: ${{ github.event.inputs.task }}
+        INPUT_MODE: ${{ github.event.inputs.mode }}
+      with:
+        script: |
+          const { pathToFileURL } = await import('node:url')
+          const load = file => import(pathToFileURL(process.env.HQ_PATH + '/' + file).href)
+          const { route, registry } = await load('router.ts')
+          const agent = process.env.HQ_AGENT
+          if (!agent) {
+            for (const name of ['silicon', 'claude']) core.setOutput(name, route(context, name))
+            return
+          }
+          const mode = route(context, agent)
+          if (!mode || mode !== process.env.HQ_WORKLOAD) throw new Error('No matching workload')
+          core.setOutput('mention', registry[agent].mention)
+          if (agent === 'claude' && mode === 'review') return
+          const { authorize } = await load('../../agents/authorize.ts')
+          await authorize({ github, context, core, env: { ...process.env, MENTION: registry[agent].mention } })

@@ -1,0 +1,65 @@
+name: Agent HQ
+on:
+  # Include stacked PRs. The job checks out the default branch, never the PR merge ref.
+  pull_request:
+    types: [opened, reopened, ready_for_review, synchronize]
+  issues:
+    types: [opened]
+  issue_comment:
+    types: [created]
+  pull_request_review_comment:
+    types: [created]
+  pull_request_review:
+    types: [submitted]
+  workflow_dispatch:
+    inputs:
+      number:
+        description: Silicon issue or PR number
+        required: true
+        type: string
+      mode:
+        description: Engineering interaction or review
+        type: choice
+        default: interaction
+        options: [interaction, review]
+      task:
+        description: Required interaction task or optional review focus
+        type: string
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+jobs:
+  route:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      silicon: ${{ steps.hq.outputs.silicon }}
+      claude: ${{ steps.hq.outputs.claude }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - id: hq
+        uses: ./.github/actions/agent-hq
+
+  silicon:
+    needs: route
+    if: needs.route.outputs.silicon != ''
+    uses: ./.github/workflows/silicon-huan.yml
+    with:
+      workload: ${{ needs.route.outputs.silicon }}
+    secrets:
+      APP_PRIVATE_KEY_HUAN: ${{ secrets.APP_PRIVATE_KEY_HUAN }}
+      ANTIGRAVITY_AUTH_JSON: ${{ secrets.ANTIGRAVITY_AUTH_JSON }}
+
+  claude:
+    needs: route
+    if: needs.route.outputs.claude != ''
+    permissions: write-all
+    uses: ./.github/workflows/claude.yml
+    with:
+      workload: ${{ needs.route.outputs.claude }}
+    secrets:
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
