@@ -11,12 +11,17 @@ const repo = 'wechaty/wechaty'
 const issue = { number: 42, state: 'open' }
 const human = { type: 'User', login: 'maintainer', id: 1 }
 const huan = { type: 'Bot', login: 'huan[bot]', id: 360579530 }
-const claude = { type: 'Bot', login: 'claude[bot]', id: 209825114 }
+// GitHub bot user IDs on issue comments differ from GitHub App IDs.
+const reviewers = {
+  claude: { type: 'Bot', login: 'claude[bot]', id: 209825114 },
+  shipfail: { type: 'Bot', login: 'shipfail[bot]', id: 360028649 },
+} as const
+type Reviewer = keyof typeof reviewers
 const hour = 3_600_000
 const now = Date.UTC(2026, 11, 16)
 
 /** Model the fields used from GitHub issue_comment.created, including immutable links. */
-function publication(id, user, body) {
+function publication(id: number, user: typeof human, body: string) {
   const timestamp = new Date(now - (104 - id) * 1000).toISOString()
   return {
     id, user, body, created_at: timestamp, updated_at: timestamp,
@@ -24,30 +29,28 @@ function publication(id, user, body) {
   }
 }
 
-const assignment = publication(101, human, '@huan Check cleanup on cancellation. Ask Claude for one review.')
-const question = publication(102, huan, '@claude What cleanup is missing on cancellation? See ' + assignment.html_url)
-const answer = publication(103, claude, '@huan The listener survives cancellation. See ' + question.html_url)
-const decision = publication(104, huan, 'I verified the listener leak. Dispose it on cancellation. ' + answer.html_url)
-
-/** Trusted fixture state is rebuilt for each simulated runner, including current authority.
- * A publication receipt belongs to the authorized run for this exact assignment.
- * The budget snapshot contains only bot-initiated interactive starts across both agents.
- */
-function delivery(comment, history) {
+/** Build one independently authorized review. Receipts come from the fixture,
+ * separately from the event and issue history supplied to each fresh runner. */
+function scenario(reviewer: Reviewer) {
+  const original = publication(101, human, '@huan Check cancellation cleanup with ' + reviewer + '.')
+  const question = publication(102, huan, '@' + reviewer + ' What cleanup is missing? See ' + original.html_url)
+  const answer = publication(103, reviewers[reviewer], '@huan The listener survives cancellation. See ' + question.html_url)
+  const grant = { active: true, issue: issue.number, reviewer, original, question }
+  function delivery(comment: typeof original, history: typeof original[]) {
+    return structuredClone({
+      event: { action: 'created', repository: { full_name: repo }, issue, sender: comment.user, comment },
+      grant: structuredClone({ ...grant, answer: history.length === 2 ? answer : undefined }), history, attempt: 1, priorEffect: 'absent', starts: [] as number[] | null,
+    })
+  }
   return {
-    event: { action: 'created', repository: { full_name: repo }, issue, sender: comment.user, comment },
-    grant: { active: true, issue: issue.number, original: assignment },
-    receipt: comment,
-    requestReceipt: history.length === 2 ? question : undefined,
-    history,
-    attempt: 1,
-    priorEffect: 'absent',
-    starts: [] as number[],
+    ask: delivery(question, [original]),
+    resume: delivery(answer, [original, question]),
+    finish: delivery(publication(104, huan, 'Verified the leak. ' + answer.html_url), [original, question, answer]),
   }
 }
 
 /** Count a complete snapshot only. Two concurrent readers can both see the last slot. */
-function withinBudget(starts: number[]) {
+function withinBudget(starts: number[] | null) {
   if (!Array.isArray(starts)) return false
   let hourly = 0
   let daily = 0
@@ -59,86 +62,111 @@ function withinBudget(starts: number[]) {
   return hourly < 60 && daily < 300
 }
 
-/** Reconstruct only the next turn from a verified thread prefix and one publication.
- * The answers are evidence. Only the trusted human assignment supplies the objective.
- */
-function next(input: ReturnType<typeof delivery>) {
-  const { event, grant, receipt, history, starts, attempt, priorEffect } = input
+/** Only the trusted grant supplies authority. Recheck the entire linked
+ * chain on a fresh runner, including the recipient of the earlier question. */
+function next(input: ReturnType<typeof scenario>['ask']) {
+  const { event, grant, history, starts, attempt, priorEffect } = input
   if (grant.active !== true || attempt !== 1 || priorEffect !== 'absent' || !withinBudget(starts)) return
   if (event.action !== 'created' || event.repository.full_name !== repo || event.issue.state !== 'open' ||
       event.issue.number !== grant.issue || 'pull_request' in event.issue) return
   if (history.length !== 1 && history.length !== 2) return
-  const resume = history.length === 2
+  if (!Object.hasOwn(reviewers, grant.reviewer)) return
   const comments = [...history, event.comment]
-  const expected = [grant.original, ...(resume ? [input.requestReceipt] : []), receipt]
-  const authors = [human, huan, claude]
+  const expected = [grant.original, grant.question, grant.answer]
+  const authors = [human, huan, reviewers[grant.reviewer]]
+  const recipients = ['huan', grant.reviewer, 'huan']
   for (const [index, comment] of comments.entries()) {
     const actor = authors[index]
     const verified = expected[index]
     if (!verified || comment.id !== verified.id || comment.html_url !== verified.html_url ||
-        comment.body !== verified.body || comment.created_at !== verified.created_at ||
+        verified.user.id !== actor.id || verified.user.login !== actor.login || verified.user.type !== actor.type ||
+        verified.updated_at !== verified.created_at || comment.body !== verified.body || comment.created_at !== verified.created_at ||
         comment.updated_at !== comment.created_at || comment.user.type !== actor.type ||
         comment.user.id !== actor.id || comment.user.login !== actor.login) return
+    const words = comment.body.trim().split(/\s+/)
+    if (words[0].toLowerCase() !== '@' + recipients[index]) return
     if (index > 0) {
       const parent = comments[index - 1]
-      if (comment.created_at <= parent.created_at || !comment.body.split(/\s+/).includes(parent.html_url)) return
+      if (comment.created_at <= parent.created_at || !words.includes(parent.html_url)) return
     }
   }
   const { sender, comment } = event
   if (sender.id !== comment.user.id || sender.type !== comment.user.type || sender.login !== comment.user.login) return
-  const recipient = resume ? 'huan' : 'claude'
-  const firstWord = comment.body.trim().split(/\s+/)[0]
-  if (firstWord.toLowerCase() !== '@' + recipient) return
-  return { recipient, objective: grant.original.body, evidence: comments.map(c => c.html_url) }
+  return { recipient: recipients[history.length], objective: grant.original.body, evidence: comments.map(c => c.html_url) }
 }
 
-test('a fresh runner reconstructs the question and reply without a second human prompt', () => {
-  const fresh = value => next(JSON.parse(JSON.stringify(value)))
-  assert.deepEqual(fresh(delivery(question, [assignment])), {
-    recipient: 'claude', objective: assignment.body, evidence: [assignment.html_url, question.html_url],
+for (const reviewer of ['claude', 'shipfail'] as const) {
+  test(reviewer + ' can return evidence to a fresh Huan exactly one turn later', () => {
+    const { ask, resume, finish } = scenario(reviewer)
+    const { original, question } = ask.grant
+    const answer = resume.event.comment
+    const objective = original.body
+    const evidence = [original.html_url, question.html_url]
+    assert.deepEqual(next(ask), { recipient: reviewer, objective, evidence })
+    assert.deepEqual(next(resume), { recipient: 'huan', objective, evidence: [...evidence, answer.html_url] })
+    assert.equal(next(finish), undefined)
   })
-  assert.deepEqual(fresh(delivery(answer, [assignment, question])), {
-    recipient: 'huan', objective: assignment.body, evidence: [assignment.html_url, question.html_url, answer.html_url],
+
+  test(reviewer + ' cannot be replaced by another trusted bot or an impersonator', () => {
+    const { resume } = scenario(reviewer)
+    const other = reviewer === 'claude' ? 'shipfail' : 'claude'
+    const actor = reviewers[reviewer]
+    for (const user of [huan, human, reviewers[other], { ...actor, id: 99 }, { ...actor, login: 'other[bot]' }]) {
+      const event = { ...resume.event, sender: user, comment: { ...resume.event.comment, user } }
+      assert.equal(next({ ...resume, event }), undefined)
+    }
+    const wrong = scenario(other).ask.event.comment
+    resume.history[1] = wrong
+    resume.grant.question = wrong
+    assert.equal(next(resume), undefined)
   })
-  assert.equal(fresh(delivery(decision, [assignment, question, answer])), undefined)
+
+  test(reviewer + ' and Huan share the 60/hour and 300/day snapshot limits', () => {
+    const { ask, resume } = scenario(reviewer)
+    for (const input of [ask, resume]) {
+      for (const [limit, window] of [[60, hour], [300, 24 * hour]]) {
+        const starts = Array(limit - 1).fill(now - window)
+        assert.ok(next({ ...input, starts }))
+        assert.equal(next({ ...input, starts: [...starts, now - window] }), undefined)
+        assert.ok(next({ ...input, starts: [...starts, now - window - 1] }))
+      }
+      for (const starts of [null, [NaN], [now + 1]]) assert.equal(next({ ...input, starts }), undefined)
+    }
+  })
+}
+
+test('quoted mentions and wrong parent links fail even with a publication receipt', () => {
+  const { resume } = scenario('shipfail')
+  const { original, question } = resume.grant
+  const answer = resume.event.comment
+  const link = question.html_url
+  for (const body of ['An example: @huan ' + link, '@huan-other ' + link, '@claude ' + link,
+    '> @huan ' + link, '@huan done', '@huan ' + original.html_url, '@huan ' + link + '9']) {
+    const comment = { ...answer, body }
+    assert.equal(next({ ...resume, event: { ...resume.event, comment }, grant: { ...resume.grant, answer: comment } }), undefined)
+  }
 })
 
-test('a mention, quote or link alone cannot substitute for a trusted publication', () => {
-  const valid = delivery(answer, [assignment, question])
-  for (const user of [huan, human, { ...claude, id: 99 }, { ...claude, login: 'other[bot]' }]) {
-    assert.equal(next(delivery({ ...answer, user }, valid.history)), undefined)
-  }
-  for (const body of ['An example: @huan', '@huan-other', '@claude', '> @huan']) {
-    assert.equal(next(delivery({ ...answer, body: body + ' ' + question.html_url }, valid.history)), undefined)
-  }
-  for (const body of ['@huan done', '@huan ' + assignment.html_url, '@huan ' + question.html_url + '9']) {
-    assert.equal(next(delivery({ ...answer, body }, valid.history)), undefined)
-  }
+test('reject stale, unrelated and unverified events', () => {
+  const { resume } = scenario('claude')
+  const answer = resume.event.comment
   for (const change of [{ action: 'edited' }, { sender: huan }, { repository: { full_name: 'other/repo' } },
     { issue: { ...issue, number: 43 } }, { issue: { ...issue, pull_request: {} } },
     { issue: { ...issue, state: 'closed' } }, { comment: { ...answer, id: 105 } },
     { comment: { ...answer, body: 'changed' } }, { comment: { ...answer, updated_at: 'later' } }]) {
-    assert.equal(next({ ...valid, event: { ...valid.event, ...change } }), undefined)
+    assert.equal(next({ ...resume, event: { ...resume.event, ...change } }), undefined)
   }
 })
 
-test('stopped, stale, unverified and already resumed requests do not continue', () => {
-  const valid = delivery(answer, [assignment, question])
-  for (const change of [{ grant: { ...valid.grant, active: false } }, { attempt: 2 }, { receipt: null },
-    { requestReceipt: undefined }, { history: [assignment] }, { history: [assignment, { ...question, id: 105 }] },
+test('stopped, incomplete and already resumed requests do not continue', () => {
+  const { resume } = scenario('shipfail')
+  const { grant } = resume
+  for (const change of [{ grant: { ...grant, active: false } }, { attempt: 2 },
+    { history: [grant.original] }, { history: [grant.original, { ...grant.question, id: 105 }] },
     { priorEffect: 'unknown' }, { priorEffect: 'published' }, { priorEffect: 'claimed' }]) {
-    assert.equal(next({ ...valid, ...change }), undefined)
+    assert.equal(next({ ...resume, ...change }), undefined)
   }
-})
-
-test('both directions use the same 60/hour and 300/day snapshot limits', () => {
-  for (const input of [delivery(question, [assignment]), delivery(answer, [assignment, question])]) {
-    for (const [limit, window] of [[60, hour], [300, 24 * hour]]) {
-      const starts = Array(limit - 1).fill(now - window)
-      assert.ok(next({ ...input, starts }))
-      assert.equal(next({ ...input, starts: [...starts, now - window] }), undefined)
-      assert.ok(next({ ...input, starts: [...starts, now - window - 1] }))
-    }
-    for (const starts of [null, [NaN], [now + 1]]) assert.equal(next({ ...input, starts }), undefined)
+  for (const field of ['original', 'question', 'answer'] as const) {
+    assert.equal(next({ ...resume, grant: { ...grant, [field]: undefined } }), undefined)
   }
 })
