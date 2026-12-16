@@ -1,5 +1,5 @@
 # RFC 3454. See docs/muse.md for protected environment setup.
-name: ShipFail (Muse Code)
+name: ShipFailˢⁱ ⚡
 on:
   # Include stacked PRs. The job checks out the default branch, never the PR merge ref.
   pull_request:
@@ -58,6 +58,7 @@ jobs:
       - uses: ./.github/actions/silicon
         with:
           engine: muse
+          # Legacy input for the trusted main action during migration (#3435).
           agent-name: ShipFail
           mention: '@shipfail'
           # Public client ID from https://api.github.com/apps/shipfail

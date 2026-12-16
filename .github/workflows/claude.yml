@@ -211,7 +211,7 @@ jobs:
       github.event.pull_request.head.repo.full_name == github.repository &&
       github.event.pull_request.draft == false &&
       (github.event.sender.type != 'Bot' ||
-       contains(fromJSON('["Claude","Codex","claude[bot]","huan[bot]","chatgpt-codex-connector[bot]","Copilot","copilot-pull-request-reviewer[bot]","copilot-swe-agent[bot]","gemini-code-assist[bot]"]'), github.event.sender.login)) &&
+       contains(fromJSON('["Claude","Codex","claude[bot]","huan[bot]","shipfail[bot]","chatgpt-codex-connector[bot]","Copilot","copilot-pull-request-reviewer[bot]","copilot-swe-agent[bot]","gemini-code-assist[bot]"]'), github.event.sender.login)) &&
       github.actor != 'dependabot[bot]' &&
       github.event.pull_request.user.login != 'dependabot[bot]'
     # Serialize reviews per PR independently of human-directed tasks.
@@ -292,7 +292,7 @@ jobs:
           # TODO(#3424): Remove after upstream #1500 ships in v1 and background-task smoke tests pass.
           CLAUDE_CODE_DISABLE_BACKGROUND_TASKS: '1'
         with:
-          allowed_bots: 'Claude,Codex,claude[bot],huan[bot],chatgpt-codex-connector[bot],Copilot,copilot-pull-request-reviewer[bot],copilot-swe-agent[bot],gemini-code-assist[bot]'
+          allowed_bots: 'Claude,Codex,claude[bot],huan[bot],shipfail[bot],chatgpt-codex-connector[bot],Copilot,copilot-pull-request-reviewer[bot],copilot-swe-agent[bot],gemini-code-assist[bot]'
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           show_full_output: true
           # Default App grants already include contents, issues and pull requests.

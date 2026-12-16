@@ -47,7 +47,7 @@ for (const scenario of ['success', 'invalid', 'wrong-host', 'mcp-error', 'agent-
           META_API_KEY: 'fake-metered', GH_TOKEN: 'fake-installation', APP_PRIVATE_KEY: 'fake-private',
           MUSE_AUTH_JSON: scenario === 'invalid' ? '{invalid' : JSON.stringify({ providers: { meta: provider } }),
           GITHUB_ENV: 'blocked', GITHUB_REPOSITORY: 'wechaty/wechaty', GITHUB_RUN_ID: '42', GITHUB_STEP_SUMMARY: join(root, 'summary'),
-          MCP_IMAGE: 'github-image', AGENT_NAME: 'ShipFail', AGENT_MENTION: '@shipfail', MODE: 'review',
+          MCP_IMAGE: 'github-image', AGENT_NAME: 'ShipFailˢⁱ ⚡', AGENT_MENTION: '@shipfail', MODE: 'review',
           TARGET_URL: 'target', REQUEST_URL: '', TASK: 'inspect $(false)', EXTRA_PROMPT: '', HEAD_SHA: 'head', BASE_SHA: 'base',
         },
       })
@@ -71,7 +71,7 @@ for (const scenario of ['success', 'invalid', 'wrong-host', 'mcp-error', 'agent-
         assert.match(read('args'), /--provider meta --contributor-mode off --yolo .*--max-model-steps 100 --prompt-file/)
         assert.equal(read('mcp'), 'mcp add github --user -e GITHUB_PERSONAL_ACCESS_TOKEN=${GITHUB_PERSONAL_ACCESS_TOKEN} -- docker run -i --rm -e GITHUB_PERSONAL_ACCESS_TOKEN -e GITHUB_TOOLSETS=all -e GITHUB_INSIDERS=true github-image\n')
         assert.doesNotMatch(read('prompt'), /AI Co-Founder|COMMENT only/)
-        assert.match(read('prompt'), /Identity: ShipFail\nMention: @shipfail\nRole: Specialist[\s\S]*inspect \$\(false\)/)
+        assert.match(read('prompt'), /Identity: ShipFailˢⁱ ⚡\nMention: @shipfail\nRole: Specialist[\s\S]*inspect \$\(false\)/)
       }
     } finally { rmSync(root, { recursive: true, force: true }) }
   })
