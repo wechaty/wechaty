@@ -2,7 +2,7 @@
 
 [RFC 3454](https://github.com/wechaty/wechaty/issues/3454) · [workflow](../.github/workflows/muse.yml) · [shared Silicon action](../.github/actions/silicon/README.md)
 
-**Disabled by default.** After activation, `huan` can dispatch from the default branch, open an issue or start an issue/PR conversation comment with `@muse` followed by whitespace and the task. Use the inline-code spelling below to avoid notifying an unrelated GitHub user.
+**Enabled by default after merge.** `huan` can dispatch from the default branch, open an issue or start an issue/PR conversation comment with `@muse` followed by whitespace and the task. Use the inline-code spelling below to avoid notifying an unrelated GitHub user.
 
 ~~~text
 `@muse` Review this PR for regressions and publish a native review.
@@ -14,7 +14,7 @@ The command belongs to Wechaty's Actions workflow. It does not contact the perso
 
 Both engines publish as `huan[bot]`. Antigravity keeps the original signature. Muse signs as **Huanˢⁱ ⚡ Muse** and links its run. GitHub sees one reviewer. A second engine cannot supply an independent approval and can supersede that identity's prior review. Requested work shares the per-target Silicon queue. Automatic Antigravity reviews use a separate queue.
 
-Reuse `APP_CLIENT_ID_HUAN` and `APP_PRIVATE_KEY_HUAN` from Silicon Huan without copying keys or registering a new App. Configure the `muse` environment with default-branch restrictions and maintainer approval. Leave `MUSE_ENABLED` unset during setup.
+Reuse `APP_CLIENT_ID_HUAN` and `APP_PRIVATE_KEY_HUAN` from Silicon Huan without copying keys or registering a new App. Configure the `muse` environment with default-branch restrictions and maintainer approval. Configure protection before merge. Naming an environment in YAML alone does not require approval.
 
 | Boundary | Access |
 | --- | --- |
@@ -33,7 +33,7 @@ The token action checks the installation and the composite verifies its App slug
 - The CLI runs with `--yolo` on a disposable hosted runner. It can access the temporary login and App token, execute commands and modify files. Prompt instructions and review mode do not constrain these grants. Inspect dispatch inputs and targets before approval. Never run untrusted code. Use a dedicated environment with no unrelated credentials.
 - One invocation has 100 model steps and 40 minutes inside a 50-minute job. Review usage and billing independently after each trial. A failed postflight can follow a successful write. Inspect GitHub before retrying. Clean up the temporary HOME on exit and never persist refreshed credentials to logs, artifacts or caches.
 
-After approval and merge, set the **repository** variable `MUSE_ENABLED=true`. Start with a disposable issue. Replace NUMBER with its number.
+After merge, start with a disposable issue. Replace NUMBER with its number.
 
 ```sh
 gh workflow run muse.yml -R wechaty/wechaty --ref main \
@@ -43,4 +43,4 @@ gh workflow run muse.yml -R wechaty/wechaty --ref main \
 
 Confirm the author, execution link, absence of duplicate posts, subscription readings, AgentFS verification and cleanup. For a same-repository PR, dispatch `mode=review` and verify the native review and exact head SHA. No new model response schema is required.
 
-To stop, unset `MUSE_ENABLED`, cancel active jobs and pending deployments, then remove the Muse login. Do not remove shared Huan credentials during a normal rollback. Coordinate any emergency App revocation across both engines. Antigravity remains the default for Silicon Huan.
+To pause new runs, use `gh workflow disable muse.yml -R wechaty/wechaty`. Cancel active jobs and pending deployments separately. Do not remove shared Huan credentials during a normal rollback. Coordinate any emergency App revocation across both engines. Antigravity remains the default for Silicon Huan.

@@ -1,4 +1,4 @@
-# RFC 3454. See docs/muse.md before enabling the protected environment.
+# RFC 3454. See docs/muse.md for protected environment setup.
 name: Huanˢⁱ ⚡ (Muse)
 on:
   issues:
@@ -26,7 +26,7 @@ permissions:
 jobs:
   muse:
     if: >-
-      github.repository == 'wechaty/wechaty' && vars.MUSE_ENABLED == 'true' &&
+      github.repository == 'wechaty/wechaty' &&
       github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
       github.actor == 'huan' && github.triggering_actor == 'huan' &&
       (github.event_name == 'workflow_dispatch' ||

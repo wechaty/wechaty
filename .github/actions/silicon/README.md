@@ -11,7 +11,7 @@ No verdict file, journal, deterministic publisher or metadata protocol exists in
 | Input | Contract |
 | --- | --- |
 | `app-client-id`, `app-private-key` | Existing repository installation; key goes only to the token action |
-| `engine` | Defaults to `antigravity`. The opt-in `muse` adapter accepts owner dispatch and explicit owner commands. |
+| `engine` | Defaults to `antigravity`. The `muse` adapter accepts owner dispatch and explicit owner commands. |
 | `antigravity-auth`, `muse-auth` | Pass only the selected engine's subscription login through its own input. |
 | `agent-name` | Defaults to Huanˢⁱ ⚡ |
 | `mention` | Antigravity matches `@huan` with username boundaries. Muse requires an opening `@muse` command. |
