@@ -1,0 +1,81 @@
+name: Muse subscription T11
+on: workflow_dispatch
+permissions: {}
+jobs:
+  probe:
+    if: >-
+      github.event.repository.private && github.repository_owner == 'huan' && github.actor == 'huan' &&
+      github.run_attempt == 1 && github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Fetch pinned official Muse Code 1.5.0
+        run: |
+          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --max-time 210 'https://lookaside.facebook.com/lookaside/muse/download/?channel=muse&version=1.5.0-R11039.1&file=muse-x86-linux' -o "$RUNNER_TEMP/muse-t11"
+          chmod 700 "$RUNNER_TEMP/muse-t11"
+      - name: Check subscription and run one synthetic prompt
+        env:
+          MUSE_AUTH_JSON: ${{ secrets.MUSE_AUTH_JSON }}
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs'
+          import { spawnSync } from 'node:child_process'
+          import { join } from 'node:path'
+          import { createHash } from 'node:crypto'
+
+          process.umask(0o077)
+          const dir = fs.mkdtempSync(join(process.env.RUNNER_TEMP,'t11-'))
+          const exe = join(process.env.RUNNER_TEMP,'muse-t11')
+          const env = {HOME:dir, TMPDIR:dir, PATH:'/usr/bin:/bin', LANG:'C.UTF-8'}
+          const work = join(dir,'empty')
+          const path = join(dir,'.config/muse/auth.json')
+          let stage = 'integrity'
+          function requireTrue(ok) { if (!ok) throw Error() }
+          function run(args) {
+            return spawnSync(exe,args,{env,cwd:work,timeout:90000,encoding:'utf8',maxBuffer:1000000})
+          }
+          function usage(label) {
+            stage=label
+            const r=run(['usage','--json'])
+            requireTrue(r.status===0)
+            const a=JSON.parse(r.stdout).allowance
+            requireTrue(a?.tier==='Muse Code Everyday Usage')
+            const values=[a.window.usedPercent,a.weekly.usedPercent]
+            requireTrue(values.every(n=>Number.isFinite(n)&&n>=0&&n<=100))
+            console.log(label+' subscription verified, five-hour and weekly percentages', ...values)
+            return values
+          }
+          try {
+            requireTrue(createHash('sha256').update(fs.readFileSync(exe)).digest('hex')==='7dba01d1065a465f30db9a2042cc257cfd754975f34313e26f4ae8ab5240428d')
+            fs.mkdirSync(work)
+            stage='negative control'
+            const ctrl=run(['usage','--json'])
+            requireTrue(ctrl.status===1 && /not logged in|run .?muse login/i.test(ctrl.stderr+ctrl.stdout))
+            stage='device login metadata'
+            const raw=process.env.MUSE_AUTH_JSON
+            delete process.env.MUSE_AUTH_JSON
+            const login=JSON.parse(raw).providers.meta
+            requireTrue(login.mechanism==='oauth' && login.obtained_via==='device_code' && login.subs_active===true)
+            fs.mkdirSync(join(dir,'.config/muse'),{recursive:true})
+            fs.writeFileSync(path,raw,{mode:0o600,flag:'wx'})
+            const before=usage('before')
+            stage='allowance'
+            requireTrue(before.every(n=>n<95))
+            stage='one native model step'
+            const result=run(['exec','--provider','meta','--contributor-mode','off','--preset','empty','--disable-shell','--disable-write','--disable-web-tools','--disable-reminders','--no-foreign-personal-context','--no-session-log','--max-model-steps','1','Reply with exactly WECHATY-MUSE-T11. Do not use tools.'])
+            const ok=result.status===0 && result.stdout.trim()==='WECHATY-MUSE-T11'
+            console.log('Exact response verified',ok)
+            const after=usage('after')
+            stage='postflight'
+            const end=JSON.parse(fs.readFileSync(path,'utf8')).providers.meta
+            console.log('Credential rotation observed',login.api_key!==end.api_key || login.access_token!==end.access_token)
+            requireTrue(ok && after.every((n,i)=>n>=before[i]) && after.some((n,i)=>n>before[i]))
+            console.log('T11 observed subscription movement. Check billing independently.')
+          } catch {
+            console.error('T11 stopped at '+stage)
+            process.exitCode=1
+          } finally {
+            fs.rmSync(dir,{recursive:true,force:true})
+            console.log('Isolated HOME removed')
+          }
+          JS
