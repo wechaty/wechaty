@@ -282,7 +282,9 @@ test('B01 admits six distinct peer directions only on the first matching comment
   ]) {
     const user = { type: 'Bot', login, id }
     const request = { ...assignment, id: 2, user }
-    const thread = [assignment, request]
+    const deleted = { ...assignment, user: null }
+    const thread = [assignment, deleted, request]
+    assert.deepEqual(peerTargets(user, request, [deleted, request], now), [])
     assert.deepEqual(peerTargets(user, request, thread, now), expected)
     assert.deepEqual(peerTargets({ ...user, id: 1 }, request, thread, now), [])
     assert.deepEqual(peerTargets(user, request, [request], now), [])

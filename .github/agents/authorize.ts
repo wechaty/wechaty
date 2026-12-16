@@ -91,7 +91,7 @@ export function peerTargets(sender, comment, comments, now = Date.now()) {
   const peers = { huan: 360579530, claude: 209825114, shipfail: 360028649 }
   const source = Object.keys(peers).find(key => sender.login === key + '[bot]' && sender.id === peers[key])
   const [assignment] = comments
-  if (!source || sender.type !== 'Bot' || assignment?.user.type !== 'User' ||
+  if (!source || sender.type !== 'Bot' || assignment?.user?.type !== 'User' ||
       assignment.user.id !== 1361891 || assignment.user.login !== 'huan' ||
       assignment.created_at !== assignment.updated_at ||
       !(now - Date.parse(assignment.created_at) < 3600000)) return []
@@ -99,7 +99,7 @@ export function peerTargets(sender, comment, comments, now = Date.now()) {
   if (!names.every(name => hasMention(assignment.body, '@' + name))) return []
   return names.filter(name => {
     if (name === source) return false
-    const first = comments.find(c => c.user.id === sender.id && hasMention(c.body, '@' + name))
+    const first = comments.find(c => c.user?.id === sender.id && hasMention(c.body, '@' + name))
     return first?.id === comment.id && first.user.type === 'Bot' && first.user.login === sender.login &&
       first.created_at === first.updated_at && first.body === comment.body
   })
