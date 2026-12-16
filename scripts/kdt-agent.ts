@@ -12,12 +12,12 @@ export const agents = ['claude', 'muse', 'antigravity', 'codex'] as const
 type Agent = typeof agents[number]
 
 /** Validate runner-supplied login material once. Never inherit the runner's ambient credentials. */
-function login (agent: Agent) {
+function login (agent: Agent, credentials: NodeJS.ProcessEnv) {
   const key = {
     claude: 'CLAUDE_CODE_OAUTH_TOKEN', muse: 'MUSE_AUTH_JSON',
     antigravity: 'ANTIGRAVITY_AUTH_JSON', codex: 'CODEX_AUTH_JSON',
   }[agent]
-  const value = process.env[key]?.trim()
+  const value = credentials[key]?.trim()
   if (!value) throw new Error(`Missing ${key}`)
   if (agent === 'claude') return value
   try {
@@ -71,8 +71,18 @@ function request (agent: Agent, model: string | undefined, root: string, auth: s
     case 'antigravity': {
       save(join(home, '.gemini/antigravity-cli/antigravity-oauth-token'), auth)
       env['AGY_CLI_DISABLE_AUTO_UPDATE'] = 'true'
+      // No desktop bus or implicit Secret Service session on a headless Linux runner.
+      env['DBUS_SESSION_BUS_ADDRESS'] = 'unix:path=' + join(root, 'no-session-bus')
+      // Policy action names and agent tool names are different namespaces. Cover all
+      // tools (including edit_file and search_web) before execution, even new names.
+      save(join(home, '.gemini/config/hooks.json'), JSON.stringify({
+        kdt: { enabled: true, PreToolUse: [{ matcher: '.*', hooks: [
+          { type: 'command', command: `printf '%s' '{"decision":"deny","reason":"KDT is recommendation only"}'` },
+        ] }] },
+      }))
       const deny = ['read_file', 'write_file', 'read_url', 'execute_url', 'download_url', 'command', 'mcp'].map(a => a + '(*)')
-      args.push('--sandbox', '--disable-slash-commands', '--settings', JSON.stringify({ permissions: { deny } }),
+      // Stream mode reads a single stdin event. A nonempty --print prompt conflicts with it.
+      args.push('--sandbox', '--disable-slash-commands', '--settings', JSON.stringify({ toolPermission: 'strict', permissions: { deny } }),
         '--input-format', 'stream-json', '--output-format', 'stream-json')
       input = JSON.stringify({ event: 'user', message: { content: prompt } }) + '\n'
       break
@@ -98,11 +108,12 @@ function answer (agent: Agent, output: string): string {
     && last.is_error === false && last.stop_reason === 'end_turn' && last.num_turns === 1) text = last.result
   if (agent === 'antigravity' && last.event === 'result' && last.result.status === 'SUCCESS'
     && !last.result.error && last.result.num_turns === 1
-    && events.slice(0, -1).every(e => e.event === 'init' || (e.event === 'step_update'
-      && ['user_input', 'agent_response', 'checkpoint'].includes(e.step_update.step_type)))) text = last.result.response
+    && events[0]?.event === 'init' && events[0].init?.permission_mode === 'strict'
+    && events.slice(1, -1).every(e => e.event === 'step_update'
+      && ['user_input', 'agent_response', 'checkpoint', 'system_message'].includes(e.step_update.step_type))) text = last.result.response
   if (agent === 'codex' && last.type === 'turn.completed'
     && events.every(e => ['thread.started', 'turn.started', 'turn.completed'].includes(e.type)
-      || (['item.started', 'item.completed'].includes(e.type) && ['reasoning', 'agent_message'].includes(e.item.type)))) {
+      || (['item.started', 'item.updated', 'item.completed'].includes(e.type) && ['reasoning', 'agent_message'].includes(e.item.type)))) {
     const replies = events.filter(e => e.type === 'item.completed' && e.item.type === 'agent_message')
     if (replies.length === 1 && events.filter(e => e.type === 'turn.completed').length === 1) text = replies[0].item.text
   }
@@ -129,6 +140,7 @@ function execute (spec: ReturnType<typeof request>, signal: AbortSignal) {
       killGroup()
     }
     child.once('exit', killGroup)
+    process.prependOnceListener('exit', killGroup)
     const timer = setTimeout(stop, 30_000)
     signal.addEventListener('abort', stop, { once: true })
     child.on('error', stop)
@@ -140,6 +152,7 @@ function execute (spec: ReturnType<typeof request>, signal: AbortSignal) {
       else chunks.push(chunk)
     })
     child.once('close', code => {
+      process.off('exit', killGroup)
       clearTimeout(timer)
       signal.removeEventListener('abort', stop)
       if (failed || code !== 0 || !size) reject(new Error(`${executable} failed or returned no output`))
@@ -149,22 +162,34 @@ function execute (spec: ReturnType<typeof request>, signal: AbortSignal) {
   })
 }
 
-/** Select an installed coding agent. Each invocation has independent state, including judges. */
-export function agentCompletion (name: string, model?: string): Complete {
+/** Only enable a CLI here after standalone isolation and output qualification (RFC 3475 §3).
+ * Nothing supplied by a test file, environment variable or command-line flag grants that evidence.
+ */
+export function agentCompletion (name: string, model?: string): Complete | { reason: string } {
   const agent = agents.find(a => a === name)
   if (!agent) throw new Error(`Choose --agent ${agents.join('|')}`)
   if (process.platform === 'win32') throw new Error('KDT requires a POSIX runner')
   if (model !== undefined && (!model.trim() || model.startsWith('-'))) throw new Error('Invalid --model')
-  const auth = login(agent)
+  return { reason: `${agent}: live execution unverified (RFC 3475 §3). No credentials read or processes started.` }
+}
+
+/** Process boundary for controlled stand-ins. Never read a real login implicitly.
+ * Production selection belongs to agentCompletion, before any Git or agent process.
+ */
+export function processAdapter (agent: Agent, model: string, credentials: NodeJS.ProcessEnv): Complete {
+  const auth = login(agent, credentials)
   return async (prompt, signal) => {
     const root = mkdtempSync('/tmp/wechaty-kdt-')
+    const cleanup = () => rmSync(root, { recursive: true, force: true })
+    process.once('exit', cleanup)
     try {
       const output = await execute(request(agent, model, root, auth, prompt), signal)
       const result = answer(agent, output)
       if (!result.trim()) throw new Error('Empty reply')
       return result
     } finally {
-      rmSync(root, { recursive: true, force: true })
+      process.off('exit', cleanup)
+      cleanup()
     }
   }
 }

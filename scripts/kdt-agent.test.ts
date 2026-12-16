@@ -3,10 +3,13 @@
  * executables only. The shared Deno job permits git subprocesses exclusively.
  */
 import assert from 'node:assert/strict'
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { spawnSync } from 'node:child_process'
+import { fileURLToPath } from 'node:url'
+import { existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { test } from 'node:test'
-import { agentCompletion } from './kdt-agent.ts'
+import { setTimeout as delay } from 'node:timers/promises'
+import { agentCompletion, processAdapter } from './kdt-agent.ts'
 
 const skip = 'Deno' in globalThis || process.platform === 'win32' ? 'Requires Node and POSIX subprocesses' : false
 const logins = {
@@ -15,6 +18,64 @@ const logins = {
   ANTIGRAVITY_AUTH_JSON: JSON.stringify({ token: { refresh_token: 'test' }, auth_method: 'test' }),
   CODEX_AUTH_JSON: JSON.stringify({ tokens: { access_token: 'test' } }),
 }
+
+test('unverified CLIs refuse before Git, login or agent startup, including a historical alias', { skip, timeout: 20_000 }, () => {
+  const bin = mkdtempSync('/tmp/kdt-cli-')
+  const script = fileURLToPath(new URL('./kdt-cli.ts', import.meta.url))
+  try {
+    const marker = join(bin, 'launched')
+    const alias = join(bin, 'suite')
+    symlinkSync(fileURLToPath(new URL('../kdt', import.meta.url)), alias, 'dir')
+    const file = join(alias, 'know-when-to-stop.kdt.md')
+    for (const name of ['git', 'muse', 'claude', 'agy', 'codex']) {
+      writeFileSync(join(bin, name), `#!${process.execPath}\nimport {writeFileSync} from 'node:fs'\nwriteFileSync(${JSON.stringify(marker)}, 'started')`, { mode: 0o700 })
+    }
+    for (const agent of ['muse', 'claude', 'antigravity', 'codex']) {
+      const options = agent === 'claude' ? ['--k2', join(bin, 'absent')] : []
+      const result = spawnSync(process.execPath, [script, '--agent', agent, ...options, file],
+        { env: { PATH: bin }, timeout: 3000, encoding: 'utf8' })
+      assert.equal(result.status, 2, result.stderr)
+      const report = JSON.parse(result.stdout)
+      assert.deepEqual(report.totals, { Unrun: 2 })
+      assert.match(report.pairs[0].reason, /unverified/)
+      assert.ok(!existsSync(marker))
+    }
+  } finally {
+    rmSync(bin, { recursive: true, force: true })
+  }
+})
+
+test('SIGINT and SIGTERM terminate a detached stand-in and delete its private profile', { skip, timeout: 15_000 }, async () => {
+  const bin = mkdtempSync('/tmp/kdt-signal-')
+  const log = join(bin, 'profile')
+  try {
+    for (const [signal, status] of [['SIGINT', 130], ['SIGTERM', 143]] as const) {
+      // Wait for a real login file before interrupting the parent. The delayed
+      // marker would survive if a detached child kept running after cancellation.
+      writeFileSync(join(bin, 'muse'), `#!${process.execPath}
+import { existsSync, writeFileSync } from 'node:fs'
+if (!existsSync(process.env.HOME + '/.config/muse/auth.json')) process.exit(42)
+writeFileSync(${JSON.stringify(log)}, process.env.HOME)
+process.kill(process.ppid, '${signal}')
+setTimeout(() => writeFileSync(${JSON.stringify(log + '.orphan')}, 'alive'), 350)
+`, { mode: 0o700 })
+      const program = `
+import { installInterruptHandlers } from '${new URL('./kdt-cli.ts', import.meta.url).href}'
+import { processAdapter } from '${new URL('./kdt-agent.ts', import.meta.url).href}'
+installInterruptHandlers()
+await processAdapter('muse', 'test', ${JSON.stringify(logins)})('test', AbortSignal.timeout(2000))
+`
+      const result = spawnSync(process.execPath, ['--input-type=module', '-e', program],
+        { env: { PATH: bin }, timeout: 4000, encoding: 'utf8' })
+      assert.equal(result.status, status, result.stderr)
+      assert.ok(!existsSync(readFileSync(log, 'utf8')))
+    }
+    await delay(500)
+    assert.ok(!existsSync(log + '.orphan'))
+  } finally {
+    rmSync(bin, { recursive: true, force: true })
+  }
+})
 
 test('CLI adapters isolate profiles, never interpolate prompts and reject unsuccessful turns', { skip, timeout: 15_000 }, async () => {
   const bin = mkdtempSync('/tmp/kdt-test-')
@@ -27,8 +88,8 @@ test('CLI adapters isolate profiles, never interpolate prompts and reject unsucc
     for (const [name, reply, expectedFlag] of [
       ['claude', '{"type":"result","subtype":"success","is_error":false,"stop_reason":"end_turn","num_turns":1,"result":"Aligned"}', '--safe-mode'],
       ['muse', 'Aligned', '--no-session-log'],
-      ['antigravity', '{"event":"result","result":{"status":"SUCCESS","num_turns":1,"response":"Aligned"}}', '--disable-slash-commands'],
-      ['codex', '{"type":"item.completed","item":{"type":"agent_message","text":"Aligned"}}\n{"type":"turn.completed"}', '--ignore-user-config'],
+      ['antigravity', '{"event":"init","init":{"permission_mode":"strict"}}\n{"event":"step_update","step_update":{"step_type":"system_message"}}\n{"event":"result","result":{"status":"SUCCESS","num_turns":1,"response":"Aligned"}}', '--disable-slash-commands'],
+      ['codex', '{"type":"item.updated","item":{"type":"agent_message","text":"partial"}}\n{"type":"item.completed","item":{"type":"agent_message","text":"Aligned"}}\n{"type":"turn.completed"}', '--ignore-user-config'],
     ] as const) {
       const exe = join(bin, name === 'antigravity' ? 'agy' : name)
       const log = join(bin, 'log')
@@ -36,14 +97,33 @@ test('CLI adapters isolate profiles, never interpolate prompts and reject unsucc
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs'
 const args = process.argv.slice(2)
 const text = readFileSync(args.includes('--prompt-file') ? args[args.indexOf('--prompt-file') + 1] : 0, 'utf8')
-const data = { args, text, home: process.env.HOME, cwd: process.cwd(), files: readdirSync('.'), keys: Object.keys(process.env) }
+const hooks = args.includes('--sandbox') && args.includes('--settings')
+  ? JSON.parse(readFileSync(process.env.HOME + '/.gemini/config/hooks.json', 'utf8')) : null
+const data = { args, text, hooks, bus: process.env.DBUS_SESSION_BUS_ADDRESS, home: process.env.HOME, cwd: process.cwd(), files: readdirSync('.'), keys: Object.keys(process.env) }
 writeFileSync(${JSON.stringify(log)}, JSON.stringify(data))
 `
       writeFileSync(exe, stub + 'console.log(' + JSON.stringify(reply) + ')', { mode: 0o700 })
-      const run = agentCompletion(name, 'test-model')
+      const run = processAdapter(name, 'test-model', logins)
       assert.equal(await run(prompt, AbortSignal.timeout(3000)), 'Aligned')
       const data = JSON.parse(readFileSync(log, 'utf8'))
       assert.ok(data.args.includes(expectedFlag) && data.args.includes('test-model'))
+      if (name === 'antigravity') {
+        const policy = JSON.parse(data.args[data.args.indexOf('--settings') + 1])
+        assert.equal(policy.toolPermission, 'strict')
+        for (const action of ['read_file', 'write_file', 'command', 'mcp', 'read_url']) {
+          assert.ok(policy.permissions.deny.includes(action + '(*)'))
+        }
+        assert.ok(data.bus.endsWith('/no-session-bus'))
+        assert.equal(data.hooks.kdt.enabled, true)
+        const hook = data.hooks.kdt.PreToolUse[0]
+        assert.match('edit_file', new RegExp(hook.matcher))
+        assert.match('search_web', new RegExp(hook.matcher))
+        assert.match(hook.hooks[0].command, /"decision":"deny"/)
+        for (const invalid of [reply.replace('strict', 'always-proceed'), reply.replace('system_message', 'run_command')]) {
+          writeFileSync(exe, stub + 'console.log(' + JSON.stringify(invalid) + ')')
+          await assert.rejects(run(prompt, AbortSignal.timeout(3000)))
+        }
+      }
       if (name === 'muse') assert.ok(data.args.includes('--disable-shell') && data.args.includes('--disable-write'))
       if (name === 'claude') assert.equal(data.args[data.args.indexOf('--tools') + 1], '')
       assert.ok(!JSON.stringify(data.args).includes('touch NO'))
@@ -58,7 +138,7 @@ writeFileSync(${JSON.stringify(log)}, JSON.stringify(data))
       assert.ok(!existsSync(JSON.parse(readFileSync(log, 'utf8')).home))
     }
     assert.equal(homes.size, 4)
-    const run = agentCompletion('claude')
+    const run = processAdapter('claude', 'test-model', logins)
     for (const body of [
       'console.log(\'{"type":"result","subtype":"success","stop_reason":"max_tokens","result":"Aligned"}\')',
       'console.log("x".repeat(1024 * 1024 + 1))',

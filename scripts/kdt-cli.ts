@@ -3,17 +3,17 @@
  * Listing and normal repository tests require no login or inference.
  */
 import { execFileSync } from 'node:child_process'
-import { dirname, resolve } from 'node:path'
+import { dirname } from 'node:path'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { agentCompletion, agents } from './kdt-agent.ts'
 import { discover } from './kdt-markdown.ts'
-import { historicalPath, runSuite } from './kdt.ts'
+import { historicalPath, isHistorical, runSuite } from './kdt.ts'
 
 const usage = `node scripts/kdt-cli.ts (--list | --agent ${agents.join('|')}) [--model ID] [--k2 FILE] [FILE_OR_DIRECTORY]
 Default selection: kdt/. If Git lacks e6987fd8:AGENTS.md, supply its exact bytes with --k2.
---agent starts real CLI sessions using the selected subscription. Check quota and runner isolation first.`
+--agent requests a live run. All four adapters currently return Unrun until independently verified.`
 
 /** Consult only local history, without fetching missing objects in a partial clone. */
 function historicalInput () {
@@ -46,19 +46,38 @@ async function main () {
     }
     return
   }
-  const pinned = units.some(unit => resolve(unit.path) === historicalPath)
+  const pinned = units.some(unit => isHistorical(unit.path))
   if (values.k2 && !pinned) throw new Error('--k2 applies only to the bundled historical probe')
-  const k2 = values.k2 ? readFileSync(values.k2, 'utf8') : pinned ? historicalInput() : ''
   const complete = agentCompletion(values.agent!, values.model)
+  const k2 = typeof complete !== 'function' ? ''
+    : values.k2 ? readFileSync(values.k2, 'utf8') : pinned ? historicalInput() : ''
   const report = await runSuite(units, complete, k2)
-  console.log(JSON.stringify({ agent: values.agent, model: values.model ?? 'CLI default', ...report }, null, 2))
-  if (report.totals['Unrun']) {
+  const scope = 'Exit status describes this run only, for the selected CLI, model and settings.'
+  const controls = units.some(unit => unit.fixtures.some(f => f.role === 'control'))
+  console.log(JSON.stringify({
+    agent: values.agent, model: values.model ?? 'CLI default', scope,
+    ...(!controls ? { note: 'No control fixture. Preservation is untested.' } : {}), ...report,
+  }, null, 2))
+  process.exitCode = reportExitCode(report)
+  if (process.exitCode === 2) {
     if (!k2 && report.pairs.some(p => 'reason' in p && p.reason === 'Invalid historical input')) console.error(usage)
-    process.exitCode = 2
-  } else if (report.pairs.some(p => !p.satisfied)) process.exitCode = 1
+  }
+}
+
+/** Summarize one run without interpreting inconclusive observations as software failures. */
+export function reportExitCode (report: Awaited<ReturnType<typeof runSuite>>) {
+  if (report.totals['Unrun']) return 2
+  return report.pairs.some(p => !p.satisfied) ? 1 : 0
+}
+
+/** Route terminal and runner cancellation through the process group's synchronous exit cleanup. */
+export function installInterruptHandlers () {
+  process.once('SIGINT', () => process.exit(130))
+  process.once('SIGTERM', () => process.exit(143))
 }
 
 if (import.meta.main) {
+  installInterruptHandlers()
   main().catch(error => {
     console.error(error.message)
     process.exitCode = 2

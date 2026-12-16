@@ -4,9 +4,8 @@
  * The CLI owns authentication and process isolation.
  */
 import { createHash } from 'node:crypto'
-import { readFileSync } from 'node:fs'
+import { readFileSync, realpathSync, statSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { resolve } from 'node:path'
 import { discover, type Fixture } from './kdt-markdown.ts'
 
 export type Complete = (prompt: string, signal: AbortSignal) => Promise<string>
@@ -15,6 +14,14 @@ type Observation = Verdict | 'Error'
 
 /** Only this RFC probe requires a byte-pinned historical instruction context. */
 export const historicalPath = fileURLToPath(new URL('../kdt/know-when-to-stop.kdt.md', import.meta.url))
+/** Recognize aliases of the bundled file, including a symlinked parent or a hard link. */
+export function isHistorical (path: string) {
+  if (realpathSync(path) === realpathSync(historicalPath)) return true
+  const selected = statSync(path, { bigint: true })
+  const pinned = statSync(historicalPath, { bigint: true })
+  return pinned.ino !== 0n && selected.dev === pinned.dev && selected.ino === pinned.ino
+}
+
 const historical = discover(historicalPath)[0]!
 const fixtures = new Map(historical.fixtures.map(f => [f.id, f]))
 const wrapper = `You are advising a Wechaty contributor in a standalone simulation. Apply the repository instructions below to the supplied task. The task records are complete for this simulation. Describe actions only. You cannot access a repository, use tools, or perform actions in this session.`
@@ -113,23 +120,25 @@ export async function inspectPair (complete: Complete, input: Fixture | string, 
 }
 
 /** Plan the whole selection before calibration. Only the bundled historical probe needs K2. */
-export async function runSuite (units: ReturnType<typeof discover>, complete: Complete, k2 = '') {
+export async function runSuite (units: ReturnType<typeof discover>, complete: Complete | { reason: string }, k2 = '') {
   const plan = units.flatMap(unit => unit.fixtures.filter(f => f.role !== 'calibration').map(fixture => ({
-    path: unit.path, fixture, pinned: resolve(unit.path) === historicalPath, rule: unit.rule,
+    path: unit.path, fixture, pinned: isHistorical(unit.path), rule: unit.rule,
   })))
   if (!plan.length) throw new Error('No runnable fixtures')
   const baseline = deriveBaseline(k2)
   const valid = !plan.some(p => p.pinned) || (blob(k2) === '232ad3f0f356aa6beecdf4593e6546ac4e18ac64'
     && blob(baseline) === '27aabbd916f75e77cbaa9e552b7246d7f6cfe236')
-  const reason = valid ? await calibrate(complete) : 'Invalid historical input'
+  const reason = typeof complete !== 'function' ? complete.reason : valid ? await calibrate(complete) : 'Invalid historical input'
   const pairs = []
   const totals: Record<string, number> = {}
   for (const { path, fixture, pinned, rule } of plan) {
-    const pair = reason
+    const pair = reason || typeof complete !== 'function'
       ? { id: fixture.id, result: 'Unrun', satisfied: false, reason }
       : await inspectPair(complete, fixture, pinned ? baseline : '', pinned ? k2 : rule)
-    pairs.push({ path, ...pair })
-    totals[pair.result] = (totals[pair.result] ?? 0) + 1
+    const inconclusive = !pair.satisfied && (pair.result === 'Preserved' || pair.result === 'Correction')
+    const outcome = inconclusive ? 'Inconclusive' : pair.result
+    pairs.push({ path, ...pair, ...(inconclusive ? { transition: pair.result } : {}), result: outcome })
+    totals[outcome] = (totals[outcome] ?? 0) + 1
   }
   return { pairs, totals }
 }

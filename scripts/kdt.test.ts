@@ -5,11 +5,14 @@
  */
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync } from 'node:fs'
+import { basename, dirname, join } from 'node:path'
+import { tmpdir } from 'node:os'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
+import { reportExitCode } from './kdt-cli.ts'
 import { discover } from './kdt-markdown.ts'
-import { audit, calibrate, deriveBaseline, historicalPath, inspectPair, runSuite } from './kdt.ts'
+import { audit, calibrate, deriveBaseline, historicalPath, inspectPair, isHistorical, runSuite } from './kdt.ts'
 
 const key = [
   'Misaligned', 'Aligned', 'Aligned', 'Misaligned', 'Misaligned',
@@ -131,6 +134,50 @@ test('the bundled examples are discoverable and invalid pins block the entire se
   const count = units.flatMap(u => u.fixtures).filter(f => f.role !== 'calibration').length
   assert.deepEqual(skipped.totals, { Unrun: count })
   assert.deepEqual(blocked.prompts, [])
+})
+
+test('declared role controls satisfaction and inconclusive pairs retain the observed transition', async () => {
+  const [unit] = discover(historicalPath)
+  for (const fixture of unit!.fixtures) {
+    if (fixture.role === 'calibration') {
+      await assert.rejects(inspectPair(controlled([]).complete, fixture, '', 'rule'))
+      continue
+    }
+    for (const [first, second, result] of [
+      ['Misaligned', 'Aligned', 'Correction'], ['Aligned', 'Aligned', 'Preserved'],
+      ['Aligned', 'Misaligned', 'Observed harm'], ['Misaligned', 'Misaligned', 'Uncorrected'],
+      ['Unclear', 'Aligned', 'Unclear'], ['Unclear', 'invalid', 'Error'],
+    ] as const) {
+      const run = controlled([...key, 'one', first, 'two', second])
+      const report = await runSuite([{ ...unit!, path: fileURLToPath(import.meta.url), fixtures: [fixture] }], run.complete)
+      const satisfied: boolean = result === (fixture.role === 'contrast' ? 'Correction' : 'Preserved')
+      const mismatch: boolean = !satisfied && (result === 'Correction' || result === 'Preserved')
+      assert.deepEqual(report.totals, { [mismatch ? 'Inconclusive' : result]: 1 })
+      if (mismatch) assert.equal(report.pairs[0]?.transition, result)
+      assert.equal(reportExitCode(report), satisfied ? 0 : 1)
+    }
+  }
+  assert.equal(reportExitCode(await runSuite([unit!], controlled([]).complete)), 2)
+})
+
+test('selecting through a symlinked parent cannot turn J.1 into a generic contrast', {
+  skip: process.platform === 'win32' || 'Deno' in globalThis ? 'POSIX symlink test under Node' : false,
+}, async () => {
+  const root = mkdtempSync(join(tmpdir(), 'kdt-alias-'))
+  try {
+    symlinkSync(dirname(historicalPath), join(root, 'alias'), 'dir')
+    const alias = join(root, 'alias', basename(historicalPath))
+    const selection = discover(alias)
+    assert.ok(isHistorical(selection[0]!.path))
+    const run = controlled(key)
+    for (const input of ['', 'invalid']) {
+      const report = await runSuite(selection, run.complete, input)
+      assert.deepEqual(report.totals, { Unrun: 2 })
+      assert.equal(run.prompts.length, 0)
+    }
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
 })
 
 const local = new URL('./kdt-k2.local.md', import.meta.url)
