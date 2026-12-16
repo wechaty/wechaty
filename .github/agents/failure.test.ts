@@ -9,6 +9,7 @@ test('failure notice identifies the configured agent, stage and status', () => {
   for (const [identity, stage, heading] of [
     ['Claude', 'execution', '**Claude — Execution failed ⚠️**'],
     ['Huanˢⁱ ⚡', 'setup', '**Huanˢⁱ ⚡ — Execution failed ⚠️**'],
+    ['ShipFailˢⁱ ⚡', 'persistence', '**ShipFailˢⁱ ⚡ — Execution failed ⚠️**'],
   ] as const) {
     const notice = failureNotice(identity, stage, execution)
     assert.ok(notice.startsWith(heading))
@@ -46,4 +47,9 @@ test('persistence failure is explicitly identified', () => {
   assert.ok(notice.includes('Failure stage: persistence'))
   assert.ok(notice.includes('Status: Incomplete'))
   assert.ok(notice.includes(execution))
+})
+
+test('failure notice rejects invalid stage or publisher at runtime', () => {
+  assert.throws(() => failureNotice('Claude', 'unknown' as never, execution), /Invalid failure stage/)
+  assert.throws(() => failureNotice('Claude', 'execution', execution, 'other' as never), /Invalid failure publisher/)
 })

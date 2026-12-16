@@ -45,7 +45,7 @@ checkout pins the local action to the default branch. Same-repository authors
 with write access can change the workflow definition. Automatic events filter forks, drafts and self-bot events before setup; authorization permits only human collaborators or explicitly trusted engineering Apps (Claude, Codex connector, Copilot SWE agent and the other Silicon App). Bot comments never authorize tasks;
 fork PR reviews require an explicit maintainer workflow dispatch in `review` mode. Mentions preserve natural-language intent and do not grant fork access.
 Do not add PR checkout, dependency installation or test execution to this job.
-All paths, scripts and prompt come from trusted code. Human source author, event actor/sender, rerun initiator and automatic PR author need write/maintain/admin. Named automatic event bot identities are exempt from human collaborator checks; reruns still require human authorization.
+All paths, scripts and prompt come from trusted code. Post-agent failure reporting loads `failure.ts` and `acknowledge.ts` from the repository's default branch via GitHub API rather than workspace files on disk. Human source author, event actor/sender, rerun initiator and automatic PR author need write/maintain/admin. Named automatic event bot identities are exempt from human collaborator checks; reruns still require human authorization.
 Missing identities or permission API failures cannot publish authorization outputs.
 
 All authorized runs inherit the existing App installation grants, scoped to this repository. This intentionally broadens automatic review authority; actual grants must be measured, and prompt policy is not isolation. The App private key is absent from the agent environment, prompt,
