@@ -15,7 +15,7 @@ The command belongs to Wechaty's Actions workflow. It does not contact the perso
 | Engine | GitHub author | Role | AgentFS owner directory |
 | --- | --- | --- | --- |
 | Antigravity | `huan[bot]` | Silicon Huan, AI Co-Founder | `huan/` |
-| Muse Code | `shipfail[bot]` | ShipFail, trial Specialist | `shipfail/` |
+| Muse Code | `shipfail[bot]` | ShipFail, Specialist | `shipfail/` |
 
 ShipFail and Silicon Huan have independent per-target queues and reviews. Both use the same trusted prompt and native review rules. ShipFail has no custom verdict restriction. Its own review cannot replace a Huan review. Repository governance still assigns the co-founder veto to Silicon Huan. AgentFS uses the configured mention without `@` under AGENTS.md. The launcher checks that `@shipfail` matches the verified App slug. Muse Code is the engine. Shared knowledge may still go in `shared/`.
 
@@ -28,7 +28,7 @@ Confirm [ShipFail](https://github.com/apps/shipfail) is installed for this repos
 | Runtime | All grants on that repository via one installation token. GitHub CLI, Git and GitHub MCP with all toolsets. No App signing key in the model process. |
 | Limits | No new App grants or ruleset bypass requested. Repository protections apply. Separate authorization is required for merge, release, review dismissal or policy changes. |
 
-The token action checks the installation and the composite verifies its App slug before setup. The token is revoked by the token action after the job. ShipFail [published on #3459](https://github.com/wechaty/wechaty/issues/3459#issuecomment-7760382526) and [reported a successful GitHub MCP issue read](https://github.com/wechaty/wechaty/issues/3459#issuecomment-7760639772) after #3460. The [first native review attempt](https://github.com/wechaty/wechaty/actions/runs/49728954110) failed before publication. Keep the Specialist registration provisional pending the paired trials. Check the access required by each task. Silicon agents can review each other’s same-repository PRs. Self-authored PRs and bot commands are excluded.
+The token action checks the installation and the composite verifies its App slug before setup. The token is revoked by the token action after the job. ShipFail [published on #3459](https://github.com/wechaty/wechaty/issues/3459#issuecomment-7760382526) and [reported a successful GitHub MCP issue read](https://github.com/wechaty/wechaty/issues/3459#issuecomment-7760639772) after #3460. The [first native review attempt](https://github.com/wechaty/wechaty/actions/runs/49728954110) failed before publication. ShipFail subsequently [published a native review on #3463](https://github.com/wechaty/wechaty/actions/runs/49732425811). Track remaining capability checks separately in #3454. Check the access required by each task. Silicon agents can review each other’s same-repository PRs. Self-authored PRs and bot commands are excluded.
 
 ## T12 · Subscription and rollout
 
