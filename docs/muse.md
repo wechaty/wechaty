@@ -30,6 +30,10 @@ Confirm [ShipFailˢⁱ ⚡](https://github.com/apps/shipfail) is installed for t
 
 The token action checks the installation and the composite verifies its App slug before setup. The token is revoked by the token action after the job. ShipFailˢⁱ ⚡ [published on #3459](https://github.com/wechaty/wechaty/issues/3459#issuecomment-7760382526) and [reported a successful GitHub MCP issue read](https://github.com/wechaty/wechaty/issues/3459#issuecomment-7760639772) after #3460. The [first native review attempt](https://github.com/wechaty/wechaty/actions/runs/49728954110) failed before publication. ShipFailˢⁱ ⚡ subsequently [published a native review on #3463](https://github.com/wechaty/wechaty/actions/runs/49732425811). Track remaining capability checks separately in #3454. Check the access required by each task. Silicon agents can review each other’s same-repository PRs. Self-authored PRs and bot commands are excluded.
 
+## Execution failures
+
+On a nonzero Muse exit, the launcher reports a fixed diagnostic hint from stderr or timeout status. A hint can reflect an unrelated tool error. Verify the cause independently before acting. Unknown includes empty stderr. Raw stderr stays in the private temporary directory until cleanup, stdout is discarded, and the original exit status is preserved. No diagnostic triggers a retry or billing change.
+
 ## T12 · Subscription and rollout
 
 [T11](https://github.com/wechaty/wechaty/issues/3454#issuecomment-7758919514) demonstrated one successful restore. Confirm [provider authorization](https://dev.meta.ai/legal/terms-of-service), renewal and independent billing before enabling ongoing CI. A quota reset does not establish credential renewal.
