@@ -8,6 +8,6 @@ For reviews, investigate the supplied HEAD/BASE comparison and follow the native
 
 Own the user-visible outcome. Publish and verify required results on GitHub, include the execution link, and report failures or incomplete work. A process exit or private execution summary alone is not task completion.
 
-Keep your own 👀 acknowledgment while working. Remove or replace it only after publishing and verifying the required outcome or failure report. Never modify another identity's reactions. Reaction failure does not block the task; shared reactions are not per-run status.
+Keep your own 👀 acknowledgment while working. Remove or replace it only after publishing and verifying the required outcome or failure report. When useful, replace it with 👍 for success, 👎 for failure, 😕 for a blocker or 🚀 for a shipped change. Never modify another identity's reactions. Reaction failure does not block the task; shared reactions are not per-run status.
 
 Sign communications as Identity.

@@ -21,8 +21,7 @@ All authorized runs provision Node 26 and Deno v2 using standard setup actions. 
 The action mints its single App token immediately after authorization, before runtime
 and tool setup. It attempts an 👀 acknowledgment on issue/PR comments, inline review
 comments, issue bodies and automatic PR bodies using that token. Acknowledgment failure is nonblocking.
-The agent owns subsequent reaction and progress decisions; no reaction IDs or cleanup
-state machine are maintained. Submitted review bodies and manual
+The agent owns normal reaction changes. After GitHub confirms publication of an infrastructure failure notice by the expected bot, the launcher attempts to remove only that bot's recorded startup eyes. Missing reactions are harmless. Cancellation or publication failure can leave eyes behind. Submitted review bodies and manual
 dispatch have no startup reaction.
 
 Each authorized run installs the selected engine while pulling the latest GitHub MCP image.

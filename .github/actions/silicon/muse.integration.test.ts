@@ -8,21 +8,16 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const action = fileURLToPath(new URL('.', import.meta.url))
-for (const scenario of ['success', 'invalid', 'inactive', 'wrong-host', 'missing', 'metered', 'exhausted', 'agent-error', 'postflight']) {
+for (const scenario of ['success', 'invalid', 'wrong-host', 'mcp-error', 'agent-error']) {
   test('Muse subscription launcher: ' + scenario, { skip: process.platform === 'win32' }, () => {
     const root = mkdtempSync(join(tmpdir(), 'muse-test-'))
     try {
       const temp = join(root, 'temp')
       mkdirSync(temp)
       const provider = {
-        mechanism: 'oauth', obtained_via: 'device_code', subs_active: scenario !== 'inactive',
-        api_base_url: scenario === 'wrong-host' ? 'https://example.org' : 'https://api.meta.ai',
-        access_token: 'fake-oauth', api_key: 'fake-subscription',
+        api_base_url: scenario === 'wrong-host' ? 'https://api.meta.ai.example.org' : 'https://api.meta.ai/v1',
+        opaque_login: 'fake-subscription',
       }
-      const meter = JSON.stringify({ allowance: scenario === 'missing' ? null : {
-        tier: scenario === 'metered' ? 'other' : 'Muse Code Everyday Usage',
-        window: { usedPercent: scenario === 'exhausted' ? 100 : 4 }, weekly: { usedPercent: 1 },
-      } })
       const commands = {
         gh: 'test "$GH_TOKEN" = fake-installation',
         muse: `set -eu
@@ -32,13 +27,10 @@ for (const scenario of ['success', 'invalid', 'inactive', 'wrong-host', 'missing
           echo "$1" >> calls
           echo private-diagnostics >&2
           case "$1" in
-            usage)
-              test -z "\${GH_TOKEN-}"
-              if [[ -e prompt && "${scenario}" = postflight ]]; then exit 7; fi
-              echo '${meter}' ;;
             mcp)
               test "$GITHUB_PERSONAL_ACCESS_TOKEN" = fake-installation
-              echo "$*" > mcp ;;
+              echo "$*" > mcp
+              if [[ "${scenario}" = mcp-error ]]; then exit 7; fi ;;
             exec)
               test "$GH_TOKEN" = fake-installation
               echo "$*" > args
@@ -62,19 +54,20 @@ for (const scenario of ['success', 'invalid', 'inactive', 'wrong-host', 'missing
       assert.ifError(result.error)
       assert.deepEqual(readdirSync(temp), [])
       assert.doesNotMatch(result.stdout + result.stderr, /fake-|private-diagnostics|private-response/)
-      assert.equal(result.status, ['success', 'postflight'].includes(scenario) ? 0 : 1, result.stdout + result.stderr)
-      if (scenario === 'invalid') assert.match(result.stderr, /subscription JSON syntax/)
-      if (scenario === 'inactive') assert.match(result.stderr, /subscription device login/)
-      if (scenario === 'wrong-host') assert.match(result.stderr, /subscription provider origin/)
-      if (scenario === 'postflight') assert.match(result.stdout, /postflight .*exit 7[\s\S]*::warning::Muse postflight/)
+      const exit = { success: 0, 'mcp-error': 7, 'agent-error': 9 }[scenario] ?? 1
+      assert.equal(result.status, exit, result.stdout + result.stderr)
       if (scenario === 'agent-error') assert.match(result.stderr, /execution.*exit 9/)
       const read = (file: string) => readFileSync(join(root, file), 'utf8')
-      if (['invalid', 'inactive', 'wrong-host'].includes(scenario)) {
+      if (['invalid', 'wrong-host'].includes(scenario)) {
+        assert.match(result.stderr, /provider origin/)
         assert.ok(!readdirSync(root).includes('calls'))
-      } else if (['missing', 'metered', 'exhausted'].includes(scenario)) {
-        assert.equal(read('calls'), 'usage\n')
+      } else if (scenario === 'mcp-error') {
+        assert.match(result.stderr, /MCP setup.*exit 7/)
+        assert.equal(read('calls'), 'mcp\n')
       } else {
-        assert.equal(read('calls'), 'usage\nmcp\nexec\n' + (scenario === 'agent-error' ? '' : 'usage\n'))
+        assert.match(result.stdout, /Muse execution duration \(seconds\) \d+/)
+        assert.match(result.stdout, scenario === 'agent-error' ? /Muse process exit 9/ : /Muse process exit 0/)
+        assert.equal(read('calls'), 'mcp\nexec\n')
         assert.match(read('args'), /--provider meta --contributor-mode off --yolo .*--max-model-steps 100 --prompt-file/)
         assert.equal(read('mcp'), 'mcp add github --user -e GITHUB_PERSONAL_ACCESS_TOKEN=${GITHUB_PERSONAL_ACCESS_TOKEN} -- docker run -i --rm -e GITHUB_PERSONAL_ACCESS_TOKEN -e GITHUB_TOOLSETS=all -e GITHUB_INSIDERS=true github-image\n')
         assert.doesNotMatch(read('prompt'), /AI Co-Founder|COMMENT only/)
