@@ -1,4 +1,4 @@
-/** Public authorization contracts: no privileged execution without every required human grant. */
+/** Public authorization contracts: no privileged execution without a verified peer or required human grants. */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { authorize, hasMention } from './authorize.ts'
@@ -155,7 +155,7 @@ test('dispatch semantics and invalid targets', async () => {
   await authorize(f.args); assert.equal(f.output.mode, 'interaction'); assert.equal(f.output.sha, 'main')
 })
 
-// App installations are not human collaborators; automatic review grants are distinct from pilot grants.
+// App installations are not human collaborators; automatic review grants are distinct from peer grants.
 test('trusted bot automatic events bypass only bot collaborator checks', async () => {
   const bot = { login: 'claude[bot]', type: 'Bot' }
   const f = fixture('pull_request', { pr: { user: bot }, payload: { sender: bot }, env: { GITHUB_TRIGGERING_ACTOR: bot.login } })
@@ -245,7 +245,7 @@ test('ShipFail reviews current same-repository PRs and skips drafts, forks and u
 })
 
 for (const [self, peer] of [['huan', 'shipfail'], ['shipfail', 'huan']]) {
-  test(self + ' can review peer PRs without accepting self reviews or bot commands', async () => {
+  test(self + ' can review peer PRs without accepting self reviews or mismatched senders', async () => {
     const env = { MENTION: '@' + self }
     const bot = { type: 'Bot', login: peer + '[bot]' }
     const own = { type: 'Bot', login: self + '[bot]' }
@@ -281,63 +281,51 @@ function publication(id, user, body, hours = 0) {
   return { id, user, body, created_at: time, updated_at: time, html_url: 'https://github.com/owner/repo/issues/1#issuecomment-' + id }
 }
 
-const writer = { type: 'User', login: 'writer' }
-function pilot(target, comments, options = {}) {
-  const source = comments.at(-1)
+function peerRequest(target, source, recent = [source]) {
   const sender = source.user
   const f = fixture('issue_comment', { issueOnly: true, source, payload: { action: 'created', sender },
-    env: { MENTION: '@' + target, GITHUB_TRIGGERING_ACTOR: sender.login }, ...options })
+    env: { MENTION: '@' + target, GITHUB_TRIGGERING_ACTOR: sender.login } })
   const { context, github } = f.args
   context.actor = sender.login
   context.payload.issue.state = 'open'
-  github.rest.issues.listComments = async () => comments
-  github.rest.issues.listCommentsForRepo = async () => comments
+  github.rest.issues.listCommentsForRepo = async () => recent
   github.paginate = async (method, args) => method(args)
   return f
 }
 
 for (const [name, sender] of Object.entries(bots)) {
   for (const target of Object.keys(bots)) {
-    test('B01 ' + name + ' to ' + target, async () => {
-      const f = pilot(target, [
-        publication(1, writer, '@huan @shipfail @claude assess independently'),
-        publication(2, sender, 'Please check, @' + target),
-      ])
+    test('B01 ' + name + ' to ' + target + ' without a human assignment', async () => {
+      const f = peerRequest(target, publication(1, sender, 'Please check, @' + target))
       await authorize(f.args)
       assert.equal(f.output.authorized, name === target ? undefined : 'true')
-      assert.deepEqual(f.checked, name === target ? [] : ['writer'])
+      assert.deepEqual(f.checked, [])
     })
   }
 }
 
 for (const order of [['claude', 'shipfail'], ['shipfail', 'claude']]) {
-  test('B02 fresh Huan after each reply, first ' + order[0], async () => {
-    const root = publication(1, writer, '@huan investigate')
-    const history = [root, publication(2, bots.huan, '@claude @shipfail independent findings please')]
-    for (const name of order) {
-      const request = pilot(name, history.slice(0, 2))
-      await authorize(request.args)
-      assert.equal(request.output.authorized, 'true')
-      const reply = publication(history.length + 1, bots[name], '@huan evidence from ' + name)
-      history.push(reply)
-      const fresh = pilot('huan', history)
+  test('B02 fresh Huan after each reply and follow-up, first ' + order[0], async () => {
+    const recent = []
+    for (const name of [...order, order[0]]) {
+      const reply = publication(recent.length + 1, bots[name], '@huan evidence from ' + name)
+      recent.push(reply)
+      const fresh = peerRequest('huan', reply, recent)
       await authorize(fresh.args)
       assert.equal(fresh.output.authorized, 'true')
       assert.equal(fresh.output.mode, 'interaction')
       assert.equal(fresh.output.request_url, reply.html_url)
-      assert.equal(fresh.output.task, 'Original assignment: ' + root.html_url + '\n' + reply.body)
-      assert.deepEqual(fresh.checked, ['writer'])
+      assert.equal(fresh.output.target_url, 'target')
+      assert.equal(fresh.output.task, reply.body)
+      assert.deepEqual(fresh.checked, [])
     }
   })
 }
 
-function delegation(options = {}) {
-  return pilot('claude', [publication(1, writer, '@huan investigate'),
-    publication(3, bots.huan, '@claude assess')], options)
-}
-
-test('peer admission fails closed outside the assignment', async () => {
+test('reject unverified peers, reruns, invalid events and missing usage data', async () => {
   for (const change of [
+    a => { a.context.payload.action = 'edited' },
+    a => { a.env.MENTION = '@other'; a.context.payload.comment.body = '@other' },
     a => { a.env.GITHUB_RUN_ATTEMPT = '2' },
     a => { a.env.GITHUB_TRIGGERING_ACTOR = 'other' },
     a => { a.context.actor = 'other' },
@@ -354,39 +342,21 @@ test('peer admission fails closed outside the assignment', async () => {
       a.context.payload.comment, { ...a.context.payload.comment, created_at: 'invalid' },
     ] },
   ]) {
-    const f = delegation()
+    const f = peerRequest('claude', publication(1, bots.huan, '@claude assess'))
     change(f.args)
     await authorize(f.args)
     assert.deepEqual(f.output, {}, String(change))
-  }
-  const denied = delegation({ denied: 'writer' })
-  await assert.rejects(authorize(denied.args), /write permission/)
-  assert.deepEqual(denied.output, {})
-})
-
-test('no unsolicited continuation, duplicate direction, edited or expired grant', async () => {
-  const root = publication(1, writer, '@huan investigate')
-  const reply = publication(4, bots.claude, '@huan results')
-  const ask = publication(2, bots.huan, '@claude help')
-  for (const history of [
-    [root, reply], [root, ask, publication(3, bots.claude, '@huan first'), reply],
-    [{ ...root, updated_at: 'edited' }, ask, reply], [publication(1, writer, '@huan', 25), ask, reply],
-    [root, ask, { ...reply, updated_at: 'edited' }],
-  ]) {
-    const f = pilot('huan', history)
-    await authorize(f.args)
-    assert.deepEqual(f.output, {})
   }
 })
 
 test('shared peer snapshot counts both recipients and excludes humans', async () => {
   for (const [hours, count, allowed] of [[0, 59, true], [0, 60, false], [2, 299, true], [2, 300, false], [25, 301, true]]) {
-    const f = delegation()
-    const comments = await f.args.github.rest.issues.listComments()
+    const request = publication(1, bots.huan, '@claude assess')
     const usage = Array.from({ length: count - 2 }, (_, i) => publication(10 + i, bots.claude, '@huan', hours))
-    f.args.github.rest.issues.listCommentsForRepo = async () => [
-      ...comments, ...usage, publication(5, bots.shipfail, '@huan @claude', hours),
-    ]
+    const f = peerRequest('claude', request, [
+      request, publication(2, { type: 'User' }, '@huan'), ...usage,
+      publication(5, bots.shipfail, '@huan @claude', hours),
+    ])
     await authorize(f.args)
     assert.equal(f.output.authorized, allowed ? 'true' : undefined)
   }
