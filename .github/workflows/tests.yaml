@@ -76,7 +76,7 @@ jobs:
         run: npm run lint
       - name: Root Node tooling tests
         if: needs.changes.outputs.full == 'true'
-        run: node --test scripts
+        run: node --test scripts kdt/src
       - name: Silicon Node tests
         if: needs.changes.outputs.silicon == 'true'
         run: npm run test:silicon
@@ -152,7 +152,7 @@ jobs:
           deno-version: 2.9.8
       - name: Deno root tooling tests
         if: needs.changes.outputs.full == 'true'
-        run: env -i PATH="$PATH" HOME="$HOME" CI="${CI:-}" deno test --no-check --allow-read=.,/tmp --allow-write=/tmp --allow-env=TMPDIR,TMP,TEMP --allow-run=git scripts
+        run: env -i PATH="$PATH" HOME="$HOME" CI="${CI:-}" deno test --no-check --allow-read=.,/tmp --allow-write=/tmp --allow-env=TMPDIR,TMP,TEMP --allow-run=git scripts kdt/src
       - name: Silicon Deno tests
         if: needs.changes.outputs.silicon == 'true'
         run: env -i PATH="$PATH" HOME="$HOME" CI="${CI:-}" deno test --no-check --ignore=.github/agents/agentfs.test.ts .github/agents
