@@ -59,13 +59,13 @@ case "${ENGINE:-antigravity}" in
       hint=unknown
       if (( rc == 124 || rc == 137 )); then
         hint=timeout-or-kill
-      elif grep -Eiq 'rate.limit|quota|usage limit|too many requests|HTTP[^0-9]*429' "$private_dir/muse.err"; then
+      elif grep -Eiq 'rate.limit|quota|usage limit|too many requests|HTTP(/[0-9]+([.][0-9]+)?)?[^0-9]+429([^0-9]|$)' "$private_dir/muse.err"; then
         hint=usage-limit
-      elif grep -Eiq 'unauthorized|unauthenticated|invalid.grant|login required|log in again|token expired|expired token|authentication failed|HTTP[^0-9]*401' "$private_dir/muse.err"; then
+      elif grep -Eiq 'unauthorized|unauthenticated|invalid.grant|login required|log in again|token expired|expired token|authentication failed|HTTP(/[0-9]+([.][0-9]+)?)?[^0-9]+401([^0-9]|$)' "$private_dir/muse.err"; then
         hint=authentication
-      elif grep -Eiq 'forbidden|permission denied|subscription required|HTTP[^0-9]*403' "$private_dir/muse.err"; then
+      elif grep -Eiq 'forbidden|permission denied|subscription required|HTTP(/[0-9]+([.][0-9]+)?)?[^0-9]+403([^0-9]|$)' "$private_dir/muse.err"; then
         hint=access
-      elif grep -Eiq 'timed out|connection refused|connection reset|network error|HTTP[^0-9]*5[0-9]{2}' "$private_dir/muse.err"; then
+      elif grep -Eiq 'timed out|connection refused|connection reset|network error|HTTP(/[0-9]+([.][0-9]+)?)?[^0-9]+5[0-9]{2}([^0-9]|$)' "$private_dir/muse.err"; then
         hint=transport
       fi
       echo "::error::Muse execution failed (exit $rc) diagnostic hint: $hint" >&2

@@ -11,6 +11,11 @@ const action = fileURLToPath(new URL('.', import.meta.url))
 const failures = {
   'agent-error': ['private-response', 'unknown'],
   timeout: ['private-response', 'timeout-or-kill'],
+  h1: ['HTTP/1.1 401 private-response', 'authentication'],
+  h2: ['HTTP/2 429 private-response', 'usage-limit'],
+  h3: ['HTTP/3 403 private-response', 'access'],
+  server: ['HTTP/1.1 503 private-response', 'transport'],
+  longer: ['HTTP/2 4290 private-response', 'unknown'],
   quota: ['HTTP 429 private-response', 'usage-limit'],
   auth: ['invalid_grant private-response', 'authentication'],
   access: ['HTTP 403 private-response', 'access'],

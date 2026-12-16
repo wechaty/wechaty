@@ -58,8 +58,7 @@ jobs:
       - uses: ./.github/actions/silicon
         with:
           engine: muse
-          # Legacy input for the trusted main action during migration (#3435).
-          agent-name: ShipFail
+          agent-name: ShipFailˢⁱ ⚡
           mention: '@shipfail'
           # Public client ID from https://api.github.com/apps/shipfail
           app-client-id: Iv23lim0OZir4winf6Uw

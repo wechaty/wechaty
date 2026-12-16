@@ -1,4 +1,4 @@
-# Silicon Huan v2
+# Huanˢⁱ ⚡ v2
 
 [RFC #3281](https://github.com/wechaty/wechaty/issues/3281) replaces the previous
 consumer and reconciler with one workflow, `.github/workflows/huan.yml`.
@@ -8,8 +8,7 @@ progress. GitHub stores the review and run history.
 
 ## Set up the replacement
 
-The workflow starts accepting eligible events after merge. Configure the existing
-`APP_CLIENT_ID_HUAN`, `APP_PRIVATE_KEY_HUAN`, and `ANTIGRAVITY_AUTH_JSON`.
+The workflow starts accepting eligible events after merge. The workflow pins the public client ID from the [App registration](https://api.github.com/apps/huan). Configure `APP_PRIVATE_KEY_HUAN` and `ANTIGRAVITY_AUTH_JSON`.
 Model and reasoning effort use native Antigravity defaults. Each authorized run uses the official
 Antigravity installer and pulls the official GitHub MCP Server's `latest` tag.
 Upstream updates take effect on the next run without a workflow edit.
