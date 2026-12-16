@@ -1,7 +1,7 @@
 # Silicon Huan v2
 
 [RFC #3281](https://github.com/wechaty/wechaty/issues/3281) replaces the previous
-consumer and reconciler with one workflow, `.github/workflows/silicon-huan.yml`.
+consumer and reconciler with one workflow, `.github/workflows/huan.yml`.
 The [repository-local composite action](../.github/actions/silicon/README.md)
 authorizes and launches the agent. The agent publishes native GitHub reviews and
 progress. GitHub stores the review and run history.

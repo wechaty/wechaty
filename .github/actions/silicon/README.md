@@ -11,9 +11,10 @@ No verdict file, journal, deterministic publisher or metadata protocol exists in
 | Input | Contract |
 | --- | --- |
 | `app-client-id`, `app-private-key` | Existing repository installation; key goes only to the token action |
-| `antigravity-auth` | Existing subscription JSON, restored to a private session file |
+| `engine` | Defaults to `antigravity`. The `muse` adapter accepts owner dispatch and explicit owner commands. |
+| `antigravity-auth`, `muse-auth` | Pass only the selected engine's subscription login through its own input. |
 | `agent-name` | Defaults to Huanˢⁱ ⚡ |
-| `mention` | Literal, case-insensitive mention anywhere, with username boundaries; default `@huan` |
+| `mention` | Antigravity matches `@huan` with username boundaries. ShipFail requires an opening `@shipfail` command. |
 | `prompt` | Optional trusted additional policy; never a substitute for authorization |
 
 All authorized runs provision Node 26 and Deno v2 using standard setup actions. Runtime availability does not authorize execution of untrusted PR code.
@@ -24,8 +25,8 @@ The agent owns subsequent reaction and progress decisions; no reaction IDs or cl
 state machine are maintained. Submitted review bodies and manual
 dispatch have no startup reaction.
 
-Each authorized run installs Antigravity while pulling the latest GitHub MCP image.
-Upstream releases take effect on the next run without changing the workflow.
+Each authorized run installs the selected engine while pulling the latest GitHub MCP image.
+Antigravity follows upstream releases. [Muse](../../../docs/muse.md) pins its verified Linux binary and verifies the `shipfail` App slug. ShipFail is a trial Specialist with `shipfail/` memory. Silicon Huan retains its co-founder role, `huan` App and `huan/` memory.
 
 Actions use version tags as required by repository policy. The consumer's mention
 prefilter must match a changed `mention` input. Use only on ephemeral hosted Ubuntu.

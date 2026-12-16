@@ -204,3 +204,49 @@ test('Claude uses the same literal mention and human authorization contract', as
   await assert.rejects(authorize(f.args), /write permission/)
   assert.deepEqual(f.output, {})
 })
+
+function museFixture(event: string, options: Parameters<typeof fixture>[1]) {
+  const f = fixture(event, options)
+  f.args.context.actor = 'huan'
+  f.args.context.payload.sender.login = 'huan'
+  f.args.env.GITHUB_TRIGGERING_ACTOR = 'huan'
+  return f
+}
+
+test('Muse dispatch checks the subscriber and rerun initiator inside the action', async () => {
+  for (const who of ['owner', 'actor', 'rerun', 'sender']) {
+    const f = museFixture('workflow_dispatch', { env: { ENGINE: 'muse', INPUT_MODE: 'review' } })
+    if (who === 'actor') f.args.context.actor = 'writer'
+    if (who === 'rerun') f.args.env.GITHUB_TRIGGERING_ACTOR = 'writer'
+    if (who === 'sender') f.args.context.payload.sender.login = 'writer'
+    await authorize(f.args)
+    assert.equal(f.output.authorized, who === 'owner' ? 'true' : undefined)
+  }
+})
+
+test('Muse rejects even a manually requested fork review before App token creation', async () => {
+  const f = museFixture('workflow_dispatch', {
+    pr: { head: { sha: 'head', repo: { full_name: 'fork/repo' } } },
+    env: { ENGINE: 'muse', INPUT_MODE: 'review' },
+  })
+  await assert.rejects(authorize(f.args), /same-repository/)
+  assert.deepEqual(f.output, {})
+})
+
+for (const event of ['issues', 'issue_comment']) {
+  test(`Muse ${event} requires the owner's explicit opening command`, async () => {
+    for (const [body, login, allowed] of [
+      ['@shipfail review', 'huan', true], ['`@shipfail` investigate', 'huan', true], ['  @shipfail quoted', 'huan', false],
+      ['@SHIPFAIL\nreview', 'huan', true], ['@shipfail-code review', 'huan', false],
+      ['> @shipfail review', 'huan', false], ['mention @shipfail', 'huan', false],
+      ['@shipfail review', 'another-writer', false], ['@muse review', 'huan', false],
+      ['@ShipFail review', 'huan', true], ['`@muse` review', 'huan', false],
+    ]) {
+      const f = museFixture(event, { env: { ENGINE: 'muse', MENTION: '@shipfail' }, source: { user: { login, type: 'User' }, body } })
+      await authorize(f.args)
+      assert.equal(f.output.authorized, allowed ? 'true' : undefined)
+      if (allowed) assert.equal(f.output.task, body)
+      else assert.deepEqual(f.checked, [])
+    }
+  })
+}

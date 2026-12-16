@@ -17,6 +17,16 @@ export async function authorize({ github, context, core, env }) {
   const mention = env.MENTION || '@huan'
   if (!automatic && context.eventName !== 'workflow_dispatch' && !source) return
   if (source && (source.user.type !== 'User' || !hasMention(source.body ?? '', mention))) return
+  // Only an explicit opening command can spend the owner's Muse subscription.
+  // Inline code avoids notifying a GitHub account with the same name.
+  if (env.ENGINE === 'muse') {
+    if (context.actor !== 'huan' || env.GITHUB_TRIGGERING_ACTOR !== 'huan' || p.sender?.login !== 'huan') return
+    if (context.eventName !== 'workflow_dispatch') {
+      if (!['issues', 'issue_comment'].includes(context.eventName) || source?.user.login !== 'huan') return
+      const command = source.body.split(/\s+/, 1)[0].toLowerCase()
+      if (![mention.toLowerCase(), '`' + mention.toLowerCase() + '`'].includes(command)) return
+    }
+  }
   const actor = source?.user.login ?? context.actor
   // Authorize the event actor, rerun initiator, and (for automatic reviews) the PR author.
   const actors = new Set([actor, context.actor, p.sender?.login ?? context.actor, env.GITHUB_TRIGGERING_ACTOR])
@@ -64,6 +74,7 @@ export async function authorize({ github, context, core, env }) {
   const mode = automatic || (!source && env.INPUT_MODE === 'review') ? 'review' : 'interaction'
   if (mode === 'review' && !isPR) throw new Error('Review mode requires a pull request')
   // A fork review requires explicit dispatch; natural-language intent is not an authorization boundary.
+  if (isForkPR && env.ENGINE === 'muse') throw new Error('Muse requires a same-repository PR')
   if (isForkPR && (context.eventName !== 'workflow_dispatch' || mode !== 'review')) {
     throw new Error('Fork PRs require explicit review dispatch')
   }
