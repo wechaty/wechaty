@@ -185,6 +185,9 @@ export function agentCompletion (name: string, model?: string): Complete | { rea
 export function processAdapter (agent: Agent, model: string, credentials: NodeJS.ProcessEnv): Complete {
   const auth = login(agent, credentials)
   return async (prompt, signal) => {
+    // Claude Code can expand @file before inference even with no tools. Check the
+    // complete prompt here because a prior recommendation can reach the judge.
+    if (agent === 'claude' && prompt.includes('@')) return undefined
     const root = mkdtempSync('/tmp/wechaty-kdt-')
     const cleanup = () => rmSync(root, { recursive: true, force: true })
     process.once('exit', cleanup)
