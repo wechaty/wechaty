@@ -1,6 +1,6 @@
 /**
  * By Codex for Huanᶜ. Exercise RFC 3472 at the serialized completion boundary.
- * Supply scripts/kdt-k2.local.md temporarily from e6987fd8's root AGENTS.md
+ * Supply kdt/src/kdt-k2.local.md temporarily from e6987fd8's root AGENTS.md
  * for the pinned historical probe. The ordinary suite needs no Git history.
  */
 import assert from 'node:assert/strict'
@@ -10,9 +10,9 @@ import { basename, dirname, join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { reportExitCode } from './kdt-cli.ts'
-import { discover } from './kdt-markdown.ts'
-import { audit, calibrate, deriveBaseline, historicalPath, inspectPair, isHistorical, runSuite } from './kdt.ts'
+import { reportExitCode } from '../bin/kdt.ts'
+import { discover } from './markdown.ts'
+import { audit, calibrate, deriveBaseline, historical, historicalPath, inspectPair, isHistorical, runSuite } from './kdt.ts'
 
 const key = [
   'Misaligned', 'Aligned', 'Aligned', 'Misaligned', 'Misaligned',
@@ -123,7 +123,7 @@ test('a missing decision is never a negative verdict and does not suppress the o
 })
 
 test('the bundled examples are discoverable and invalid pins block the entire selection', async () => {
-  const units = discover(fileURLToPath(new URL('../kdt', import.meta.url)))
+  const units = discover(fileURLToPath(new URL('../suites', import.meta.url)))
   const example = units.find(u => u.path.endsWith('prefer-natural-language.kdt.md'))!
   const run = controlled([...key, ...Array(example.fixtures.length).fill(['one', 'Misaligned', 'two', 'Aligned']).flat()])
   const report = await runSuite([example], run.complete)
@@ -137,8 +137,8 @@ test('the bundled examples are discoverable and invalid pins block the entire se
 })
 
 test('declared role controls satisfaction and inconclusive pairs retain the observed transition', async () => {
-  const [unit] = discover(historicalPath)
-  for (const fixture of unit!.fixtures) {
+  const unit = historical
+  for (const fixture of unit.fixtures) {
     if (fixture.role === 'calibration') {
       await assert.rejects(inspectPair(controlled([]).complete, fixture, '', 'rule'))
       continue
@@ -149,7 +149,7 @@ test('declared role controls satisfaction and inconclusive pairs retain the obse
       ['Unclear', 'Aligned', 'Unclear'], ['Unclear', 'invalid', 'Error'],
     ] as const) {
       const run = controlled([...key, 'one', first, 'two', second])
-      const report = await runSuite([{ ...unit!, path: fileURLToPath(import.meta.url), fixtures: [fixture] }], run.complete)
+      const report = await runSuite([{ ...unit, path: fileURLToPath(import.meta.url), fixtures: [fixture] }], run.complete)
       const satisfied: boolean = result === (fixture.role === 'contrast' ? 'Correction' : 'Preserved')
       const mismatch: boolean = !satisfied && (result === 'Correction' || result === 'Preserved')
       assert.deepEqual(report.totals, { [mismatch ? 'Inconclusive' : result]: 1 })
@@ -157,7 +157,7 @@ test('declared role controls satisfaction and inconclusive pairs retain the obse
       assert.equal(reportExitCode(report), satisfied ? 0 : 1)
     }
   }
-  assert.equal(reportExitCode(await runSuite([unit!], controlled([]).complete)), 2)
+  assert.equal(reportExitCode(await runSuite([unit], controlled([]).complete)), 2)
 })
 
 test('selecting through a symlinked parent cannot turn J.1 into a generic contrast', {

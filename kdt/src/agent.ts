@@ -30,6 +30,12 @@ function login (agent: Agent, credentials: NodeJS.ProcessEnv) {
   throw new Error(`Invalid subscription login in ${key}`)
 }
 
+/** Use the same single-turn arguments in the standalone smoke and the isolated adapter. */
+export const claudeArgs = [
+  '--print', '--safe-mode', '--tools', '', '--strict-mcp-config', '--disable-slash-commands',
+  '--no-session-persistence', '--max-turns', '1', '--output-format', 'json',
+] as const
+
 /** Prepare a private profile. Keep prompts out of argv and credentials out of the workspace. */
 function request (agent: Agent, model: string | undefined, root: string, auth: string, prompt: string) {
   const home = join(root, 'home')
@@ -49,8 +55,8 @@ function request (agent: Agent, model: string | undefined, root: string, auth: s
     case 'claude':
       env['CLAUDE_CODE_OAUTH_TOKEN'] = auth
       env['CLAUDE_CODE_DISABLE_AUTO_MEMORY'] = '1'
-      args.push('--print', '--safe-mode', '--tools', '', '--strict-mcp-config', '--disable-slash-commands',
-        '--no-session-persistence', '--max-turns', '1', '--output-format', 'json')
+      env['CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC'] = '1'
+      args.push(...claudeArgs)
       break
     case 'muse': {
       save(join(home, '.config/muse/auth.json'), auth)
@@ -173,7 +179,7 @@ export function agentCompletion (name: string, model?: string): Complete | { rea
   return { reason: `${agent}: live execution unverified (RFC 3475 §3). No credentials read or processes started.` }
 }
 
-/** Process boundary for controlled stand-ins. Never read a real login implicitly.
+/** Process boundary for controlled stand-ins and the standalone Claude smoke. Never read a real login implicitly.
  * Production selection belongs to agentCompletion, before any Git or agent process.
  */
 export function processAdapter (agent: Agent, model: string, credentials: NodeJS.ProcessEnv): Complete {

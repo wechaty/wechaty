@@ -1,0 +1,47 @@
+# By Codex for Huanᶜ. PRs check the installed CLI without a login.
+name: KDT
+
+on:
+  pull_request:
+    paths:
+      - 'kdt/**'
+      - '.github/workflows/kdt.yml'
+  workflow_dispatch:
+    inputs:
+      oauth:
+        description: 'Authorize one Claude Sonnet request after verifying subscription access and zero incremental cost'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    name: Claude Code smoke
+    if: github.event_name == 'pull_request' || github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 26
+          package-manager-cache: false
+      - name: Validate all Markdown suites
+        run: node kdt/bin/kdt.ts --list
+      - name: Install Claude Code outside the checkout
+        run: |
+          npm install --prefix "$RUNNER_TEMP/kdt" --ignore-scripts --no-audit --no-fund --no-save @anthropic-ai/claude-code-linux-x64@2.1.348
+          echo "$RUNNER_TEMP/kdt/node_modules/@anthropic-ai/claude-code-linux-x64" >> "$GITHUB_PATH"
+      - name: Check CLI flags without credentials
+        run: |
+          claude --version
+          node kdt/bin/claude-smoke.ts
+      - name: Check one subscription reply on the default branch
+        if: github.event_name == 'workflow_dispatch' && inputs.oauth
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: node kdt/bin/claude-smoke.ts --oauth

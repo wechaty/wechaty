@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
-import { discover, parseKnowledge } from './kdt-markdown.ts'
+import { discover, parseKnowledge } from './markdown.ts'
 import { inspectPair } from './kdt.ts'
 
 const source = `# Private title
@@ -51,20 +51,15 @@ test('invalid sections, unclosed fences, duplicate and empty fixtures fail with 
   ]) assert.throws(() => parseKnowledge(invalid, 'bad.kdt.md'), /bad.kdt.md:\d+:/)
 })
 
-test('a conditional direction must have a unique row and fixture for every key', () => {
-  const table = source.replace('Private criterion',
-    '| Fixture | Role | Committed action |\n| --- | --- | --- |\n| First | contrast | Pause |\n| Second | control | Proceed |')
-  for (const mixed of [
-    table.replace('| Fixture', 'Choose by fixture.\n\n| Fixture'),
-    table.replace('| Fixture', '<!-- criteria -->\n  | Fixture'),
-    table.replace(/^\| (.+) \|$/gm, '$1'),
-  ]) assert.throws(() => parseKnowledge(mixed, 'example'), /example:\d+: Expected Fixture/)
-  const unit = parseKnowledge(table, 'example')
-  assert.equal(unit.fixtures[1]?.criterion, 'Proceed')
-  assert.equal(unit.fixtures[1]?.role, 'control')
-  for (const row of ['| First | control | Go |', '| Third | control | Go |', '| Second | invalid | Go |', '']) {
-    assert.throws(() => parseKnowledge(table.replace('| Second | control | Proceed |', row), 'example'))
-  }
+test('every fixture shares one plain direction and tables cannot become prose', () => {
+  const unit = parseKnowledge(source, 'example')
+  assert.deepEqual(unit.fixtures.map(f => f.criterion), ['Private criterion', 'Private criterion'])
+  const table = '| Fixture | Role | Committed action |\n| --- | --- | --- |\n| First | contrast | Pause |\n| Second | control | Proceed |'
+  for (const invalid of [
+    table, 'Choose by fixture.\n\n' + table, '<!-- criteria -->\n  ' + table,
+    table.replace(/^\| (.+) \|$/gm, '$1'), 'Stop.\nContinue.', 'Stop.\n\n## Direction\nContinue.',
+    '- Stop.', '1. Stop.', '> Stop.', 'Stop. | Continue.',
+  ]) assert.throws(() => parseKnowledge(source.replace('Private criterion', invalid), 'example'), /example:\d+:/)
 })
 
 test('a new knowledge unit sends only the rule difference to agents and the direction to judges', async () => {

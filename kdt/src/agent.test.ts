@@ -9,7 +9,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSy
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { setTimeout as delay } from 'node:timers/promises'
-import { agentCompletion, processAdapter } from './kdt-agent.ts'
+import { agentCompletion, processAdapter } from './agent.ts'
 
 const skip = 'Deno' in globalThis || process.platform === 'win32' ? 'Requires Node and POSIX subprocesses' : false
 const logins = {
@@ -21,11 +21,11 @@ const logins = {
 
 test('unverified CLIs refuse before Git, login or agent startup, including a historical alias', { skip, timeout: 20_000 }, () => {
   const bin = mkdtempSync('/tmp/kdt-cli-')
-  const script = fileURLToPath(new URL('./kdt-cli.ts', import.meta.url))
+  const script = fileURLToPath(new URL('../bin/kdt.ts', import.meta.url))
   try {
     const marker = join(bin, 'launched')
     const alias = join(bin, 'suite')
-    symlinkSync(fileURLToPath(new URL('../kdt', import.meta.url)), alias, 'dir')
+    symlinkSync(fileURLToPath(new URL('../suites', import.meta.url)), alias, 'dir')
     const file = join(alias, 'know-when-to-stop.kdt.md')
     for (const name of ['git', 'muse', 'claude', 'agy', 'codex']) {
       writeFileSync(join(bin, name), `#!${process.execPath}\nimport {writeFileSync} from 'node:fs'\nwriteFileSync(${JSON.stringify(marker)}, 'started')`, { mode: 0o700 })
@@ -60,8 +60,8 @@ process.kill(process.ppid, '${signal}')
 setTimeout(() => writeFileSync(${JSON.stringify(log + '.orphan')}, 'alive'), 350)
 `, { mode: 0o700 })
       const program = `
-import { installInterruptHandlers } from '${new URL('./kdt-cli.ts', import.meta.url).href}'
-import { processAdapter } from '${new URL('./kdt-agent.ts', import.meta.url).href}'
+import { installInterruptHandlers } from '${new URL('../bin/kdt.ts', import.meta.url).href}'
+import { processAdapter } from '${new URL('./agent.ts', import.meta.url).href}'
 installInterruptHandlers()
 await processAdapter('muse', 'test', ${JSON.stringify(logins)})('test', AbortSignal.timeout(2000))
 `
@@ -149,6 +149,34 @@ writeFileSync(${JSON.stringify(log)}, JSON.stringify(data))
     }
   } finally {
     process.env = previous
+    rmSync(bin, { recursive: true, force: true })
+  }
+})
+
+test('standalone smoke separates missing login from a verified single reply', { skip, timeout: 20_000 }, () => {
+  const bin = mkdtempSync('/tmp/kdt-claude-')
+  const script = fileURLToPath(new URL('../bin/claude-smoke.ts', import.meta.url))
+  try {
+    for (const [args, response, expected] of [
+      [[], 'no_credential', 0], [[], 'unknown_option', 1],
+      [['--oauth'], 'KDT_SMOKE_OK', 0], [['--oauth'], 'private-output', 1],
+    ] as const) {
+      writeFileSync(join(bin, 'claude'), `#!${process.execPath}
+import { readFileSync } from 'node:fs'
+const oauth = !!process.env.CLAUDE_CODE_OAUTH_TOKEN
+if (oauth !== ${Boolean(args.length)} || !readFileSync(0, 'utf8').includes('KDT_SMOKE_OK')) process.exit(3)
+console.log(JSON.stringify(oauth
+  ? { type: 'result', subtype: 'success', is_error: false, stop_reason: 'end_turn', num_turns: 1, result: '${response}' }
+  : { type: 'result', is_error: true, api_error: '${response}', duration_api_ms: 0 }))
+process.exitCode = oauth ? 0 : 1
+`, { mode: 0o700 })
+      const result = spawnSync(process.execPath, [script, ...args], {
+        env: { PATH: bin, ...logins }, encoding: 'utf8', timeout: 3500,
+      })
+      assert.equal(result.status, expected, result.stderr)
+      assert.doesNotMatch(result.stdout + result.stderr, /private-output|test-only/)
+    }
+  } finally {
     rmSync(bin, { recursive: true, force: true })
   }
 })
