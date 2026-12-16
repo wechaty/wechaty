@@ -47,24 +47,31 @@ function allowance (stage: string) {
   } catch { return null }
 }
 
+let validation = 'subscription JSON syntax'
 try {
   if (!login || !env.GH_TOKEN || !env.MCP_IMAGE) stop('required inputs')
   const config = JSON.parse(login)
+  validation = 'subscription device login'
   const p = config.providers.meta
-  if (p.mechanism !== 'oauth' || p.obtained_via !== 'device_code' || p.subs_active !== true ||
-    new URL(p.api_base_url).origin !== 'https://api.meta.ai' ||
-    ![p.access_token, p.api_key].every(value => typeof value === 'string' && value.length > 0)) stop('subscription validation')
+  if (p.mechanism !== 'oauth' || p.obtained_via !== 'device_code' || p.subs_active !== true) stop(validation)
+  validation = 'subscription provider origin'
+  if (new URL(p.api_base_url).origin !== 'https://api.meta.ai') stop(validation)
+  if (![p.access_token, p.api_key].every(value => typeof value === 'string' && value.length > 0)) stop('subscription credential fields')
+  validation = 'private credential file creation'
   const dir = join(home, '.config', 'muse')
   mkdirSync(dir, { recursive: true, mode: 0o700 })
   writeFileSync(join(dir, 'auth.json'), login, { mode: 0o600, flag: 'wx' })
-} catch { stop('subscription validation') }
+} catch { stop(validation) }
 
 const before = allowance('subscription preflight')
 if (!before) stop('subscription preflight')
 if (before.some(n => n >= 100)) stop('quota check')
 invoke('GitHub access check', ['gh', 'api', 'repos/' + env.GITHUB_REPOSITORY, '--jq', '.full_name'])
 invoke('Git setup', ['gh', 'auth', 'setup-git'])
-invoke('MCP setup', ['muse', 'mcp', 'add', 'github', '--user', '--env-var', 'GITHUB_PERSONAL_ACCESS_TOKEN',
+// Muse 1.5.0 writes env_vars for --env-var but ignores that field on load.
+// Use a literal reference. Muse expands it only when starting the stdio child.
+invoke('MCP setup', ['muse', 'mcp', 'add', 'github', '--user',
+  '-e', 'GITHUB_PERSONAL_ACCESS_TOKEN=${GITHUB_PERSONAL_ACCESS_TOKEN}',
   '--', 'docker', 'run', '-i', '--rm', '-e', 'GITHUB_PERSONAL_ACCESS_TOKEN', '-e', 'GITHUB_TOOLSETS=all',
   '-e', 'GITHUB_INSIDERS=true', env.MCP_IMAGE!])
 invoke('execution', ['muse', 'exec', '--provider', 'meta', '--contributor-mode', 'off',

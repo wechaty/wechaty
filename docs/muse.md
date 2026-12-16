@@ -38,6 +38,10 @@ The token action checks the installation and the composite verifies its App slug
 - The CLI runs with `--yolo` on a disposable hosted runner. It can access the temporary login and App token, execute commands and modify files. Prompt instructions and review mode do not constrain these grants. Inspect dispatch inputs and targets before approval. Never run untrusted code. Use a dedicated environment with no unrelated credentials.
 - One invocation has 100 model steps and 40 minutes inside a 50-minute job. Review usage and billing independently after each trial. The post-run reading is diagnostic. An unavailable meter warns without announcing task failure or retrying a completed write. Neither reading proves zero separate charges. Clean up the temporary HOME on exit and never persist refreshed credentials to logs, artifacts or caches.
 
+Validate a fresh login locally before uploading it. Run `jq -e '.providers.meta.subs_active == true' ~/.config/muse/auth.json >/dev/null` and stop on any error. Rotate exposed credentials. Never paste a login in an issue.
+
+Muse 1.5.0 accepts `--env-var` but its settings reader ignores the resulting `env_vars` field. Use the literal variable reference in the adapter. The MCP child resolves the installation token at launch. A successful registration alone does not prove tool access. Ask for an explicit repository read via GitHub MCP and distinguish fallback via gh.
+
 After merge, start with a disposable issue. Replace NUMBER with its number.
 
 ```sh
