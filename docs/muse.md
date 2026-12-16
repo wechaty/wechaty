@@ -1,6 +1,6 @@
 # ShipFail on GitHub Actions with Muse Code
 
-[RFC 3454](https://github.com/wechaty/wechaty/issues/3454) · [workflow](../.github/workflows/muse.yml) · [shared Silicon action](../.github/actions/silicon/README.md)
+[RFC 3454](https://github.com/wechaty/wechaty/issues/3454) · [workflow](../.github/workflows/shipfail.yml) · [shared Silicon action](../.github/actions/silicon/README.md)
 
 **Enabled by default after merge.** `huan` can dispatch from the default branch, open an issue or start an issue/PR conversation comment with `@shipfail` followed by whitespace and the task. Use the inline-code spelling below to avoid notifying a GitHub account with the same name.
 
@@ -41,11 +41,11 @@ The token action checks the installation and the composite verifies its App slug
 After merge, start with a disposable issue. Replace NUMBER with its number.
 
 ```sh
-gh workflow run muse.yml -R wechaty/wechaty --ref main \
+gh workflow run shipfail.yml -R wechaty/wechaty --ref main \
   -f number=NUMBER -f mode=interaction \
   -f task='Post one short test comment identifying yourself and the run. Verify its author. Make no other changes.'
 ```
 
 Confirm the author, execution link, absence of duplicate posts, subscription readings, AgentFS verification and cleanup. For a same-repository PR, dispatch `mode=review` and verify the native review and exact head SHA. No new model response schema is required.
 
-To pause new runs, use `gh workflow disable muse.yml -R wechaty/wechaty`. Cancel active jobs and pending deployments separately. Keep ShipFail and Huan credentials separate during key rotation. Antigravity remains the default for Silicon Huan.
+To pause new runs, use `gh workflow disable shipfail.yml -R wechaty/wechaty`. Cancel active jobs and pending deployments separately. Keep ShipFail and Huan credentials separate during key rotation. Antigravity remains the default for Silicon Huan.

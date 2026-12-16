@@ -45,7 +45,7 @@ jobs:
             (f.startsWith('.github/workflows/') && f !== '.github/workflows/tests.yaml')
           )
           const touchesSilicon = files.some((f) =>
-            f.startsWith('.github/agents/') || f.startsWith('.github/actions/silicon/') || f === '.github/workflows/silicon-huan.yml' || f === '.github/workflows/muse.yml'
+            f.startsWith('.github/agents/') || f.startsWith('.github/actions/silicon/') || f === '.github/workflows/huan.yml' || f === '.github/workflows/shipfail.yml'
           )
           fs.appendFileSync(
             process.env.GITHUB_OUTPUT,
