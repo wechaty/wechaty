@@ -8,7 +8,7 @@ Writers can mention `@shipfail` anywhere in a new issue, issue or PR comment, in
 `@shipfail` Review this PR for regressions and publish a native review.
 ~~~
 
-The command belongs to Wechaty's Actions workflow. It does not contact the personal Muse connector. Automatic review covers opened, reopened, ready and synchronized same-repository PRs, including stacked PRs. Drafts, forks and unauthorized authors are skipped. Each PR has separate automatic and requested queues. New automatic work replaces obsolete pending work. Explicit requests queue in order. Only a trusted manual dispatch with `mode=review` can request review of a fork. Never execute untrusted code.
+The command belongs to Wechaty's Actions workflow. It does not contact the personal Muse connector. Automatic review covers opened, reopened, ready and synchronized same-repository PRs, including stacked PRs. Drafts, forks and unauthorized authors are skipped. Each PR has separate automatic and requested queues. New automatic work replaces obsolete pending work. Explicit requests queue in order. Manual dispatch requires the default branch. Only a trusted manual dispatch with `mode=review` can request review of a fork. Never execute untrusted code.
 
 ## T13 · Separate identities and memory
 
