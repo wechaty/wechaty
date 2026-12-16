@@ -1,7 +1,7 @@
 /** Public authorization contracts: no privileged execution without every required human grant. */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { authorize, hasMention } from './authorize.ts'
+import { authorize, hasMention, peerTargets } from './authorize.ts'
 
 /** Supply API boundary responses and observe only published authorization/context. */
 function fixture(eventName = 'issue_comment', options = {}) {
@@ -269,3 +269,27 @@ for (const [self, peer] of [['huan', 'shipfail'], ['shipfail', 'huan']]) {
     assert.deepEqual(rerun.output, {})
   })
 }
+
+test('B01 admits six distinct peer directions only on the first matching comment', () => {
+  const time = '2026-12-16T00:00:00Z'
+  const now = Date.parse(time)
+  const assignment = { user: { type: 'User', id: 1361891, login: 'huan' },
+    body: '@huan @claude @shipfail', created_at: time, updated_at: time }
+  for (const [login, id, expected] of [
+    ['huan[bot]', 360579530, ['claude', 'shipfail']],
+    ['claude[bot]', 209825114, ['huan', 'shipfail']],
+    ['shipfail[bot]', 360028649, ['huan', 'claude']],
+  ]) {
+    const user = { type: 'Bot', login, id }
+    const request = { ...assignment, id: 2, user }
+    const deleted = { ...assignment, user: null }
+    const thread = [assignment, deleted, request]
+    assert.deepEqual(peerTargets(user, request, [deleted, request], now), [])
+    assert.deepEqual(peerTargets(user, request, thread, now), expected)
+    assert.deepEqual(peerTargets({ ...user, id: 1 }, request, thread, now), [])
+    assert.deepEqual(peerTargets(user, request, [request], now), [])
+    assert.deepEqual(peerTargets(user, request, thread, now + 3600000), [])
+    assert.deepEqual(peerTargets(user, request, [assignment, { ...request, id: 1 }, request], now), [])
+    assert.deepEqual(peerTargets(user, request, [assignment, { ...request, updated_at: 'edited' }], now), [])
+  }
+})

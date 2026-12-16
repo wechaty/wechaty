@@ -1,0 +1,91 @@
+# RFC 3435 B01. Set B01_ISSUE to a fresh issue before huan's first
+# comment assigns all three peers. Remove it to stop the one-hour pilot.
+# Remove this workflow, peerTargets and its test after recording the trial.
+name: Peer mentions (GitHub Models pilot)
+on:
+  issue_comment:
+    types: [created]
+permissions: {}
+jobs:
+  answer:
+    if: >-
+      github.repository == 'wechaty/wechaty' && github.run_attempt == 1 &&
+      !github.event.issue.pull_request && github.event.issue.state == 'open' &&
+      vars.B01_ISSUE == format('{0}', github.event.issue.number) &&
+      github.event.sender.type == 'Bot' && github.event.sender.id == github.event.comment.user.id &&
+      contains(fromJSON('["huan[bot]","claude[bot]","shipfail[bot]"]'), github.event.sender.login)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: read
+      models: read
+    outputs:
+      replies: ${{ steps.peer.outputs.replies }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/github-script@v8
+        id: peer
+        env:
+          MODEL_TOKEN: ${{ github.token }}
+        with:
+          script: |
+            const { pathToFileURL } = await import('node:url')
+            const { peerTargets } = await import(pathToFileURL(process.env.GITHUB_WORKSPACE + '/.github/agents/authorize.ts').href)
+            const { issue, sender, comment } = context.payload
+            const { data: comments } = await github.rest.issues.listComments({
+              ...context.repo, issue_number: issue.number, per_page: 100
+            })
+            const targets = peerTargets(sender, comment, comments)
+            if (!targets.length) return
+            const { data } = await github.rest.repos.getCollaboratorPermissionLevel({ ...context.repo, username: 'huan' })
+            if (data.permission !== 'admin') throw Error('Pilot requires current maintainer authority')
+            const model = 'openai/gpt-4.1-mini'
+            const roles = { huan: 'AI Co-Founder', claude: 'Core Engineer', shipfail: 'Specialist' }
+            const replies = []
+            for (const target of targets) {
+              const res = await fetch('https://models.github.ai/inference/chat/completions', {
+                method: 'POST', signal: AbortSignal.timeout(60000),
+                headers: { Authorization: 'Bearer ' + process.env.MODEL_TOKEN, 'Content-Type': 'application/json' },
+                body: JSON.stringify({ model, max_tokens: 500, messages: [
+                  { role: 'system', content: 'GitHub Models pilot. Give concise independent advice as the ' + roles[target] +
+                    ' for @' + target + '. Do not claim to be the real agent or to have used tools.' },
+                  { role: 'user', content: comments[0].body + '\n\nRequest from ' + sender.login + '\n' + comment.body }
+                ] })
+              })
+              if (!res.ok) throw Error('GitHub Models HTTP ' + res.status)
+              const choice = (await res.json()).choices[0]
+              if (choice.finish_reason !== 'stop' || !choice.message.content?.trim()) throw Error('Incomplete response')
+              replies.push({ target, model, answer: choice.message.content })
+            }
+            core.setOutput('replies', JSON.stringify(replies))
+  publish:
+    needs: answer
+    if: >-
+      github.run_attempt == 1 && needs.answer.outputs.replies != '' &&
+      vars.B01_ISSUE == format('{0}', github.event.issue.number)
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      issues: write
+    steps:
+      - uses: actions/github-script@v8
+        env:
+          REPLIES: ${{ needs.answer.outputs.replies }}
+        with:
+          script: |
+            const { issue, comment } = context.payload
+            const dest = { ...context.repo, issue_number: issue.number }
+            if ((await github.rest.issues.get(dest)).data.state !== 'open') throw Error('Pilot closed')
+            const run = process.env.GITHUB_SERVER_URL + '/' + process.env.GITHUB_REPOSITORY + '/actions/runs/' + context.runId + '/attempts/1'
+            for (const { target, model, answer } of JSON.parse(process.env.REPLIES)) {
+              const body = '**GitHub Models pilot · ' + target + ' role · ' + model + '** · [request](' +
+                comment.html_url + ') · [Actions run](' + run + ')\n\n' + answer.replace(/\r\n?|\n/g, '\n').replace(/^/gm, '    ')
+              const { data } = await github.rest.issues.createComment({ ...dest, body })
+              const saved = await github.rest.issues.getComment({ ...context.repo, comment_id: data.id })
+              if (saved.data.body.trimEnd() !== body.trimEnd()) throw Error('Publication mismatch')
+              core.info(data.html_url)
+            }
