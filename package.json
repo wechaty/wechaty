@@ -52,6 +52,7 @@
     "@web/test-runner": "^1.0.1",
     "@web/test-runner-playwright": "^1.0.2",
     "chai": "^6.3.0",
+    "js-yaml": "^5.5.0",
     "markdownlint-cli": "^0.50.0",
     "picomatch": "^4.0.7",
     "rollup-plugin-node-polyfills": "^0.2.1"
