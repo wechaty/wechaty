@@ -1,6 +1,10 @@
 # RFC 3454. See docs/muse.md before enabling the protected environment.
-name: Muse
+name: Huanˢⁱ ⚡ (Muse)
 on:
+  issues:
+    types: [opened]
+  issue_comment:
+    types: [created]
   workflow_dispatch:
     inputs:
       number:
@@ -24,13 +28,18 @@ jobs:
     if: >-
       github.repository == 'wechaty/wechaty' && vars.MUSE_ENABLED == 'true' &&
       github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
-      github.actor == 'huan' && github.triggering_actor == 'huan'
+      github.actor == 'huan' && github.triggering_actor == 'huan' &&
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event.sender.type == 'User' &&
+        (contains(github.event.comment.body, '@muse') ||
+         (github.event_name == 'issues' && contains(github.event.issue.body, '@muse')))))
     runs-on: ubuntu-24.04
     environment: muse
     timeout-minutes: 50
     concurrency:
-      group: muse-${{ github.repository }}-${{ inputs.number }}
+      group: silicon-${{ github.repository }}-${{ github.event.issue.number || inputs.number }}-requested
       cancel-in-progress: false
+      queue: max
     steps:
       - uses: actions/checkout@v5
         with:
@@ -39,9 +48,9 @@ jobs:
       - uses: ./.github/actions/silicon
         with:
           engine: muse
-          agent-name: Muse
-          mention: '@wechaty-muse'
-          app-client-id: ${{ vars.APP_CLIENT_ID_MUSE }}
-          app-private-key: ${{ secrets.APP_PRIVATE_KEY_MUSE }}
+          agent-name: Huanˢⁱ ⚡ Muse
+          mention: '@muse'
+          app-client-id: ${{ vars.APP_CLIENT_ID_HUAN }}
+          app-private-key: ${{ secrets.APP_PRIVATE_KEY_HUAN }}
           muse-auth: ${{ secrets.MUSE_AUTH_JSON }}
-          prompt: Use the dedicated wechaty-muse[bot] identity. Stay within the requested task. Never run code from a PR head or change the subscription or its credentials.
+          prompt: You are Silicon Huan using Muse Code as your engine. Sign as Huanˢⁱ ⚡ Muse. Both engines publish as huan[bot]. Check the execution link before attributing previous reviews. Stay within the requested task. Never run code from a PR head or change the subscription or its credentials.

@@ -55,7 +55,7 @@ for (const scenario of ['success', 'invalid', 'inactive', 'wrong-host', 'missing
           META_API_KEY: 'fake-metered', GH_TOKEN: 'fake-installation', APP_PRIVATE_KEY: 'fake-private',
           MUSE_AUTH_JSON: scenario === 'invalid' ? '{invalid' : JSON.stringify({ providers: { meta: provider } }),
           GITHUB_ENV: 'blocked', GITHUB_REPOSITORY: 'wechaty/wechaty', GITHUB_RUN_ID: '42', GITHUB_STEP_SUMMARY: join(root, 'summary'),
-          MCP_IMAGE: 'github-image', AGENT_NAME: 'Muse', AGENT_MENTION: '@wechaty-muse', MODE: 'review',
+          MCP_IMAGE: 'github-image', AGENT_NAME: 'Huanˢⁱ ⚡ Muse', AGENT_MENTION: '@muse', MODE: 'review',
           TARGET_URL: 'target', REQUEST_URL: '', TASK: 'inspect $(false)', EXTRA_PROMPT: '', HEAD_SHA: 'head', BASE_SHA: 'base',
         },
       })
@@ -72,7 +72,7 @@ for (const scenario of ['success', 'invalid', 'inactive', 'wrong-host', 'missing
         assert.equal(read('calls'), 'usage\nmcp\nexec\n' + (scenario === 'agent-error' ? '' : 'usage\n'))
         assert.match(read('args'), /--provider meta --contributor-mode off --yolo .*--max-model-steps 100 --prompt-file/)
         assert.match(read('mcp'), /--env-var GITHUB_PERSONAL_ACCESS_TOKEN .*GITHUB_TOOLSETS=all .*github-image/)
-        assert.match(read('prompt'), /Identity: Muse[\s\S]*inspect \$\(false\)/)
+        assert.match(read('prompt'), /Identity: Huanˢⁱ ⚡ Muse\nMention: @muse[\s\S]*inspect \$\(false\)/)
       }
     } finally { rmSync(root, { recursive: true, force: true }) }
   })

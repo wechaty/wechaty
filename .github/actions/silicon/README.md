@@ -11,10 +11,10 @@ No verdict file, journal, deterministic publisher or metadata protocol exists in
 | Input | Contract |
 | --- | --- |
 | `app-client-id`, `app-private-key` | Existing repository installation; key goes only to the token action |
-| `engine` | Defaults to `antigravity`. The opt-in `muse` adapter accepts manual dispatch only. |
+| `engine` | Defaults to `antigravity`. The opt-in `muse` adapter accepts owner dispatch and explicit owner commands. |
 | `antigravity-auth`, `muse-auth` | Pass only the selected engine's subscription login through its own input. |
 | `agent-name` | Defaults to Huanˢⁱ ⚡ |
-| `mention` | Literal, case-insensitive mention anywhere, with username boundaries; default `@huan` |
+| `mention` | Antigravity matches `@huan` with username boundaries. Muse requires an opening `@muse` command. |
 | `prompt` | Optional trusted additional policy; never a substitute for authorization |
 
 All authorized runs provision Node 26 and Deno v2 using standard setup actions. Runtime availability does not authorize execution of untrusted PR code.
@@ -26,7 +26,7 @@ state machine are maintained. Submitted review bodies and manual
 dispatch have no startup reaction.
 
 Each authorized run installs the selected engine while pulling the latest GitHub MCP image.
-Antigravity follows upstream releases. [Muse](../../../docs/muse.md) pins its verified Linux binary and requires its own App.
+Antigravity follows upstream releases. [Muse](../../../docs/muse.md) pins its verified Linux binary and verifies the same `huan` App slug.
 
 Actions use version tags as required by repository policy. The consumer's mention
 prefilter must match a changed `mention` input. Use only on ephemeral hosted Ubuntu.

@@ -17,6 +17,12 @@ export async function authorize({ github, context, core, env }) {
   const mention = env.MENTION || '@huan'
   if (!automatic && context.eventName !== 'workflow_dispatch' && !source) return
   if (source && (source.user.type !== 'User' || !hasMention(source.body ?? '', mention))) return
+  // Only an explicit opening command can spend the owner's Muse subscription.
+  // Inline code avoids notifying the unrelated GitHub account with this name.
+  if (env.ENGINE === 'muse' && context.eventName !== 'workflow_dispatch') {
+    if (!['issues', 'issue_comment'].includes(context.eventName) ||
+      source?.user.login !== 'huan' || !/^(?:@muse|`@muse`)(?=\s|$)/i.test(source.body.trimStart())) return
+  }
   const actor = source?.user.login ?? context.actor
   // Authorize the event actor, rerun initiator, and (for automatic reviews) the PR author.
   const actors = new Set([actor, context.actor, p.sender?.login ?? context.actor, env.GITHUB_TRIGGERING_ACTOR])

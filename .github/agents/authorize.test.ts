@@ -213,3 +213,20 @@ test('Muse rejects even a manually requested fork review before App token creati
   await assert.rejects(authorize(f.args), /same-repository/)
   assert.deepEqual(f.output, {})
 })
+
+for (const event of ['issues', 'issue_comment']) {
+  test(`Muse ${event} requires the owner's explicit opening command`, async () => {
+    for (const [body, login, allowed] of [
+      ['@muse review', 'huan', true], ['  `@muse` investigate', 'huan', true],
+      ['@MUSE\nreview', 'huan', true], ['@muse-code review', 'huan', false],
+      ['> @muse review', 'huan', false], ['mention @muse', 'huan', false],
+      ['@muse review', 'another-writer', false],
+    ]) {
+      const f = fixture(event, { env: { ENGINE: 'muse', MENTION: '@muse' }, source: { user: { login, type: 'User' }, body } })
+      await authorize(f.args)
+      assert.equal(f.output.authorized, allowed ? 'true' : undefined)
+      if (allowed) assert.equal(f.output.task, body)
+      else assert.deepEqual(f.checked, [])
+    }
+  })
+}

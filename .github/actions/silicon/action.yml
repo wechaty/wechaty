@@ -37,7 +37,6 @@ runs:
       with:
         script: |
           if (!['antigravity', 'muse'].includes(process.env.ENGINE)) throw new Error('Unsupported engine')
-          if (process.env.ENGINE === 'muse' && context.eventName !== 'workflow_dispatch') throw new Error('Muse requires dispatch')
           const { pathToFileURL } = await import('node:url')
           const { authorize } = await import(pathToFileURL(`${process.env.ACTION_PATH}/../../agents/authorize.ts`).href)
           await authorize({ github, context, core, env: process.env })
@@ -51,13 +50,13 @@ runs:
         owner: ${{ github.repository_owner }}
         repositories: ${{ github.event.repository.name }}
         # Inherit all installation grants for this repository on every authorized run.
-    - name: Verify dedicated Muse App before granting the runtime access
+    - name: Verify Silicon Huan App before granting Muse access
       id: identity
       if: steps.context.outputs.authorized == 'true' && inputs.engine == 'muse'
       shell: bash
       env:
         SLUG: ${{ steps.app-token.outputs.app-slug }}
-      run: test "$SLUG" = wechaty-muse
+      run: test "$SLUG" = huan
     - name: Acknowledge authorized request 👀
       if: steps.context.outputs.authorized == 'true' && (github.event_name == 'issue_comment' || github.event_name == 'pull_request_review_comment' || github.event_name == 'issues' || github.event_name == 'pull_request')
       continue-on-error: true
