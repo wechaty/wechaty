@@ -63,7 +63,7 @@ runs:
         test "$MENTION" = "@$SLUG"
         case "$ENGINE:$SLUG" in
           antigravity:huan) test "$AGENT_NAME" = 'Huanˢⁱ ⚡' ;;
-          muse:shipfail) test "$AGENT_NAME" = ShipFail ;;
+          muse:shipfail) test "$AGENT_NAME" = 'ShipFailˢⁱ ⚡' ;;
           *) exit 1 ;;
         esac
     - name: Acknowledge authorized request 👀

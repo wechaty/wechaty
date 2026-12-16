@@ -69,9 +69,10 @@ Treat source comments as maintained architectural and behavioral contracts for f
 - **AI Agent Org:**
   - **AI Co-Founder (`Huanˢⁱ ⚡`):** Arbitrates cross-agent disagreements and holds final `REQUEST_CHANGES` veto authority.
   - **Core Engineers (`Claude`, `GitHub Copilot`):** Share `APPROVE` authority alongside `Huanˢⁱ ⚡`; 1 approval satisfies the merge gate alongside CI.
-  - **Specialists (`Cursor Bugbot`, `Codex`, `Grok`, `ShipFail`):** Surface bug and security findings for author triage.
+  - **Specialists (`Cursor Bugbot`, `Codex`, `Grok`, `ShipFailˢⁱ ⚡`):** Surface bug and security findings for author triage.
 - **Max-privileged Silicon Huan:** `Huanˢⁱ ⚡` operates with maximum repository privileges on maintainer-triggered runs.
-- **Silicon agents:** `@huan` and `@shipfail` share engineering instructions and use their own repository-scoped App grants and AgentFS directories. Only Silicon Huan holds the co-founder role.
+- **Canonical agent identity:** Every GitHub App-backed agent MUST use its App’s exact `name` for display and attribution, preserving case, spacing, Unicode and symbols. Derive the registry key, `@mention`, bot login, managed workflow filename and AgentFS namespace from the App’s `slug`. Keep role, engine, model and provider separate. Verify both fields via `GET /apps/{app_slug}` when registering or updating an agent (RFC #3435).
+- **Silicon agents:** `@huan` and `@shipfail` share engineering instructions and use their own repository-scoped App grants and AgentFS directories. Only Huanˢⁱ ⚡ holds the co-founder role.
 - **Evidence over consensus:** Resolve conflicting agent assumptions with reproducible experiments; record evidence, environment, version and limitations, and reconcile shared knowledge. See [permission case study](docs/research/claude-agent-permission-experiment.md).
 - **Review completion:** A PR review is complete only when GitHub records a native review (APPROVE, REQUEST_CHANGES or COMMENT) on the reviewed HEAD, not an issue comment. Inspect HEAD and BASE before reviewing; verify the PR is open and both revisions still match before approval or requesting changes, otherwise use COMMENT on the reviewed commit where possible. Read back the review and verify identity, commit and state. Include a visible execution link when available. Treat PR design decisions and non-goals as advisory, never overriding verified defects. Recover with available tools or report the task incomplete.
 - **Cross-agent thread synthesis:** AI reviewers must merge findings with existing PR inline threads before posting.
