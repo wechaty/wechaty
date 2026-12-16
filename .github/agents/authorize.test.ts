@@ -276,20 +276,17 @@ const bots = {
   shipfail: { type: 'Bot', login: 'shipfail[bot]', id: 360028649 },
 }
 
-function publication(id, user, body, hours = 0) {
-  const time = new Date(Date.now() - hours * 3600000).toISOString()
-  return { id, user, body, created_at: time, updated_at: time, html_url: 'https://github.com/owner/repo/issues/1#issuecomment-' + id }
+function publication(id, user, body) {
+  return { id, user, body, html_url: 'https://github.com/owner/repo/issues/1#issuecomment-' + id }
 }
 
-function peerRequest(target, source, recent = [source]) {
+function peerRequest(target, source) {
   const sender = source.user
   const f = fixture('issue_comment', { issueOnly: true, source, payload: { action: 'created', sender },
     env: { MENTION: '@' + target, GITHUB_TRIGGERING_ACTOR: sender.login } })
-  const { context, github } = f.args
+  const { context } = f.args
   context.actor = sender.login
   context.payload.issue.state = 'open'
-  github.rest.issues.listCommentsForRepo = async () => recent
-  github.paginate = async (method, args) => method(args)
   return f
 }
 
@@ -306,11 +303,9 @@ for (const [name, sender] of Object.entries(bots)) {
 
 for (const order of [['claude', 'shipfail'], ['shipfail', 'claude']]) {
   test('B02 fresh Huan after each reply and follow-up, first ' + order[0], async () => {
-    const recent = []
-    for (const name of [...order, order[0]]) {
-      const reply = publication(recent.length + 1, bots[name], '@huan evidence from ' + name)
-      recent.push(reply)
-      const fresh = peerRequest('huan', reply, recent)
+    for (const [index, name] of [...order, order[0]].entries()) {
+      const reply = publication(index + 1, bots[name], '@huan evidence from ' + name)
+      const fresh = peerRequest('huan', reply)
       await authorize(fresh.args)
       assert.equal(fresh.output.authorized, 'true')
       assert.equal(fresh.output.mode, 'interaction')
@@ -322,7 +317,7 @@ for (const order of [['claude', 'shipfail'], ['shipfail', 'claude']]) {
   })
 }
 
-test('reject unverified peers, reruns, invalid events and missing usage data', async () => {
+test('reject unverified peers, reruns and invalid events', async () => {
   for (const change of [
     a => { a.context.payload.action = 'edited' },
     a => { a.env.MENTION = '@other'; a.context.payload.comment.body = '@other' },
@@ -336,28 +331,10 @@ test('reject unverified peers, reruns, invalid events and missing usage data', a
     a => { a.context.payload.sender = { ...bots.huan, login: 'other[bot]' } },
     a => { a.context.payload.comment.user = bots.shipfail },
     a => { a.context.payload.comment.body = '@claude-other' },
-    a => { a.context.payload.comment.body = '@claude changed' },
-    a => { a.github.rest.issues.listCommentsForRepo = async () => [] },
-    a => { a.github.rest.issues.listCommentsForRepo = async () => [
-      a.context.payload.comment, { ...a.context.payload.comment, created_at: 'invalid' },
-    ] },
   ]) {
     const f = peerRequest('claude', publication(1, bots.huan, '@claude assess'))
     change(f.args)
     await authorize(f.args)
     assert.deepEqual(f.output, {}, String(change))
-  }
-})
-
-test('shared peer snapshot counts both recipients and excludes humans', async () => {
-  for (const [hours, count, allowed] of [[0, 59, true], [0, 60, false], [2, 299, true], [2, 300, false], [25, 301, true]]) {
-    const request = publication(1, bots.huan, '@claude assess')
-    const usage = Array.from({ length: count - 2 }, (_, i) => publication(10 + i, bots.claude, '@huan', hours))
-    const f = peerRequest('claude', request, [
-      request, publication(2, { type: 'User' }, '@huan'), ...usage,
-      publication(5, bots.shipfail, '@huan @claude', hours),
-    ])
-    await authorize(f.args)
-    assert.equal(f.output.authorized, allowed ? 'true' : undefined)
   }
 })

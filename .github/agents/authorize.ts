@@ -10,32 +10,6 @@ function peerMention(user) {
   }
 }
 
-// Shared #3393 usage limits are independent of who may delegate work.
-// A snapshot counts potential peer invocations, without atomic reservations.
-async function withinPeerBudget(github, repo, comment) {
-  const now = Date.now()
-  const hour = 3600000
-  const recent = await github.paginate(github.rest.issues.listCommentsForRepo, {
-    ...repo, since: new Date(now - 24 * hour).toISOString(), per_page: 100,
-  })
-  let hourly = 0, daily = 0, seen = false
-  for (const c of recent) {
-    if (!c.user?.type || !Number.isSafeInteger(c.id)) return
-    const author = peerMention(c.user)
-    if (!author) continue
-    const age = now - Date.parse(c.created_at)
-    if (!Number.isFinite(age) || age < 0 || typeof c.body !== 'string') return
-    if (age >= 24 * hour) continue
-    if (c.id === comment.id && author === peerMention(comment.user) && c.body === comment.body) seen = true
-    for (const target of peers.keys()) {
-      if (author === target || !hasMention(c.body, target)) continue
-      daily++
-      if (age < hour) hourly++
-    }
-  }
-  return seen && hourly <= 60 && daily <= 300
-}
-
 /** Authorizes humans, scoped peer comments and automatic reviews and resolves immutable context before credentials or agent setup.
  * Uses the caller-supplied GitHub client; never evaluates request content as code. */
 /** Fail closed on API errors; ineligible automatic events produce no authorization output. */
@@ -87,8 +61,7 @@ export async function authorize({ github, context, core, env }) {
   const number = Number(p.issue?.number ?? p.pull_request?.number ?? env.INPUT_NUMBER)
   if (!Number.isSafeInteger(number) || number <= 0) throw new Error('Invalid issue/PR number')
   const issue = automatic ? undefined : (await github.rest.issues.get({ owner, repo, issue_number: number })).data
-  if (peer && (issue.number !== number || issue.state !== 'open' || issue.pull_request ||
-      !await withinPeerBudget(github, context.repo, source))) return
+  if (peer && (issue.number !== number || issue.state !== 'open' || issue.pull_request)) return
   const isPR = automatic || Boolean(issue?.pull_request)
   let target_url = issue?.html_url
   let sha, base = ''
