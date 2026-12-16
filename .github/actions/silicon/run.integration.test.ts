@@ -59,6 +59,7 @@ for (const failure of ['', 'agent', 'auth']) {
         assert.match(result.stdout, /"result_events":1/)
         assert.match(result.stdout, /"tool_count":1/)
         assert.match(result.stdout, /"duration_seconds":1/)
+        assert.match(args, /Role: AI Co-Founder/)
         assert.match(args, /Original HEAD: head/)
         assert.match(args, /https:\/\/github\.com\/owner\/repo\/actions\/runs\/123\/attempts\/1/)
         assert.match(args, /review \$\(false\)/)
@@ -67,4 +68,3 @@ for (const failure of ['', 'agent', 'auth']) {
     } finally { rmSync(root, { recursive: true, force: true }) }
   })
 }
-

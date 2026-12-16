@@ -1,5 +1,5 @@
 # RFC 3454. See docs/muse.md for protected environment setup.
-name: Huanˢⁱ ⚡ (Muse)
+name: Muse (ShipFail)
 on:
   issues:
     types: [opened]
@@ -31,13 +31,13 @@ jobs:
       github.actor == 'huan' && github.triggering_actor == 'huan' &&
       (github.event_name == 'workflow_dispatch' ||
        (github.event.sender.type == 'User' &&
-        (contains(github.event.comment.body, '@muse') ||
-         (github.event_name == 'issues' && contains(github.event.issue.body, '@muse')))))
+        (startsWith(github.event.comment.body || github.event.issue.body, '@muse') ||
+         startsWith(github.event.comment.body || github.event.issue.body, '`@muse`'))))
     runs-on: ubuntu-24.04
     environment: muse
     timeout-minutes: 50
     concurrency:
-      group: silicon-${{ github.repository }}-${{ github.event.issue.number || inputs.number }}-requested
+      group: muse-${{ github.repository }}-${{ github.event.issue.number || inputs.number }}-requested
       cancel-in-progress: false
       queue: max
     steps:
@@ -48,9 +48,9 @@ jobs:
       - uses: ./.github/actions/silicon
         with:
           engine: muse
-          agent-name: Huanˢⁱ ⚡ Muse
+          agent-name: Muse
           mention: '@muse'
-          app-client-id: ${{ vars.APP_CLIENT_ID_HUAN }}
-          app-private-key: ${{ secrets.APP_PRIVATE_KEY_HUAN }}
+          # Public client ID from https://api.github.com/apps/shipfail
+          app-client-id: Iv23lim0OZir4winf6Uw
+          app-private-key: ${{ secrets.APP_PRIVATE_KEY_SHIPFAIL }}
           muse-auth: ${{ secrets.MUSE_AUTH_JSON }}
-          prompt: You are Silicon Huan using Muse Code as your engine. Sign as Huanˢⁱ ⚡ Muse. Both engines publish as huan[bot]. Check the execution link before attributing previous reviews. Stay within the requested task. Never run code from a PR head or change the subscription or its credentials.
