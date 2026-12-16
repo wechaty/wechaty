@@ -8,7 +8,7 @@ Writers can mention `@shipfail` anywhere in a new issue, issue or PR comment, in
 `@shipfail` Review this PR for regressions and publish a native review.
 ~~~
 
-The command belongs to Wechaty's Actions workflow. It does not contact the personal Muse connector. Automatic review covers opened, reopened, ready and synchronized same-repository PRs, including stacked PRs. Drafts, forks and unauthorized authors are skipped. Each PR has separate automatic and requested queues. New automatic work replaces obsolete pending work. Explicit requests queue in order. Only a trusted manual dispatch with `mode=review` can request review of a fork. Never execute untrusted code.
+The command belongs to Wechaty's Actions workflow. It does not contact the personal Muse connector. Automatic review covers opened, reopened, ready and synchronized same-repository PRs, including stacked PRs. Drafts, forks and unauthorized authors are skipped. Each PR has separate automatic and requested queues. New automatic work replaces obsolete pending work. Explicit requests queue in order. Manual dispatch requires the default branch. Only a trusted manual dispatch with `mode=review` can request review of a fork. Never execute untrusted code.
 
 ## T13 · Separate identities and memory
 
@@ -34,7 +34,7 @@ The token action checks the installation and the composite verifies its App slug
 
 [T11](https://github.com/wechaty/wechaty/issues/3454#issuecomment-7758919514) demonstrated one successful restore. Confirm [provider authorization](https://dev.meta.ai/legal/terms-of-service), renewal and independent billing before enabling ongoing CI. A quota reset does not establish credential renewal.
 
-- Use the protected environment secret `MUSE_AUTH_JSON` only for an authorized Muse Code device login. Never supply a separate API key. The launcher uses an isolated HOME, mode 0600 and an explicit environment. It requires the tested Everyday tier and both usage readings. Missing or exhausted allowance before execution stops the run. The native CLI runs with Contributor mode off. No paid retry or alternate provider is configured.
+- Use the protected environment secret `MUSE_AUTH_JSON` only for an authorized Muse Code device login. Never supply a separate API key. The launcher uses an isolated HOME, mode 0600 and an explicit environment. It requires one of the [documented subscription plans](https://dev.meta.ai/docs/muse-code/subscriptions) (Everyday, High, Power or Maximum Usage) and both usage readings. Missing or exhausted allowance before execution stops the run. The native CLI runs with Contributor mode off. No paid retry or alternate provider is configured.
 - The CLI runs with `--yolo` on a disposable hosted runner. It can access the temporary login and App token, execute commands and modify files. Prompt instructions and review mode do not constrain these grants. Inspect dispatch inputs and targets before approval. Never run untrusted code. Use a dedicated environment with no unrelated credentials.
 - One invocation has 100 model steps and 40 minutes inside a 50-minute job. Review usage and billing independently after each trial. The post-run reading is diagnostic. An unavailable meter warns without announcing task failure or retrying a completed write. Neither reading proves zero separate charges. Clean up the temporary HOME on exit and never persist refreshed credentials to logs, artifacts or caches.
 

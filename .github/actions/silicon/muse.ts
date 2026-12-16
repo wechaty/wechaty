@@ -40,13 +40,20 @@ function invoke (stage: string, args: string[], mode: 'setup' | 'meter' | 'agent
   return result.stdout
 }
 
+// Only the named flat-rate plans at https://dev.meta.ai/docs/muse-code/subscriptions.
+const tiers = new Set(['Everyday', 'High', 'Power', 'Maximum'].map(plan => 'Muse Code ' + plan + ' Usage'))
+
 function allowance (stage: string) {
   const raw = invoke(stage, ['muse', 'usage', '--json'], 'meter')
   if (!raw) return null
   try {
     const a = JSON.parse(raw).allowance
     const readings = [a.window.usedPercent, a.weekly.usedPercent]
-    if (a.tier !== 'Muse Code Everyday Usage' || !readings.every(n => Number.isFinite(n) && n >= 0 && n <= 100)) return null
+    if (!tiers.has(a.tier)) {
+      console.log('Unrecognized Muse subscription tier')
+      return null
+    }
+    if (!readings.every(n => Number.isFinite(n) && n >= 0 && n <= 100)) return null
     console.log('Muse subscription usage (five-hour, weekly)', ...readings)
     return readings
   } catch { return null }

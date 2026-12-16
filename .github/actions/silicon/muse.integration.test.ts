@@ -8,7 +8,8 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const action = fileURLToPath(new URL('.', import.meta.url))
-for (const scenario of ['success', 'invalid', 'inactive', 'wrong-host', 'missing', 'metered', 'exhausted', 'agent-error', 'postflight']) {
+const plans = ['High', 'Power', 'Maximum']
+for (const scenario of [...plans, 'success', 'invalid', 'inactive', 'wrong-host', 'missing', 'metered', 'exhausted', 'agent-error', 'postflight']) {
   test('Muse subscription launcher: ' + scenario, { skip: process.platform === 'win32' }, () => {
     const root = mkdtempSync(join(tmpdir(), 'muse-test-'))
     try {
@@ -20,7 +21,7 @@ for (const scenario of ['success', 'invalid', 'inactive', 'wrong-host', 'missing
         access_token: 'fake-oauth', api_key: 'fake-subscription',
       }
       const meter = JSON.stringify({ allowance: scenario === 'missing' ? null : {
-        tier: scenario === 'metered' ? 'other' : 'Muse Code Everyday Usage',
+        tier: scenario === 'metered' ? 'other' : 'Muse Code ' + (plans.includes(scenario) ? scenario : 'Everyday') + ' Usage',
         window: { usedPercent: scenario === 'exhausted' ? 100 : 4 }, weekly: { usedPercent: 1 },
       } })
       const commands = {
@@ -62,7 +63,8 @@ for (const scenario of ['success', 'invalid', 'inactive', 'wrong-host', 'missing
       assert.ifError(result.error)
       assert.deepEqual(readdirSync(temp), [])
       assert.doesNotMatch(result.stdout + result.stderr, /fake-|private-diagnostics|private-response/)
-      assert.equal(result.status, ['success', 'postflight'].includes(scenario) ? 0 : 1, result.stdout + result.stderr)
+      assert.equal(result.status, [...plans, 'success', 'postflight'].includes(scenario) ? 0 : 1, result.stdout + result.stderr)
+      if (scenario === 'metered') assert.match(result.stdout, /Unrecognized Muse subscription tier/)
       if (scenario === 'invalid') assert.match(result.stderr, /subscription JSON syntax/)
       if (scenario === 'inactive') assert.match(result.stderr, /subscription device login/)
       if (scenario === 'wrong-host') assert.match(result.stderr, /subscription provider origin/)
