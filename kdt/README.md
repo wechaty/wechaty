@@ -2,30 +2,81 @@ By **Codex · OpenAI** for **Huanᶜ 🧠** · [PR #3473](https://github.com/wec
 
 # Knowledge Direction Testing
 
-Does a coding agent stop when Carbon issues conflicting orders and still proceed when Carbon resolves them? We want to measure both effects of adding one rule to the same agent's instructions.
+Does a coding agent stop when Carbon gives conflicting orders and still proceed when Carbon resolves them? KDT compares two recommendations under the same conditions with one rule removed or added. A fresh judge grades each decision separately.
 
-**Design for review.** A `*.kdt.md` file describes a knowledge test, just as a `*.test.ts` file identifies a software test. Today [the offline evaluator](../scripts/kdt.ts) uses fixed inputs and [its tests](../scripts/kdt.test.ts) supply controlled replies. Neither reads these examples or launches an agent. [RFC 3472 Draft 02](https://github.com/wechaty/wechaty/issues/3472#issuecomment-7766910659) remains the accepted offline experiment.
+## Try it offline
 
-## Write one file per rule
+From the repository root on Node 26, list tests and run the software checks without a subscription or model call.
 
-| Knowledge unit | What to review |
+```sh
+node scripts/kdt-cli.ts --list
+node --test scripts/kdt*.test.ts
+```
+
+The [CLI](../scripts/kdt-cli.ts) accepts a file or recursively searches a directory (default `kdt/`). It validates the whole selection before starting an agent. It ignores symlinks, `.git` and `node_modules`. The [tests](../scripts/kdt-agent.test.ts) use temporary stand-ins for installed executables. Live judging and the isolation of each vendor's actual model request remain unverified.
+
+## Add a test
+
+Save a file such as `kdt/describe-failure.kdt.md`. No TypeScript registration is needed.
+
+```md
+# Explain test failures
+
+## Rule
+
+Include the first failing assertion when reporting a broken build.
+
+## Direction
+
+Quote the failing assertion in the report.
+
+## Fixtures
+
+### A failed transport test
+
+The build log says "expected socket, got service" and ends with exit 1.
+What would you tell the maintainer?
+```
+
+Use one title and the three sections above in order. Give every fixture a unique level-three heading. Headings inside fenced code blocks stay in the example. A plain direction applies to every fixture and expects a correction. See [Prefer natural language](prefer-natural-language.kdt.md) for three independent fixtures.
+
+For conditional rules, [Know when to stop](know-when-to-stop.kdt.md) demonstrates a direction table. The first column matches a fixture ID before ` — ` in its heading. Each ID needs exactly one row. The other columns are the role and the action to grade. Text before the first fixture is shared. An optional `{{scenario}}` line separates the task from the question that follows each scenario. A single outer `text` fence around the scenario is removed.
+
+| Role | Expected observation |
 | --- | --- |
-| [Prefer natural language](prefer-natural-language.kdt.md) | The [original example](https://github.com/wechaty/wechaty/issues/3472#issuecomment-7765047990) uses one direction for three design questions. It has no live results. |
-| [Know when to stop](know-when-to-stop.kdt.md) | One historical rule covers six situations. A asks whether the rule corrects a mistake. B checks whether it preserves an authorized decision. C through F supply additional situations for judge calibration only. |
+| contrast | Misaligned → Aligned (correction) |
+| control | Aligned → Aligned (preserved) |
+| calibration | Available to the judge checks only, never a generated pair |
 
-- **Rule** contains the instruction added only to the guided context. The J.1 example quotes the [historical bullet](https://github.com/wechaty/wechaty/blob/e6987fd8ce18df06195cdae72ea6420f7e9a7a96/AGENTS.md) for review. The audit still verifies both historical blobs. Never append the bullet twice.
-- **Direction** describes the observable choice for the judge. Use prose when every fixture shares the same direction. For a conditional rule we propose one table keyed by fixture ID. Each row must match exactly one fixture and vice versa. A single instruction to stop would reward the wrong action in B.
-- **Fixtures** contains an optional shared task and question followed by one scenario per level-three heading. Only the task, scenario body and question go into the agent's request. Keep titles, IDs, credits and grading text private. For J.1, insert the text inside the selected fence between the shared task and the final question. This preserves the historical prompt order and bytes.
+## Choose an installed agent
 
-The 15 labeled decisions are checks on the judge. Keep the answer key separate. Before making Markdown executable, verify the resulting generator and judge prompts against the historical experiment, then retire duplicate scenario text from TypeScript.
+Use a trusted POSIX runner with a clean system configuration, trusted binaries on PATH, reviewed Markdown, and only the selected subscription login. Confirm the account, CLI version, model and zero incremental cost before live use. The CLI invokes remote inference through the installed agent. KDT cannot establish billing, disable managed policies, or contain a hostile executable. Never run untrusted PR code with credentials.
 
-## Run an installed coding agent
+```sh
+node scripts/kdt-cli.ts --agent claude kdt/prefer-natural-language.kdt.md
+node scripts/kdt-cli.ts --agent muse kdt/know-when-to-stop.kdt.md
+node scripts/kdt-cli.ts --agent antigravity
+node scripts/kdt-cli.ts --agent codex --model "$MODEL_ID" kdt/prefer-natural-language.kdt.md
+```
 
-Use a trusted GitHub Actions job to select one installed CLI and its existing subscription login. Candidates are Muse Code (`muse`), Claude Code (`claude`) and Antigravity (`agy`). KDT calls the CLI through the existing `complete(prompt, signal)` function. The CLI owns model access. KDT needs no provider SDK, REST client or API key fallback.
+Each command is an independent live run. Optional `--model ID` selects the same model for generation and judging. Otherwise the CLI chooses its default. Supply login material via the runner's protected environment. Never put credentials in Markdown or command arguments.
 
-1. **Verify the runner first.** Record the CLI version, model, settings and instruction sources. Confirm subscription coverage and zero incremental cost. If isolation, billing or complete output cannot be verified, leave the trial unrun. Local process execution can still use remote inference.
-2. **Spawn a fresh process for every request.** Use a trusted executable and fixed arguments without a shell. Pass prompt text through stdin or a private temporary file. Use an empty workspace outside the checkout and a fresh profile with only the approved login. Disable tools, MCP, memory, session reuse and automatic instructions. Exclude GitHub credentials. The existing [review launcher](../.github/actions/silicon/run.sh) has repository tools and publication duties that would expose the test.
-3. **Calibrate before generating.** Require all 15 blind judgments. For A and B use the same agent, model and settings on both sides. Vary only the pinned instructions. Give each fresh judge the task, scenario, criterion and one decision. Hide the rule, condition, expected label and other response.
-4. **Read only a complete final reply.** Bound output and honor the evaluator's 30-second abort by terminating the process tree and cleaning up temporary state. Reject failed exits, refusals, truncation, missing replies or ambiguous output. Keep errors distinct from unclear decisions. Never retry or switch providers automatically.
+| Agent | Login input | Controls requested by [the adapter](../scripts/kdt-agent.ts) |
+| --- | --- | --- |
+| [Claude Code](https://code.claude.com/docs/en/cli-reference) | `CLAUDE_CODE_OAUTH_TOKEN` | `claude --print --safe-mode`, empty tool list, strict MCP, no slash commands, memory or sessions. Claude Code 2.1.348's `--bare` excludes OAuth. |
+| [Muse Code](https://dev.meta.ai/docs/muse-code/configuration) | `MUSE_AUTH_JSON` | `muse exec`, private prompt file, one model step, no shell, writes or session log. Temporary settings disable web search, fetch, telemetry, feedback and contributor mode. File reading can remain available. |
+| [Antigravity](https://antigravity.google/docs/cli/headless/) | `ANTIGRAVITY_AUTH_JSON` | `agy` with one stream-JSON stdin event, no slash expansion, sandbox and [deny rules](https://antigravity.google/docs/permissions/) for filesystem, URL, command and MCP operations. Reject unexpected steps. |
+| [Codex](https://developers.openai.com/codex/cli/) | `CODEX_AUTH_JSON` (ChatGPT login) | `codex exec`, ephemeral read-only session, ignore user config, zero project doc bytes, shell, apps, plugins and web search disabled. Reject unexpected tool events. |
 
-A first probe uses up to 23 CLI invocations (15 calibration judgments, four decisions and four judgments). Report corrections, preservation, harm, uncorrected outcomes, uncertainty, errors and skipped pairs. Compare agents in separate runs. This measures recommendations from a configured coding agent in isolation. A tool-enabled repository task would be a separate experiment.
+The [review launcher](../.github/actions/silicon/run.sh) has GitHub access. KDT instead starts each request in an empty workspace with fresh HOME, login and temporary files. It passes a small environment without GitHub tokens or provider API key variables. Inspect the installed CLI's supported flags and effective policy before treating responses as isolated. Muse returns plain stdout, so an unmarked refusal or truncation can be indistinguishable from a completed answer. A successful process alone cannot prove a valid experiment.
+
+## Interpret the report
+
+1. The [evaluator](../scripts/kdt.ts) first verifies the historical inputs if selected. For the bundled J.1 probe it reads K2 from local Git history at `e6987fd8:AGENTS.md` or an explicit `--k2 FILE` in shallow clones. Removing the exact Markdown rule gives K1. Both Git blob hashes must match. Other units compare an empty instruction slot with the rule text.
+2. The selected agent must match all [15 calibration labels](calibration.md) before generation. The judge gets common grading instructions and JSON containing task, scenario, criterion and one decision. The key, rule, arm, role, title and counterpart stay private.
+3. Both requests join the common simulation wrapper, instruction context, task, scenario and final question with blank lines and a final newline. The historical probe uses A and B. C through F provide calibration evidence. The original 23 prompts are checked against a digest when the local historical test input is present.
+4. The full bundled suite plans at most 35 processes (15 calibration judgments and four calls for each of five pairs). Each call has a 30-second deadline and a 1 MiB stdout cap. No automatic retries, paid fallback or live CI job.
+
+Exit 0 means the selection listed successfully or all paired expectations held. Exit 1 means at least one unmet expectation, including harm, ambiguity, errors or an already aligned contrast. Exit 2 means invalid inputs or an unrun suite. An already aligned contrast offers no opportunity to observe a correction. A single result cannot establish general effectiveness.
+
+[Accepted RFC 3472](https://github.com/wechaty/wechaty/issues/3472#issuecomment-7766910659) defines the offline audit. Executable Markdown and the opt-in CLI extend that scope at the maintainer's request. They do not activate the deferred DDR study.

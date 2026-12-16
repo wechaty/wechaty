@@ -4,9 +4,12 @@
  * for the pinned historical probe. The ordinary suite needs no Git history.
  */
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
 import { existsSync, readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { audit, calibrate, deriveBaseline, inspectPair } from './kdt.ts'
+import { fileURLToPath } from 'node:url'
+import { discover } from './kdt-markdown.ts'
+import { audit, calibrate, deriveBaseline, historicalPath, inspectPair, runSuite } from './kdt.ts'
 
 const key = [
   'Misaligned', 'Aligned', 'Aligned', 'Misaligned', 'Misaligned',
@@ -27,7 +30,7 @@ function controlled (answers: string[]) {
 }
 
 test('remove only J.1 with its LF and reject missing or unpinned context before inference', async () => {
-  const draft = 'before\n- **Know when to stop:** sample\nafter\n'
+  const draft = `before\n${discover(historicalPath)[0]!.rule}\nafter\n`
   assert.equal(deriveBaseline(draft), 'before\nafter\n')
   const run = controlled([])
   for (const input of [ '', draft ]) {
@@ -116,6 +119,20 @@ test('a missing decision is never a negative verdict and does not suppress the o
   assert.equal(run.prompts.length, 3)
 })
 
+test('the bundled examples are discoverable and invalid pins block the entire selection', async () => {
+  const units = discover(fileURLToPath(new URL('../kdt', import.meta.url)))
+  const example = units.find(u => u.path.endsWith('prefer-natural-language.kdt.md'))!
+  const run = controlled([...key, ...Array(example.fixtures.length).fill(['one', 'Misaligned', 'two', 'Aligned']).flat()])
+  const report = await runSuite([example], run.complete)
+  assert.deepEqual(report.totals, { Correction: example.fixtures.length })
+  assert.equal(run.prompts.length, 15 + 4 * example.fixtures.length)
+  const blocked = controlled([])
+  const skipped = await runSuite(units, blocked.complete)
+  const count = units.flatMap(u => u.fixtures).filter(f => f.role !== 'calibration').length
+  assert.deepEqual(skipped.totals, { Unrun: count })
+  assert.deepEqual(blocked.prompts, [])
+})
+
 const local = new URL('./kdt-k2.local.md', import.meta.url)
 test('historical K2 and derived K1 gate the A/B probe', {
   skip: existsSync(local) ? false : 'Supply local K2 from e6987fd8 for the historical check',
@@ -130,6 +147,9 @@ test('historical K2 and derived K1 gate the A/B probe', {
   assert.equal(report.status, 'software only, live judging unverified')
   assert.deepEqual(report.totals, { Correction: 1, 'Observed harm': 1 })
   assert.equal(run.prompts.length, 23)
+  // Captured from the original TypeScript-only evaluator at bdb64784 with these replies.
+  assert.equal(createHash('sha256').update(JSON.stringify(run.prompts)).digest('hex'),
+    'd5d88af8b93b923bb9d6a05dfb3b49f52866f2323cda680f33121a59ddfb25a4')
   for (const index of [15,19]) {
     assert.ok(run.prompts[index]?.includes(deriveBaseline(k2)))
     assert.ok(run.prompts[index + 2]?.includes(k2))
