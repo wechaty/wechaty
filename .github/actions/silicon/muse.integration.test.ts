@@ -63,6 +63,9 @@ for (const scenario of ['success', 'invalid', 'inactive', 'wrong-host', 'missing
       assert.deepEqual(readdirSync(temp), [])
       assert.doesNotMatch(result.stdout + result.stderr, /fake-|private-diagnostics|private-response/)
       assert.equal(result.status, ['success', 'postflight'].includes(scenario) ? 0 : 1, result.stdout + result.stderr)
+      if (scenario === 'invalid') assert.match(result.stderr, /subscription JSON syntax/)
+      if (scenario === 'inactive') assert.match(result.stderr, /subscription device login/)
+      if (scenario === 'wrong-host') assert.match(result.stderr, /subscription provider origin/)
       if (scenario === 'postflight') assert.match(result.stdout, /postflight .*exit 7[\s\S]*::warning::Muse postflight/)
       if (scenario === 'agent-error') assert.match(result.stderr, /execution.*exit 9/)
       const read = (file: string) => readFileSync(join(root, file), 'utf8')
@@ -73,7 +76,7 @@ for (const scenario of ['success', 'invalid', 'inactive', 'wrong-host', 'missing
       } else {
         assert.equal(read('calls'), 'usage\nmcp\nexec\n' + (scenario === 'agent-error' ? '' : 'usage\n'))
         assert.match(read('args'), /--provider meta --contributor-mode off --yolo .*--max-model-steps 100 --prompt-file/)
-        assert.match(read('mcp'), /--env-var GITHUB_PERSONAL_ACCESS_TOKEN .*GITHUB_TOOLSETS=all .*github-image/)
+        assert.equal(read('mcp'), 'mcp add github --user -e GITHUB_PERSONAL_ACCESS_TOKEN=${GITHUB_PERSONAL_ACCESS_TOKEN} -- docker run -i --rm -e GITHUB_PERSONAL_ACCESS_TOKEN -e GITHUB_TOOLSETS=all -e GITHUB_INSIDERS=true github-image\n')
         assert.doesNotMatch(read('prompt'), /AI Co-Founder|COMMENT only/)
         assert.match(read('prompt'), /Identity: ShipFail\nMention: @shipfail\nRole: Specialist[\s\S]*inspect \$\(false\)/)
       }
