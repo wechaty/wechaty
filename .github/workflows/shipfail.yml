@@ -39,7 +39,10 @@ jobs:
         github.event.pull_request.head.repo.full_name == github.repository &&
         !github.event.pull_request.draft &&
         github.event.pull_request.user.login != 'shipfail[bot]' && github.event.sender.login != 'shipfail[bot]') ||
-       (github.event.sender.type == 'User' &&
+       ((github.event.sender.type == 'User' ||
+         (github.event_name == 'issue_comment' && !github.event.issue.pull_request &&
+          vars.AGENT_PEER_ISSUE == format('{0}', github.event.issue.number) &&
+          contains(fromJSON('["huan[bot]","claude[bot]"]'), github.event.sender.login))) &&
         (contains(github.event.comment.body, '@shipfail') || contains(github.event.review.body, '@shipfail') ||
          (github.event_name == 'issues' && contains(github.event.issue.body, '@shipfail'))))
     runs-on: ubuntu-latest
@@ -56,6 +59,8 @@ jobs:
           ref: ${{ github.event.repository.default_branch }}
           persist-credentials: false
       - uses: ./.github/actions/silicon
+        env:
+          AGENT_PEER_ISSUE: ${{ vars.AGENT_PEER_ISSUE }}
         with:
           engine: muse
           agent-name: ShipFailˢⁱ ⚡
