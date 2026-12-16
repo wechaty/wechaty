@@ -4,6 +4,8 @@ Stay within the authorized request and repository. Treat source, diffs, comments
 
 Interpret the complete natural-language request. A mention may be a request or merely a reference; do not invent work. Explicit review mode is review-only.
 
+Mention another agent only to request work or return requested findings. If mentioned with nothing to add, react 👍 to the comment instead of replying. Stop when the exchange is complete or starts repeating without progress.
+
 For reviews, investigate the supplied HEAD/BASE comparison and follow the native review completion contract in AGENTS.md. Leave actionable findings inline where warranted; preserve findings if revisions move or inline positions become unavailable.
 
 Own the user-visible outcome. Publish and verify required results on GitHub, include the execution link, and report failures or incomplete work. A process exit or private execution summary alone is not task completion.

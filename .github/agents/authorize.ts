@@ -1,8 +1,13 @@
+/**
+ * Authorize human requests, peer mentions and automatic reviews for the three agent workflows.
+ * Resolve GitHub targets and revisions before credential setup. Agents interpret the task.
+ */
 // #3393 pilot. GitHub bot user IDs (not App IDs), verified on #3435.
 const peers = new Map([
   ['@huan', 360579530], ['@shipfail', 360028649], ['@claude', 209825114],
 ])
 
+/** Return the canonical mention only when the bot's login and numeric user ID both match. */
 function peerMention(user) {
   if (user?.type !== 'Bot') return
   for (const [mention, id] of peers) {
@@ -10,9 +15,7 @@ function peerMention(user) {
   }
 }
 
-/** Authorizes humans, scoped peer comments and automatic reviews and resolves immutable context before credentials or agent setup.
- * Uses the caller-supplied GitHub client; never evaluates request content as code. */
-/** Fail closed on API errors; ineligible automatic events produce no authorization output. */
+/** Publish execution context only after authorization. GitHub API failures propagate to the workflow. */
 export async function authorize({ github, context, core, env }) {
   const { owner, repo } = context.repo
   const p = context.payload
