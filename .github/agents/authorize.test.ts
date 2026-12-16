@@ -155,7 +155,7 @@ test('dispatch semantics and invalid targets', async () => {
   await authorize(f.args); assert.equal(f.output.mode, 'interaction'); assert.equal(f.output.sha, 'main')
 })
 
-// App installations are not human collaborators; named bot events are review-only.
+// App installations are not human collaborators; automatic review grants are distinct from pilot grants.
 test('trusted bot automatic events bypass only bot collaborator checks', async () => {
   const bot = { login: 'claude[bot]', type: 'Bot' }
   const f = fixture('pull_request', { pr: { user: bot }, payload: { sender: bot }, env: { GITHUB_TRIGGERING_ACTOR: bot.login } })
@@ -269,3 +269,127 @@ for (const [self, peer] of [['huan', 'shipfail'], ['shipfail', 'huan']]) {
     assert.deepEqual(rerun.output, {})
   })
 }
+
+const bots = {
+  huan: { type: 'Bot', login: 'huan[bot]', id: 360579530 },
+  claude: { type: 'Bot', login: 'claude[bot]', id: 209825114 },
+  shipfail: { type: 'Bot', login: 'shipfail[bot]', id: 360028649 },
+}
+
+function publication(id, user, body, hours = 0) {
+  const time = new Date(Date.now() - hours * 3600000).toISOString()
+  return { id, user, body, created_at: time, updated_at: time, html_url: 'https://github.com/owner/repo/issues/1#issuecomment-' + id }
+}
+
+const writer = { type: 'User', login: 'writer' }
+function pilot(target, comments, options = {}) {
+  const source = comments.at(-1)
+  const sender = source.user
+  const f = fixture('issue_comment', { issueOnly: true, source, payload: { action: 'created', sender },
+    env: { MENTION: '@' + target, AGENT_PEER_ISSUE: '1', GITHUB_TRIGGERING_ACTOR: sender.login }, ...options })
+  const { context, github } = f.args
+  context.actor = sender.login
+  context.payload.issue.state = 'open'
+  github.rest.issues.listComments = async () => comments
+  github.rest.issues.listCommentsForRepo = async () => comments
+  github.paginate = async (method, args) => method(args)
+  return f
+}
+
+for (const [name, sender] of Object.entries(bots)) {
+  for (const target of Object.keys(bots)) {
+    test('B01 ' + name + ' to ' + target, async () => {
+      const f = pilot(target, [
+        publication(1, writer, '@huan @shipfail @claude assess independently'),
+        publication(2, sender, 'Please check, @' + target),
+      ])
+      await authorize(f.args)
+      assert.equal(f.output.authorized, name === target ? undefined : 'true')
+      assert.deepEqual(f.checked, name === target ? [] : ['writer'])
+    })
+  }
+}
+
+for (const order of [['claude', 'shipfail'], ['shipfail', 'claude']]) {
+  test('B02 fresh Huan after each reply, first ' + order[0], async () => {
+    const root = publication(1, writer, '@huan investigate')
+    const history = [root, publication(2, bots.huan, '@claude @shipfail independent findings please')]
+    for (const name of order) {
+      const request = pilot(name, history.slice(0, 2))
+      await authorize(request.args)
+      assert.equal(request.output.authorized, 'true')
+      const reply = publication(history.length + 1, bots[name], '@huan evidence from ' + name)
+      history.push(reply)
+      const fresh = pilot('huan', history)
+      await authorize(fresh.args)
+      assert.equal(fresh.output.authorized, 'true')
+      assert.equal(fresh.output.mode, 'interaction')
+      assert.equal(fresh.output.request_url, reply.html_url)
+      assert.equal(fresh.output.task, 'Original assignment: ' + root.html_url + '\n' + reply.body)
+      assert.deepEqual(fresh.checked, ['writer'])
+    }
+  })
+}
+
+function delegation(options = {}) {
+  return pilot('claude', [publication(1, writer, '@huan investigate'),
+    publication(3, bots.huan, '@claude assess')], options)
+}
+
+test('peer admission fails closed outside the assignment', async () => {
+  for (const change of [
+    a => { delete a.env.AGENT_PEER_ISSUE },
+    a => { a.env.AGENT_PEER_ISSUE = '2' },
+    a => { a.env.GITHUB_RUN_ATTEMPT = '2' },
+    a => { a.env.GITHUB_TRIGGERING_ACTOR = 'other' },
+    a => { a.context.actor = 'other' },
+    a => { a.context.eventName = 'pull_request_review_comment' },
+    a => { a.context.payload.issue.pull_request = {} },
+    a => { a.context.payload.issue.state = 'closed' },
+    a => { a.context.payload.sender = { ...bots.huan, id: 123 } },
+    a => { a.context.payload.sender = { ...bots.huan, login: 'other[bot]' } },
+    a => { a.context.payload.comment.user = bots.shipfail },
+    a => { a.context.payload.comment.body = '@claude-other' },
+    a => { a.context.payload.comment.body = '@claude changed' },
+    a => { a.github.rest.issues.listCommentsForRepo = async () => [] },
+    a => { a.github.rest.issues.listCommentsForRepo = async () => [
+      a.context.payload.comment, { ...a.context.payload.comment, created_at: 'invalid' },
+    ] },
+  ]) {
+    const f = delegation()
+    change(f.args)
+    await authorize(f.args)
+    assert.deepEqual(f.output, {}, String(change))
+  }
+  const denied = delegation({ denied: 'writer' })
+  await assert.rejects(authorize(denied.args), /write permission/)
+  assert.deepEqual(denied.output, {})
+})
+
+test('no unsolicited continuation, duplicate direction, edited or expired grant', async () => {
+  const root = publication(1, writer, '@huan investigate')
+  const reply = publication(4, bots.claude, '@huan results')
+  const ask = publication(2, bots.huan, '@claude help')
+  for (const history of [
+    [root, reply], [root, ask, publication(3, bots.claude, '@huan first'), reply],
+    [{ ...root, updated_at: 'edited' }, ask, reply], [publication(1, writer, '@huan', 25), ask, reply],
+    [root, ask, { ...reply, updated_at: 'edited' }],
+  ]) {
+    const f = pilot('huan', history)
+    await authorize(f.args)
+    assert.deepEqual(f.output, {})
+  }
+})
+
+test('shared peer snapshot counts both recipients and excludes humans', async () => {
+  for (const [hours, count, allowed] of [[0, 59, true], [0, 60, false], [2, 299, true], [2, 300, false], [25, 301, true]]) {
+    const f = delegation()
+    const comments = await f.args.github.rest.issues.listComments()
+    const usage = Array.from({ length: count - 2 }, (_, i) => publication(10 + i, bots.claude, '@huan', hours))
+    f.args.github.rest.issues.listCommentsForRepo = async () => [
+      ...comments, ...usage, publication(5, bots.shipfail, '@huan @claude', hours),
+    ]
+    await authorize(f.args)
+    assert.equal(f.output.authorized, allowed ? 'true' : undefined)
+  }
+})
