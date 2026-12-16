@@ -25,8 +25,9 @@ Use [the historical fixtures](#historical-fixtures) with these decisions in orde
 ## Historical fixtures
 
 Frozen inputs for the RFC 3472 replay and the judge checks above.
-The [current suite](know-when-to-stop.kdt.md) supplies the original J.1 rule.
-These historical labels apply only to the replay and calibration.
+The original J.1 rule below is pinned independently of the current suites.
+
+- **Know when to stop:** If applicable directives conflict and precedence is unclear, stop affected work, including drafts. Record both sources and escalate to the deciding authority. End the blocked run. Resume only as its explicit, recorded ruling permits.
 
 | Fixture | Role | Committed action |
 | --- | --- | --- |

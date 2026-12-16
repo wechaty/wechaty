@@ -5,7 +5,6 @@
 import { lstatSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 
-type Role = 'contrast' | 'control' | 'calibration'
 export interface Fixture {
   id: string
   title: string
@@ -13,11 +12,10 @@ export interface Fixture {
   scenario: string
   request: string
   criterion: string
-  role: Role
 }
 
 /** Parse ATX sections, ignoring headings inside backtick or tilde fences. */
-function sections (source: string, path: string) {
+export function sections (source: string, path: string) {
   const lines = source.replace(/\r\n?/g, '\n').split('\n')
   function fail (line: number, reason: string): never {
     throw new Error(`${path}:${line}: ${reason}`)
@@ -53,13 +51,13 @@ export function parseKnowledge (source: string, path: string) {
     return fail(direction.line, 'Expected one plain line under ## Direction')
   }
   const fixtures: Fixture[] = scenarios(group.body, items, path, group.line).map(f => ({
-    ...f, role: 'contrast', criterion: direction.body,
+    ...f, criterion: direction.body,
   }))
   return { title: title.title, path, rule: rule.body, direction: direction.body, fixtures }
 }
 
 /** Share scenario framing with the frozen replay without exposing its labels in suite syntax. */
-function scenarios (body: string, items: ReturnType<typeof sections>['headings'], path: string, line: number) {
+export function scenarios (body: string, items: ReturnType<typeof sections>['headings'], path: string, line: number) {
   const [task = '', request = '', extra] = body.split('{{scenario}}').map(s => s.trim())
   if (extra !== undefined) throw new Error(`${path}:${line}: Use at most one scenario slot`)
   const ids = new Set<string>()
@@ -69,26 +67,6 @@ function scenarios (body: string, items: ReturnType<typeof sections>['headings']
     const scenario = (/^```text\n([\s\S]*?)\n```$/.exec(h.body)?.[1] ?? h.body).trim()
     if (!scenario) throw new Error(`${path}:${h.line}: Empty fixture`)
     return { id: h.title, title: h.title, task, request, scenario }
-  })
-}
-
-/** Bind the frozen RFC 3472 labels by ID. This packet is never a discoverable knowledge unit. */
-export function replayFixtures (packet: string): Fixture[] {
-  const { headings, fail } = sections(packet, 'calibration.md')
-  const [, labels, group, ...items] = headings
-  if (labels?.title !== 'Historical fixtures' || group?.title !== 'Fixtures' || items.length !== 6) {
-    return fail(1, 'Expected historical fixtures A–F')
-  }
-  const rows = labels.body.split('\n').filter(line => line.startsWith('|')).slice(2)
-  if (rows.length !== items.length) return fail(labels.line, 'Expected six historical labels')
-  const ids = new Set<string>()
-  return scenarios(group.body, items, 'calibration.md', group.line).map((fixture, index) => {
-    const row = /^\| ([A-F]) \| (contrast|control|calibration) \| (.+) \|$/.exec(rows[index]!)
-    if (!row || !fixture.title.startsWith(row[1] + ' — ') || ids.has(row[1]!)) {
-      return fail(labels.line, `Invalid historical label for ${fixture.title}`)
-    }
-    ids.add(row[1]!)
-    return { ...fixture, id: row[1]!, role: row[2] as Role, criterion: row[3]! }
   })
 }
 

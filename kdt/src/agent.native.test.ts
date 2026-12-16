@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
-import { existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { setTimeout as delay } from 'node:timers/promises'
@@ -19,7 +19,33 @@ const logins = {
   CODEX_AUTH_JSON: JSON.stringify({ tokens: { access_token: 'test' } }),
 }
 
-test('unverified CLIs refuse before Git, login or agent startup, including a historical alias', { skip, timeout: 20_000 }, () => {
+test('the CLI can list an independent suite with no bundled data, test fixtures or Git', { skip, timeout: 5000 }, () => {
+  const root = mkdtempSync('/tmp/kdt-standalone-')
+  try {
+    for (const dir of ['bin', 'src']) {
+      cpSync(new URL('../' + dir, import.meta.url), join(root, dir), {
+        recursive: true, filter: path => !path.endsWith('.test.ts') && !path.endsWith('.md'),
+      })
+    }
+    writeFileSync(join(root, 'new.kdt.md'), `# Example
+## Rule
+Use an example.
+## Direction
+Give an example.
+## Fixtures
+### First
+Explain a loop.`)
+    const result = spawnSync(process.execPath, ['bin/kdt.ts', '--list', 'new.kdt.md'], {
+      cwd: root, env: { PATH: root }, timeout: 3000, encoding: 'utf8',
+    })
+    assert.equal(result.status, 0, result.stderr)
+    assert.match(result.stdout, /Direction: Give an example\./)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test('unverified CLIs refuse before Git, login or agent startup, including a suite alias', { skip, timeout: 20_000 }, () => {
   const bin = mkdtempSync('/tmp/kdt-cli-')
   const script = fileURLToPath(new URL('../bin/kdt.ts', import.meta.url))
   try {
@@ -31,8 +57,7 @@ test('unverified CLIs refuse before Git, login or agent startup, including a his
       writeFileSync(join(bin, name), `#!${process.execPath}\nimport {writeFileSync} from 'node:fs'\nwriteFileSync(${JSON.stringify(marker)}, 'started')`, { mode: 0o700 })
     }
     for (const agent of ['muse', 'claude', 'antigravity', 'codex']) {
-      const options = agent === 'claude' ? ['--k2', join(bin, 'absent')] : []
-      const result = spawnSync(process.execPath, [script, '--agent', agent, ...options, file],
+      const result = spawnSync(process.execPath, [script, '--agent', agent, file],
         { env: { PATH: bin }, timeout: 3000, encoding: 'utf8' })
       assert.equal(result.status, 2, result.stderr)
       const report = JSON.parse(result.stdout)

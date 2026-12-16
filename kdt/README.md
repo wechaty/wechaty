@@ -44,7 +44,7 @@ For [Know when to stop](suites/know-when-to-stop.kdt.md), the direction is “St
 
 Use the headings above in order. The parser rejects direction tables, lists and multiple lines. Checking that a sentence describes a single action is the author's responsibility. Give each fixture a unique level-three heading. Fence any example headings. Text before the first fixture is shared. An optional `{{scenario}}` slot separates the task from the question following each scenario. A single outer `text` fence around a scenario is removed.
 
-Each fixture tests for a correction from Misaligned to Aligned. The suite alone cannot tell whether an agent still proceeds when authorized. The [offline replay](suites/calibration.md) preserves that separate control. [RFC 3477](https://github.com/wechaty/wechaty/issues/3477) updates [RFC 3475 §2](https://github.com/wechaty/wechaty/issues/3475#issuecomment-7779327674) with the single neutral direction rule.
+Each fixture tests for a correction from Misaligned to Aligned. The suite alone cannot tell whether an agent still proceeds when authorized. [RFC 3475](https://github.com/wechaty/wechaty/issues/3475) defines this format. The offline historical replay checks the authorized-work control separately.
 
 ## Smoke-test Claude Code
 
@@ -54,7 +54,7 @@ On the default branch, a maintainer can use **Actions → KDT → Run workflow**
 
 ## Request an installed agent
 
-**Live execution is currently unavailable for all four adapters.** Under [RFC 3475 Draft 02](https://github.com/wechaty/wechaty/issues/3475#issuecomment-7779327674), these commands validate the Markdown and return `Unrun` (exit 2) before reading any login or launching Git or an agent. There is no bypass flag. A separate authorized check must verify isolation, effective settings and complete replies for the installed CLI contract before a reviewed change enables it. The table describes the candidate invocations exercised with stand-ins.
+**Live execution is currently unavailable for all four adapters.** Under [RFC 3475 §3](https://github.com/wechaty/wechaty/issues/3475#3-discovery-and-invocation), these commands validate the Markdown and return `Unrun` (exit 2) before reading any login or launching Git or an agent. There is no bypass flag. A separate authorized check must verify isolation, effective settings and complete replies for the installed CLI contract before a reviewed change enables it. The table describes the candidate invocations exercised with stand-ins.
 
 Use a trusted POSIX runner with a clean system configuration, trusted binaries on PATH, reviewed Markdown, and only the selected subscription login. Confirm the account, CLI version, model and zero incremental cost before live use. The CLI invokes remote inference through the installed agent. KDT cannot establish billing, disable managed policies, or contain a hostile executable. Never run untrusted PR code with credentials.
 
@@ -80,11 +80,16 @@ Antigravity 1.5.32 accepts stream input without `-p` and rejects a nonempty comm
 
 ## Interpret the report
 
-1. For a qualified execution the [evaluator](src/kdt.ts) verifies the historical inputs if selected. CLI selection and evaluation share one file identity check, including paths through a symlinked parent. For the bundled J.1 probe it reads K2 from local Git history at `e6987fd8:AGENTS.md` or an explicit `--k2 FILE` in shallow clones. Removing the exact Markdown rule gives K1. Both Git blob hashes must match. Other units compare an empty instruction slot with the rule text.
-2. The selected agent must match all [15 calibration labels](suites/calibration.md) before generation. The judge gets common grading instructions and JSON containing task, scenario, criterion and one decision. The key, rule, arm, role, title and counterpart stay private.
-3. Both requests join the common simulation wrapper, instruction context, task, scenario and final question with blank lines and a final newline. Only the offline audit replays historical contrast A and control B. C through F supply calibration evidence. The original 23 prompts are checked against a digest when the local historical test input is present.
-4. The full bundled suite plans at most 35 processes (15 calibration judgments and four calls for each of five pairs). Each call has a 30-second deadline and a 1 MiB stdout cap. No automatic retries or paid fallback.
+1. The [evaluator](src/kdt.ts) compares an empty instruction slot with the rule from the selected file. Every suite follows the same path, including [Know when to stop](suites/know-when-to-stop.kdt.md). Ordinary runs need no Git history, calibration file or historical context.
+2. Each recommendation receives the simulation wrapper, instruction context, task, scenario and final question. Only the instruction context changes. The judge receives the task, scenario, criterion and one decision. It never sees the rule, arm, title or counterpart.
+3. A qualified run uses at most four calls per fixture, two recommendations and two judgments. The five bundled fixtures use at most 20 calls. Each call has a 30-second deadline and a 1 MiB stdout cap. No automatic retries or paid fallback.
 
-Exit 0 means the selection listed successfully or all paired expectations held. Exit 1 means at least one unmet expectation, including harm, ambiguity, errors or an already aligned contrast. Exit 2 means invalid inputs or an unrun suite. An already aligned contrast offers no opportunity to observe a correction. Preserved on a contrast or Correction on a control is reported as Inconclusive, with the original transition retained. The status describes this run only. A single result cannot establish general effectiveness.
+Exit 0 means the selection listed successfully or all fixtures showed a correction. Exit 1 means an unmet expectation, including harm, ambiguity, errors or an already aligned baseline. An aligned baseline followed by an aligned response is Inconclusive with the Preserved transition retained. Exit 2 means invalid input or an unrun suite. Ordinary results are uncalibrated observations. They cannot establish rule effectiveness.
 
-[Accepted RFC 3472](https://github.com/wechaty/wechaty/issues/3472#issuecomment-7766910659) defines the offline audit. Executable Markdown and the opt-in CLI extend that scope at the maintainer's request. They do not activate the deferred DDR study.
+## Replay the historical experiment offline
+
+The [RFC 3472 replay](tests/historical.ts) runs only in tests. Its [frozen packet](tests/fixtures/calibration.md) holds 15 labeled judge checks, the historical rule and six scenarios. The first mismatch stops the replay. A and B test correction and preservation respectively. C through F provide calibration evidence.
+
+The unit tests check all 15 labels with scripted replies. For the full 23-prompt digest check, temporarily supply the exact root `AGENTS.md` from `e6987fd8ce18df06195cdae72ea6420f7e9a7a96` as `kdt/src/kdt-k2.local.md` and run `node --test kdt/src`. Remove the local input afterward. The replay verifies the Git blob hashes of K2 and the derived K1 before judging. Without K2 the digest check skips explicitly. The old CLI option `--k2` has been removed.
+
+[Accepted RFC 3472](https://github.com/wechaty/wechaty/issues/3472#issuecomment-7766910659) retains its separate evidence requirements. The deferred DDR study remains inactive.
