@@ -39,7 +39,10 @@ jobs:
         github.event.pull_request.head.repo.full_name == github.repository &&
         !github.event.pull_request.draft &&
         github.event.pull_request.user.login != 'huan[bot]' && github.event.sender.login != 'huan[bot]') ||
-       (github.event.sender.type == 'User' &&
+       ((github.event.sender.type == 'User' ||
+         (github.event_name == 'issue_comment' && !github.event.issue.pull_request &&
+          vars.AGENT_PEER_ISSUE == format('{0}', github.event.issue.number) &&
+          contains(fromJSON('["shipfail[bot]","claude[bot]"]'), github.event.sender.login))) &&
         (contains(github.event.comment.body, '@huan') || contains(github.event.review.body, '@huan') ||
          (github.event_name == 'issues' && contains(github.event.issue.body, '@huan'))))
     runs-on: ubuntu-latest
@@ -55,6 +58,8 @@ jobs:
           ref: ${{ github.event.repository.default_branch }}
           persist-credentials: false
       - uses: ./.github/actions/silicon
+        env:
+          AGENT_PEER_ISSUE: ${{ vars.AGENT_PEER_ISSUE }}
         with:
           app-client-id: Iv23li9B7CbAq97a3YvO
           app-private-key: ${{ secrets.APP_PRIVATE_KEY_HUAN }}
