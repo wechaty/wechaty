@@ -51,6 +51,7 @@ runs:
         repositories: ${{ github.event.repository.name }}
         # Inherit all installation grants for this repository on every authorized run.
     - name: Verify the issuing App before handing off its token
+      # Like authorize.ts, the trusted registry uses native TypeScript stripping in github-script v8 (Node 24).
       id: identity
       if: steps.context.outputs.authorized == 'true'
       uses: actions/github-script@v8
