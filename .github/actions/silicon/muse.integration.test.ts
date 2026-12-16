@@ -8,7 +8,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const action = fileURLToPath(new URL('.', import.meta.url))
-for (const scenario of ['success', 'invalid', 'inactive', 'wrong-host', 'missing', 'metered', 'exhausted', 'agent-error', 'postflight']) {
+for (const scenario of ['success', 'invalid', 'inactive', 'wrong-host', 'missing-key', 'missing', 'metered', 'exhausted', 'agent-error', 'postflight']) {
   test('Muse subscription launcher: ' + scenario, { skip: process.platform === 'win32' }, () => {
     const root = mkdtempSync(join(tmpdir(), 'muse-test-'))
     try {
@@ -17,7 +17,7 @@ for (const scenario of ['success', 'invalid', 'inactive', 'wrong-host', 'missing
       const provider = {
         mechanism: 'oauth', obtained_via: 'device_code', subs_active: scenario !== 'inactive',
         api_base_url: scenario === 'wrong-host' ? 'https://example.org' : 'https://api.meta.ai',
-        access_token: 'fake-oauth', api_key: 'fake-subscription',
+        access_token: 'fake-oauth', api_key: scenario === 'missing-key' ? '' : 'fake-subscription',
       }
       const meter = JSON.stringify({ allowance: scenario === 'missing' ? null : {
         tier: scenario === 'metered' ? 'other' : 'Muse Code Everyday Usage',
@@ -64,12 +64,13 @@ for (const scenario of ['success', 'invalid', 'inactive', 'wrong-host', 'missing
       assert.doesNotMatch(result.stdout + result.stderr, /fake-|private-diagnostics|private-response/)
       assert.equal(result.status, ['success', 'postflight'].includes(scenario) ? 0 : 1, result.stdout + result.stderr)
       if (scenario === 'invalid') assert.match(result.stderr, /subscription JSON syntax/)
+      if (scenario === 'missing-key') assert.match(result.stderr, /subscription credential fields/)
       if (scenario === 'inactive') assert.match(result.stderr, /subscription device login/)
       if (scenario === 'wrong-host') assert.match(result.stderr, /subscription provider origin/)
       if (scenario === 'postflight') assert.match(result.stdout, /postflight .*exit 7[\s\S]*::warning::Muse postflight/)
       if (scenario === 'agent-error') assert.match(result.stderr, /execution.*exit 9/)
       const read = (file: string) => readFileSync(join(root, file), 'utf8')
-      if (['invalid', 'inactive', 'wrong-host'].includes(scenario)) {
+      if (['invalid', 'inactive', 'wrong-host', 'missing-key'].includes(scenario)) {
         assert.ok(!readdirSync(root).includes('calls'))
       } else if (['missing', 'metered', 'exhausted'].includes(scenario)) {
         assert.equal(read('calls'), 'usage\n')

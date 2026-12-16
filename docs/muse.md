@@ -15,7 +15,7 @@ The command belongs to Wechaty's Actions workflow. It does not contact the perso
 | Engine | GitHub author | Role | AgentFS owner directory |
 | --- | --- | --- | --- |
 | Antigravity | `huan[bot]` | Silicon Huan, AI Co-Founder | `huan/` |
-| Muse Code | `shipfail[bot]` | ShipFail, trial Specialist | `shipfail/` |
+| Muse Code | `shipfail[bot]` | ShipFail, Specialist | `shipfail/` |
 
 ShipFail and Silicon Huan have independent per-target queues and reviews. Both use the same trusted prompt and native review rules. ShipFail has no custom verdict restriction. Its own review cannot replace a Huan review. Repository governance still assigns the co-founder veto to Silicon Huan. AgentFS uses the configured mention without `@` under AGENTS.md. The launcher checks that `@shipfail` matches the verified App slug. Muse Code is the engine. Shared knowledge may still go in `shared/`.
 
@@ -28,7 +28,7 @@ Confirm [ShipFail](https://github.com/apps/shipfail) is installed for this repos
 | Runtime | All grants on that repository via one installation token. GitHub CLI, Git and GitHub MCP with all toolsets. No App signing key in the model process. |
 | Limits | No new App grants or ruleset bypass requested. Repository protections apply. Separate authorization is required for merge, release, review dismissal or policy changes. |
 
-The token action checks the installation and the composite verifies its App slug before setup. The token is revoked by the token action after the job. Verify real publication as `shipfail[bot]` and actual grants in a disposable issue before registry admission.
+The token action checks the installation and the composite verifies its App slug before setup. The token is revoked by the token action after the job. ShipFail [published on #3459](https://github.com/wechaty/wechaty/issues/3459#issuecomment-7760382526) and reported no MCP access. This verifies comment publication only. Check the access required by each task.
 
 ## T12 · Subscription and rollout
 
@@ -50,6 +50,20 @@ gh workflow run shipfail.yml -R wechaty/wechaty --ref main \
   -f task='Post one short test comment identifying yourself and the run. Verify its author. Make no other changes.'
 ```
 
-Confirm the author, execution link, absence of duplicate posts, subscription readings, AgentFS verification and cleanup. For a same-repository PR, dispatch `mode=review` and verify the native review and exact head SHA. No new model response schema is required.
+## Paired verification for RFC 3454
+
+Use disposable targets and identical tasks for each agent. Record the commit, run URL, actual GitHub author and published result for each trial. Do not count a skipped job, a process exit or a fallback tool as a pass.
+
+| Trial | Evidence required |
+| --- | --- |
+| T14–15 · Issue and mid-sentence mention | One verified reply per request with the matching App and run. Ask for the default branch via GitHub MCP only. Record any fallback separately. |
+| T16–17 · Inline and submitted reviews | Both entry points preserve the original request link and context. Only the inline comment gets startup eyes. |
+| T18–20 · Automatic and incremental review | Mark a same-repository draft ready, then push one change. Inspect the native review, author, verdict, line anchors and exact HEAD and BASE for each revision. |
+| T21 · Memory | Ask each agent to store and recall a different disposable marker under its own directory on agentfs. Check remote commits and cleanup. |
+| T22 · Failure | Simulate errors with fixtures, never break a live secret. Verify failure publication before cleanup. |
+| T23–24 · Queues and collaboration | Run the same task concurrently. Check independent groups, no duplicate verdicts or bot-comment loops, and Claude eligibility for ShipFail PRs. |
+| T25 · Login | Check subscription preflight, postflight, cleanup and installation token revocation. Verify renewal and billing separately. |
+
+Compare correctness, missed findings, duplicate posts, elapsed time and verification evidence. Retain the native review contract for both engines.
 
 To pause new runs, use `gh workflow disable shipfail.yml -R wechaty/wechaty`. Cancel active jobs and pending deployments separately. Keep ShipFail and Huan credentials separate during key rotation. Antigravity remains the default for Silicon Huan.

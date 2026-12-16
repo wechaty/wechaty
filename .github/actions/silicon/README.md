@@ -25,7 +25,7 @@ The agent owns normal reaction changes. After GitHub confirms publication of an 
 dispatch have no startup reaction.
 
 Each authorized run installs the selected engine while pulling the latest GitHub MCP image.
-Antigravity follows upstream releases. [Muse](../../../docs/muse.md) pins its verified Linux binary and verifies the `shipfail` App slug. ShipFail is a trial Specialist with `shipfail/` memory. Silicon Huan retains its co-founder role, `huan` App and `huan/` memory.
+Antigravity follows upstream releases. [Muse](../../../docs/muse.md) pins its verified Linux binary and verifies the `shipfail` App slug. ShipFail is a Specialist with `shipfail/` memory. Silicon Huan retains its co-founder role, `huan` App and `huan/` memory.
 
 Actions use version tags as required by repository policy. The consumer's mention
 prefilter must match a changed `mention` input. Use only on ephemeral hosted Ubuntu.
