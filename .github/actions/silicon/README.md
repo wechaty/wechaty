@@ -25,7 +25,7 @@ The agent owns normal reaction changes. After GitHub confirms publication of an 
 dispatch have no startup reaction.
 
 Each authorized run installs the selected engine while pulling the latest GitHub MCP image.
-Antigravity follows upstream releases. [Muse](../../../docs/muse.md) pins its verified Linux binary and verifies the `shipfail` App slug. ShipFail is a Specialist with `shipfail/` memory. Silicon Huan retains its co-founder role, `huan` App and `huan/` memory.
+Antigravity follows upstream releases. [Muse](../../../docs/muse.md) pins its verified Linux binary and verifies the `shipfail` App slug. ShipFail is a trial Specialist with `shipfail/` memory. Silicon Huan retains its co-founder role, `huan` App and `huan/` memory.
 
 Actions use version tags as required by repository policy. The consumer's mention
 prefilter must match a changed `mention` input. Use only on ephemeral hosted Ubuntu.
@@ -36,7 +36,7 @@ Check out the trusted default branch with `persist-credentials: false` before lo
 `uses`. Automatic events use `pull_request` for same-repository PRs, including
 stacked PRs. GitHub reads the workflow definition from the PR merge ref; the
 checkout pins the local action to the default branch. Same-repository authors
-with write access can change the workflow definition. Automatic events filter forks, drafts and self-bot events before setup; authorization permits only human collaborators or explicitly trusted engineering Apps (Claude, Codex connector, Copilot SWE agent). Bot comments never authorize tasks;
+with write access can change the workflow definition. Automatic events filter forks, drafts and self-bot events before setup; authorization permits only human collaborators or explicitly trusted engineering Apps (Claude, Codex connector, Copilot SWE agent and the other Silicon App). Bot comments never authorize tasks;
 fork PR reviews require an explicit maintainer workflow dispatch in `review` mode. Mentions preserve natural-language intent and do not grant fork access.
 Do not add PR checkout, dependency installation or test execution to this job.
 All paths, scripts and prompt come from trusted code. Human source author, event actor/sender, rerun initiator and automatic PR author need write/maintain/admin. Named automatic event bot identities are exempt from human collaborator checks; reruns still require human authorization.

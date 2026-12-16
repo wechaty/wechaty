@@ -8,14 +8,14 @@ Writers can mention `@shipfail` anywhere in a new issue, issue or PR comment, in
 `@shipfail` Review this PR for regressions and publish a native review.
 ~~~
 
-The command belongs to Wechaty's Actions workflow. It does not contact the personal Muse connector. Automatic review covers opened, reopened, ready and synchronized same-repository PRs, including stacked PRs. Drafts, forks and unauthorized authors are skipped. Each PR has separate automatic and requested queues. New automatic work replaces obsolete pending work. Explicit requests queue in order. Only a trusted manual dispatch with `mode=review` can request review of a fork. Never execute untrusted code.
+The command belongs to Wechaty's Actions workflow. It does not contact the personal Muse connector. Automatic review covers opened, reopened, ready and synchronized same-repository PRs, including stacked PRs. Drafts, forks and unauthorized authors are skipped. Each PR has separate automatic and requested queues. New automatic work replaces obsolete pending work. Explicit requests queue in order. Manual dispatch requires the default branch. Only a trusted manual dispatch with `mode=review` can request review of a fork. Never execute untrusted code.
 
 ## T13 · Separate identities and memory
 
 | Engine | GitHub author | Role | AgentFS owner directory |
 | --- | --- | --- | --- |
 | Antigravity | `huan[bot]` | Silicon Huan, AI Co-Founder | `huan/` |
-| Muse Code | `shipfail[bot]` | ShipFail, Specialist | `shipfail/` |
+| Muse Code | `shipfail[bot]` | ShipFail, trial Specialist | `shipfail/` |
 
 ShipFail and Silicon Huan have independent per-target queues and reviews. Both use the same trusted prompt and native review rules. ShipFail has no custom verdict restriction. Its own review cannot replace a Huan review. Repository governance still assigns the co-founder veto to Silicon Huan. AgentFS uses the configured mention without `@` under AGENTS.md. The launcher checks that `@shipfail` matches the verified App slug. Muse Code is the engine. Shared knowledge may still go in `shared/`.
 
@@ -28,19 +28,19 @@ Confirm [ShipFail](https://github.com/apps/shipfail) is installed for this repos
 | Runtime | All grants on that repository via one installation token. GitHub CLI, Git and GitHub MCP with all toolsets. No App signing key in the model process. |
 | Limits | No new App grants or ruleset bypass requested. Repository protections apply. Separate authorization is required for merge, release, review dismissal or policy changes. |
 
-The token action checks the installation and the composite verifies its App slug before setup. The token is revoked by the token action after the job. ShipFail [published on #3459](https://github.com/wechaty/wechaty/issues/3459#issuecomment-7760382526) and reported no MCP access. This verifies comment publication only. Check the access required by each task.
+The token action checks the installation and the composite verifies its App slug before setup. The token is revoked by the token action after the job. ShipFail [published on #3459](https://github.com/wechaty/wechaty/issues/3459#issuecomment-7760382526) and [reported a successful GitHub MCP issue read](https://github.com/wechaty/wechaty/issues/3459#issuecomment-7760639772) after #3460. The [first native review attempt](https://github.com/wechaty/wechaty/actions/runs/49728954110) failed before publication. Keep the Specialist registration provisional pending the paired trials. Check the access required by each task. Silicon agents can review each other’s same-repository PRs. Self-authored PRs and bot commands are excluded.
 
 ## T12 · Subscription and rollout
 
 [T11](https://github.com/wechaty/wechaty/issues/3454#issuecomment-7758919514) demonstrated one successful restore. Confirm [provider authorization](https://dev.meta.ai/legal/terms-of-service), renewal and independent billing before enabling ongoing CI. A quota reset does not establish credential renewal.
 
-- Use the protected environment secret `MUSE_AUTH_JSON` only for an authorized Muse Code device login. Never supply a separate API key. The launcher uses an isolated HOME, mode 0600 and an explicit environment. It requires the tested Everyday tier and both usage readings. Missing or exhausted allowance before execution stops the run. The native CLI runs with Contributor mode off. No paid retry or alternate provider is configured.
+- Use the protected environment secret `MUSE_AUTH_JSON` only for an authorized Muse Code device login. Never supply a separate API key. The launcher uses an isolated HOME, mode 0600 and an explicit environment. The launcher checks the Meta endpoint and passes the login unchanged. Muse handles authentication, plan eligibility and quota. The native CLI runs with Contributor mode off. No paid retry or alternate provider is configured.
 - The CLI runs with `--yolo` on a disposable hosted runner. It can access the temporary login and App token, execute commands and modify files. Prompt instructions and review mode do not constrain these grants. Inspect dispatch inputs and targets before approval. Never run untrusted code. Use a dedicated environment with no unrelated credentials.
-- One invocation has 100 model steps and 40 minutes inside a 50-minute job. Review usage and billing independently after each trial. The post-run reading is diagnostic. An unavailable meter warns without announcing task failure or retrying a completed write. Neither reading proves zero separate charges. Clean up the temporary HOME on exit and never persist refreshed credentials to logs, artifacts or caches.
+- One invocation has 100 model steps and 40 minutes inside a 50-minute job. Review usage and billing independently after each trial. The workflow never queries usage or verifies charges. Clean up the temporary HOME on exit and never persist refreshed credentials to logs, artifacts or caches.
 
-Validate a fresh login locally before uploading it. Run `jq -e '.providers.meta.subs_active == true' ~/.config/muse/auth.json >/dev/null` and stop on any error. Rotate exposed credentials. Never paste a login in an issue.
+Upload the login file directly without editing it. Rotate exposed credentials. Never paste a login in an issue.
 
-Muse 1.5.0 accepts `--env-var` but its settings reader ignores the resulting `env_vars` field. Use the literal variable reference in the adapter. The MCP child resolves the installation token at launch. A successful registration alone does not prove tool access. Ask for an explicit repository read via GitHub MCP and distinguish fallback via gh.
+Muse 1.5.0 accepts `--env-var` but its settings reader ignores the resulting `env_vars` field. Use the literal variable reference in `run.sh`. The MCP child resolves the installation token at launch. A successful registration alone does not prove tool access. Ask for an explicit repository read via GitHub MCP and distinguish fallback via gh.
 
 After merge, start with a disposable issue. Replace NUMBER with its number.
 
@@ -62,7 +62,7 @@ Use disposable targets and identical tasks for each agent. Record the commit, ru
 | T21 · Memory | Ask each agent to store and recall a different disposable marker under its own directory on agentfs. Check remote commits and cleanup. |
 | T22 · Failure | Simulate errors with fixtures, never break a live secret. Verify failure publication before cleanup. |
 | T23–24 · Queues and collaboration | Run the same task concurrently. Check independent groups, no duplicate verdicts or bot-comment loops, and Claude eligibility for ShipFail PRs. |
-| T25 · Login | Check subscription preflight, postflight, cleanup and installation token revocation. Verify renewal and billing separately. |
+| T25 · Login | Check native CLI execution, cleanup and installation token revocation. Verify renewal and billing separately. |
 
 Also dispatch `mode=review` on a same-repository PR for each agent. Verify the native review author, verdict and exact HEAD and BASE independently of the automatic reviews.
 

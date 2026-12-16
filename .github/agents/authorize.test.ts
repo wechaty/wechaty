@@ -243,3 +243,29 @@ test('ShipFail reviews current same-repository PRs and skips drafts, forks and u
   assert.equal(review.output.authorized, 'true')
   assert.deepEqual(review.checked, ['human', 'rerunner'])
 })
+
+for (const [self, peer] of [['huan', 'shipfail'], ['shipfail', 'huan']]) {
+  test(self + ' can review peer PRs without accepting self reviews or bot commands', async () => {
+    const env = { MENTION: '@' + self }
+    const bot = { type: 'Bot', login: peer + '[bot]' }
+    const own = { type: 'Bot', login: self + '[bot]' }
+    for (const [author, sender, allowed] of [
+      [bot, bot, true], [bot, { type: 'User', login: 'writer' }, true],
+      [own, bot, false], [bot, own, false],
+    ]) {
+      const f = fixture('pull_request', { env, pr: { user: author }, payload: { sender } })
+      f.args.context.actor = sender.login
+      f.args.env.GITHUB_TRIGGERING_ACTOR = sender.login
+      await authorize(f.args)
+      assert.equal(f.output.authorized, allowed ? 'true' : undefined)
+      if (allowed) assert.equal(f.output.mode, 'review')
+    }
+    const command = fixture('issue_comment', { env, source: { user: bot, body: env.MENTION } })
+    await authorize(command.args)
+    assert.deepEqual(command.output, {})
+    const rerun = fixture('pull_request', { pr: { user: bot }, payload: { sender: bot },
+      env: { ...env, GITHUB_RUN_ATTEMPT: '2', GITHUB_TRIGGERING_ACTOR: bot.login }, denied: bot.login })
+    await authorize(rerun.args)
+    assert.deepEqual(rerun.output, {})
+  })
+}

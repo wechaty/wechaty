@@ -9,6 +9,9 @@ export async function authorize({ github, context, core, env }) {
   // GitHub App identities are not human collaborators. Only named engineering Apps
   // may initiate automatic reviews; never accept their comments as commands.
   const trustedBots = new Set(['claude[bot]', 'chatgpt-codex-connector[bot]', 'copilot-swe-agent[bot]'])
+  // Only the counterpart may initiate an automatic review, never this agent itself.
+  if (env.MENTION === '@huan') trustedBots.add('shipfail[bot]')
+  if (env.MENTION === '@shipfail') trustedBots.add('huan[bot]')
   const eligible = user => user?.type === 'User' || (automatic && user?.type === 'Bot' && trustedBots.has(user.login))
   if (p.sender && !eligible(p.sender)) return
   if (automatic && (!eventPR || !eligible(eventPR.user) || eventPR.draft || eventPR.head.repo?.full_name !== `${owner}/${repo}`)) return
