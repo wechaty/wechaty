@@ -13,7 +13,7 @@ node kdt/bin/kdt.ts --list
 node --test kdt/src
 ```
 
-The [CLI](bin/kdt.ts) accepts a file or recursively searches a directory (default `kdt/suites/`). It validates the whole selection before starting an agent. It ignores symlinks, `.git` and `node_modules`. The [tests](src/agent.test.ts) use temporary stand-ins for installed executables. Live judging and the isolation of each vendor's actual model request remain unverified.
+The [CLI](bin/kdt.ts) accepts a file or recursively searches a directory (default `kdt/suites/`). It validates the whole selection before starting an agent. It ignores symlinks, `.git` and `node_modules`. The [tests](src/agent.native.test.ts) use temporary stand-ins for installed executables. Live judging and the isolation of each vendor's actual model request remain unverified.
 
 ## Add a test
 
