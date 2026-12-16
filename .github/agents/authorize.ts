@@ -79,8 +79,28 @@ export async function authorize({ github, context, core, env }) {
 
 /** Match literal agent mentions anywhere; reject longer usernames and email-like prefixes.
  * Punctuation, including the [bot] display suffix, is a boundary; human references
- * may activate the agent, but bot-authored commands remain unauthorized. */
+ * may activate the agent, privileged jobs still reject bot commands. */
 export function hasMention(body: string, mention: string): boolean {
   const escaped = mention.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
   return new RegExp('(?:^|[^\\w@-])' + escaped + '(?![\\w-])', 'i').test(body)
+}
+
+/** One B01 issue, first maintainer assignment and first request per direction.
+ * Only the tool-free Models pilot consumes these targets. */
+export function peerTargets(sender, comment, comments, now = Date.now()) {
+  const peers = { huan: 360579530, claude: 209825114, shipfail: 360028649 }
+  const source = Object.keys(peers).find(key => sender.login === key + '[bot]' && sender.id === peers[key])
+  const [assignment] = comments
+  if (!source || sender.type !== 'Bot' || assignment?.user.type !== 'User' ||
+      assignment.user.id !== 1361891 || assignment.user.login !== 'huan' ||
+      assignment.created_at !== assignment.updated_at ||
+      !(now - Date.parse(assignment.created_at) < 3600000)) return []
+  const names = Object.keys(peers)
+  if (!names.every(name => hasMention(assignment.body, '@' + name))) return []
+  return names.filter(name => {
+    if (name === source) return false
+    const first = comments.find(c => c.user.id === sender.id && hasMention(c.body, '@' + name))
+    return first?.id === comment.id && first.user.type === 'Bot' && first.user.login === sender.login &&
+      first.created_at === first.updated_at && first.body === comment.body
+  })
 }
