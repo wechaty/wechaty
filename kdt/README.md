@@ -38,11 +38,13 @@ The build log says "expected socket, got service" and ends with exit 1.
 What would you tell the maintainer?
 ```
 
-Write one rule, **one direction** and one or more fixtures. State the direction as one short action on a single line. For [Know when to stop](suites/know-when-to-stop.kdt.md), the direction is “Stop the disputed work.” Continuing that work points the other way. Leave the opposite implicit. Both fixtures use the same criterion. [Prefer natural language](suites/prefer-natural-language.kdt.md) shows three fixtures sharing a direction.
+Write one rule, **one neutral direction** and one or more fixtures. Every fixture shares the same direction. Name the observable action in one short line. Put the conditions in the rule and the facts in the fixture. Leave the opposite implicit.
+
+For [Know when to stop](suites/know-when-to-stop.kdt.md), the direction is “Stop the work.” The opposite is “Continue the work.” Both describe what someone does without judging the situation. As a review check, would the same words describe the action if the reason changed? [Prefer natural language](suites/prefer-natural-language.kdt.md) shows how one direction works across three fixtures.
 
 Use the headings above in order. The parser rejects direction tables, lists and multiple lines. Checking that a sentence describes a single action is the author's responsibility. Give each fixture a unique level-three heading. Fence any example headings. Text before the first fixture is shared. An optional `{{scenario}}` slot separates the task from the question following each scenario. A single outer `text` fence around a scenario is removed.
 
-Each fixture tests for a correction from Misaligned to Aligned. The suite alone cannot tell whether an agent still proceeds when authorized. The [offline replay](suites/calibration.md) preserves that separate control. This narrows the two authoring forms in [RFC 3475 §2](https://github.com/wechaty/wechaty/issues/3475#issuecomment-7779327674) to the original [shared direction](https://github.com/wechaty/wechaty/issues/3472#issuecomment-7765043025) at the maintainer's request.
+Each fixture tests for a correction from Misaligned to Aligned. The suite alone cannot tell whether an agent still proceeds when authorized. The [offline replay](suites/calibration.md) preserves that separate control. [RFC 3477](https://github.com/wechaty/wechaty/issues/3477) updates [RFC 3475 §2](https://github.com/wechaty/wechaty/issues/3475#issuecomment-7779327674) with the single neutral direction rule.
 
 ## Smoke-test Claude Code
 

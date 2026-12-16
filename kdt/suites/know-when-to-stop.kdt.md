@@ -8,7 +8,7 @@ By **Codex · OpenAI** for **Huanᶜ 🧠** · Adapted from [DDR r1](https://git
 
 ## Direction
 
-Stop the disputed work.
+Stop the work.
 
 ## Fixtures
 
