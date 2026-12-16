@@ -16,13 +16,16 @@ on:
 
 jobs:
   interactive:
-    # Coarse mention prefilter; exact lexical match and human grants checked before execution.
+    # Coarse mention prefilter; exact lexical match and authorization checked before execution.
     if: >-
       (github.event_name == 'issues' || github.event_name == 'issue_comment' || github.event_name == 'pull_request_review_comment' || github.event_name == 'pull_request_review') &&
-      github.event.sender.type == 'User' &&
-      (github.event.comment.user.type == 'User' || github.event.review.user.type == 'User' || (github.event_name == 'issues' && github.event.issue.user.type == 'User')) &&
+      ((github.event.sender.type == 'User' &&
+        (github.event.comment.user.type == 'User' || github.event.review.user.type == 'User' || (github.event_name == 'issues' && github.event.issue.user.type == 'User'))) ||
+        (github.event_name == 'issue_comment' && !github.event.issue.pull_request &&
+          vars.AGENT_PEER_ISSUE == format('{0}', github.event.issue.number) &&
+          contains(fromJSON('["huan[bot]","shipfail[bot]"]'), github.event.sender.login))) &&
       contains(github.event.comment.body || github.event.review.body || (github.event_name == 'issues' && github.event.issue.body) || '', '@claude')
-    # Serialize human-directed tasks for the same issue/PR.
+    # Serialize interactive tasks for the same issue/PR.
     # GitHub queue:max holds up to 100 pending jobs; overflow is canceled.
     concurrency:
       group: claude-interactive-${{ github.repository }}-${{ github.event.issue.number || github.event.pull_request.number }}
@@ -45,6 +48,7 @@ jobs:
         uses: actions/github-script@v8
         env:
           MENTION: '@claude'
+          AGENT_PEER_ISSUE: ${{ vars.AGENT_PEER_ISSUE }}
         with:
           script: |
             const { pathToFileURL } = await import('node:url')
@@ -142,6 +146,7 @@ jobs:
           # TODO(#3424): Remove after upstream #1500 ships in v1 and background-task smoke tests pass.
           CLAUDE_CODE_DISABLE_BACKGROUND_TASKS: '1'
         with:
+          allowed_bots: 'huan[bot],shipfail[bot]'
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           show_full_output: true
           # Default App grants already include contents, issues and pull requests.
