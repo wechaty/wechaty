@@ -11,10 +11,10 @@ No verdict file, journal, deterministic publisher or metadata protocol exists in
 | Input | Contract |
 | --- | --- |
 | `app-client-id`, `app-private-key` | Existing repository installation; key goes only to the token action |
-| `engine` | Defaults to `antigravity`. The `muse` adapter accepts owner dispatch and explicit owner commands. |
+| `engine` | Defaults to `antigravity`. Both engines share authorization for dispatch, mentions and automatic PR reviews. |
 | `antigravity-auth`, `muse-auth` | Pass only the selected engine's subscription login through its own input. |
 | `agent-name` | Defaults to Huanˢⁱ ⚡ |
-| `mention` | Antigravity matches `@huan` with username boundaries. ShipFail requires an opening `@shipfail` command. |
+| `mention` | Match `@huan` or `@shipfail` anywhere with username boundaries. |
 | `prompt` | Optional trusted additional policy; never a substitute for authorization |
 
 All authorized runs provision Node 26 and Deno v2 using standard setup actions. Runtime availability does not authorize execution of untrusted PR code.
