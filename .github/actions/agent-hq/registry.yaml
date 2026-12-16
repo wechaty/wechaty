@@ -1,0 +1,4 @@
+{
+  "silicon": { "mention": "@huan", "autoReview": true },
+  "claude": { "mention": "@claude", "autoReview": true }
+}

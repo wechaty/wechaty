@@ -1,27 +1,16 @@
 name: Claude Agent
-
-# Subscription-backed Claude: human-directed coding and automatic PR reviews.
-# Experimental @claude comment trigger; may overlap with native GitHub Claude.
 on:
-  issues:
-    types: [opened]
-  issue_comment:
-    types: [created]
-  pull_request_review_comment:
-    types: [created]
-  pull_request_review:
-    types: [submitted]
-  pull_request:
-    types: [opened, ready_for_review, reopened, synchronize]
-
+  workflow_call:
+    inputs:
+      workload:
+        required: true
+        type: string
+    secrets:
+      CLAUDE_CODE_OAUTH_TOKEN:
+        required: true
 jobs:
   interactive:
-    # Coarse mention prefilter; exact lexical match and human grants checked before execution.
-    if: >-
-      (github.event_name == 'issues' || github.event_name == 'issue_comment' || github.event_name == 'pull_request_review_comment' || github.event_name == 'pull_request_review') &&
-      github.event.sender.type == 'User' &&
-      (github.event.comment.user.type == 'User' || github.event.review.user.type == 'User' || (github.event_name == 'issues' && github.event.issue.user.type == 'User')) &&
-      contains(github.event.comment.body || github.event.review.body || (github.event_name == 'issues' && github.event.issue.body) || '', '@claude')
+    if: inputs.workload == 'interaction'
     # Serialize human-directed tasks for the same issue/PR.
     # GitHub queue:max holds up to 100 pending jobs; overflow is canceled.
     concurrency:
@@ -40,16 +29,11 @@ jobs:
           ref: ${{ github.event.repository.default_branch }}
           persist-credentials: false
 
-      - name: Authorize exact mention
-        id: context
-        uses: actions/github-script@v8
-        env:
-          MENTION: '@claude'
+      - id: context
+        uses: ./.github/actions/agent-hq
         with:
-          script: |
-            const { pathToFileURL } = await import('node:url')
-            const { authorize } = await import(pathToFileURL(process.env.GITHUB_WORKSPACE + '/.github/agents/authorize.ts').href)
-            await authorize({ github, context, core, env: process.env })
+          agent: claude
+          workload: ${{ inputs.workload }}
 
       - name: Reject untrusted PR code
         id: trusted-pr
@@ -158,7 +142,7 @@ jobs:
             ${{ steps.prompt.outputs.policy }}
 
             Identity: Claude
-            Mention: @claude
+            Mention: ${{ steps.context.outputs.mention }}
             Role: Core Engineer
             Mode: interaction
             Target: ${{ steps.context.outputs.target_url }}
@@ -204,16 +188,7 @@ jobs:
             await github.rest.issues.createComment({ ...context.repo, issue_number: number, body })
 
   review:
-    # Single automatic reviewer. Draft PRs wait until ready_for_review.
-    # Never execute a subscription-authenticated review on fork PR code.
-    if: >-
-      github.event_name == 'pull_request' &&
-      github.event.pull_request.head.repo.full_name == github.repository &&
-      github.event.pull_request.draft == false &&
-      (github.event.sender.type != 'Bot' ||
-       contains(fromJSON('["Claude","Codex","claude[bot]","huan[bot]","chatgpt-codex-connector[bot]","Copilot","copilot-pull-request-reviewer[bot]","copilot-swe-agent[bot]","gemini-code-assist[bot]"]'), github.event.sender.login)) &&
-      github.actor != 'dependabot[bot]' &&
-      github.event.pull_request.user.login != 'dependabot[bot]'
+    if: inputs.workload == 'review'
     # Serialize reviews per PR independently of human-directed tasks.
     # Preserve the running review, replacing obsolete pending reviews.
     concurrency:
@@ -232,6 +207,11 @@ jobs:
           ref: ${{ github.event.repository.default_branch }}
           persist-credentials: false
 
+      - id: context
+        uses: ./.github/actions/agent-hq
+        with:
+          agent: claude
+          workload: ${{ inputs.workload }}
       - name: Resolve acknowledgment target
         id: reaction
         continue-on-error: true
@@ -309,7 +289,7 @@ jobs:
             ${{ steps.prompt.outputs.policy }}
 
             Identity: Claude
-            Mention: @claude
+            Mention: ${{ steps.context.outputs.mention }}
             Role: Core Engineer
             Mode: review
             Target: ${{ github.event.pull_request.html_url }}
