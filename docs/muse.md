@@ -64,6 +64,8 @@ Use disposable targets and identical tasks for each agent. Record the commit, ru
 | T23–24 · Queues and collaboration | Run the same task concurrently. Check independent groups, no duplicate verdicts or bot-comment loops, and Claude eligibility for ShipFail PRs. |
 | T25 · Login | Check subscription preflight, postflight, cleanup and installation token revocation. Verify renewal and billing separately. |
 
+Also dispatch `mode=review` on a same-repository PR for each agent. Verify the native review author, verdict and exact HEAD and BASE independently of the automatic reviews.
+
 Compare correctness, missed findings, duplicate posts, elapsed time and verification evidence. Retain the native review contract for both engines.
 
 To pause new runs, use `gh workflow disable shipfail.yml -R wechaty/wechaty`. Cancel active jobs and pending deployments separately. Keep ShipFail and Huan credentials separate during key rotation. Antigravity remains the default for Silicon Huan.
