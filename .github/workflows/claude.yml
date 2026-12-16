@@ -22,7 +22,6 @@ jobs:
       ((github.event.sender.type == 'User' &&
         (github.event.comment.user.type == 'User' || github.event.review.user.type == 'User' || (github.event_name == 'issues' && github.event.issue.user.type == 'User'))) ||
         (github.event_name == 'issue_comment' && !github.event.issue.pull_request &&
-          vars.AGENT_PEER_ISSUE == format('{0}', github.event.issue.number) &&
           contains(fromJSON('["huan[bot]","shipfail[bot]"]'), github.event.sender.login))) &&
       contains(github.event.comment.body || github.event.review.body || (github.event_name == 'issues' && github.event.issue.body) || '', '@claude')
     # Serialize interactive tasks for the same issue/PR.
@@ -48,7 +47,6 @@ jobs:
         uses: actions/github-script@v8
         env:
           MENTION: '@claude'
-          AGENT_PEER_ISSUE: ${{ vars.AGENT_PEER_ISSUE }}
         with:
           script: |
             const { pathToFileURL } = await import('node:url')

@@ -1,5 +1,4 @@
 // #3393 pilot. GitHub bot user IDs (not App IDs), verified on #3435.
-// Set AGENT_PEER_ISSUE to a fresh issue number before the writer's first comment.
 // One assignment per issue. Each directed pair may trigger once, in either reply order.
 const peers = new Map([
   ['@huan', 360579530], ['@shipfail', 360028649], ['@claude', 209825114],
@@ -17,7 +16,7 @@ async function peerAssignment(github, context, env, recipient) {
   const caller = peerMention(sender)
   if (!caller || !peers.has(recipient) || caller === recipient || peerMention(comment?.user) !== caller ||
       context.eventName !== 'issue_comment' || action !== 'created' || issue?.pull_request ||
-      !Number.isSafeInteger(issue?.number) || env.AGENT_PEER_ISSUE !== String(issue.number) ||
+      !Number.isSafeInteger(issue?.number) ||
       context.actor !== sender.login || env.GITHUB_TRIGGERING_ACTOR !== sender.login ||
       env.GITHUB_RUN_ATTEMPT !== '1' || !Number.isSafeInteger(comment.id)) return
 

@@ -286,7 +286,7 @@ function pilot(target, comments, options = {}) {
   const source = comments.at(-1)
   const sender = source.user
   const f = fixture('issue_comment', { issueOnly: true, source, payload: { action: 'created', sender },
-    env: { MENTION: '@' + target, AGENT_PEER_ISSUE: '1', GITHUB_TRIGGERING_ACTOR: sender.login }, ...options })
+    env: { MENTION: '@' + target, GITHUB_TRIGGERING_ACTOR: sender.login }, ...options })
   const { context, github } = f.args
   context.actor = sender.login
   context.payload.issue.state = 'open'
@@ -338,8 +338,6 @@ function delegation(options = {}) {
 
 test('peer admission fails closed outside the assignment', async () => {
   for (const change of [
-    a => { delete a.env.AGENT_PEER_ISSUE },
-    a => { a.env.AGENT_PEER_ISSUE = '2' },
     a => { a.env.GITHUB_RUN_ATTEMPT = '2' },
     a => { a.env.GITHUB_TRIGGERING_ACTOR = 'other' },
     a => { a.context.actor = 'other' },
