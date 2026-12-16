@@ -53,24 +53,19 @@ runs:
     - name: Verify the issuing App before handing off its token
       id: identity
       if: steps.context.outputs.authorized == 'true'
-      shell: bash
+      uses: actions/github-script@v8
       env:
+        ACTION_PATH: ${{ github.action_path }}
+        CLIENT_ID: ${{ inputs.app-client-id }}
         ENGINE: ${{ inputs.engine }}
         SLUG: ${{ steps.app-token.outputs.app-slug }}
         MENTION: ${{ inputs.mention }}
         AGENT_NAME: ${{ inputs.agent-name }}
-      run: |
-        test "$MENTION" = "@$SLUG"
-        case "$ENGINE:$SLUG" in
-          antigravity:huan) test "$AGENT_NAME" = 'Huanˢⁱ ⚡' ;;
-          muse:shipfail)
-            # Accept the previous workflow input during rollout. Always publish the registered name.
-            test "$AGENT_NAME" = ShipFail || test "$AGENT_NAME" = 'ShipFailˢⁱ ⚡'
-            AGENT_NAME='ShipFailˢⁱ ⚡'
-            ;;
-          *) exit 1 ;;
-        esac
-        echo "name=$AGENT_NAME" >> "$GITHUB_OUTPUT"
+      with:
+        script: |
+          const { pathToFileURL } = await import('node:url')
+          const { resolveAgent } = await import(pathToFileURL(process.env.ACTION_PATH + '/../../agents/registry.ts').href)
+          core.setOutput('name', resolveAgent(process.env).name)
     - name: Acknowledge authorized request 👀
       id: ack
       if: steps.context.outputs.authorized == 'true' && (github.event_name == 'issue_comment' || github.event_name == 'pull_request_review_comment' || github.event_name == 'issues' || github.event_name == 'pull_request')

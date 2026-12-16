@@ -80,6 +80,18 @@ jobs:
       - name: Silicon Node tests
         if: needs.changes.outputs.silicon == 'true'
         run: npm run test:silicon
+      - name: Check registered GitHub Apps
+        if: needs.changes.outputs.silicon == 'true'
+        uses: actions/github-script@v8
+        with:
+          retries: 2
+          script: |
+            const { pathToFileURL } = await import('node:url')
+            const { registry, verifyMetadata } = await import(pathToFileURL('.github/agents/registry.ts').href)
+            for (const app of registry) {
+              const { data } = await github.request('GET /apps/{app_slug}', { app_slug: app.slug })
+              verifyMetadata(app, data)
+            }
       - name: Install ShellCheck
         run: sudo apt-get update && sudo apt-get install --no-install-recommends -y shellcheck
       # Check the root and the packages in the root `workspaces` list. Packages

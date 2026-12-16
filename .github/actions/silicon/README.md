@@ -6,6 +6,12 @@ owns human authorization, repository-scoped credentials, tool setup and bounded
 execution. The agent owns engineering decisions, native reviews and communication.
 No verdict file, journal, deterministic publisher or metadata protocol exists in v2.
 
+## Managed App registry
+
+[registry.ts](../../agents/registry.ts) records the verified public GitHub App fields and local engine assignment for each managed agent. The trusted runtime checks the client ID, token issuer slug, mention, engine and exact registered name before handing off the token. Execution and failure reporting use the reviewed name. Role and installation permissions remain separate.
+
+When adding or renaming an App, compare `GET /apps/{app_slug}` with its pinned numeric ID and client ID. Update the snapshot, workflow and [ownership table](../../../docs/muse.md) together. Stage compatibility on the default branch before switching a live input. A slug change needs a reviewed routing and AgentFS migration. Run `npm ci` and `npm run test:silicon` for offline checks. Silicon CI also compares both profiles with GitHub. Failed lookups block verification and leave the checked-in snapshot intact.
+
 ## Inputs
 
 | Input | Contract |
