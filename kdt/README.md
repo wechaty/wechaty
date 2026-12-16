@@ -40,7 +40,7 @@ What would you tell the maintainer?
 
 Use one title and the three sections above in order. Give every fixture a unique level-three heading. Outside fences, a level-three heading starts another fixture and any other heading in a fixture body is invalid. Fence example headings. A plain direction applies to every fixture and expects a correction. See [Prefer natural language](prefer-natural-language.kdt.md) for three independent fixtures.
 
-Conditional rules should include a control. For conditional rules, [Know when to stop](know-when-to-stop.kdt.md) demonstrates a direction table. The first column matches a fixture ID before ` — ` in its heading. Each ID needs exactly one row. The other columns are the role and the action to grade. Text before the first fixture is shared. An optional `{{scenario}}` line separates the task from the question that follows each scenario. A single outer `text` fence around the scenario is removed.
+Use either prose or a table under Direction. A table must occupy the entire section, with leading and trailing pipes on every row. Conditional rules should include a control. For conditional rules, [Know when to stop](know-when-to-stop.kdt.md) demonstrates a direction table. The first column matches a fixture ID before ` — ` in its heading. Each ID needs exactly one row. The other columns are the role and the action to grade. Text before the first fixture is shared. An optional `{{scenario}}` line separates the task from the question that follows each scenario. A single outer `text` fence around the scenario is removed.
 
 | Role | Expected observation |
 | --- | --- |

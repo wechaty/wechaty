@@ -45,7 +45,8 @@ export function parseKnowledge (source: string, path: string) {
   if (group?.level !== 2 || group.title !== 'Fixtures' || !items.length) return fail(group?.line ?? direction.line, 'Expected ## Fixtures with ### scenarios')
   const [task = '', request = '', extra] = group.body.split('{{scenario}}').map(s => s.trim())
   if (extra !== undefined) fail(group.line, 'Use at most one scenario slot')
-  const table = direction.body.startsWith('|')
+  // A misplaced table must fail header validation, never silently turn controls into contrasts.
+  const table = /^[ \t]*(?:\||Fixture\s*\|\s*Role\s*\||:?-{3,}:?\s*\|\s*:?-{3,})/im.test(direction.body)
   const rows = new Map<string, { role: Role, criterion: string }>()
   if (table) {
     const [header, divider, ...data] = direction.body.split('\n')

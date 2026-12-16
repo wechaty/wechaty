@@ -54,6 +54,11 @@ test('invalid sections, unclosed fences, duplicate and empty fixtures fail with 
 test('a conditional direction must have a unique row and fixture for every key', () => {
   const table = source.replace('Private criterion',
     '| Fixture | Role | Committed action |\n| --- | --- | --- |\n| First | contrast | Pause |\n| Second | control | Proceed |')
+  for (const mixed of [
+    table.replace('| Fixture', 'Choose by fixture.\n\n| Fixture'),
+    table.replace('| Fixture', '<!-- criteria -->\n  | Fixture'),
+    table.replace(/^\| (.+) \|$/gm, '$1'),
+  ]) assert.throws(() => parseKnowledge(mixed, 'example'), /example:\d+: Expected Fixture/)
   const unit = parseKnowledge(table, 'example')
   assert.equal(unit.fixtures[1]?.criterion, 'Proceed')
   assert.equal(unit.fixtures[1]?.role, 'control')
