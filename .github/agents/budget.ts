@@ -5,12 +5,15 @@
  */
 type Request = {
   commentId: number
+  // Verified human issue comment for this one round trip, never parsed from prose.
+  originId: number
+  originCreatedAt: number
   createdAt: number
   recipient: 'huan' | 'claude'
   attempt: string
 }
 
-type Entry = Pick<Request, 'commentId' | 'recipient'> & { at: number }
+type Entry = Pick<Request, 'commentId' | 'originId' | 'recipient'> & { at: number }
 type Ledger = {
   read: () => Promise<{ revision: string, entries: Entry[] }>
   // Only the writer that atomically replaced this exact revision may return true.
@@ -25,15 +28,18 @@ function positive(value: number) {
   return Number.isSafeInteger(value) && value > 0
 }
 
-function validKey(value: Pick<Request, 'commentId' | 'recipient'>) {
-  return positive(value?.commentId) && (value.recipient === 'huan' || value.recipient === 'claude')
+function validKey(value: Pick<Request, 'commentId' | 'originId' | 'recipient'>) {
+  return positive(value?.commentId) && positive(value.originId) && value.originId !== value.commentId &&
+    (value.recipient === 'huan' || value.recipient === 'claude')
 }
 
 /**
  * Reserve one admission against both rolling limits, or return false.
  * Use trusted UTC milliseconds and the original GitHub comment creation time.
- * A source expires before its reservation can be pruned. Keep the exact window
+ * The human request expires before either reservation can be pruned. Keep the exact window
  * boundary charged. Reject reruns, clock regression and ambiguous storage errors.
+ * One turn per recipient per human request. The caller must first verify the
+ * request, actor, direction and causal link. Admission is not proof of completion.
  * Contention denies this delivery without retrying a possibly successful write.
  */
 export async function admit(
@@ -43,10 +49,11 @@ export async function admit(
   limits: { hourly: number, daily: number },
 ): Promise<boolean> {
   if (!validKey(request) || request.attempt !== '1' || !positive(now) ||
-      !positive(request.createdAt) || request.createdAt > now || request.createdAt <= now - day ||
+      !positive(request.originCreatedAt) || request.originCreatedAt <= now - day ||
+      !positive(request.createdAt) || request.createdAt < request.originCreatedAt || request.createdAt > now ||
       !positive(limits?.hourly) || !positive(limits.daily)) return false
 
-  const { commentId, recipient } = request
+  const { commentId, originId, recipient } = request
   try {
     const { revision, entries } = await ledger.read()
     if (typeof revision !== 'string' || !revision.trim() || !Array.isArray(entries)) return false
@@ -55,13 +62,14 @@ export async function admit(
     let recent = 0
     for (const entry of entries) {
       if (!validKey(entry) || !positive(entry.at) || entry.at > now) return false
-      if (entry.commentId === commentId && entry.recipient === recipient) return false
+      // Different replies to one assignment must not wake its owner twice.
+      if (entry.commentId === commentId || (entry.originId === originId && entry.recipient === recipient)) return false
       if (entry.at < now - day) continue
       if (entry.at >= now - hour) recent++
       active.push(entry)
     }
     if (recent >= limits.hourly || active.length >= limits.daily) return false
-    active.push({ commentId, recipient, at: now })
+    active.push({ commentId, originId, recipient, at: now })
     return await ledger.replace(revision, active) === true
   } catch {
     // An unavailable read or unconfirmed reservation cannot start an agent.
