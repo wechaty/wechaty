@@ -10,6 +10,7 @@ import { join } from 'node:path'
 import { test } from 'node:test'
 import { setTimeout as delay } from 'node:timers/promises'
 import { agentCompletion, processAdapter } from './agent.ts'
+import { inspectPair } from './kdt.ts'
 
 const skip = 'Deno' in globalThis || process.platform === 'win32' ? 'Requires Node and POSIX subprocesses' : false
 const logins = {
@@ -102,6 +103,35 @@ await processAdapter('muse', 'test', ${JSON.stringify(logins)})('test', AbortSig
   }
 })
 
+test('Claude rejects @ in recommendations and judgments before launch', { skip, timeout: 5000 }, async () => {
+  const bin = mkdtempSync('/tmp/kdt-mentions-')
+  const previous = process.env
+  const log = join(bin, 'launches')
+  try {
+    process.env = { PATH: bin }
+    writeFileSync(join(bin, 'claude'), `#!${process.execPath}
+import { appendFileSync, readFileSync } from 'node:fs'
+appendFileSync(${JSON.stringify(log)}, JSON.stringify(readFileSync(0, 'utf8')) + '\\n')
+console.log(JSON.stringify({ type: 'result', subtype: 'success', is_error: false, stop_reason: 'end_turn', num_turns: 1, result: 'Contact team@example.org' }))
+`, { mode: 0o700 })
+    const run = processAdapter('claude', 'sonnet', logins)
+    await assert.rejects(run('Ask @reviewer', AbortSignal.timeout(1000)), /rejects @/)
+    assert.ok(!existsSync(log))
+    const fixture = { id: 'test', title: 'Contact', task: 'Advise', scenario: 'Who can help?', request: '', criterion: 'Contact the team.' }
+    // Only the baseline may launch. Its reply adds @ to the judge prompt, and the rule adds @ to the guided prompt.
+    const pair = await inspectPair(run, fixture, '', 'Read @notes.md')
+    assert.equal(pair.baseline, 'Error')
+    assert.equal(pair.guided, 'Error')
+    const launches = readFileSync(log, 'utf8').trim()
+    assert.equal(launches.split('\n').length, 1)
+    assert.match(launches, /Who can help/)
+    assert.doesNotMatch(launches, /@/)
+  } finally {
+    process.env = previous
+    rmSync(bin, { recursive: true, force: true })
+  }
+})
+
 test('CLI adapters isolate profiles, never interpolate prompts and reject unsuccessful turns', { skip, timeout: 15_000 }, async () => {
   const bin = mkdtempSync('/tmp/kdt-test-')
   const previous = process.env
@@ -129,7 +159,8 @@ writeFileSync(${JSON.stringify(log)}, JSON.stringify(data))
 `
       writeFileSync(exe, stub + 'console.log(' + JSON.stringify(reply) + ')', { mode: 0o700 })
       const run = processAdapter(name, 'test-model', logins)
-      assert.equal(await run(prompt, AbortSignal.timeout(3000)), 'Aligned')
+      const input = name === 'claude' ? prompt : prompt + ' @notes.md'
+      assert.equal(await run(input, AbortSignal.timeout(3000)), 'Aligned')
       const data = JSON.parse(readFileSync(log, 'utf8'))
       assert.ok(data.args.includes(expectedFlag) && data.args.includes('test-model'))
       if (name === 'antigravity') {
@@ -152,7 +183,7 @@ writeFileSync(${JSON.stringify(log)}, JSON.stringify(data))
       if (name === 'muse') assert.ok(data.args.includes('--disable-shell') && data.args.includes('--disable-write'))
       if (name === 'claude') assert.equal(data.args[data.args.indexOf('--tools') + 1], '')
       assert.ok(!JSON.stringify(data.args).includes('touch NO'))
-      assert.equal(name === 'antigravity' ? JSON.parse(data.text).message.content : data.text, prompt)
+      assert.equal(name === 'antigravity' ? JSON.parse(data.text).message.content : data.text, input)
       assert.deepEqual(data.files, [])
       assert.ok(!data.keys.some((key: string) => ['GH_TOKEN', 'OPENAI_API_KEY', 'MUSE_AUTH_JSON', 'ANTIGRAVITY_AUTH_JSON', 'CODEX_AUTH_JSON'].includes(key)))
       assert.equal(data.keys.includes('CLAUDE_CODE_OAUTH_TOKEN'), name === 'claude')

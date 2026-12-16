@@ -56,6 +56,8 @@ On the default branch, a maintainer can use **Actions → KDT → Run workflow**
 
 **Live execution is currently unavailable for all four adapters.** Under [RFC 3475 §3](https://github.com/wechaty/wechaty/issues/3475#3-discovery-and-invocation), these commands validate the Markdown and return `Unrun` (exit 2) before reading any login or launching Git or an agent. There is no bypass flag. A separate authorized check must verify isolation, effective settings and complete replies for the installed CLI contract before a reviewed change enables it. The table describes the candidate invocations exercised with stand-ins.
 
+The Claude adapter rejects any `@` in a final recommendation or grading prompt before launching Claude Code. The CLI can expand file references even with tools disabled. This conservative check also rejects email addresses and mentions, including those in a decision passed to the judge. KDT leaves the text unchanged and records the affected observation as `Error`. Other adapters and Markdown discovery are unaffected.
+
 Use a trusted POSIX runner with a clean system configuration, trusted binaries on PATH, reviewed Markdown, and only the selected subscription login. Confirm the account, CLI version, model and zero incremental cost before live use. The CLI invokes remote inference through the installed agent. KDT cannot establish billing, disable managed policies, or contain a hostile executable. Never run untrusted PR code with credentials.
 
 ```sh
