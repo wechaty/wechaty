@@ -1,4 +1,4 @@
-/** Public authorization contracts: no privileged execution without every required human grant. */
+/** Public authorization contracts: no privileged execution without a verified peer or required human grants. */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { authorize, hasMention } from './authorize.ts'
@@ -155,7 +155,7 @@ test('dispatch semantics and invalid targets', async () => {
   await authorize(f.args); assert.equal(f.output.mode, 'interaction'); assert.equal(f.output.sha, 'main')
 })
 
-// App installations are not human collaborators; named bot events are review-only.
+// App installations are not human collaborators; automatic review grants are distinct from peer grants.
 test('trusted bot automatic events bypass only bot collaborator checks', async () => {
   const bot = { login: 'claude[bot]', type: 'Bot' }
   const f = fixture('pull_request', { pr: { user: bot }, payload: { sender: bot }, env: { GITHUB_TRIGGERING_ACTOR: bot.login } })
@@ -245,7 +245,7 @@ test('ShipFail reviews current same-repository PRs and skips drafts, forks and u
 })
 
 for (const [self, peer] of [['huan', 'shipfail'], ['shipfail', 'huan']]) {
-  test(self + ' can review peer PRs without accepting self reviews or bot commands', async () => {
+  test(self + ' can review peer PRs without accepting self reviews or mismatched senders', async () => {
     const env = { MENTION: '@' + self }
     const bot = { type: 'Bot', login: peer + '[bot]' }
     const own = { type: 'Bot', login: self + '[bot]' }
@@ -269,3 +269,72 @@ for (const [self, peer] of [['huan', 'shipfail'], ['shipfail', 'huan']]) {
     assert.deepEqual(rerun.output, {})
   })
 }
+
+const bots = {
+  huan: { type: 'Bot', login: 'huan[bot]', id: 360579530 },
+  claude: { type: 'Bot', login: 'claude[bot]', id: 209825114 },
+  shipfail: { type: 'Bot', login: 'shipfail[bot]', id: 360028649 },
+}
+
+function publication(id, user, body) {
+  return { id, user, body, html_url: 'https://github.com/owner/repo/issues/1#issuecomment-' + id }
+}
+
+function peerRequest(target, source) {
+  const sender = source.user
+  const f = fixture('issue_comment', { issueOnly: true, source, payload: { action: 'created', sender },
+    env: { MENTION: '@' + target, GITHUB_TRIGGERING_ACTOR: sender.login } })
+  const { context } = f.args
+  context.actor = sender.login
+  context.payload.issue.state = 'open'
+  return f
+}
+
+for (const [name, sender] of Object.entries(bots)) {
+  for (const target of Object.keys(bots)) {
+    test('B01 ' + name + ' to ' + target + ' without a human assignment', async () => {
+      const f = peerRequest(target, publication(1, sender, 'Please check, @' + target))
+      await authorize(f.args)
+      assert.equal(f.output.authorized, name === target ? undefined : 'true')
+      assert.deepEqual(f.checked, [])
+    })
+  }
+}
+
+for (const order of [['claude', 'shipfail'], ['shipfail', 'claude']]) {
+  test('B02 fresh Huan after each reply and follow-up, first ' + order[0], async () => {
+    for (const [index, name] of [...order, order[0]].entries()) {
+      const reply = publication(index + 1, bots[name], '@huan evidence from ' + name)
+      const fresh = peerRequest('huan', reply)
+      await authorize(fresh.args)
+      assert.equal(fresh.output.authorized, 'true')
+      assert.equal(fresh.output.mode, 'interaction')
+      assert.equal(fresh.output.request_url, reply.html_url)
+      assert.equal(fresh.output.target_url, 'target')
+      assert.equal(fresh.output.task, reply.body)
+      assert.deepEqual(fresh.checked, [])
+    }
+  })
+}
+
+test('reject unverified peers, reruns and invalid events', async () => {
+  for (const change of [
+    a => { a.context.payload.action = 'edited' },
+    a => { a.env.MENTION = '@other'; a.context.payload.comment.body = '@other' },
+    a => { a.env.GITHUB_RUN_ATTEMPT = '2' },
+    a => { a.env.GITHUB_TRIGGERING_ACTOR = 'other' },
+    a => { a.context.actor = 'other' },
+    a => { a.context.eventName = 'pull_request_review_comment' },
+    a => { a.context.payload.issue.pull_request = {} },
+    a => { a.context.payload.issue.state = 'closed' },
+    a => { a.context.payload.sender = { ...bots.huan, id: 123 } },
+    a => { a.context.payload.sender = { ...bots.huan, login: 'other[bot]' } },
+    a => { a.context.payload.comment.user = bots.shipfail },
+    a => { a.context.payload.comment.body = '@claude-other' },
+  ]) {
+    const f = peerRequest('claude', publication(1, bots.huan, '@claude assess'))
+    change(f.args)
+    await authorize(f.args)
+    assert.deepEqual(f.output, {}, String(change))
+  }
+})
