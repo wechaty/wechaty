@@ -40,7 +40,7 @@ The token action checks the installation and the composite verifies its App slug
 
 Upload the login file directly without editing it. Rotate exposed credentials. Never paste a login in an issue.
 
-Muse 1.5.0 accepts `--env-var` but its settings reader ignores the resulting `env_vars` field. Use the literal variable reference in the adapter. The MCP child resolves the installation token at launch. A successful registration alone does not prove tool access. Ask for an explicit repository read via GitHub MCP and distinguish fallback via gh.
+Muse 1.5.0 accepts `--env-var` but its settings reader ignores the resulting `env_vars` field. Use the literal variable reference in `run.sh`. The MCP child resolves the installation token at launch. A successful registration alone does not prove tool access. Ask for an explicit repository read via GitHub MCP and distinguish fallback via gh.
 
 After merge, start with a disposable issue. Replace NUMBER with its number.
 

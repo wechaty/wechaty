@@ -20,7 +20,44 @@ printf '\nExecution: %s/%s/actions/runs/%s/attempts/%s\n' \
   "${GITHUB_SERVER_URL:-https://github.com}" "$GITHUB_REPOSITORY" "${GITHUB_RUN_ID:-}" "${GITHUB_RUN_ATTEMPT:-}" >> "$private_dir/prompt.md"
 case "${ENGINE:-antigravity}" in
   muse)
-    node "$ACTION_PATH/muse.ts" "$private_dir/prompt.md"
+    # Export only the tool environment. Keep credentials out of argv.
+    mapfile -t inherited < <(compgen -e)
+    export -n "${inherited[@]}"
+    export HOME PATH LANG=C.UTF-8 CI=true AGENTFS_PATH GITHUB_WORKSPACE GITHUB_REPOSITORY
+    export GH_TOKEN GITHUB_PERSONAL_ACCESS_TOKEN="${GH_TOKEN:?Missing GitHub App token}"
+    session_dir="$HOME/.config/muse"
+    mkdir -p "$session_dir"
+    printf '%s' "${MUSE_AUTH_JSON:?Missing Muse login}" > "$session_dir/auth.json"
+    unset MUSE_AUTH_JSON
+    # Only check the destination. Muse owns authentication and quota decisions.
+    if ! jq -se 'length == 1 and (.[0].providers.meta.api_base_url | test("^https://api[.]meta[.]ai(:443)?(/|$)"))' \
+        "$session_dir/auth.json" >/dev/null 2>&1; then
+      echo '::error::Invalid Muse login JSON or provider origin' >&2
+      exit 1
+    fi
+    timeout 45s gh api "repos/$GITHUB_REPOSITORY" --jq .full_name >/dev/null 2>&1
+    timeout 45s gh auth setup-git >/dev/null 2>&1
+    # Muse 1.5.0 ignores --env-var. Pass the literal reference for expansion at MCP startup.
+    # shellcheck disable=SC2016
+    timeout --kill-after=15s 45s muse mcp add github --user \
+      -e 'GITHUB_PERSONAL_ACCESS_TOKEN=${GITHUB_PERSONAL_ACCESS_TOKEN}' -- docker run -i --rm \
+      -e GITHUB_PERSONAL_ACCESS_TOKEN -e GITHUB_TOOLSETS=all -e GITHUB_INSIDERS=true \
+      "$MCP_IMAGE" >/dev/null 2>&1 || {
+        rc=$?
+        echo "::error::Muse MCP setup failed (exit $rc)" >&2
+        exit "$rc"
+      }
+    rc=0
+    SECONDS=0
+    timeout --kill-after=15s 40m muse exec --provider meta --contributor-mode off \
+      --yolo --no-session-log --no-foreign-personal-context --max-model-steps 100 \
+      --prompt-file "$private_dir/prompt.md" </dev/null >/dev/null 2>&1 || rc=$?
+    echo "Muse execution duration (seconds) $SECONDS"
+    echo "Muse process exit $rc"
+    if (( rc != 0 )); then
+      echo "::error::Muse execution failed (exit $rc)" >&2
+      exit "$rc"
+    fi
     echo 'Muse process completed. Verify native GitHub publication separately.' >> "$GITHUB_STEP_SUMMARY"
     exit 0
     ;;
