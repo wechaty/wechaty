@@ -51,11 +51,24 @@ case "${ENGINE:-antigravity}" in
     SECONDS=0
     timeout --kill-after=15s 40m muse exec --provider meta --contributor-mode off \
       --yolo --no-session-log --no-foreign-personal-context --max-model-steps 100 \
-      --prompt-file "$private_dir/prompt.md" </dev/null >/dev/null 2>&1 || rc=$?
+      --prompt-file "$private_dir/prompt.md" </dev/null >/dev/null 2>"$private_dir/muse.err" || rc=$?
     echo "Muse execution duration (seconds) $SECONDS"
     echo "Muse process exit $rc"
     if (( rc != 0 )); then
-      echo "::error::Muse execution failed (exit $rc)" >&2
+      # Only fixed labels may leave the private directory. A match is a hint, never a retry decision.
+      hint=unknown
+      if (( rc == 124 || rc == 137 )); then
+        hint=timeout-or-kill
+      elif grep -Eiq 'rate.limit|quota|usage limit|too many requests|HTTP[^0-9]*429' "$private_dir/muse.err"; then
+        hint=usage-limit
+      elif grep -Eiq 'unauthorized|unauthenticated|invalid.grant|login required|log in again|token expired|expired token|authentication failed|HTTP[^0-9]*401' "$private_dir/muse.err"; then
+        hint=authentication
+      elif grep -Eiq 'forbidden|permission denied|subscription required|HTTP[^0-9]*403' "$private_dir/muse.err"; then
+        hint=access
+      elif grep -Eiq 'timed out|connection refused|connection reset|network error|HTTP[^0-9]*5[0-9]{2}' "$private_dir/muse.err"; then
+        hint=transport
+      fi
+      echo "::error::Muse execution failed (exit $rc) diagnostic hint: $hint" >&2
       exit "$rc"
     fi
     echo 'Muse process completed. Verify native GitHub publication separately.' >> "$GITHUB_STEP_SUMMARY"
