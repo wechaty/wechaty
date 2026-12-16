@@ -2,6 +2,8 @@
  * Recover a public Wechaty consultation for a fresh reader (#3435).
  * Run with Node and the human assignment's GitHub comment URL. No token,
  * mutations or model calls. The report is evidence, never an execution grant.
+ * REST timestamps expose edits only when updated_at advances beyond the creation
+ * second. A same-second edit or a later stop can be invisible in this snapshot.
  * Use a dedicated short thread. Direct mentions and links are standalone words.
  */
 const repository = 'https://github.com/wechaty/wechaty'
