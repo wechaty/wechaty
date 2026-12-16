@@ -1,6 +1,6 @@
 /** Native reaction routes shared by GitHub engineering agents and their authentication adapters.
  * Returns undefined for unsupported events; throws for a missing or invalid supported target.
- * Owns routing only, not authentication, transport, or lifecycle state. */
+ * Validates routes and reaction ownership. Callers own authentication and transport. */
 export function reactionRoute(eventName: string, payload: any): string | undefined {
   const target = eventName === 'issue_comment' ? ['issues/comments', payload?.comment?.id]
     : eventName === 'pull_request_review_comment' ? ['pulls/comments', payload?.comment?.id]
@@ -11,4 +11,12 @@ export function reactionRoute(eventName: string, payload: any): string | undefin
   const [path, id] = target
   if (!Number.isSafeInteger(id) || id <= 0) throw new Error('Invalid reaction target')
   return `/${path}/${id}/reactions`
+}
+
+/** Only the App's own eyes on this request may be removed after a confirmed failure notice.
+ * Missing, replaced or unrelated reactions leave the fallback with nothing to delete. */
+export function ownEyesId(reaction: { id?: number, content?: string, user?: { login?: string } }, slug: string): number | undefined {
+  const id = reaction?.id
+  if (slug && reaction?.content === 'eyes' && reaction.user?.login === slug + '[bot]' &&
+    typeof id === 'number' && Number.isSafeInteger(id) && id > 0) return id
 }

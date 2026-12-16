@@ -2,7 +2,7 @@
  * Pure event fixtures exercise the routing contract without credentials, network, or lifecycle state. */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { reactionRoute } from './acknowledge.ts'
+import { ownEyesId, reactionRoute } from './acknowledge.ts'
 
 test('native reaction targets', () => {
   assert.equal(reactionRoute('issues', { issue: { number: 12 } }), '/issues/12/reactions')
@@ -18,4 +18,13 @@ test('native reaction targets', () => {
     assert.throws(() => reactionRoute(event, undefined), /Invalid reaction target/)
   }
   assert.equal(reactionRoute('workflow_dispatch', null), undefined)
+})
+
+test('failure cleanup can only target the acknowledging App and exact eyes ID', () => {
+  const eyes = { id: 12, content: 'eyes', user: { login: 'shipfail[bot]' } }
+  assert.equal(ownEyesId(eyes, 'shipfail'), 12)
+  assert.equal(ownEyesId(eyes, 'huan'), undefined)
+  assert.equal(ownEyesId({ ...eyes, content: '+1' }, 'shipfail'), undefined)
+  assert.equal(ownEyesId({ ...eyes, id: -1 }, 'shipfail'), undefined)
+  assert.equal(ownEyesId({}, 'shipfail'), undefined)
 })

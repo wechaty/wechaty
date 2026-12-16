@@ -74,6 +74,8 @@ for (const scenario of ['success', 'invalid', 'inactive', 'wrong-host', 'missing
       } else if (['missing', 'metered', 'exhausted'].includes(scenario)) {
         assert.equal(read('calls'), 'usage\n')
       } else {
+        assert.match(result.stdout, /Muse execution duration \(seconds\) \d+/)
+        assert.match(result.stdout, scenario === 'agent-error' ? /Muse process exit 9/ : /Muse process exit 0/)
         assert.equal(read('calls'), 'usage\nmcp\nexec\n' + (scenario === 'agent-error' ? '' : 'usage\n'))
         assert.match(read('args'), /--provider meta --contributor-mode off --yolo .*--max-model-steps 100 --prompt-file/)
         assert.equal(read('mcp'), 'mcp add github --user -e GITHUB_PERSONAL_ACCESS_TOKEN=${GITHUB_PERSONAL_ACCESS_TOKEN} -- docker run -i --rm -e GITHUB_PERSONAL_ACCESS_TOKEN -e GITHUB_TOOLSETS=all -e GITHUB_INSIDERS=true github-image\n')

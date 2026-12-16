@@ -23,9 +23,14 @@ function stop (reason: string): never {
 // Keep untrusted stdout/stderr out of the Actions command stream.
 function invoke (stage: string, args: string[], mode: 'setup' | 'meter' | 'agent' = 'setup') {
   const meter = mode === 'meter'
+  const started = performance.now()
   const result = spawnSync('timeout', ['--kill-after=15s', mode === 'agent' ? '40m' : '45s', ...args], {
     env: meter ? clean : tools, encoding: 'utf8', stdio: ['ignore', meter ? 'pipe' : 'ignore', 'ignore'],
   })
+  if (mode === 'agent') {
+    console.log('Muse execution duration (seconds)', Math.round((performance.now() - started) / 1000))
+    console.log('Muse process exit', result.status ?? 'unavailable')
+  }
   if (result.status !== 0) {
     const detail = result.status !== null ? 'exit ' + result.status : result.signal ?? (result.error as NodeJS.ErrnoException | undefined)?.code ?? 'spawn failed'
     if (!meter) stop(stage + ' (' + detail + ')')

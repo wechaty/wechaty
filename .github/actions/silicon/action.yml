@@ -63,18 +63,23 @@ runs:
         test "$MENTION" = "@$SLUG"
         test "$AGENT_NAME" = ShipFail
     - name: Acknowledge authorized request 👀
+      id: ack
       if: steps.context.outputs.authorized == 'true' && (github.event_name == 'issue_comment' || github.event_name == 'pull_request_review_comment' || github.event_name == 'issues' || github.event_name == 'pull_request')
       continue-on-error: true
       uses: actions/github-script@v8
       env:
         ACTION_PATH: ${{ github.action_path }}
+        APP_SLUG: ${{ steps.app-token.outputs.app-slug }}
       with:
         github-token: ${{ steps.app-token.outputs.token }}
         script: |
           const { pathToFileURL } = await import('node:url')
-          const { reactionRoute } = await import(pathToFileURL(`${process.env.ACTION_PATH}/../../agents/acknowledge.ts`).href)
+          const { reactionRoute, ownEyesId } = await import(pathToFileURL(`${process.env.ACTION_PATH}/../../agents/acknowledge.ts`).href)
           const route = reactionRoute(context.eventName, context.payload)
-          if (route) await github.request('POST /repos/{owner}/{repo}' + route, { ...context.repo, content: 'eyes' })
+          if (!route) return
+          const { data } = await github.request('POST /repos/{owner}/{repo}' + route, { ...context.repo, content: 'eyes' })
+          const id = ownEyesId(data, process.env.APP_SLUG)
+          if (id) core.setOutput('eyes', String(id))
     - uses: actions/setup-node@v5
       if: steps.context.outputs.authorized == 'true'
       with:
@@ -138,6 +143,8 @@ runs:
       env:
         ACTION_PATH: ${{ github.action_path }}
         AGENT_NAME: ${{ inputs.agent-name }}
+        EYES: ${{ steps.ack.outputs.eyes }}
+        APP_SLUG: ${{ steps.app-token.outputs.app-slug }}
         FAILURE_STAGE: ${{ steps.agentfs-verify.outcome == 'failure' && 'persistence' || steps.agent.outcome == 'failure' && 'execution' || 'setup' }}
         TARGET_URL: ${{ steps.context.outputs.target_url }}
       with:
@@ -152,4 +159,15 @@ runs:
           if (!match) throw new Error('Invalid failure target')
           const execution = `https://github.com/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}/attempts/${process.env.GITHUB_RUN_ATTEMPT}`
           const body = failureNotice(process.env.AGENT_NAME, process.env.FAILURE_STAGE, execution)
-          await github.rest.issues.createComment({ ...context.repo, issue_number: Number(match[1]), body })
+          const { data } = await github.rest.issues.createComment({ ...context.repo, issue_number: Number(match[1]), body })
+          if (!process.env.EYES || data.body !== body || data.user?.login !== process.env.APP_SLUG + '[bot]') return
+          const { reactionRoute } = await import(pathToFileURL(`${process.env.ACTION_PATH}/../../agents/acknowledge.ts`).href)
+          const route = reactionRoute(context.eventName, context.payload)
+          if (!route || !/^[1-9][0-9]*$/.test(process.env.EYES)) return
+          try {
+            await github.request('DELETE /repos/{owner}/{repo}' + route + '/{reaction_id}', {
+              ...context.repo, reaction_id: Number(process.env.EYES)
+            })
+          } catch (error) {
+            if (error.status !== 404) core.warning('Unable to remove startup reaction')
+          }
