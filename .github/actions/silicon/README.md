@@ -11,7 +11,8 @@ No verdict file, journal, deterministic publisher or metadata protocol exists in
 | Input | Contract |
 | --- | --- |
 | `app-client-id`, `app-private-key` | Existing repository installation; key goes only to the token action |
-| `antigravity-auth` | Existing subscription JSON, restored to a private session file |
+| `engine` | Defaults to `antigravity`. The opt-in `muse` adapter accepts manual dispatch only. |
+| `antigravity-auth`, `muse-auth` | Pass only the selected engine's subscription login through its own input. |
 | `agent-name` | Defaults to Huanˢⁱ ⚡ |
 | `mention` | Literal, case-insensitive mention anywhere, with username boundaries; default `@huan` |
 | `prompt` | Optional trusted additional policy; never a substitute for authorization |
@@ -24,8 +25,8 @@ The agent owns subsequent reaction and progress decisions; no reaction IDs or cl
 state machine are maintained. Submitted review bodies and manual
 dispatch have no startup reaction.
 
-Each authorized run installs Antigravity while pulling the latest GitHub MCP image.
-Upstream releases take effect on the next run without changing the workflow.
+Each authorized run installs the selected engine while pulling the latest GitHub MCP image.
+Antigravity follows upstream releases. [Muse](../../../docs/muse.md) pins its verified Linux binary and requires its own App.
 
 Actions use version tags as required by repository policy. The consumer's mention
 prefilter must match a changed `mention` input. Use only on ephemeral hosted Ubuntu.

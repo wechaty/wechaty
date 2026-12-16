@@ -7,9 +7,13 @@ inputs:
   app-private-key:
     description: App key used only by the token action, never the agent
     required: true
+  engine:
+    description: antigravity or muse
+    default: antigravity
   antigravity-auth:
-    description: Ephemeral subscription authentication JSON
-    required: true
+    description: Subscription login for Antigravity only
+  muse-auth:
+    description: Subscription device login for Muse only
   agent-name:
     description: Agent identity
     default: Huanˢⁱ ⚡
@@ -24,6 +28,7 @@ runs:
     - id: context
       uses: actions/github-script@v8
       env:
+        ENGINE: ${{ inputs.engine }}
         INPUT_NUMBER: ${{ github.event.inputs.number }}
         INPUT_TASK: ${{ github.event.inputs.task }}
         INPUT_MODE: ${{ github.event.inputs.mode }}
@@ -31,6 +36,8 @@ runs:
         ACTION_PATH: ${{ github.action_path }}
       with:
         script: |
+          if (!['antigravity', 'muse'].includes(process.env.ENGINE)) throw new Error('Unsupported engine')
+          if (process.env.ENGINE === 'muse' && context.eventName !== 'workflow_dispatch') throw new Error('Muse requires dispatch')
           const { pathToFileURL } = await import('node:url')
           const { authorize } = await import(pathToFileURL(`${process.env.ACTION_PATH}/../../agents/authorize.ts`).href)
           await authorize({ github, context, core, env: process.env })
@@ -44,6 +51,13 @@ runs:
         owner: ${{ github.repository_owner }}
         repositories: ${{ github.event.repository.name }}
         # Inherit all installation grants for this repository on every authorized run.
+    - name: Verify dedicated Muse App before granting the runtime access
+      id: identity
+      if: steps.context.outputs.authorized == 'true' && inputs.engine == 'muse'
+      shell: bash
+      env:
+        SLUG: ${{ steps.app-token.outputs.app-slug }}
+      run: test "$SLUG" = wechaty-muse
     - name: Acknowledge authorized request 👀
       if: steps.context.outputs.authorized == 'true' && (github.event_name == 'issue_comment' || github.event_name == 'pull_request_review_comment' || github.event_name == 'issues' || github.event_name == 'pull_request')
       continue-on-error: true
@@ -71,6 +85,7 @@ runs:
       shell: bash
       env:
         ACTION_PATH: ${{ github.action_path }}
+        ENGINE: ${{ inputs.engine }}
       run: bash "$ACTION_PATH/prepare.sh"
     - name: Prepare mandatory AgentFS worktree
       if: steps.context.outputs.authorized == 'true'
@@ -89,6 +104,8 @@ runs:
         ACTION_PATH: ${{ github.action_path }}
         GH_TOKEN: ${{ steps.app-token.outputs.token }}
         GITHUB_PERSONAL_ACCESS_TOKEN: ${{ steps.app-token.outputs.token }}
+        ENGINE: ${{ inputs.engine }}
+        MUSE_AUTH_JSON: ${{ inputs.muse-auth }}
         ANTIGRAVITY_AUTH_JSON: ${{ inputs.antigravity-auth }}
         AGENT_NAME: ${{ inputs.agent-name }}
         AGENT_MENTION: ${{ inputs.mention }}
@@ -111,7 +128,7 @@ runs:
         git -C "$GITHUB_WORKSPACE" show "$AGENTFS_TRUSTED_SHA:.github/agents/agentfs.ts" > "$RUNNER_TEMP/agentfs-verify.ts"
         node "$RUNNER_TEMP/agentfs-verify.ts" verify
     - name: Report unsuccessful agent execution
-      if: failure() && steps.context.outputs.authorized == 'true' && steps.app-token.outcome == 'success'
+      if: failure() && steps.context.outputs.authorized == 'true' && steps.app-token.outcome == 'success' && (inputs.engine != 'muse' || steps.identity.outcome == 'success')
       continue-on-error: true
       uses: actions/github-script@v8
       env:

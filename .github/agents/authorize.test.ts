@@ -204,3 +204,12 @@ test('Claude uses the same literal mention and human authorization contract', as
   await assert.rejects(authorize(f.args), /write permission/)
   assert.deepEqual(f.output, {})
 })
+
+test('Muse rejects even a manually requested fork review before App token creation', async () => {
+  const f = fixture('workflow_dispatch', {
+    pr: { head: { sha: 'head', repo: { full_name: 'fork/repo' } } },
+    env: { ENGINE: 'muse', INPUT_MODE: 'review' },
+  })
+  await assert.rejects(authorize(f.args), /same-repository/)
+  assert.deepEqual(f.output, {})
+})

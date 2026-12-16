@@ -64,6 +64,7 @@ export async function authorize({ github, context, core, env }) {
   const mode = automatic || (!source && env.INPUT_MODE === 'review') ? 'review' : 'interaction'
   if (mode === 'review' && !isPR) throw new Error('Review mode requires a pull request')
   // A fork review requires explicit dispatch; natural-language intent is not an authorization boundary.
+  if (isForkPR && env.ENGINE === 'muse') throw new Error('Muse requires a same-repository PR')
   if (isForkPR && (context.eventName !== 'workflow_dispatch' || mode !== 'review')) {
     throw new Error('Fork PRs require explicit review dispatch')
   }

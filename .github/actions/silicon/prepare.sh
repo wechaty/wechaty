@@ -16,13 +16,27 @@ cleanup() {
 trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
-curl --fail --silent --show-error --location --max-time 60 https://antigravity.google/cli/install.sh -o "$installer"
-timeout 5m bash "$installer" >/dev/null
+case "${ENGINE:-antigravity}" in
+  antigravity)
+    curl --fail --silent --show-error --location --max-time 60 https://antigravity.google/cli/install.sh -o "$installer"
+    timeout 5m bash "$installer" >/dev/null
+    cli=agy
+    ;;
+  muse)
+    # Same Linux x86-64 binary as the T11 subscription trial. No auto-updating launcher.
+    curl -fsSL --proto '=https' --proto-redir '=https' --max-time 210 \
+      'https://lookaside.facebook.com/lookaside/muse/download/?channel=muse&version=1.5.0-R11039.1&file=muse-x86-linux' -o "$installer"
+    echo "7dba01d1065a465f30db9a2042cc257cfd754975f34313e26f4ae8ab5240428d  $installer" | sha256sum -c -
+    install -Dm700 "$installer" "$HOME/.local/bin/muse"
+    cli=muse
+    ;;
+  *) exit 1 ;;
+esac
 wait "$pull_pid"
 pull_pid=''
 printf '%s\n' "$HOME/.local/bin" >> "$GITHUB_PATH"
 node --version
 deno --version
-timeout 15s "$HOME/.local/bin/agy" --version
+timeout 15s "$HOME/.local/bin/$cli" --version
 docker image inspect "$mcp_image" --format '{{.Id}}'
 printf 'mcp-image=%s\n' "$mcp_image" >> "$GITHUB_OUTPUT"
