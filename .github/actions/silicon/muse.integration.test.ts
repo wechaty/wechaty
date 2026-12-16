@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url'
 const action = fileURLToPath(new URL('.', import.meta.url))
 const failures = {
   'agent-error': ['private-response', 'unknown'],
+  timeout: ['private-response', 'timeout-or-kill'],
   quota: ['HTTP 429 private-response', 'usage-limit'],
   auth: ['invalid_grant private-response', 'authentication'],
   access: ['HTTP 403 private-response', 'access'],
@@ -17,6 +18,7 @@ const failures = {
 }
 for (const scenario of ['success', 'invalid', 'wrong-host', 'mcp-error', ...Object.keys(failures)]) {
   const failure = failures[scenario]
+  const failureExit = scenario === 'timeout' ? 124 : 9
   test('Muse subscription launcher: ' + scenario, { skip: process.platform === 'win32' }, () => {
     const root = mkdtempSync(join(tmpdir(), 'muse-test-'))
     try {
@@ -44,7 +46,7 @@ for (const scenario of ['success', 'invalid', 'wrong-host', 'mcp-error', ...Obje
               echo "$*" > args
               cp "\${!#}" prompt
               echo private-response
-              if [[ "${Boolean(failure)}" = true ]]; then echo "${failure?.[0]}" >&2; exit 9; fi ;;
+              if [[ "${Boolean(failure)}" = true ]]; then echo "${failure?.[0]}" >&2; exit ${failureExit}; fi ;;
             *) exit 2 ;;
           esac`,
       }
@@ -62,9 +64,9 @@ for (const scenario of ['success', 'invalid', 'wrong-host', 'mcp-error', ...Obje
       assert.ifError(result.error)
       assert.deepEqual(readdirSync(temp), [])
       assert.doesNotMatch(result.stdout + result.stderr, /fake-|private-diagnostics|private-response/)
-      const exit = failure ? 9 : ({ success: 0, 'mcp-error': 7 }[scenario] ?? 1)
+      const exit = failure ? failureExit : ({ success: 0, 'mcp-error': 7 }[scenario] ?? 1)
       assert.equal(result.status, exit, result.stdout + result.stderr)
-      if (failure) assert.ok(result.stderr.includes('execution failed (exit 9) diagnostic hint: ' + failure[1]))
+      if (failure) assert.ok(result.stderr.includes('execution failed (exit ' + failureExit + ') diagnostic hint: ' + failure[1]))
       const read = (file: string) => readFileSync(join(root, file), 'utf8')
       if (['invalid', 'wrong-host'].includes(scenario)) {
         assert.match(result.stderr, /provider origin/)
@@ -74,7 +76,7 @@ for (const scenario of ['success', 'invalid', 'wrong-host', 'mcp-error', ...Obje
         assert.equal(read('calls'), 'mcp\n')
       } else {
         assert.match(result.stdout, /Muse execution duration \(seconds\) \d+/)
-        assert.match(result.stdout, failure ? /Muse process exit 9/ : /Muse process exit 0/)
+        assert.ok(result.stdout.includes('Muse process exit ' + exit))
         assert.equal(read('calls'), 'mcp\nexec\n')
         assert.match(read('args'), /--provider meta --contributor-mode off --yolo .*--max-model-steps 100 --prompt-file/)
         assert.equal(read('mcp'), 'mcp add github --user -e GITHUB_PERSONAL_ACCESS_TOKEN=${GITHUB_PERSONAL_ACCESS_TOKEN} -- docker run -i --rm -e GITHUB_PERSONAL_ACCESS_TOKEN -e GITHUB_TOOLSETS=all -e GITHUB_INSIDERS=true github-image\n')
