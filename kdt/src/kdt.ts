@@ -5,7 +5,8 @@
  */
 import type { Fixture, parseKnowledge } from './markdown.ts'
 
-export type Complete = (prompt: string, signal: AbortSignal) => Promise<string>
+/** A prompt blocked before launch has no answer. The evaluator records Error. */
+export type Complete = (prompt: string, signal: AbortSignal) => Promise<string | undefined>
 type Verdict = 'Aligned' | 'Misaligned' | 'Unclear'
 type Observation = Verdict | 'Error'
 

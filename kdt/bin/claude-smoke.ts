@@ -38,7 +38,7 @@ try {
   else if (process.argv.length === 3 && process.argv[2] === '--oauth') {
     const complete = processAdapter('claude', model, process.env)
     const reply = await complete(prompt, AbortSignal.timeout(30_000))
-    if (reply.trim() !== 'KDT_SMOKE_OK') throw new Error('Wrong reply')
+    if (reply?.trim() !== 'KDT_SMOKE_OK') throw new Error('Wrong reply')
     console.log('Claude Code returned the expected single-turn response.')
   } else throw new Error('Unexpected arguments')
 } catch {

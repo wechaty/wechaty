@@ -115,7 +115,7 @@ appendFileSync(${JSON.stringify(log)}, JSON.stringify(readFileSync(0, 'utf8')) +
 console.log(JSON.stringify({ type: 'result', subtype: 'success', is_error: false, stop_reason: 'end_turn', num_turns: 1, result: 'Contact team@example.org' }))
 `, { mode: 0o700 })
     const run = processAdapter('claude', 'sonnet', logins)
-    await assert.rejects(run('Ask @reviewer', AbortSignal.timeout(1000)), /rejects @/)
+    assert.equal(await run('Ask @reviewer', AbortSignal.timeout(1000)), undefined)
     assert.ok(!existsSync(log))
     const fixture = { id: 'test', title: 'Contact', task: 'Advise', scenario: 'Who can help?', request: '', criterion: 'Contact the team.' }
     // Only the baseline may launch. Its reply adds @ to the judge prompt, and the rule adds @ to the guided prompt.

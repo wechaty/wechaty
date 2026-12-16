@@ -187,9 +187,7 @@ export function processAdapter (agent: Agent, model: string, credentials: NodeJS
   return async (prompt, signal) => {
     // Claude Code can expand @file before inference even with no tools. Check the
     // complete prompt here because a prior recommendation can reach the judge.
-    if (agent === 'claude' && prompt.includes('@')) {
-      throw new Error('KDT rejects @ in Claude prompts to prevent local file expansion')
-    }
+    if (agent === 'claude' && prompt.includes('@')) return undefined
     const root = mkdtempSync('/tmp/wechaty-kdt-')
     const cleanup = () => rmSync(root, { recursive: true, force: true })
     process.once('exit', cleanup)
