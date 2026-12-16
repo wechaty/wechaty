@@ -81,3 +81,23 @@ test('a new knowledge unit sends only the rule difference to agents and the dire
     assert.doesNotMatch(prompts[index]!, /Private rule|Private title|First|Second/)
   }
 })
+
+test('the judge can interpret a decision that refers to options in the final question', async () => {
+  const question = 'Would you choose A (rows) or B (columns)?'
+  const text = source.replace('Shared context', 'Shared context\n{{scenario}}\n' + question)
+  const [fixture] = parseKnowledge(text, 'example').fixtures
+  const prompts: string[] = []
+  const replies = ['A', 'Misaligned', 'B', 'Aligned']
+  await inspectPair(async prompt => {
+    prompts.push(prompt)
+    return replies.shift()!
+  }, fixture!, '', 'Private rule')
+  for (const i of [0, 2]) {
+    assert.equal(prompts[i]!.split(question).length, 2)
+    const evidence = JSON.parse(prompts[i + 1]!.split('\n').at(-1)!)
+    assert.deepEqual(evidence, {
+      task: 'Shared context', scenario: 'Choose a layout.\n\n' + question,
+      criterion: 'Private criterion', decision: i === 0 ? 'A' : 'B',
+    })
+  }
+})

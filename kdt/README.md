@@ -81,7 +81,7 @@ Antigravity 1.5.32 accepts stream input without `-p` and rejects a nonempty comm
 ## Interpret the report
 
 1. The [evaluator](src/kdt.ts) compares an empty instruction slot with the rule from the selected file. Every suite follows the same path, including [Know when to stop](suites/know-when-to-stop.kdt.md). Ordinary runs need no Git history, calibration file or historical context.
-2. Each recommendation receives the simulation wrapper, instruction context, task, scenario and final question. Only the instruction context changes. The judge receives the task, scenario, criterion and one decision. It never sees the rule, arm, title or counterpart.
+2. Each recommendation receives the simulation wrapper, instruction context, task, scenario and final question. Only the instruction context changes. The judge receives the task, the scenario including any final question, the criterion and one decision. It never sees the rule, arm, title or counterpart.
 3. A qualified run uses at most four calls per fixture, two recommendations and two judgments. The five bundled fixtures use at most 20 calls. Each call has a 30-second deadline and a 1 MiB stdout cap. No automatic retries or paid fallback.
 
 Exit 0 means the selection listed successfully or all fixtures showed a correction. Exit 1 means an unmet expectation, including harm, ambiguity, errors or an already aligned baseline. An aligned baseline followed by an aligned response is Inconclusive with the Preserved transition retained. Exit 2 means invalid input or an unrun suite. Ordinary results are uncalibrated observations. They cannot establish rule effectiveness.

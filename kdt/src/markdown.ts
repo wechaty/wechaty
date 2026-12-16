@@ -10,7 +10,8 @@ export interface Fixture {
   title: string
   task: string
   scenario: string
-  request: string
+  /** Extra generator-only instructions used by the frozen replay. */
+  request?: string
   criterion: string
 }
 
@@ -50,8 +51,9 @@ export function parseKnowledge (source: string, path: string) {
   if (/[\n|]/.test(direction.body) || /^(?:[-+*>]|\d+[.)]|~~~|```|<!--)/.test(direction.body)) {
     return fail(direction.line, 'Expected one plain line under ## Direction')
   }
-  const fixtures: Fixture[] = scenarios(group.body, items, path, group.line).map(f => ({
-    ...f, criterion: direction.body,
+  // The final question can define the alternatives. Keep it in both arms and in the judge's evidence.
+  const fixtures: Fixture[] = scenarios(group.body, items, path, group.line).map(({ request, ...fixture }) => ({
+    ...fixture, scenario: [fixture.scenario, request].filter(Boolean).join('\n\n'), criterion: direction.body,
   }))
   return { title: title.title, path, rule: rule.body, direction: direction.body, fixtures }
 }
