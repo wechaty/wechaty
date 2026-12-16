@@ -236,12 +236,13 @@ test('Muse rejects even a manually requested fork review before App token creati
 for (const event of ['issues', 'issue_comment']) {
   test(`Muse ${event} requires the owner's explicit opening command`, async () => {
     for (const [body, login, allowed] of [
-      ['@muse review', 'huan', true], ['`@muse` investigate', 'huan', true], ['  @muse quoted', 'huan', false],
-      ['@MUSE\nreview', 'huan', true], ['@muse-code review', 'huan', false],
-      ['> @muse review', 'huan', false], ['mention @muse', 'huan', false],
-      ['@muse review', 'another-writer', false],
+      ['@shipfail review', 'huan', true], ['`@shipfail` investigate', 'huan', true], ['  @shipfail quoted', 'huan', false],
+      ['@SHIPFAIL\nreview', 'huan', true], ['@shipfail-code review', 'huan', false],
+      ['> @shipfail review', 'huan', false], ['mention @shipfail', 'huan', false],
+      ['@shipfail review', 'another-writer', false], ['@muse review', 'huan', false],
+      ['@ShipFail review', 'huan', true], ['`@muse` review', 'huan', false],
     ]) {
-      const f = museFixture(event, { env: { ENGINE: 'muse', MENTION: '@muse' }, source: { user: { login, type: 'User' }, body } })
+      const f = museFixture(event, { env: { ENGINE: 'muse', MENTION: '@shipfail' }, source: { user: { login, type: 'User' }, body } })
       await authorize(f.args)
       assert.equal(f.output.authorized, allowed ? 'true' : undefined)
       if (allowed) assert.equal(f.output.task, body)

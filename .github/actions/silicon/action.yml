@@ -56,7 +56,12 @@ runs:
       shell: bash
       env:
         SLUG: ${{ steps.app-token.outputs.app-slug }}
-      run: test "$SLUG" = shipfail
+        MENTION: ${{ inputs.mention }}
+        AGENT_NAME: ${{ inputs.agent-name }}
+      run: |
+        test "$SLUG" = shipfail
+        test "$MENTION" = "@$SLUG"
+        test "$AGENT_NAME" = ShipFail
     - name: Acknowledge authorized request 👀
       if: steps.context.outputs.authorized == 'true' && (github.event_name == 'issue_comment' || github.event_name == 'pull_request_review_comment' || github.event_name == 'issues' || github.event_name == 'pull_request')
       continue-on-error: true

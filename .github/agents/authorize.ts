@@ -18,7 +18,7 @@ export async function authorize({ github, context, core, env }) {
   if (!automatic && context.eventName !== 'workflow_dispatch' && !source) return
   if (source && (source.user.type !== 'User' || !hasMention(source.body ?? '', mention))) return
   // Only an explicit opening command can spend the owner's Muse subscription.
-  // Inline code avoids notifying the unrelated GitHub account with this name.
+  // Inline code avoids notifying a GitHub account with the same name.
   if (env.ENGINE === 'muse') {
     if (context.actor !== 'huan' || env.GITHUB_TRIGGERING_ACTOR !== 'huan' || p.sender?.login !== 'huan') return
     if (context.eventName !== 'workflow_dispatch') {

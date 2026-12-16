@@ -1,11 +1,11 @@
-# Muse Code on GitHub Actions
+# ShipFail on GitHub Actions with Muse Code
 
 [RFC 3454](https://github.com/wechaty/wechaty/issues/3454) · [workflow](../.github/workflows/muse.yml) · [shared Silicon action](../.github/actions/silicon/README.md)
 
-**Enabled by default after merge.** `huan` can dispatch from the default branch, open an issue or start an issue/PR conversation comment with `@muse` followed by whitespace and the task. Use the inline-code spelling below to avoid notifying an unrelated GitHub user.
+**Enabled by default after merge.** `huan` can dispatch from the default branch, open an issue or start an issue/PR conversation comment with `@shipfail` followed by whitespace and the task. Use the inline-code spelling below to avoid notifying a GitHub account with the same name.
 
 ~~~text
-`@muse` Review this PR for regressions and publish a native review.
+`@shipfail` Review this PR for regressions and publish a native review.
 ~~~
 
 The command belongs to Wechaty's Actions workflow. It does not contact the personal Muse connector. No automatic review, fork review, edited comments or inline diff comments. Use dispatch with `mode=review` for explicit review-only mode. Do not combine both engine mentions in one task.
@@ -15,9 +15,9 @@ The command belongs to Wechaty's Actions workflow. It does not contact the perso
 | Engine | GitHub author | Role | AgentFS owner directory |
 | --- | --- | --- | --- |
 | Antigravity | `huan[bot]` | Silicon Huan, AI Co-Founder | `huan/` |
-| Muse Code | `shipfail[bot]` | Muse, trial Specialist | `muse/` |
+| Muse Code | `shipfail[bot]` | ShipFail, trial Specialist | `shipfail/` |
 
-Muse and Silicon Huan have independent per-target queues and reviews. Both use the same trusted prompt and native review rules. Muse has no custom verdict restriction. Its own review cannot replace a Huan review. Repository governance still assigns the co-founder veto to Silicon Huan. AgentFS ownership follows each configured mention under AGENTS.md. Shared knowledge may still go in `shared/`.
+ShipFail and Silicon Huan have independent per-target queues and reviews. Both use the same trusted prompt and native review rules. ShipFail has no custom verdict restriction. Its own review cannot replace a Huan review. Repository governance still assigns the co-founder veto to Silicon Huan. AgentFS uses the configured mention without `@` under AGENTS.md. The launcher checks that `@shipfail` matches the verified App slug. Muse Code is the engine. Shared knowledge may still go in `shared/`.
 
 Confirm [ShipFail](https://github.com/apps/shipfail) is installed for this repository and verify its grants. The workflow pins the [public client ID](https://api.github.com/apps/shipfail) and passes `APP_PRIVATE_KEY_SHIPFAIL` only to the token action. No Huan key is needed. Configure the `muse` environment with default-branch restrictions and maintainer approval before merge. Naming an environment in YAML alone does not require approval.
 
