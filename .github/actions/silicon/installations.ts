@@ -3,7 +3,7 @@
  * short-lived credentials for other owners, keeping App signing out of run.sh.
  */
 import { sign } from 'node:crypto'
-import { mkdir, mkdtemp, writeFile, readdir, readFile, rm } from 'node:fs/promises'
+import { mkdir, mkdtemp, rename, writeFile, readdir, readFile, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 
 /** Sign a short-lived App JWT only during setup, allowing for clock skew. */
@@ -23,8 +23,28 @@ async function request(token: string, path: string, method = 'GET') {
   return response
 }
 
+type Warning = (message: string) => void
+type ActionsCore = {
+  setOutput(name: string, value: string): void
+  setSecret(value: string): void
+  addPath(path: string): void
+  warning: Warning
+}
+
+/** Report remote cleanup failures without leaking tokens or changing the engineering result. */
+async function revokeToken(token: string, warn: Warning) {
+  try {
+    await request(token, '/installation/token', 'DELETE')
+  } catch {
+    warn('Could not confirm GitHub token revocation. Treat the credential as valid until expiry.')
+  }
+}
+
 /** Preserve working installations when another account or a later page is unavailable. */
-async function provision(source, jwt, save, warn) {
+async function provision(
+  source: string, jwt: () => string, save: (owner: string, token: string) => Promise<void>, warn: Warning,
+) {
+  const provisioned = new Set<string>()
   for (let page = 1; ; page++) {
     let response, installations
     try {
@@ -37,7 +57,7 @@ async function provision(source, jwt, save, warn) {
     for (const { id, account, suspended_at } of installations) {
       if (String(id) === source || suspended_at || !account?.login) continue
       const owner = account.login.toLowerCase()
-      if (!/^[a-z0-9_-]+$/.test(owner)) continue
+      if (!/^[a-z0-9_-]+$/.test(owner) || provisioned.has(owner)) continue
       let token
       try {
         const result = await request(jwt(), '/app/installations/' + id + '/access_tokens', 'POST')
@@ -47,21 +67,32 @@ async function provision(source, jwt, save, warn) {
         warn('Could not issue a token for installation ' + id)
         continue
       }
-      await save(owner, token)
+      try {
+        await save(owner, token)
+        provisioned.add(owner)
+      } catch {
+        warn('Could not store credentials for installation ' + id + '. Skipping this owner.')
+        await revokeToken(token, warn)
+      }
     }
     if (!response.headers.get('link')?.includes('rel="next"')) break
   }
 }
 
-/** Register cleanup before writing masked credentials and add the owner selector to PATH. */
-export async function prepare(core) {
+/**
+ * Register cleanup before provisioning. Publish only complete files to the selector.
+ * @param core GitHub Actions toolkit for masking, warnings, cleanup output and PATH.
+ */
+export async function prepare(core: ActionsCore) {
   const env = process.env
   const directory = await mkdtemp(join(env.RUNNER_TEMP!, 'silicon-owners-'))
   core.setOutput('directory', directory)
   await mkdir(join(directory, 'tokens'))
-  await provision(env.SOURCE_INSTALLATION, () => appJWT(env.CLIENT_ID!, env.APP_KEY!), async (owner, token) => {
+  await provision(env.SOURCE_INSTALLATION!, () => appJWT(env.CLIENT_ID!, env.APP_KEY!), async (owner, token) => {
     core.setSecret(token)
-    await writeFile(join(directory, 'tokens', owner), token, { mode: 0o600, flag: 'wx' })
+    const staging = join(directory, 'pending-' + owner)
+    await writeFile(staging, token, { mode: 0o600, flag: 'wx' })
+    await rename(staging, join(directory, 'tokens', owner))
   }, core.warning)
   const bin = join(directory, 'bin')
   await mkdir(bin)
@@ -77,14 +108,18 @@ export async function prepare(core) {
   core.addPath(bin)
 }
 
-/** Attempt every revocation and remove the private directory even when GitHub fails. */
-export async function revoke(directory: string) {
+/**
+ * Attempt every revocation. Remote failures warn, local deletion failures propagate.
+ * @param directory Private root returned by prepare.
+ * @param warn Emit a credential-free Actions annotation on cleanup failure.
+ */
+export async function revoke(directory: string, warn: Warning = message => console.warn('::warning::' + message)) {
   try {
     const results = await Promise.allSettled((await readdir(join(directory, 'tokens'))).map(async owner => {
       const token = await readFile(join(directory, 'tokens', owner), 'utf8')
-      await request(token, '/installation/token', 'DELETE')
+      await revokeToken(token, warn)
     }))
-    if (results.some(result => result.status === 'rejected')) throw new Error('Installation token revocation failed')
+    if (results.some(result => result.status === 'rejected')) warn('Could not read all installation tokens for revocation. Check credential expiry.')
   } finally {
     await rm(directory, { recursive: true, force: true })
   }

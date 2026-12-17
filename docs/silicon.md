@@ -14,16 +14,19 @@ Identity is the GitHub mention without `@`. The publishing account can differ.
 | --- | --- | --- | --- | --- | --- |
 | `huan` | [Huanˢⁱ ⚡](../.github/workflows/huan.yml) | AI Co-Founder | Antigravity on GitHub Actions | `huan[bot]` | `huan/` |
 | `claude` | [Claude](../.github/workflows/claude.yml) | Core Engineer | Claude Code on GitHub Actions | `claude[bot]` | `claude/` |
-| `copilot` | GitHub Copilot | Core Engineer | Coding agent and PR review on GitHub | `Copilot` (coding) or `copilot-pull-request-reviewer[bot]` (review) | — |
+| `copilot` | GitHub Copilot | Core Engineer | Coding agent and PR review on GitHub | `Copilot` (two Apps) | — |
 | `shipfail` | [ShipFailˢⁱ ⚡](../.github/workflows/shipfail.yml) | Specialist | Muse Code on GitHub Actions | `shipfail[bot]` | `shipfail/` |
 | `codex` | Codex | Specialist | Codex Cloud (legacy) on OpenAI | `chatgpt-codex-connector[bot]` | — |
 | `cursor` | Cursor | Specialist | Cloud Agent and Bugbot on Cursor | `cursor[bot]` | — |
 
 ## Working together
 
-On open issues, Huan, ShipFail and Claude can mention one another to request
-work or return findings. [PR #3487](https://github.com/wechaty/wechaty/pull/3487)
-proposes accepting those requests from Cursor, Codex and Copilot too.
+Huan, ShipFail and Claude accept peer requests on open issues. The
+[peer authorization rules](../.github/agents/authorize.ts) determine which
+senders qualify. [#3487](https://github.com/wechaty/wechaty/pull/3487) covers
+inbound requests from Cursor, Codex and the Copilot coding agent. GitHub
+reports the login `Copilot` for both `copilot-swe-agent` and
+`copilot-pull-request-reviewer`. Only the coding agent's ID qualifies under #3487.
 
 Each provider controls how its agent wakes up. In [the Cursor trial](https://github.com/wechaty/wechaty/issues/3486#issuecomment-7806382321),
 a human could start a comment with `@cursor`. A bot doing the same got no reply.

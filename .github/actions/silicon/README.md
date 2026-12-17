@@ -61,9 +61,11 @@ Git, gh and MCP default to the source installation. For another owner, use
 [Installation setup](installations.ts) masks each additional token. If discovery
 fails, previously provisioned owners remain available. Missing owners fail
 without falling back to source credentials. The signing key stays out of the
-agent environment. Cleanup revokes additional tokens and deletes their files.
-The token action revokes the source token after the job. Interrupted cleanup
-can leave tokens valid until expiry.
+agent environment. The agent can read all its own token files. The selector
+provides convenience only. Setup skips duplicate owners and attempts immediate
+revocation when storage fails. Cleanup attempts every remaining revocation
+and removes temporary files. The token action revokes the source token after
+the job. Check Actions warnings for credentials that may remain valid until expiry.
 
 ## Verify and recover
 
