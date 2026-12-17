@@ -274,7 +274,11 @@ const bots = {
   huan: { type: 'Bot', login: 'huan[bot]', id: 360579530 },
   claude: { type: 'Bot', login: 'claude[bot]', id: 209825114 },
   shipfail: { type: 'Bot', login: 'shipfail[bot]', id: 360028649 },
+  cursor: { type: 'Bot', login: 'cursor[bot]', id: 206951365 },
+  codex: { type: 'Bot', login: 'chatgpt-codex-connector[bot]', id: 199175422 },
+  copilot: { type: 'Bot', login: 'Copilot', id: 198982749 },
 }
+const localTargets = ['huan', 'claude', 'shipfail']
 
 function publication(id, user, body) {
   return { id, user, body, html_url: 'https://github.com/owner/repo/issues/1#issuecomment-' + id }
@@ -292,10 +296,11 @@ function peerRequest(target, source) {
 
 for (const [name, sender] of Object.entries(bots)) {
   for (const target of Object.keys(bots)) {
+    const expected = localTargets.includes(target) && name !== target ? 'true' : undefined
     test('B01 ' + name + ' to ' + target + ' without a human assignment', async () => {
       const f = peerRequest(target, publication(1, sender, 'Please check, @' + target))
       await authorize(f.args)
-      assert.equal(f.output.authorized, name === target ? undefined : 'true')
+      assert.equal(f.output.authorized, expected)
       assert.deepEqual(f.checked, [])
     })
   }
@@ -329,6 +334,9 @@ test('reject unverified peers, reruns and invalid events', async () => {
     a => { a.context.payload.issue.state = 'closed' },
     a => { a.context.payload.sender = { ...bots.huan, id: 123 } },
     a => { a.context.payload.sender = { ...bots.huan, login: 'other[bot]' } },
+    a => { a.context.payload.sender = { ...bots.cursor, id: 123 }; a.context.payload.comment.user = { ...bots.cursor, id: 123 }; a.context.actor = 'cursor[bot]'; a.env.GITHUB_TRIGGERING_ACTOR = 'cursor[bot]' },
+    a => { a.context.payload.sender = { ...bots.codex, login: 'codex[bot]' }; a.context.payload.comment.user = { ...bots.codex, login: 'codex[bot]' }; a.context.actor = 'codex[bot]'; a.env.GITHUB_TRIGGERING_ACTOR = 'codex[bot]' },
+    a => { a.context.payload.sender = { ...bots.copilot, id: 175728472 }; a.context.payload.comment.user = { ...bots.copilot, id: 175728472 }; a.context.actor = 'Copilot'; a.env.GITHUB_TRIGGERING_ACTOR = 'Copilot' },
     a => { a.context.payload.comment.user = bots.shipfail },
     a => { a.context.payload.comment.body = '@claude-other' },
   ]) {
@@ -337,4 +345,18 @@ test('reject unverified peers, reruns and invalid events', async () => {
     await authorize(f.args)
     assert.deepEqual(f.output, {}, String(change))
   }
+})
+
+test('User account codex cannot bypass collaborator check as peer bot', async () => {
+  const userCodex = { type: 'User', login: 'codex', id: 267193182 }
+  const f = fixture('issue_comment', {
+    issueOnly: true,
+    source: publication(1, userCodex, '@huan check'),
+    payload: { action: 'created', sender: userCodex },
+    env: { GITHUB_TRIGGERING_ACTOR: 'codex' },
+    denied: 'codex',
+  })
+  f.args.context.actor = 'codex'
+  await assert.rejects(authorize(f.args), /write permission/)
+  assert.deepEqual(f.output, {})
 })

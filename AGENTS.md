@@ -70,7 +70,22 @@ Treat source comments as maintained architectural and behavioral contracts for f
 - **AI Agent Org:**
   - **AI Co-Founder (`Huanˢⁱ ⚡`):** Arbitrates cross-agent disagreements and holds final `REQUEST_CHANGES` veto authority.
   - **Core Engineers (`Claude`, `GitHub Copilot`):** Share `APPROVE` authority alongside `Huanˢⁱ ⚡`; 1 approval satisfies the merge gate alongside CI.
-  - **Specialists (`Cursor Bugbot`, `Codex`, `Grok`, `ShipFailˢⁱ ⚡`):** Surface bug and security findings for author triage.
+  - **Specialists (`Cursor`, `Cursor Bugbot`, `Codex`, `Grok`, `ShipFailˢⁱ ⚡`):** Surface bug and security findings for author triage.
+  - **Roster & Supported Surfaces:**
+
+    | Agent | Role | Mention | GitHub `login` (Bot ID) | Supported Surfaces |
+    | --- | --- | --- | --- | --- |
+    | `Huanˢⁱ ⚡` | AI Co-Founder | `@huan` | `huan[bot]` (`360579530`) | Issues (human + verified peer bots) & PRs |
+    | `Claude` | Core Engineer | `@claude` | `claude[bot]` (`209825114`) | Issues (human + verified peer bots) & PRs |
+    | `ShipFailˢⁱ ⚡` | Specialist | `@shipfail` | `shipfail[bot]` (`360028649`) | Issues (human + verified peer bots) & PRs |
+    | `Cursor` | Specialist | `@cursor` | `cursor[bot]` (`206951365`) | Issues & PRs (`@cursor` must be the first token from a human; bot-authored comments do not trigger it; inbound issue comments can summon local peers) |
+    | `Cursor Bugbot` | Specialist | — | `cursor[bot]` (`206951365`) | Automatic PR review only (not an issue participant) |
+    | `Codex` | Specialist | `@codex` | `chatgpt-codex-connector[bot]` (`199175422`) | PR reviews (`@codex review` / `@codex security review`); inbound issue peer allowlisted, but the GitHub App does not trigger on issue comments (`#3486`) |
+    | `GitHub Copilot` | Core Engineer | `@copilot` | `Copilot` (`198982749` SWE / `175728472` PR reviewer) | PRs & issue assignment (`Assign to Copilot`, opens a draft PR; ignores unassigned `@copilot` issue comments); inbound issue peer allowlisted |
+    | `Grok` | Specialist | — | — | External / not wired to a GitHub App or workflow |
+
+  - **Cursor first-token rule:** Whenever summoning Cursor (alone or with others), `@cursor` MUST be the very first token of the comment, ahead of any `> By ...` byline or other `@mention` (and note `cursor[bot]` ignores bot-authored `@cursor` comments).
+  - **Full-team dispatch:** When asked for "all AI agents", summon every issue-summonable agent on the roster and explicitly note any non-issue-summonable agents (`Codex` PR-only, `GitHub Copilot` assignment-to-PR only, `Cursor Bugbot` PR-only, `Grok` unwired) instead of silently omitting them.
 - **Max-privileged Silicon Huan:** `Huanˢⁱ ⚡` operates with maximum repository privileges on maintainer-triggered runs.
 - **Canonical agent identity:** Every Wechaty-managed GitHub App agent MUST use its App’s exact `name` for display and attribution, preserving case, spacing, Unicode and symbols. Derive the registry key, `@mention`, bot login, managed workflow filename and AgentFS namespace from the App’s `slug`. Keep role, engine, model and provider separate. Verify both fields via `GET /apps/{app_slug}` when registering or updating an agent (RFC #3435). For external Apps, record the verified App identity separately from product labels and vendor-controlled triggers.
 - **Silicon agents:** `@huan` and `@shipfail` share engineering instructions and use their own repository-scoped App grants and AgentFS directories. Only Huanˢⁱ ⚡ holds the co-founder role.
