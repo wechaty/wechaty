@@ -52,6 +52,12 @@ Each fixture tests for a correction from Misaligned to Aligned. The suite alone 
 
 On the default branch, a maintainer can use **Actions → KDT → Run workflow**. Only select the OAuth option after verifying subscription access and zero incremental cost. The [smoke script](bin/claude-smoke.ts) then sends one fixed prompt with `CLAUDE_CODE_OAUTH_TOKEN` and the `sonnet` alias. It requires one complete turn returning exactly `KDT_SMOKE_OK`. No suite text or judge labels are sent. A pass checks connectivity and reply handling only. Live judging still requires separate qualification.
 
+## Qualify one Claude Code pair
+
+For the separately authorized Phase 4 experiment in [RFC 3475](https://github.com/wechaty/wechaty/issues/3475), verify included subscription quota first. On `main`, select only **phase4** in a fresh manual KDT dispatch. Selecting both options or rerunning a subscription job fails before login.
+
+The [qualification script](bin/claude-qualify.ts) runs only “Store agent instructions” from [Prefer natural language](suites/prefer-natural-language.kdt.md). It allows up to four CLI launches with the same Sonnet alias. The CLI can retry requests internally. The public job log records the reported model, both recommendations and both blinded verdicts for manual review. A complete comparison can pass even when the rule makes no difference or causes harm. Invalid replies or inconsistent model IDs fail qualification. The ordinary CLI stays disabled.
+
 ## Request an installed agent
 
 **Live execution is currently unavailable for all four adapters.** Under [RFC 3475 §3](https://github.com/wechaty/wechaty/issues/3475#3-discovery-and-invocation), these commands validate the Markdown and return `Unrun` (exit 2) before reading any login or launching Git or an agent. There is no bypass flag. A separate authorized check must verify isolation, effective settings and complete replies for the installed CLI contract before a reviewed change enables it. The table describes the candidate invocations exercised with stand-ins.

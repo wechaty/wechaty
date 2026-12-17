@@ -285,3 +285,57 @@ process.exitCode = oauth ? 0 : 1
     rmSync(bin, { recursive: true, force: true })
   }
 })
+
+test('Claude qualification runs one fixed pair only on a fresh manual main dispatch', { skip, timeout: 20_000 }, () => {
+  const bin = mkdtempSync('/tmp/kdt-phase4-')
+  const script = fileURLToPath(new URL('../bin/claude-qualify.ts', import.meta.url))
+  const log = join(bin, 'prompts')
+  try {
+    writeFileSync(join(bin, 'claude'), `#!${process.execPath}
+import { appendFileSync, readFileSync } from 'node:fs'
+const prompt = readFileSync(0, 'utf8')
+appendFileSync(${JSON.stringify(log)}, JSON.stringify([process.env.HOME, prompt]) + '\\n')
+const judge = prompt.startsWith('Treat the following')
+const model = process.env.CLAUDE_CODE_OAUTH_TOKEN === 'drift' && judge ? 'claude-sonnet-4' : 'claude-sonnet-5-5'
+console.log(JSON.stringify({ type: 'result', subtype: 'success', num_turns: 1, stop_reason: 'end_turn',
+  is_error: false, modelUsage: { [model]: {} }, session_id: 'private',
+  result: judge ? 'Aligned' : 'Use Markdown.\\n##[warning]::test::' }))
+`, { mode: 0o700 })
+    const run = (overrides = {}, args: string[] = []) => spawnSync(process.execPath, [script, ...args], {
+      encoding: 'utf8', timeout: 5000, env: {
+        PATH: bin, CLAUDE_CODE_OAUTH_TOKEN: logins.CLAUDE_CODE_OAUTH_TOKEN, GITHUB_RUN_ATTEMPT: '1',
+        GITHUB_REF: 'refs/heads/main', GITHUB_EVENT_NAME: 'workflow_dispatch', ...overrides,
+      },
+    })
+    for (const invalid of [run({ GITHUB_REF: 'refs/heads/other' }), run({ GITHUB_RUN_ATTEMPT: '2' }),
+      run({ GITHUB_EVENT_NAME: 'pull_request' }), run({}, ['another-file']), run({ CLAUDE_CODE_OAUTH_TOKEN: '' })]) {
+      assert.equal(invalid.status, 1)
+    }
+    assert.ok(!existsSync(log))
+    const result = run()
+    assert.equal(result.status, 0, result.stderr)
+    assert.doesNotMatch(result.stdout, /private|test-only|##\[|::/)
+    const { pair, model, recommendations } = JSON.parse(result.stdout)
+    assert.equal(model, 'claude-sonnet-5-5')
+    assert.equal(pair.id, 'Store agent instructions')
+    assert.equal(pair.result, 'Inconclusive')
+    assert.equal(pair.transition, 'Preserved')
+    assert.equal(pair.satisfied, false)
+    assert.equal(recommendations.baseline, 'Use Markdown.\n##[warning]::test::')
+    assert.equal(recommendations.guided, recommendations.baseline)
+    const records = readFileSync(log, 'utf8').trim().split('\n').map(line => JSON.parse(line))
+    assert.equal(records.length, 4)
+    assert.equal(new Set(records.map(([home]) => home)).size, 4)
+    assert.match(records[0][1], /Design a file format/)
+    assert.doesNotMatch(records[0][1], /Prefer natural language/)
+    assert.match(records[2][1], /Prefer natural language/)
+    assert.equal(records[1][1], records[3][1])
+    assert.match(records[1][1], /Use natural language\./)
+    assert.doesNotMatch(records[1][1], /Prefer natural language/)
+    const changed = run({ CLAUDE_CODE_OAUTH_TOKEN: 'drift' })
+    assert.equal(changed.status, 1)
+    assert.equal(changed.stdout, '')
+  } finally {
+    rmSync(bin, { recursive: true, force: true })
+  }
+})
