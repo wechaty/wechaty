@@ -7,6 +7,8 @@ Verified 2026-12-11 (`95e73dca`). Canonical architecture: `docs/silicon-huan.md`
 ## Identity & launcher invariants
 
 - **App identity:** `huan[bot]` (user ID `360579530`); workflow `.github/workflows/silicon-huan.yml` invokes composite action `.github/actions/silicon` exclusively from `default_branch` (`persist-credentials: false`).
+- **Wechaty App (`50159`, `2026-12-17`):** `GET /apps/wechaty` verified slug `wechaty`, display `Wechatyˢⁱ ⚡`, client `Iv1.de64dfe61cdca062`, bot `wechaty[bot]` (`59394408`). Holds `environments: write` and `secrets: write` (among other grants), and lacks `workflows: write` as of `2026-12-17T16:57:53Z`.
+- **GitHub Actions Secrets timing & App permissions (`2026-12-17`):** Repository/organization secrets are read when a workflow run is **queued**, whereas **environment** secrets are read when the job referencing the environment **starts** (required for rotating secrets serialized via `concurrency`). Updating environment secrets (`PUT /repos/{owner}/{repo}/environments/{env}/secrets/{name}` / `gh secret set --env`) requires **`environments: write`**, not `secrets: write`.
 - **Authorization (`.github/agents/authorize.ts`):**
   - Accepts human collaborators (`admin`/`maintain`/`write`) via literal `@huan` mention with username boundaries (`hasMention`), or `workflow_dispatch`, or automatic `pull_request` events from same-repo non-draft PRs authored by humans or trusted bots (`claude[bot]`, `chatgpt-codex-connector[bot]`, `copilot-swe-agent[bot]`).
   - Reruns (`GITHUB_RUN_ATTEMPT !== '1'`) require a human triggering actor with write access even when the original PR event was bot-authored.
