@@ -13,14 +13,16 @@ if [[ "${ENGINE:-antigravity}" == muse ]]; then
   unset ANTIGRAVITY_AUTH_JSON
   role='Specialist'
 fi
-cat "$ACTION_PATH/../../agents/PROMPT.md" > "$private_dir/prompt.md"
-printf '\nIdentity: %s\nMention: %s\nRole: %s\nMode: %s\nTarget: %s\nRequest: %s\nOriginal HEAD: %s\nOriginal BASE: %s\nTask/focus: %s\nAdditional trusted policy: %s\n' \
-  "$AGENT_NAME" "$AGENT_MENTION" "$role" "$MODE" "$TARGET_URL" "$REQUEST_URL" "$HEAD_SHA" "$BASE_SHA" "$TASK" "$EXTRA_PROMPT" >> "$private_dir/prompt.md"
-printf '\nExecution: %s/%s/actions/runs/%s/attempts/%s\n' \
-  "${GITHUB_SERVER_URL:-https://github.com}" "$GITHUB_REPOSITORY" "${GITHUB_RUN_ID:-}" "${GITHUB_RUN_ATTEMPT:-}" >> "$private_dir/prompt.md"
-cat >> "$private_dir/prompt.md" <<'SILICON'
+{
+  cat "$ACTION_PATH/../../agents/PROMPT.md"
+  printf '\nIdentity: %s\nMention: %s\nRole: %s\nMode: %s\nTarget: %s\nRequest: %s\nOriginal HEAD: %s\nOriginal BASE: %s\nTask/focus: %s\nAdditional trusted policy: %s\n' \
+    "$AGENT_NAME" "$AGENT_MENTION" "$role" "$MODE" "$TARGET_URL" "$REQUEST_URL" "$HEAD_SHA" "$BASE_SHA" "$TASK" "$EXTRA_PROMPT"
+  printf '\nExecution: %s/%s/actions/runs/%s/attempts/%s\n' \
+    "${GITHUB_SERVER_URL:-https://github.com}" "$GITHUB_REPOSITORY" "${GITHUB_RUN_ID:-}" "${GITHUB_RUN_ATTEMPT:-}"
+  cat <<'SILICON'
 Follow the assignment across repositories and organizations. GitHub CLI and MCP default to the originating owner's installation. For another owner, run `silicon-owner OWNER gh ...` or `silicon-owner OWNER git ...` with the target repository specified.
 SILICON
+} > "$private_dir/prompt.md"
 case "${ENGINE:-antigravity}" in
   muse)
     # Export only the tool environment. Keep credentials out of argv.
