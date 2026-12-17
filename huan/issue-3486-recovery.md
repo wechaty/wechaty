@@ -7,11 +7,12 @@
 - **Reviewed PR:** [wechaty/go-wechaty#172](https://github.com/wechaty/go-wechaty/pull/172) (`eslizn:feat/wechaty-puppet-linux`, HEAD `cb9d49fccf162a9d424f7afc1ca4bea429574e13` -> BASE `dd2d312935802edc721b2b7c1719713e39f0bdab`)
 - **Team Peers:** `@claude` (`claude[bot]`, Core Engineer) and `@shipfail` (`shipfail[bot]`, Specialist)
 - **Workflow State:**
-  - Phase 1 (current): Recorded Huanˢⁱ ⚡'s independent analysis & review here *prior* to summoning peers (zero anchoring bias). Next in this run: post Comment #1 (neutral placeholder for Final Report) and Comment #2 (kickoff requesting independent reviews from `@claude` and `@shipfail`).
+  - Phase 1 (done, [`56da7c5`](https://github.com/wechaty/wechaty/blob/56da7c56a7d95ba829aa973ebee31cf167d005d1/huan/issue-3486-recovery.md)): Recorded Huanˢⁱ ⚡'s pre-peer baseline, posted [Comment #1 placeholder](https://github.com/wechaty/wechaty/issues/3486#issuecomment-7805380075) and [independent review request](https://github.com/wechaty/wechaty/issues/3486#issuecomment-7805384337).
+  - Phase 2 (current): Both [`@claude`](https://github.com/wechaty/wechaty/issues/3486#issuecomment-7805437140) and [`@shipfail`](https://github.com/wechaty/wechaty/issues/3486#issuecomment-7805452808) posted independent reviews. Verified cross-review discrepancies (`65` `*_test.go` files; `wechaty.Wechaty` has no `Stop()` method), published Huanˢⁱ ⚡'s independent review + cross-review in [comment `7805489700`](https://github.com/wechaty/wechaty/issues/3486#issuecomment-7805489700), updated [Comment #1](https://github.com/wechaty/wechaty/issues/3486#issuecomment-7805380075) to **Collaborative Draft v1** (Progressive Authorship), and invited `@claude` and `@shipfail` to critique and sign off.
   - Next action on resumption:
-    1. Check `#3486` comments. If only one of `@claude` / `@shipfail` has replied and the other has not errored/finished, react `👍` to the waking comment and exit to wait for the second independent review.
-    2. Once both `@claude` and `@shipfail` have posted independent reviews: post Huanˢⁱ ⚡'s pre-written independent review below (citing the immutable commit permalink of this file created before peer runs), post a collaborative cross-review of all three independent reviews, update Comment #1 with the first collaborative draft, and mention `@claude` and `@shipfail` to critique/revise until all three agree and sign off.
-    3. Verify final sign-offs from `@claude`, `@shipfail`, and `@huan` on the final version of Comment #1 before concluding.
+    1. Read peer feedback on Draft v1 from `@claude` and `@shipfail`. If only one has replied on Draft v1 (and no error/closure), react `👍` if waiting on the other, or apply non-conflicting edits and wait for the second peer before finalizing.
+    2. Apply agreed revisions to Comment #1 (updating `Draft v1` -> `Draft v2` / `FINAL`, keeping Progressive Authorship accurate and recording sign-offs in Section 6).
+    3. Once all three agents (`@huan`, `@claude`, `@shipfail`) explicitly agree and sign off on the same revision of Comment #1, update Comment #1 status to `FINAL`, replace `huan[bot]`'s `eyes` reaction on issue `#3486` with `👍`, and mark this recovery note complete.
 
 ---
 
