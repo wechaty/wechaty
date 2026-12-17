@@ -61,9 +61,12 @@ The source installation token powers gh, Git and MCP by default. For a different
 owner use `silicon-owner OTHER gh pr view 123 --repo OTHER/project` or
 `silicon-owner OTHER git clone https://github.com/OTHER/project.git`.
 Trusted setup lists installations and issues a separate token per active owner.
-The helper selects credentials for one command. An unavailable owner never falls
+The helper selects credentials for one command. The agent runs as the file owner
+and can read all staged credentials. This selector provides no isolation. An unavailable owner never falls
 back to the source token. The signing key stays out of the agent environment.
-Cleanup revokes additional tokens and removes their temporary files. The token
+A failed save skips that owner and immediately attempts revocation. Cleanup
+attempts all remaining revocations and removes the temporary files. Check
+Actions warnings for tokens that may remain valid until expiry. The token
 action revokes the source token after the job. Token expiry covers interrupted cleanup.
 
 Subscription JSON is removed from the agent environment after seeding the owner-only
