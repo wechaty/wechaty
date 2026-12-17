@@ -146,7 +146,6 @@ runs:
       continue-on-error: true
       uses: actions/github-script@v8
       env:
-        ACTION_PATH: ${{ github.action_path }}
         AGENT_NAME: ${{ steps.identity.outputs.name }}
         EYES: ${{ steps.ack.outputs.eyes }}
         APP_SLUG: ${{ steps.app-token.outputs.app-slug }}
@@ -155,8 +154,14 @@ runs:
       with:
         github-token: ${{ steps.app-token.outputs.token }}
         script: |
-          const { pathToFileURL } = await import('node:url')
-          const { failureNotice } = await import(pathToFileURL(`${process.env.ACTION_PATH}/../../agents/failure.ts`).href)
+          const { stripTypeScriptTypes } = await import('node:module')
+          const loadTrusted = async (path) => {
+            const { data } = await github.rest.repos.getContent({ ...context.repo, path, ref: context.payload.repository.default_branch })
+            if (data.type !== 'file' || data.encoding !== 'base64') throw new Error(`Trusted helper unavailable: ${path}`)
+            const js = stripTypeScriptTypes(Buffer.from(data.content, 'base64').toString('utf8'))
+            return import('data:text/javascript;base64,' + Buffer.from(js).toString('base64'))
+          }
+          const { failureNotice } = await loadTrusted('.github/agents/failure.ts')
           const target = new URL(process.env.TARGET_URL)
           const prefix = '/' + context.repo.owner + '/' + context.repo.repo + '/'
           if (target.origin !== 'https://github.com' || !target.pathname.startsWith(prefix)) throw new Error('Invalid failure target')
@@ -166,7 +171,7 @@ runs:
           const body = failureNotice(process.env.AGENT_NAME, process.env.FAILURE_STAGE, execution)
           const { data } = await github.rest.issues.createComment({ ...context.repo, issue_number: Number(match[1]), body })
           if (!process.env.EYES || data.body !== body || data.user?.login !== process.env.APP_SLUG + '[bot]') return
-          const { reactionRoute } = await import(pathToFileURL(`${process.env.ACTION_PATH}/../../agents/acknowledge.ts`).href)
+          const { reactionRoute } = await loadTrusted('.github/agents/acknowledge.ts')
           const route = reactionRoute(context.eventName, context.payload)
           if (!route || !/^[1-9][0-9]*$/.test(process.env.EYES)) return
           try {

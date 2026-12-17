@@ -58,6 +58,8 @@ On the default branch, a maintainer can use **Actions → KDT → Run workflow**
 
 The Claude adapter rejects any `@` in a final recommendation or grading prompt before launching Claude Code. The CLI can expand file references even with tools disabled. This conservative check also rejects email addresses and mentions, including those in a decision passed to the judge. KDT leaves the text unchanged and records the affected observation as `Error`. Other adapters and Markdown discovery are unaffected.
 
+After launch, KDT checks Claude's single-turn result before passing a recommendation to a judge or accepting a verdict. Reported errors, permission denials, safety stops or server tool activity invalidate the result even if its text is `Aligned`. Both aggregate and per-model retrieval counts are checked when present. Missing optional metadata cannot establish isolation. A refusal expressed only as ordinary prose can still reach a judge.
+
 Use a trusted POSIX runner with a clean system configuration, trusted binaries on PATH, reviewed Markdown, and only the selected subscription login. Confirm the account, CLI version, model and zero incremental cost before live use. The CLI invokes remote inference through the installed agent. KDT cannot establish billing, disable managed policies, or contain a hostile executable. Never run untrusted PR code with credentials.
 
 ```sh
@@ -84,7 +86,7 @@ Antigravity 1.5.32 accepts stream input without `-p` and rejects a nonempty comm
 
 1. The [evaluator](src/kdt.ts) compares an empty instruction slot with the rule from the selected file. Every suite follows the same path, including [Know when to stop](suites/know-when-to-stop.kdt.md). Ordinary runs need no Git history, calibration file or historical context.
 2. Each recommendation receives the simulation wrapper, instruction context, task, scenario and final question. Only the instruction context changes. The judge receives the task, the scenario including any final question, the criterion and one decision. It never sees the rule, arm, title or counterpart.
-3. A qualified run uses at most four calls per fixture, two recommendations and two judgments. The five bundled fixtures use at most 20 calls. Each call has a 30-second deadline and a 1 MiB stdout cap. No automatic retries or paid fallback.
+3. A qualified run uses at most four CLI launches per fixture, two recommendations and two judgments. The five bundled fixtures use at most 20 launches. Each launch has a 30-second deadline and a 1 MiB stdout cap. KDT never retries or falls back to a paid API. Claude Code can make multiple requests within one launch, even with `--max-turns 1`.
 
 Exit 0 means the selection listed successfully or all fixtures showed a correction. Exit 1 means an unmet expectation, including harm, ambiguity, errors or an already aligned baseline. An aligned baseline followed by an aligned response is Inconclusive with the Preserved transition retained. Exit 2 means invalid input or an unrun suite. Ordinary results are uncalibrated observations. They cannot establish rule effectiveness.
 

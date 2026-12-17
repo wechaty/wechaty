@@ -49,7 +49,7 @@ with write access can change the workflow definition. Automatic events filter fo
 - **Automatic PR reviews** (`pull_request` `opened`, `reopened`, `ready_for_review`, `synchronize`): independent of peer mentions and requiring no `@mention`, running in `review` mode only on open, non-draft, same-repository PRs whose revisions still match the event on attempt 1. Authorization permits human collaborators (`write`/`maintain`/`admin`) or explicitly trusted engineering Apps (`claude[bot]`, `chatgpt-codex-connector[bot]`, `copilot-swe-agent[bot]`, and the counterpart Silicon App—never the workflow's own App). Named automatic-event bot identities are exempt from human collaborator checks on attempt 1, whereas any human `sender`, `actor`, `GITHUB_TRIGGERING_ACTOR`, or PR author—and any rerun (`GITHUB_RUN_ATTEMPT !== '1'`)—still requires human `write`/`maintain`/`admin` authorization.
 
 Do not add PR checkout, dependency installation or test execution to this job.
-All paths, scripts and prompt come from trusted code.
+All paths, scripts and prompt come from trusted code. After the agent runs, the failure reporter fetches `failure.ts` and `acknowledge.ts` from the repository’s default branch through the GitHub API.
 Missing identities or permission API failures cannot publish authorization outputs.
 
 All authorized runs inherit the existing App installation grants, scoped to this repository. This intentionally broadens automatic review authority; actual grants must be measured, and prompt policy is not isolation. The App private key is absent from the agent environment, prompt,
