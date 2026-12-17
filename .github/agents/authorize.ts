@@ -2,17 +2,22 @@
  * Authorize human requests, peer mentions and automatic reviews for the three agent workflows.
  * Resolve GitHub targets and revisions before credential setup. Agents interpret the task.
  */
-// #3393 pilot. GitHub bot user IDs (not App IDs), verified on #3435.
-const peers = new Map([
-  ['@huan', 360579530], ['@shipfail', 360028649], ['@claude', 209825114],
-])
+// #3393 pilot + #3486 external peer expansion. GitHub bot user IDs (not App IDs), verified via GitHub API.
+// Local workflows accept mentions for @huan, @shipfail, and @claude; verified external peers may summon them on open issues.
+const localPeers = new Set(['@huan', '@shipfail', '@claude'])
+const peerSenders = [
+  { mention: '@huan', login: 'huan[bot]', id: 360579530 },
+  { mention: '@shipfail', login: 'shipfail[bot]', id: 360028649 },
+  { mention: '@claude', login: 'claude[bot]', id: 209825114 },
+  { mention: '@cursor', login: 'cursor[bot]', id: 206951365 },
+  { mention: '@codex', login: 'chatgpt-codex-connector[bot]', id: 199175422 },
+  { mention: '@copilot', login: 'Copilot', id: 198982749 },
+] as const
 
 /** Return the canonical mention only when the bot's login and numeric user ID both match. */
 function peerMention(user) {
   if (user?.type !== 'Bot') return
-  for (const [mention, id] of peers) {
-    if (user.id === id && user.login === mention.slice(1) + '[bot]') return mention
-  }
+  return peerSenders.find(peer => user.id === peer.id && user.login === peer.login)?.mention
 }
 
 /** Publish execution context only after authorization. GitHub API failures propagate to the workflow. */
@@ -25,10 +30,10 @@ export async function authorize({ github, context, core, env }) {
   const source = p.comment ?? p.review ?? (context.eventName === 'issues' ? p.issue : undefined)
   if (source && !hasMention(source.body ?? '', mention)) return
   const peer = p.sender?.type === 'Bot' && !automatic
-  // Verified peers can address each other directly on open issues.
+  // Verified peers can address local workflows directly on open issues.
   if (peer) {
     const caller = peerMention(p.sender)
-    if (!caller || caller === mention || !peers.has(mention) || peerMention(p.comment?.user) !== caller ||
+    if (!caller || caller === mention || !localPeers.has(mention) || peerMention(p.comment?.user) !== caller ||
         context.eventName !== 'issue_comment' || p.action !== 'created' || !p.issue || p.issue.pull_request ||
         context.actor !== p.sender.login || env.GITHUB_TRIGGERING_ACTOR !== p.sender.login ||
         env.GITHUB_RUN_ATTEMPT !== '1') return
