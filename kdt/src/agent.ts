@@ -131,7 +131,7 @@ function cleanClaudeMetadata (reply: Record<string, unknown>): boolean {
 }
 
 /** Accept one successful turn. Diagnostics, failed turns and tool traces cannot become verdicts. */
-function answer (agent: Agent, output: string): string {
+function answer (agent: Agent, output: string, onClaudeModels?: (models: string[]) => void): string {
   if (agent === 'muse') return output.trim()
   const events = output.trim().split('\n').map(line => JSON.parse(line))
   const last = events.at(-1)
@@ -151,6 +151,7 @@ function answer (agent: Agent, output: string): string {
     if (replies.length === 1 && events.filter(e => e.type === 'turn.completed').length === 1) text = replies[0].item.text
   }
   if (typeof text !== 'string' || !text.trim()) throw new Error('Incomplete agent result')
+  if (agent === 'claude') onClaudeModels?.(Object.keys(last.modelUsage ?? {}))
   return text
 }
 
@@ -206,10 +207,12 @@ export function agentCompletion (name: string, model?: string): Complete | { rea
   return { reason: `${agent}: live execution unverified (RFC 3475 §3). No credentials read or processes started.` }
 }
 
-/** Process boundary for controlled stand-ins and the standalone Claude smoke. Never read a real login implicitly.
+/** Process boundary for controlled stand-ins and standalone Claude checks. Never read a real login implicitly.
  * Production selection belongs to agentCompletion, before any Git or agent process.
  */
-export function processAdapter (agent: Agent, model: string, credentials: NodeJS.ProcessEnv): Complete {
+export function processAdapter (
+  agent: Agent, model: string, credentials: NodeJS.ProcessEnv, onClaudeModels?: (models: string[]) => void,
+): Complete {
   const auth = login(agent, credentials)
   return async (prompt, signal) => {
     // Claude Code can expand @file before inference even with no tools. Check the
@@ -220,7 +223,7 @@ export function processAdapter (agent: Agent, model: string, credentials: NodeJS
     process.once('exit', cleanup)
     try {
       const output = await execute(request(agent, model, root, auth, prompt), signal)
-      const result = answer(agent, output)
+      const result = answer(agent, output, onClaudeModels)
       if (!result.trim()) throw new Error('Empty reply')
       return result
     } finally {
