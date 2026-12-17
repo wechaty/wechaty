@@ -1,97 +1,104 @@
-# Silicon repository action
+# Silicon action
 
-A composite launcher for RFC [#3281](https://github.com/wechaty/wechaty/issues/3281).
-The consumer owns events, runner, timeout, permissions and concurrency. This action
-owns authorization, installation credentials, tool setup and bounded
-execution. The agent owns engineering decisions, native reviews and communication.
-No verdict file, journal, deterministic publisher or metadata protocol exists in v2.
+[Huan](../../workflows/huan.yml) and [ShipFail](../../workflows/shipfail.yml)
+use this launcher. Each workflow owns its events, runner, timeout and queues.
+The action authorizes requests, prepares credentials and runs the selected engine.
+See [Silicon](../../../docs/silicon.md) for identities and roles.
 
-## Managed App registry
+## Setup
 
-[registry.ts](../../agents/registry.ts) records the verified public GitHub App fields and local engine assignment for each managed agent. The trusted runtime checks the client ID, token issuer slug, mention, engine and exact registered name before handing off the token. Execution and failure reporting use the reviewed name. Role and installation permissions remain separate.
+Install each GitHub App on the intended accounts and check its grants.
+Use disposable hosted Ubuntu runners. Keep the two Apps’ keys and subscription
+logins separate, including during rotation.
 
-When adding or renaming an App, compare `GET /apps/{app_slug}` with its pinned numeric ID and client ID. Update the snapshot, workflow and [ownership table](../../../docs/muse.md) together. Stage compatibility on the default branch before switching a live input. A slug change needs a reviewed routing and AgentFS migration. Run `npm ci` and `npm run test:silicon` for offline checks. Silicon CI also compares both profiles with GitHub. Failed lookups block verification and leave the checked-in snapshot intact.
+| Workflow | App key | Engine login |
+| --- | --- | --- |
+| `huan.yml` | `APP_PRIVATE_KEY_HUAN` | `ANTIGRAVITY_AUTH_JSON` |
+| `shipfail.yml` | `APP_PRIVATE_KEY_SHIPFAIL` | `MUSE_AUTH_JSON` in the protected `muse` environment |
 
-## Inputs
+Configure reviewers and deployment branches on the environment itself.
+Main-only rules can block PR runs. Upload the authorized Muse device login
+file unchanged. Never use a separate API key or paste credentials in an issue.
+Verify [provider terms](https://dev.meta.ai/legal/terms-of-service), renewal,
+quota and billing independently. A successful restore proves only that login worked.
 
-| Input | Contract |
-| --- | --- |
-| `app-client-id`, `app-private-key` | Existing repository installation; key used only by trusted token setup |
-| `engine` | Defaults to `antigravity`. Both engines share authorization for dispatch, human requests, peer mentions on open issues and automatic PR reviews. |
-| `antigravity-auth`, `muse-auth` | Pass only the selected engine's subscription login through its own input. |
-| `agent-name` | Defaults to Huanˢⁱ ⚡ |
-| `mention` | Match `@huan` or `@shipfail` anywhere with username boundaries. |
-| `prompt` | Optional trusted additional policy; never a substitute for authorization |
+[Action inputs](action.yml) select the engine, identity and subscription.
+[prepare.sh](prepare.sh) installs Antigravity from upstream or a pinned Muse
+binary and pulls the latest GitHub MCP image. [run.sh](run.sh) owns login,
+MCP configuration, timeouts and cleanup. Preserve its literal token reference
+when upgrading Muse and verify a real MCP read separately from CLI access.
 
-All authorized runs provision Node 26 and Deno v2 using standard setup actions. Runtime availability does not authorize execution of untrusted PR code.
-The action mints the source installation token immediately after authorization, before runtime
-and tool setup. It attempts an 👀 acknowledgment on issue/PR comments, inline review
-comments, issue bodies and automatic PR bodies using that token. Acknowledgment failure is nonblocking.
-The agent owns normal reaction changes. After GitHub confirms publication of an infrastructure failure notice by the expected bot, the launcher attempts to remove only that bot's recorded startup eyes. Missing reactions are harmless. Cancellation or publication failure can leave eyes behind. Submitted review bodies and manual
-dispatch have no startup reaction.
+## Changing an App
 
-Each authorized run installs the selected engine while pulling the latest GitHub MCP image.
-Antigravity follows upstream releases. [Muse](../../../docs/muse.md) pins its verified Linux binary and uses the `shipfail` App. Before either token reaches an agent, the action verifies its issuer slug against the mention and configured identity. A mismatch also suppresses failure publication. ShipFailˢⁱ ⚡ is a Specialist with `shipfail/` memory. Huanˢⁱ ⚡ retains its co-founder role, `huan` App and `huan/` memory.
-
-Actions use version tags as required by repository policy. The consumer's mention
-prefilter must match a changed `mention` input. Use only on ephemeral hosted Ubuntu.
+Compare `GET /apps/{app_slug}` with the [registry](../../agents/registry.ts).
+Update the registry, workflow inputs, mention filter and team listing together.
+Stage compatibility on the default branch before switching live inputs.
+A slug change also requires routing and AgentFS migration. CI checks the
+registered profiles against GitHub. The launcher checks the issuing App
+before handing over credentials or publishing a failure notice.
 
 ## Security boundary
 
-Check out the trusted default branch with `persist-credentials: false` before local
-`uses`. Automatic events use `pull_request` for same-repository PRs, including
-stacked PRs. GitHub reads the workflow definition from the PR merge ref; the
-checkout pins the local action to the default branch. Same-repository authors
-with write access can change the workflow definition. Automatic events filter forks, drafts and self-bot events before setup; `authorize.ts` enforces three distinct authorization paths across the Silicon workflows (`huan.yml`, `shipfail.yml`) and `claude.yml` (`interactive`; `claude.yml`'s `review` job uses its own workflow `if` filter):
+Check out the trusted default branch with `persist-credentials: false`.
+Same-repository PRs, including stacked PRs, use the workflow from the merge
+ref. Writers can change that workflow. Never check out or execute untrusted
+PR code, including dependency installation or tests, in a credentialed job.
 
-- **Human requests** (`issues`, `issue_comment`, `pull_request_review_comment`, `pull_request_review`, and `workflow_dispatch` on the default branch in Silicon workflows): human source author, event `actor`/`sender`, and `GITHUB_TRIGGERING_ACTOR` (including any rerun initiator) must be `User` accounts with `write`/`maintain`/`admin` collaborator permission. Mentions preserve natural-language intent (`interaction` mode) and do not grant fork access; fork PR reviews require an explicit maintainer `workflow_dispatch` in `review` mode (`mode=review` requires a PR).
-- **Peer mentions on open issues** (pilot added in #3476): the three verified peer Apps—`@huan` (`huan[bot]`, bot user ID `360579530`), `@shipfail` (`shipfail[bot]`, bot user ID `360028649`), and `@claude` (`claude[bot]`, bot user ID `209825114`)—can each invoke either of the other two (six directed pairs; self-invocation is rejected) via a newly created `issue_comment` on an open, non-PR issue whose body matches the target `@mention`. Authorization verifies both `sender` and `comment.user` against the registered bot login and numeric bot user ID, requires `context.actor` and `GITHUB_TRIGGERING_ACTOR` to match `sender.login`, requires `GITHUB_RUN_ATTEMPT === '1'` (reruns of peer-triggered runs are rejected), and re-checks via the Issues API that the issue is open and not a PR. Peer mentions run in `interaction` mode, skip human collaborator checks, and are never accepted on PR comments, inline review comments, submitted reviews, `issues` bodies, comment edits, closed issues, or from any other bot (such as `chatgpt-codex-connector[bot]` or `copilot-swe-agent[bot]`).
-- **Automatic PR reviews** (`pull_request` `opened`, `reopened`, `ready_for_review`, `synchronize`): independent of peer mentions and requiring no `@mention`, running in `review` mode only on open, non-draft, same-repository PRs whose revisions still match the event on attempt 1. Authorization permits human collaborators (`write`/`maintain`/`admin`) or explicitly trusted engineering Apps (`claude[bot]`, `chatgpt-codex-connector[bot]`, `copilot-swe-agent[bot]`, and the counterpart Silicon App—never the workflow's own App). Named automatic-event bot identities are exempt from human collaborator checks on attempt 1, whereas any human `sender`, `actor`, `GITHUB_TRIGGERING_ACTOR`, or PR author—and any rerun (`GITHUB_RUN_ATTEMPT !== '1'`)—still requires human `write`/`maintain`/`admin` authorization.
+[authorize.ts](../../agents/authorize.ts) checks human requests, peer mentions
+on open issues and automatic reviews. Fork PRs require explicit default-branch
+dispatch in `review` mode. Automatic reviews and requested work have separate
+queues per agent and target. Check the workflow filters when diagnosing a skip.
 
-Do not add PR checkout, dependency installation or test execution to this job.
-All paths, scripts and prompt come from trusted code. After the agent runs, the failure reporter fetches `failure.ts` and `acknowledge.ts` from the repository’s default branch through the GitHub API.
-Missing identities or permission API failures cannot publish authorization outputs.
+Every admitted run can exercise the full grants of the running App across
+its installations. Adding an account extends access on future runs, including
+peer requests and automatic reviews. Consider source repository writers and
+prompt injection before installing. The agent shares a runner with Docker,
+sudo and credential setup. Review instructions cannot isolate credentials.
 
-Every authorized run receives all grants across its own App installations, including
-peer requests and automatic reviews. Installing the App on another account extends
-access from this workflow on subsequent runs. Review the trust placed in source
-repository writers and workflow editors before installing. GitHub rules still apply.
-
-The source installation token powers gh, Git and MCP by default. For a different
-owner use `silicon-owner OTHER gh pr view 123 --repo OTHER/project` or
+Git, gh and MCP default to the source installation. For another owner, use
+`silicon-owner OTHER gh pr view 123 --repo OTHER/project` or
 `silicon-owner OTHER git clone https://github.com/OTHER/project.git`.
-Trusted setup lists installations and issues a separate token per active owner.
-The helper selects credentials for one command. An unavailable owner never falls
-back to the source token. The signing key stays out of the agent environment.
-Cleanup revokes additional tokens and removes their temporary files. The token
-action revokes the source token after the job. Token expiry covers interrupted cleanup.
+[Installation setup](installations.ts) masks each additional token. If discovery
+fails, previously provisioned owners remain available. Missing owners fail
+without falling back to source credentials. The signing key stays out of the
+agent environment. Cleanup revokes additional tokens and deletes their files.
+The token action revokes the source token after the job. Interrupted cleanup
+can leave tokens valid until expiry.
 
-Subscription JSON is removed from the agent environment after seeding the owner-only
-Antigravity session file. A private HOME keeps CLI/git configuration and session files disposable;
-normal exit, authentication failure and agent failure run cleanup. Timeouts bound
-processes; SIGKILL/runner loss can prevent traps. Raw session output is private and not uploaded. Native stream-json init/result metadata is projected to fixed status and numeric fields in public logs; process exit status is preserved. Model and reasoning effort use native Antigravity defaults. Public logs also count native event categories without exposing payloads. Native print timeout is omitted; the outer process and job limits remain. The App key bootstrap, unrestricted agent, sudo and Docker still share
-a runner: this is **not hostile-process isolation**. Prompt injection can exercise
-the combined grants of all installations. Native rules and human
-oversight remain necessary; do not imply that prompt policy enforces token scope.
-Untrusted PR code execution is forbidden for requested reviews too.
+## Verify and recover
 
-## Review and failure contract
+On a disposable issue, mention the agent or dispatch its workflow. Replace
+`NUMBER` with the issue number.
 
-The agent chooses the comparison and native verdict as the PR evolves.
-The agent retrieves its own review context using GitHub or git, and owns progress and review verification under AGENTS.md. The launcher supplies the initial revisions and visible execution link. A zero process exit does not establish that a review was published. There is no deterministic publication guard, reaction state machine, exactly-once guarantee, atomic freshness check or custom recovery system.
+```sh
+gh workflow run shipfail.yml -R wechaty/wechaty --ref main \
+  -f number=NUMBER -f mode=interaction \
+  -f task='Post one short test comment identifying yourself and the run. Verify its author. Make no other changes.'
+```
+
+Check the GitHub author, execution link and published result. The startup 👀
+signals acceptance. Manual dispatch and submitted review bodies have no startup
+reaction. For reviews, verify the native result under [AGENTS.md](../../../AGENTS.md).
+A successful process exit alone cannot establish publication.
+
+On failure, check the run and any failure notice. A Muse diagnostic is a hint.
+Verify the cause before retrying. Raw output and temporary login files stay
+private. Never cache or upload them. Rotate exposed credentials. To pause a
+workflow, run `gh workflow disable shipfail.yml -R wechaty/wechaty` with the
+appropriate filename. Cancel active jobs and pending deployments separately.
 
 ## Local checks
 
 ```sh
+npm ci
 npm run test:silicon
 npm run test:silicon:deno
-bash -n .github/actions/silicon/*.sh
+for file in .github/actions/silicon/*.sh; do bash -n "$file" || exit 1; done
 shellcheck .github/actions/silicon/*.sh
 ```
 
-Authorization tests use node:test and the GitHub API boundary in Node and Deno;
-they are included in the shared Chromium inventory. Subprocess integration tests
-use disposable fake executables to verify invocation, private credential handoff,
-nonzero exits and file cleanup. They do not prove live subscription login, actual token
-revocation, CLI/MCP compatibility, live review publication or cancellation behavior.
-See [cutover and live evaluation](../../../docs/silicon-huan.md).
+Offline tests use simulated credentials and tools. Verify real login, grants,
+revocation, review publication and cancellation on hosted runners.
+See [Huan rollout](https://github.com/wechaty/wechaty/issues/3281),
+[ShipFail trials](https://github.com/wechaty/wechaty/issues/3454) and
+[peer invocation](https://github.com/wechaty/wechaty/pull/3476) for background.

@@ -1,4 +1,4 @@
-# RFC 3454. See docs/muse.md for protected environment setup.
+# ShipFail (RFC 3454). See .github/actions/silicon/README.md for protected environment setup.
 name: ShipFailˢⁱ ⚡
 on:
   # Include stacked PRs. The job checks out the default branch, never the PR merge ref.
