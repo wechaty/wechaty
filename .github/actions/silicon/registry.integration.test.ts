@@ -7,7 +7,7 @@ import { identity, registry, resolveAgent, verifyMetadata } from '../../agents/r
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8')
 const action = load(read('action.yml'))
-const docs = read('../../../docs/muse.md')
+const docs = read('../../../docs/silicon.md')
 
 test('managed App IDs, slugs and clients are unique', () => {
   for (const field of ['id', 'slug', 'client_id'] as const) {
