@@ -47,7 +47,9 @@ PR code, including dependency installation or tests, in a credentialed job.
 [authorize.ts](../../agents/authorize.ts) checks human requests, peer mentions
 on open issues and automatic reviews. Fork PRs require explicit default-branch
 dispatch in `review` mode. Automatic reviews and requested work have separate
-queues per agent and target. Check the workflow filters when diagnosing a skip.
+queues per agent and target. Of the three workflows, only Claude's automatic
+review filter admits `cursor[bot]` as a PR event sender. A trusted sender may
+quote a mention that starts a run. Evaluate the actual request before acting.
 
 Every admitted run can exercise the full grants of the running App across
 its installations. Adding an account extends access on future runs, including

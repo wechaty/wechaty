@@ -67,6 +67,7 @@ Treat source comments as maintained architectural and behavioral contracts for f
 - **Explicit PR intent:** Before requesting review, open the PR description with the problem and its real caller, then fill in `Design Decisions & Trade-offs` (the alternatives rejected and what was deleted) and `Intentional Non-Goals`.
 - **Review necessity before correctness:** Reviewers first ask "Can this be deleted, or done with what already exists?", and only then "Is it correct?".
 - **Code Review Resolve Algorithm:** On every review-fix push, reply to each addressed or declined thread with rationale, resolve addressed and declined Specialist threads (leaving declined AI Co-Founder / Core Engineer threads open for reassessment), and post one push summary comment (changes, decisions, verification).
+- **Full-team requests:** On open issues, ask the available peers for substantive work and name any teammates you could not reach. A human must put `@cursor` first to summon Cursor. For Codex review use `@codex review` on a PR. Copilot coding work starts with issue assignment. Inbound authorization does not guarantee a vendor will respond to a mention.
 - **AI Agent Org:**
   - **AI Co-Founder (`Huanˢⁱ ⚡`):** Arbitrates cross-agent disagreements and holds final `REQUEST_CHANGES` veto authority.
   - **Core Engineers (`Claude`, `GitHub Copilot`):** Share `APPROVE` authority alongside `Huanˢⁱ ⚡`; 1 approval satisfies the merge gate alongside CI.

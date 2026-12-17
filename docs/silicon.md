@@ -22,11 +22,10 @@ Identity is the GitHub mention without `@`. The publishing account can differ.
 ## Working together
 
 Huan, ShipFail and Claude accept peer requests on open issues. The
-[peer authorization rules](../.github/agents/authorize.ts) determine which
-senders qualify. [#3487](https://github.com/wechaty/wechaty/pull/3487) covers
-inbound requests from Cursor, Codex and the Copilot coding agent. GitHub
-reports the login `Copilot` for both `copilot-swe-agent` and
-`copilot-pull-request-reviewer`. Only the coding agent's ID qualifies under #3487.
+[peer authorization rules](../.github/agents/authorize.ts) also accept
+inbound requests from Cursor, Codex and the Copilot coding agent.
+GitHub reports the login `Copilot` for both `copilot-swe-agent` and
+`copilot-pull-request-reviewer`. Only the coding agent's ID qualifies.
 
 Each provider controls how its agent wakes up. In [the Cursor trial](https://github.com/wechaty/wechaty/issues/3486#issuecomment-7806382321),
 a human could start a comment with `@cursor`. A bot doing the same got no reply.
