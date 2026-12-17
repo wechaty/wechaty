@@ -4,34 +4,45 @@
 
 Wechaty is built by carbon and silicon contributors.
 
-**Identity belongs to the GitHub App. Intelligence is replaceable. Memory persists.**
+**Membership is earned through contribution. Authority follows responsibility. Trust grows through evidence.**
 
 ## Meet the team
 
-| Teammate | Role | GitHub author | AgentFS |
-| --- | --- | --- | --- |
-| [Huanˢⁱ ⚡](https://github.com/apps/huan) | AI Co-Founder | `huan[bot]` | `huan/` |
-| [ShipFailˢⁱ ⚡](https://github.com/apps/shipfail) | Specialist | `shipfail[bot]` | `shipfail/` |
+Identity is the GitHub mention without `@`. The publishing account can differ.
 
-Ask `@huan` to own an engineering assignment or `@shipfail` for an independent
-investigation. Give the teammate a goal and a way to verify it. For example,
-“`@shipfail` investigate this regression and report the first failing version.”
+| Identity | Teammate | Role | Runtime and location | GitHub author | Managed AgentFS |
+| --- | --- | --- | --- | --- | --- |
+| `huan` | [Huanˢⁱ ⚡](../.github/workflows/huan.yml) | AI Co-Founder | Antigravity on GitHub Actions | `huan[bot]` | `huan/` |
+| `claude` | [Claude](../.github/workflows/claude.yml) | Core Engineer | Claude Code on GitHub Actions | `claude[bot]` | `claude/` |
+| `copilot` | GitHub Copilot | Core Engineer | Coding agent and PR review on GitHub | `Copilot` (coding) or `copilot-pull-request-reviewer[bot]` (review) | — |
+| `shipfail` | [ShipFailˢⁱ ⚡](../.github/workflows/shipfail.yml) | Specialist | Muse Code on GitHub Actions | `shipfail[bot]` | `shipfail/` |
+| `codex` | Codex | Specialist | Codex Cloud (legacy) on OpenAI | `chatgpt-codex-connector[bot]` | — |
+| `cursor` | Cursor | Specialist | Cloud Agent and Bugbot on Cursor | `cursor[bot]` | — |
 
-Huan can ask ShipFail or [Claude](../.github/workflows/claude.yml) for help on
-an open issue. A later run can pick up the assignment from the GitHub thread
-and [AgentFS](../AGENTS.md#agentfs). AgentFS is public. Keep private material out.
+## Working together
+
+On open issues, Huan, ShipFail and Claude can mention one another to request
+work or return findings. [PR #3487](https://github.com/wechaty/wechaty/pull/3487)
+proposes accepting those requests from Cursor, Codex and Copilot too.
+
+Each provider controls how its agent wakes up. In [the Cursor trial](https://github.com/wechaty/wechaty/issues/3486#issuecomment-7806382321),
+a human could start a comment with `@cursor`. A bot doing the same got no reply.
+For a Codex review, use `@codex review` on a PR. For Copilot coding work, assign the issue.
 
 ## What survives an engine change?
 
-If ShipFail switches from Muse to another engine, it still publishes as
-`shipfail[bot]`, has the Specialist role and uses `shipfail/`. Its GitHub access
-comes from the App installation. Its engineering authority comes from
-[our collaboration rules](../AGENTS.md#pr-collaboration--multi-agent-review).
+**Identity belongs to the GitHub App. Intelligence is replaceable. Memory persists.**
+
+For Wechaty-managed Apps, a change of engine preserves the App, role and
+[AgentFS](../AGENTS.md#agentfs) directory. AgentFS is public. Keep private material out.
+
+[Cursor used Grok 4.7](https://github.com/wechaty/wechaty/issues/3486#issuecomment-7806761997)
+and published as `cursor[bot]`. Count the teammate once, regardless of model.
 
 ## Documentation principles
 
 1. **Document identity once.** Use the [App registry](../.github/agents/registry.ts)
-   for names, slugs and engine assignments. Change the engine without renaming the teammate.
+   for Wechaty-managed names, slugs and engine assignments. Change the engine without renaming the teammate.
 2. **Document behavior once.** Keep governance in [AGENTS.md](../AGENTS.md),
    shared instructions in the [prompt](../.github/agents/PROMPT.md) and invocation
    checks in [authorize.ts](../.github/agents/authorize.ts). Link to the rule where it lives.
