@@ -90,7 +90,8 @@ export async function prepare(core: ActionsCore) {
   await mkdir(join(directory, 'tokens'))
   await provision(env.SOURCE_INSTALLATION!, () => appJWT(env.CLIENT_ID!, env.APP_KEY!), async (owner, token) => {
     core.setSecret(token)
-    const staging = join(directory, 'pending-' + owner)
+    // Cleanup scans this directory even after interruption. The selector rejects dots.
+    const staging = join(directory, 'tokens', '.pending-' + owner)
     await writeFile(staging, token, { mode: 0o600, flag: 'wx' })
     await rename(staging, join(directory, 'tokens', owner))
   }, core.warning)

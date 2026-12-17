@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { generateKeyPairSync } from 'node:crypto'
-import { existsSync, mkdirSync } from 'node:fs'
+import { existsSync, mkdirSync, rmdirSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
@@ -87,11 +87,11 @@ test('duplicate owners, a failed save and failed revocations leave other owners 
   const warn = message => warnings.push(message)
   try {
     await prepare({
-      setOutput: (_, value) => {
-        directory = value
-        mkdirSync(join(directory, 'pending-broken'))
+      setOutput: (_, value) => { directory = value },
+      setSecret: token => {
+        // Force rename to fail after staging a complete credential.
+        if (token === 'secret-3') mkdirSync(join(directory, 'tokens', 'broken'))
       },
-      setSecret: () => {},
       warning: warn,
       addPath: bin => { command = join(bin, 'silicon-owner') },
     })
@@ -99,14 +99,16 @@ test('duplicate owners, a failed save and failed revocations leave other owners 
     assert.deepEqual(deleted, ['Bearer secret-3'])
     const run = owner => execFileSync(command, [owner, 'printenv', 'GH_TOKEN'], { encoding: 'utf8', stdio: 'pipe' })
     assert.equal(run('first'), 'secret-2\n')
+    rmdirSync(join(directory, 'tokens', 'broken'))
     assert.throws(() => run('broken'))
+    assert.throws(() => run('.pending-broken'))
     assert.equal(run('last'), 'secret-4\n')
   } finally {
     if (directory) await revoke(directory, warn)
   }
   assert.equal(existsSync(directory), false)
-  assert.deepEqual(deleted.sort(), ['Bearer secret-2', 'Bearer secret-3', 'Bearer secret-4'])
-  assert.equal(warnings.filter(message => message.includes('revocation')).length, 2)
+  assert.deepEqual(deleted.sort(), ['Bearer secret-2', 'Bearer secret-3', 'Bearer secret-3', 'Bearer secret-4'])
+  assert.equal(warnings.filter(message => message.includes('revocation')).length, 3)
   assert.match(warnings.join(' '), /installation 3/)
   assert.doesNotMatch(warnings.join(' '), /secret-/)
 })
