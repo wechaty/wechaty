@@ -5,7 +5,7 @@ inputs:
     description: Repository GitHub App client ID
     required: true
   app-private-key:
-    description: App key used only by the token action, never the agent
+    description: App key used only during token setup
     required: true
   engine:
     description: antigravity or muse
@@ -48,8 +48,7 @@ runs:
         client-id: ${{ inputs.app-client-id }}
         private-key: ${{ inputs.app-private-key }}
         owner: ${{ github.repository_owner }}
-        repositories: ${{ github.event.repository.name }}
-        # Inherit all installation grants for this repository on every authorized run.
+        # Owner alone selects the complete source installation for every trigger.
     - name: Verify the issuing App before handing off its token
       # Like authorize.ts, the trusted registry uses native TypeScript stripping in github-script v8 (Node 24).
       id: identity
@@ -110,6 +109,20 @@ runs:
       run: |
         echo "AGENTFS_TRUSTED_SHA=$(git -C "$GITHUB_WORKSPACE" rev-parse HEAD)" >> "$GITHUB_ENV"
         node "$ACTION_PATH/../../agents/agentfs.ts" prepare
+    - name: Prepare other App installations
+      id: installations
+      if: steps.context.outputs.authorized == 'true'
+      uses: actions/github-script@v8
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+        CLIENT_ID: ${{ inputs.app-client-id }}
+        APP_KEY: ${{ inputs.app-private-key }}
+        SOURCE_INSTALLATION: ${{ steps.app-token.outputs.installation-id }}
+      with:
+        script: |
+          const { pathToFileURL } = await import('node:url')
+          const { prepare } = await import(pathToFileURL(process.env.ACTION_PATH + '/installations.ts').href)
+          await prepare(core)
     - name: Run agent
       id: agent
       if: steps.context.outputs.authorized == 'true'
@@ -132,6 +145,14 @@ runs:
         BASE_SHA: ${{ steps.context.outputs.base }}
         MCP_IMAGE: ${{ steps.prepare.outputs.mcp-image }}
       run: bash "$ACTION_PATH/run.sh"
+    - name: Revoke other installation tokens
+      if: ${{ always() && steps.installations.outputs.directory != '' }}
+      shell: bash
+      env:
+        TOKEN_DIR: ${{ steps.installations.outputs.directory }}
+      run: |
+        git --no-replace-objects -C "$GITHUB_WORKSPACE" show "$AGENTFS_TRUSTED_SHA:.github/actions/silicon/installations.ts" > "$RUNNER_TEMP/revoke.ts"
+        node --input-type=module -e 'import { pathToFileURL } from "node:url"; const { revoke } = await import(pathToFileURL(process.argv[1]).href); await revoke(process.env.TOKEN_DIR)' "$RUNNER_TEMP/revoke.ts"
     - name: Verify AgentFS persistence
       if: ${{ !cancelled() && steps.agentfs.outcome == 'success' }}
       id: agentfs-verify

@@ -12,7 +12,7 @@ The workflow starts accepting eligible events after merge. The workflow pins the
 Model and reasoning effort use native Antigravity defaults. Each authorized run uses the official
 Antigravity installer and pulls the official GitHub MCP Server's `latest` tag.
 Upstream updates take effect on the next run without a workflow edit.
-All authorized runs inherit the repository-scoped App installation grants. Actual grants and operation-specific restrictions require live validation.
+Every authorized run inherits all Huan App grants across installed accounts. See [owner selection](../.github/actions/silicon/README.md#security-boundary). Actual grants and operation-specific restrictions require live validation.
 
 Before merging, let in-flight legacy runs finish and inventory active Huan reviews
 on open PRs. A review that depends on the previous reconciler may remain active
@@ -22,17 +22,11 @@ replacement commit or restore the previous workflows from Git history.
 
 ## Request acknowledgment
 
-After authorization, the launcher mints its existing repository-scoped App token and attempts an 👀 reaction on issue/PR comments, inline review comments, issue bodies or automatic PR bodies before runtime setup. This means the request was accepted, not that engineering succeeded. The agent owns subsequent reaction changes and communication. After GitHub confirms a failure comment from the App, the launcher attempts to remove its original eyes reaction using the same token. Submitted review bodies and events without a supported request source are not acknowledged by this step.
+After authorization, the launcher mints the source installation token and attempts an 👀 reaction on issue/PR comments, inline review comments, issue bodies or automatic PR bodies before runtime setup. This means the request was accepted, not that engineering succeeded. The agent owns subsequent reaction changes and communication. After GitHub confirms a failure comment from the App, the launcher attempts to remove its original eyes reaction using the same token. Submitted review bodies and events without a supported request source are not acknowledged by this step.
 
 ## Review behavior
 
-The launcher captures HEAD and BASE and supplies a visible execution link. The agent retrieves its own review context; the launcher does not prefetch PR data. The agent reviews their merge-base comparison
-using commit-pinned evidence. Before publishing a formal verdict, it checks the
-live PR is open and still reports both reviewed SHAs. If the comparison changes,
-the agent publishes a comment with existing findings and identifies the reviewed
-commits. Old inline positions can be reported in the summary or a PR comment.
-The freshness check and review submission are separate API calls. Subsequent
-reviews reassess earlier changes-requested findings.
+The launcher captures HEAD and BASE and supplies a visible execution link. The agent retrieves its own review context; the launcher does not prefetch PR data. The agent decides which revisions to review and which native verdict to publish.
 
 GitHub can dismiss stale approvals after changes to a reviewed diff or merge base
 when the target branch has the applicable rule. The active
@@ -55,8 +49,8 @@ up to 100 pending runs. Neither mode cancels a running job. See
 1. Start on a disposable PR with known findings. Confirm the GitHub App authors
    one native review with an inline finding and the expected reviewed commit.
 2. Push a new HEAD during a second review and advance or retarget a stacked base
-   in a separate run. Confirm the agent preserves findings in a comment and
-   withholds a formal verdict when freshness fails. Force-push a disposable
+   in a separate run. Check how the agent handles changed evidence and preserves
+   findings. Force-push a disposable
    branch to check the summary fallback for rejected inline positions.
 3. Resolve a changes-requested finding and rerun the review. Check that the
    agent reassesses the objection and avoids reposting identical findings.
