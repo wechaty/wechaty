@@ -18,6 +18,9 @@ printf '\nIdentity: %s\nMention: %s\nRole: %s\nMode: %s\nTarget: %s\nRequest: %s
   "$AGENT_NAME" "$AGENT_MENTION" "$role" "$MODE" "$TARGET_URL" "$REQUEST_URL" "$HEAD_SHA" "$BASE_SHA" "$TASK" "$EXTRA_PROMPT" >> "$private_dir/prompt.md"
 printf '\nExecution: %s/%s/actions/runs/%s/attempts/%s\n' \
   "${GITHUB_SERVER_URL:-https://github.com}" "$GITHUB_REPOSITORY" "${GITHUB_RUN_ID:-}" "${GITHUB_RUN_ATTEMPT:-}" >> "$private_dir/prompt.md"
+cat >> "$private_dir/prompt.md" <<'SILICON'
+Follow the assignment across repositories and organizations. GitHub CLI and MCP default to the originating owner's installation. For another owner, run `silicon-owner OWNER gh ...` or `silicon-owner OWNER git ...` with the target repository specified.
+SILICON
 case "${ENGINE:-antigravity}" in
   muse)
     # Export only the tool environment. Keep credentials out of argv.

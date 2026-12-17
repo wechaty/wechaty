@@ -14,7 +14,7 @@ test('each owner uses its own full grants and cleanup revokes the additional tok
   process.env = { ...original, CLIENT_ID: 'test', RUNNER_TEMP: tmpdir(), SOURCE_INSTALLATION: '1',
     APP_KEY: privateKey.export({ type: 'pkcs8', format: 'pem' }).toString() }
   t.after(() => { process.env = original })
-  let directory, command, masked, revoked
+  let directory, command, masked, revoked, warning
   const requests = []
   t.mock.method(globalThis, 'fetch', async (url, options) => {
     requests.push(url)
@@ -29,15 +29,18 @@ test('each owner uses its own full grants and cleanup revokes the additional tok
     return url.endsWith('page=1')
       ? Response.json([{ id: 1, account: { login: 'source' } }, { id: 2, account: { login: 'paused' }, suspended_at: 'today' }],
         { headers: { link: '<next>; rel="next"' } })
-      : Response.json([{ id: 3, account: { login: 'Other' } }])
+      : url.endsWith('page=2')
+        ? Response.json([{ id: 3, account: { login: 'Other' } }], { headers: { link: '<next>; rel="next"' } })
+        : new Response(null, { status: 503 })
   })
   try {
     await prepare({
       setOutput: (_, value) => { directory = value },
       setSecret: value => { masked = value },
-      warning: assert.fail,
+      warning: value => { warning = value },
       addPath: bin => { command = join(bin, 'silicon-owner') },
     })
+    assert.match(warning, /discovery failed/)
     assert.equal(masked, 'other-token')
     const run = owner => execFileSync(command, [owner, 'bash', '-c', 'echo "$GH_TOKEN $GITHUB_PERSONAL_ACCESS_TOKEN"'],
       { encoding: 'utf8', env: { PATH: original.PATH, GH_TOKEN: 'source-token' }, stdio: 'pipe' })
@@ -53,6 +56,7 @@ test('each owner uses its own full grants and cleanup revokes the additional tok
     'https://api.github.com/app/installations?per_page=100&page=1',
     'https://api.github.com/app/installations?per_page=100&page=2',
     'https://api.github.com/app/installations/3/access_tokens',
+    'https://api.github.com/app/installations?per_page=100&page=3',
     'https://api.github.com/installation/token',
   ])
 })

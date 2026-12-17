@@ -6,6 +6,7 @@ import { sign } from 'node:crypto'
 import { mkdir, mkdtemp, writeFile, readdir, readFile, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 
+/** Sign a short-lived App JWT only during setup, allowing for clock skew. */
 function appJWT(client: string, key: string) {
   const now = Math.floor(Date.now() / 1000)
   const encode = (value: object) => Buffer.from(JSON.stringify(value)).toString('base64url')
@@ -13,18 +14,27 @@ function appJWT(client: string, key: string) {
   return payload + '.' + sign('RSA-SHA256', Buffer.from(payload), key.replace(/\\n/g, '\n')).toString('base64url')
 }
 
+/** Keep credentials on GitHub and bound each API call without logging response bodies. */
 async function request(token: string, path: string, method = 'GET') {
   const response = await fetch('https://api.github.com' + path, {
-    method, headers: { Authorization: 'Bearer ' + token }, redirect: 'error', signal: AbortSignal.timeout(15000),
+    method, headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'wechaty-silicon', Authorization: 'Bearer ' + token }, redirect: 'error', signal: AbortSignal.timeout(15000),
   })
   if (!response.ok) throw new Error('GitHub installation API returned ' + response.status)
   return response
 }
 
+/** Preserve working installations when another account or a later page is unavailable. */
 async function provision(source, jwt, save, warn) {
   for (let page = 1; ; page++) {
-    const response = await request(jwt(), '/app/installations?per_page=100&page=' + page)
-    for (const { id, account, suspended_at } of await response.json()) {
+    let response, installations
+    try {
+      response = await request(jwt(), '/app/installations?per_page=100&page=' + page)
+      installations = await response.json()
+    } catch {
+      warn('Installation discovery failed. Only previously provisioned owners are available.')
+      return
+    }
+    for (const { id, account, suspended_at } of installations) {
       if (String(id) === source || suspended_at || !account?.login) continue
       const owner = account.login.toLowerCase()
       if (!/^[a-z0-9_-]+$/.test(owner)) continue
@@ -43,6 +53,7 @@ async function provision(source, jwt, save, warn) {
   }
 }
 
+/** Register cleanup before writing masked credentials and add the owner selector to PATH. */
 export async function prepare(core) {
   const env = process.env
   const directory = await mkdtemp(join(env.RUNNER_TEMP!, 'silicon-owners-'))
@@ -66,6 +77,7 @@ export async function prepare(core) {
   core.addPath(bin)
 }
 
+/** Attempt every revocation and remove the private directory even when GitHub fails. */
 export async function revoke(directory: string) {
   try {
     const results = await Promise.allSettled((await readdir(join(directory, 'tokens'))).map(async owner => {

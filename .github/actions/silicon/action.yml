@@ -151,8 +151,8 @@ runs:
       env:
         TOKEN_DIR: ${{ steps.installations.outputs.directory }}
       run: |
-        git -C "$GITHUB_WORKSPACE" show "$AGENTFS_TRUSTED_SHA:.github/actions/silicon/installations.ts" > "$RUNNER_TEMP/revoke.ts"
-        node --input-type=module -e 'const { revoke } = await import(process.argv[1]); await revoke(process.env.TOKEN_DIR)' "$RUNNER_TEMP/revoke.ts"
+        git --no-replace-objects -C "$GITHUB_WORKSPACE" show "$AGENTFS_TRUSTED_SHA:.github/actions/silicon/installations.ts" > "$RUNNER_TEMP/revoke.ts"
+        node --input-type=module -e 'import { pathToFileURL } from "node:url"; const { revoke } = await import(pathToFileURL(process.argv[1]).href); await revoke(process.env.TOKEN_DIR)' "$RUNNER_TEMP/revoke.ts"
     - name: Verify AgentFS persistence
       if: ${{ !cancelled() && steps.agentfs.outcome == 'success' }}
       id: agentfs-verify
