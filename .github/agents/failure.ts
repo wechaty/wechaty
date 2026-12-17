@@ -6,6 +6,8 @@
  * Requires a canonical HTTPS GitHub Actions run-attempt URL without credentials, query or fragment.
  * @throws Error('Invalid execution link') for any invalid or noncanonical execution URL.
  * @throws Error('Invalid agent identity') for an unsafe display name.
+ * @throws Error('Invalid failure stage') for an unsupported stage.
+ * @throws Error('Invalid failure publisher') for an unsupported publisher.
  */
 export function failureNotice(identity: string, stage: 'setup' | 'execution' | 'persistence', execution: string, publisher: 'agent' | 'workflow' = 'agent'): string {
   if (!URL.canParse(execution)) throw new Error('Invalid execution link')
@@ -14,6 +16,8 @@ export function failureNotice(identity: string, stage: 'setup' | 'execution' | '
     throw new Error('Invalid execution link')
   }
   if (!/^[\p{L}\p{N} ⚡🧠_-]{1,80}$/u.test(identity)) throw new Error('Invalid agent identity')
+  if (stage !== 'setup' && stage !== 'execution' && stage !== 'persistence') throw new Error('Invalid failure stage')
+  if (publisher !== 'agent' && publisher !== 'workflow') throw new Error('Invalid failure publisher')
   return `**${identity} — Execution failed ⚠️**\n\nStatus: Incomplete (task completion is not confirmed).\n\nFailure stage: ${stage}. No automatic retry was attempted.\n\n[Execution logs](${url.href})\n\n— ${publisher === 'workflow' ? 'GitHub Actions (infrastructure notification for ' + identity + ')' : identity}`
 }
 
