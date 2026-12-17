@@ -81,7 +81,7 @@ Treat source comments as maintained architectural and behavioral contracts for f
     | `Cursor` | Specialist | `@cursor` | `cursor[bot]` (`206951365`) | Issues & PRs (`@cursor` must be the first token from a human; bot-authored comments do not trigger it; inbound issue comments can summon local peers) |
     | `Cursor Bugbot` | Specialist | — | `cursor[bot]` (`206951365`) | Automatic PR review only (not an issue participant) |
     | `Codex` | Specialist | `@codex` | `chatgpt-codex-connector[bot]` (`199175422`) | PR reviews (`@codex review` / `@codex security review`); inbound issue peer allowlisted, but the GitHub App does not trigger on issue comments (`#3486`) |
-    | `GitHub Copilot` | Core Engineer | `@copilot` | `Copilot` (`198982749` SWE / `175728472` PR reviewer) | PRs & issue assignment (`Assign to Copilot`, opens a draft PR; ignores unassigned `@copilot` issue comments); inbound issue peer allowlisted |
+    | `GitHub Copilot` | Core Engineer | `@copilot` | `Copilot` (SWE `198982749` issue-peer pinned; PR reviewer `175728472` PR-only, not an issue peer) | PRs & issue assignment (`Assign to Copilot`, opens a draft PR; ignores unassigned `@copilot` issue comments); inbound SWE issue peer allowlisted |
     | `Grok` | Specialist | — | — | External / not wired to a GitHub App or workflow |
 
   - **Cursor first-token rule:** Whenever summoning Cursor (alone or with others), `@cursor` MUST be the very first token of the comment, ahead of any `> By ...` byline or other `@mention` (and note `cursor[bot]` ignores bot-authored `@cursor` comments).
