@@ -1,4 +1,4 @@
-# Silicon Huan consumer. Setup and native review behavior: docs/silicon-huan.md.
+# Silicon Huan. See docs/silicon.md for identity and .github/actions/silicon/README.md for setup.
 name: Huanˢⁱ ⚡
 on:
   # Include stacked PRs. The job checks out the default branch, never the PR merge ref.

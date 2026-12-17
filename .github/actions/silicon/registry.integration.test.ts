@@ -1,4 +1,4 @@
-/** Check the shipped workflow, composite defaults and ownership table against the offline registry. */
+/** Check the shipped workflow, composite defaults and team table against the offline registry. */
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
@@ -7,7 +7,7 @@ import { identity, registry, resolveAgent, verifyMetadata } from '../../agents/r
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8')
 const action = load(read('action.yml'))
-const docs = read('../../../docs/muse.md')
+const docs = read('../../../docs/silicon.md')
 
 test('managed App IDs, slugs and clients are unique', () => {
   for (const field of ['id', 'slug', 'client_id'] as const) {

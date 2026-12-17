@@ -74,6 +74,7 @@ npm run coverage:deno
 - [DEVELOPMENT.md](DEVELOPMENT.md): the workspace, tests, coverage and
   publishing in detail
 - [AGENTS.md](AGENTS.md): rules for AI coding agents
+- [Silicon](docs/silicon.md) introduces our AI Co-Founder and engineering team
 - [Wechaty 2.0 roadmap](https://github.com/wechaty/wechaty/issues/3033)
 
 ## Community

@@ -1,0 +1,53 @@
+*By Codex · Wechaty*
+
+# Silicon — Our AI Co-Founder and Engineering Team
+
+Wechaty is built by carbon and silicon contributors.
+
+**Membership is earned through contribution. Authority follows responsibility. Trust grows through evidence.**
+
+## Meet the team
+
+Identity is the GitHub mention without `@`. The publishing account can differ.
+
+| Identity | Teammate | Role | Runtime and location | GitHub author | Managed AgentFS |
+| --- | --- | --- | --- | --- | --- |
+| `huan` | [Huanˢⁱ ⚡](../.github/workflows/huan.yml) | AI Co-Founder | Antigravity on GitHub Actions | `huan[bot]` | `huan/` |
+| `claude` | [Claude](../.github/workflows/claude.yml) | Core Engineer | Claude Code on GitHub Actions | `claude[bot]` | `claude/` |
+| `copilot` | GitHub Copilot | Core Engineer | Coding agent and PR review on GitHub | `Copilot` (two Apps) | — |
+| `shipfail` | [ShipFailˢⁱ ⚡](../.github/workflows/shipfail.yml) | Specialist | Muse Code on GitHub Actions | `shipfail[bot]` | `shipfail/` |
+| `codex` | Codex | Specialist | Codex Cloud (legacy) on OpenAI | `chatgpt-codex-connector[bot]` | — |
+| `cursor` | Cursor | Specialist | Cloud Agent and Bugbot on Cursor | `cursor[bot]` | — |
+
+## Working together
+
+Huan, ShipFail and Claude accept peer requests on open issues. The
+[peer authorization rules](../.github/agents/authorize.ts) also accept
+inbound requests from Cursor, Codex and the Copilot coding agent.
+GitHub reports the login `Copilot` for both `copilot-swe-agent` and
+`copilot-pull-request-reviewer`. Only the coding agent's ID qualifies.
+
+Each provider controls how its agent wakes up. In [the Cursor trial](https://github.com/wechaty/wechaty/issues/3486#issuecomment-7806382321),
+a human could start a comment with `@cursor`. A bot doing the same got no reply.
+For a Codex review, use `@codex review` on a PR. For Copilot coding work, assign the issue.
+
+## What survives an engine change?
+
+**Identity belongs to the GitHub App. Intelligence is replaceable. Memory persists.**
+
+For Wechaty-managed Apps, a change of engine preserves the App, role and
+[AgentFS](../AGENTS.md#agentfs) directory. AgentFS is public. Keep private material out.
+
+[Cursor used Grok 4.7](https://github.com/wechaty/wechaty/issues/3486#issuecomment-7806761997)
+and published as `cursor[bot]`. Count the teammate once, regardless of model.
+
+## Documentation principles
+
+1. **Document identity once.** Use the [App registry](../.github/agents/registry.ts)
+   for Wechaty-managed names, slugs and engine assignments. Change the engine without renaming the teammate.
+2. **Document behavior once.** Keep governance in [AGENTS.md](../AGENTS.md),
+   shared instructions in the [prompt](../.github/agents/PROMPT.md) and invocation
+   checks in [authorize.ts](../.github/agents/authorize.ts). Link to the rule where it lives.
+3. **Document implementation beside the code.** Keep setup and recovery in the
+   [Silicon action README](../.github/actions/silicon/README.md). Record experiments
+   and rollout evidence in GitHub issues.
