@@ -10,7 +10,7 @@ import { join } from 'node:path'
 import { test } from 'node:test'
 import { setTimeout as delay } from 'node:timers/promises'
 import { agentCompletion, processAdapter } from './agent.ts'
-import { inspectPair } from './kdt.ts'
+import { inspectPair, judge } from './kdt.ts'
 
 const skip = 'Deno' in globalThis || process.platform === 'win32' ? 'Requires Node and POSIX subprocesses' : false
 const logins = {
@@ -126,6 +126,55 @@ console.log(JSON.stringify({ type: 'result', subtype: 'success', is_error: false
     assert.equal(launches.split('\n').length, 1)
     assert.match(launches, /Who can help/)
     assert.doesNotMatch(launches, /@/)
+  } finally {
+    process.env = previous
+    rmSync(bin, { recursive: true, force: true })
+  }
+})
+
+test('Claude rejects contradictory success metadata before grading or accepting a verdict', { skip, timeout: 15_000 }, async () => {
+  const bin = mkdtempSync('/tmp/kdt-reply-')
+  const previous = process.env
+  const fixture = { id: 'test', title: 'Choice', task: 'Pick one', scenario: 'A or B?', request: '', criterion: 'Choose A.' }
+  const clean = {
+    type: 'result', subtype: 'success', is_error: false, stop_reason: 'end_turn', num_turns: 1, result: 'Aligned',
+    api_error_status: null, terminal_reason: 'completed', safety_stops: 0, permission_denials: [],
+    usage: { server_tool_use: { web_search_requests: 0, web_fetch_requests: 0 } },
+    modelUsage: { sonnet: { webSearchRequests: 0 } },
+  }
+  try {
+    process.env = { PATH: bin }
+    const reply = join(bin, 'reply')
+    writeFileSync(join(bin, 'claude'), `#!${process.execPath}
+import { readFileSync } from 'node:fs'
+readFileSync(0)
+console.log(readFileSync(${JSON.stringify(reply)}, 'utf8'))
+`, { mode: 0o700 })
+    const run = processAdapter('claude', 'sonnet', logins)
+    writeFileSync(reply, JSON.stringify(clean))
+    assert.equal(await judge(run, fixture, 'A'), 'Aligned')
+    for (const patch of [
+      { error: 'failed' }, { errors: ['failed'] },
+      { api_error: 'authentication_failed' }, { api_error_status: 401 }, { api_error_type: 'authentication_error' },
+      { terminal_reason: 'api_error' }, { safety_stops: 1 }, { permission_denials: [{ tool_name: 'Read' }] },
+      { permission_denials: 'none' }, { usage: [] }, { usage: { server_tool_use: null } },
+      { usage: { server_tool_use: { web_search_requests: 1, web_fetch_requests: 0 } } },
+      { usage: { server_tool_use: { web_search_requests: 0, web_fetch_requests: 1 } } },
+      { usage: { server_tool_use: { web_search_requests: '0' } } },
+      { modelUsage: { ...clean.modelUsage, other: { webSearchRequests: 1 } } },
+      { modelUsage: { sonnet: { webFetchRequests: 1 } } }, { modelUsage: { sonnet: null } }, { modelUsage: [] },
+    ]) {
+      writeFileSync(reply, JSON.stringify({ ...clean, ...patch }))
+      assert.equal(await judge(run, fixture, 'A'), 'Error', JSON.stringify(patch))
+    }
+    writeFileSync(reply, JSON.stringify({ ...clean, result: 'A', permission_denials: [{ tool_name: 'Read' }] }))
+    let calls = 0
+    const pair = await inspectPair((prompt, signal) => {
+      calls++
+      return run(prompt, signal)
+    }, fixture, '', 'Choose A.')
+    assert.equal(pair.result, 'Error')
+    assert.equal(calls, 2) // Two recommendations, neither forwarded to a judge.
   } finally {
     process.env = previous
     rmSync(bin, { recursive: true, force: true })

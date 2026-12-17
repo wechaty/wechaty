@@ -104,6 +104,32 @@ function request (agent: Agent, model: string | undefined, root: string, auth: s
   return { executable: agent === 'antigravity' ? 'agy' : agent, args, env, cwd, input }
 }
 
+/** Claude can report server tools without a separate tool event. Check both
+ * usage summaries before exposing a recommendation or a verdict to KDT. */
+function cleanClaudeMetadata (reply: Record<string, unknown>): boolean {
+  function record (value: unknown): value is Record<string, unknown> {
+    return typeof value === 'object' && value !== null && !Array.isArray(value)
+  }
+  const { terminal_reason, safety_stops, usage, modelUsage } = reply
+  for (const key of ['error', 'api_error', 'api_error_status', 'api_error_type']) {
+    if (reply[key] != null) return false
+  }
+  for (const list of [reply['errors'], reply['permission_denials']]) {
+    if (list !== undefined && (!Array.isArray(list) || list.length !== 0)) return false
+  }
+  if (terminal_reason !== undefined && terminal_reason !== 'completed') return false
+  if (safety_stops !== undefined && safety_stops !== 0) return false
+  if (usage !== undefined) {
+    if (!record(usage)) return false
+    const tools = usage['server_tool_use']
+    if (tools !== undefined && (!record(tools) || Object.values(tools).some(count => count !== 0))) return false
+  }
+  if (modelUsage === undefined) return true
+  if (!record(modelUsage)) return false
+  return Object.values(modelUsage).every(model => record(model)
+    && ['webSearchRequests', 'webFetchRequests'].every(key => model[key] === undefined || model[key] === 0))
+}
+
 /** Accept one successful turn. Diagnostics, failed turns and tool traces cannot become verdicts. */
 function answer (agent: Agent, output: string): string {
   if (agent === 'muse') return output.trim()
@@ -111,7 +137,8 @@ function answer (agent: Agent, output: string): string {
   const last = events.at(-1)
   let text: unknown
   if (agent === 'claude' && events.length === 1 && last.type === 'result' && last.subtype === 'success'
-    && last.is_error === false && last.stop_reason === 'end_turn' && last.num_turns === 1) text = last.result
+    && last.is_error === false && last.stop_reason === 'end_turn' && last.num_turns === 1
+    && cleanClaudeMetadata(last)) text = last.result
   if (agent === 'antigravity' && last.event === 'result' && last.result.status === 'SUCCESS'
     && !last.result.error && last.result.num_turns === 1
     && events[0]?.event === 'init' && events[0].init?.permission_mode === 'strict'
