@@ -1,0 +1,58 @@
+/** Exercise production installation discovery, command selection and cleanup without real App access. */
+import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
+import { generateKeyPairSync } from 'node:crypto'
+import { existsSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import test from 'node:test'
+import { prepare, revoke } from './installations.ts'
+
+test('each owner uses its own full grants and cleanup revokes the additional token', async t => {
+  const { privateKey } = generateKeyPairSync('rsa', { modulusLength: 2048 })
+  const original = process.env
+  process.env = { ...original, CLIENT_ID: 'test', RUNNER_TEMP: tmpdir(), SOURCE_INSTALLATION: '1',
+    APP_KEY: privateKey.export({ type: 'pkcs8', format: 'pem' }).toString() }
+  t.after(() => { process.env = original })
+  let directory, command, masked, revoked
+  const requests = []
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    requests.push(url)
+    if (options.method === 'DELETE') {
+      revoked = options.headers.Authorization
+      return new Response(null, { status: 204 })
+    }
+    if (options.method === 'POST') {
+      assert.equal(options.body, undefined)
+      return Response.json({ token: 'other-token' })
+    }
+    return url.endsWith('page=1')
+      ? Response.json([{ id: 1, account: { login: 'source' } }, { id: 2, account: { login: 'paused' }, suspended_at: 'today' }],
+        { headers: { link: '<next>; rel="next"' } })
+      : Response.json([{ id: 3, account: { login: 'Other' } }])
+  })
+  try {
+    await prepare({
+      setOutput: (_, value) => { directory = value },
+      setSecret: value => { masked = value },
+      warning: assert.fail,
+      addPath: bin => { command = join(bin, 'silicon-owner') },
+    })
+    assert.equal(masked, 'other-token')
+    const run = owner => execFileSync(command, [owner, 'bash', '-c', 'echo "$GH_TOKEN $GITHUB_PERSONAL_ACCESS_TOKEN"'],
+      { encoding: 'utf8', env: { PATH: original.PATH, GH_TOKEN: 'source-token' }, stdio: 'pipe' })
+    assert.equal(run('OTHER'), 'other-token other-token\n')
+    assert.throws(() => run('missing'))
+    assert.throws(() => run('../other'))
+  } finally {
+    if (directory) await revoke(directory)
+  }
+  assert.equal(existsSync(directory), false)
+  assert.equal(revoked, 'Bearer other-token')
+  assert.deepEqual(requests, [
+    'https://api.github.com/app/installations?per_page=100&page=1',
+    'https://api.github.com/app/installations?per_page=100&page=2',
+    'https://api.github.com/app/installations/3/access_tokens',
+    'https://api.github.com/installation/token',
+  ])
+})

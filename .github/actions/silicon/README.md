@@ -2,7 +2,7 @@
 
 A composite launcher for RFC [#3281](https://github.com/wechaty/wechaty/issues/3281).
 The consumer owns events, runner, timeout, permissions and concurrency. This action
-owns human authorization, repository-scoped credentials, tool setup and bounded
+owns authorization, installation credentials, tool setup and bounded
 execution. The agent owns engineering decisions, native reviews and communication.
 No verdict file, journal, deterministic publisher or metadata protocol exists in v2.
 
@@ -16,7 +16,7 @@ When adding or renaming an App, compare `GET /apps/{app_slug}` with its pinned n
 
 | Input | Contract |
 | --- | --- |
-| `app-client-id`, `app-private-key` | Existing repository installation; key goes only to the token action |
+| `app-client-id`, `app-private-key` | Existing repository installation; key used only by trusted token setup |
 | `engine` | Defaults to `antigravity`. Both engines share authorization for dispatch, human requests, peer mentions on open issues and automatic PR reviews. |
 | `antigravity-auth`, `muse-auth` | Pass only the selected engine's subscription login through its own input. |
 | `agent-name` | Defaults to Huanˢⁱ ⚡ |
@@ -24,7 +24,7 @@ When adding or renaming an App, compare `GET /apps/{app_slug}` with its pinned n
 | `prompt` | Optional trusted additional policy; never a substitute for authorization |
 
 All authorized runs provision Node 26 and Deno v2 using standard setup actions. Runtime availability does not authorize execution of untrusted PR code.
-The action mints its single App token immediately after authorization, before runtime
+The action mints the source installation token immediately after authorization, before runtime
 and tool setup. It attempts an 👀 acknowledgment on issue/PR comments, inline review
 comments, issue bodies and automatic PR bodies using that token. Acknowledgment failure is nonblocking.
 The agent owns normal reaction changes. After GitHub confirms publication of an infrastructure failure notice by the expected bot, the launcher attempts to remove only that bot's recorded startup eyes. Missing reactions are harmless. Cancellation or publication failure can leave eyes behind. Submitted review bodies and manual
@@ -52,25 +52,32 @@ Do not add PR checkout, dependency installation or test execution to this job.
 All paths, scripts and prompt come from trusted code. After the agent runs, the failure reporter fetches `failure.ts` and `acknowledge.ts` from the repository’s default branch through the GitHub API.
 Missing identities or permission API failures cannot publish authorization outputs.
 
-All authorized runs inherit the existing App installation grants, scoped to this repository. This intentionally broadens automatic review authority; actual grants must be measured, and prompt policy is not isolation. The App private key is absent from the agent environment, prompt,
-MCP configuration and files. Both gh and MCP receive the installation token directly.
-The token action revokes it in post-job cleanup; expiry is fallback. No PAT fallback.
+Every authorized run receives all grants across its own App installations, including
+peer requests and automatic reviews. Installing the App on another account extends
+access from this workflow on subsequent runs. Review the trust placed in source
+repository writers and workflow editors before installing. GitHub rules still apply.
+
+The source installation token powers gh, Git and MCP by default. For a different
+owner use `silicon-owner OTHER gh pr view 123 --repo OTHER/project` or
+`silicon-owner OTHER git clone https://github.com/OTHER/project.git`.
+Trusted setup lists installations and issues a separate token per active owner.
+The helper selects credentials for one command. An unavailable owner never falls
+back to the source token. The signing key stays out of the agent environment.
+Cleanup revokes additional tokens and removes their temporary files. The token
+action revokes the source token after the job. Token expiry covers interrupted cleanup.
 
 Subscription JSON is removed from the agent environment after seeding the owner-only
 Antigravity session file. A private HOME keeps CLI/git configuration and session files disposable;
 normal exit, authentication failure and agent failure run cleanup. Timeouts bound
 processes; SIGKILL/runner loss can prevent traps. Raw session output is private and not uploaded. Native stream-json init/result metadata is projected to fixed status and numeric fields in public logs; process exit status is preserved. Model and reasoning effort use native Antigravity defaults. Public logs also count native event categories without exposing payloads. Native print timeout is omitted; the outer process and job limits remain. The App key bootstrap, unrestricted agent, sudo and Docker still share
 a runner: this is **not hostile-process isolation**. Prompt injection can exercise
-whatever capabilities the installation token permits. Native rules and human
+the combined grants of all installations. Native rules and human
 oversight remain necessary; do not imply that prompt policy enforces token scope.
 Untrusted PR code execution is forbidden for requested reviews too.
 
 ## Review and failure contract
 
-Read original HEAD/BASE supplied by authorization. Finish that investigation if the
-PR changes. Agent checks current comparison before a verdict; changed comparisons
-receive COMMENT with reviewed commits and preserved findings. Old inline positions
-fall back to summary/PR comments. REQUEST_CHANGES is reassessed on later reviews.
+The agent chooses the comparison and native verdict as the PR evolves.
 The agent retrieves its own review context using GitHub or git, and owns progress and review verification under AGENTS.md. The launcher supplies the initial revisions and visible execution link. A zero process exit does not establish that a review was published. There is no deterministic publication guard, reaction state machine, exactly-once guarantee, atomic freshness check or custom recovery system.
 
 ## Local checks
