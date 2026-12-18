@@ -53,7 +53,7 @@ jobs:
        (github.event.sender.login != 'wechaty[bot]' &&
         (github.event.sender.type == 'User' ||
          (github.event_name == 'issue_comment' && !github.event.issue.pull_request &&
-          contains(fromJSON('["huan[bot]","shipfail[bot]","claude[bot]","cursor[bot]","chatgpt-codex-connector[bot]","Copilot"]'), github.event.sender.login))) &&
+          contains(fromJSON('["huan[bot]","shipfail[bot]","claude[bot]","zixia[bot]","cursor[bot]","chatgpt-codex-connector[bot]","Copilot"]'), github.event.sender.login))) &&
         (contains(github.event.comment.body, '@wechaty') || contains(github.event.review.body, '@wechaty') ||
          (github.event_name == 'issues' && contains(github.event.issue.body, '@wechaty')))))
     uses: ./.github/workflows/silicon-codex.yml

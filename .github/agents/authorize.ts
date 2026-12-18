@@ -3,10 +3,11 @@
  * Resolve GitHub targets and revisions before credential setup. Agents interpret the task.
  */
 // #3393 pilot + #3486 external peer expansion. GitHub bot user IDs (not App IDs), verified via GitHub API.
-// Local workflows accept mentions for @huan, @shipfail, @wechaty and @claude; verified external peers may summon them on open issues.
-const localPeers = new Set(['@huan', '@shipfail', '@wechaty', '@claude'])
+// Local workflows accept mentions for @huan, @zixia, @shipfail, @wechaty and @claude; verified external peers may summon them on open issues.
+const localPeers = new Set(['@huan', '@zixia', '@shipfail', '@wechaty', '@claude'])
 const peerSenders = [
   { mention: '@huan', login: 'huan[bot]', id: 360579530 },
+  { mention: '@zixia', login: 'zixia[bot]', id: 370614204 },
   { mention: '@shipfail', login: 'shipfail[bot]', id: 360028649 },
   { mention: '@wechaty', login: 'wechaty[bot]', id: 59394408 },
   { mention: '@claude', login: 'claude[bot]', id: 209825114 },
@@ -41,7 +42,7 @@ export async function authorize({ github, context, core, env }) {
   }
   // Automatic review eligibility is independent of peer delegation.
   const trustedBots = new Set([
-    'huan[bot]', 'shipfail[bot]', 'wechaty[bot]', 'claude[bot]',
+    'huan[bot]', 'zixia[bot]', 'shipfail[bot]', 'wechaty[bot]', 'claude[bot]',
     'chatgpt-codex-connector[bot]', 'copilot-swe-agent[bot]',
   ])
   const reviewer = peerSenders.find(peer => peer.mention === mention)

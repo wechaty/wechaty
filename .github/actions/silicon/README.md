@@ -1,6 +1,6 @@
 # Silicon action
 
-[Huan](../../workflows/huan.yml), [ShipFail](../../workflows/shipfail.yml) and
+[Huan](../../workflows/huan.yml), [ShipFail](../../workflows/shipfail.yml), [Zixia](../../workflows/zixia.yml) and
 [Wechaty](../../workflows/wechaty.yml) use this launcher. Each identity owns its events and per-target queue.
 The action authorizes requests, prepares credentials and runs the selected engine.
 See [Silicon](../../../docs/silicon.md) for identities and roles.
@@ -23,6 +23,7 @@ accordingly. The team uses separate jobs and passes credentials explicitly.
 | shipfail | `APP_PRIVATE_KEY_SHIPFAIL` | `MUSE_AUTH_JSON` |
 | claude | Managed by the Claude action | `CLAUDE_CODE_OAUTH_TOKEN` |
 | wechaty | `APP_PRIVATE_KEY_WECHATY` | `CODEX_SUBSCRIPTION_JSON` via provision |
+| zixia | `APP_PRIVATE_KEY_ZIXIA` | Same `CODEX_SUBSCRIPTION_JSON` |
 
 1. Inventory names with `gh secret list -R wechaty/wechaty` and
    `gh secret list -R wechaty/wechaty --env muse`. GitHub cannot export the
@@ -44,8 +45,8 @@ gh secret list -R wechaty/wechaty --env silicon
 
 ## Codex subscription
 
-[Wechaty](../../workflows/wechaty.yml) calls [Silicon Codex](../../workflows/silicon-codex.yml)
-with its App slug. This local workflow inherits the caller's secret context,
+[Wechaty](../../workflows/wechaty.yml) and [Zixia](../../workflows/zixia.yml) call [Silicon Codex](../../workflows/silicon-codex.yml)
+with their respective App slugs. This local workflow inherits the caller's secret context,
 so treat edits to it as privileged. Each job selects `silicon` and passes
 only the required secrets to its steps. The default-branch registry determines
 the App key name. An environment key takes precedence over the repository key.
@@ -59,9 +60,11 @@ guide](https://developers.openai.com/codex/auth/ci-cd-auth) excludes public repo
 Confirm provider eligibility for hosted use of this distinct grant before enabling.
 A successful local inference test does not establish eligibility.
 
-1. Store `APP_PRIVATE_KEY_WECHATY` in `silicon`. Approve Environments write for the App
-   installation. Engineering tokens use the full grants of each installation.
-2. With the workflow disabled and idle, use a reviewed checkout on macOS with
+1. Install each App with Environments write on the source repository and set its
+   key from the table above. Engineering tokens use the full grants of each installation.
+   A new caller skips automatic review until its identity is registered on the default branch.
+2. Skip provisioning when adding an App to an existing subscription. For initial
+   setup or recovery, disable and drain **both** callers. Use a reviewed checkout on macOS with
    Deno and gh signed into github.com. Confirm the destination and sign in through
    the browser. This creates a separate registration and pipes JSON directly to gh.
 
@@ -70,14 +73,14 @@ deno run --no-config --allow-run=gh,/usr/bin/open --allow-net=127.0.0.1,auth.ope
 gh secret list --repo wechaty/wechaty --env silicon
 ```
 
-3. Enable `wechaty.yml` in Actions. Dispatch a review or use an authorized
-   mention, including inline PR comments. Wechaty automatically reviews eligible same-repository PRs,
+3. Enable the configured callers in Actions. Dispatch a review or use an authorized
+   mention, including inline PR comments. Both agents automatically review eligible same-repository PRs,
    including stacked PRs, on open, reopen, ready for review and new commits.
-   Drafts and Wechaty's own PRs are excluded.
+   Each agent skips drafts and its own PRs.
    Verify that the CLI default model works with the subscription. For local use,
    rerun `sub setup` to regenerate `scodex` without model or effort overrides.
 
-Wechaty queues candidate mentions, dispatches and automatic events by target
+Each agent queues candidate mentions, dispatches and automatic events by target
 before renewal. Unrelated comments use a run-specific group. Authorization runs
 inside the queue, so even rejected mentions can occupy a pending slot. After authorization it posts
 👀 for supported events and passes the reaction ID to the launcher. The separate
@@ -90,7 +93,7 @@ secret. A new VM validates the handoff and runs Codex with apps disabled. A thir
 job removes that secret. No login artifacts, local profile sync or keepalive cron.
 
 A failed renewal triggers a separate workflow notice on the authorized issue or PR.
-If exchange or persistence is interrupted, disable the workflow, drain jobs and
+If exchange or persistence is interrupted, disable both callers, drain jobs and
 re-provision if the grant is invalid or pending. Revoke abandoned grants in
 ChatGPT. Delete stranded access secrets after cancellation. Retrying cleanup targets the original renewal attempt.
 To retry execution, dispatch again or rerun all jobs. The launcher stops before bearer expiry
@@ -116,7 +119,7 @@ credentialed jobs.
 [authorize.ts](../../agents/authorize.ts) checks human requests, peer mentions
 on open issues and automatic reviews. Fork PRs require explicit
 dispatch in `review` mode. Automatic reviews and requested work have separate
-queues per agent and target. Of the four workflows, only Claude's automatic
+queues per agent and target. Only Claude's automatic
 review filter admits `cursor[bot]` as a PR event sender. A trusted sender may
 quote a mention that starts a run. Evaluate the actual request before acting.
 
@@ -154,14 +157,14 @@ gh workflow run shipfail.yml -R wechaty/wechaty --ref main \
   -f task='Post one short test comment identifying yourself and the run. Verify its author. Make no other changes.'
 ```
 
-For Wechaty, use `wechaty.yml` with the same inputs.
+For Wechaty or Zixia, use `wechaty.yml` or `zixia.yml` with the same inputs.
 
 Check the GitHub author, execution link and published result. The startup 👀
 signals acceptance. Manual dispatch and submitted review bodies have no startup
 reaction. For reviews, verify the native result under [AGENTS.md](../../../AGENTS.md).
 A successful process exit alone cannot establish publication.
 
-On failure, check the run and any failure notice. All three launchers report duration and exit status. On failure, the diagnostic
+On failure, check the run and any failure notice. All three engines report duration and exit status. On failure, the diagnostic
 hint classifies timeout, usage limit, authentication, access or transport errors
 from private diagnostics. Unrecognized failures stay unknown.
 Verify the cause before retrying. Raw output and temporary login files stay

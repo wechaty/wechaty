@@ -245,6 +245,8 @@ test('ShipFail reviews current same-repository PRs and skips drafts, forks and u
 })
 
 for (const [self, peer] of [
+  ['huan', 'zixia'], ['wechaty', 'zixia'], ['shipfail', 'zixia'], ['claude', 'zixia'],
+  ['zixia', 'huan'], ['zixia', 'wechaty'], ['zixia', 'claude'], ['zixia', 'shipfail'],
   ['huan', 'shipfail'], ['shipfail', 'huan'], ['huan', 'wechaty'], ['shipfail', 'wechaty'],
 ]) {
   test(self + ' can review ' + peer + ' PRs without accepting self reviews or mismatched senders', async () => {
@@ -274,6 +276,7 @@ for (const [self, peer] of [
 }
 
 const bots = {
+  zixia: { type: 'Bot', login: 'zixia[bot]', id: 370614204 },
   huan: { type: 'Bot', login: 'huan[bot]', id: 360579530 },
   claude: { type: 'Bot', login: 'claude[bot]', id: 209825114 },
   shipfail: { type: 'Bot', login: 'shipfail[bot]', id: 360028649 },
@@ -283,7 +286,7 @@ const bots = {
   copilot: { type: 'Bot', login: 'Copilot', id: 198982749 },
 }
 
-const localTargets = ['huan', 'claude', 'shipfail', 'wechaty']
+const localTargets = ['huan', 'zixia', 'claude', 'shipfail', 'wechaty']
 
 for (const target of localTargets) {
   test(target + ' cannot authorize its own automatic review', async () => {
@@ -375,4 +378,12 @@ test('User account codex cannot bypass collaborator check as peer bot', async ()
   f.args.context.actor = 'codex'
   await assert.rejects(authorize(f.args), /write permission/)
   assert.deepEqual(f.output, {})
+})
+
+test('Zixia peer authentication requires the bot user ID, not the App ID or a sibling Codex identity', async () => {
+  for (const id of [6280153, bots.wechaty.id]) {
+    const f = peerRequest('huan', publication(1, { ...bots.zixia, id }, '@huan check'))
+    await authorize(f.args)
+    assert.deepEqual(f.output, {})
+  }
 })

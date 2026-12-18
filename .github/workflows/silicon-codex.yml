@@ -39,8 +39,13 @@ jobs:
             const { pathToFileURL } = await import('node:url')
             const { authorize } = await import(pathToFileURL('.github/agents/authorize.ts').href)
             const { registry, identity } = await import(pathToFileURL('.github/agents/registry.ts').href)
-            const entry = registry.find(app => app.slug === process.env.SLUG && app.engine === 'codex')
-            if (!entry) throw new Error('Unknown Codex App')
+            const entry = registry.find(app => app.slug === process.env.SLUG)
+            // A new caller can run on its own PR before the trusted registry contains it.
+            if (!entry && context.eventName === 'pull_request') {
+              core.notice('Skipping automatic review until the App is registered on the default branch.')
+              return
+            }
+            if (entry?.engine !== 'codex') throw new Error('Unknown Codex App')
             const app = identity(entry)
             await authorize({ github, context, core, env: { ...process.env, MENTION: app.mention } })
             core.setOutput('client', app.client_id)

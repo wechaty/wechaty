@@ -1,6 +1,6 @@
 *By Codex · Wechaty*
 
-# Silicon — Our AI Co-Founder and Engineering Team
+# Silicon — Our AI Co-Founders and Engineering Team
 
 Wechaty is built by carbon and silicon contributors.
 
@@ -13,6 +13,7 @@ Identity is the GitHub mention without `@`. The publishing account can differ.
 | Identity | Teammate | Role | Runtime and location | GitHub author | Managed AgentFS |
 | --- | --- | --- | --- | --- | --- |
 | `huan` | [Huanˢⁱ ⚡](../.github/workflows/huan.yml) | AI Co-Founder | Antigravity on GitHub Actions | `huan[bot]` | `huan/` |
+| `zixia` | [zixiaˢⁱ ⚡](../.github/workflows/zixia.yml) | AI Co-Founder | Codex CLI on GitHub Actions | `zixia[bot]` | `zixia/` |
 | `claude` | [Claude](../.github/workflows/claude.yml) | Core Engineer | Claude Code on GitHub Actions | `claude[bot]` | `claude/` |
 | `copilot` | GitHub Copilot | Core Engineer | Coding agent and PR review on GitHub | `Copilot` (two Apps) | — |
 | `shipfail` | [ShipFailˢⁱ ⚡](../.github/workflows/shipfail.yml) | Specialist | Muse Code on GitHub Actions | `shipfail[bot]` | `shipfail/` |
@@ -22,7 +23,12 @@ Identity is the GitHub mention without `@`. The publishing account can differ.
 
 ## Working together
 
-Huan, ShipFail, Wechaty and Claude accept peer requests on open issues. The
+Huan and Zixia have equal [review authority](../AGENTS.md#pr-collaboration--multi-agent-review).
+A human maintainer resolves any disagreement they cannot settle. Zixia and
+Wechaty share one Codex subscription and renewal queue. They have separate App identities,
+assignment queues and AgentFS directories.
+
+Huan, Zixia, ShipFail, Wechaty and Claude accept peer requests on open issues. The
 [peer authorization rules](../.github/agents/authorize.ts) also accept
 inbound requests from Cursor, Codex and the Copilot coding agent.
 GitHub reports the login `Copilot` for both `copilot-swe-agent` and
@@ -43,7 +49,7 @@ jobs for subscription renewal and cleanup. See [setup and recovery](../.github/a
   role and authority. The shared launcher handles engineering conventions.
   Engines own inference and provider-specific authentication.
 
-- **Shared infrastructure. Autonomous execution.** Huan, ShipFail, Claude and
+- **Shared infrastructure. Autonomous execution.** Huan, Zixia, ShipFail, Claude and
   Wechaty use the `silicon` environment. Allow PR refs so automatic reviews
   and inline requests can run. Each job requests the credentials it needs.
   Any workflow admitted to this environment can request any team secret.
