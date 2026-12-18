@@ -29,6 +29,11 @@ for (const entry of registry) {
     const gate = workflow.jobs.admit ?? job
     const inputs = job.steps.find(step => step.uses === './.github/actions/silicon').with
     const value = key => inputs[key] ?? action.inputs[key].default
+    const queue = workflow.concurrency ?? job.concurrency
+    assert.ok(queue.group.startsWith('silicon-' + app.slug + '-'))
+    assert.match(queue.group, /github.event.issue.number.*github.event.pull_request.number.*inputs.number/)
+    assert.match(queue.queue, /'pull_request' && 'single' .* 'max'/)
+    assert.equal(queue['cancel-in-progress'], false)
     assert.equal(value('engine'), app.engine)
     assert.equal(value('agent-name'), app.name)
     assert.equal(value('mention'), app.mention)
@@ -42,7 +47,7 @@ for (const entry of registry) {
       assert.ok(gate.if.includes("github.event." + source + ".login != '" + app.bot + "'"))
     }
     const row = docs.split('\n').find(line => line.includes(app.bot))
-    assert.ok(row?.includes(app.name) && row.includes('`' + app.memory + '`'))
+    assert.ok(row?.includes(app.name) && row.includes(app.role) && row.includes('`' + app.memory + '`'))
   })
 
   test(app.slug + ' rejects replacement, rename and inconsistent launcher inputs', () => {
@@ -58,33 +63,43 @@ for (const entry of registry) {
   })
 }
 
-test('codex agent tokens share one grant list and exclude Secrets, Environments and Workflows', () => {
-  const steps: any[] = (action as any).runs.steps
-  const codex = (value: string) => /inputs\.engine == 'codex' && '([^']+)'/.exec(value)?.[1]
-  const sourceToken = Object.fromEntries(Object.entries(steps.find(step => step.id === 'app-token').with)
-    .filter(([key]) => key.startsWith('permission-'))
-    .map(([key, value]) => [key.slice('permission-'.length).replace(/-/g, '_'), codex(String(value))]))
-  const others = JSON.parse(codex(steps.find(step => step.id === 'installations').env.TOKEN_PERMISSIONS)!)
-  assert.deepEqual(others, sourceToken)
-  for (const grant of ['secrets', 'environments', 'workflows']) assert.equal(grant in sourceToken, false)
+test('engineering tokens use installation grants and registered roles across engines', () => {
+  const steps = action.runs.steps
+  const source = steps.find(step => step.id === 'app-token').with
+  assert.deepEqual(Object.keys(source).sort(), ['client-id', 'owner', 'private-key'])
+  assert.equal(steps.find(step => step.id === 'installations').env.TOKEN_PERMISSIONS, undefined)
+  assert.equal(steps.find(step => step.id === 'agent').env.AGENT_ROLE, '${{ steps.identity.outputs.role }}')
+  assert.equal(registry.find(app => app.slug === 'wechaty')?.role, 'Core Engineer')
 })
 
 test('Wechaty serializes authorized writers and passes only attempt-specific access to the agent', () => {
   const { admit, renew, notify, wechaty, cleanup } = load(read('../../workflows/wechaty.yml')).jobs
-  assert.equal(admit.environment, undefined)
-  assert.equal(notify.environment, undefined)
+  assert.equal(admit.environment, 'silicon')
+  assert.doesNotMatch(admit.if, /vars\./)
+  const token = admit.steps.find(step => step.id === 'reaction-token')
+  assert.match(token.if, /outputs.authorized == 'true'/)
+  assert.match(admit.steps.find(step => step.id === 'ack').if, /app-slug == 'wechaty'/)
+  assert.equal(admit.outputs.eyes, '${{ steps.ack.outputs.eyes }}')
+  assert.match(action.runs.steps.find(step => step.id === 'ack').if, /inputs.eyes == ''/)
+  assert.equal(notify.environment, 'silicon')
   assert.match(notify.if, /needs.renew.result == 'failure'/)
   assert.match(notify.if, /authorized == 'true'/)
-  assert.doesNotMatch(JSON.stringify(notify), /secrets\./)
+  const publication = notify.steps.find(step => step.id === 'notice')
+  assert.doesNotMatch(JSON.stringify(publication), /secrets\.|github-token/)
+  assert.match(notify.steps.find(step => step.id === 'reaction-token').if, /outputs.published == 'true'/)
+  assert.equal(notify.steps.at(-1).with['github-token'], '${{ steps.reaction-token.outputs.token }}')
+  assert.match(notify.steps.at(-1).if, /app-slug == 'wechaty'/)
+  assert.doesNotMatch(JSON.stringify(notify), /CODEX_SUBSCRIPTION_JSON/)
   assert.match(cleanup.if, /needs.renew.outputs.attempt != ''/)
   assert.doesNotMatch(cleanup.if, /github.run_attempt/)
   assert.equal(renew.needs, 'admit')
   assert.match(renew.if, /authorized == 'true'/)
   assert.deepEqual(renew.concurrency, { group: 'silicon-codex-renewal', 'cancel-in-progress': false, queue: 'max' })
   for (const job of [renew, wechaty, cleanup]) assert.equal(job.environment, 'silicon')
-  assert.equal(wechaty.needs, 'renew')
+  assert.deepEqual(wechaty.needs, ['admit', 'renew'])
   assert.match(JSON.stringify(renew), /CODEX_SUBSCRIPTION_JSON/)
   const launch = wechaty.steps.find(step => step.uses === './.github/actions/silicon')
+  assert.equal(launch.with.eyes, '${{ needs.admit.outputs.eyes }}')
   assert.match(launch.with['codex-access'], /CODEX_ACCESS_\{0\}_\{1\}.*github.run_id, github.run_attempt/)
   assert.doesNotMatch(JSON.stringify(wechaty), /SUBSCRIPTION_JSON|permission-environments|upload-artifact/)
   assert.deepEqual(cleanup.needs, ['renew', 'wechaty'])
@@ -114,7 +129,7 @@ test('team jobs share silicon and trusted checkouts even for PR refs', () => {
   for (const file of ['claude', 'huan', 'shipfail', 'wechaty']) {
     const workflow = load(read('../../workflows/' + file + '.yml'))
     for (const [name, job] of Object.entries<any>(workflow.jobs)) {
-      if (file !== 'wechaty' || !['admit', 'notify'].includes(name)) assert.equal(job.environment, 'silicon')
+      assert.equal(job.environment, 'silicon')
       const checkouts = job.steps.filter(item => item.uses?.startsWith('actions/checkout@'))
       if (name === 'cleanup') continue
       // Claude loads trusted policy first, then checks out the same-repository review target.

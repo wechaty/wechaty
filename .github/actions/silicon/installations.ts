@@ -15,12 +15,10 @@ function appJWT(client: string, key: string) {
 }
 
 /** Keep credentials on GitHub and bound each API call without logging response bodies. */
-async function request(token: string, path: string, method = 'GET', body?: object) {
+async function request(token: string, path: string, method = 'GET') {
   const response = await fetch('https://api.github.com' + path, {
     method, redirect: 'error', signal: AbortSignal.timeout(15000),
-    headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'wechaty-silicon', Authorization: 'Bearer ' + token,
-      ...(body ? { 'Content-Type': 'application/json' } : {}) },
-    ...(body ? { body: JSON.stringify(body) } : {}),
+    headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'wechaty-silicon', Authorization: 'Bearer ' + token },
   })
   if (!response.ok) throw new Error('GitHub installation API returned ' + response.status)
   return response
@@ -45,11 +43,9 @@ async function revokeToken(token: string, warn: Warning) {
 
 /**
  * Preserve working installations when another account or a later page is unavailable.
- * When `permissions` is given, every token is limited to it, matching the source token.
  */
 async function provision(
   source: string, jwt: () => string, save: (owner: string, token: string) => Promise<void>, warn: Warning,
-  permissions?: Record<string, string>,
 ) {
   const provisioned = new Set<string>()
   for (let page = 1; ; page++) {
@@ -67,7 +63,7 @@ async function provision(
       if (!/^[a-z0-9_-]+$/.test(owner) || provisioned.has(owner)) continue
       let token
       try {
-        const result = await request(jwt(), '/app/installations/' + id + '/access_tokens', 'POST', permissions && { permissions })
+        const result = await request(jwt(), '/app/installations/' + id + '/access_tokens', 'POST')
         token = (await result.json()).token
         if (!token) throw new Error('Missing installation token')
       } catch {
@@ -88,8 +84,6 @@ async function provision(
 
 /**
  * Register cleanup before provisioning. Publish only complete files to the selector.
- * `TOKEN_PERMISSIONS` (JSON object, optional) limits every additional token, so an
- * engine whose App also holds Secrets write never hands that grant to the agent.
  * @param core GitHub Actions toolkit for masking, warnings, cleanup output and PATH.
  */
 export async function prepare(core: ActionsCore) {
@@ -103,7 +97,7 @@ export async function prepare(core: ActionsCore) {
     const staging = join(directory, 'tokens', '.pending-' + owner)
     await writeFile(staging, token, { mode: 0o600, flag: 'wx' })
     await rename(staging, join(directory, 'tokens', owner))
-  }, core.warning, env.TOKEN_PERMISSIONS ? JSON.parse(env.TOKEN_PERMISSIONS) : undefined)
+  }, core.warning)
   const bin = join(directory, 'bin')
   await mkdir(bin)
   await writeFile(join(bin, 'silicon-owner'), [

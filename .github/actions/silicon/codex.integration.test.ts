@@ -62,7 +62,7 @@ for (const scenario of ['success', 'invalid', 'api-key', 'expired', 'wrong-run',
           OPENAI_API_KEY: 'fake-metered', CODEX_API_KEY: 'fake-metered', CODEX_ACCESS_TOKEN: 'fake-login', MUSE_AUTH_JSON: 'other-login',
           GH_TOKEN: 'fake-installation', APP_PRIVATE_KEY: 'fake-private', CODEX_ACCESS_JSON: auth, GITHUB_RUN_ATTEMPT: '1',
           GITHUB_ENV: 'blocked', GITHUB_REPOSITORY: 'wechaty/wechaty', GITHUB_RUN_ID: '42', GITHUB_STEP_SUMMARY: join(root, 'summary'),
-          MCP_IMAGE: 'github-image', AGENT_NAME: 'Wechatyˢⁱ ⚡', AGENT_MENTION: '@wechaty', MODE: 'interaction',
+          MCP_IMAGE: 'github-image', AGENT_ROLE: 'Core Engineer', AGENT_NAME: 'Wechatyˢⁱ ⚡', AGENT_MENTION: '@wechaty', MODE: 'interaction',
           TARGET_URL: 'target', REQUEST_URL: '', TASK: 'inspect $(false)', EXTRA_PROMPT: '', HEAD_SHA: 'head', BASE_SHA: 'base',
         },
       })
@@ -81,7 +81,7 @@ for (const scenario of ['success', 'invalid', 'api-key', 'expired', 'wrong-run',
       assert.match(args, /^exec --dangerously-bypass-approvals-and-sandbox --ephemeral --json --color never -$/m)
       const prompt = readFileSync(join(root, 'prompt'), 'utf8')
       assert.match(prompt, /Identity: Wechatyˢⁱ ⚡/)
-      assert.match(prompt, /Role: Specialist/)
+      assert.match(prompt, /Role: Core Engineer/)
       assert.match(prompt, /inspect \$\(false\)/)
       if (failure) {
         assert.equal(result.status, failure[2])

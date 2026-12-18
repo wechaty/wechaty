@@ -20,3 +20,27 @@ export function ownEyesId(reaction: { id?: number, content?: string, user?: { lo
   if (slug && reaction?.content === 'eyes' && reaction.user?.login === slug + '[bot]' &&
     typeof id === 'number' && Number.isSafeInteger(id) && id > 0) return id
 }
+
+type ReactionClient = { request(route: string, params: Record<string, unknown>): Promise<{ data: Parameters<typeof ownEyesId>[0] }> }
+type ReactionContext = { eventName: string, payload: unknown, repo: { owner: string, repo: string } }
+
+/** Acknowledge using the verified App token. Return only the App's own reaction ID. */
+export async function acknowledge(github: ReactionClient, context: ReactionContext, slug: string) {
+  const route = reactionRoute(context.eventName, context.payload)
+  if (!route) return
+  const { data } = await github.request('POST /repos/{owner}/{repo}' + route, { ...context.repo, content: 'eyes' })
+  return ownEyesId(data, slug)
+}
+
+/** Called only after verified publication, with the issuing App's own reaction ID. */
+export async function removeAcknowledgment(github: ReactionClient, context: ReactionContext, eyes: string) {
+  const route = reactionRoute(context.eventName, context.payload)
+  if (!route || !/^[1-9][0-9]*$/.test(eyes) || !Number.isSafeInteger(Number(eyes))) return
+  try {
+    await github.request('DELETE /repos/{owner}/{repo}' + route + '/{reaction_id}', {
+      ...context.repo, reaction_id: Number(eyes),
+    })
+  } catch (error) {
+    if ((error as { status?: number }).status !== 404) throw error
+  }
+}
