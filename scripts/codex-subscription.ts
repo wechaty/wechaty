@@ -1,7 +1,7 @@
 /** By Codex · OpenAI for Huanᶜ 🧠
  * Test ChatGPT plan inference with stock Codex without loading a personal profile (#3448).
  * getAccessToken owns portable renewal. The macOS CLI supplies browser login,
- * Keychain storage and the scodex launcher. No runner secrets are provisioned here.
+ * Keychain storage and the scodex launcher. Only provision creates a separate runner grant.
  * The launcher is unsandboxed. Any process under this user can request a token.
  * Deno 2.7+ checks this npm: entry point separately from Node's tsconfig. Keep the
  * offline self-test in this file so reviewers can test the same pinned URL they run.
@@ -208,6 +208,10 @@ function unseal(key: Buffer, bytes: Uint8Array): Grant {
   // Only pre-portability local ciphertext may omit the two fixed endpoints.
   const saved = JSON.parse(Buffer.concat([cipher.update(bytes.subarray(12, -16)), cipher.final()]).toString())
   const grant = { issuer, resource, ...saved }
+  if (!('issuer' in saved) && !('resource' in saved)) {
+    if (typeof grant.expires === 'number') grant.expires = Math.floor(grant.expires)
+    if (typeof grant.earliest === 'number') grant.earliest = Math.ceil(grant.earliest)
+  }
   validateGrant(grant)
   return grant
 }
@@ -256,6 +260,7 @@ function refreshDue(expires: number, earliest: number, now: number) {
  */
 export interface CredentialStore {
   load(): Promise<unknown>
+  beforeExchange?(): Promise<void>
   save(grant: Grant): Promise<void>
 }
 
@@ -293,7 +298,9 @@ export async function getAccessToken(store: CredentialStore) {
   let grant = current
   if (refreshDue(current.expires, current.earliest, Date.now())) {
     try {
-      grant = await exchange(await discovery(), current.client, {
+      const provider = await discovery()
+      await store.beforeExchange?.()
+      grant = await exchange(provider, current.client, {
         grant_type: 'refresh_token', refresh_token: current.refresh,
       }, current)
     } catch (error) {
@@ -533,6 +540,18 @@ async function testPortableRenewal() {
     check(trace.join() === 'discovery,exchange,write failed', 'Retried a consumed token')
 
     trace.length = 0
+    const writes: object[] = []
+    await renew(JSON.stringify(stale), '42', '1', async (name, data) => {
+      trace.push(name)
+      writes.push(data)
+    })
+    check(trace.join() === 'discovery,WECHATY_SUBSCRIPTION_JSON,exchange,WECHATY_SUBSCRIPTION_JSON,WECHATY_ACCESS_42_1' &&
+      'pending' in writes[0] && 'refresh' in writes[1] && writes[1].refresh === 'r2' &&
+      !('refresh' in writes[2]), 'Unsafe runner handoff')
+    trace.length = 0
+    await renew(JSON.stringify(base), '43', '2', async name => { trace.push(name) })
+    check(trace.join() === 'WECHATY_ACCESS_43_2', 'Rewrote fresh grant')
+    trace.length = 0
     response = { ...rotation, scope: requested + ' api.connectors.invoke' }
     await fails(store, Code.PermissionDenied)
     response = { ...rotation, refresh_token: '' }
@@ -595,6 +614,9 @@ async function selfTest() {
   const bytes = seal(key, { issuer, resource, client: 'test', subject: 'demo', scope: requested,
     access: 'fixture', refresh: 'fixture', earliest: 0, expires: 1 })
   check(unseal(key, bytes).client === 'test', 'Storage round trip failed')
+  const { issuer: _issuer, resource: _resource, ...legacy } = unseal(key, bytes)
+  const migrated = unseal(key, seal(key, { ...legacy, expires: 4.9, earliest: 1.1 } as Grant))
+  check(migrated.expires === 4 && migrated.earliest === 2, 'Legacy timestamp migration failed')
   bytes[12] ^= 1
   rejects(() => unseal(key, bytes))
   const delta = 'data: {"type":"response.output_text.delta","delta":"56088"}\n'
@@ -604,13 +626,67 @@ async function selfTest() {
   console.log('Offline checks passed')
 }
 
+const subscription = 'WECHATY_SUBSCRIPTION_JSON'
+type Writer = (name: string, data: object) => Promise<void>
+
+/** Pipe JSON to gh. Never put a bearer in argv, logs or a workspace file. */
+function environmentWriter(repo: string): Writer {
+  check(/^[\w.-]+\/[\w.-]+$/.test(repo), 'Expected OWNER/REPO')
+  return async (name, data) => {
+    const child = new Deno.Command('gh', {
+      args: ['secret', 'set', name, '--repo', 'github.com/' + repo, '--env', 'silicon'],
+      stdin: 'piped', stdout: 'null', stderr: 'null', signal: timeout(),
+    }).spawn()
+    const stream = child.stdin.getWriter()
+    try {
+      await stream.write(new TextEncoder().encode(JSON.stringify(data)))
+    } finally {
+      await stream.close()
+    }
+    check((await child.status).success, 'Cannot update silicon environment secret', Code.Unavailable)
+  }
+}
+
+/** Use a dedicated registration so local scodex never races the hosted writer. */
+async function provision() {
+  check(Deno.args.length === 3 && Deno.args[1] === '--repo', 'Usage: provision --repo OWNER/REPO')
+  const repo = Deno.args[2]
+  const write = environmentWriter(repo)
+  check(Deno.stdin.isTerminal() && confirm('Replace ' + subscription + ' in github.com/' + repo +
+    ' environment silicon? Confirm the workflow is idle and the environment is protected.'), 'Cancelled')
+  const provider = await discovery()
+  const auth = await authorize(provider.authorization_endpoint, hostIdentifier(crypto.randomUUID()), undefined, true)
+  const grant = await exchange(provider, auth.client, auth.fields, undefined, auth.challenge)
+  await write(subscription, grant)
+  console.log('Provisioned', repo, 'silicon', subscription)
+}
+
+/** Only the serialized job reads this snapshot. Invalidate it before exchange so
+ * cancellation cannot replay a consumed refresh token. Recovery is provision.
+ */
+async function renew(snapshot: string, run: string, attempt: string, write: Writer) {
+  check(/^[1-9]\d*$/.test(run) && /^[1-9]\d*$/.test(attempt), 'Missing workflow identity')
+  const { access, expires } = await getAccessToken({
+    async load() { return JSON.parse(snapshot) },
+    beforeExchange: () => write(subscription, { pending: run, attempt }),
+    save: grant => write(subscription, grant),
+  })
+  await write('WECHATY_ACCESS_' + run + '_' + attempt, { access, expires, run, attempt })
+}
+
 /** Keep token output exclusive to the noninteractive provider command. */
 async function main(action: string) {
+  if (action === 'provision') return provision()
+  if (action === 'renew' && Deno.args.length === 1) {
+    const env = (name: string) => Deno.env.get(name) ?? ''
+    check(env('GITHUB_ACTIONS') === 'true', 'Runner only')
+    return renew(env(subscription), env('GITHUB_RUN_ID'), env('GITHUB_RUN_ATTEMPT'), environmentWriter(env('GITHUB_REPOSITORY')))
+  }
   const consent = action === 'login' && Deno.args[1] === '--consent'
   check(Deno.args.length <= (consent ? 2 : 1), 'Only login accepts --consent')
   if (action === 'self-test') return selfTest()
   check(['login', 'setup', 'status', 'token', 'model', 'test', 'logout'].includes(action),
-    'Usage: login [--consent] | setup | status | model | test | token | logout | self-test')
+    'Usage: provision --repo OWNER/REPO | login [--consent] | setup | status | model | test | token | logout | self-test')
   if (action === 'token') check(!Deno.stdout.isTerminal(), 'Use token through Codex auth.command only')
   const grant = await session(action, consent)
   if (!grant) return console.log('Disconnected')
@@ -645,5 +721,5 @@ if (import.meta.main) {
   }
   // The grant is saved, the lock released and the listener closed. Do not let
   // pending runtime handles keep the one-shot browser command alive.
-  if (Deno.args[0] === 'login') Deno.exit(Deno.exitCode)
+  if (['login', 'provision'].includes(Deno.args[0])) Deno.exit(Deno.exitCode)
 }

@@ -7,87 +7,59 @@ See [Silicon](../../../docs/silicon.md) for identities and roles.
 
 ## Setup
 
-Install each GitHub App on the intended accounts and check its grants.
-Use disposable hosted Ubuntu runners. Keep each App’s key and subscription
-login separate, including during rotation.
+Use GitHub App slugs for identities and secret prefixes. The shared GitHub Actions
+environment is `silicon`. It groups trusted workflows, not runner filesystems.
+Every admitted workflow can request these secrets. Review workflow changes and
+restrict deployments to the default branch. Use disposable GitHub-hosted runners.
 
-| Workflow | App key | Engine login |
+| App | App key | Subscription |
 | --- | --- | --- |
-| `huan.yml` | `APP_PRIVATE_KEY_HUAN` | `ANTIGRAVITY_AUTH_JSON` |
-| `shipfail.yml` | `APP_PRIVATE_KEY_SHIPFAIL` | `MUSE_AUTH_JSON` in the protected `muse` environment |
-| `wechaty.yml` | `APP_PRIVATE_KEY_WECHATY` | `CODEX_AUTH_JSON`; both in the protected `codex` environment, the login rewritten by the `login` job |
+| huan | `APP_PRIVATE_KEY_HUAN` | Existing repository secret `ANTIGRAVITY_AUTH_JSON` |
+| shipfail | `APP_PRIVATE_KEY_SHIPFAIL` | Stage `SHIPFAIL_AUTH_JSON` in silicon before switching |
+| wechaty | `APP_PRIVATE_KEY_WECHATY` | `WECHATY_SUBSCRIPTION_JSON` in silicon |
 
-Configure reviewers and deployment branches on the environment itself.
-Main-only rules can block PR runs. Upload the authorized Muse device login
-file unchanged. Never use a separate API key or paste credentials in an issue.
-Verify [provider terms](https://dev.meta.ai/legal/terms-of-service), renewal,
-quota and billing independently. A successful restore proves only that login worked.
+ShipFail stays on `muse` until the repository variable `SHIPFAIL_USE_SILICON=true`.
+Re-upload the authorized device login from its source, check App key availability,
+then verify a dispatch before retiring the old secret. GitHub cannot export its
+plaintext. Huan and Claude keep their existing repository bindings since applying
+main-only deployment rules to their automatic PR jobs would block those reviews.
+Verify [provider terms](https://dev.meta.ai/legal/terms-of-service), quota and billing.
 
-[Action inputs](action.yml) select the engine, identity and subscription.
-[prepare.sh](prepare.sh) installs Antigravity from upstream or a pinned Muse
-binary and pulls the latest GitHub MCP image. [run.sh](run.sh) owns login,
-MCP configuration, timeouts and cleanup. Preserve its literal token reference
-when upgrading Muse and verify a real MCP read separately from CLI access.
+## Wechaty subscription
 
-## Codex login lifecycle
+[RFC 3448](https://github.com/wechaty/wechaty/issues/3448) uses a separate direct
+subscription grant. Never upload personal Codex auth.json. The [managed login
+guide](https://developers.openai.com/codex/auth/ci-cd-auth) excludes public repos.
+Confirm provider eligibility for hosted use of this distinct grant before enabling.
+A successful local inference test does not establish eligibility.
 
-[RFC 3448](https://github.com/wechaty/wechaty/issues/3448) owns the design and its
-risks. Upstream guidance: [Maintain Codex account auth in CI/CD](https://developers.openai.com/codex/auth/ci-cd-auth).
-It excludes public repositories. Running here is a recorded maintainer decision, not provider approval.
-
-Codex rotates its refresh token when the cached session is stale, which
-invalidates the stored copy. Hosted runners keep nothing, so the `codex`
-environment secret `CODEX_AUTH_JSON` is the only durable copy:
-
-1. [run.sh](run.sh) restores it into a fresh `CODEX_HOME` and refuses anything
-   but a ChatGPT-managed login. No API key reaches Codex.
-2. After the agent exits, even on failure or cancellation,
-   [codex-login.ts](codex-login.ts) `seal` encrypts a changed `auth.json` with a
-   key derived from the original login, uploads it as a one-day artifact, and
-   deletes `CODEX_HOME`. Nothing on the agent's VM is trusted after the agent
-   runs. It runs unsandboxed with sudo and can replace binaries and environment
-   files, so no secret-write token ever exists there.
-3. The `login` job in `wechaty.yml` runs on a fresh VM that never executes agent
-   output. `persist` stores the login only if it opens with the original login,
-   keeps the same ChatGPT `account_id`, holds an unexpired access token and
-   actually changed. It then writes the environment secret, retrying up to three
-   times, and deletes the artifact.
-4. Workflow-level concurrency queues whole runs, write-back included.
-   Environment secrets are read when each job starts, so a queued run sees the
-   login the previous run wrote back. Never use this login anywhere else at the
-   same time, including your own machine.
-
-Create the `codex` environment with a deployment branch rule of the default
-branch only, and put both Wechaty secrets there. As for `muse`, this blocks
-mentions in PR review comments, which run on a PR ref.
-
-The Wechaty App needs Checks, Contents, Issues, Pull requests and Statuses
-write, Actions read, and Environments and Secrets write. The agent's tokens list
-only the first six, so they carry neither secret grant nor Workflows write.
-A missing grant fails token setup instead of silently changing access.
-Grant nothing else: every extra App grant is available to future engines.
-
-**PoC limitation.** The write-back job cannot verify ChatGPT token signatures.
-A prompt-injected run can seal a forged login with the right account and a
-future expiry, which overwrites the secret and breaks later runs until someone
-reseeds. That run already holds the real login, so this is an availability risk,
-not a new disclosure. The fixed warning and the steps below are the recovery.
-
-**Seed or recover** after `refresh_token_reused` or an expired login. Use a
-dedicated login and do not keep using that copy locally:
+1. Create `silicon` in Settings → Environments, restrict it to main and store
+   `APP_PRIVATE_KEY_WECHATY` there. Approve Environments write for the App
+   installation. Its agent tokens omit Environments, Secrets and Workflows write.
+2. With the workflow disabled and idle, use a reviewed checkout on macOS with
+   Deno and gh signed into github.com. Confirm the destination and sign in through
+   the browser. This creates a separate registration and pipes JSON directly to gh.
 
 ```sh
-export CODEX_HOME="$(mktemp -d)"
-printf 'cli_auth_credentials_store = "file"\n' > "$CODEX_HOME/config.toml"
-codex login   # or: codex login --device-auth
-gh secret set CODEX_AUTH_JSON --env codex -R wechaty/wechaty < "$CODEX_HOME/auth.json"
-rm -rf "$CODEX_HOME"
+deno run --no-config --allow-run=gh,/usr/bin/open --allow-net=127.0.0.1,auth.openai.com scripts/codex-subscription.ts provision --repo wechaty/wechaty
+gh secret list --repo wechaty/wechaty --env silicon
 ```
 
-**Exercise a refresh** (RFC 3448 step P2) without waiting for the client’s
-refresh window of about eight days: set `last_refresh` in the seed to an older
-date before `gh secret set`. Then check that the secret’s `updated_at` changes
-and that the next run succeeds from the written-back login.
+3. Set repository variable `WECHATY_ENABLED=true` after approval. Dispatch from main.
+   Use issue comments for PR requests. Review events on PR refs are excluded.
+
+Only authorized renewal jobs queue. Each reads the environment secret at job
+start. A fresh grant is reused. Before exchanging a stale grant the writer replaces
+it with a pending marker to prevent replay after cancellation. It immediately saves
+the successor and only then writes a short-lived `WECHATY_ACCESS_<run>_<attempt>`
+secret. A new VM validates the handoff and runs Codex with apps disabled. A third
+job removes that secret. No login artifacts, local profile sync or keepalive cron.
+
+If exchange or persistence is interrupted, disable admission, drain jobs and
+re-provision if the grant is invalid or pending. Revoke abandoned grants in
+ChatGPT. Delete stranded access secrets after cancellation. Start a new dispatch
+instead of retrying only a failed job. The launcher stops before bearer expiry
+or after 40 minutes, whichever comes first. A near-expiry token may shorten work.
 
 ## Changing an App
 

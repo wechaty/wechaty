@@ -29,7 +29,7 @@ diagnose() {
 }
 role='AI Co-Founder'
 case "${ENGINE:-antigravity}" in
-  muse) unset ANTIGRAVITY_AUTH_JSON CODEX_AUTH_JSON; role='Specialist' ;;
+  muse) unset ANTIGRAVITY_AUTH_JSON WECHATY_ACCESS_JSON; role='Specialist' ;;
   codex) unset ANTIGRAVITY_AUTH_JSON MUSE_AUTH_JSON; role='Specialist' ;;
 esac
 {
@@ -86,21 +86,35 @@ case "${ENGINE:-antigravity}" in
     exit 0
     ;;
   codex)
-    # RFC #3448. CODEX_HOME sits outside private_dir: the action's next step writes a
-    # refreshed login back to CODEX_AUTH_JSON and then deletes the directory.
-    codex_home="${CODEX_HOME:?Missing Codex home}"
-    # A fresh directory only. Never reuse a login an earlier step left behind.
+    # The renewal job has already persisted rotation. Never restore a personal profile.
+    codex_home="$private_dir/wechaty"
     mkdir -m 700 "$codex_home"
-    printf '%s' "${CODEX_AUTH_JSON:?Missing Codex login}" > "$codex_home/auth.json"
-    unset CODEX_AUTH_JSON
-    if ! jq -e '.auth_mode == "chatgpt" and (.tokens.refresh_token | type == "string" and length > 0)' \
-        "$codex_home/auth.json" >/dev/null 2>&1; then
-      echo '::error::Codex login must be ChatGPT-managed auth.json with a refresh token' >&2
+    if ! payload="$(printf '%s' "${WECHATY_ACCESS_JSON:-}" | jq -ser \
+      --arg run "${GITHUB_RUN_ID:?}" --arg attempt "${GITHUB_RUN_ATTEMPT:?}" '
+      select(length == 1) | .[0] | select(.run == $run and .attempt == $attempt)
+      | select(.expires | type == "number" and . > (now + 60) * 1000 and . < 1e14)
+      | select(.access | type == "string" and test("^[A-Za-z0-9._~+/=-]+$") and (test("[[:space:]]") | not))
+      | "\(.expires | floor) \(.access)"' 2>/dev/null)"; then
+      echo '::error::Invalid or expired Wechaty bearer' >&2
       exit 1
     fi
-    # File storage lets Codex rewrite auth.json in place on refresh. GitHub MCP gets only the App token.
+    unset WECHATY_ACCESS_JSON
+    read -r expires WECHATY_ACCESS_TOKEN <<< "$payload"
+    unset payload
     cat > "$codex_home/config.toml" <<TOML
-cli_auth_credentials_store = "file"
+model_provider = "subscription"
+model = "gpt-6.3-astra"
+model_reasoning_effort = "xhigh"
+web_search = "live"
+[features]
+apps = false
+multi_agent = true
+[model_providers.subscription]
+name = "ChatGPT Subscription"
+base_url = "https://api.openai.com/v1"
+wire_api = "responses"
+requires_openai_auth = false
+env_key = "WECHATY_ACCESS_TOKEN"
 
 [mcp_servers.github]
 command = "docker"
@@ -110,6 +124,7 @@ TOML
     # Export only the tool environment. No API key can reach Codex, so it cannot fall back to metered billing.
     mapfile -t inherited < <(compgen -e)
     export -n "${inherited[@]}"
+    export WECHATY_ACCESS_TOKEN
     export HOME PATH LANG=C.UTF-8 CI=true AGENTFS_PATH GITHUB_WORKSPACE GITHUB_REPOSITORY CODEX_HOME="$codex_home"
     export GH_TOKEN GITHUB_PERSONAL_ACCESS_TOKEN="${GH_TOKEN:?Missing GitHub App token}"
     mkdir -p "$HOME"
@@ -118,7 +133,10 @@ TOML
     timeout 45s gh auth setup-git >/dev/null
     rc=0
     SECONDS=0
-    timeout --kill-after=15s 40m codex exec --dangerously-bypass-approvals-and-sandbox --ephemeral --json --color never - \
+    duration=$((expires / 1000 - $(date +%s) - 30))
+    if (( duration < 30 )); then echo '::error::Wechaty bearer expired during setup' >&2; exit 1; fi
+    if (( duration > 2400 )); then duration=2400; fi
+    timeout --kill-after=15s "${duration}s" codex exec --dangerously-bypass-approvals-and-sandbox --ephemeral --json --color never - \
       < "$private_dir/prompt.md" > "$private_dir/codex.out" 2> "$private_dir/codex.err" || rc=$?
     echo "Codex execution duration (seconds) $SECONDS"
     echo "Codex process exit $rc"
@@ -142,7 +160,7 @@ TOML
     echo 'Codex process completed. Verify native GitHub publication separately.' >> "$GITHUB_STEP_SUMMARY"
     exit 0
     ;;
-  antigravity) unset MUSE_AUTH_JSON CODEX_AUTH_JSON ;;
+  antigravity) unset MUSE_AUTH_JSON WECHATY_ACCESS_JSON ;;
   *) exit 1 ;;
 esac
 export AGY_CLI_DISABLE_AUTO_UPDATE=true

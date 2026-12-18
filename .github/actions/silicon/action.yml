@@ -14,8 +14,8 @@ inputs:
     description: Subscription login for Antigravity only
   muse-auth:
     description: Subscription device login for Muse only
-  codex-auth:
-    description: ChatGPT-managed Codex login (auth.json) for Codex only. A refreshed login is sealed into an artifact for a separate write-back job.
+  wechaty-access:
+    description: Short-lived subscription bearer for this Wechaty run only
   agent-name:
     description: Agent identity
     default: Huanˢⁱ ⚡
@@ -24,16 +24,6 @@ inputs:
     default: '@huan'
   prompt:
     description: Additional trusted task policy
-outputs:
-  codex-login:
-    description: Codex only. `sealed` when a refreshed login was uploaded as artifact `codex-login-artifact`
-    value: ${{ steps.codex-seal.outputs.codex-login }}
-  codex-login-artifact:
-    description: Codex only. Artifact name of the sealed login
-    value: codex-login-${{ github.run_id }}-${{ github.run_attempt }}
-  codex-login-artifact-id:
-    description: Codex only. Artifact ID, so the write-back job can delete it
-    value: ${{ steps.codex-upload.outputs.artifact-id }}
 runs:
   using: composite
   steps:
@@ -61,8 +51,8 @@ runs:
         private-key: ${{ inputs.app-private-key }}
         owner: ${{ github.repository_owner }}
         # Owner alone selects the complete source installation for every trigger.
-        # Codex: the App also holds Environments and Secrets write for login write-back (RFC #3448).
-        # List the agent's grants so its token carries neither, nor Workflows write. Empty values keep full grants.
+        # Codex: the App also holds Environments write for login write-back (RFC #3448).
+        # List the agent's grants so its token excludes Environments, Secrets and Workflows write. Empty values keep full grants.
         permission-actions: ${{ inputs.engine == 'codex' && 'read' || '' }}
         permission-checks: ${{ inputs.engine == 'codex' && 'write' || '' }}
         permission-contents: ${{ inputs.engine == 'codex' && 'write' || '' }}
@@ -156,9 +146,7 @@ runs:
         ENGINE: ${{ inputs.engine }}
         MUSE_AUTH_JSON: ${{ inputs.muse-auth }}
         ANTIGRAVITY_AUTH_JSON: ${{ inputs.antigravity-auth }}
-        CODEX_AUTH_JSON: ${{ inputs.codex-auth }}
-        # Outlives run.sh so the write-back step can read a refreshed login.
-        CODEX_HOME: ${{ runner.temp }}/silicon-codex
+        WECHATY_ACCESS_JSON: ${{ inputs.wechaty-access }}
         AGENT_NAME: ${{ steps.identity.outputs.name }}
         AGENT_MENTION: ${{ inputs.mention }}
         EXTRA_PROMPT: ${{ inputs.prompt }}
@@ -170,28 +158,6 @@ runs:
         BASE_SHA: ${{ steps.context.outputs.base }}
         MCP_IMAGE: ${{ steps.prepare.outputs.mcp-image }}
       run: bash "$ACTION_PATH/run.sh"
-    # Runs even after failure or cancellation: a refresh may already have rotated the stored login.
-    # Everything on this VM is agent-influenced after the agent step. Sealing needs no trust:
-    # a forged file is rejected by the separate write-back job, and the agent already holds the login.
-    - name: Seal refreshed Codex login
-      id: codex-seal
-      if: ${{ always() && inputs.engine == 'codex' && contains(fromJSON('["success","failure","cancelled"]'), steps.agent.outcome) }}
-      shell: bash
-      env:
-        ACTION_PATH: ${{ github.action_path }}
-        CODEX_HOME: ${{ runner.temp }}/silicon-codex
-        CODEX_AUTH_JSON: ${{ inputs.codex-auth }}
-        CODEX_LOGIN_SEALED: ${{ runner.temp }}/codex-login.sealed
-      run: node "$ACTION_PATH/codex-login.ts" seal
-    - name: Upload sealed Codex login
-      id: codex-upload
-      if: ${{ always() && steps.codex-seal.outputs.codex-login == 'sealed' }}
-      uses: actions/upload-artifact@v4
-      with:
-        name: codex-login-${{ github.run_id }}-${{ github.run_attempt }}
-        path: ${{ runner.temp }}/codex-login.sealed
-        retention-days: 1
-        if-no-files-found: error
     - name: Revoke other installation tokens
       if: ${{ always() && steps.installations.outputs.directory != '' }}
       shell: bash

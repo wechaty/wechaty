@@ -32,10 +32,10 @@ Each provider controls how its agent wakes up. In [the Cursor trial](https://git
 a human could start a comment with `@cursor`. A bot doing the same got no reply.
 For a Codex review, use `@codex review` on a PR. For Copilot coding work, assign the issue.
 
-Exception to full App grants: Wechaty's App also holds Environments and Secrets
-write to store its rotating Codex login. Its agent tokens list every other grant
-it needs and exclude those two, so the agent can never overwrite secrets. See the
-[Silicon action README](../.github/actions/silicon/README.md#codex-login-lifecycle).
+Use GitHub App identities for agent names and secret prefixes. The team shares
+the `silicon` environment as agents migrate. Wechaty's renewal job uses
+Environments write. Its engineering tokens omit Environments, Secrets and
+Workflows write. See [setup and recovery](../.github/actions/silicon/README.md#wechaty-subscription).
 
 ## What survives an engine change?
 

@@ -24,6 +24,7 @@ for (const entry of registry) {
       job.steps.some(step => step.uses === './.github/actions/silicon'))
     assert.equal(jobs.length, 1)
     const job: any = jobs[0]
+    const gate = workflow.jobs.admit ?? job
     const inputs = job.steps.find(step => step.uses === './.github/actions/silicon').with
     const value = key => inputs[key] ?? action.inputs[key].default
     assert.equal(value('engine'), app.engine)
@@ -31,12 +32,12 @@ for (const entry of registry) {
     assert.equal(value('mention'), app.mention)
     assert.equal(value('app-client-id'), app.client_id)
     for (const source of ['comment', 'review', 'issue']) {
-      assert.ok(job.if.includes("contains(github.event." + source + ".body, '" + app.mention + "')"))
+      assert.ok(gate.if.includes("contains(github.event." + source + ".body, '" + app.mention + "')"))
     }
     // Self-exclusion: automatic PR runs check the PR author too; every workflow checks the sender.
     const self = workflow.on.pull_request ? ['pull_request.user', 'sender'] : ['sender']
     for (const source of self) {
-      assert.ok(job.if.includes("github.event." + source + ".login != '" + app.bot + "'"))
+      assert.ok(gate.if.includes("github.event." + source + ".login != '" + app.bot + "'"))
     }
     const row = docs.split('\n').find(line => line.includes(app.bot))
     assert.ok(row?.includes(app.name) && row.includes('`' + app.memory + '`'))
@@ -64,4 +65,18 @@ test('codex agent tokens share one grant list and exclude Secrets, Environments 
   const others = JSON.parse(codex(steps.find(step => step.id === 'installations').env.TOKEN_PERMISSIONS)!)
   assert.deepEqual(others, sourceToken)
   for (const grant of ['secrets', 'environments', 'workflows']) assert.equal(grant in sourceToken, false)
+})
+
+test('Wechaty serializes authorized writers and passes only attempt-specific access to the agent', () => {
+  const { admit, renew, wechaty, cleanup } = load(read('../../workflows/wechaty.yml')).jobs
+  assert.equal(admit.environment, undefined)
+  assert.equal(renew.needs, 'admit')
+  assert.match(renew.if, /authorized == 'true'/)
+  assert.deepEqual(renew.concurrency, { group: 'silicon-wechaty-renewal', 'cancel-in-progress': false, queue: 'max' })
+  for (const job of [renew, wechaty, cleanup]) assert.equal(job.environment, 'silicon')
+  assert.equal(wechaty.needs, 'renew')
+  assert.match(JSON.stringify(renew), /WECHATY_SUBSCRIPTION_JSON/)
+  assert.doesNotMatch(JSON.stringify(wechaty), /SUBSCRIPTION_JSON|permission-environments|upload-artifact/)
+  assert.match(JSON.stringify(wechaty), /WECHATY_ACCESS_\{0\}_\{1\}.*github.run_id, github.run_attempt/)
+  assert.deepEqual(cleanup.needs, ['renew', 'wechaty'])
 })
