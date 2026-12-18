@@ -1,9 +1,9 @@
 # Wechaty: Codex CLI on a ChatGPT subscription login (RFC 3448). See .github/actions/silicon/README.md for setup.
 name: Wechatyˢⁱ ⚡
 on:
-  # Activate pull_request after RFC 3448 P2 confirms natural rotation and successor reuse.
-  # pull_request:
-  #   types: [opened, reopened, ready_for_review, synchronize]
+  # Include stacked PRs. The job checks out the default branch, never the PR merge ref.
+  pull_request:
+    types: [opened, reopened, ready_for_review, synchronize]
   issues:
     types: [opened]
   issue_comment:
