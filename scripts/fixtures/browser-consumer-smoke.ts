@@ -13,6 +13,8 @@
  * Top-level imports of Node built-ins (`node:*`) and reliance on Node globals (`process`,
  * `Buffer`, `setImmediate`) are strictly forbidden and will fail execution.
  *
+ * The mock bot test is the Chromium counterpart of the Node Wechaty messages()/messageStream() unit test.
+ *
  * Relationships:
  * - `scripts/pack-browser-test.sh`: Installs tarballs and compiles/executes this suite.
  * - `scripts/fixtures/web-test-runner.consumer.config.js`: WTR configuration serving this test.
@@ -198,128 +200,94 @@ describe('packed browser consumer smoke suite', () => {
 
     const mocker = new mock.Mocker()
     const puppet = new PuppetMock({ mocker })
-    const bot = new Wechaty({ name: 'smoke-bot', puppet })
+    const user = mocker.createContact()
+    const player = mocker.createContact()
+    let stopped = false
 
-    const [user, player] = mocker.createContacts(2) as [any, any]
+    {
+      await using bot = await Wechaty.start({ name: 'smoke-bot', puppet })
+      assert(typeof bot[Symbol.asyncDispose] === 'function', 'Bot must support async disposal')
+      assert((bot as any).on === undefined, 'Bot must not expose on()')
+      assert((bot as any).off === undefined, 'Bot must not expose off()')
+      assert((bot as any).emit === undefined, 'Bot must not expose emit()')
+      assert(!bot.isLoggedIn, 'Bot must not be logged in before login event')
+      bot.addEventListener('error', event => console.error('bot error:', event.detail))
 
-    let scanned = false as boolean
-    let loggedIn = false as boolean
-    let readyFired = false as boolean
-    let dongReceived = false as boolean
-    const replies: string[] = []
+      // Subscribe before the mock dispatches the scan synchronously.
+      const url = 'https://wechaty.js.org/qrcode/test'
+      const pendingScan = bot.next('scan')
+      mocker.scan(url, ScanStatus.Waiting)
+      const scan = await pendingScan
+      assert(scan.qrcode === url, 'Scan must carry the QR code URL')
+      assert(scan.status === ScanStatus.Waiting, 'Scan must carry the waiting status')
 
-    // Official Wechaty 2.0 WinterTC EventTarget interface with CustomEvent
-    bot.addEventListener('error', (event: any) => {
-      console.error('bot error:', event.detail)
-    })
+      const login = bot.next('login')
+      mocker.login(user)
+      assert((await login).id === user.id, 'Login must identify the mock user')
+      assert(Boolean(bot.isLoggedIn), 'bot.isLoggedIn must be true after login')
 
-    bot.addEventListener('scan', (event: any) => {
-      const { qrcode, status } = event.detail
-      if (status === ScanStatus.Waiting && Boolean(qrcode)) {
-        scanned = true
-      }
-    })
+      let readyFired = false
+      bot.addEventListener('ready', () => { readyFired = true })
+      puppet.emit('ready', { data: 'ready' })
+      await bot.ready()
+      assert(readyFired, 'Ready event must be fired upon bot readiness')
 
-    bot.addEventListener('login', (event: any) => {
-      const contact = event.detail
-      if (contact.id === user.id) {
-        loggedIn = true
-      }
-    })
-
-    bot.addEventListener('ready', () => {
-      readyFired = true
-    })
-
-    bot.addEventListener('dong', (event: any) => {
-      if (event.detail === 'ping-test') {
-        dongReceived = true
-      }
-    })
-
-    bot.addEventListener('message', async (event: any) => {
-      const msg = event.detail
-      if (msg.text() === 'ding') {
-        await msg.say('dong')
-        replies.push('dong')
-      }
-    })
-
-    // Test native AbortSignal listener cancellation on standard EventTarget
-    const abortController = new AbortController()
-    let abortableCallCount = 0
-    bot.addEventListener(
-      'message',
-      (event: any) => {
-        if (event.detail?.text?.() === 'ding') {
+      const abortController = new AbortController()
+      let abortableCallCount = 0
+      bot.addEventListener('message', event => {
+        if (event.detail.text() === 'ding') {
           abortableCallCount++
         }
-      },
-      { signal: abortController.signal },
-    )
+      }, { signal: abortController.signal })
 
-    // 1. Start bot and verify initial state
-    await bot.start()
-    assert(!bot.isLoggedIn, 'Bot must not be logged in before login event')
+      const replies: Array<string | undefined> = []
+      player.addEventListener('message', event => {
+        if (event.detail.talker().id === user.id) {
+          replies.push(event.detail.payload.text)
+        }
+      })
 
-    // 2. Scan event propagation
-    mocker.scan('https://wechaty.js.org/qrcode/test', ScanStatus.Waiting)
-    assert(scanned, 'Scan event must be received by bot')
+      const replyToDing = async () => {
+        for await (const message of bot.messages()) {
+          if (message.text() === 'ding') {
+            await message.say('dong')
+            break
+          }
+        }
+      }
+      for (let i = 0; i < 2; i++) {
+        if (i === 1) {
+          abortController.abort()
+        }
+        const replying = replyToDing()
+        player.say('ding').to(user)
+        await replying
+        assert(replies.length === i + 1 && replies[i] === 'dong', 'Player must receive one dong per ding')
+        assert(abortableCallCount === 1, 'Abortable listener must receive only the first ding')
+      }
 
-    // 3. Login event and readiness
-    mocker.login(user)
-    for (let i = 0; i < 20 && !loggedIn; i++) {
-      await new Promise(r => setTimeout(r, 50))
+      let heartbeat: unknown
+      bot.addEventListener('heartbeat', event => { heartbeat = event.detail })
+      puppet.emit('heartbeat', { data: 'heartbeat-test' })
+      assert(heartbeat === 'heartbeat-test', 'Heartbeat must carry the puppet data')
+
+      const dong = bot.next('dong')
+      bot.ding('ping-test')
+      assert(await dong === 'ping-test', 'Bot must handle ding/dong ping-pong')
+
+      const messageListenersBefore = puppet.listenerCount('message')
+      assert(messageListenersBefore > 0, 'Puppet must have message listeners attached')
+      await bot.stop()
+      assert(!bot.isLoggedIn, 'Bot must not be logged in after stop')
+
+      await bot.start()
+      const messageListenersAfter = puppet.listenerCount('message')
+      assert(
+        messageListenersAfter === messageListenersBefore,
+        `Listener count must not increase on restart (before: ${messageListenersBefore}, after: ${messageListenersAfter})`,
+      )
+      bot.addEventListener('stop', () => { stopped = true })
     }
-    assert(loggedIn, 'Login event must be received by bot')
-    assert(Boolean(bot.isLoggedIn), 'bot.isLoggedIn must be true after login')
-
-    puppet.emit('ready', { data: 'ready' })
-    await bot.ready()
-    assert(readyFired, 'Ready event must be fired upon bot readiness')
-
-    // 4. Ding-Dong text message round-trip
-    player.say('ding').to(user)
-    for (let i = 0; i < 20 && replies.length === 0; i++) {
-      await new Promise(r => setTimeout(r, 50))
-    }
-    assert(
-      (replies.length as number) === 1 && replies[0] === 'dong',
-      `Bot must reply "dong" to "ding", received: ${JSON.stringify(replies)}`,
-    )
-    assert(abortableCallCount === 1, 'Abortable listener must receive first message')
-
-    // Abort the message listener and verify it receives no further emissions
-    abortController.abort()
-    player.say('ding').to(user)
-    for (let i = 0; i < 20 && replies.length === 1; i++) {
-      await new Promise(r => setTimeout(r, 50))
-    }
-    assert((replies.length as number) === 2, 'Bot must reply to second message')
-    assert(abortableCallCount === 1, 'Aborted listener must not receive further messages')
-
-    // 5. Heartbeat / ping-pong via bot.ding()
-    bot.ding('ping-test')
-    for (let i = 0; i < 20 && !dongReceived; i++) {
-      await new Promise(r => setTimeout(r, 50))
-    }
-    assert(dongReceived, 'Bot must handle ding/dong ping-pong')
-
-    // 6. Stop and inspect event listener count persistence
-    const messageListenersBefore = puppet.listenerCount('message')
-    assert(messageListenersBefore > 0, 'Puppet must have message listeners attached')
-
-    await bot.stop()
-    assert(!bot.isLoggedIn, 'Bot must not be logged in after stop')
-
-    // 7. Restart and assert no duplicate listeners were registered
-    await bot.start()
-    const messageListenersAfter = puppet.listenerCount('message')
-    assert(
-      messageListenersAfter === messageListenersBefore,
-      `Listener count must not increase on restart (before: ${messageListenersBefore}, after: ${messageListenersAfter})`,
-    )
-
-    await bot.stop()
+    assert(stopped, 'Leaving the await using block must stop the restarted bot')
   })
 })

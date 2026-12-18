@@ -54,7 +54,7 @@ const options = {
   // }
 }
 
-const bot = new Wechaty(options)
+await using bot = new Wechaty(options)
 
 /**
  *
@@ -65,29 +65,17 @@ bot.addEventListener('logout', event => onLogout(event.detail.contact))
 bot.addEventListener('login',  event => onLogin(event.detail))
 bot.addEventListener('scan',   event => onScan(event.detail.qrcode, event.detail.status))
 bot.addEventListener('error',  event => onError(event.detail))
-bot.addEventListener('message', event => onMessage(event.detail))
 
 /**
  *
  * 3. Start the bot!
  *
  */
-bot.start()
-  .catch(async (e: any) => {
-    console.error('Bot start() fail:', e)
-    await bot.stop()
-    process.exit(-1)
-  })
+await bot.start()
 
 /**
  *
- * 4. You are all set. ;-]
- *
- */
-
-/**
- *
- * 5. Define Event Handler Functions for:
+ * 4. Define Event Handler Functions for:
  *  `scan`, `login`, `logout`, `error`, and `message`
  *
  */
@@ -177,7 +165,7 @@ async function onMessage (msg: Message) {
 
 /**
  *
- * 7. Output the Welcome Message
+ * 5. Output the Welcome Message
  *
  */
 const welcome = `
@@ -204,3 +192,7 @@ Please wait... I'm trying to login in...
 
 `
 console.info(welcome)
+
+for await (const message of bot.messages()) {
+  await onMessage(message)
+}
