@@ -18,7 +18,6 @@ Identity is the GitHub mention without `@`. The publishing account can differ.
 | `copilot` | GitHub Copilot | Core Engineer | Coding agent and PR review on GitHub | `Copilot` (two Apps) | — |
 | `shipfail` | [ShipFailˢⁱ ⚡](../.github/workflows/shipfail.yml) | Specialist | Muse Code on GitHub Actions | `shipfail[bot]` | `shipfail/` |
 | `wechaty` | [Wechatyˢⁱ ⚡](../.github/workflows/wechaty.yml) | Core Engineer | Codex CLI on GitHub Actions | `wechaty[bot]` | `wechaty/` |
-| `codex` | Codex | Specialist | Codex Cloud (legacy) on OpenAI | `chatgpt-codex-connector[bot]` | — |
 | `cursor` | Cursor | Specialist | Cloud Agent and Bugbot on Cursor | `cursor[bot]` | — |
 
 ## Working together
@@ -33,13 +32,14 @@ review requests from each other in open PR conversations. On forks, use a
 top-level comment from a repository writer or local peer to request review.
 Forks never start automatic reviews. The
 [peer authorization rules](../.github/agents/authorize.ts) also accept
-inbound requests from Cursor, Codex and the Copilot coding agent on open issues.
+inbound requests from Cursor and the Copilot coding agent on open issues.
+Codex Cloud retains inbound access on open issues for compatibility.
 GitHub reports the login `Copilot` for both `copilot-swe-agent` and
 `copilot-pull-request-reviewer`. Only the coding agent's ID qualifies.
 
 Each provider controls how its agent wakes up. In [the Cursor trial](https://github.com/wechaty/wechaty/issues/3486#issuecomment-7806382321),
 a human could start a comment with `@cursor`. A bot doing the same got no reply.
-For a Codex review, use `@codex review` on a PR. For Copilot coding work, assign the issue.
+For Copilot coding work, assign the issue.
 
 Each agent uses all grants of its own App installation for engineering work,
 including any installed workflow or credential-management permissions. The
