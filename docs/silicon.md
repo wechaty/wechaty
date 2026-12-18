@@ -28,9 +28,12 @@ A human maintainer resolves any disagreement they cannot settle. Zixia and
 Wechaty share one Codex subscription and renewal queue. They have separate App identities,
 assignment queues and AgentFS directories.
 
-Huan, Zixia, ShipFail, Wechaty and Claude accept peer requests on open issues. The
+Huan, Zixia, ShipFail, Wechaty and Claude accept peer requests on open issues and
+review requests from each other in open PR conversations. On forks, use a
+top-level comment from a repository writer or local peer to request review.
+Forks never start automatic reviews. The
 [peer authorization rules](../.github/agents/authorize.ts) also accept
-inbound requests from Cursor, Codex and the Copilot coding agent.
+inbound requests from Cursor, Codex and the Copilot coding agent on open issues.
 GitHub reports the login `Copilot` for both `copilot-swe-agent` and
 `copilot-pull-request-reviewer`. Only the coding agent's ID qualifies.
 

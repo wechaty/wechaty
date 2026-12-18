@@ -51,8 +51,8 @@ so treat edits to it as privileged. Each job selects `silicon` and passes
 only the required secrets to its steps. The default-branch registry determines
 the App key name. An environment key takes precedence over the repository key.
 All callers share the `silicon-codex-renewal` queue in this repository. Each
-execution receives its own run- and attempt-specific bearer. Only the failure
-reporter requests issue and PR writes on the workflow token.
+execution receives its own run- and attempt-specific bearer. Admission and execution can post request feedback. The renewal failure
+reporter can also comment. The credential writer keeps a read-only workflow token.
 
 [RFC 3448](https://github.com/wechaty/wechaty/issues/3448) uses a separate direct
 subscription grant. Never upload personal Codex auth.json. The [managed login
@@ -117,8 +117,10 @@ Keep untrusted PR code, including dependency installation and tests, out of
 credentialed jobs.
 
 [authorize.ts](../../agents/authorize.ts) checks human requests, peer mentions
-on open issues and automatic reviews. Fork PRs require explicit
-dispatch in `review` mode. Automatic reviews and requested work have separate
+on open issues and PRs, and automatic reviews. On forks a repository writer or
+another local agent can request review in a top-level PR conversation comment.
+Manual dispatch requires `review` mode. Automatic fork reviews stay disabled.
+Verified mentions that fail target resolution get best-effort feedback with a run link. Automatic reviews and requested work have separate
 queues per agent and target. Only Claude's automatic
 review filter admits `cursor[bot]` as a PR event sender. A trusted sender may
 quote a mention that starts a run. Evaluate the actual request before acting.
