@@ -73,22 +73,34 @@ for (const entry of registry) {
   })
 }
 
+test('each local caller accepts all other local issue peers, excluding itself', () => {
+  const peers = [...registry.map(app => app.slug), 'claude']
+  for (const slug of peers) {
+    const { jobs } = load(read('../../workflows/' + slug + '.yml'))
+    const gate = Object.values<any>(jobs).find(job => job.if?.includes('github.event.issue.body'))
+    for (const peer of peers) {
+      assert.equal(gate.if.includes('"' + peer + '[bot]"'), peer !== slug, peer + ' to ' + slug)
+    }
+  }
+})
+
 test('engineering tokens use installation grants and registered roles across engines', () => {
   const steps = action.runs.steps
   const source = steps.find(step => step.id === 'app-token').with
   assert.deepEqual(Object.keys(source).sort(), ['client-id', 'owner', 'private-key'])
   assert.equal(steps.find(step => step.id === 'installations').env.TOKEN_PERMISSIONS, undefined)
   assert.equal(steps.find(step => step.id === 'agent').env.AGENT_ROLE, '${{ steps.identity.outputs.role }}')
+  assert.equal(registry.find(app => app.slug === 'zixia')?.role, 'AI Co-Founder')
   assert.equal(registry.find(app => app.slug === 'wechaty')?.role, 'Core Engineer')
 })
 
 test('Codex admission resolves the registered App before authorizing the original event', async () => {
   const step = codex.jobs.admit.steps.find(s => s.id === 'context')
   assert.equal(step.env.SLUG, '${{ inputs.slug }}')
-  const admit = async (slug: string, body: string) => {
+  const admit = async (slug: string, body: string, eventName = 'issue_comment') => {
     const output: Record<string, string> = {}
     const user = { login: 'maintainer', type: 'User' }
-    const context = { eventName: 'issue_comment', actor: user.login, repo: { owner: 'org', repo: 'repo' },
+    const context = { eventName, actor: user.login, repo: { owner: 'org', repo: 'repo' },
       payload: { sender: user, issue: { number: 42 }, comment: { body, user, html_url: 'request' } } }
     const github = { rest: {
       issues: { get: () => ({ data: { html_url: 'target' } }) },
@@ -99,7 +111,7 @@ test('Codex admission resolves the registered App before authorizing the origina
       },
     } }
     await runInNewContext('(async () => {\n' + step.with.script + '\n})()', {
-      github, context, core: { setOutput(key, value) { output[key] = value } },
+      github, context, core: { notice() {}, setOutput(key, value) { output[key] = value } },
       process: { env: { SLUG: slug, GITHUB_TRIGGERING_ACTOR: user.login } },
     }, { importModuleDynamically: constants.USE_MAIN_CONTEXT_DEFAULT_LOADER })
     return output
@@ -112,6 +124,8 @@ test('Codex admission resolves the registered App before authorizing the origina
     assert.equal(result.key, 'APP_PRIVATE_KEY_' + app.slug.toUpperCase())
     assert.equal((await admit(app.slug, '@huan investigate')).authorized, undefined)
   }
+  assert.deepEqual(await admit('unregistered', '', 'pull_request'), {})
+  await assert.rejects(admit('huan', '', 'pull_request'), /Unknown Codex App/)
   for (const slug of ['unknown', 'huan', 'shipfail']) await assert.rejects(admit(slug, '@' + slug), /Unknown Codex App/)
 })
 
@@ -203,7 +217,7 @@ test('Claude and Codex workflow changes select Silicon tests while docs alone do
     ${scope.run}
     cat "$GITHUB_OUTPUT"
   `
-  for (const [path, silicon] of [['.github/workflows/claude.yml', 'true'], ['.github/workflows/silicon-codex.yml', 'true'], ['docs/silicon.md', 'false']]) {
+  for (const [path, silicon] of [['.github/workflows/claude.yml', 'true'], ['.github/workflows/zixia.yml', 'true'], ['.github/workflows/silicon-codex.yml', 'true'], ['docs/silicon.md', 'false']]) {
     const result = execFileSync('bash', ['-c', script], { encoding: 'utf8', env: {
       PATH: process.env.PATH, EVENT_NAME: 'pull_request', GITHUB_REPOSITORY: 'owner/repo', PR_NUMBER: '1', CHANGED_PATH: path,
     } })

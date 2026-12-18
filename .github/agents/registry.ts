@@ -2,6 +2,7 @@
 export const registry = [
   { id: 5900435, slug: 'huan', name: 'Huanˢⁱ ⚡', client_id: 'Iv23li9B7CbAq97a3YvO', role: 'AI Co-Founder', engine: 'antigravity' },
   { id: 5880430, slug: 'shipfail', name: 'ShipFailˢⁱ ⚡', client_id: 'Iv23lim0OZir4winf6Uw', role: 'Specialist', engine: 'muse' },
+  { id: 6280153, slug: 'zixia', name: 'zixiaˢⁱ ⚡', client_id: 'Iv23litCDX0G0RUz4qDw', role: 'AI Co-Founder', engine: 'codex' },
   // RFC #3448: Codex CLI on a ChatGPT subscription login.
   { id: 50159, slug: 'wechaty', name: 'Wechatyˢⁱ ⚡', client_id: 'Iv1.de64dfe61cdca062', role: 'Core Engineer', engine: 'codex' },
 ] as const

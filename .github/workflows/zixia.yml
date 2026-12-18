@@ -1,0 +1,63 @@
+# zixia: Codex CLI on a ChatGPT subscription login (RFC 3448). See .github/actions/silicon/README.md for setup.
+name: zixiaˢⁱ ⚡
+on:
+  # Include stacked PRs. The job checks out the default branch, never the PR merge ref.
+  pull_request:
+    types: [opened, reopened, ready_for_review, synchronize]
+  issues:
+    types: [opened]
+  issue_comment:
+    types: [created]
+  pull_request_review_comment:
+    types: [created]
+  pull_request_review:
+    types: [submitted]
+  workflow_dispatch:
+    inputs:
+      number:
+        description: Issue or PR number
+        required: true
+        type: string
+      mode:
+        description: Engineering interaction or review
+        type: choice
+        default: interaction
+        options: [interaction, review]
+      task:
+        description: Required interaction task or optional review focus
+        type: string
+permissions:
+  contents: read
+  # The called workflow grants writes only to its failure reporter.
+  issues: write
+  pull-requests: write
+# Acquire the assignment slot before minting the short-lived bearer.
+concurrency:
+  group: >-
+    silicon-zixia-${{ github.repository }}-${{
+      (github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request' ||
+       contains(github.event.comment.body, '@zixia') || contains(github.event.review.body, '@zixia') ||
+       (github.event_name == 'issues' && contains(github.event.issue.body, '@zixia'))) &&
+      (github.event.issue.number || github.event.pull_request.number || inputs.number) || github.run_id
+    }}-${{ github.event_name == 'pull_request' && 'auto' || 'requested' }}
+  cancel-in-progress: false
+  queue: ${{ github.event_name == 'pull_request' && 'single' || 'max' }}
+jobs:
+  zixia:
+    if: >-
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event_name == 'pull_request' &&
+        github.event.pull_request.head.repo.full_name == github.repository &&
+        !github.event.pull_request.draft &&
+        github.event.pull_request.user.login != 'zixia[bot]' && github.event.sender.login != 'zixia[bot]') ||
+       (github.event.sender.login != 'zixia[bot]' &&
+        (github.event.sender.type == 'User' ||
+         (github.event_name == 'issue_comment' && !github.event.issue.pull_request &&
+          contains(fromJSON('["huan[bot]","wechaty[bot]","shipfail[bot]","claude[bot]","cursor[bot]","chatgpt-codex-connector[bot]","Copilot"]'), github.event.sender.login))) &&
+        (contains(github.event.comment.body, '@zixia') || contains(github.event.review.body, '@zixia') ||
+         (github.event_name == 'issues' && contains(github.event.issue.body, '@zixia')))))
+    uses: ./.github/workflows/silicon-codex.yml
+    with:
+      slug: zixia
+    # Preserve the native secret context for environment-scoped, per-attempt handoffs.
+    secrets: inherit
