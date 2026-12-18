@@ -44,7 +44,7 @@ Workflows write. See [setup and recovery](../.github/actions/silicon/README.md#w
   AgentFS ownership. Examples include `wechaty.yml`, `@wechaty`,
   `APP_PRIVATE_KEY_WECHATY`, `WECHATY_ENABLED` and `wechaty/`.
 - Use engine names for runtime settings, credentials, helpers and tests.
-  Examples include `CODEX_SUBSCRIPTION_JSON`, `CODEX_ACCESS_TOKEN`,
+  Examples include `CODEX_SUBSCRIPTION_JSON`, `CODEX_SUBSCRIPTION_ACCESS_TOKEN`,
   `MUSE_AUTH_JSON` and `codex.integration.test.ts`. Add an App suffix only
   when separate credentials for the same engine need distinguishing, as in
   `CODEX_SUBSCRIPTION_JSON_WECHATY`.

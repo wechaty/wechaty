@@ -99,7 +99,8 @@ case "${ENGINE:-antigravity}" in
       exit 1
     fi
     unset CODEX_ACCESS_JSON
-    read -r expires CODEX_ACCESS_TOKEN <<< "$payload"
+    # CODEX_ACCESS_TOKEN is reserved for the CLI login flow.
+    read -r expires CODEX_SUBSCRIPTION_ACCESS_TOKEN <<< "$payload"
     unset payload
     cat > "$codex_home/config.toml" <<TOML
 model_provider = "subscription"
@@ -114,7 +115,7 @@ name = "ChatGPT Subscription"
 base_url = "https://api.openai.com/v1"
 wire_api = "responses"
 requires_openai_auth = false
-env_key = "CODEX_ACCESS_TOKEN"
+env_key = "CODEX_SUBSCRIPTION_ACCESS_TOKEN"
 
 [mcp_servers.github]
 command = "docker"
@@ -124,7 +125,7 @@ TOML
     # Export only the tool environment. No API key can reach Codex, so it cannot fall back to metered billing.
     mapfile -t inherited < <(compgen -e)
     export -n "${inherited[@]}"
-    export CODEX_ACCESS_TOKEN
+    export CODEX_SUBSCRIPTION_ACCESS_TOKEN
     export HOME PATH LANG=C.UTF-8 CI=true AGENTFS_PATH GITHUB_WORKSPACE GITHUB_REPOSITORY CODEX_HOME="$codex_home"
     export GH_TOKEN GITHUB_PERSONAL_ACCESS_TOKEN="${GH_TOKEN:?Missing GitHub App token}"
     mkdir -p "$HOME"
