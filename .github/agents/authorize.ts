@@ -40,7 +40,8 @@ async function resumeReview({ github, context, core, env }) {
   const { data: pr } = await github.rest.pulls.get(params)
   if (pr.state !== 'open' || pr.draft || !hasZixiaOwner(pr) || !pr.head.repo ||
       pr.head.repo.full_name !== event.head.repo.full_name ||
-      pr.head.sha !== event.head.sha || pr.base.sha !== event.base.sha) return
+      pr.head.sha !== event.head.sha || !event.base.ref || pr.base.ref !== event.base.ref ||
+      pr.base.repo?.full_name !== `${owner}/${repo}` || event.base.repo?.full_name !== `${owner}/${repo}`) return
 
   // Triage can edit labels. Never let an earlier trusted application survive removal and reapplication.
   const events = await github.paginate(github.rest.issues.listEvents, { owner, repo, issue_number: number, per_page: 100 })
@@ -54,11 +55,12 @@ async function resumeReview({ github, context, core, env }) {
     if (!['admin', 'maintain', 'write'].includes(data.permission)) return
   }
 
+  // COMMENTED may be a coordination reply. Leave ambiguous evidence to the owner.
   const reviews = await github.paginate(github.rest.pulls.listReviews, { ...params, per_page: 100 })
   if (reviews.some(r => peerMention(r.user) === '@zixia' && r.commit_id === pr.head.sha &&
-      r.submitted_at && ['APPROVED', 'CHANGES_REQUESTED', 'COMMENTED'].includes(r.state))) return
+      r.submitted_at && ['APPROVED', 'CHANGES_REQUESTED'].includes(r.state))) return
 
-  const task = 'Resume your owned fork review. Reconcile AgentFS and GitHub with the original assignment, prior findings and current revision. Verify ownership before publishing.'
+  const task = 'Resume your owned fork review. Reconcile AgentFS and GitHub with the original assignment, prior findings and current revision. Avoid repeating completed work. Verify ownership before publishing.'
   publish(core, { number, sha: pr.head.sha, base: pr.base.sha, task, mode: 'review', target_url: pr.html_url, request_url: '' })
 }
 

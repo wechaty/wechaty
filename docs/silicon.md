@@ -56,7 +56,9 @@ GitHub establishes authority. AgentFS helps the next runner reconstruct the work
 
 Only Zixia resumes automatically in this pilot. On a fork push or draft becoming
 ready, the workflow verifies that Zixia or a current repository writer applied
-the sole `silicon:zixia` label. It skips stale and already reviewed revisions.
+the sole `silicon:zixia` label. It skips superseded pushes and heads Zixia has
+already approved or requested changes on. A comment alone can be coordination,
+so Zixia checks the context before repeating work.
 Removing the label stops future continuation. A runner already working must
 recheck ownership before publishing. Adding a label alone starts no work.
 Issues, discussions and other agents retain their existing triggers.

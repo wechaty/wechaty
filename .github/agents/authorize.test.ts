@@ -313,7 +313,8 @@ function ownedFork(action = 'synchronize') {
   const contributor = { type: 'User', login: 'contributor' }
   const f = fixture('pull_request_target', {
     env: { MENTION: '@zixia', GITHUB_TRIGGERING_ACTOR: contributor.login },
-    pr: { ...forkPR, user: contributor, labels: [label, { name: 'docs' }] },
+    pr: { ...forkPR, user: contributor, labels: [label, { name: 'docs' }],
+      base: { ref: 'main', sha: 'base', repo: { full_name: 'owner/repo' } } },
     payload: { action, sender: contributor }, denied: contributor.login,
   })
   const { context, github } = f.args
@@ -351,6 +352,21 @@ test('owned forks resume on new revisions or readiness without trusting the cont
   }
 })
 
+test('a coordination reply on the current head leaves the decision to the owner', async () => {
+  const f = ownedFork()
+  f.reviews.push({ user: bots.zixia, state: 'COMMENTED', submitted_at: 'now', commit_id: 'external' })
+  await authorize(f.args)
+  assert.equal(f.output.mode, 'review')
+})
+
+test('advancing the same base branch keeps the latest fork push eligible', async () => {
+  const f = ownedFork()
+  f.pr.base = { ...f.pr.base, sha: 'newer' }
+  await authorize(f.args)
+  assert.equal(f.output.authorized, 'true')
+  assert.equal(f.output.base, 'newer')
+})
+
 test('a writer can assign ownership before the first review', async () => {
   const f = ownedFork()
   f.events[0].actor = { type: 'User', login: 'writer' }
@@ -370,13 +386,15 @@ test('continuation rejects unowned, transferred, stale or ineligible fork events
     f => { f.pr.state = 'closed' },
     f => { f.pr.draft = true },
     f => { f.pr.head = { ...f.pr.head, sha: 'newer' } },
-    f => { f.pr.base = { sha: 'newer' } },
+    f => { f.pr.base = { ...f.pr.base, ref: 'release' } },
+    f => { f.pr.base = { ...f.pr.base, repo: { full_name: 'other/repo' } } },
     f => { f.pr.head = { repo: null } },
     f => { f.args.context.payload.pull_request.head = { repo: { full_name: 'owner/repo' } } },
     f => { f.events.length = 0 },
     f => { f.events[0].actor = { ...bots.zixia, id: 1 } },
     f => { f.events.push({ event: 'unlabeled', label: f.label, actor: bots.zixia }) },
     f => { f.events.push({ event: 'labeled', label: f.label, actor: f.args.context.payload.sender }) },
+    f => { f.reviews.push({ user: bots.zixia, state: 'CHANGES_REQUESTED', submitted_at: 'now', commit_id: 'external' }) },
     f => { f.reviews.push({ user: bots.zixia, state: 'APPROVED', submitted_at: 'now', commit_id: 'external' }) },
   ]) {
     const f = ownedFork()
@@ -393,7 +411,6 @@ test('ownership lookup errors fail closed', async () => {
   await assert.rejects(authorize(f.args), /timeline unavailable/)
   assert.deepEqual(f.output, {})
 })
-
 
 for (const target of localTargets) {
   test(target + ' accepts explicit fork mentions only as reviews and skips automatic forks', async () => {

@@ -86,7 +86,8 @@ test('only Zixia resumes labeled forks in the requested queue with trusted check
     assert.ok(gate.includes("contains(github.event.pull_request.labels.*.name, 'silicon:zixia')"))
     assert.ok(gate.includes('github.event.pull_request.head.repo.full_name != github.repository'))
     assert.ok(workflow.concurrency.group.includes("github.event_name == 'pull_request_target'"))
-    assert.ok(workflow.concurrency.group.includes("'auto' || 'requested'"))
+    assert.ok(workflow.concurrency.group.includes("github.event_name == 'pull_request' && 'auto' || 'requested'"))
+    assert.ok(action.runs.steps.find(step => step.id === 'ack').if.includes("github.event_name == 'pull_request_target'"))
     for (const job of [codex.jobs.admit, codex.jobs.renew, codex.jobs.execute]) {
       const checkouts = job.steps.filter(step => step.uses?.startsWith('actions/checkout@'))
       assert.equal(checkouts.length, 1)
