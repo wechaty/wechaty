@@ -17,7 +17,9 @@ function appJWT(client: string, key: string) {
 /** Keep credentials on GitHub and bound each API call without logging response bodies. */
 async function request(token: string, path: string, method = 'GET', body?: object) {
   const response = await fetch('https://api.github.com' + path, {
-    method, headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'wechaty-silicon', Authorization: 'Bearer ' + token }, redirect: 'error', signal: AbortSignal.timeout(15000),
+    method, redirect: 'error', signal: AbortSignal.timeout(15000),
+    headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'wechaty-silicon', Authorization: 'Bearer ' + token,
+      ...(body ? { 'Content-Type': 'application/json' } : {}) },
     ...(body ? { body: JSON.stringify(body) } : {}),
   })
   if (!response.ok) throw new Error('GitHub installation API returned ' + response.status)

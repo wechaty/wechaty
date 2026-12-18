@@ -125,6 +125,7 @@ test('TOKEN_PERMISSIONS limits every additional installation token', async t => 
     if (options.method === 'DELETE') return new Response(null, { status: 204 })
     if (options.method === 'POST') {
       body = options.body
+      assert.equal(options.headers['Content-Type'], 'application/json')
       return Response.json({ token: 'other-token' })
     }
     return Response.json([{ id: 2, account: { login: 'other' } }])

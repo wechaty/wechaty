@@ -22,7 +22,7 @@ Identity is the GitHub mention without `@`. The publishing account can differ.
 
 ## Working together
 
-Huan, ShipFail and Claude accept peer requests on open issues. The
+Huan, ShipFail, Wechaty and Claude accept peer requests on open issues. The
 [peer authorization rules](../.github/agents/authorize.ts) also accept
 inbound requests from Cursor, Codex and the Copilot coding agent.
 GitHub reports the login `Copilot` for both `copilot-swe-agent` and
@@ -31,6 +31,11 @@ GitHub reports the login `Copilot` for both `copilot-swe-agent` and
 Each provider controls how its agent wakes up. In [the Cursor trial](https://github.com/wechaty/wechaty/issues/3486#issuecomment-7806382321),
 a human could start a comment with `@cursor`. A bot doing the same got no reply.
 For a Codex review, use `@codex review` on a PR. For Copilot coding work, assign the issue.
+
+Exception to full App grants: Wechaty's App also holds Environments and Secrets
+write to store its rotating Codex login. Its agent tokens list every other grant
+it needs and exclude those two, so the agent can never overwrite secrets. See the
+[Silicon action README](../.github/actions/silicon/README.md#codex-login-lifecycle).
 
 ## What survives an engine change?
 

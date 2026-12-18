@@ -28,6 +28,13 @@ permissions:
   contents: read
   issues: read
   pull-requests: read
+# One login, one run at a time, including the write-back job: a refresh rotates the
+# token every other run would hold. Environment secrets are read when each job starts,
+# so a queued run sees the login the previous run wrote back.
+concurrency:
+  group: wechaty-codex-login-${{ github.repository }}
+  cancel-in-progress: false
+  queue: max
 jobs:
   wechaty:
     if: >-
@@ -40,19 +47,22 @@ jobs:
         (contains(github.event.comment.body, '@wechaty') || contains(github.event.review.body, '@wechaty') ||
          (github.event_name == 'issues' && contains(github.event.issue.body, '@wechaty'))))
     runs-on: ubuntu-latest
+    # Main-only protected environment: branch workflows cannot read the login or App key.
+    # Main-only rules also block PR-ref runs (review comments), as for ShipFail's `muse`.
+    environment: codex
     timeout-minutes: 50
-    concurrency:
-      # One login, one run at a time: a refresh rotates the token every other run would hold.
-      group: wechaty-codex-login-${{ github.repository }}
-      cancel-in-progress: false
-      queue: max
+    outputs:
+      codex-login: ${{ steps.silicon.outputs.codex-login }}
+      codex-login-artifact: ${{ steps.silicon.outputs.codex-login-artifact }}
+      codex-login-artifact-id: ${{ steps.silicon.outputs.codex-login-artifact-id }}
     steps:
       - uses: actions/checkout@v5
         with:
           # Load local action exclusively from the trusted default branch, never the PR ref.
           ref: ${{ github.event.repository.default_branch }}
           persist-credentials: false
-      - uses: ./.github/actions/silicon
+      - id: silicon
+        uses: ./.github/actions/silicon
         with:
           engine: codex
           agent-name: Wechatyˢⁱ ⚡
@@ -61,3 +71,48 @@ jobs:
           app-client-id: Iv1.de64dfe61cdca062
           app-private-key: ${{ secrets.APP_PRIVATE_KEY_WECHATY }}
           codex-auth: ${{ secrets.CODEX_AUTH_JSON }}
+  # Fresh VM that never runs agent output: the agent job's VM is untrusted after the agent step.
+  login:
+    needs: wechaty
+    if: ${{ always() && needs.wechaty.outputs.codex-login == 'sealed' }}
+    runs-on: ubuntu-latest
+    environment: codex
+    timeout-minutes: 10
+    permissions:
+      actions: write # delete the sealed-login artifact
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+          sparse-checkout: .github/actions/silicon
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '26'
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.wechaty.outputs.codex-login-artifact }}
+          path: ${{ runner.temp }}/codex-login
+      - id: token
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: Iv1.de64dfe61cdca062
+          private-key: ${{ secrets.APP_PRIVATE_KEY_WECHATY }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ github.event.repository.name }}
+          permission-environments: write
+          permission-secrets: write
+      - name: Write back refreshed Codex login
+        env:
+          CODEX_LOGIN_SEALED: ${{ runner.temp }}/codex-login/codex-login.sealed
+          CODEX_AUTH_JSON: ${{ secrets.CODEX_AUTH_JSON }}
+          CODEX_ENVIRONMENT: codex
+          GH_TOKEN: ${{ steps.token.outputs.token }}
+        run: node .github/actions/silicon/codex-login.ts persist
+      - name: Delete sealed login artifact
+        if: ${{ always() && needs.wechaty.outputs.codex-login-artifact-id != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ needs.wechaty.outputs.codex-login-artifact-id }}
+        run: gh api -X DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID"

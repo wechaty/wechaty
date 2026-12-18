@@ -54,3 +54,14 @@ for (const entry of registry) {
     }
   })
 }
+
+test('codex agent tokens share one grant list and exclude Secrets, Environments and Workflows', () => {
+  const steps: any[] = (action as any).runs.steps
+  const codex = (value: string) => /inputs\.engine == 'codex' && '([^']+)'/.exec(value)?.[1]
+  const sourceToken = Object.fromEntries(Object.entries(steps.find(step => step.id === 'app-token').with)
+    .filter(([key]) => key.startsWith('permission-'))
+    .map(([key, value]) => [key.slice('permission-'.length).replace(/-/g, '_'), codex(String(value))]))
+  const others = JSON.parse(codex(steps.find(step => step.id === 'installations').env.TOKEN_PERMISSIONS)!)
+  assert.deepEqual(others, sourceToken)
+  for (const grant of ['secrets', 'environments', 'workflows']) assert.equal(grant in sourceToken, false)
+})

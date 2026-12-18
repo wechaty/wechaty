@@ -113,8 +113,9 @@ TOML
     export HOME PATH LANG=C.UTF-8 CI=true AGENTFS_PATH GITHUB_WORKSPACE GITHUB_REPOSITORY CODEX_HOME="$codex_home"
     export GH_TOKEN GITHUB_PERSONAL_ACCESS_TOKEN="${GH_TOKEN:?Missing GitHub App token}"
     mkdir -p "$HOME"
-    timeout 45s gh api "repos/$GITHUB_REPOSITORY" --jq .full_name >/dev/null 2>&1
-    timeout 45s gh auth setup-git >/dev/null 2>&1
+    # gh errors carry no credentials; keep them visible for setup diagnosis.
+    timeout 45s gh api "repos/$GITHUB_REPOSITORY" --jq .full_name >/dev/null
+    timeout 45s gh auth setup-git >/dev/null
     rc=0
     SECONDS=0
     timeout --kill-after=15s 40m codex exec --dangerously-bypass-approvals-and-sandbox --ephemeral --json --color never - \
@@ -133,7 +134,9 @@ TOML
          output_tokens: ($usage | map(.output_tokens | numbers) | add // 0)}' \
       < "$private_dir/codex.out" || echo '::warning::Codex diagnostic metadata unavailable.'
     if (( rc != 0 )); then
-      echo "::error::Codex execution failed (exit $rc) diagnostic hint: $(diagnose "$rc" "$private_dir/codex.err" "$private_dir/codex.out")" >&2
+      # Only provider error events: the transcript also holds issue text and tool output.
+      jq -Rc 'fromjson? | select(.type == "error" or .type == "turn.failed")' < "$private_dir/codex.out" > "$private_dir/codex.errors" || true
+      echo "::error::Codex execution failed (exit $rc) diagnostic hint: $(diagnose "$rc" "$private_dir/codex.err" "$private_dir/codex.errors")" >&2
       exit "$rc"
     fi
     echo 'Codex process completed. Verify native GitHub publication separately.' >> "$GITHUB_STEP_SUMMARY"

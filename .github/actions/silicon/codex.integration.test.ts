@@ -13,6 +13,8 @@ const failures = {
   'agent-error': ['private-response', 'unknown', 9],
   timeout: ['private-response', 'timeout-or-kill', 124],
   reused: ['refresh_token_reused private-response', 'authentication', 1],
+  // A 429 inside ordinary transcript text (an issue Codex read) must not become a usage-limit hint.
+  transcript: ['', 'unknown', 1],
   quota: ['HTTP 429 private-response', 'usage-limit', 1],
 }
 
@@ -41,6 +43,7 @@ for (const scenario of ['success', 'invalid', 'api-key', ...Object.keys(failures
           printf '%s' '{"auth_mode":"chatgpt","tokens":{"refresh_token":"rt-private-new"}}' > "$CODEX_HOME/auth.json"
           echo '{"type":"thread.started","thread_id":"private-thread"}'
           echo '{"type":"item.completed","item":{"text":"private-response"}}'
+          echo '{"type":"item.completed","item":{"text":"issue says HTTP 429 quota private-response"}}'
           echo '{"type":"turn.completed","usage":{"input_tokens":10,"cached_input_tokens":4,"output_tokens":3}}'
           echo private-diagnostics >&2
           if [[ "${Boolean(failure)}" = true ]]; then echo "${failure?.[0]}" >&2; exit ${failure?.[2]}; fi`,
