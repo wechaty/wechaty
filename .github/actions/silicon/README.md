@@ -45,12 +45,13 @@ gh secret list -R wechaty/wechaty --env silicon
 ## Codex subscription
 
 [Wechaty](../../workflows/wechaty.yml) calls [Silicon Codex](../../workflows/silicon-codex.yml)
-with its App slug and a repository key fallback. The reusable workflow resolves
-the registered Codex identity on the default branch. Its jobs read the App key
-from `silicon` when present and share one `silicon-codex-renewal` queue per
-repository. The subscription stays in the environment. Only the failure reporter
-requests issue write access on the workflow token. Each execution receives its
-own run- and attempt-specific bearer.
+with its App slug. This local workflow inherits the caller's secret context,
+so treat edits to it as privileged. Each job selects `silicon` and passes
+only the required secrets to its steps. The default-branch registry determines
+the App key name. An environment key takes precedence over the repository key.
+All callers share the `silicon-codex-renewal` queue in this repository. Each
+execution receives its own run- and attempt-specific bearer. Only the failure
+reporter requests issue and PR writes on the workflow token.
 
 [RFC 3448](https://github.com/wechaty/wechaty/issues/3448) uses a separate direct
 subscription grant. Never upload personal Codex auth.json. The [managed login

@@ -7,10 +7,6 @@ on:
         description: Registered Codex GitHub App slug
         type: string
         required: true
-    secrets:
-      app_private_key:
-        description: Repository fallback for the App key in the silicon environment
-        required: false
 permissions:
   contents: read
   issues: read
@@ -57,7 +53,7 @@ jobs:
         uses: actions/create-github-app-token@v3
         with:
           client-id: ${{ steps.context.outputs.client }}
-          private-key: ${{ secrets[steps.context.outputs.key] || secrets.app_private_key }}
+          private-key: ${{ secrets[steps.context.outputs.key] }}
           owner: ${{ github.repository_owner }}
       - id: ack
         env:
@@ -98,7 +94,7 @@ jobs:
         uses: actions/create-github-app-token@v3
         with:
           client-id: ${{ needs.admit.outputs.client }}
-          private-key: ${{ secrets[needs.admit.outputs.key] || secrets.app_private_key }}
+          private-key: ${{ secrets[needs.admit.outputs.key] }}
           owner: ${{ github.repository_owner }}
           repositories: ${{ github.event.repository.name }}
           permission-environments: write
@@ -122,6 +118,7 @@ jobs:
     permissions:
       contents: read
       issues: write
+      pull-requests: write
     steps:
       - uses: actions/checkout@v5
         with:
@@ -147,7 +144,7 @@ jobs:
         uses: actions/create-github-app-token@v3
         with:
           client-id: ${{ needs.admit.outputs.client }}
-          private-key: ${{ secrets[needs.admit.outputs.key] || secrets.app_private_key }}
+          private-key: ${{ secrets[needs.admit.outputs.key] }}
           owner: ${{ github.repository_owner }}
       - name: Remove the App's own startup reaction
         if: steps.reaction-token.outcome == 'success' && steps.reaction-token.outputs.app-slug == inputs.slug
@@ -185,7 +182,7 @@ jobs:
           agent-name: ${{ needs.admit.outputs.name }}
           mention: ${{ format('@{0}', inputs.slug) }}
           app-client-id: ${{ needs.admit.outputs.client }}
-          app-private-key: ${{ secrets[needs.admit.outputs.key] || secrets.app_private_key }}
+          app-private-key: ${{ secrets[needs.admit.outputs.key] }}
           codex-access: ${{ secrets[format('CODEX_ACCESS_{0}_{1}', github.run_id, github.run_attempt)] }}
 
   cleanup:
@@ -199,7 +196,7 @@ jobs:
         uses: actions/create-github-app-token@v3
         with:
           client-id: ${{ needs.admit.outputs.client }}
-          private-key: ${{ secrets[needs.admit.outputs.key] || secrets.app_private_key }}
+          private-key: ${{ secrets[needs.admit.outputs.key] }}
           owner: ${{ github.repository_owner }}
           repositories: ${{ github.event.repository.name }}
           permission-environments: write

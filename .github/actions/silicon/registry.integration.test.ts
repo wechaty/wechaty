@@ -38,7 +38,8 @@ for (const entry of registry) {
     if (shared) {
       assert.equal(gate.uses, './.github/workflows/silicon-codex.yml')
       assert.deepEqual(gate.with, { slug: app.slug })
-      assert.deepEqual(gate.secrets, { app_private_key: '${{ secrets.APP_PRIVATE_KEY_' + app.slug.toUpperCase() + ' }}' })
+      assert.equal(gate.secrets, 'inherit')
+      assert.equal(workflow.permissions['pull-requests'], 'write')
       assert.equal(workflow.permissions.issues, 'write')
       assert.equal(value('agent-name'), '${{ needs.admit.outputs.name }}')
       assert.equal(value('mention'), "${{ format('@{0}', inputs.slug) }}")
@@ -120,11 +121,13 @@ test('Codex serializes authorized writers and passes only attempt-specific acces
   assert.deepEqual(Object.keys(codex.on), ['workflow_call'])
   assert.equal(codex.permissions.issues, 'read')
   assert.equal(notify.permissions.issues, 'write')
+  assert.equal(notify.permissions['pull-requests'], 'write')
+  assert.equal(codex.permissions['pull-requests'], 'read')
   for (const job of [admit, renew, notify, execute, cleanup]) {
     const prefix = job === admit ? 'steps.context' : 'needs.admit'
     const step = job.steps.find(s => s.uses?.startsWith('actions/create-github-app-token@') || s.id === 'silicon')
     assert.equal(step.with[job === execute ? 'app-private-key' : 'private-key'],
-      '${{ secrets[' + prefix + '.outputs.key] || secrets.app_private_key }}')
+      '${{ secrets[' + prefix + '.outputs.key] }}')
   }
   const token = admit.steps.find(step => step.id === 'reaction-token')
   assert.match(token.if, /outputs.authorized == 'true'/)
