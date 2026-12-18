@@ -1,4 +1,4 @@
-/** Contracts for Codex login write-back: store only a valid newer login, never leak it, always clean up. */
+/** Contracts for Codex login write-back (native: spawns a fake gh and uses the filesystem): store only a valid newer login, never leak it, always clean up. */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, rmSync } from 'node:fs'
