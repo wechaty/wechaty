@@ -100,6 +100,9 @@ async function authorize(endpoint: string, host: string, previous?: string) {
   }
 }
 
+/** Verify the identity on sign-in and on rotation when a new ID token is issued.
+ * Only a refresh may inherit scope and subject from an authenticated grant.
+ */
 async function exchange(provider: Record<string, string>, client: string,
   fields: Record<string, string>, previous?: Grant, challenge?: string): Promise<Grant> {
   const res = await fetch(provider.token_endpoint, {
@@ -135,7 +138,9 @@ async function exchange(provider: Record<string, string>, client: string,
     scope, expires: Date.now() + data.expires_in * 1000, earliest: earliest || 0 }
 }
 
-// Pass the random key through stdin, never argv. Do not replace an existing key.
+/** Keep key material out of process listings by passing it through stdin.
+ * Only interactive login may provision a missing Keychain item.
+ */
 async function keychain(create: boolean) {
   const read = () => new Deno.Command('/usr/bin/security', {
     args: ['find-generic-password', '-s', service, '-a', 'local', '-w'],
@@ -171,7 +176,18 @@ function unseal(key: Buffer, bytes: Uint8Array): Grant {
   return JSON.parse(Buffer.concat([cipher.update(bytes.subarray(12, -16)), cipher.final()]).toString())
 }
 
-// Serialize refreshes across CLI processes. A failed rotation may require login again.
+/** Preserve the original UUID when migrating the initial bare identifier. */
+function hostIdentifier(value: string) {
+  const urn = value.startsWith('urn:uuid:') ? value : 'urn:uuid:' + value
+  check(/^urn:uuid:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(urn),
+    'Invalid host identifier')
+  return urn
+}
+
+/** Serialize refresh and atomic replacement under one process-scoped lock.
+ * Logout keeps registration data. If rotation fails after the server consumes
+ * a refresh token, run login to recover. Never reset a grant during a token read.
+ */
 async function session(action: string) {
   const home = Deno.env.get('HOME')
   check(home && Deno.build.os === 'darwin', 'This experiment requires macOS and HOME')
@@ -205,9 +221,10 @@ async function session(action: string) {
   const saved = await Deno.readTextFile(registration).catch(err => {
     if (!(err instanceof Deno.errors.NotFound)) throw err
   })
-  const { host, client } = saved ? JSON.parse(saved) : { host: crypto.randomUUID(), client: old?.client }
-  check(typeof host === 'string' && /^[\w-]+$/.test(host), 'Invalid host identifier')
-  if (!saved) await save(registration, JSON.stringify({ host, client }))
+  const registrationData = saved ? JSON.parse(saved) : { host: crypto.randomUUID(), client: old?.client }
+  const host = hostIdentifier(registrationData.host)
+  const client = registrationData.client
+  if (!saved || host !== registrationData.host) await save(registration, JSON.stringify({ host, client }))
   if (old && action === 'logout') {
     const provider = await discovery()
     check(provider.revocation_endpoint, 'No revocation endpoint advertised')
@@ -329,6 +346,10 @@ function selfTest() {
     try { fn() } catch { return }
     throw new Failure('Expected rejection')
   }
+  const uuid = crypto.randomUUID()
+  const urn = 'urn:uuid:' + uuid
+  check(hostIdentifier(uuid) === urn && hostIdentifier(urn) === urn, 'Host registration changed')
+  rejects(() => hostIdentifier('invalid'))
   const config = profile('fixture', 'file:///helper.ts', '/private dir')
   for (const setting of ['approval_policy = "never"', 'sandbox_mode = "danger-full-access"',
     'apps = false', 'requires_openai_auth = false', '"file:///helper.ts","token"']) {
