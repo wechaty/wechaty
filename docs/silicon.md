@@ -32,10 +32,25 @@ Each provider controls how its agent wakes up. In [the Cursor trial](https://git
 a human could start a comment with `@cursor`. A bot doing the same got no reply.
 For a Codex review, use `@codex review` on a PR. For Copilot coding work, assign the issue.
 
-Use GitHub App identities for agent names and secret prefixes. The team shares
-the `silicon` environment as agents migrate. Wechaty's renewal job uses
+Wechaty's renewal job uses
 Environments write. Its engineering tokens omit Environments, Secrets and
 Workflows write. See [setup and recovery](../.github/actions/silicon/README.md#wechaty-subscription).
+
+## Naming conventions
+
+**Identity names the agent. Implementation names the technology. Infrastructure names the team.**
+
+- Use the GitHub App slug for workflows, mentions, App keys, enablement and
+  AgentFS ownership. Examples include `wechaty.yml`, `@wechaty`,
+  `APP_PRIVATE_KEY_WECHATY`, `WECHATY_ENABLED` and `wechaty/`.
+- Use engine names for runtime settings, credentials, helpers and tests.
+  Examples include `CODEX_SUBSCRIPTION_JSON`, `CODEX_ACCESS_TOKEN`,
+  `MUSE_AUTH_JSON` and `codex.integration.test.ts`. Add an App suffix only
+  when separate credentials for the same engine need distinguishing, as in
+  `CODEX_SUBSCRIPTION_JSON_WECHATY`.
+- Use `silicon` for shared infrastructure, including the composite action and
+  team environment. Name a shared lock after the resource it protects, such
+  as `silicon-codex-renewal`.
 
 ## What survives an engine change?
 

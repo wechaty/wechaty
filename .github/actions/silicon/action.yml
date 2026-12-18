@@ -14,8 +14,8 @@ inputs:
     description: Subscription login for Antigravity only
   muse-auth:
     description: Subscription device login for Muse only
-  wechaty-access:
-    description: Short-lived subscription bearer for this Wechaty run only
+  codex-access:
+    description: Short-lived subscription bearer for this Codex run only
   agent-name:
     description: Agent identity
     default: Huanˢⁱ ⚡
@@ -146,7 +146,7 @@ runs:
         ENGINE: ${{ inputs.engine }}
         MUSE_AUTH_JSON: ${{ inputs.muse-auth }}
         ANTIGRAVITY_AUTH_JSON: ${{ inputs.antigravity-auth }}
-        WECHATY_ACCESS_JSON: ${{ inputs.wechaty-access }}
+        CODEX_ACCESS_JSON: ${{ inputs.codex-access }}
         AGENT_NAME: ${{ steps.identity.outputs.name }}
         AGENT_MENTION: ${{ inputs.mention }}
         EXTRA_PROMPT: ${{ inputs.prompt }}

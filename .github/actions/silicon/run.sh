@@ -29,7 +29,7 @@ diagnose() {
 }
 role='AI Co-Founder'
 case "${ENGINE:-antigravity}" in
-  muse) unset ANTIGRAVITY_AUTH_JSON WECHATY_ACCESS_JSON; role='Specialist' ;;
+  muse) unset ANTIGRAVITY_AUTH_JSON CODEX_ACCESS_JSON; role='Specialist' ;;
   codex) unset ANTIGRAVITY_AUTH_JSON MUSE_AUTH_JSON; role='Specialist' ;;
 esac
 {
@@ -87,19 +87,19 @@ case "${ENGINE:-antigravity}" in
     ;;
   codex)
     # The renewal job has already persisted rotation. Never restore a personal profile.
-    codex_home="$private_dir/wechaty"
+    codex_home="$private_dir/codex"
     mkdir -m 700 "$codex_home"
-    if ! payload="$(printf '%s' "${WECHATY_ACCESS_JSON:-}" | jq -ser \
+    if ! payload="$(printf '%s' "${CODEX_ACCESS_JSON:-}" | jq -ser \
       --arg run "${GITHUB_RUN_ID:?}" --arg attempt "${GITHUB_RUN_ATTEMPT:?}" '
       select(length == 1) | .[0] | select(.run == $run and .attempt == $attempt)
       | select(.expires | type == "number" and . > (now + 60) * 1000 and . < 1e14)
       | select(.access | type == "string" and test("^[A-Za-z0-9._~+/=-]+$") and (test("[[:space:]]") | not))
       | "\(.expires | floor) \(.access)"' 2>/dev/null)"; then
-      echo '::error::Invalid or expired Wechaty bearer' >&2
+      echo '::error::Invalid or expired Codex bearer' >&2
       exit 1
     fi
-    unset WECHATY_ACCESS_JSON
-    read -r expires WECHATY_ACCESS_TOKEN <<< "$payload"
+    unset CODEX_ACCESS_JSON
+    read -r expires CODEX_ACCESS_TOKEN <<< "$payload"
     unset payload
     cat > "$codex_home/config.toml" <<TOML
 model_provider = "subscription"
@@ -114,7 +114,7 @@ name = "ChatGPT Subscription"
 base_url = "https://api.openai.com/v1"
 wire_api = "responses"
 requires_openai_auth = false
-env_key = "WECHATY_ACCESS_TOKEN"
+env_key = "CODEX_ACCESS_TOKEN"
 
 [mcp_servers.github]
 command = "docker"
@@ -124,7 +124,7 @@ TOML
     # Export only the tool environment. No API key can reach Codex, so it cannot fall back to metered billing.
     mapfile -t inherited < <(compgen -e)
     export -n "${inherited[@]}"
-    export WECHATY_ACCESS_TOKEN
+    export CODEX_ACCESS_TOKEN
     export HOME PATH LANG=C.UTF-8 CI=true AGENTFS_PATH GITHUB_WORKSPACE GITHUB_REPOSITORY CODEX_HOME="$codex_home"
     export GH_TOKEN GITHUB_PERSONAL_ACCESS_TOKEN="${GH_TOKEN:?Missing GitHub App token}"
     mkdir -p "$HOME"
@@ -134,7 +134,7 @@ TOML
     rc=0
     SECONDS=0
     duration=$((expires / 1000 - $(date +%s) - 30))
-    if (( duration < 30 )); then echo '::error::Wechaty bearer expired during setup' >&2; exit 1; fi
+    if (( duration < 30 )); then echo '::error::Codex bearer expired during setup' >&2; exit 1; fi
     if (( duration > 2400 )); then duration=2400; fi
     timeout --kill-after=15s "${duration}s" codex exec --dangerously-bypass-approvals-and-sandbox --ephemeral --json --color never - \
       < "$private_dir/prompt.md" > "$private_dir/codex.out" 2> "$private_dir/codex.err" || rc=$?
@@ -160,7 +160,7 @@ TOML
     echo 'Codex process completed. Verify native GitHub publication separately.' >> "$GITHUB_STEP_SUMMARY"
     exit 0
     ;;
-  antigravity) unset MUSE_AUTH_JSON WECHATY_ACCESS_JSON ;;
+  antigravity) unset MUSE_AUTH_JSON CODEX_ACCESS_JSON ;;
   *) exit 1 ;;
 esac
 export AGY_CLI_DISABLE_AUTO_UPDATE=true

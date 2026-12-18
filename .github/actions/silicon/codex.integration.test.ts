@@ -29,10 +29,10 @@ for (const scenario of ['success', 'invalid', 'api-key', 'expired', 'wrong-run',
         gh: 'test "$GH_TOKEN" = fake-installation',
         codex: `set -eu
           cd "$(dirname "$0")"
-          test -z "\${OPENAI_API_KEY-}\${CODEX_API_KEY-}\${WECHATY_ACCESS_JSON-}\${MUSE_AUTH_JSON-}\${APP_PRIVATE_KEY-}\${GITHUB_ENV-}"
-          test "$WECHATY_ACCESS_TOKEN" = fixture-bearer
+          test -z "\${OPENAI_API_KEY-}\${CODEX_API_KEY-}\${CODEX_ACCESS_JSON-}\${MUSE_AUTH_JSON-}\${APP_PRIVATE_KEY-}\${GITHUB_ENV-}"
+          test "$CODEX_ACCESS_TOKEN" = fixture-bearer
           test ! -e "$CODEX_HOME/auth.json"
-          grep -q 'env_key = "WECHATY_ACCESS_TOKEN"' "$CODEX_HOME/config.toml"
+          grep -q 'env_key = "CODEX_ACCESS_TOKEN"' "$CODEX_HOME/config.toml"
           grep -q 'apps = false' "$CODEX_HOME/config.toml"
           grep -q 'env_vars = \\["GITHUB_PERSONAL_ACCESS_TOKEN"\\]' "$CODEX_HOME/config.toml"
           test "$GITHUB_PERSONAL_ACCESS_TOKEN" = fake-installation
@@ -56,7 +56,7 @@ for (const scenario of ['success', 'invalid', 'api-key', 'expired', 'wrong-run',
         timeout: 20000, encoding: 'utf8', env: {
           PATH: root + ':' + process.env.PATH, ACTION_PATH: action, RUNNER_TEMP: temp, ENGINE: 'codex',
           OPENAI_API_KEY: 'fake-metered', CODEX_API_KEY: 'fake-metered', MUSE_AUTH_JSON: 'other-login',
-          GH_TOKEN: 'fake-installation', APP_PRIVATE_KEY: 'fake-private', WECHATY_ACCESS_JSON: auth, GITHUB_RUN_ATTEMPT: '1',
+          GH_TOKEN: 'fake-installation', APP_PRIVATE_KEY: 'fake-private', CODEX_ACCESS_JSON: auth, GITHUB_RUN_ATTEMPT: '1',
           GITHUB_ENV: 'blocked', GITHUB_REPOSITORY: 'wechaty/wechaty', GITHUB_RUN_ID: '42', GITHUB_STEP_SUMMARY: join(root, 'summary'),
           MCP_IMAGE: 'github-image', AGENT_NAME: 'Wechatyˢⁱ ⚡', AGENT_MENTION: '@wechaty', MODE: 'interaction',
           TARGET_URL: 'target', REQUEST_URL: '', TASK: 'inspect $(false)', EXTRA_PROMPT: '', HEAD_SHA: 'head', BASE_SHA: 'base',

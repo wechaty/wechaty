@@ -70,7 +70,7 @@ jobs:
     # Read the latest environment snapshot only after acquiring the writer slot.
     environment: silicon
     concurrency:
-      group: silicon-wechaty-renewal
+      group: silicon-codex-renewal
       cancel-in-progress: false
       queue: max
     steps:
@@ -92,10 +92,10 @@ jobs:
       - name: Persist any rotation before releasing a bearer
         env:
           GH_TOKEN: ${{ steps.token.outputs.token }}
-          WECHATY_SUBSCRIPTION_JSON: ${{ secrets.WECHATY_SUBSCRIPTION_JSON }}
+          CODEX_SUBSCRIPTION_JSON: ${{ secrets.CODEX_SUBSCRIPTION_JSON }}
         run: >-
           deno run --no-config --no-prompt --allow-run=gh --allow-net=auth.openai.com
-          --allow-env=GITHUB_ACTIONS,GITHUB_REPOSITORY,GITHUB_RUN_ID,GITHUB_RUN_ATTEMPT,WECHATY_SUBSCRIPTION_JSON
+          --allow-env=GITHUB_ACTIONS,GITHUB_REPOSITORY,GITHUB_RUN_ID,GITHUB_RUN_ATTEMPT,CODEX_SUBSCRIPTION_JSON
           scripts/codex-subscription.ts renew
 
   wechaty:
@@ -117,7 +117,7 @@ jobs:
           # Public client ID from https://api.github.com/apps/wechaty
           app-client-id: Iv1.de64dfe61cdca062
           app-private-key: ${{ secrets.APP_PRIVATE_KEY_WECHATY }}
-          wechaty-access: ${{ secrets[format('WECHATY_ACCESS_{0}_{1}', github.run_id, github.run_attempt)] }}
+          codex-access: ${{ secrets[format('CODEX_ACCESS_{0}_{1}', github.run_id, github.run_attempt)] }}
 
   cleanup:
     needs: [renew, wechaty]
@@ -137,4 +137,4 @@ jobs:
       - name: Delete this attempt's access secret
         env:
           GH_TOKEN: ${{ steps.token.outputs.token }}
-        run: gh secret delete "WECHATY_ACCESS_${GITHUB_RUN_ID}_${GITHUB_RUN_ATTEMPT}" --env silicon --repo "$GITHUB_REPOSITORY"
+        run: gh secret delete "CODEX_ACCESS_${GITHUB_RUN_ID}_${GITHUB_RUN_ATTEMPT}" --env silicon --repo "$GITHUB_REPOSITORY"

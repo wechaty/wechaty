@@ -45,7 +45,7 @@ jobs:
         (contains(github.event.comment.body, '@shipfail') || contains(github.event.review.body, '@shipfail') ||
          (github.event_name == 'issues' && contains(github.event.issue.body, '@shipfail'))))
     runs-on: ubuntu-latest
-    environment: ${{ vars.SHIPFAIL_USE_SILICON == 'true' && 'silicon' || 'muse' }}
+    environment: muse
     timeout-minutes: 50
     concurrency:
       group: shipfail-${{ github.repository }}-${{ github.event.issue.number || github.event.pull_request.number || inputs.number }}-${{ github.event_name == 'pull_request' && 'auto' || 'requested' }}
@@ -65,4 +65,4 @@ jobs:
           # Public client ID from https://api.github.com/apps/shipfail
           app-client-id: Iv23lim0OZir4winf6Uw
           app-private-key: ${{ secrets.APP_PRIVATE_KEY_SHIPFAIL }}
-          muse-auth: ${{ secrets.SHIPFAIL_AUTH_JSON || secrets.MUSE_AUTH_JSON }}
+          muse-auth: ${{ secrets.MUSE_AUTH_JSON }}

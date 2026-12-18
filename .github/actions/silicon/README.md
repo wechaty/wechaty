@@ -7,22 +7,20 @@ See [Silicon](../../../docs/silicon.md) for identities and roles.
 
 ## Setup
 
-Use GitHub App slugs for identities and secret prefixes. The shared GitHub Actions
-environment is `silicon`. It groups trusted workflows, not runner filesystems.
+Use [Silicon naming conventions](../../../docs/silicon.md#naming-conventions).
+The shared `silicon` environment groups trusted workflows. Jobs run on separate VMs.
 Every admitted workflow can request these secrets. Review workflow changes and
 restrict deployments to the default branch. Use disposable GitHub-hosted runners.
 
 | App | App key | Subscription |
 | --- | --- | --- |
 | huan | `APP_PRIVATE_KEY_HUAN` | Existing repository secret `ANTIGRAVITY_AUTH_JSON` |
-| shipfail | `APP_PRIVATE_KEY_SHIPFAIL` | Stage `SHIPFAIL_AUTH_JSON` in silicon before switching |
-| wechaty | `APP_PRIVATE_KEY_WECHATY` | `WECHATY_SUBSCRIPTION_JSON` in silicon |
+| shipfail | `APP_PRIVATE_KEY_SHIPFAIL` | `MUSE_AUTH_JSON` in `muse` |
+| wechaty | `APP_PRIVATE_KEY_WECHATY` | `CODEX_SUBSCRIPTION_JSON` in silicon |
 
-ShipFail stays on `muse` until the repository variable `SHIPFAIL_USE_SILICON=true`.
-Re-upload the authorized device login from its source, check App key availability,
-then verify a dispatch before retiring the old secret. GitHub cannot export its
-plaintext. Huan and Claude keep their existing repository bindings since applying
-main-only deployment rules to their automatic PR jobs would block those reviews.
+ShipFail keeps its existing environment. Huan and Claude keep their repository
+bindings. Moving automatic PR reviews to a main-only environment would block
+their PR merge refs.
 Verify [provider terms](https://dev.meta.ai/legal/terms-of-service), quota and billing.
 
 ## Wechaty subscription
@@ -49,9 +47,10 @@ gh secret list --repo wechaty/wechaty --env silicon
    Use issue comments for PR requests. Review events on PR refs are excluded.
 
 Only authorized renewal jobs queue. Each reads the environment secret at job
-start. A fresh grant is reused. Before exchanging a stale grant the writer replaces
-it with a pending marker to prevent replay after cancellation. It immediately saves
-the successor and only then writes a short-lived `WECHATY_ACCESS_<run>_<attempt>`
+start. Hosted renewal targets 50 minutes for setup and a 40-minute run. Local
+use keeps a three-minute margin. Both honor the provider’s earliest refresh time.
+Before exchange the writer replaces the grant with a pending marker to prevent replay after cancellation. It immediately saves
+the successor and only then writes a short-lived `CODEX_ACCESS_<run>_<attempt>`
 secret. A new VM validates the handoff and runs Codex with apps disabled. A third
 job removes that secret. No login artifacts, local profile sync or keepalive cron.
 

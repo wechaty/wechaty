@@ -246,13 +246,13 @@ function registrationForLogin(saved: string | undefined, previous?: string) {
 /** Allow 60 seconds of provider caching plus a 90-second request and 30 seconds
  * of skew. Access expiry does not imply that the refresh token has expired.
  */
-function refreshDue(expires: number, earliest: number, now: number) {
+function refreshDue(expires: number, earliest: number, now: number, marginMs = 180_000) {
   check(Number.isFinite(expires) && Number.isFinite(earliest), 'Invalid stored renewal times')
   if (now < earliest) {
     check(now < expires, 'Refresh unavailable. Try login again.', Code.FailedPrecondition)
     return false
   }
-  return now + 180_000 >= expires
+  return now + marginMs >= expires
 }
 
 /** The caller serializes load through save. Load reads the latest trusted snapshot.
@@ -287,7 +287,7 @@ function validateGrant(input: unknown): asserts input is Grant {
  * Never return the refresh token. On an uncertain exchange or failed save, stop.
  * A writer may retry persisting the same replacement, never replay the old grant.
  */
-export async function getAccessToken(store: CredentialStore) {
+export async function getAccessToken(store: CredentialStore, marginMs?: number) {
   let current: unknown
   try {
     current = await store.load()
@@ -296,7 +296,7 @@ export async function getAccessToken(store: CredentialStore) {
   }
   validateGrant(current)
   let grant = current
-  if (refreshDue(current.expires, current.earliest, Date.now())) {
+  if (refreshDue(current.expires, current.earliest, Date.now(), marginMs)) {
     try {
       const provider = await discovery()
       await store.beforeExchange?.()
@@ -541,16 +541,22 @@ async function testPortableRenewal() {
 
     trace.length = 0
     const writes: object[] = []
-    await renew(JSON.stringify(stale), '42', '1', async (name, data) => {
+    const short = { ...base, expires: now + 5 * 60_000 }
+    check((await getAccessToken({ ...store, async load() { return short } })).access === base.access,
+      'Local use refreshed too soon')
+    await renew(JSON.stringify(short), '42', '1', async (name, data) => {
       trace.push(name)
       writes.push(data)
     })
-    check(trace.join() === 'discovery,WECHATY_SUBSCRIPTION_JSON,exchange,WECHATY_SUBSCRIPTION_JSON,WECHATY_ACCESS_42_1' &&
+    check(trace.join() === 'discovery,CODEX_SUBSCRIPTION_JSON,exchange,CODEX_SUBSCRIPTION_JSON,CODEX_ACCESS_42_1' &&
       'pending' in writes[0] && 'refresh' in writes[1] && writes[1].refresh === 'r2' &&
       !('refresh' in writes[2]), 'Unsafe runner handoff')
     trace.length = 0
     await renew(JSON.stringify(base), '43', '2', async name => { trace.push(name) })
-    check(trace.join() === 'WECHATY_ACCESS_43_2', 'Rewrote fresh grant')
+    check(trace.join() === 'CODEX_ACCESS_43_2', 'Rewrote fresh grant')
+    trace.length = 0
+    await renew(JSON.stringify({ ...short, earliest: now + 60_000 }), '44', '1', async name => { trace.push(name) })
+    check(trace.join() === 'CODEX_ACCESS_44_1', 'Hosted renewal ignored provider refresh floor')
     trace.length = 0
     response = { ...rotation, scope: requested + ' api.connectors.invoke' }
     await fails(store, Code.PermissionDenied)
@@ -626,7 +632,7 @@ async function selfTest() {
   console.log('Offline checks passed')
 }
 
-const subscription = 'WECHATY_SUBSCRIPTION_JSON'
+const subscription = 'CODEX_SUBSCRIPTION_JSON'
 type Writer = (name: string, data: object) => Promise<void>
 
 /** Pipe JSON to gh. Never put a bearer in argv, logs or a workspace file. */
@@ -666,12 +672,14 @@ async function provision() {
  */
 async function renew(snapshot: string, run: string, attempt: string, write: Writer) {
   check(/^[1-9]\d*$/.test(run) && /^[1-9]\d*$/.test(attempt), 'Missing workflow identity')
+  // Budget ten minutes for hosted setup and forty for execution when refresh is allowed.
+  const hostedMarginMs = 50 * 60_000
   const { access, expires } = await getAccessToken({
     async load() { return JSON.parse(snapshot) },
     beforeExchange: () => write(subscription, { pending: run, attempt }),
     save: grant => write(subscription, grant),
-  })
-  await write('WECHATY_ACCESS_' + run + '_' + attempt, { access, expires, run, attempt })
+  }, hostedMarginMs)
+  await write('CODEX_ACCESS_' + run + '_' + attempt, { access, expires, run, attempt })
 }
 
 /** Keep token output exclusive to the noninteractive provider command. */
