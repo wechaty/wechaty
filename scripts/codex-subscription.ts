@@ -269,6 +269,7 @@ export interface CredentialStore {
  */
 function validateGrant(input: unknown): asserts input is Grant {
   check(input && typeof input === 'object', 'Missing subscription grant')
+  check(!('pending' in input), 'Interrupted renewal. Disable the workflow and run provision again.', Code.FailedPrecondition)
   const g = input as Partial<Grant>
   check(g.issuer === issuer && g.resource === resource, 'Unexpected subscription provider')
   check(typeof g.client === 'string' && /^[\w-]{1,200}$/.test(g.client) &&
@@ -513,6 +514,7 @@ async function testPortableRenewal() {
   try {
     check((await getAccessToken(store)).access === base.access, 'Fresh grant not reused')
     await fails({ ...store, async load() { throw new Deno.errors.NotFound() } }, Code.Unavailable)
+    await fails({ ...store, async load() { return { pending: '42', attempt: '1' } } }, Code.FailedPrecondition)
     stored = { ...base, resource: 'https://example.invalid' }
     await fails(store, Code.InvalidArgument)
     stored = { ...base, subject: '' }

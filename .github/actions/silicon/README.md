@@ -54,6 +54,7 @@ the successor and only then writes a short-lived `CODEX_ACCESS_<run>_<attempt>`
 secret. A new VM validates the handoff and runs Codex with apps disabled. A third
 job removes that secret. No login artifacts, local profile sync or keepalive cron.
 
+A failed renewal triggers a separate workflow notice on the authorized issue or PR.
 If exchange or persistence is interrupted, disable admission, drain jobs and
 re-provision if the grant is invalid or pending. Revoke abandoned grants in
 ChatGPT. Delete stranded access secrets after cancellation. Start a new dispatch

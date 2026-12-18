@@ -68,8 +68,13 @@ test('codex agent tokens share one grant list and exclude Secrets, Environments 
 })
 
 test('Wechaty serializes authorized writers and passes only attempt-specific access to the agent', () => {
-  const { admit, renew, wechaty, cleanup } = load(read('../../workflows/wechaty.yml')).jobs
+  const { admit, renew, notify, wechaty, cleanup } = load(read('../../workflows/wechaty.yml')).jobs
   assert.equal(admit.environment, undefined)
+  assert.equal(notify.environment, undefined)
+  assert.match(notify.if, /needs.renew.result == 'failure'/)
+  assert.match(notify.if, /authorized == 'true'/)
+  assert.doesNotMatch(JSON.stringify(notify), /secrets\./)
+  assert.match(cleanup.if, /needs.renew.outputs.attempt == github.run_attempt/)
   assert.equal(renew.needs, 'admit')
   assert.match(renew.if, /authorized == 'true'/)
   assert.deepEqual(renew.concurrency, { group: 'silicon-codex-renewal', 'cancel-in-progress': false, queue: 'max' })

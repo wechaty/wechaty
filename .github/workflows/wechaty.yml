@@ -44,6 +44,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       authorized: ${{ steps.context.outputs.authorized }}
+      number: ${{ steps.context.outputs.number }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -69,6 +70,8 @@ jobs:
     timeout-minutes: 10
     # Read the latest environment snapshot only after acquiring the writer slot.
     environment: silicon
+    outputs:
+      attempt: ${{ steps.handoff.outputs.attempt }}
     concurrency:
       group: silicon-codex-renewal
       cancel-in-progress: false
@@ -89,14 +92,41 @@ jobs:
           owner: ${{ github.repository_owner }}
           repositories: ${{ github.event.repository.name }}
           permission-environments: write
-      - name: Persist any rotation before releasing a bearer
+      - id: handoff
+        name: Persist any rotation before releasing a bearer
         env:
           GH_TOKEN: ${{ steps.token.outputs.token }}
           CODEX_SUBSCRIPTION_JSON: ${{ secrets.CODEX_SUBSCRIPTION_JSON }}
-        run: >-
-          deno run --no-config --no-prompt --allow-run=gh --allow-net=auth.openai.com
-          --allow-env=GITHUB_ACTIONS,GITHUB_REPOSITORY,GITHUB_RUN_ID,GITHUB_RUN_ATTEMPT,CODEX_SUBSCRIPTION_JSON
-          scripts/codex-subscription.ts renew
+        run: |
+          deno run --no-config --no-prompt --allow-run=gh --allow-net=auth.openai.com \
+            --allow-env=GITHUB_ACTIONS,GITHUB_REPOSITORY,GITHUB_RUN_ID,GITHUB_RUN_ATTEMPT,CODEX_SUBSCRIPTION_JSON \
+            scripts/codex-subscription.ts renew
+          echo "attempt=$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+
+  # Report setup failures without giving the credential writer a publication token.
+  notify:
+    needs: [admit, renew]
+    if: failure() && needs.renew.result == 'failure' && needs.admit.outputs.authorized == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/github-script@v8
+        env:
+          NUMBER: ${{ needs.admit.outputs.number }}
+        with:
+          script: |
+            const { pathToFileURL } = await import('node:url')
+            const { failureNotice } = await import(pathToFileURL('.github/agents/failure.ts').href)
+            const run = 'https://github.com/' + process.env.GITHUB_REPOSITORY + '/actions/runs/' +
+              context.runId + '/attempts/' + process.env.GITHUB_RUN_ATTEMPT
+            const body = failureNotice('Wechatyˢⁱ ⚡', 'setup', run, 'workflow')
+            await github.rest.issues.createComment({ ...context.repo, issue_number: Number(process.env.NUMBER), body })
 
   wechaty:
     needs: renew
@@ -104,6 +134,11 @@ jobs:
     environment: silicon
     timeout-minutes: 50
     steps:
+      - name: Require a fresh handoff for this attempt
+        if: needs.renew.outputs.attempt != github.run_attempt
+        run: |
+          echo '::error::Start a new dispatch or rerun all jobs to renew access.'
+          exit 1
       - uses: actions/checkout@v5
         with:
           ref: ${{ github.sha }}
@@ -121,7 +156,7 @@ jobs:
 
   cleanup:
     needs: [renew, wechaty]
-    if: always() && needs.renew.result == 'success'
+    if: always() && needs.renew.result == 'success' && needs.renew.outputs.attempt == github.run_attempt
     runs-on: ubuntu-latest
     environment: silicon
     timeout-minutes: 5
