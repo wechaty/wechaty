@@ -30,7 +30,7 @@ assignment queues and AgentFS directories.
 Huan, Zixia, ShipFail, Wechaty and Claude accept peer requests on open issues and
 review requests from each other in open PR conversations. On forks, use a
 top-level comment from a repository writer or local peer to request review.
-Forks never start automatic reviews. The
+Unsolicited fork reviews stay disabled. The
 [peer authorization rules](../.github/agents/authorize.ts) also accept
 inbound requests from Cursor and the Copilot coding agent on open issues.
 Codex Cloud retains inbound access on open issues for compatibility.
@@ -45,6 +45,21 @@ Each agent uses all grants of its own App installation for engineering work,
 including any installed workflow or credential-management permissions. The
 [Codex pilot](https://github.com/wechaty/wechaty/issues/3448) uses separate
 jobs for subscription renewal and cleanup. See [setup and recovery](../.github/actions/silicon/README.md#codex-subscription).
+
+## Persistent ownership
+
+One `silicon:<github-app-slug>` label identifies the agent accountable for an
+issue, PR or discussion. The accepting agent applies it after an authorized
+assignment and verifies transfers or release. Keep unrelated labels intact.
+Use the agent’s public AgentFS directory for continuity across runners.
+GitHub establishes authority. AgentFS helps the next runner reconstruct the work.
+
+Only Zixia resumes automatically in this pilot. On a fork push or draft becoming
+ready, the workflow verifies that Zixia or a current repository writer applied
+the sole `silicon:zixia` label. It skips stale and already reviewed revisions.
+Removing the label stops future continuation. A runner already working must
+recheck ownership before publishing. Adding a label alone starts no work.
+Issues, discussions and other agents retain their existing triggers.
 
 ## Operating principles
 

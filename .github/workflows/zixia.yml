@@ -4,6 +4,9 @@ on:
   # Include stacked PRs. The job checks out the default branch, never the PR merge ref.
   pull_request:
     types: [opened, reopened, ready_for_review, synchronize]
+  # Only an existing assignment can resume. Never check out a fork revision.
+  pull_request_target:
+    types: [synchronize, ready_for_review]
   issues:
     types: [opened]
   issue_comment:
@@ -28,7 +31,6 @@ on:
         type: string
 permissions:
   contents: read
-  # The called workflow grants writes only to its failure reporter.
   issues: write
   pull-requests: write
 # Acquire the assignment slot before minting the short-lived bearer.
@@ -36,6 +38,7 @@ concurrency:
   group: >-
     silicon-zixia-${{ github.repository }}-${{
       (github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request' ||
+       github.event_name == 'pull_request_target' ||
        contains(github.event.comment.body, '@zixia') || contains(github.event.review.body, '@zixia') ||
        (github.event_name == 'issues' && contains(github.event.issue.body, '@zixia'))) &&
       (github.event.issue.number || github.event.pull_request.number || inputs.number) || github.run_id
@@ -50,7 +53,11 @@ jobs:
         github.event.pull_request.head.repo.full_name == github.repository &&
         !github.event.pull_request.draft &&
         github.event.pull_request.user.login != 'zixia[bot]' && github.event.sender.login != 'zixia[bot]') ||
-       (github.event.sender.login != 'zixia[bot]' &&
+       (github.event_name == 'pull_request_target' &&
+        github.event.pull_request.head.repo.full_name != github.repository &&
+        !github.event.pull_request.draft &&
+        contains(github.event.pull_request.labels.*.name, 'silicon:zixia')) ||
+       (github.event_name != 'pull_request_target' && github.event.sender.login != 'zixia[bot]' &&
         (github.event.sender.type == 'User' ||
          (github.event_name == 'issue_comment' &&
           contains(fromJSON('["huan[bot]","wechaty[bot]","shipfail[bot]","claude[bot]","cursor[bot]","chatgpt-codex-connector[bot]","Copilot"]'), github.event.sender.login))) &&

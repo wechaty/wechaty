@@ -73,6 +73,29 @@ for (const entry of registry) {
   })
 }
 
+test('only Zixia resumes labeled forks in the requested queue with trusted checkouts', () => {
+  for (const slug of [...registry.map(app => app.slug), 'claude']) {
+    const workflow = load(read('../../workflows/' + slug + '.yml'))
+    if (slug !== 'zixia') {
+      assert.equal(workflow.on.pull_request_target, undefined)
+      continue
+    }
+    assert.deepEqual(workflow.on.pull_request_target.types, ['synchronize', 'ready_for_review'])
+    const gate = workflow.jobs.zixia.if
+    assert.ok(gate.includes("github.event_name == 'pull_request_target'"))
+    assert.ok(gate.includes("contains(github.event.pull_request.labels.*.name, 'silicon:zixia')"))
+    assert.ok(gate.includes('github.event.pull_request.head.repo.full_name != github.repository'))
+    assert.ok(workflow.concurrency.group.includes("github.event_name == 'pull_request_target'"))
+    assert.ok(workflow.concurrency.group.includes("'auto' || 'requested'"))
+    for (const job of [codex.jobs.admit, codex.jobs.renew, codex.jobs.execute]) {
+      const checkouts = job.steps.filter(step => step.uses?.startsWith('actions/checkout@'))
+      assert.equal(checkouts.length, 1)
+      assert.equal(checkouts[0].with.ref, '${{ github.event.repository.default_branch }}')
+      assert.equal(checkouts[0].with['persist-credentials'], false)
+    }
+  }
+})
+
 test('local callers admit peer conversation comments and exclude automatic fork reviews', () => {
   const peers = [...registry.map(app => app.slug), 'claude']
   for (const slug of peers) {

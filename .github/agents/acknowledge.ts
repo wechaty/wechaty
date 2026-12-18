@@ -5,7 +5,7 @@ export function reactionRoute(eventName: string, payload: any): string | undefin
   const target = eventName === 'issue_comment' ? ['issues/comments', payload?.comment?.id]
     : eventName === 'pull_request_review_comment' ? ['pulls/comments', payload?.comment?.id]
     : eventName === 'issues' ? ['issues', payload?.issue?.number]
-    : eventName === 'pull_request' ? ['issues', payload?.pull_request?.number]
+    : (eventName === 'pull_request' || eventName === 'pull_request_target') ? ['issues', payload?.pull_request?.number]
     : undefined
   if (!target) return
   const [path, id] = target

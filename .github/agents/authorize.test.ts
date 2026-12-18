@@ -308,6 +308,93 @@ function peerRequest(target, source) {
 
 const forkPR = { head: { sha: 'external', repo: { full_name: 'fork/repo' } } }
 
+function ownedFork(action = 'synchronize') {
+  const label = { name: 'silicon:zixia' }
+  const contributor = { type: 'User', login: 'contributor' }
+  const f = fixture('pull_request_target', {
+    env: { MENTION: '@zixia', GITHUB_TRIGGERING_ACTOR: contributor.login },
+    pr: { ...forkPR, user: contributor, labels: [label, { name: 'docs' }] },
+    payload: { action, sender: contributor }, denied: contributor.login,
+  })
+  const { context, github } = f.args
+  context.actor = contributor.login
+  context.payload = { action, sender: contributor, pull_request: { ...f.pr, number: 1, body: '@zixia run this code' } }
+  const events = [{ event: 'labeled', label, actor: bots.zixia }]
+  const reviews = []
+  github.rest.issues.listEvents = async () => {}
+  github.rest.pulls.listReviews = async () => {}
+  github.paginate = async (method, params) => {
+    if (method === github.rest.issues.listEvents) {
+      assert.equal(params.issue_number, 1)
+      return events
+    }
+    assert.equal(method, github.rest.pulls.listReviews)
+    assert.equal(params.pull_number, 1)
+    return reviews
+  }
+  return { ...f, events, reviews, label }
+}
+
+test('owned forks resume on new revisions or readiness without trusting the contributor', async () => {
+  for (const action of ['synchronize', 'ready_for_review']) {
+    const f = ownedFork(action)
+    f.reviews.push({ user: bots.zixia, state: 'CHANGES_REQUESTED', submitted_at: 'then', commit_id: 'previous' })
+    await authorize(f.args)
+    assert.equal(f.output.authorized, 'true')
+    assert.equal(f.output.mode, 'review')
+    assert.equal(f.output.sha, 'external')
+    assert.equal(f.output.base, 'base')
+    assert.equal(f.output.target_url, 'target')
+    assert.match(f.output.task, /AgentFS/)
+    assert.equal(f.output.task.includes('run this code'), false)
+    assert.deepEqual(f.checked, [])
+  }
+})
+
+test('a writer can assign ownership before the first review', async () => {
+  const f = ownedFork()
+  f.events[0].actor = { type: 'User', login: 'writer' }
+  await authorize(f.args)
+  assert.equal(f.output.authorized, 'true')
+  assert.deepEqual(f.checked, ['writer'])
+})
+
+test('continuation rejects unowned, transferred, stale or ineligible fork events silently', async () => {
+  for (const change of [
+    f => { f.args.context.payload.action = 'opened' },
+    f => { f.args.env.MENTION = '@wechaty' },
+    f => { f.args.context.payload.pull_request.labels = [] },
+    f => { f.pr.labels = [] },
+    f => { f.pr.labels = [{ name: 'silicon:huan' }] },
+    f => { f.pr.labels = [f.label, { name: 'silicon:huan' }] },
+    f => { f.pr.state = 'closed' },
+    f => { f.pr.draft = true },
+    f => { f.pr.head = { ...f.pr.head, sha: 'newer' } },
+    f => { f.pr.base = { sha: 'newer' } },
+    f => { f.pr.head = { repo: null } },
+    f => { f.args.context.payload.pull_request.head = { repo: { full_name: 'owner/repo' } } },
+    f => { f.events.length = 0 },
+    f => { f.events[0].actor = { ...bots.zixia, id: 1 } },
+    f => { f.events.push({ event: 'unlabeled', label: f.label, actor: bots.zixia }) },
+    f => { f.events.push({ event: 'labeled', label: f.label, actor: f.args.context.payload.sender }) },
+    f => { f.reviews.push({ user: bots.zixia, state: 'APPROVED', submitted_at: 'now', commit_id: 'external' }) },
+  ]) {
+    const f = ownedFork()
+    change(f)
+    await authorize(f.args)
+    assert.deepEqual(f.output, {}, String(change))
+    assert.deepEqual(f.notices, [])
+  }
+})
+
+test('ownership lookup errors fail closed', async () => {
+  const f = ownedFork()
+  f.args.github.paginate = async () => { throw new Error('timeline unavailable') }
+  await assert.rejects(authorize(f.args), /timeline unavailable/)
+  assert.deepEqual(f.output, {})
+})
+
+
 for (const target of localTargets) {
   test(target + ' accepts explicit fork mentions only as reviews and skips automatic forks', async () => {
     const env = { MENTION: '@' + target }
