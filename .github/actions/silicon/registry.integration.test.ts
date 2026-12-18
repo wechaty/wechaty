@@ -114,9 +114,12 @@ test('team jobs share silicon and trusted checkouts even for PR refs', () => {
     const workflow = load(read('../../workflows/' + file + '.yml'))
     for (const [name, job] of Object.entries<any>(workflow.jobs)) {
       if (file !== 'wechaty' || !['admit', 'notify'].includes(name)) assert.equal(job.environment, 'silicon')
-      for (const step of job.steps.filter(item => item.uses?.startsWith('actions/checkout@'))) {
-        assert.equal(step.with.ref, '${{ github.event.repository.default_branch }}')
-      }
+      const checkouts = job.steps.filter(item => item.uses?.startsWith('actions/checkout@'))
+      if (name === 'cleanup') continue
+      // Claude loads trusted policy first, then checks out the same-repository review target.
+      assert.equal(checkouts.length, file === 'claude' ? 2 : 1)
+      assert.equal(checkouts[0].with.ref, '${{ github.event.repository.default_branch }}')
+      for (const step of checkouts) assert.equal(step.with['persist-credentials'], false)
     }
   }
 })

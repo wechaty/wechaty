@@ -27,8 +27,8 @@ accordingly. The team uses separate jobs and passes credentials explicitly.
 1. Inventory names with `gh secret list -R wechaty/wechaty` and
    `gh secret list -R wechaty/wechaty --env muse`. GitHub cannot export the
    values. Use original files or the password manager, or issue fresh credentials.
-2. Copy each value into `silicon` under the same name. **Copy the Muse login
-   before switching ShipFail**. Existing repository secrets remain available
+2. Copy each value into `silicon` under the same name. **Verify the Muse login
+   is available before switching ShipFail**. Existing repository secrets remain available
    to jobs until a same-named environment secret takes precedence. A secret
    scoped to `muse` has no such fallback. Keep old bindings for rollback.
 3. Confirm the names in `silicon`, verify each agent on a disposable request
@@ -94,8 +94,9 @@ before handing over credentials or publishing a failure notice.
 
 Check out the trusted default branch with `persist-credentials: false`.
 Same-repository PRs, including stacked PRs, use the workflow from the merge
-ref. Writers can change that workflow. Never check out or execute untrusted
-PR code, including dependency installation or tests, in a credentialed job.
+ref. Writers can change that workflow. Claude loads trusted policy before its separate same-repository target checkout.
+Keep untrusted PR code, including dependency installation and tests, out of
+credentialed jobs.
 
 [authorize.ts](../../agents/authorize.ts) checks human requests, peer mentions
 on open issues and automatic reviews. Fork PRs require explicit
