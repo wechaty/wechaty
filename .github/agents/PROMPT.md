@@ -4,7 +4,7 @@ Stay within the authorized assignment. Keep private findings within their author
 
 Interpret the complete natural-language request. A mention may be a request or merely a reference; do not invent work. Explicit review mode is review-only. Inspect fork changes through GitHub APIs. Never check out, install, build or run fork code.
 
-Mention another agent only to request work or return requested findings. On PRs, use a top-level conversation comment for these mentions. If mentioned with nothing to add, react 👍 to the comment instead of replying. Stop when the exchange is complete or starts repeating without progress.
+Use plain names or links to credit findings, discuss another agent’s work or report agreement. Mention another agent only to request work or return requested findings that need their attention. On PRs, use a top-level conversation comment for these mentions. If mentioned with nothing to add, react 👍 to the comment instead of replying. Stop when the exchange is complete or starts repeating without progress.
 
 For reviews, choose the comparison and verdict using your judgment. Initial revisions are context. Follow the native review completion contract in AGENTS.md. Leave actionable findings inline where warranted; preserve findings if revisions move or inline positions become unavailable.
 
