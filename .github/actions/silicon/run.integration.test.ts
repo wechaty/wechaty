@@ -7,7 +7,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { spawnSync } from 'node:child_process'
 
-for (const failure of ['', 'agent', 'auth', 'quota', 'timeout']) {
+for (const failure of ['', 'agent', 'auth', 'quota', 'structured', 'timeout']) {
   test(`launcher ${failure || 'success'} preserves privacy and cleans temporary state`, { skip: process.platform === 'win32' && 'Bash launcher runs on Ubuntu' }, () => {
     const root = mkdtempSync(join(tmpdir(), 'silicon-test-'))
     const bin = join(root, 'bin'), temp = join(root, 'temp'), log = join(root, 'calls')
@@ -32,6 +32,7 @@ for (const failure of ['', 'agent', 'auth', 'quota', 'timeout']) {
         case "$(cat "$root/failure")" in
           agent) echo '{"event":"message","text":"HTTP 429"}'; exit 7 ;;
           quota) echo 'HTTP 429 sensitive-session-output' >&2; exit 7 ;;
+          structured) echo '{"event":"error","error":{"message":"HTTP 401 sensitive-session-output"}}'; exit 7 ;;
           timeout) exit 124 ;;
         esac`,
     }
@@ -59,7 +60,7 @@ for (const failure of ['', 'agent', 'auth', 'quota', 'timeout']) {
         assert.deepEqual(readdirSync(root).sort(), ['bin', 'failure', 'temp'])
       } else {
         if (failure) {
-          const hint = failure === 'quota' ? 'usage-limit' : failure === 'timeout' ? 'timeout-or-kill' : 'unknown'
+          const hint = failure === 'structured' ? 'authentication' : failure === 'quota' ? 'usage-limit' : failure === 'timeout' ? 'timeout-or-kill' : 'unknown'
           assert.ok(result.stderr.includes('diagnostic hint: ' + hint))
         }
         assert.match(result.stdout, /Antigravity execution duration/)
@@ -67,7 +68,7 @@ for (const failure of ['', 'agent', 'auth', 'quota', 'timeout']) {
         assert.match(args, /--dangerously-skip-permissions/)
         assert.match(args, /--output-format\nstream-json/)
         assert.doesNotMatch(args, /--print-timeout|--model/)
-        assert.match(result.stdout, /"native_events":2/)
+        assert.match(result.stdout, failure === 'agent' || failure === 'structured' ? /"native_events":3/ : /"native_events":2/)
         assert.match(result.stdout, /"result_events":1/)
         assert.match(result.stdout, /"tool_count":1/)
         assert.match(result.stdout, /"duration_seconds":1/)
