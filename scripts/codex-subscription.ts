@@ -418,7 +418,6 @@ function profile(moduleUrl: string, store: string) {
 model_provider = "subscription"
 approval_policy = "never"
 sandbox_mode = "danger-full-access"
-plan_mode_reasoning_effort = "xhigh"
 web_search = "live"
 
 [features]
@@ -604,7 +603,7 @@ async function selfTest() {
   check(refreshDue(3600000, 0, 7 * 86400000), 'Missed renewal after idle week')
   rejects(() => refreshDue(100, 200, 100))
   const config = profile('file:///helper.ts', '/private dir')
-  check(!/^(model|(?:plan_mode_)?model_reasoning_effort)\s*=/m.test(config), 'Expected Codex defaults')
+  check(!/^(model|(?:model|plan_mode)_reasoning_effort)\s*=/m.test(config), 'Expected Codex defaults')
   for (const setting of ['model_provider = "subscription"', 'approval_policy = "never"', 'sandbox_mode = "danger-full-access"',
     'apps = false', 'requires_openai_auth = false', '"file:///helper.ts","token"']) {
     check(config.includes(setting), 'Missing setting ' + setting)
