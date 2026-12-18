@@ -62,7 +62,9 @@ gh secret list --repo wechaty/wechaty --env silicon
 ```
 
 3. Enable `wechaty.yml` in Actions. Dispatch a review or use an authorized
-   mention, including inline PR comments. Activate the prepared automatic review trigger after RFC #3448 P2 verifies natural rotation and reuse.
+   mention, including inline PR comments. Wechaty automatically reviews eligible same-repository PRs,
+   including stacked PRs, on open, reopen, ready for review and new commits.
+   Drafts and Wechaty's own PRs are excluded.
    Verify that the CLI default model works with the subscription. For local use,
    rerun `sub setup` to regenerate `scodex` without model or effort overrides.
 
