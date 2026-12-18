@@ -44,7 +44,7 @@ async function resumeReview({ github, context, core, env }) {
       pr.head.sha !== event.head.sha || !event.base.ref || pr.base.ref !== event.base.ref ||
       pr.base.repo?.full_name !== `${owner}/${repo}` || event.base.repo?.full_name !== `${owner}/${repo}`) return skip('Target or ownership changed.')
 
-  // Triage can edit labels. Never let an earlier trusted application survive removal and reapplication.
+  // Triage can apply and remove labels. Never let an earlier trusted application survive removal and reapplication.
   const events = await github.paginate(github.rest.issues.listEvents, { owner, repo, issue_number: number, per_page: 100 })
   const assignment = events.findLast(e => ['labeled', 'unlabeled'].includes(e.event) &&
     e.label?.name?.toLowerCase() === 'silicon:zixia')

@@ -59,6 +59,8 @@ ready, the workflow verifies that Zixia or a current repository writer applied
 the sole `silicon:zixia` label. It skips superseded pushes and heads Zixia has
 already approved or requested changes on. A comment alone can be coordination,
 so Zixia checks the context before repeating work.
+The event and live label IDs must match. GitHub’s REST history records label
+names, so use a fresh assignment after renaming an ownership label.
 Removing the label stops future continuation. A runner already working must
 recheck ownership before publishing. Adding a label alone starts no work.
 Issues, discussions and other agents retain their existing triggers.
