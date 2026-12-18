@@ -7,3 +7,7 @@ For [the v2 developer report](https://github.com/wechaty/wechaty/issues/3493#iss
 ## Reusable workflow verification
 
 [PR #3498](https://github.com/wechaty/wechaty/pull/3498#issuecomment-7834905112) passed static CI while live renewal lacked its environment input and the fallback PR comment received HTTP 403. Check the run's `referenced_workflows` and job results against the reviewed head. [Run 50256617141](https://github.com/wechaty/wechaty/actions/runs/50256617141/attempts/1) used the PR merge revision of the local workflow, even though its checkout steps selected the default branch. Admission and renewal succeeded with inherited secrets. The skipped reporter left the permission fix unverified.
+
+## Claude fork review verification
+
+[PR #3502](https://github.com/wechaty/wechaty/pull/3502#discussion_r4975373104) showed why admission and trusted checkout alone cannot prove Claude ran. [Claude Code Action v1 at bbf0250](https://github.com/anthropics/claude-code-action/blob/bbf0250c9672175517039bce8e01e0ec1dfc7b23/src/entrypoints/run.ts#L328-L337) checks conversation comments against the live PR and can warn and return successfully before launching Claude when `allow_fork_prs` is absent. Recheck the upstream tag and verify a native review.
