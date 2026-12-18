@@ -309,7 +309,7 @@ function peerRequest(target, source) {
 const forkPR = { head: { sha: 'external', repo: { full_name: 'fork/repo' } } }
 
 function ownedFork(action = 'synchronize') {
-  const label = { name: 'silicon:zixia' }
+  const label = { id: 101, name: 'silicon:zixia' }
   const contributor = { type: 'User', login: 'contributor' }
   const f = fixture('pull_request_target', {
     env: { MENTION: '@zixia', GITHUB_TRIGGERING_ACTOR: contributor.login },
@@ -381,6 +381,7 @@ test('continuation rejects unowned, transferred, stale or ineligible fork events
     f => { f.args.env.MENTION = '@wechaty' },
     f => { f.args.context.payload.pull_request.labels = [] },
     f => { f.pr.labels = [] },
+    f => { f.pr.labels = [{ ...f.label, id: 102 }] },
     f => { f.pr.labels = [{ name: 'silicon:huan' }] },
     f => { f.pr.labels = [f.label, { name: 'silicon:huan' }] },
     f => { f.pr.state = 'closed' },

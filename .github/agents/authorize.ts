@@ -22,43 +22,44 @@ function peerMention(user) {
   return peerSenders.find(peer => user.id === peer.id && user.login === peer.login)?.mention
 }
 
-function hasZixiaOwner(pr) {
+function zixiaOwnerId(pr) {
   const owners = pr.labels?.filter(label => label.name?.toLowerCase().startsWith('silicon:'))
-  return owners?.length === 1 && owners[0].name === 'silicon:zixia'
+  if (owners?.length === 1 && owners[0].name === 'silicon:zixia') return owners[0].id
 }
 
 /** Contributor pushes signal new evidence. Only the latest live assignment grants continuation. */
 async function resumeReview({ github, context, core, env }) {
   const { owner, repo } = context.repo
   const { pull_request: event, action } = context.payload
+  const skip = reason => core.notice('Owned fork review skipped. ' + reason)
   if (env.MENTION !== '@zixia' || !['synchronize', 'ready_for_review'].includes(action) ||
       !event?.head.repo || event.head.repo.full_name === `${owner}/${repo}` ||
-      event.draft || !hasZixiaOwner(event)) return
+      event.draft || !zixiaOwnerId(event)) return skip('Event is ineligible.')
 
   const number = event.number
   const params = { owner, repo, pull_number: number }
   const { data: pr } = await github.rest.pulls.get(params)
-  if (pr.state !== 'open' || pr.draft || !hasZixiaOwner(pr) || !pr.head.repo ||
+  if (pr.state !== 'open' || pr.draft || zixiaOwnerId(pr) !== zixiaOwnerId(event) || !pr.head.repo ||
       pr.head.repo.full_name !== event.head.repo.full_name ||
       pr.head.sha !== event.head.sha || !event.base.ref || pr.base.ref !== event.base.ref ||
-      pr.base.repo?.full_name !== `${owner}/${repo}` || event.base.repo?.full_name !== `${owner}/${repo}`) return
+      pr.base.repo?.full_name !== `${owner}/${repo}` || event.base.repo?.full_name !== `${owner}/${repo}`) return skip('Target or ownership changed.')
 
   // Triage can edit labels. Never let an earlier trusted application survive removal and reapplication.
   const events = await github.paginate(github.rest.issues.listEvents, { owner, repo, issue_number: number, per_page: 100 })
   const assignment = events.findLast(e => ['labeled', 'unlabeled'].includes(e.event) &&
     e.label?.name?.toLowerCase() === 'silicon:zixia')
-  if (assignment?.event !== 'labeled') return
+  if (assignment?.event !== 'labeled') return skip('No active label assignment.')
   const actor = assignment.actor
   if (peerMention(actor) !== '@zixia') {
-    if (actor?.type !== 'User') return
+    if (actor?.type !== 'User') return skip('Unverified label actor.')
     const { data } = await github.rest.repos.getCollaboratorPermissionLevel({ owner, repo, username: actor.login })
-    if (!['admin', 'maintain', 'write'].includes(data.permission)) return
+    if (!['admin', 'maintain', 'write'].includes(data.permission)) return skip('Label actor lacks write access.')
   }
 
   // COMMENTED may be a coordination reply. Leave ambiguous evidence to the owner.
   const reviews = await github.paginate(github.rest.pulls.listReviews, { ...params, per_page: 100 })
   if (reviews.some(r => peerMention(r.user) === '@zixia' && r.commit_id === pr.head.sha &&
-      r.submitted_at && ['APPROVED', 'CHANGES_REQUESTED'].includes(r.state))) return
+      r.submitted_at && ['APPROVED', 'CHANGES_REQUESTED'].includes(r.state))) return skip('Owner already reviewed this revision.')
 
   const task = 'Resume your owned fork review. Reconcile AgentFS and GitHub with the original assignment, prior findings and current revision. Avoid repeating completed work. Verify ownership before publishing.'
   publish(core, { number, sha: pr.head.sha, base: pr.base.sha, task, mode: 'review', target_url: pr.html_url, request_url: '' })

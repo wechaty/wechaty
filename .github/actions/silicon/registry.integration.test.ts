@@ -82,7 +82,8 @@ test('only Zixia resumes labeled forks in the requested queue with trusted check
     }
     assert.deepEqual(workflow.on.pull_request_target.types, ['synchronize', 'ready_for_review'])
     const gate = workflow.jobs.zixia.if
-    assert.ok(gate.includes("github.event_name == 'pull_request_target'"))
+    assert.ok(gate.includes("github.event_name != 'pull_request_target'"))
+    assert.match(gate.replace(/\s+/g, ' '), /github.event_name == 'pull_request_target' && github.event.pull_request.head.repo.full_name != github.repository && !github.event.pull_request.draft && contains/)
     assert.ok(gate.includes("contains(github.event.pull_request.labels.*.name, 'silicon:zixia')"))
     assert.ok(gate.includes('github.event.pull_request.head.repo.full_name != github.repository'))
     assert.ok(workflow.concurrency.group.includes("github.event_name == 'pull_request_target'"))
@@ -183,6 +184,7 @@ test('Codex serializes authorized writers and passes only attempt-specific acces
   }
   const token = admit.steps.find(step => step.id === 'reaction-token')
   assert.match(token.if, /outputs.authorized == 'true'/)
+  assert.ok(token.if.includes("github.event_name != 'pull_request_target'"))
   assert.match(admit.steps.find(step => step.id === 'ack').if, /app-slug == inputs\.slug/)
   assert.equal(admit.outputs.eyes, '${{ steps.ack.outputs.eyes }}')
   assert.match(action.runs.steps.find(step => step.id === 'ack').if, /inputs.eyes == ''/)
