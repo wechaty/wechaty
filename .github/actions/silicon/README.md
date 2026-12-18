@@ -1,7 +1,7 @@
 # Silicon action
 
 [Huan](../../workflows/huan.yml), [ShipFail](../../workflows/shipfail.yml) and
-[Wechaty](../../workflows/wechaty.yml) use this launcher. Each workflow owns its events, runner, timeout and queues.
+[Wechaty](../../workflows/wechaty.yml) use this launcher. Each identity owns its events and per-target queue.
 The action authorizes requests, prepares credentials and runs the selected engine.
 See [Silicon](../../../docs/silicon.md) for identities and roles.
 
@@ -43,6 +43,15 @@ gh secret list -R wechaty/wechaty --env silicon
 ```
 
 ## Codex subscription
+
+[Wechaty](../../workflows/wechaty.yml) calls [Silicon Codex](../../workflows/silicon-codex.yml)
+with its App slug. This local workflow inherits the caller's secret context,
+so treat edits to it as privileged. Each job selects `silicon` and passes
+only the required secrets to its steps. The default-branch registry determines
+the App key name. An environment key takes precedence over the repository key.
+All callers share the `silicon-codex-renewal` queue in this repository. Each
+execution receives its own run- and attempt-specific bearer. Only the failure
+reporter requests issue and PR writes on the workflow token.
 
 [RFC 3448](https://github.com/wechaty/wechaty/issues/3448) uses a separate direct
 subscription grant. Never upload personal Codex auth.json. The [managed login

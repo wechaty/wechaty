@@ -2,13 +2,14 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
-import { runInNewContext } from 'node:vm'
+import { constants, runInNewContext } from 'node:vm'
 import { test } from 'node:test'
 import { load } from 'js-yaml'
 import { identity, registry, resolveAgent, verifyMetadata } from '../../agents/registry.ts'
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8')
 const action = load(read('action.yml'))
+const codex = load(read('../../workflows/silicon-codex.yml'))
 const docs = read('../../../docs/silicon.md')
 
 test('managed App IDs, slugs and clients are unique', () => {
@@ -22,11 +23,10 @@ for (const entry of registry) {
   test(app.slug + ' consumer agrees with its registered App', () => {
     const workflow = load(read('../../workflows/' + app.workflow))
     assert.equal(workflow.name, app.name)
-    const jobs = Object.values(workflow.jobs).filter((job: any) =>
+    const shared = app.engine === 'codex'
+    const job = shared ? codex.jobs.execute : Object.values<any>(workflow.jobs).find(job =>
       job.steps.some(step => step.uses === './.github/actions/silicon'))
-    assert.equal(jobs.length, 1)
-    const job: any = jobs[0]
-    const gate = workflow.jobs.admit ?? job
+    const gate = shared ? workflow.jobs[app.slug] : job
     const inputs = job.steps.find(step => step.uses === './.github/actions/silicon').with
     const value = key => inputs[key] ?? action.inputs[key].default
     const queue = workflow.concurrency ?? job.concurrency
@@ -35,9 +35,20 @@ for (const entry of registry) {
     assert.match(queue.queue, /'pull_request' && 'single' .* 'max'/)
     assert.equal(queue['cancel-in-progress'], false)
     assert.equal(value('engine'), app.engine)
-    assert.equal(value('agent-name'), app.name)
-    assert.equal(value('mention'), app.mention)
-    assert.equal(value('app-client-id'), app.client_id)
+    if (shared) {
+      assert.equal(gate.uses, './.github/workflows/silicon-codex.yml')
+      assert.deepEqual(gate.with, { slug: app.slug })
+      assert.equal(gate.secrets, 'inherit')
+      assert.equal(workflow.permissions['pull-requests'], 'write')
+      assert.equal(workflow.permissions.issues, 'write')
+      assert.equal(value('agent-name'), '${{ needs.admit.outputs.name }}')
+      assert.equal(value('mention'), "${{ format('@{0}', inputs.slug) }}")
+      assert.equal(value('app-client-id'), '${{ needs.admit.outputs.client }}')
+    } else {
+      assert.equal(value('agent-name'), app.name)
+      assert.equal(value('mention'), app.mention)
+      assert.equal(value('app-client-id'), app.client_id)
+    }
     for (const source of ['comment', 'review', 'issue']) {
       assert.ok(gate.if.includes("contains(github.event." + source + ".body, '" + app.mention + "')"))
     }
@@ -71,13 +82,56 @@ test('engineering tokens use installation grants and registered roles across eng
   assert.equal(registry.find(app => app.slug === 'wechaty')?.role, 'Core Engineer')
 })
 
-test('Wechaty serializes authorized writers and passes only attempt-specific access to the agent', () => {
-  const { admit, renew, notify, wechaty, cleanup } = load(read('../../workflows/wechaty.yml')).jobs
+test('Codex admission resolves the registered App before authorizing the original event', async () => {
+  const step = codex.jobs.admit.steps.find(s => s.id === 'context')
+  assert.equal(step.env.SLUG, '${{ inputs.slug }}')
+  const admit = async (slug: string, body: string) => {
+    const output: Record<string, string> = {}
+    const user = { login: 'maintainer', type: 'User' }
+    const context = { eventName: 'issue_comment', actor: user.login, repo: { owner: 'org', repo: 'repo' },
+      payload: { sender: user, issue: { number: 42 }, comment: { body, user, html_url: 'request' } } }
+    const github = { rest: {
+      issues: { get: () => ({ data: { html_url: 'target' } }) },
+      repos: {
+        getCollaboratorPermissionLevel: () => ({ data: { permission: 'write' } }),
+        get: () => ({ data: { default_branch: 'main' } }),
+        getBranch: () => ({ data: { commit: { sha: 'base' } } }),
+      },
+    } }
+    await runInNewContext('(async () => {\n' + step.with.script + '\n})()', {
+      github, context, core: { setOutput(key, value) { output[key] = value } },
+      process: { env: { SLUG: slug, GITHUB_TRIGGERING_ACTOR: user.login } },
+    }, { importModuleDynamically: constants.USE_MAIN_CONTEXT_DEFAULT_LOADER })
+    return output
+  }
+  for (const app of registry.filter(a => a.engine === 'codex')) {
+    const result = await admit(app.slug, '@' + app.slug + ' investigate')
+    assert.equal(result.authorized, 'true')
+    assert.equal(result.client, app.client_id)
+    assert.equal(result.name, app.name)
+    assert.equal(result.key, 'APP_PRIVATE_KEY_' + app.slug.toUpperCase())
+    assert.equal((await admit(app.slug, '@huan investigate')).authorized, undefined)
+  }
+  for (const slug of ['unknown', 'huan', 'shipfail']) await assert.rejects(admit(slug, '@' + slug), /Unknown Codex App/)
+})
+
+test('Codex serializes authorized writers and passes only attempt-specific access to the agent', () => {
+  const { admit, renew, notify, execute, cleanup } = codex.jobs
   assert.equal(admit.environment, 'silicon')
-  assert.doesNotMatch(admit.if, /vars\./)
+  assert.deepEqual(Object.keys(codex.on), ['workflow_call'])
+  assert.equal(codex.permissions.issues, 'read')
+  assert.equal(notify.permissions.issues, 'write')
+  assert.equal(notify.permissions['pull-requests'], 'write')
+  assert.equal(codex.permissions['pull-requests'], 'read')
+  for (const job of [admit, renew, notify, execute, cleanup]) {
+    const prefix = job === admit ? 'steps.context' : 'needs.admit'
+    const step = job.steps.find(s => s.uses?.startsWith('actions/create-github-app-token@') || s.id === 'silicon')
+    assert.equal(step.with[job === execute ? 'app-private-key' : 'private-key'],
+      '${{ secrets[' + prefix + '.outputs.key] }}')
+  }
   const token = admit.steps.find(step => step.id === 'reaction-token')
   assert.match(token.if, /outputs.authorized == 'true'/)
-  assert.match(admit.steps.find(step => step.id === 'ack').if, /app-slug == 'wechaty'/)
+  assert.match(admit.steps.find(step => step.id === 'ack').if, /app-slug == inputs\.slug/)
   assert.equal(admit.outputs.eyes, '${{ steps.ack.outputs.eyes }}')
   assert.match(action.runs.steps.find(step => step.id === 'ack').if, /inputs.eyes == ''/)
   assert.equal(notify.environment, 'silicon')
@@ -87,26 +141,26 @@ test('Wechaty serializes authorized writers and passes only attempt-specific acc
   assert.doesNotMatch(JSON.stringify(publication), /secrets\.|github-token/)
   assert.match(notify.steps.find(step => step.id === 'reaction-token').if, /outputs.published == 'true'/)
   assert.equal(notify.steps.at(-1).with['github-token'], '${{ steps.reaction-token.outputs.token }}')
-  assert.match(notify.steps.at(-1).if, /app-slug == 'wechaty'/)
+  assert.match(notify.steps.at(-1).if, /app-slug == inputs\.slug/)
   assert.doesNotMatch(JSON.stringify(notify), /CODEX_SUBSCRIPTION_JSON/)
   assert.match(cleanup.if, /needs.renew.outputs.attempt != ''/)
   assert.doesNotMatch(cleanup.if, /github.run_attempt/)
   assert.equal(renew.needs, 'admit')
   assert.match(renew.if, /authorized == 'true'/)
   assert.deepEqual(renew.concurrency, { group: 'silicon-codex-renewal', 'cancel-in-progress': false, queue: 'max' })
-  for (const job of [renew, wechaty, cleanup]) assert.equal(job.environment, 'silicon')
-  assert.deepEqual(wechaty.needs, ['admit', 'renew'])
+  for (const job of [renew, execute, cleanup]) assert.equal(job.environment, 'silicon')
+  assert.deepEqual(execute.needs, ['admit', 'renew'])
   assert.match(JSON.stringify(renew), /CODEX_SUBSCRIPTION_JSON/)
-  const launch = wechaty.steps.find(step => step.uses === './.github/actions/silicon')
+  const launch = execute.steps.find(step => step.uses === './.github/actions/silicon')
   assert.equal(launch.with.eyes, '${{ needs.admit.outputs.eyes }}')
   assert.match(launch.with['codex-access'], /CODEX_ACCESS_\{0\}_\{1\}.*github.run_id, github.run_attempt/)
-  assert.doesNotMatch(JSON.stringify(wechaty), /SUBSCRIPTION_JSON|permission-environments|upload-artifact/)
-  assert.deepEqual(cleanup.needs, ['renew', 'wechaty'])
+  assert.doesNotMatch(JSON.stringify(execute), /SUBSCRIPTION_JSON|permission-environments|upload-artifact/)
+  assert.deepEqual(cleanup.needs, ['admit', 'renew', 'execute'])
 })
 
 // Run the exact github-script step with a simulated partial rerun and API.
 test('cleanup retries delete the original bearer and tolerate only an absent secret', async () => {
-  const step = load(read('../../workflows/wechaty.yml')).jobs.cleanup.steps.at(-1)
+  const step = codex.jobs.cleanup.steps.at(-1)
   assert.equal(step.env.RENEW_ATTEMPT, '${{ needs.renew.outputs.attempt }}')
   const cleanup = (status: number) => runInNewContext('(async () => {\n' + step.with.script + '\n})()', {
     process: { env: { GITHUB_RUN_ID: '42', GITHUB_RUN_ATTEMPT: '2', RENEW_ATTEMPT: '1' } },
@@ -125,7 +179,7 @@ test('cleanup retries delete the original bearer and tolerate only an absent sec
 })
 
 test('team jobs share silicon and trusted checkouts even for PR refs', () => {
-  for (const file of ['claude', 'huan', 'shipfail', 'wechaty']) {
+  for (const file of ['claude', 'huan', 'shipfail', 'silicon-codex']) {
     const workflow = load(read('../../workflows/' + file + '.yml'))
     for (const [name, job] of Object.entries<any>(workflow.jobs)) {
       assert.equal(job.environment, 'silicon')
@@ -140,7 +194,7 @@ test('team jobs share silicon and trusted checkouts even for PR refs', () => {
 })
 
 // Stub only the changed-file API and run the shipped classifier, including its output contract.
-test('Claude workflow changes select Silicon tests while docs alone do not', { skip: process.platform === 'win32' }, () => {
+test('Claude and Codex workflow changes select Silicon tests while docs alone do not', { skip: process.platform === 'win32' }, () => {
   const scope = load(read('../../workflows/tests.yaml')).jobs.changes.steps.find(step => step.id === 'scope')
   const script = `
     gh() { echo "$CHANGED_PATH"; }
@@ -149,7 +203,7 @@ test('Claude workflow changes select Silicon tests while docs alone do not', { s
     ${scope.run}
     cat "$GITHUB_OUTPUT"
   `
-  for (const [path, silicon] of [['.github/workflows/claude.yml', 'true'], ['docs/silicon.md', 'false']]) {
+  for (const [path, silicon] of [['.github/workflows/claude.yml', 'true'], ['.github/workflows/silicon-codex.yml', 'true'], ['docs/silicon.md', 'false']]) {
     const result = execFileSync('bash', ['-c', script], { encoding: 'utf8', env: {
       PATH: process.env.PATH, EVENT_NAME: 'pull_request', GITHUB_REPOSITORY: 'owner/repo', PR_NUMBER: '1', CHANGED_PATH: path,
     } })

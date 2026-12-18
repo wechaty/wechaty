@@ -28,8 +28,9 @@ on:
         type: string
 permissions:
   contents: read
-  issues: read
-  pull-requests: read
+  # The called workflow grants writes only to its failure reporter.
+  issues: write
+  pull-requests: write
 # Acquire the assignment slot before minting the short-lived bearer.
 concurrency:
   group: >-
@@ -42,7 +43,7 @@ concurrency:
   cancel-in-progress: false
   queue: ${{ github.event_name == 'pull_request' && 'single' || 'max' }}
 jobs:
-  admit:
+  wechaty:
     if: >-
       (github.event_name == 'workflow_dispatch' ||
        (github.event_name == 'pull_request' &&
@@ -55,192 +56,8 @@ jobs:
           contains(fromJSON('["huan[bot]","shipfail[bot]","claude[bot]","cursor[bot]","chatgpt-codex-connector[bot]","Copilot"]'), github.event.sender.login))) &&
         (contains(github.event.comment.body, '@wechaty') || contains(github.event.review.body, '@wechaty') ||
          (github.event_name == 'issues' && contains(github.event.issue.body, '@wechaty')))))
-    runs-on: ubuntu-latest
-    environment: silicon
-    outputs:
-      authorized: ${{ steps.context.outputs.authorized }}
-      number: ${{ steps.context.outputs.number }}
-      eyes: ${{ steps.ack.outputs.eyes }}
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          ref: ${{ github.event.repository.default_branch }}
-          persist-credentials: false
-      - id: context
-        uses: actions/github-script@v8
-        env:
-          MENTION: '@wechaty'
-          INPUT_NUMBER: ${{ github.event.inputs.number }}
-          INPUT_TASK: ${{ github.event.inputs.task }}
-          INPUT_MODE: ${{ github.event.inputs.mode }}
-        with:
-          script: |
-            const { pathToFileURL } = await import('node:url')
-            const { authorize } = await import(pathToFileURL('.github/agents/authorize.ts').href)
-            await authorize({ github, context, core, env: process.env })
-
-      - id: reaction-token
-        if: steps.context.outputs.authorized == 'true' && github.event_name != 'workflow_dispatch' && github.event_name != 'pull_request_review'
-        continue-on-error: true
-        uses: actions/create-github-app-token@v3
-        with:
-          client-id: Iv1.de64dfe61cdca062
-          private-key: ${{ secrets.APP_PRIVATE_KEY_WECHATY }}
-          owner: ${{ github.repository_owner }}
-      - id: ack
-        if: steps.reaction-token.outcome == 'success' && steps.reaction-token.outputs.app-slug == 'wechaty'
-        continue-on-error: true
-        uses: actions/github-script@v8
-        with:
-          github-token: ${{ steps.reaction-token.outputs.token }}
-          script: |
-            const { pathToFileURL } = await import('node:url')
-            const { acknowledge } = await import(pathToFileURL('.github/agents/acknowledge.ts').href)
-            const id = await acknowledge(github, context, 'wechaty')
-            if (id) core.setOutput('eyes', String(id))
-
-  renew:
-    needs: admit
-    if: needs.admit.outputs.authorized == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    # Read the latest environment snapshot only after acquiring the writer slot.
-    environment: silicon
-    outputs:
-      attempt: ${{ steps.handoff.outputs.attempt }}
-    concurrency:
-      group: silicon-codex-renewal
-      cancel-in-progress: false
-      queue: max
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          ref: ${{ github.event.repository.default_branch }}
-          persist-credentials: false
-      - uses: denoland/setup-deno@v2.0.5
-        with:
-          deno-version: 2.9.8
-      - id: token
-        uses: actions/create-github-app-token@v3
-        with:
-          client-id: Iv1.de64dfe61cdca062
-          private-key: ${{ secrets.APP_PRIVATE_KEY_WECHATY }}
-          owner: ${{ github.repository_owner }}
-          repositories: ${{ github.event.repository.name }}
-          permission-environments: write
-      - id: handoff
-        name: Persist any rotation before releasing a bearer
-        env:
-          GH_TOKEN: ${{ steps.token.outputs.token }}
-          CODEX_SUBSCRIPTION_JSON: ${{ secrets.CODEX_SUBSCRIPTION_JSON }}
-        run: |
-          deno run --no-config --no-prompt --allow-run=gh --allow-net=auth.openai.com \
-            --allow-env=GITHUB_ACTIONS,GITHUB_REPOSITORY,GITHUB_RUN_ID,GITHUB_RUN_ATTEMPT,CODEX_SUBSCRIPTION_JSON \
-            scripts/codex-subscription.ts renew
-          echo "attempt=$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
-
-  # Report setup failures without giving the credential writer a publication token.
-  notify:
-    needs: [admit, renew]
-    if: failure() && needs.renew.result == 'failure' && needs.admit.outputs.authorized == 'true'
-    runs-on: ubuntu-latest
-    environment: silicon
-    permissions:
-      contents: read
-      issues: write
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          ref: ${{ github.event.repository.default_branch }}
-          persist-credentials: false
-      - id: notice
-        uses: actions/github-script@v8
-        env:
-          NUMBER: ${{ needs.admit.outputs.number }}
-        with:
-          script: |
-            const { pathToFileURL } = await import('node:url')
-            const { failureNotice } = await import(pathToFileURL('.github/agents/failure.ts').href)
-            const run = 'https://github.com/' + process.env.GITHUB_REPOSITORY + '/actions/runs/' +
-              context.runId + '/attempts/' + process.env.GITHUB_RUN_ATTEMPT
-            const body = failureNotice('Wechatyˢⁱ ⚡', 'setup', run, 'workflow')
-            const { data } = await github.rest.issues.createComment({ ...context.repo, issue_number: Number(process.env.NUMBER), body })
-            if (data.body === body && data.user?.login === 'github-actions[bot]') core.setOutput('published', 'true')
-      - id: reaction-token
-        if: steps.notice.outputs.published == 'true' && needs.admit.outputs.eyes != ''
-        continue-on-error: true
-        uses: actions/create-github-app-token@v3
-        with:
-          client-id: Iv1.de64dfe61cdca062
-          private-key: ${{ secrets.APP_PRIVATE_KEY_WECHATY }}
-          owner: ${{ github.repository_owner }}
-      - name: Remove the App's own startup reaction
-        if: steps.reaction-token.outcome == 'success' && steps.reaction-token.outputs.app-slug == 'wechaty'
-        continue-on-error: true
-        uses: actions/github-script@v8
-        env:
-          EYES: ${{ needs.admit.outputs.eyes }}
-        with:
-          github-token: ${{ steps.reaction-token.outputs.token }}
-          script: |
-            const { pathToFileURL } = await import('node:url')
-            const { removeAcknowledgment } = await import(pathToFileURL('.github/agents/acknowledge.ts').href)
-            await removeAcknowledgment(github, context, process.env.EYES).catch(() => core.warning('Unable to remove startup reaction'))
-
-  wechaty:
-    needs: [admit, renew]
-    runs-on: ubuntu-latest
-    environment: silicon
-    timeout-minutes: 50
-    steps:
-      - name: Require a fresh handoff for this attempt
-        if: needs.renew.outputs.attempt != github.run_attempt
-        run: |
-          echo '::error::Start a new dispatch or rerun all jobs to renew access.'
-          exit 1
-      - uses: actions/checkout@v5
-        with:
-          ref: ${{ github.event.repository.default_branch }}
-          persist-credentials: false
-      - id: silicon
-        uses: ./.github/actions/silicon
-        with:
-          engine: codex
-          eyes: ${{ needs.admit.outputs.eyes }}
-          agent-name: Wechatyˢⁱ ⚡
-          mention: '@wechaty'
-          # Public client ID from https://api.github.com/apps/wechaty
-          app-client-id: Iv1.de64dfe61cdca062
-          app-private-key: ${{ secrets.APP_PRIVATE_KEY_WECHATY }}
-          codex-access: ${{ secrets[format('CODEX_ACCESS_{0}_{1}', github.run_id, github.run_attempt)] }}
-
-  cleanup:
-    needs: [renew, wechaty]
-    if: always() && needs.renew.result == 'success' && needs.renew.outputs.attempt != ''
-    runs-on: ubuntu-latest
-    environment: silicon
-    timeout-minutes: 5
-    steps:
-      - id: token
-        uses: actions/create-github-app-token@v3
-        with:
-          client-id: Iv1.de64dfe61cdca062
-          private-key: ${{ secrets.APP_PRIVATE_KEY_WECHATY }}
-          owner: ${{ github.repository_owner }}
-          repositories: ${{ github.event.repository.name }}
-          permission-environments: write
-      - name: Delete the bearer created by renewal, including on a cleanup retry
-        uses: actions/github-script@v8
-        env:
-          RENEW_ATTEMPT: ${{ needs.renew.outputs.attempt }}
-        with:
-          github-token: ${{ steps.token.outputs.token }}
-          script: |
-            const name = 'CODEX_ACCESS_' + process.env.GITHUB_RUN_ID + '_' + process.env.RENEW_ATTEMPT
-            try {
-              await github.request('DELETE /repos/{owner}/{repo}/environments/{environment_name}/secrets/{secret_name}', {
-                ...context.repo, environment_name: 'silicon', secret_name: name,
-              })
-            } catch (error) {
-              if (error.status !== 404) throw error
-            }
+    uses: ./.github/workflows/silicon-codex.yml
+    with:
+      slug: wechaty
+    # Preserve the native secret context for environment-scoped, per-attempt handoffs.
+    secrets: inherit
