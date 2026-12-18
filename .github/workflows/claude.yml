@@ -128,6 +128,8 @@ jobs:
           # TODO(#3424): Remove after upstream #1500 ships in v1 and background-task smoke tests pass.
           CLAUDE_CODE_DISABLE_BACKGROUND_TASKS: '1'
         with:
+          # Only authorized conversation reviews retain the trusted default-branch checkout.
+          allow_fork_prs: ${{ github.event_name == 'issue_comment' && steps.context.outputs.mode == 'review' }}
           allowed_bots: 'huan[bot],shipfail[bot],wechaty[bot],zixia[bot],cursor[bot],chatgpt-codex-connector[bot],Copilot'
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           show_full_output: true

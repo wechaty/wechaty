@@ -84,7 +84,11 @@ test('local callers admit peer conversation comments and exclude automatic fork 
     if (slug === 'claude') {
       const checkout = gate.steps.find(step => step.name === 'Checkout repository')
       assert.ok(checkout.if.includes("steps.context.outputs.mode == 'interaction'"))
-      assert.ok(gate.steps.find(step => step.id === 'claude').with.prompt.includes('Mode: ${{ steps.context.outputs.mode }}'))
+      const claude = gate.steps.find(step => step.id === 'claude')
+      assert.ok(claude.if.includes("steps.context.outputs.authorized == 'true'"))
+      assert.equal(claude.with.allow_fork_prs, "${{ github.event_name == 'issue_comment' && steps.context.outputs.mode == 'review' }}")
+      assert.ok(claude.with.prompt.includes('Mode: ${{ steps.context.outputs.mode }}'))
+      assert.ok(jobs.review.steps.every(step => step.with?.allow_fork_prs === undefined))
     }
     for (const peer of peers) {
       assert.equal(gate.if.includes('"' + peer + '[bot]"'), peer !== slug, peer + ' to ' + slug)
