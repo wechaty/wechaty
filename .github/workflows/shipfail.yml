@@ -41,7 +41,7 @@ jobs:
         github.event.pull_request.user.login != 'shipfail[bot]' && github.event.sender.login != 'shipfail[bot]') ||
        ((github.event.sender.type == 'User' ||
          (github.event_name == 'issue_comment' && !github.event.issue.pull_request &&
-          contains(fromJSON('["huan[bot]","claude[bot]","cursor[bot]","chatgpt-codex-connector[bot]","Copilot"]'), github.event.sender.login))) &&
+          contains(fromJSON('["huan[bot]","wechaty[bot]","claude[bot]","cursor[bot]","chatgpt-codex-connector[bot]","Copilot"]'), github.event.sender.login))) &&
         (contains(github.event.comment.body, '@shipfail') || contains(github.event.review.body, '@shipfail') ||
          (github.event_name == 'issues' && contains(github.event.issue.body, '@shipfail'))))
     runs-on: ubuntu-latest

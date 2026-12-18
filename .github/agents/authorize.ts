@@ -1,13 +1,14 @@
 /**
- * Authorize human requests, peer mentions and automatic reviews for the three agent workflows.
+ * Authorize human requests, peer mentions and automatic reviews for the Silicon and Claude agent workflows.
  * Resolve GitHub targets and revisions before credential setup. Agents interpret the task.
  */
 // #3393 pilot + #3486 external peer expansion. GitHub bot user IDs (not App IDs), verified via GitHub API.
-// Local workflows accept mentions for @huan, @shipfail, and @claude; verified external peers may summon them on open issues.
-const localPeers = new Set(['@huan', '@shipfail', '@claude'])
+// Local workflows accept mentions for @huan, @shipfail, @wechaty and @claude; verified external peers may summon them on open issues.
+const localPeers = new Set(['@huan', '@shipfail', '@wechaty', '@claude'])
 const peerSenders = [
   { mention: '@huan', login: 'huan[bot]', id: 360579530 },
   { mention: '@shipfail', login: 'shipfail[bot]', id: 360028649 },
+  { mention: '@wechaty', login: 'wechaty[bot]', id: 59394408 },
   { mention: '@claude', login: 'claude[bot]', id: 209825114 },
   { mention: '@cursor', login: 'cursor[bot]', id: 206951365 },
   { mention: '@codex', login: 'chatgpt-codex-connector[bot]', id: 199175422 },

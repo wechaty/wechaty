@@ -274,11 +274,12 @@ const bots = {
   huan: { type: 'Bot', login: 'huan[bot]', id: 360579530 },
   claude: { type: 'Bot', login: 'claude[bot]', id: 209825114 },
   shipfail: { type: 'Bot', login: 'shipfail[bot]', id: 360028649 },
+  wechaty: { type: 'Bot', login: 'wechaty[bot]', id: 59394408 },
   cursor: { type: 'Bot', login: 'cursor[bot]', id: 206951365 },
   codex: { type: 'Bot', login: 'chatgpt-codex-connector[bot]', id: 199175422 },
   copilot: { type: 'Bot', login: 'Copilot', id: 198982749 },
 }
-const localTargets = ['huan', 'claude', 'shipfail']
+const localTargets = ['huan', 'claude', 'shipfail', 'wechaty']
 
 function publication(id, user, body) {
   return { id, user, body, html_url: 'https://github.com/owner/repo/issues/1#issuecomment-' + id }

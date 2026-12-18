@@ -1,20 +1,21 @@
 # Silicon action
 
-[Huan](../../workflows/huan.yml) and [ShipFail](../../workflows/shipfail.yml)
-use this launcher. Each workflow owns its events, runner, timeout and queues.
+[Huan](../../workflows/huan.yml), [ShipFail](../../workflows/shipfail.yml) and
+[Wechaty](../../workflows/wechaty.yml) use this launcher. Each workflow owns its events, runner, timeout and queues.
 The action authorizes requests, prepares credentials and runs the selected engine.
 See [Silicon](../../../docs/silicon.md) for identities and roles.
 
 ## Setup
 
 Install each GitHub App on the intended accounts and check its grants.
-Use disposable hosted Ubuntu runners. Keep the two Apps’ keys and subscription
-logins separate, including during rotation.
+Use disposable hosted Ubuntu runners. Keep each App’s key and subscription
+login separate, including during rotation.
 
 | Workflow | App key | Engine login |
 | --- | --- | --- |
 | `huan.yml` | `APP_PRIVATE_KEY_HUAN` | `ANTIGRAVITY_AUTH_JSON` |
 | `shipfail.yml` | `APP_PRIVATE_KEY_SHIPFAIL` | `MUSE_AUTH_JSON` in the protected `muse` environment |
+| `wechaty.yml` | `APP_PRIVATE_KEY_WECHATY` | `CODEX_AUTH_JSON` repository secret, rewritten by the launcher |
 
 Configure reviewers and deployment branches on the environment itself.
 Main-only rules can block PR runs. Upload the authorized Muse device login
@@ -27,6 +28,46 @@ quota and billing independently. A successful restore proves only that login wor
 binary and pulls the latest GitHub MCP image. [run.sh](run.sh) owns login,
 MCP configuration, timeouts and cleanup. Preserve its literal token reference
 when upgrading Muse and verify a real MCP read separately from CLI access.
+
+## Codex login lifecycle
+
+[RFC 3448](https://github.com/wechaty/wechaty/issues/3448) owns the design and its
+risks. Upstream guidance: [Maintain Codex account auth in CI/CD](https://developers.openai.com/codex/auth/ci-cd-auth).
+It excludes public repositories. Running here is a recorded maintainer decision, not provider approval.
+
+Codex rotates its refresh token when the cached session is stale, which
+invalidates the stored copy. Hosted runners keep nothing, so the
+`CODEX_AUTH_JSON` secret is the only durable copy:
+
+1. [run.sh](run.sh) restores it into a fresh `CODEX_HOME` and refuses anything
+   but a ChatGPT-managed login. No API key reaches Codex.
+2. After the agent exits, even on failure or cancellation, the action mints a
+   second App token limited to Secrets write on this repository.
+   [codex-login.ts](codex-login.ts) stores the file only if it changed and still
+   holds an unexpired access token, then deletes `CODEX_HOME`.
+3. `wechaty.yml` queues every run in one concurrency group. Never use this login
+   anywhere else at the same time, including your own machine.
+
+The Wechaty App needs Actions, Checks, Contents, Issues, Pull requests,
+Statuses and Workflows write, plus Secrets write. The agent’s tokens list every
+grant except Secrets, so a missing grant fails token setup instead of silently
+widening or narrowing access.
+
+**Seed or recover** after `refresh_token_reused` or an expired login. Use a
+dedicated login and do not keep using that copy locally:
+
+```sh
+export CODEX_HOME="$(mktemp -d)"
+printf 'cli_auth_credentials_store = "file"\n' > "$CODEX_HOME/config.toml"
+codex login   # or: codex login --device-auth
+gh secret set CODEX_AUTH_JSON -R wechaty/wechaty < "$CODEX_HOME/auth.json"
+rm -rf "$CODEX_HOME"
+```
+
+**Exercise a refresh** (RFC 3448 step P2) without waiting for the client’s
+refresh window of about eight days: set `last_refresh` in the seed to an older
+date before `gh secret set`. Then check that the secret’s `updated_at` changes
+and that the next run succeeds from the written-back login.
 
 ## Changing an App
 
@@ -79,6 +120,8 @@ gh workflow run shipfail.yml -R wechaty/wechaty --ref main \
   -f number=NUMBER -f mode=interaction \
   -f task='Post one short test comment identifying yourself and the run. Verify its author. Make no other changes.'
 ```
+
+For Wechaty, use `wechaty.yml` with the same inputs.
 
 Check the GitHub author, execution link and published result. The startup 👀
 signals acceptance. Manual dispatch and submitted review bodies have no startup

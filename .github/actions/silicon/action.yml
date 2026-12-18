@@ -8,12 +8,14 @@ inputs:
     description: App key used only during token setup
     required: true
   engine:
-    description: antigravity or muse
+    description: antigravity, muse or codex
     default: antigravity
   antigravity-auth:
     description: Subscription login for Antigravity only
   muse-auth:
     description: Subscription device login for Muse only
+  codex-auth:
+    description: ChatGPT-managed Codex login (auth.json) for Codex only; refreshed logins are written back to CODEX_AUTH_JSON
   agent-name:
     description: Agent identity
     default: Huanˢⁱ ⚡
@@ -36,7 +38,7 @@ runs:
         ACTION_PATH: ${{ github.action_path }}
       with:
         script: |
-          if (!['antigravity', 'muse'].includes(process.env.ENGINE)) throw new Error('Unsupported engine')
+          if (!['antigravity', 'muse', 'codex'].includes(process.env.ENGINE)) throw new Error('Unsupported engine')
           const { pathToFileURL } = await import('node:url')
           const { authorize } = await import(pathToFileURL(`${process.env.ACTION_PATH}/../../agents/authorize.ts`).href)
           await authorize({ github, context, core, env: process.env })
@@ -49,6 +51,15 @@ runs:
         private-key: ${{ inputs.app-private-key }}
         owner: ${{ github.repository_owner }}
         # Owner alone selects the complete source installation for every trigger.
+        # Codex: the App also holds Secrets write for login write-back (RFC #3448).
+        # List every other grant so the agent's token never carries it. Empty values keep full grants.
+        permission-actions: ${{ inputs.engine == 'codex' && 'write' || '' }}
+        permission-checks: ${{ inputs.engine == 'codex' && 'write' || '' }}
+        permission-contents: ${{ inputs.engine == 'codex' && 'write' || '' }}
+        permission-issues: ${{ inputs.engine == 'codex' && 'write' || '' }}
+        permission-pull-requests: ${{ inputs.engine == 'codex' && 'write' || '' }}
+        permission-statuses: ${{ inputs.engine == 'codex' && 'write' || '' }}
+        permission-workflows: ${{ inputs.engine == 'codex' && 'write' || '' }}
     - name: Verify the issuing App before handing off its token
       # Like authorize.ts, the trusted registry uses native TypeScript stripping in github-script v8 (Node 24).
       id: identity
@@ -118,6 +129,8 @@ runs:
         CLIENT_ID: ${{ inputs.app-client-id }}
         APP_KEY: ${{ inputs.app-private-key }}
         SOURCE_INSTALLATION: ${{ steps.app-token.outputs.installation-id }}
+        # Keep in step with the app-token permission-* inputs above.
+        TOKEN_PERMISSIONS: ${{ inputs.engine == 'codex' && '{"actions":"write","checks":"write","contents":"write","issues":"write","pull_requests":"write","statuses":"write","workflows":"write"}' || '' }}
       with:
         script: |
           const { pathToFileURL } = await import('node:url')
@@ -134,6 +147,9 @@ runs:
         ENGINE: ${{ inputs.engine }}
         MUSE_AUTH_JSON: ${{ inputs.muse-auth }}
         ANTIGRAVITY_AUTH_JSON: ${{ inputs.antigravity-auth }}
+        CODEX_AUTH_JSON: ${{ inputs.codex-auth }}
+        # Outlives run.sh so the write-back step can read a refreshed login.
+        CODEX_HOME: ${{ runner.temp }}/silicon-codex
         AGENT_NAME: ${{ steps.identity.outputs.name }}
         AGENT_MENTION: ${{ inputs.mention }}
         EXTRA_PROMPT: ${{ inputs.prompt }}
@@ -145,6 +161,29 @@ runs:
         BASE_SHA: ${{ steps.context.outputs.base }}
         MCP_IMAGE: ${{ steps.prepare.outputs.mcp-image }}
       run: bash "$ACTION_PATH/run.sh"
+    # Runs even after failure or cancellation: a refresh may already have rotated the stored login.
+    - name: Mint login write-back token
+      id: login-token
+      if: ${{ always() && inputs.engine == 'codex' && contains(fromJSON('["success","failure","cancelled"]'), steps.agent.outcome) }}
+      uses: actions/create-github-app-token@v3
+      with:
+        client-id: ${{ inputs.app-client-id }}
+        private-key: ${{ inputs.app-private-key }}
+        owner: ${{ github.repository_owner }}
+        repositories: ${{ github.event.repository.name }}
+        permission-secrets: write
+    - name: Write back refreshed Codex login
+      id: login
+      if: ${{ always() && inputs.engine == 'codex' && contains(fromJSON('["success","failure","cancelled"]'), steps.agent.outcome) }}
+      shell: bash
+      env:
+        CODEX_HOME: ${{ runner.temp }}/silicon-codex
+        CODEX_AUTH_JSON: ${{ inputs.codex-auth }}
+        GH_TOKEN: ${{ steps.login-token.outputs.token }}
+      run: |
+        # Load the helper from the trusted revision; the agent could have edited the workspace.
+        git --no-replace-objects -C "$GITHUB_WORKSPACE" show "$AGENTFS_TRUSTED_SHA:.github/actions/silicon/codex-login.ts" > "$RUNNER_TEMP/codex-login.ts"
+        node "$RUNNER_TEMP/codex-login.ts" persist
     - name: Revoke other installation tokens
       if: ${{ always() && steps.installations.outputs.directory != '' }}
       shell: bash
@@ -170,7 +209,7 @@ runs:
         AGENT_NAME: ${{ steps.identity.outputs.name }}
         EYES: ${{ steps.ack.outputs.eyes }}
         APP_SLUG: ${{ steps.app-token.outputs.app-slug }}
-        FAILURE_STAGE: ${{ steps.agentfs-verify.outcome == 'failure' && 'persistence' || steps.agent.outcome == 'failure' && 'execution' || 'setup' }}
+        FAILURE_STAGE: ${{ (steps.agentfs-verify.outcome == 'failure' || steps.login.outcome == 'failure') && 'persistence' || steps.agent.outcome == 'failure' && 'execution' || 'setup' }}
         TARGET_URL: ${{ steps.context.outputs.target_url }}
       with:
         github-token: ${{ steps.app-token.outputs.token }}

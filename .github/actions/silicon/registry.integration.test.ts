@@ -33,7 +33,9 @@ for (const entry of registry) {
     for (const source of ['comment', 'review', 'issue']) {
       assert.ok(job.if.includes("contains(github.event." + source + ".body, '" + app.mention + "')"))
     }
-    for (const source of ['pull_request.user', 'sender']) {
+    // Self-exclusion: automatic PR runs check the PR author too; every workflow checks the sender.
+    const self = workflow.on.pull_request ? ['pull_request.user', 'sender'] : ['sender']
+    for (const source of self) {
       assert.ok(job.if.includes("github.event." + source + ".login != '" + app.bot + "'"))
     }
     const row = docs.split('\n').find(line => line.includes(app.bot))

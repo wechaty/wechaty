@@ -16,6 +16,7 @@ Identity is the GitHub mention without `@`. The publishing account can differ.
 | `claude` | [Claude](../.github/workflows/claude.yml) | Core Engineer | Claude Code on GitHub Actions | `claude[bot]` | `claude/` |
 | `copilot` | GitHub Copilot | Core Engineer | Coding agent and PR review on GitHub | `Copilot` (two Apps) | — |
 | `shipfail` | [ShipFailˢⁱ ⚡](../.github/workflows/shipfail.yml) | Specialist | Muse Code on GitHub Actions | `shipfail[bot]` | `shipfail/` |
+| `wechaty` | [Wechatyˢⁱ ⚡](../.github/workflows/wechaty.yml) | PoC, [RFC 3448](https://github.com/wechaty/wechaty/issues/3448) | Codex CLI on GitHub Actions | `wechaty[bot]` | `wechaty/` |
 | `codex` | Codex | Specialist | Codex Cloud (legacy) on OpenAI | `chatgpt-codex-connector[bot]` | — |
 | `cursor` | Cursor | Specialist | Cloud Agent and Bugbot on Cursor | `cursor[bot]` | — |
 

@@ -112,3 +112,27 @@ test('duplicate owners, a failed save and failed revocations leave other owners 
   assert.match(warnings.join(' '), /installation 3/)
   assert.doesNotMatch(warnings.join(' '), /secret-/)
 })
+
+test('TOKEN_PERMISSIONS limits every additional installation token', async t => {
+  const { privateKey } = generateKeyPairSync('rsa', { modulusLength: 2048 })
+  const original = process.env
+  const permissions = { contents: 'write', issues: 'write' }
+  process.env = { ...original, CLIENT_ID: 'test', RUNNER_TEMP: tmpdir(), SOURCE_INSTALLATION: '1',
+    TOKEN_PERMISSIONS: JSON.stringify(permissions), APP_KEY: privateKey.export({ type: 'pkcs8', format: 'pem' }).toString() }
+  t.after(() => { process.env = original })
+  let directory, body
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    if (options.method === 'DELETE') return new Response(null, { status: 204 })
+    if (options.method === 'POST') {
+      body = options.body
+      return Response.json({ token: 'other-token' })
+    }
+    return Response.json([{ id: 2, account: { login: 'other' } }])
+  })
+  try {
+    await prepare({ setOutput: (_, value) => { directory = value }, setSecret: () => {}, warning: () => {}, addPath: () => {} })
+    assert.deepEqual(JSON.parse(body), { permissions })
+  } finally {
+    if (directory) await revoke(directory)
+  }
+})

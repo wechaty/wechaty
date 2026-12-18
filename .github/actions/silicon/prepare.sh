@@ -30,6 +30,11 @@ case "${ENGINE:-antigravity}" in
     install -Dm700 "$installer" "$HOME/.local/bin/muse"
     cli=muse
     ;;
+  codex)
+    # Pinned: login refresh and exec flags are verified per release (RFC #3448).
+    timeout 5m npm install --global --prefix "$HOME/.local" --no-audit --no-fund --loglevel=error @openai/codex@0.178.0 >/dev/null
+    cli=codex
+    ;;
   *) exit 1 ;;
 esac
 wait "$pull_pid"
