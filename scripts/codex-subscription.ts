@@ -1,6 +1,6 @@
 // By Codex · OpenAI for Huanᶜ 🧠
 // Local macOS experiment for #3448. Deno 2.7+, no daemon or native Codex login.
-// login | status | model | test | token (auth.command only) | logout | self-test
+// login | setup | status | model | test | token (auth.command only) | logout | self-test
 // Protocol reference https://developers.openai.com/siwc/token-sharing-open-source/sign-in
 // Keep this under a separate OS user for sensitive accounts. The same user can
 // invoke token. Neither a scope list nor disabling Apps proves backend isolation.
@@ -8,6 +8,7 @@ import { Buffer } from 'node:buffer'
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:crypto'
 import { createRemoteJWKSet, jwtVerify } from 'npm:jose@6.1.3'
 
+const { Deno } = globalThis
 const issuer = 'https://auth.openai.com'
 const resource = 'https://api.openai.com/v1'
 const requested = 'openid profile email offline_access resource.invoke chatgpt.tokens.use.direct'
@@ -59,10 +60,10 @@ async function discovery() {
   return config as Record<string, string>
 }
 
-async function authorize(endpoint: string, previous?: string) {
+async function authorize(endpoint: string, host: string, previous?: string) {
   const state = nonce(), verifier = nonce(), challenge = nonce()
   const done = Promise.withResolvers<URLSearchParams>()
-  const server = Deno.serve({ hostname: '127.0.0.1', port: 0, signal: AbortSignal.timeout(305_000), onListen() {} }, req => {
+  const server = Deno.serve({ hostname: '127.0.0.1', port: 0, onListen() {} }, req => {
     const url = new URL(req.url)
     const q = url.searchParams
     if (req.method !== 'GET' || url.pathname !== '/auth/callback' ||
@@ -80,7 +81,7 @@ async function authorize(endpoint: string, previous?: string) {
     const url = new URL(endpoint)
     url.search = new URLSearchParams({
       client_id: previous ?? 'dynamic_agent_client', response_type: 'code',
-      redirect_uri, resource, scope: requested, state, nonce: challenge,
+      redirect_uri, resource, ext_agent_host_id: host, scope: requested, state, nonce: challenge,
       code_challenge_method: 'S256',
       code_challenge: createHash('sha256').update(verifier).digest('base64url'),
     }).toString()
@@ -180,7 +181,7 @@ async function session(action: string) {
   check(stat.isDirectory && stat.mode !== null && !(stat.mode & 0o077), 'Credential directory must be private')
   const path = dir + '/grant.enc'
   using lock = await Deno.open(dir + '/lock', { create: true, write: true, mode: 0o600 })
-  const deadline = Date.now() + 15_000
+  const deadline = Date.now() + 120_000
   while (!await lock.tryLock(true)) {
     check(Date.now() < deadline, 'Another subscription command is running')
     await new Promise(resolve => setTimeout(resolve, 100))
@@ -189,8 +190,24 @@ async function session(action: string) {
     if (!(err instanceof Deno.errors.NotFound)) throw err
   })
   check(bytes || action === 'login', 'Run login first')
-  const key = await keychain(!bytes)
-  const old = bytes ? unseal(key, bytes) : undefined
+  const key = await keychain(action === 'login')
+  let old: Grant | undefined
+  if (bytes) {
+    try {
+      old = unseal(key, bytes)
+    } catch {
+      check(action === 'login', 'Unreadable grant. Revoke the previous session in ChatGPT settings and run login.')
+      console.error('Replacing an unreadable grant after sign-in. Revoke the old session in ChatGPT settings.')
+    }
+  }
+  // Keep non-secret registration across logout, including upgrades from the first PoC.
+  const registration = dir + '/registration.json'
+  const saved = await Deno.readTextFile(registration).catch(err => {
+    if (!(err instanceof Deno.errors.NotFound)) throw err
+  })
+  const { host, client } = saved ? JSON.parse(saved) : { host: crypto.randomUUID(), client: old?.client }
+  check(typeof host === 'string' && /^[\w-]+$/.test(host), 'Invalid host identifier')
+  if (!saved) await save(registration, JSON.stringify({ host, client }))
   if (old && action === 'logout') {
     const provider = await discovery()
     check(provider.revocation_endpoint, 'No revocation endpoint advertised')
@@ -206,12 +223,13 @@ async function session(action: string) {
   let grant: Grant
   if (action === 'login') {
     const provider = await discovery()
-    const auth = await authorize(provider.authorization_endpoint, old?.client)
+    const auth = await authorize(provider.authorization_endpoint, host, old?.client ?? client)
+    await save(registration, JSON.stringify({ host, client: auth.client }))
     grant = await exchange(provider, auth.client, auth.fields, old, auth.challenge)
   } else {
     check(old, 'Run login first')
     validateScope(old.scope)
-    if (Date.now() + 60_000 < old.expires || Date.now() < old.earliest) {
+    if (Date.now() + 180_000 < old.expires || Date.now() < old.earliest) {
       check(Date.now() < old.expires, 'Refresh unavailable. Try login again.')
       return old
     }
@@ -219,9 +237,7 @@ async function session(action: string) {
       grant_type: 'refresh_token', refresh_token: old.refresh,
     }, old)
   }
-  const temp = path + '.' + nonce()
-  await Deno.writeFile(temp, seal(key, grant), { createNew: true, mode: 0o600 })
-  await Deno.rename(temp, path)
+  await save(path, seal(key, grant))
   return grant
 }
 
@@ -250,10 +266,73 @@ function answer(stream: string) {
   return output.trim()
 }
 
+/** Generate a dedicated Codex profile. Only the requested launcher runs unsandboxed. */
+function profile(model: string, moduleUrl: string, store: string) {
+  const args = ['run', '--no-config', '--cached-only', '--quiet', '--no-prompt',
+    '--allow-env=HOME', '--allow-read=' + store, '--allow-write=' + store,
+    '--allow-net=auth.openai.com', '--allow-run=/usr/bin/security', moduleUrl, 'token']
+  return `# Generated by codex-subscription setup. Re-run setup to update.
+model_provider = "subscription"
+model = ${JSON.stringify(model)}
+approval_policy = "never"
+sandbox_mode = "danger-full-access"
+model_reasoning_effort = "xhigh"
+plan_mode_reasoning_effort = "xhigh"
+web_search = "live"
+
+[features]
+apps = false
+multi_agent = true
+shell_tool = true
+
+[model_providers.subscription]
+name = "ChatGPT Subscription"
+base_url = "${resource}"
+wire_api = "responses"
+requires_openai_auth = false
+
+[model_providers.subscription.auth]
+command = "deno"
+args = ${JSON.stringify(args)}
+timeout_ms = 240000
+refresh_interval_ms = 60000
+`
+}
+
+async function setup(model: string) {
+  const store = Deno.env.get('HOME') + '/.codex-subscription-store'
+  const config = store + '/profile/config.toml'
+  const command = store + '/bin/scodex'
+  for (const name of ['profile', 'bin']) {
+    await Deno.mkdir(store + '/' + name, { recursive: true, mode: 0o700 })
+  }
+  await save(config, profile(model, import.meta.url, store))
+  await save(command, `#!/bin/sh
+set -eu
+unset OPENAI_API_KEY CODEX_API_KEY CODEX_CONNECTORS_TOKEN OPENAI_BASE_URL
+export CODEX_HOME="$HOME/.codex-subscription-store/profile"
+exec codex "$@"
+`, 0o700)
+  console.log('Full access without approval prompts. Use on an isolated machine.')
+  console.log('export PATH="$HOME/.codex-subscription-store/bin:$PATH"')
+}
+
+async function save(path: string, content: string | Uint8Array, mode = 0o600) {
+  const temp = path + '.' + nonce()
+  const bytes = typeof content === 'string' ? new TextEncoder().encode(content) : content
+  await Deno.writeFile(temp, bytes, { createNew: true, mode })
+  await Deno.rename(temp, path)
+}
+
 function selfTest() {
   function rejects(fn: () => unknown) {
     try { fn() } catch { return }
     throw new Failure('Expected rejection')
+  }
+  const config = profile('fixture', 'file:///helper.ts', '/private dir')
+  for (const setting of ['approval_policy = "never"', 'sandbox_mode = "danger-full-access"',
+    'apps = false', 'requires_openai_auth = false', '"file:///helper.ts","token"']) {
+    check(config.includes(setting), 'Missing setting ' + setting)
   }
   validateScope(requested)
   rejects(() => validateScope(requested + ' api.connectors.invoke'))
@@ -277,8 +356,8 @@ function selfTest() {
 
 async function main(action: string) {
   if (action === 'self-test') return selfTest()
-  check(['login', 'status', 'token', 'model', 'test', 'logout'].includes(action),
-    'Usage: login | status | model | test | token | logout | self-test')
+  check(['login', 'setup', 'status', 'token', 'model', 'test', 'logout'].includes(action),
+    'Usage: login | setup | status | model | test | token | logout | self-test')
   if (action === 'token') check(!Deno.stdout.isTerminal(), 'Use token through Codex auth.command only')
   const grant = await session(action)
   if (!grant) return console.log('Disconnected')
@@ -288,6 +367,7 @@ async function main(action: string) {
   const models = catalog.models.filter((m: { visibility: string }) => m.visibility === 'list')
     .map((m: { slug: string }) => m.slug)
   check(models.length && models.every((m: string) => /^[a-zA-Z0-9][\w.:-]*$/.test(m)), 'No usable models')
+  if (action === 'setup') return setup(models[0])
   if (action === 'status') {
     console.log('Granted scopes', grant.scope)
     console.log('Access token expires', new Date(grant.expires).toISOString())
@@ -310,4 +390,7 @@ if (import.meta.main) {
       (err instanceof Error ? err.name : 'unknown') + ')')
     Deno.exitCode = 1
   }
+  // The grant is saved, the lock released and the listener closed. Do not let
+  // pending runtime handles keep the one-shot browser command alive.
+  if (Deno.args[0] === 'login') Deno.exit(Deno.exitCode)
 }

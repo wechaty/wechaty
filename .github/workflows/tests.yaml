@@ -150,6 +150,11 @@ jobs:
       - uses: denoland/setup-deno@v2.0.5
         with:
           deno-version: 2.9.8
+      - name: Check standalone subscription helper offline
+        if: needs.changes.outputs.full == 'true'
+        run: |
+          deno check --no-config scripts/codex-subscription.ts
+          deno run --no-config --no-prompt scripts/codex-subscription.ts self-test
       - name: Deno root tooling tests
         if: needs.changes.outputs.full == 'true'
         run: env -i PATH="$PATH" HOME="$HOME" CI="${CI:-}" deno test --no-check --allow-read=.,/tmp --allow-write=/tmp --allow-env=TMPDIR,TMP,TEMP --allow-run=git scripts kdt/src
