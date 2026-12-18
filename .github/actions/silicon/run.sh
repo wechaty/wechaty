@@ -27,28 +27,25 @@ diagnose() {
     echo unknown
   fi
 }
-role='AI Co-Founder'
-case "${ENGINE:-antigravity}" in
-  muse) unset ANTIGRAVITY_AUTH_JSON CODEX_ACCESS_JSON; role='Specialist' ;;
-  codex) unset ANTIGRAVITY_AUTH_JSON MUSE_AUTH_JSON; role='Specialist' ;;
-esac
 {
   cat "$ACTION_PATH/../../agents/PROMPT.md"
   printf '\nIdentity: %s\nMention: %s\nRole: %s\nMode: %s\nTarget: %s\nRequest: %s\nOriginal HEAD: %s\nOriginal BASE: %s\nTask/focus: %s\nAdditional trusted policy: %s\n' \
-    "$AGENT_NAME" "$AGENT_MENTION" "$role" "$MODE" "$TARGET_URL" "$REQUEST_URL" "$HEAD_SHA" "$BASE_SHA" "$TASK" "$EXTRA_PROMPT"
+    "$AGENT_NAME" "$AGENT_MENTION" "${AGENT_ROLE:?Missing registered role}" "$MODE" "$TARGET_URL" "$REQUEST_URL" "$HEAD_SHA" "$BASE_SHA" "$TASK" "$EXTRA_PROMPT"
   printf '\nExecution: %s/%s/actions/runs/%s/attempts/%s\n' \
     "${GITHUB_SERVER_URL:-https://github.com}" "$GITHUB_REPOSITORY" "${GITHUB_RUN_ID:-}" "${GITHUB_RUN_ATTEMPT:-}"
   cat <<'SILICON'
 Follow the assignment across repositories and organizations. GitHub CLI and MCP default to the originating owner's installation. For another owner, run `silicon-owner OWNER gh ...` or `silicon-owner OWNER git ...` with the target repository specified.
 SILICON
 } > "$private_dir/prompt.md"
+
+# Retain shell-local inputs for setup. Export only the common tool environment.
+mapfile -t inherited < <(compgen -e)
+export -n "${inherited[@]}"
+export HOME PATH LANG=C.UTF-8 CI=true AGENTFS_PATH GITHUB_WORKSPACE GITHUB_REPOSITORY
+export GH_TOKEN GITHUB_PERSONAL_ACCESS_TOKEN="${GH_TOKEN:?Missing GitHub App token}"
+
 case "${ENGINE:-antigravity}" in
   muse)
-    # Export only the tool environment. Keep credentials out of argv.
-    mapfile -t inherited < <(compgen -e)
-    export -n "${inherited[@]}"
-    export HOME PATH LANG=C.UTF-8 CI=true AGENTFS_PATH GITHUB_WORKSPACE GITHUB_REPOSITORY
-    export GH_TOKEN GITHUB_PERSONAL_ACCESS_TOKEN="${GH_TOKEN:?Missing GitHub App token}"
     session_dir="$HOME/.config/muse"
     mkdir -p "$session_dir"
     printf '%s' "${MUSE_AUTH_JSON:?Missing Muse login}" > "$session_dir/auth.json"
@@ -122,12 +119,7 @@ command = "docker"
 args = ["run", "-i", "--rm", "-e", "GITHUB_PERSONAL_ACCESS_TOKEN", "-e", "GITHUB_TOOLSETS=all", "-e", "GITHUB_INSIDERS=true", "${MCP_IMAGE:?Missing MCP image}"]
 env_vars = ["GITHUB_PERSONAL_ACCESS_TOKEN"]
 TOML
-    # Export only the tool environment. No API key can reach Codex, so it cannot fall back to metered billing.
-    mapfile -t inherited < <(compgen -e)
-    export -n "${inherited[@]}"
-    export CODEX_SUBSCRIPTION_ACCESS_TOKEN
-    export HOME PATH LANG=C.UTF-8 CI=true AGENTFS_PATH GITHUB_WORKSPACE GITHUB_REPOSITORY CODEX_HOME="$codex_home"
-    export GH_TOKEN GITHUB_PERSONAL_ACCESS_TOKEN="${GH_TOKEN:?Missing GitHub App token}"
+    export CODEX_SUBSCRIPTION_ACCESS_TOKEN CODEX_HOME="$codex_home"
     mkdir -p "$HOME"
     # gh errors carry no credentials; keep them visible for setup diagnosis.
     timeout 45s gh api "repos/$GITHUB_REPOSITORY" --jq .full_name >/dev/null
@@ -178,8 +170,10 @@ timeout 30s gh api "repos/$GITHUB_REPOSITORY" --jq .full_name >/dev/null
 timeout 30s gh auth setup-git
 echo 'Starting Antigravity task.'
 rc=0
+SECONDS=0
 timeout --kill-after=15s 40m agy --dangerously-skip-permissions --output-format stream-json \
   -p "$(cat "$private_dir/prompt.md")" > "$private_dir/agent.out" 2> "$private_dir/agent.err" || rc=$?
+echo "Antigravity execution duration (seconds) $SECONDS"
 # Publish only bounded native metadata, never arbitrary agent text or tool results.
 jq -Rrc 'fromjson? | select(.event=="init" or .event=="result") | if .event=="init" then {event,tool_count:(.init.tools|length),permission_mode:(.init.permission_mode|if .=="always-proceed" or .=="request-review" then . else "other" end)} else {event,status:(.result.status|if .=="SUCCESS" or .=="ERROR" then . else "other" end),duration_seconds:(.result.duration_seconds|numbers),num_turns:(.result.num_turns|numbers)} end' "$private_dir/agent.out" || echo '::warning::Native diagnostic metadata unavailable.'
 # Count native event categories without emitting arbitrary event names or payloads.
@@ -188,6 +182,9 @@ echo "Antigravity process exit: $rc"
 if [[ "$rc" == 0 ]]; then
   echo 'Agent process completed. Inspect native GitHub activity for engineering results.' >> "$GITHUB_STEP_SUMMARY"
 else
-  echo '::error::Agent process failed. Inspect native diagnostics and GitHub activity before retrying.'
+  # Never classify text in normal agent messages, which can quote unrelated errors.
+  jq -Rc 'fromjson? | select(.event=="error" or (.event=="result" and .result.status=="ERROR")) | (.error // .result.error // empty)' \
+    < "$private_dir/agent.out" > "$private_dir/agent.errors" || true
+  echo "::error::Antigravity execution failed (exit $rc) diagnostic hint: $(diagnose "$rc" "$private_dir/agent.err" "$private_dir/agent.errors")" >&2
   exit "$rc"
 fi

@@ -1,7 +1,9 @@
 # Wechaty: Codex CLI on a ChatGPT subscription login (RFC 3448). See .github/actions/silicon/README.md for setup.
 name: Wechatyˢⁱ ⚡
 on:
-  # PoC scope: requested work only. Automatic PR reviews wait for RFC 3448 steps P1–P3.
+  # Activate pull_request after RFC 3448 P2 confirms natural rotation and successor reuse.
+  # pull_request:
+  #   types: [opened, reopened, ready_for_review, synchronize]
   issues:
     types: [opened]
   issue_comment:
@@ -28,11 +30,19 @@ permissions:
   contents: read
   issues: read
   pull-requests: read
+# Acquire the assignment slot before minting the short-lived bearer.
+concurrency:
+  group: silicon-wechaty-${{ github.repository }}-${{ github.event.issue.number || github.event.pull_request.number || inputs.number }}-${{ github.event_name == 'pull_request' && 'auto' || 'requested' }}
+  cancel-in-progress: false
+  queue: ${{ github.event_name == 'pull_request' && 'single' || 'max' }}
 jobs:
   admit:
     if: >-
-      vars.WECHATY_ENABLED == 'true' &&
       (github.event_name == 'workflow_dispatch' ||
+       (github.event_name == 'pull_request' &&
+        github.event.pull_request.head.repo.full_name == github.repository &&
+        !github.event.pull_request.draft &&
+        github.event.pull_request.user.login != 'wechaty[bot]' && github.event.sender.login != 'wechaty[bot]') ||
        (github.event.sender.login != 'wechaty[bot]' &&
         (github.event.sender.type == 'User' ||
          (github.event_name == 'issue_comment' && !github.event.issue.pull_request &&
@@ -40,9 +50,11 @@ jobs:
         (contains(github.event.comment.body, '@wechaty') || contains(github.event.review.body, '@wechaty') ||
          (github.event_name == 'issues' && contains(github.event.issue.body, '@wechaty')))))
     runs-on: ubuntu-latest
+    environment: silicon
     outputs:
       authorized: ${{ steps.context.outputs.authorized }}
       number: ${{ steps.context.outputs.number }}
+      eyes: ${{ steps.ack.outputs.eyes }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -60,6 +72,26 @@ jobs:
             const { pathToFileURL } = await import('node:url')
             const { authorize } = await import(pathToFileURL('.github/agents/authorize.ts').href)
             await authorize({ github, context, core, env: process.env })
+
+      - id: reaction-token
+        if: steps.context.outputs.authorized == 'true' && github.event_name != 'workflow_dispatch' && github.event_name != 'pull_request_review'
+        continue-on-error: true
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: Iv1.de64dfe61cdca062
+          private-key: ${{ secrets.APP_PRIVATE_KEY_WECHATY }}
+          owner: ${{ github.repository_owner }}
+      - id: ack
+        if: steps.reaction-token.outcome == 'success' && steps.reaction-token.outputs.app-slug == 'wechaty'
+        continue-on-error: true
+        uses: actions/github-script@v8
+        with:
+          github-token: ${{ steps.reaction-token.outputs.token }}
+          script: |
+            const { pathToFileURL } = await import('node:url')
+            const { acknowledge } = await import(pathToFileURL('.github/agents/acknowledge.ts').href)
+            const id = await acknowledge(github, context, 'wechaty')
+            if (id) core.setOutput('eyes', String(id))
 
   renew:
     needs: admit
@@ -109,6 +141,7 @@ jobs:
     permissions:
       contents: read
       issues: write
+      pull-requests: write
     steps:
       - uses: actions/checkout@v5
         with:
@@ -117,6 +150,7 @@ jobs:
       - uses: actions/github-script@v8
         env:
           NUMBER: ${{ needs.admit.outputs.number }}
+          EYES: ${{ needs.admit.outputs.eyes }}
         with:
           script: |
             const { pathToFileURL } = await import('node:url')
@@ -124,10 +158,21 @@ jobs:
             const run = 'https://github.com/' + process.env.GITHUB_REPOSITORY + '/actions/runs/' +
               context.runId + '/attempts/' + process.env.GITHUB_RUN_ATTEMPT
             const body = failureNotice('Wechatyˢⁱ ⚡', 'setup', run, 'workflow')
-            await github.rest.issues.createComment({ ...context.repo, issue_number: Number(process.env.NUMBER), body })
+            const { data } = await github.rest.issues.createComment({ ...context.repo, issue_number: Number(process.env.NUMBER), body })
+            if (data.body !== body || !process.env.EYES) return
+            const { reactionRoute } = await import(pathToFileURL('.github/agents/acknowledge.ts').href)
+            const route = reactionRoute(context.eventName, context.payload)
+            if (!route) return
+            try {
+              await github.request('DELETE /repos/{owner}/{repo}' + route + '/{reaction_id}', {
+                ...context.repo, reaction_id: Number(process.env.EYES)
+              })
+            } catch (error) {
+              if (error.status !== 404) core.warning('Unable to remove startup reaction')
+            }
 
   wechaty:
-    needs: renew
+    needs: [admit, renew]
     runs-on: ubuntu-latest
     environment: silicon
     timeout-minutes: 50
@@ -145,6 +190,7 @@ jobs:
         uses: ./.github/actions/silicon
         with:
           engine: codex
+          eyes: ${{ needs.admit.outputs.eyes }}
           agent-name: Wechatyˢⁱ ⚡
           mention: '@wechaty'
           # Public client ID from https://api.github.com/apps/wechaty

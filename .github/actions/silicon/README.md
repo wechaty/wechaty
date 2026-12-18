@@ -51,7 +51,7 @@ Confirm provider eligibility for hosted use of this distinct grant before enabli
 A successful local inference test does not establish eligibility.
 
 1. Store `APP_PRIVATE_KEY_WECHATY` in `silicon`. Approve Environments write for the App
-   installation. Its agent tokens omit Environments, Secrets and Workflows write.
+   installation. Engineering tokens use the full grants of each installation.
 2. With the workflow disabled and idle, use a reviewed checkout on macOS with
    Deno and gh signed into github.com. Confirm the destination and sign in through
    the browser. This creates a separate registration and pipes JSON directly to gh.
@@ -61,12 +61,14 @@ deno run --no-config --allow-run=gh,/usr/bin/open --allow-net=127.0.0.1,auth.ope
 gh secret list --repo wechaty/wechaty --env silicon
 ```
 
-3. Set repository variable `WECHATY_ENABLED=true` after approval. Dispatch a review or use an authorized
-   mention, including inline PR comments. Wechaty automatic reviews remain deferred.
+3. Enable `wechaty.yml` in Actions. Dispatch a review or use an authorized
+   mention, including inline PR comments. Activate the prepared automatic review trigger after RFC #3448 P2 verifies natural rotation and reuse.
    Verify that the CLI default model works with the subscription. For local use,
    rerun `sub setup` to regenerate `scodex` without model or effort overrides.
 
-Only authorized renewal jobs queue. Each reads the environment secret at job
+Wechaty acquires its target queue before renewal. After authorization it posts
+👀 for supported events and passes the reaction ID to the launcher. The separate
+subscription queue serializes only authorized renewal jobs. Each reads the environment secret at job
 start. Hosted renewal targets 50 minutes for setup and a 40-minute run. Local
 use keeps a three-minute margin. Both honor the provider’s earliest refresh time.
 Before exchange the writer replaces the grant with a pending marker to prevent replay after cancellation. It immediately saves
@@ -75,7 +77,7 @@ secret. A new VM validates the handoff and runs Codex with apps disabled. A thir
 job removes that secret. No login artifacts, local profile sync or keepalive cron.
 
 A failed renewal triggers a separate workflow notice on the authorized issue or PR.
-If exchange or persistence is interrupted, disable admission, drain jobs and
+If exchange or persistence is interrupted, disable the workflow, drain jobs and
 re-provision if the grant is invalid or pending. Revoke abandoned grants in
 ChatGPT. Delete stranded access secrets after cancellation. Retrying cleanup targets the original renewal attempt.
 To retry execution, dispatch again or rerun all jobs. The launcher stops before bearer expiry
@@ -105,7 +107,11 @@ queues per agent and target. Of the four workflows, only Claude's automatic
 review filter admits `cursor[bot]` as a PR event sender. A trusted sender may
 quote a mention that starts a run. Evaluate the actual request before acting.
 
-Each admitted run can exercise its installation token grants across
+The launcher clears inherited exports and re-exports only the tool environment
+and engine-specific inputs. This prevents accidental inheritance. Processes
+under the same OS user can still access other resources owned by that user.
+
+Each admitted run can exercise its full installation token grants across
 its installations. Adding an account extends access on future runs, including
 peer requests and automatic reviews. Consider source repository writers and
 prompt injection before installing. The agent shares a runner with Docker,
@@ -141,7 +147,9 @@ signals acceptance. Manual dispatch and submitted review bodies have no startup
 reaction. For reviews, verify the native result under [AGENTS.md](../../../AGENTS.md).
 A successful process exit alone cannot establish publication.
 
-On failure, check the run and any failure notice. A Muse diagnostic is a hint.
+On failure, check the run and any failure notice. All three launchers report duration and exit status. On failure, the diagnostic
+hint classifies timeout, usage limit, authentication, access or transport errors
+from private diagnostics. Unrecognized failures stay unknown.
 Verify the cause before retrying. Raw output and temporary login files stay
 private. Never cache or upload them. Rotate exposed credentials. To pause a
 workflow, run `gh workflow disable shipfail.yml -R wechaty/wechaty` with the

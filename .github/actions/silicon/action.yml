@@ -22,6 +22,8 @@ inputs:
   mention:
     description: Request mention (consumer event prefilters must agree)
     default: '@huan'
+  eyes:
+    description: Reaction ID already verified by admission before renewal
   prompt:
     description: Additional trusted task policy
 runs:
@@ -51,14 +53,6 @@ runs:
         private-key: ${{ inputs.app-private-key }}
         owner: ${{ github.repository_owner }}
         # Owner alone selects the complete source installation for every trigger.
-        # Codex: the App also holds Environments write for login write-back (RFC #3448).
-        # List the agent's grants so its token excludes Environments, Secrets and Workflows write. Empty values keep full grants.
-        permission-actions: ${{ inputs.engine == 'codex' && 'read' || '' }}
-        permission-checks: ${{ inputs.engine == 'codex' && 'write' || '' }}
-        permission-contents: ${{ inputs.engine == 'codex' && 'write' || '' }}
-        permission-issues: ${{ inputs.engine == 'codex' && 'write' || '' }}
-        permission-pull-requests: ${{ inputs.engine == 'codex' && 'write' || '' }}
-        permission-statuses: ${{ inputs.engine == 'codex' && 'write' || '' }}
     - name: Verify the issuing App before handing off its token
       # Like authorize.ts, the trusted registry uses native TypeScript stripping in github-script v8 (Node 24).
       id: identity
@@ -75,10 +69,12 @@ runs:
         script: |
           const { pathToFileURL } = await import('node:url')
           const { resolveAgent } = await import(pathToFileURL(process.env.ACTION_PATH + '/../../agents/registry.ts').href)
-          core.setOutput('name', resolveAgent(process.env).name)
+          const agent = resolveAgent(process.env)
+          core.setOutput('name', agent.name)
+          core.setOutput('role', agent.role)
     - name: Acknowledge authorized request 👀
       id: ack
-      if: steps.context.outputs.authorized == 'true' && (github.event_name == 'issue_comment' || github.event_name == 'pull_request_review_comment' || github.event_name == 'issues' || github.event_name == 'pull_request')
+      if: steps.context.outputs.authorized == 'true' && inputs.eyes == '' && (github.event_name == 'issue_comment' || github.event_name == 'pull_request_review_comment' || github.event_name == 'issues' || github.event_name == 'pull_request')
       continue-on-error: true
       uses: actions/github-script@v8
       env:
@@ -88,11 +84,8 @@ runs:
         github-token: ${{ steps.app-token.outputs.token }}
         script: |
           const { pathToFileURL } = await import('node:url')
-          const { reactionRoute, ownEyesId } = await import(pathToFileURL(`${process.env.ACTION_PATH}/../../agents/acknowledge.ts`).href)
-          const route = reactionRoute(context.eventName, context.payload)
-          if (!route) return
-          const { data } = await github.request('POST /repos/{owner}/{repo}' + route, { ...context.repo, content: 'eyes' })
-          const id = ownEyesId(data, process.env.APP_SLUG)
+          const { acknowledge } = await import(pathToFileURL(`${process.env.ACTION_PATH}/../../agents/acknowledge.ts`).href)
+          const id = await acknowledge(github, context, process.env.APP_SLUG)
           if (id) core.setOutput('eyes', String(id))
     - uses: actions/setup-node@v5
       if: steps.context.outputs.authorized == 'true'
@@ -128,8 +121,6 @@ runs:
         CLIENT_ID: ${{ inputs.app-client-id }}
         APP_KEY: ${{ inputs.app-private-key }}
         SOURCE_INSTALLATION: ${{ steps.app-token.outputs.installation-id }}
-        # Same grants as the app-token permission-* inputs above; a test keeps them equal.
-        TOKEN_PERMISSIONS: ${{ inputs.engine == 'codex' && '{"actions":"read","checks":"write","contents":"write","issues":"write","pull_requests":"write","statuses":"write"}' || '' }}
       with:
         script: |
           const { pathToFileURL } = await import('node:url')
@@ -148,6 +139,7 @@ runs:
         ANTIGRAVITY_AUTH_JSON: ${{ inputs.antigravity-auth }}
         CODEX_ACCESS_JSON: ${{ inputs.codex-access }}
         AGENT_NAME: ${{ steps.identity.outputs.name }}
+        AGENT_ROLE: ${{ steps.identity.outputs.role }}
         AGENT_MENTION: ${{ inputs.mention }}
         EXTRA_PROMPT: ${{ inputs.prompt }}
         TARGET_URL: ${{ steps.context.outputs.target_url }}
@@ -181,7 +173,7 @@ runs:
       uses: actions/github-script@v8
       env:
         AGENT_NAME: ${{ steps.identity.outputs.name }}
-        EYES: ${{ steps.ack.outputs.eyes }}
+        EYES: ${{ inputs.eyes || steps.ack.outputs.eyes }}
         APP_SLUG: ${{ steps.app-token.outputs.app-slug }}
         FAILURE_STAGE: ${{ steps.agentfs-verify.outcome == 'failure' && 'persistence' || steps.agent.outcome == 'failure' && 'execution' || 'setup' }}
         TARGET_URL: ${{ steps.context.outputs.target_url }}

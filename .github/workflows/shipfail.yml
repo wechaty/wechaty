@@ -47,7 +47,7 @@ jobs:
     environment: silicon
     timeout-minutes: 50
     concurrency:
-      group: shipfail-${{ github.repository }}-${{ github.event.issue.number || github.event.pull_request.number || inputs.number }}-${{ github.event_name == 'pull_request' && 'auto' || 'requested' }}
+      group: silicon-shipfail-${{ github.repository }}-${{ github.event.issue.number || github.event.pull_request.number || inputs.number }}-${{ github.event_name == 'pull_request' && 'auto' || 'requested' }}
       cancel-in-progress: false
       queue: ${{ github.event_name == 'pull_request' && 'single' || 'max' }}
     steps:

@@ -2,7 +2,7 @@
  * Pure event fixtures exercise the routing contract without credentials, network, or lifecycle state. */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { ownEyesId, reactionRoute } from './acknowledge.ts'
+import { acknowledge, ownEyesId, reactionRoute } from './acknowledge.ts'
 
 test('native reaction targets', () => {
   assert.equal(reactionRoute('issues', { issue: { number: 12 } }), '/issues/12/reactions')
@@ -27,4 +27,20 @@ test('failure cleanup can only target the acknowledging App and exact eyes ID', 
   assert.equal(ownEyesId({ ...eyes, content: '+1' }, 'shipfail'), undefined)
   assert.equal(ownEyesId({ ...eyes, id: -1 }, 'shipfail'), undefined)
   assert.equal(ownEyesId({}, 'shipfail'), undefined)
+})
+
+test('early acknowledgment only hands off a reaction belonging to the running App', async () => {
+  const repo = { owner: 'team', repo: 'project' }
+  const context = { eventName: 'issue_comment', payload: { comment: { id: 34 } }, repo }
+  let calls = 0
+  const github = { async request(route, params) {
+    calls++
+    assert.equal(route, 'POST /repos/{owner}/{repo}/issues/comments/34/reactions')
+    assert.deepEqual(params, { ...repo, content: 'eyes' })
+    return { data: { id: 42, content: 'eyes', user: { login: 'wechaty[bot]' } } }
+  } }
+  assert.equal(await acknowledge(github, context, 'wechaty'), 42)
+  assert.equal(await acknowledge(github, context, 'huan'), undefined)
+  assert.equal(await acknowledge(github, { ...context, eventName: 'workflow_dispatch' }, 'wechaty'), undefined)
+  assert.equal(calls, 2)
 })
