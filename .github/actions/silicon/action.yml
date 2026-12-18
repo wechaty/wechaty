@@ -74,7 +74,7 @@ runs:
           core.setOutput('role', agent.role)
     - name: Acknowledge authorized request 👀
       id: ack
-      if: steps.context.outputs.authorized == 'true' && inputs.eyes == '' && (github.event_name == 'issue_comment' || github.event_name == 'pull_request_review_comment' || github.event_name == 'issues' || github.event_name == 'pull_request')
+      if: steps.context.outputs.authorized == 'true' && inputs.eyes == '' && (github.event_name == 'issue_comment' || github.event_name == 'pull_request_review_comment' || github.event_name == 'issues' || github.event_name == 'pull_request' || github.event_name == 'pull_request_target')
       continue-on-error: true
       uses: actions/github-script@v8
       env:

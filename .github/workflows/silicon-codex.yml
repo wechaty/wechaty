@@ -56,8 +56,9 @@ jobs:
             core.setOutput('name', app.name)
             core.setOutput('key', 'APP_PRIVATE_KEY_' + app.slug.toUpperCase())
 
+      # A queued continuation can become obsolete during renewal. Acknowledge after the composite recheck.
       - id: reaction-token
-        if: steps.context.outputs.authorized == 'true' && github.event_name != 'workflow_dispatch' && github.event_name != 'pull_request_review'
+        if: steps.context.outputs.authorized == 'true' && github.event_name != 'pull_request_target' && github.event_name != 'workflow_dispatch' && github.event_name != 'pull_request_review'
         continue-on-error: true
         uses: actions/create-github-app-token@v3
         with:
