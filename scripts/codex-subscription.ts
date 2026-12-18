@@ -1,9 +1,12 @@
-// By Codex · OpenAI for Huanᶜ 🧠
-// Local macOS experiment for #3448. Deno 2.7+, no daemon or native Codex login.
-// login | setup | status | model | test | token (auth.command only) | logout | self-test
-// Protocol reference https://developers.openai.com/siwc/token-sharing-open-source/sign-in
-// Keep this under a separate OS user for sensitive accounts. The same user can
-// invoke token. Neither a scope list nor disabling Apps proves backend isolation.
+/** By Codex · OpenAI for Huanᶜ 🧠
+ * Test ChatGPT plan inference with stock Codex without loading a personal profile (#3448).
+ * This local macOS helper owns browser login, Keychain-backed grants and the scodex
+ * launcher. It neither provisions runner secrets nor proves connector isolation.
+ * The launcher is unsandboxed. Any process under this user can request a token.
+ * Deno 2.7+ checks this npm: entry point separately from Node's tsconfig. Keep the
+ * offline self-test in this file so reviewers can test the same pinned URL they run.
+ * @see https://developers.openai.com/siwc/token-sharing-open-source/sign-in
+ */
 import { Buffer } from 'node:buffer'
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:crypto'
 import { createRemoteJWKSet, jwtVerify } from 'npm:jose@6.1.3'
@@ -30,6 +33,7 @@ type Grant = {
   earliest: number
 }
 
+/** Reject unexpected permissions and require renewable plan inference on every grant. */
 function validateScope(scope: string) {
   check(typeof scope === 'string', 'Missing OAuth scope')
   const scopes = scope.split(/\s+/).filter(Boolean)
@@ -39,6 +43,7 @@ function validateScope(scope: string) {
   }
 }
 
+/** Bind the single-use code to the registered client after loopback state validation. */
 function callback(params: URLSearchParams, previous?: string) {
   const client = params.get('client_id') ?? previous
   const code = params.get('code')
@@ -48,6 +53,7 @@ function callback(params: URLSearchParams, previous?: string) {
   return { code, client }
 }
 
+/** Trust only the configured issuer and same-origin OAuth endpoints. */
 async function discovery() {
   const res = await fetch(issuer + '/.well-known/openid-configuration', { redirect: 'error', signal: timeout() })
   check(res.ok, 'Discovery failed, HTTP ' + res.status)
@@ -60,6 +66,7 @@ async function discovery() {
   return config as Record<string, string>
 }
 
+/** Bind the browser response to this ephemeral loopback listener, PKCE verifier and nonce. */
 async function authorize(endpoint: string, host: string, previous?: string) {
   const state = nonce(), verifier = nonce(), challenge = nonce()
   const done = Promise.withResolvers<URLSearchParams>()
@@ -72,7 +79,7 @@ async function authorize(endpoint: string, host: string, previous?: string) {
     }
     done.resolve(q)
     return new Response('Return to your terminal to check sign-in.', {
-      headers: { 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' },
+      headers: { Connection: 'close', 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' },
     })
   })
   const timer = setTimeout(() => done.reject(new Failure('Login timed out')), 300_000)
@@ -96,7 +103,14 @@ async function authorize(endpoint: string, host: string, previous?: string) {
     } }
   } finally {
     clearTimeout(timer)
-    await server.shutdown()
+    // An idle browser socket must not keep a completed login open.
+    const stop = Promise.withResolvers<void>()
+    const deadline = setTimeout(() => stop.resolve(), 2000)
+    try {
+      await Promise.race([server.shutdown(), stop.promise])
+    } finally {
+      clearTimeout(deadline)
+    }
   }
 }
 
@@ -133,9 +147,10 @@ async function exchange(provider: Record<string, string>, client: string,
   }
   check(subject, 'Missing verified identity')
   const t = data.earliest_refresh_at
-  const earliest = typeof t === 'number' ? t * 1000 : Date.parse(t)
+  const earliest = t == null ? 0 : typeof t === 'number' ? t * 1000 : Date.parse(t)
+  check(Number.isFinite(earliest) && earliest >= 0, 'Invalid renewal time')
   return { client, subject, access: data.access_token, refresh: data.refresh_token,
-    scope, expires: Date.now() + data.expires_in * 1000, earliest: earliest || 0 }
+    scope, expires: Date.now() + data.expires_in * 1000, earliest }
 }
 
 /** Keep key material out of process listings by passing it through stdin.
@@ -163,6 +178,7 @@ async function keychain(create: boolean) {
   return Buffer.from(hex, 'hex')
 }
 
+/** Encrypt and authenticate one grant with a fresh IV for every write. */
 function seal(key: Buffer, grant: Grant) {
   const iv = randomBytes(12)
   const cipher = createCipheriv('aes-256-gcm', key, iv)
@@ -170,6 +186,7 @@ function seal(key: Buffer, grant: Grant) {
   return Buffer.concat([iv, body, cipher.final(), cipher.getAuthTag()])
 }
 
+/** Verify the authentication tag before parsing any saved credentials. */
 function unseal(key: Buffer, bytes: Uint8Array): Grant {
   const cipher = createDecipheriv('aes-256-gcm', key, bytes.subarray(0, 12))
   cipher.setAuthTag(bytes.subarray(-16))
@@ -182,6 +199,37 @@ function hostIdentifier(value: string) {
   check(/^urn:uuid:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(urn),
     'Invalid host identifier')
   return urn
+}
+
+/** Recover malformed registration only during interactive login. Prefer the
+ * authenticated grant's client and keep a valid host even if its client is damaged.
+ */
+function registrationForLogin(saved: string | undefined, previous?: string) {
+  let host = ''
+  let client: string | undefined
+  if (saved !== undefined) {
+    try {
+      const data = JSON.parse(saved)
+      if (typeof data?.host === 'string') host = hostIdentifier(data.host)
+      if (host && typeof data.client === 'string' && /^[\w-]{1,200}$/.test(data.client) &&
+          data.client !== 'dynamic_agent_client') client = data.client
+    } catch (error) {
+      if (!(error instanceof SyntaxError || error instanceof Failure)) throw error
+    }
+  }
+  return { host: host || hostIdentifier(crypto.randomUUID()), client: previous ?? client }
+}
+
+/** Allow 60 seconds of provider caching plus a 90-second request and 30 seconds
+ * of skew. Access expiry does not imply that the refresh token has expired.
+ */
+function refreshDue(expires: number, earliest: number, now: number) {
+  check(Number.isFinite(expires) && Number.isFinite(earliest), 'Invalid stored renewal times')
+  if (now < earliest) {
+    check(now < expires, 'Refresh unavailable. Try login again.')
+    return false
+  }
+  return now + 180_000 >= expires
 }
 
 /** Serialize refresh and atomic replacement under one process-scoped lock.
@@ -216,15 +264,6 @@ async function session(action: string) {
       console.error('Replacing an unreadable grant after sign-in. Revoke the old session in ChatGPT settings.')
     }
   }
-  // Keep non-secret registration across logout, including upgrades from the first PoC.
-  const registration = dir + '/registration.json'
-  const saved = await Deno.readTextFile(registration).catch(err => {
-    if (!(err instanceof Deno.errors.NotFound)) throw err
-  })
-  const registrationData = saved ? JSON.parse(saved) : { host: crypto.randomUUID(), client: old?.client }
-  const host = hostIdentifier(registrationData.host)
-  const client = registrationData.client
-  if (!saved || host !== registrationData.host) await save(registration, JSON.stringify({ host, client }))
   if (old && action === 'logout') {
     const provider = await discovery()
     check(provider.revocation_endpoint, 'No revocation endpoint advertised')
@@ -239,17 +278,21 @@ async function session(action: string) {
   }
   let grant: Grant
   if (action === 'login') {
+    const registration = dir + '/registration.json'
+    const saved = await Deno.readTextFile(registration).catch(err => {
+      if (!(err instanceof Deno.errors.NotFound)) throw new Failure('Cannot read registration.json. Check file permissions.')
+      return undefined
+    })
+    const { host, client } = registrationForLogin(saved, old?.client)
+    if (saved !== JSON.stringify({ host, client })) await save(registration, JSON.stringify({ host, client }))
     const provider = await discovery()
-    const auth = await authorize(provider.authorization_endpoint, host, old?.client ?? client)
+    const auth = await authorize(provider.authorization_endpoint, host, client)
     await save(registration, JSON.stringify({ host, client: auth.client }))
     grant = await exchange(provider, auth.client, auth.fields, old, auth.challenge)
   } else {
     check(old, 'Run login first')
     validateScope(old.scope)
-    if (Date.now() + 180_000 < old.expires || Date.now() < old.earliest) {
-      check(Date.now() < old.expires, 'Refresh unavailable. Try login again.')
-      return old
-    }
+    if (!refreshDue(old.expires, old.earliest, Date.now())) return old
     grant = await exchange(await discovery(), old.client, {
       grant_type: 'refresh_token', refresh_token: old.refresh,
     }, old)
@@ -258,6 +301,7 @@ async function session(action: string) {
   return grant
 }
 
+/** Send the access token only to the fixed API resource and refuse redirects. */
 async function api(grant: Grant, path: string, body?: object) {
   const res = await fetch(resource + path, {
     method: body ? 'POST' : 'GET', signal: AbortSignal.timeout(90_000), redirect: 'error',
@@ -269,6 +313,7 @@ async function api(grant: Grant, path: string, body?: object) {
   return res
 }
 
+/** Accept only a completed stream with the expected arithmetic result. */
 function answer(stream: string) {
   let output = '', completed = false
   for (const line of stream.split(/\r?\n/)) {
@@ -316,6 +361,7 @@ refresh_interval_ms = 60000
 `
 }
 
+/** Replace only the dedicated profile and launcher, leaving the native Codex login alone. */
 async function setup(model: string) {
   const store = Deno.env.get('HOME') + '/.codex-subscription-store'
   const config = store + '/profile/config.toml'
@@ -334,6 +380,7 @@ exec codex "$@"
   console.log('export PATH="$HOME/.codex-subscription-store/bin:$PATH"')
 }
 
+/** Publish a private file by same-directory rename so readers never see partial bytes. */
 async function save(path: string, content: string | Uint8Array, mode = 0o600) {
   const temp = path + '.' + nonce()
   const bytes = typeof content === 'string' ? new TextEncoder().encode(content) : content
@@ -341,6 +388,7 @@ async function save(path: string, content: string | Uint8Array, mode = 0o600) {
   await Deno.rename(temp, path)
 }
 
+/** Exercise production parsing, timing and encryption with synthetic data and no permissions. */
 function selfTest() {
   function rejects(fn: () => unknown) {
     try { fn() } catch { return }
@@ -350,6 +398,19 @@ function selfTest() {
   const urn = 'urn:uuid:' + uuid
   check(hostIdentifier(uuid) === urn && hostIdentifier(urn) === urn, 'Host registration changed')
   rejects(() => hostIdentifier('invalid'))
+  for (const bad of ['{', 'null', '{}', '{"host":1}', '{"host":"broken"}']) {
+    const restored = registrationForLogin(bad, 'existing')
+    check(restored.client === 'existing' && restored.host.startsWith('urn:uuid:'), 'Registration recovery failed')
+  }
+  const saved = JSON.stringify({ host: uuid, client: 'registered' })
+  check(registrationForLogin(saved).client === 'registered', 'Forgot previous client')
+  check(registrationForLogin(saved, 'active').client === 'active', 'Ignored authenticated client')
+  const damaged = registrationForLogin(JSON.stringify({ host: uuid, client: 123 }))
+  check(damaged.host === urn && !damaged.client, 'Damaged client changed host')
+  check(!refreshDue(180001, 0, 0) && refreshDue(180000, 0, 0), 'Wrong renewal boundary')
+  check(!refreshDue(100, 50, 49) && refreshDue(100, 50, 50), 'Wrong earliest renewal')
+  check(refreshDue(3600000, 0, 7 * 86400000), 'Missed renewal after idle week')
+  rejects(() => refreshDue(100, 200, 100))
   const config = profile('fixture', 'file:///helper.ts', '/private dir')
   for (const setting of ['approval_policy = "never"', 'sandbox_mode = "danger-full-access"',
     'apps = false', 'requires_openai_auth = false', '"file:///helper.ts","token"']) {
@@ -375,6 +436,7 @@ function selfTest() {
   console.log('Offline checks passed')
 }
 
+/** Keep token output exclusive to the noninteractive provider command. */
 async function main(action: string) {
   if (action === 'self-test') return selfTest()
   check(['login', 'setup', 'status', 'token', 'model', 'test', 'logout'].includes(action),
