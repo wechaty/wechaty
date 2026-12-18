@@ -244,13 +244,16 @@ test('ShipFail reviews current same-repository PRs and skips drafts, forks and u
   assert.deepEqual(review.checked, ['human', 'rerunner'])
 })
 
-for (const [self, peer] of [['huan', 'shipfail'], ['shipfail', 'huan']]) {
-  test(self + ' can review peer PRs without accepting self reviews or mismatched senders', async () => {
+for (const [self, peer] of [
+  ['huan', 'shipfail'], ['shipfail', 'huan'], ['huan', 'wechaty'], ['shipfail', 'wechaty'],
+]) {
+  test(self + ' can review ' + peer + ' PRs without accepting self reviews or mismatched senders', async () => {
     const env = { MENTION: '@' + self }
     const bot = { type: 'Bot', login: peer + '[bot]' }
     const own = { type: 'Bot', login: self + '[bot]' }
     for (const [author, sender, allowed] of [
       [bot, bot, true], [bot, { type: 'User', login: 'writer' }, true],
+      [{ type: 'User', login: 'writer' }, bot, true],
       [own, bot, false], [bot, own, false],
     ]) {
       const f = fixture('pull_request', { env, pr: { user: author }, payload: { sender } })
@@ -279,6 +282,16 @@ const bots = {
   codex: { type: 'Bot', login: 'chatgpt-codex-connector[bot]', id: 199175422 },
   copilot: { type: 'Bot', login: 'Copilot', id: 198982749 },
 }
+
+test('Wechaty cannot authorize its own automatic review', async () => {
+  const bot = bots.wechaty
+  const f = fixture('pull_request', { pr: { user: bot }, payload: { sender: bot },
+    env: { MENTION: '@wechaty', GITHUB_TRIGGERING_ACTOR: bot.login } })
+  f.args.context.actor = bot.login
+  await authorize(f.args)
+  assert.deepEqual(f.output, {})
+})
+
 const localTargets = ['huan', 'claude', 'shipfail', 'wechaty']
 
 function publication(id, user, body) {

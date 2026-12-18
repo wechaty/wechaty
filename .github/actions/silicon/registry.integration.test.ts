@@ -1,5 +1,6 @@
 /** Check the shipped workflow, composite defaults and team table against the offline registry. */
 import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { runInNewContext } from 'node:vm'
 import { test } from 'node:test'
@@ -121,5 +122,23 @@ test('team jobs share silicon and trusted checkouts even for PR refs', () => {
       assert.equal(checkouts[0].with.ref, '${{ github.event.repository.default_branch }}')
       for (const step of checkouts) assert.equal(step.with['persist-credentials'], false)
     }
+  }
+})
+
+// Stub only the changed-file API and run the shipped classifier, including its output contract.
+test('Claude workflow changes select Silicon tests while docs alone do not', { skip: process.platform === 'win32' }, () => {
+  const scope = load(read('../../workflows/tests.yaml')).jobs.changes.steps.find(step => step.id === 'scope')
+  const script = `
+    gh() { echo "$CHANGED_PATH"; }
+    export GITHUB_OUTPUT="$(mktemp)"
+    trap 'rm -f "$GITHUB_OUTPUT"' EXIT
+    ${scope.run}
+    cat "$GITHUB_OUTPUT"
+  `
+  for (const [path, silicon] of [['.github/workflows/claude.yml', 'true'], ['docs/silicon.md', 'false']]) {
+    const result = execFileSync('bash', ['-c', script], { encoding: 'utf8', env: {
+      PATH: process.env.PATH, EVENT_NAME: 'pull_request', GITHUB_REPOSITORY: 'owner/repo', PR_NUMBER: '1', CHANGED_PATH: path,
+    } })
+    assert.equal(result, 'full=false\nsilicon=' + silicon + '\n')
   }
 })

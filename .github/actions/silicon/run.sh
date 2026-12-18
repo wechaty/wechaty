@@ -105,6 +105,8 @@ case "${ENGINE:-antigravity}" in
     cat > "$codex_home/config.toml" <<TOML
 model_provider = "subscription"
 web_search = "live"
+[shell_environment_policy]
+exclude = ["CODEX_SUBSCRIPTION_ACCESS_TOKEN"]
 [features]
 apps = false
 multi_agent = true

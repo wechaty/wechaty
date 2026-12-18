@@ -31,6 +31,8 @@ for (const scenario of ['success', 'invalid', 'api-key', 'expired', 'wrong-run',
           cd "$(dirname "$0")"
           test -z "\${OPENAI_API_KEY-}\${CODEX_API_KEY-}\${CODEX_ACCESS_TOKEN-}\${CODEX_ACCESS_JSON-}\${MUSE_AUTH_JSON-}\${APP_PRIVATE_KEY-}\${GITHUB_ENV-}"
           test "$CODEX_SUBSCRIPTION_ACCESS_TOKEN" = fixture-bearer
+          test "$GH_TOKEN" = fake-installation
+          grep -A1 -Fx '[shell_environment_policy]' "$CODEX_HOME/config.toml" | grep -Fxq 'exclude = ["CODEX_SUBSCRIPTION_ACCESS_TOKEN"]'
           test ! -e "$CODEX_HOME/auth.json"
           grep -q 'env_key = "CODEX_SUBSCRIPTION_ACCESS_TOKEN"' "$CODEX_HOME/config.toml"
           grep -q 'model_provider = "subscription"' "$CODEX_HOME/config.toml"

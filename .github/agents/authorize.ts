@@ -41,7 +41,8 @@ export async function authorize({ github, context, core, env }) {
   }
   // Automatic review eligibility is independent of peer delegation.
   const trustedBots = new Set(['claude[bot]', 'chatgpt-codex-connector[bot]', 'copilot-swe-agent[bot]'])
-  // Only the counterpart may initiate an automatic review, never this agent itself.
+  // Existing reviewers accept Wechaty contributions. Wechaty does not review itself.
+  if (mention === '@huan' || mention === '@shipfail') trustedBots.add('wechaty[bot]')
   if (env.MENTION === '@huan') trustedBots.add('shipfail[bot]')
   if (env.MENTION === '@shipfail') trustedBots.add('huan[bot]')
   const eligible = user => user?.type === 'User' || (automatic && user?.type === 'Bot' && trustedBots.has(user.login))
