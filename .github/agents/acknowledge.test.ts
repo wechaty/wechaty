@@ -2,7 +2,7 @@
  * Pure event fixtures exercise the routing contract without credentials, network, or lifecycle state. */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { acknowledge, ownEyesId, reactionRoute } from './acknowledge.ts'
+import { acknowledge, ownEyesId, reactionRoute, removeAcknowledgment } from './acknowledge.ts'
 
 test('native reaction targets', () => {
   assert.equal(reactionRoute('issues', { issue: { number: 12 } }), '/issues/12/reactions')
@@ -33,7 +33,7 @@ test('early acknowledgment only hands off a reaction belonging to the running Ap
   const repo = { owner: 'team', repo: 'project' }
   const context = { eventName: 'issue_comment', payload: { comment: { id: 34 } }, repo }
   let calls = 0
-  const github = { async request(route, params) {
+  const github = { async request(route: string, params: Record<string, unknown>) {
     calls++
     assert.equal(route, 'POST /repos/{owner}/{repo}/issues/comments/34/reactions')
     assert.deepEqual(params, { ...repo, content: 'eyes' })
@@ -43,4 +43,21 @@ test('early acknowledgment only hands off a reaction belonging to the running Ap
   assert.equal(await acknowledge(github, context, 'huan'), undefined)
   assert.equal(await acknowledge(github, { ...context, eventName: 'workflow_dispatch' }, 'wechaty'), undefined)
   assert.equal(calls, 2)
+})
+
+test('cleanup uses the original inline target and tolerates a removed reaction', async () => {
+  const context = { eventName: 'pull_request_review_comment', payload: { comment: { id: 34 } }, repo: { owner: 'team', repo: 'project' } }
+  let status = 404
+  let calls = 0
+  const github = { async request(route: string, params: Record<string, unknown>) {
+    calls++
+    assert.equal(route, 'DELETE /repos/{owner}/{repo}/pulls/comments/34/reactions/{reaction_id}')
+    assert.deepEqual(params, { ...context.repo, reaction_id: 42 })
+    throw Object.assign(new Error('cleanup failed'), { status })
+  } }
+  await removeAcknowledgment(github, context, '42')
+  await removeAcknowledgment(github, context, '-1')
+  assert.equal(calls, 1)
+  status = 403
+  await assert.rejects(removeAcknowledgment(github, context, '42'), /cleanup failed/)
 })

@@ -197,13 +197,5 @@ runs:
           const body = failureNotice(process.env.AGENT_NAME, process.env.FAILURE_STAGE, execution)
           const { data } = await github.rest.issues.createComment({ ...context.repo, issue_number: Number(match[1]), body })
           if (!process.env.EYES || data.body !== body || data.user?.login !== process.env.APP_SLUG + '[bot]') return
-          const { reactionRoute } = await loadTrusted('.github/agents/acknowledge.ts')
-          const route = reactionRoute(context.eventName, context.payload)
-          if (!route || !/^[1-9][0-9]*$/.test(process.env.EYES)) return
-          try {
-            await github.request('DELETE /repos/{owner}/{repo}' + route + '/{reaction_id}', {
-              ...context.repo, reaction_id: Number(process.env.EYES)
-            })
-          } catch (error) {
-            if (error.status !== 404) core.warning('Unable to remove startup reaction')
-          }
+          const { removeAcknowledgment } = await loadTrusted('.github/agents/acknowledge.ts')
+          await removeAcknowledgment(github, context, process.env.EYES).catch(() => core.warning('Unable to remove startup reaction'))

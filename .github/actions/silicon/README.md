@@ -66,7 +66,9 @@ gh secret list --repo wechaty/wechaty --env silicon
    Verify that the CLI default model works with the subscription. For local use,
    rerun `sub setup` to regenerate `scodex` without model or effort overrides.
 
-Wechaty acquires its target queue before renewal. After authorization it posts
+Wechaty queues candidate mentions, dispatches and automatic events by target
+before renewal. Unrelated comments use a run-specific group. Authorization runs
+inside the queue, so even rejected mentions can occupy a pending slot. After authorization it posts
 👀 for supported events and passes the reaction ID to the launcher. The separate
 subscription queue serializes only authorized renewal jobs. Each reads the environment secret at job
 start. Hosted renewal targets 50 minutes for setup and a 40-minute run. Local
@@ -113,7 +115,8 @@ under the same OS user can still access other resources owned by that user.
 
 Each admitted run can exercise its full installation token grants across
 its installations. Adding an account extends access on future runs, including
-peer requests and automatic reviews. Consider source repository writers and
+peer requests and automatic reviews. Workflow and environment write grants
+can allow an agent to change workflows or overwrite subscription secrets. Consider source repository writers and
 prompt injection before installing. The agent shares a runner with Docker,
 sudo and credential setup. Review instructions cannot isolate credentials.
 

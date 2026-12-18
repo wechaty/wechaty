@@ -81,10 +81,15 @@ test('Wechaty serializes authorized writers and passes only attempt-specific acc
   assert.match(admit.steps.find(step => step.id === 'ack').if, /app-slug == 'wechaty'/)
   assert.equal(admit.outputs.eyes, '${{ steps.ack.outputs.eyes }}')
   assert.match(action.runs.steps.find(step => step.id === 'ack').if, /inputs.eyes == ''/)
-  assert.equal(notify.environment, undefined)
+  assert.equal(notify.environment, 'silicon')
   assert.match(notify.if, /needs.renew.result == 'failure'/)
   assert.match(notify.if, /authorized == 'true'/)
-  assert.doesNotMatch(JSON.stringify(notify), /secrets\./)
+  const publication = notify.steps.find(step => step.id === 'notice')
+  assert.doesNotMatch(JSON.stringify(publication), /secrets\.|github-token/)
+  assert.match(notify.steps.find(step => step.id === 'reaction-token').if, /outputs.published == 'true'/)
+  assert.equal(notify.steps.at(-1).with['github-token'], '${{ steps.reaction-token.outputs.token }}')
+  assert.match(notify.steps.at(-1).if, /app-slug == 'wechaty'/)
+  assert.doesNotMatch(JSON.stringify(notify), /CODEX_SUBSCRIPTION_JSON/)
   assert.match(cleanup.if, /needs.renew.outputs.attempt != ''/)
   assert.doesNotMatch(cleanup.if, /github.run_attempt/)
   assert.equal(renew.needs, 'admit')
@@ -124,7 +129,7 @@ test('team jobs share silicon and trusted checkouts even for PR refs', () => {
   for (const file of ['claude', 'huan', 'shipfail', 'wechaty']) {
     const workflow = load(read('../../workflows/' + file + '.yml'))
     for (const [name, job] of Object.entries<any>(workflow.jobs)) {
-      if (file !== 'wechaty' || name !== 'notify') assert.equal(job.environment, 'silicon')
+      assert.equal(job.environment, 'silicon')
       const checkouts = job.steps.filter(item => item.uses?.startsWith('actions/checkout@'))
       if (name === 'cleanup') continue
       // Claude loads trusted policy first, then checks out the same-repository review target.

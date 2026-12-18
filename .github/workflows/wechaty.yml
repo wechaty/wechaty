@@ -32,7 +32,13 @@ permissions:
   pull-requests: read
 # Acquire the assignment slot before minting the short-lived bearer.
 concurrency:
-  group: silicon-wechaty-${{ github.repository }}-${{ github.event.issue.number || github.event.pull_request.number || inputs.number }}-${{ github.event_name == 'pull_request' && 'auto' || 'requested' }}
+  group: >-
+    silicon-wechaty-${{ github.repository }}-${{
+      (github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request' ||
+       contains(github.event.comment.body, '@wechaty') || contains(github.event.review.body, '@wechaty') ||
+       (github.event_name == 'issues' && contains(github.event.issue.body, '@wechaty'))) &&
+      (github.event.issue.number || github.event.pull_request.number || inputs.number) || github.run_id
+    }}-${{ github.event_name == 'pull_request' && 'auto' || 'requested' }}
   cancel-in-progress: false
   queue: ${{ github.event_name == 'pull_request' && 'single' || 'max' }}
 jobs:
@@ -138,19 +144,19 @@ jobs:
     needs: [admit, renew]
     if: failure() && needs.renew.result == 'failure' && needs.admit.outputs.authorized == 'true'
     runs-on: ubuntu-latest
+    environment: silicon
     permissions:
       contents: read
       issues: write
-      pull-requests: write
     steps:
       - uses: actions/checkout@v5
         with:
           ref: ${{ github.event.repository.default_branch }}
           persist-credentials: false
-      - uses: actions/github-script@v8
+      - id: notice
+        uses: actions/github-script@v8
         env:
           NUMBER: ${{ needs.admit.outputs.number }}
-          EYES: ${{ needs.admit.outputs.eyes }}
         with:
           script: |
             const { pathToFileURL } = await import('node:url')
@@ -159,17 +165,27 @@ jobs:
               context.runId + '/attempts/' + process.env.GITHUB_RUN_ATTEMPT
             const body = failureNotice('Wechatyˢⁱ ⚡', 'setup', run, 'workflow')
             const { data } = await github.rest.issues.createComment({ ...context.repo, issue_number: Number(process.env.NUMBER), body })
-            if (data.body !== body || !process.env.EYES) return
-            const { reactionRoute } = await import(pathToFileURL('.github/agents/acknowledge.ts').href)
-            const route = reactionRoute(context.eventName, context.payload)
-            if (!route) return
-            try {
-              await github.request('DELETE /repos/{owner}/{repo}' + route + '/{reaction_id}', {
-                ...context.repo, reaction_id: Number(process.env.EYES)
-              })
-            } catch (error) {
-              if (error.status !== 404) core.warning('Unable to remove startup reaction')
-            }
+            if (data.body === body && data.user?.login === 'github-actions[bot]') core.setOutput('published', 'true')
+      - id: reaction-token
+        if: steps.notice.outputs.published == 'true' && needs.admit.outputs.eyes != ''
+        continue-on-error: true
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: Iv1.de64dfe61cdca062
+          private-key: ${{ secrets.APP_PRIVATE_KEY_WECHATY }}
+          owner: ${{ github.repository_owner }}
+      - name: Remove the App's own startup reaction
+        if: steps.reaction-token.outcome == 'success' && steps.reaction-token.outputs.app-slug == 'wechaty'
+        continue-on-error: true
+        uses: actions/github-script@v8
+        env:
+          EYES: ${{ needs.admit.outputs.eyes }}
+        with:
+          github-token: ${{ steps.reaction-token.outputs.token }}
+          script: |
+            const { pathToFileURL } = await import('node:url')
+            const { removeAcknowledgment } = await import(pathToFileURL('.github/agents/acknowledge.ts').href)
+            await removeAcknowledgment(github, context, process.env.EYES).catch(() => core.warning('Unable to remove startup reaction'))
 
   wechaty:
     needs: [admit, renew]
