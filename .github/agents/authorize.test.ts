@@ -353,7 +353,7 @@ test('verified requests get actionable feedback without echoing input or API fai
   const notice = f.notices[0]
   assert.equal(notice.issue_number, 1)
   assert.match(notice.body, /retry.*actions\/runs\/42\/attempts\/1/)
-  assert.doesNotMatch(notice.body, /private|@/)
+  assert.equal(/private|@/.test(notice.body), false)
 
   const peer = peerRequest('huan', publication(1, bots.zixia, '@huan review'))
   peer.args.context.payload.issue.state = 'closed'
