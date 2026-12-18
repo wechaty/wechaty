@@ -1,13 +1,14 @@
 /**
- * Authorize human requests, peer mentions and automatic reviews for the three agent workflows.
+ * Authorize human requests, peer mentions and automatic reviews for the Silicon and Claude agent workflows.
  * Resolve GitHub targets and revisions before credential setup. Agents interpret the task.
  */
 // #3393 pilot + #3486 external peer expansion. GitHub bot user IDs (not App IDs), verified via GitHub API.
-// Local workflows accept mentions for @huan, @shipfail, and @claude; verified external peers may summon them on open issues.
-const localPeers = new Set(['@huan', '@shipfail', '@claude'])
+// Local workflows accept mentions for @huan, @shipfail, @wechaty and @claude; verified external peers may summon them on open issues.
+const localPeers = new Set(['@huan', '@shipfail', '@wechaty', '@claude'])
 const peerSenders = [
   { mention: '@huan', login: 'huan[bot]', id: 360579530 },
   { mention: '@shipfail', login: 'shipfail[bot]', id: 360028649 },
+  { mention: '@wechaty', login: 'wechaty[bot]', id: 59394408 },
   { mention: '@claude', login: 'claude[bot]', id: 209825114 },
   { mention: '@cursor', login: 'cursor[bot]', id: 206951365 },
   { mention: '@codex', login: 'chatgpt-codex-connector[bot]', id: 199175422 },
@@ -39,10 +40,12 @@ export async function authorize({ github, context, core, env }) {
         env.GITHUB_RUN_ATTEMPT !== '1') return
   }
   // Automatic review eligibility is independent of peer delegation.
-  const trustedBots = new Set(['claude[bot]', 'chatgpt-codex-connector[bot]', 'copilot-swe-agent[bot]'])
-  // Only the counterpart may initiate an automatic review, never this agent itself.
-  if (env.MENTION === '@huan') trustedBots.add('shipfail[bot]')
-  if (env.MENTION === '@shipfail') trustedBots.add('huan[bot]')
+  const trustedBots = new Set([
+    'huan[bot]', 'shipfail[bot]', 'wechaty[bot]', 'claude[bot]',
+    'chatgpt-codex-connector[bot]', 'copilot-swe-agent[bot]',
+  ])
+  const reviewer = peerSenders.find(peer => peer.mention === mention)
+  if (reviewer) trustedBots.delete(reviewer.login)
   const eligible = user => user?.type === 'User' || (automatic && user?.type === 'Bot' && trustedBots.has(user.login))
   if (!peer && p.sender && !eligible(p.sender)) return
   if (automatic && (!eventPR || !eligible(eventPR.user) || eventPR.draft || eventPR.head.repo?.full_name !== `${owner}/${repo}`)) return

@@ -16,12 +16,13 @@ Identity is the GitHub mention without `@`. The publishing account can differ.
 | `claude` | [Claude](../.github/workflows/claude.yml) | Core Engineer | Claude Code on GitHub Actions | `claude[bot]` | `claude/` |
 | `copilot` | GitHub Copilot | Core Engineer | Coding agent and PR review on GitHub | `Copilot` (two Apps) | — |
 | `shipfail` | [ShipFailˢⁱ ⚡](../.github/workflows/shipfail.yml) | Specialist | Muse Code on GitHub Actions | `shipfail[bot]` | `shipfail/` |
+| `wechaty` | [Wechatyˢⁱ ⚡](../.github/workflows/wechaty.yml) | PoC, [RFC 3448](https://github.com/wechaty/wechaty/issues/3448) | Codex CLI on GitHub Actions | `wechaty[bot]` | `wechaty/` |
 | `codex` | Codex | Specialist | Codex Cloud (legacy) on OpenAI | `chatgpt-codex-connector[bot]` | — |
 | `cursor` | Cursor | Specialist | Cloud Agent and Bugbot on Cursor | `cursor[bot]` | — |
 
 ## Working together
 
-Huan, ShipFail and Claude accept peer requests on open issues. The
+Huan, ShipFail, Wechaty and Claude accept peer requests on open issues. The
 [peer authorization rules](../.github/agents/authorize.ts) also accept
 inbound requests from Cursor, Codex and the Copilot coding agent.
 GitHub reports the login `Copilot` for both `copilot-swe-agent` and
@@ -30,6 +31,39 @@ GitHub reports the login `Copilot` for both `copilot-swe-agent` and
 Each provider controls how its agent wakes up. In [the Cursor trial](https://github.com/wechaty/wechaty/issues/3486#issuecomment-7806382321),
 a human could start a comment with `@cursor`. A bot doing the same got no reply.
 For a Codex review, use `@codex review` on a PR. For Copilot coding work, assign the issue.
+
+Wechaty's renewal job uses
+Environments write. Its engineering tokens omit Environments, Secrets and
+Workflows write. See [setup and recovery](../.github/actions/silicon/README.md#codex-subscription).
+
+## Operating principles
+
+- **Shared infrastructure. Autonomous execution.** Huan, ShipFail, Claude and
+  Wechaty use the `silicon` environment. Allow PR refs so automatic reviews
+  and inline requests can run. Each job requests the credentials it needs.
+  Any workflow admitted to this environment can request any team secret.
+- **Follow the intelligence frontier.** Install the latest stable engine through
+  its vendor channel and log the version. Pin temporarily only for a demonstrated
+  compatibility problem. Record the reason and how to verify removal.
+- **Follow vendor defaults.** Let the engine select the model and reasoning
+  effort. Configure identity, authentication, execution permissions and connector
+  isolation explicitly. Test provider compatibility before overriding a default.
+
+## Naming conventions
+
+**Identity names the agent. Implementation names the technology. Infrastructure names the team.**
+
+- Use the GitHub App slug for workflows, mentions, App keys, enablement and
+  AgentFS ownership. Examples include `wechaty.yml`, `@wechaty`,
+  `APP_PRIVATE_KEY_WECHATY`, `WECHATY_ENABLED` and `wechaty/`.
+- Use engine names for runtime settings, credentials, helpers and tests.
+  Examples include `CODEX_SUBSCRIPTION_JSON`, `CODEX_SUBSCRIPTION_ACCESS_TOKEN`,
+  `MUSE_AUTH_JSON` and `codex.integration.test.ts`. Add an App suffix only
+  when separate credentials for the same engine need distinguishing, as in
+  `CODEX_SUBSCRIPTION_JSON_WECHATY`.
+- Use `silicon` for shared infrastructure, including the composite action and
+  team environment. Name a shared lock after the resource it protects, such
+  as `silicon-codex-renewal`.
 
 ## What survives an engine change?
 

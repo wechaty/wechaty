@@ -8,11 +8,30 @@ export HOME="$private_dir/home"
 trap 'rm -rf "$private_dir"' EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
+# Map a failed provider process to a fixed label. Only labels may leave the private
+# directory, never matched text. A match is a hint, never a retry decision.
+diagnose() {
+  local rc=$1
+  shift
+  if (( rc == 124 || rc == 137 )); then
+    echo timeout-or-kill
+  elif grep -Eiqs 'rate.limit|quota|usage limit|too many requests|HTTP(/[0-9]+([.][0-9]+)?)?[^0-9]+429([^0-9]|$)' "$@"; then
+    echo usage-limit
+  elif grep -Eiqs 'unauthorized|unauthenticated|invalid.grant|refresh.token|login required|log in again|sign in again|token expired|expired token|authentication failed|HTTP(/[0-9]+([.][0-9]+)?)?[^0-9]+401([^0-9]|$)' "$@"; then
+    echo authentication
+  elif grep -Eiqs 'forbidden|permission denied|subscription required|HTTP(/[0-9]+([.][0-9]+)?)?[^0-9]+403([^0-9]|$)' "$@"; then
+    echo access
+  elif grep -Eiqs 'timed out|connection refused|connection reset|network error|HTTP(/[0-9]+([.][0-9]+)?)?[^0-9]+5[0-9]{2}([^0-9]|$)' "$@"; then
+    echo transport
+  else
+    echo unknown
+  fi
+}
 role='AI Co-Founder'
-if [[ "${ENGINE:-antigravity}" == muse ]]; then
-  unset ANTIGRAVITY_AUTH_JSON
-  role='Specialist'
-fi
+case "${ENGINE:-antigravity}" in
+  muse) unset ANTIGRAVITY_AUTH_JSON CODEX_ACCESS_JSON; role='Specialist' ;;
+  codex) unset ANTIGRAVITY_AUTH_JSON MUSE_AUTH_JSON; role='Specialist' ;;
+esac
 {
   cat "$ACTION_PATH/../../agents/PROMPT.md"
   printf '\nIdentity: %s\nMention: %s\nRole: %s\nMode: %s\nTarget: %s\nRequest: %s\nOriginal HEAD: %s\nOriginal BASE: %s\nTask/focus: %s\nAdditional trusted policy: %s\n' \
@@ -42,7 +61,7 @@ case "${ENGINE:-antigravity}" in
     fi
     timeout 45s gh api "repos/$GITHUB_REPOSITORY" --jq .full_name >/dev/null 2>&1
     timeout 45s gh auth setup-git >/dev/null 2>&1
-    # Muse 1.5.0 ignores --env-var. Pass the literal reference for expansion at MCP startup.
+    # Pass the literal reference for expansion at MCP startup.
     # shellcheck disable=SC2016
     timeout --kill-after=15s 45s muse mcp add github --user \
       -e 'GITHUB_PERSONAL_ACCESS_TOKEN=${GITHUB_PERSONAL_ACCESS_TOKEN}' -- docker run -i --rm \
@@ -60,26 +79,89 @@ case "${ENGINE:-antigravity}" in
     echo "Muse execution duration (seconds) $SECONDS"
     echo "Muse process exit $rc"
     if (( rc != 0 )); then
-      # Only fixed labels may leave the private directory. A match is a hint, never a retry decision.
-      hint=unknown
-      if (( rc == 124 || rc == 137 )); then
-        hint=timeout-or-kill
-      elif grep -Eiq 'rate.limit|quota|usage limit|too many requests|HTTP(/[0-9]+([.][0-9]+)?)?[^0-9]+429([^0-9]|$)' "$private_dir/muse.err"; then
-        hint=usage-limit
-      elif grep -Eiq 'unauthorized|unauthenticated|invalid.grant|login required|log in again|token expired|expired token|authentication failed|HTTP(/[0-9]+([.][0-9]+)?)?[^0-9]+401([^0-9]|$)' "$private_dir/muse.err"; then
-        hint=authentication
-      elif grep -Eiq 'forbidden|permission denied|subscription required|HTTP(/[0-9]+([.][0-9]+)?)?[^0-9]+403([^0-9]|$)' "$private_dir/muse.err"; then
-        hint=access
-      elif grep -Eiq 'timed out|connection refused|connection reset|network error|HTTP(/[0-9]+([.][0-9]+)?)?[^0-9]+5[0-9]{2}([^0-9]|$)' "$private_dir/muse.err"; then
-        hint=transport
-      fi
-      echo "::error::Muse execution failed (exit $rc) diagnostic hint: $hint" >&2
+      echo "::error::Muse execution failed (exit $rc) diagnostic hint: $(diagnose "$rc" "$private_dir/muse.err")" >&2
       exit "$rc"
     fi
     echo 'Muse process completed. Verify native GitHub publication separately.' >> "$GITHUB_STEP_SUMMARY"
     exit 0
     ;;
-  antigravity) unset MUSE_AUTH_JSON ;;
+  codex)
+    # The renewal job has already persisted rotation. Never restore a personal profile.
+    codex_home="$private_dir/codex"
+    mkdir -m 700 "$codex_home"
+    if ! payload="$(printf '%s' "${CODEX_ACCESS_JSON:-}" | jq -ser \
+      --arg run "${GITHUB_RUN_ID:?}" --arg attempt "${GITHUB_RUN_ATTEMPT:?}" '
+      select(length == 1) | .[0] | select(.run == $run and .attempt == $attempt)
+      | select(.expires | type == "number" and . > (now + 60) * 1000 and . < 1e14)
+      | select(.access | type == "string" and test("^[A-Za-z0-9._~+/=-]+$") and (test("[[:space:]]") | not))
+      | "\(.expires | floor) \(.access)"' 2>/dev/null)"; then
+      echo '::error::Invalid or expired Codex bearer' >&2
+      exit 1
+    fi
+    unset CODEX_ACCESS_JSON
+    # CODEX_ACCESS_TOKEN is reserved for the CLI login flow.
+    read -r expires CODEX_SUBSCRIPTION_ACCESS_TOKEN <<< "$payload"
+    unset payload
+    cat > "$codex_home/config.toml" <<TOML
+model_provider = "subscription"
+web_search = "live"
+[shell_environment_policy]
+exclude = ["CODEX_SUBSCRIPTION_ACCESS_TOKEN"]
+[features]
+apps = false
+multi_agent = true
+[model_providers.subscription]
+name = "ChatGPT Subscription"
+base_url = "https://api.openai.com/v1"
+wire_api = "responses"
+requires_openai_auth = false
+env_key = "CODEX_SUBSCRIPTION_ACCESS_TOKEN"
+
+[mcp_servers.github]
+command = "docker"
+args = ["run", "-i", "--rm", "-e", "GITHUB_PERSONAL_ACCESS_TOKEN", "-e", "GITHUB_TOOLSETS=all", "-e", "GITHUB_INSIDERS=true", "${MCP_IMAGE:?Missing MCP image}"]
+env_vars = ["GITHUB_PERSONAL_ACCESS_TOKEN"]
+TOML
+    # Export only the tool environment. No API key can reach Codex, so it cannot fall back to metered billing.
+    mapfile -t inherited < <(compgen -e)
+    export -n "${inherited[@]}"
+    export CODEX_SUBSCRIPTION_ACCESS_TOKEN
+    export HOME PATH LANG=C.UTF-8 CI=true AGENTFS_PATH GITHUB_WORKSPACE GITHUB_REPOSITORY CODEX_HOME="$codex_home"
+    export GH_TOKEN GITHUB_PERSONAL_ACCESS_TOKEN="${GH_TOKEN:?Missing GitHub App token}"
+    mkdir -p "$HOME"
+    # gh errors carry no credentials; keep them visible for setup diagnosis.
+    timeout 45s gh api "repos/$GITHUB_REPOSITORY" --jq .full_name >/dev/null
+    timeout 45s gh auth setup-git >/dev/null
+    rc=0
+    SECONDS=0
+    duration=$((expires / 1000 - $(date +%s) - 30))
+    if (( duration < 30 )); then echo '::error::Codex bearer expired during setup' >&2; exit 1; fi
+    if (( duration > 2400 )); then duration=2400; fi
+    timeout --kill-after=15s "${duration}s" codex exec --dangerously-bypass-approvals-and-sandbox --ephemeral --json --color never - \
+      < "$private_dir/prompt.md" > "$private_dir/codex.out" 2> "$private_dir/codex.err" || rc=$?
+    echo "Codex execution duration (seconds) $SECONDS"
+    echo "Codex process exit $rc"
+    # Bounded native metadata only: event counts and token usage, never text.
+    jq -Rnc '[inputs | fromjson? | select(type == "object")] as $events
+      | ($events | map(select(.type == "turn.completed") | .usage // {})) as $usage
+      | {events: ($events | length),
+         turns_completed: ($usage | length),
+         turns_failed: ($events | map(select(.type == "turn.failed")) | length),
+         errors: ($events | map(select(.type == "error")) | length),
+         input_tokens: ($usage | map(.input_tokens | numbers) | add // 0),
+         cached_input_tokens: ($usage | map(.cached_input_tokens | numbers) | add // 0),
+         output_tokens: ($usage | map(.output_tokens | numbers) | add // 0)}' \
+      < "$private_dir/codex.out" || echo '::warning::Codex diagnostic metadata unavailable.'
+    if (( rc != 0 )); then
+      # Only provider error events: the transcript also holds issue text and tool output.
+      jq -Rc 'fromjson? | select(.type == "error" or .type == "turn.failed")' < "$private_dir/codex.out" > "$private_dir/codex.errors" || true
+      echo "::error::Codex execution failed (exit $rc) diagnostic hint: $(diagnose "$rc" "$private_dir/codex.err" "$private_dir/codex.errors")" >&2
+      exit "$rc"
+    fi
+    echo 'Codex process completed. Verify native GitHub publication separately.' >> "$GITHUB_STEP_SUMMARY"
+    exit 0
+    ;;
+  antigravity) unset MUSE_AUTH_JSON CODEX_ACCESS_JSON ;;
   *) exit 1 ;;
 esac
 export AGY_CLI_DISABLE_AUTO_UPDATE=true

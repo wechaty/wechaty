@@ -23,12 +23,15 @@ case "${ENGINE:-antigravity}" in
     cli=agy
     ;;
   muse)
-    # Same Linux x86-64 binary as the T11 subscription trial. No auto-updating launcher.
-    curl -fsSL --proto '=https' --proto-redir '=https' --max-time 210 \
-      'https://lookaside.facebook.com/lookaside/muse/download/?channel=muse&version=1.5.0-R11039.1&file=muse-x86-linux' -o "$installer"
-    echo "7dba01d1065a465f30db9a2042cc257cfd754975f34313e26f4ae8ab5240428d  $installer" | sha256sum -c -
-    install -Dm700 "$installer" "$HOME/.local/bin/muse"
+    # Meta's installer selects the current release for this runner.
+    curl -fsSL --proto '=https' --proto-redir '=https' --max-time 60 \
+      https://dev.meta.ai/install.sh -o "$installer"
+    timeout 5m bash "$installer" </dev/null >/dev/null
     cli=muse
+    ;;
+  codex)
+    timeout 5m npm install --global --prefix "$HOME/.local" --no-audit --no-fund --loglevel=error @openai/codex@latest >/dev/null
+    cli=codex
     ;;
   *) exit 1 ;;
 esac

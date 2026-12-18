@@ -2,6 +2,8 @@
 export const registry = [
   { id: 5900435, slug: 'huan', name: 'Huanˢⁱ ⚡', client_id: 'Iv23li9B7CbAq97a3YvO', engine: 'antigravity' },
   { id: 5880430, slug: 'shipfail', name: 'ShipFailˢⁱ ⚡', client_id: 'Iv23lim0OZir4winf6Uw', engine: 'muse' },
+  // RFC #3448: Codex CLI on a ChatGPT subscription login.
+  { id: 50159, slug: 'wechaty', name: 'Wechatyˢⁱ ⚡', client_id: 'Iv1.de64dfe61cdca062', engine: 'codex' },
 ] as const
 
 type Agent = typeof registry[number]

@@ -8,12 +8,14 @@ inputs:
     description: App key used only during token setup
     required: true
   engine:
-    description: antigravity or muse
+    description: antigravity, muse or codex
     default: antigravity
   antigravity-auth:
     description: Subscription login for Antigravity only
   muse-auth:
     description: Subscription device login for Muse only
+  codex-access:
+    description: Short-lived subscription bearer for this Codex run only
   agent-name:
     description: Agent identity
     default: Huanˢⁱ ⚡
@@ -36,7 +38,7 @@ runs:
         ACTION_PATH: ${{ github.action_path }}
       with:
         script: |
-          if (!['antigravity', 'muse'].includes(process.env.ENGINE)) throw new Error('Unsupported engine')
+          if (!['antigravity', 'muse', 'codex'].includes(process.env.ENGINE)) throw new Error('Unsupported engine')
           const { pathToFileURL } = await import('node:url')
           const { authorize } = await import(pathToFileURL(`${process.env.ACTION_PATH}/../../agents/authorize.ts`).href)
           await authorize({ github, context, core, env: process.env })
@@ -49,6 +51,14 @@ runs:
         private-key: ${{ inputs.app-private-key }}
         owner: ${{ github.repository_owner }}
         # Owner alone selects the complete source installation for every trigger.
+        # Codex: the App also holds Environments write for login write-back (RFC #3448).
+        # List the agent's grants so its token excludes Environments, Secrets and Workflows write. Empty values keep full grants.
+        permission-actions: ${{ inputs.engine == 'codex' && 'read' || '' }}
+        permission-checks: ${{ inputs.engine == 'codex' && 'write' || '' }}
+        permission-contents: ${{ inputs.engine == 'codex' && 'write' || '' }}
+        permission-issues: ${{ inputs.engine == 'codex' && 'write' || '' }}
+        permission-pull-requests: ${{ inputs.engine == 'codex' && 'write' || '' }}
+        permission-statuses: ${{ inputs.engine == 'codex' && 'write' || '' }}
     - name: Verify the issuing App before handing off its token
       # Like authorize.ts, the trusted registry uses native TypeScript stripping in github-script v8 (Node 24).
       id: identity
@@ -118,6 +128,8 @@ runs:
         CLIENT_ID: ${{ inputs.app-client-id }}
         APP_KEY: ${{ inputs.app-private-key }}
         SOURCE_INSTALLATION: ${{ steps.app-token.outputs.installation-id }}
+        # Same grants as the app-token permission-* inputs above; a test keeps them equal.
+        TOKEN_PERMISSIONS: ${{ inputs.engine == 'codex' && '{"actions":"read","checks":"write","contents":"write","issues":"write","pull_requests":"write","statuses":"write"}' || '' }}
       with:
         script: |
           const { pathToFileURL } = await import('node:url')
@@ -134,6 +146,7 @@ runs:
         ENGINE: ${{ inputs.engine }}
         MUSE_AUTH_JSON: ${{ inputs.muse-auth }}
         ANTIGRAVITY_AUTH_JSON: ${{ inputs.antigravity-auth }}
+        CODEX_ACCESS_JSON: ${{ inputs.codex-access }}
         AGENT_NAME: ${{ steps.identity.outputs.name }}
         AGENT_MENTION: ${{ inputs.mention }}
         EXTRA_PROMPT: ${{ inputs.prompt }}

@@ -1,32 +1,85 @@
 # Silicon action
 
-[Huan](../../workflows/huan.yml) and [ShipFail](../../workflows/shipfail.yml)
-use this launcher. Each workflow owns its events, runner, timeout and queues.
+[Huan](../../workflows/huan.yml), [ShipFail](../../workflows/shipfail.yml) and
+[Wechaty](../../workflows/wechaty.yml) use this launcher. Each workflow owns its events, runner, timeout and queues.
 The action authorizes requests, prepares credentials and runs the selected engine.
 See [Silicon](../../../docs/silicon.md) for identities and roles.
 
 ## Setup
 
-Install each GitHub App on the intended accounts and check its grants.
-Use disposable hosted Ubuntu runners. Keep the two Apps’ keys and subscription
-logins separate, including during rotation.
+Use [Silicon naming conventions](../../../docs/silicon.md#naming-conventions).
+Create [`silicon`](https://github.com/wechaty/wechaty/settings/environments)
+with **No restriction** on deployment branches and tags and no required
+reviewers. This admits PR merge refs and stacked PRs. Use disposable hosted
+runners. Any admitted workflow can request every environment secret, including
+a changed workflow on a same-repository branch. Trust repository writers
+accordingly. The team uses separate jobs and passes credentials explicitly.
 
-| Workflow | App key | Engine login |
+### Migrate before merging
+
+| Identity | App key | Engine credential |
 | --- | --- | --- |
-| `huan.yml` | `APP_PRIVATE_KEY_HUAN` | `ANTIGRAVITY_AUTH_JSON` |
-| `shipfail.yml` | `APP_PRIVATE_KEY_SHIPFAIL` | `MUSE_AUTH_JSON` in the protected `muse` environment |
+| huan | `APP_PRIVATE_KEY_HUAN` | `ANTIGRAVITY_AUTH_JSON` |
+| shipfail | `APP_PRIVATE_KEY_SHIPFAIL` | `MUSE_AUTH_JSON` |
+| claude | Managed by the Claude action | `CLAUDE_CODE_OAUTH_TOKEN` |
+| wechaty | `APP_PRIVATE_KEY_WECHATY` | `CODEX_SUBSCRIPTION_JSON` via provision |
 
-Configure reviewers and deployment branches on the environment itself.
-Main-only rules can block PR runs. Upload the authorized Muse device login
-file unchanged. Never use a separate API key or paste credentials in an issue.
-Verify [provider terms](https://dev.meta.ai/legal/terms-of-service), renewal,
-quota and billing independently. A successful restore proves only that login worked.
+1. Inventory names with `gh secret list -R wechaty/wechaty` and
+   `gh secret list -R wechaty/wechaty --env muse`. GitHub cannot export the
+   values. Use original files or the password manager, or issue fresh credentials.
+2. Copy each value into `silicon` under the same name. **Verify the Muse login
+   is available before switching ShipFail**. Existing repository secrets remain available
+   to jobs until a same-named environment secret takes precedence. A secret
+   scoped to `muse` has no such fallback. Keep old bindings for rollback.
+3. Confirm the names in `silicon`, verify each agent on a disposable request
+   and verify automatic PR reviews for the existing reviewers. Check for other
+   consumers before retiring old secrets. Never share rotating grants across
+   active writers. Verify [Muse terms](https://dev.meta.ai/legal/terms-of-service),
+   subscription usage and billing.
 
-[Action inputs](action.yml) select the engine, identity and subscription.
-[prepare.sh](prepare.sh) installs Antigravity from upstream or a pinned Muse
-binary and pulls the latest GitHub MCP image. [run.sh](run.sh) owns login,
-MCP configuration, timeouts and cleanup. Preserve its literal token reference
-when upgrading Muse and verify a real MCP read separately from CLI access.
+```sh
+gh secret set MUSE_AUTH_JSON -R wechaty/wechaty --env silicon < /path/to/muse/auth.json
+gh secret list -R wechaty/wechaty --env silicon
+```
+
+## Codex subscription
+
+[RFC 3448](https://github.com/wechaty/wechaty/issues/3448) uses a separate direct
+subscription grant. Never upload personal Codex auth.json. The [managed login
+guide](https://developers.openai.com/codex/auth/ci-cd-auth) excludes public repos.
+Confirm provider eligibility for hosted use of this distinct grant before enabling.
+A successful local inference test does not establish eligibility.
+
+1. Store `APP_PRIVATE_KEY_WECHATY` in `silicon`. Approve Environments write for the App
+   installation. Its agent tokens omit Environments, Secrets and Workflows write.
+2. With the workflow disabled and idle, use a reviewed checkout on macOS with
+   Deno and gh signed into github.com. Confirm the destination and sign in through
+   the browser. This creates a separate registration and pipes JSON directly to gh.
+
+```sh
+deno run --no-config --allow-run=gh,/usr/bin/open --allow-net=127.0.0.1,auth.openai.com scripts/codex-subscription.ts provision --repo wechaty/wechaty
+gh secret list --repo wechaty/wechaty --env silicon
+```
+
+3. Set repository variable `WECHATY_ENABLED=true` after approval. Dispatch a review or use an authorized
+   mention, including inline PR comments. Wechaty automatic reviews remain deferred.
+   Verify that the CLI default model works with the subscription. For local use,
+   rerun `sub setup` to regenerate `scodex` without model or effort overrides.
+
+Only authorized renewal jobs queue. Each reads the environment secret at job
+start. Hosted renewal targets 50 minutes for setup and a 40-minute run. Local
+use keeps a three-minute margin. Both honor the provider’s earliest refresh time.
+Before exchange the writer replaces the grant with a pending marker to prevent replay after cancellation. It immediately saves
+the successor and only then writes a short-lived `CODEX_ACCESS_<run>_<attempt>`
+secret. A new VM validates the handoff and runs Codex with apps disabled. A third
+job removes that secret. No login artifacts, local profile sync or keepalive cron.
+
+A failed renewal triggers a separate workflow notice on the authorized issue or PR.
+If exchange or persistence is interrupted, disable admission, drain jobs and
+re-provision if the grant is invalid or pending. Revoke abandoned grants in
+ChatGPT. Delete stranded access secrets after cancellation. Retrying cleanup targets the original renewal attempt.
+To retry execution, dispatch again or rerun all jobs. The launcher stops before bearer expiry
+or after 40 minutes, whichever comes first. A near-expiry token may shorten work.
 
 ## Changing an App
 
@@ -41,17 +94,18 @@ before handing over credentials or publishing a failure notice.
 
 Check out the trusted default branch with `persist-credentials: false`.
 Same-repository PRs, including stacked PRs, use the workflow from the merge
-ref. Writers can change that workflow. Never check out or execute untrusted
-PR code, including dependency installation or tests, in a credentialed job.
+ref. Writers can change that workflow. Claude loads trusted policy before its separate same-repository target checkout.
+Keep untrusted PR code, including dependency installation and tests, out of
+credentialed jobs.
 
 [authorize.ts](../../agents/authorize.ts) checks human requests, peer mentions
-on open issues and automatic reviews. Fork PRs require explicit default-branch
+on open issues and automatic reviews. Fork PRs require explicit
 dispatch in `review` mode. Automatic reviews and requested work have separate
-queues per agent and target. Of the three workflows, only Claude's automatic
+queues per agent and target. Of the four workflows, only Claude's automatic
 review filter admits `cursor[bot]` as a PR event sender. A trusted sender may
 quote a mention that starts a run. Evaluate the actual request before acting.
 
-Every admitted run can exercise the full grants of the running App across
+Each admitted run can exercise its installation token grants across
 its installations. Adding an account extends access on future runs, including
 peer requests and automatic reviews. Consider source repository writers and
 prompt injection before installing. The agent shares a runner with Docker,
@@ -79,6 +133,8 @@ gh workflow run shipfail.yml -R wechaty/wechaty --ref main \
   -f number=NUMBER -f mode=interaction \
   -f task='Post one short test comment identifying yourself and the run. Verify its author. Make no other changes.'
 ```
+
+For Wechaty, use `wechaty.yml` with the same inputs.
 
 Check the GitHub author, execution link and published result. The startup 👀
 signals acceptance. Manual dispatch and submitted review bodies have no startup
