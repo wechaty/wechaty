@@ -1,7 +1,7 @@
 /** By Codex · OpenAI for Huanᶜ 🧠
  * Test ChatGPT plan inference with stock Codex without loading a personal profile (#3448).
- * This local macOS helper owns browser login, Keychain-backed grants and the scodex
- * launcher. It neither provisions runner secrets nor proves connector isolation.
+ * getAccessToken owns portable renewal. The macOS CLI supplies browser login,
+ * Keychain storage and the scodex launcher. No runner secrets are provisioned here.
  * The launcher is unsandboxed. Any process under this user can request a token.
  * Deno 2.7+ checks this npm: entry point separately from Node's tsconfig. Keep the
  * offline self-test in this file so reviewers can test the same pinned URL they run.
@@ -23,7 +23,10 @@ function check(ok: unknown, message: string): asserts ok {
   if (!ok) throw new Failure(message)
 }
 
-type Grant = {
+/** Portable plan grant. Both time fields are Unix milliseconds. Keep the whole record secret. */
+export type Grant = {
+  issuer: string
+  resource: string
   client: string
   subject: string
   access: string
@@ -140,6 +143,7 @@ async function exchange(provider: Record<string, string>, client: string,
     Number.isFinite(data.expires_in) && data.expires_in > 0, 'Incomplete token response')
   let subject = previous?.subject
   if (challenge || data.id_token !== undefined) {
+    check(typeof data.id_token === 'string' && data.id_token.length > 0, 'Missing ID token')
     const keys = createRemoteJWKSet(new URL(provider.jwks_uri))
     const { payload } = await jwtVerify(data.id_token, keys, {
       issuer, audience: client, algorithms: ['RS256'], clockTolerance: 5,
@@ -156,7 +160,7 @@ async function exchange(provider: Record<string, string>, client: string,
   const t = data.earliest_refresh_at
   const earliest = t == null ? 0 : typeof t === 'number' ? t * 1000 : Date.parse(t)
   check(Number.isFinite(earliest) && earliest >= 0, 'Invalid renewal time')
-  return { client, subject, access: data.access_token, refresh: data.refresh_token,
+  return { issuer, resource, client, subject, access: data.access_token, refresh: data.refresh_token,
     scope, expires: Date.now() + data.expires_in * 1000, earliest }
 }
 
@@ -197,7 +201,11 @@ function seal(key: Buffer, grant: Grant) {
 function unseal(key: Buffer, bytes: Uint8Array): Grant {
   const cipher = createDecipheriv('aes-256-gcm', key, bytes.subarray(0, 12))
   cipher.setAuthTag(bytes.subarray(-16))
-  return JSON.parse(Buffer.concat([cipher.update(bytes.subarray(12, -16)), cipher.final()]).toString())
+  // Only pre-portability local ciphertext may omit the two fixed endpoints.
+  const saved = JSON.parse(Buffer.concat([cipher.update(bytes.subarray(12, -16)), cipher.final()]).toString())
+  const grant = { issuer, resource, ...saved }
+  validateGrant(grant)
+  return grant
 }
 
 /** Preserve the original UUID when migrating the initial bare identifier. */
@@ -237,6 +245,52 @@ function refreshDue(expires: number, earliest: number, now: number) {
     return false
   }
   return now + 180_000 >= expires
+}
+
+/** The caller serializes load through save. Load reads the latest trusted snapshot.
+ * Save must reject unless the entire replacement has been durably committed.
+ */
+export interface CredentialStore {
+  load(): Promise<unknown>
+  save(grant: Grant): Promise<void>
+}
+
+/** Check structure and fixed endpoints before any provider call. The store is
+ * trusted to bind the opaque tokens to the verified subject of the initial login.
+ */
+function validateGrant(input: unknown): asserts input is Grant {
+  check(input && typeof input === 'object', 'Missing subscription grant')
+  const g = input as Partial<Grant>
+  check(g.issuer === issuer && g.resource === resource, 'Unexpected subscription provider')
+  check(typeof g.client === 'string' && /^[\w-]{1,200}$/.test(g.client) &&
+    g.client !== 'dynamic_agent_client' && typeof g.subject === 'string' && g.subject.trim(),
+    'Invalid subscription identity')
+  check(typeof g.access === 'string' && /^\S+$/.test(g.access) &&
+    typeof g.refresh === 'string' && /^\S+$/.test(g.refresh), 'Invalid subscription tokens')
+  check(typeof g.expires === 'number' && Number.isSafeInteger(g.expires) && g.expires > 0 &&
+    typeof g.earliest === 'number' && Number.isSafeInteger(g.earliest) && g.earliest >= 0,
+    'Invalid stored renewal times')
+  check(typeof g.scope === 'string', 'Missing OAuth scope')
+  validateScope(g.scope)
+}
+
+/** Reuse a valid bearer or exchange once and await persistence before release.
+ * Never return the refresh token. On an uncertain exchange or failed save, stop.
+ * A writer may retry persisting the same replacement, never replay the old grant.
+ */
+export async function getAccessToken(store: CredentialStore) {
+  const current = await store.load()
+  validateGrant(current)
+  let grant = current
+  if (refreshDue(current.expires, current.earliest, Date.now())) {
+    grant = await exchange(await discovery(), current.client, {
+      grant_type: 'refresh_token', refresh_token: current.refresh,
+    }, current)
+    validateGrant(grant)
+    await store.save(grant)
+  }
+  check(grant.expires > Date.now(), 'Access token expired before handoff')
+  return { access: grant.access, expires: grant.expires, scope: grant.scope }
 }
 
 /** Serialize refresh and atomic replacement under one process-scoped lock.
@@ -283,7 +337,7 @@ async function session(action: string, consent: boolean) {
     await Deno.remove(path)
     return
   }
-  let grant: Grant
+  const persist = (next: Grant) => save(path, seal(key, next))
   if (action === 'login') {
     const registration = dir + '/registration.json'
     const saved = await Deno.readTextFile(registration).catch(err => {
@@ -295,21 +349,16 @@ async function session(action: string, consent: boolean) {
     const provider = await discovery()
     const auth = await authorize(provider.authorization_endpoint, host, client, consent)
     await save(registration, JSON.stringify({ host, client: auth.client }))
-    grant = await exchange(provider, auth.client, auth.fields, old, auth.challenge)
-  } else {
-    check(old, 'Run login first')
-    validateScope(old.scope)
-    if (!refreshDue(old.expires, old.earliest, Date.now())) return old
-    grant = await exchange(await discovery(), old.client, {
-      grant_type: 'refresh_token', refresh_token: old.refresh,
-    }, old)
+    const grant = await exchange(provider, auth.client, auth.fields, old, auth.challenge)
+    validateGrant(grant)
+    await persist(grant)
+    return { access: grant.access, expires: grant.expires, scope: grant.scope }
   }
-  await save(path, seal(key, grant))
-  return grant
+  return getAccessToken({ load: async () => old, save: persist })
 }
 
 /** Send the access token only to the fixed API resource and refuse redirects. */
-async function api(grant: Grant, path: string, body?: object) {
+async function api(grant: Pick<Grant, 'access'>, path: string, body?: object) {
   const res = await fetch(resource + path, {
     method: body ? 'POST' : 'GET', signal: AbortSignal.timeout(90_000), redirect: 'error',
     headers: { authorization: 'Bearer ' + grant.access, 'content-type': 'application/json',
@@ -395,8 +444,86 @@ async function save(path: string, content: string | Uint8Array, mode = 0o600) {
   await Deno.rename(temp, path)
 }
 
+/** Run the public store contract with synthetic data and a local HTTP fixture.
+ * No files, network, Keychain or environment permissions are needed.
+ */
+async function testPortableRenewal() {
+  const now = Date.now()
+  const base: Grant = { issuer, resource, subject: 'fixture', client: 'test-client',
+    access: 'original', refresh: 'r1', scope: requested, expires: now + 3600000, earliest: 0 }
+  const stale = { ...base, expires: now - 7 * 86400000 }
+  let stored = base
+  const trace: string[] = []
+  const store: CredentialStore = {
+    async load() { return structuredClone(stored) },
+    async save(grant) {
+      await Promise.resolve()
+      stored = structuredClone(grant)
+      trace.push('saved')
+    },
+  }
+  const rotation = { token_type: 'Bearer', access_token: 'new', refresh_token: 'r2', expires_in: 3600 }
+  let response: object = rotation
+  const originalFetch = globalThis.fetch
+  globalThis.fetch = async (url, init) => {
+    if (String(url) === issuer + '/.well-known/openid-configuration') {
+      trace.push('discovery')
+      return Response.json({ issuer, authorization_endpoint: issuer + '/authorize',
+        token_endpoint: issuer + '/token', jwks_uri: issuer + '/keys' })
+    }
+    check(String(url) === issuer + '/token' && init?.method === 'POST' &&
+      init.body instanceof URLSearchParams && init.body.get('grant_type') === 'refresh_token' &&
+      init.body.get('refresh_token') === 'r1' && init.body.get('client_id') === base.client &&
+      init.body.get('resource') === resource, 'Incorrect renewal request')
+    trace.push('exchange')
+    return Response.json(response)
+  }
+  async function fails(source: CredentialStore, reason: string) {
+    try { await getAccessToken(source) } catch (err) {
+      if (err instanceof Failure && err.message === reason) return
+      throw err
+    }
+    throw new Failure('Released a token after a failed operation')
+  }
+  try {
+    check((await getAccessToken(store)).access === base.access, 'Fresh grant not reused')
+    stored = { ...base, resource: 'https://example.invalid' }
+    await fails(store, 'Unexpected subscription provider')
+    stored = { ...base, subject: '' }
+    await fails(store, 'Invalid subscription identity')
+    stored = { ...base, scope: requested + ' api.connectors.read' }
+    await fails(store, 'Unexpected OAuth scope')
+    check(!trace.length, 'Unexpected I/O before renewal')
+
+    stored = stale
+    const result = await getAccessToken(store)
+    trace.push('returned')
+    check(result.access === 'new' && !('refresh' in result) && stored.refresh === 'r2' &&
+      stored.subject === base.subject && result.scope === requested, 'Incomplete rotation')
+    check((await getAccessToken(store)).access === 'new', 'Successor was not reusable')
+    check(trace.join() === 'discovery,exchange,saved,returned', 'Wrong write-back order or duplicate exchange')
+
+    trace.length = 0
+    stored = stale
+    await fails({ ...store, async save() {
+      trace.push('write failed')
+      throw new Failure('Storage unavailable')
+    } }, 'Storage unavailable')
+    check(trace.join() === 'discovery,exchange,write failed', 'Retried a consumed token')
+
+    trace.length = 0
+    response = { ...rotation, scope: requested + ' api.connectors.invoke' }
+    await fails(store, 'Unexpected OAuth scope')
+    response = { ...rotation, refresh_token: '' }
+    await fails(store, 'Incomplete token response')
+    check(!trace.includes('saved'), 'Invalid rotation reached storage')
+  } finally {
+    globalThis.fetch = originalFetch
+  }
+}
+
 /** Exercise production parsing, timing and encryption with synthetic data and no permissions. */
-function selfTest() {
+async function selfTest() {
   function rejects(fn: () => unknown) {
     try { fn() } catch { return }
     throw new Failure('Expected rejection')
@@ -438,7 +565,7 @@ function selfTest() {
   q.append('code', 'second')
   rejects(() => callback(q))
   const key = randomBytes(32)
-  const bytes = seal(key, { client: 'test', subject: 'demo', scope: requested,
+  const bytes = seal(key, { issuer, resource, client: 'test', subject: 'demo', scope: requested,
     access: 'fixture', refresh: 'fixture', earliest: 0, expires: 1 })
   check(unseal(key, bytes).client === 'test', 'Storage round trip failed')
   bytes[12] ^= 1
@@ -446,6 +573,7 @@ function selfTest() {
   const delta = 'data: {"type":"response.output_text.delta","delta":"56088"}\n'
   rejects(() => answer(delta))
   answer(delta + 'data: {"type":"response.completed"}\n')
+  await testPortableRenewal()
   console.log('Offline checks passed')
 }
 
