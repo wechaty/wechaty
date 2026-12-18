@@ -33,6 +33,8 @@ for (const scenario of ['success', 'invalid', 'api-key', 'expired', 'wrong-run',
           test "$CODEX_SUBSCRIPTION_ACCESS_TOKEN" = fixture-bearer
           test ! -e "$CODEX_HOME/auth.json"
           grep -q 'env_key = "CODEX_SUBSCRIPTION_ACCESS_TOKEN"' "$CODEX_HOME/config.toml"
+          grep -q 'model_provider = "subscription"' "$CODEX_HOME/config.toml"
+          if grep -Eq '^(model|(plan_mode_)?model_reasoning_effort) *=' "$CODEX_HOME/config.toml"; then exit 1; fi
           grep -q 'apps = false' "$CODEX_HOME/config.toml"
           grep -q 'env_vars = \\["GITHUB_PERSONAL_ACCESS_TOKEN"\\]' "$CODEX_HOME/config.toml"
           test "$GITHUB_PERSONAL_ACCESS_TOKEN" = fake-installation

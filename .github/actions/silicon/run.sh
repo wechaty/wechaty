@@ -61,7 +61,7 @@ case "${ENGINE:-antigravity}" in
     fi
     timeout 45s gh api "repos/$GITHUB_REPOSITORY" --jq .full_name >/dev/null 2>&1
     timeout 45s gh auth setup-git >/dev/null 2>&1
-    # Muse 1.5.0 ignores --env-var. Pass the literal reference for expansion at MCP startup.
+    # Pass the literal reference for expansion at MCP startup.
     # shellcheck disable=SC2016
     timeout --kill-after=15s 45s muse mcp add github --user \
       -e 'GITHUB_PERSONAL_ACCESS_TOKEN=${GITHUB_PERSONAL_ACCESS_TOKEN}' -- docker run -i --rm \
@@ -104,8 +104,6 @@ case "${ENGINE:-antigravity}" in
     unset payload
     cat > "$codex_home/config.toml" <<TOML
 model_provider = "subscription"
-model = "gpt-6.3-astra"
-model_reasoning_effort = "xhigh"
 web_search = "live"
 [features]
 apps = false

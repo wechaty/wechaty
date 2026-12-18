@@ -34,7 +34,20 @@ For a Codex review, use `@codex review` on a PR. For Copilot coding work, assign
 
 Wechaty's renewal job uses
 Environments write. Its engineering tokens omit Environments, Secrets and
-Workflows write. See [setup and recovery](../.github/actions/silicon/README.md#wechaty-subscription).
+Workflows write. See [setup and recovery](../.github/actions/silicon/README.md#codex-subscription).
+
+## Operating principles
+
+- **Shared infrastructure. Autonomous execution.** Huan, ShipFail, Claude and
+  Wechaty use the `silicon` environment. Allow PR refs so automatic reviews
+  and inline requests can run. Each job requests the credentials it needs.
+  Any workflow admitted to this environment can request any team secret.
+- **Follow the intelligence frontier.** Install the latest stable engine through
+  its vendor channel and log the version. Pin temporarily only for a demonstrated
+  compatibility problem. Record the reason and how to verify removal.
+- **Follow vendor defaults.** Let the engine select the model and reasoning
+  effort. Configure identity, authentication, execution permissions and connector
+  isolation explicitly. Test provider compatibility before overriding a default.
 
 ## Naming conventions
 

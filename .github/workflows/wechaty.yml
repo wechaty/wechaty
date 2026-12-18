@@ -32,9 +32,7 @@ jobs:
   admit:
     if: >-
       vars.WECHATY_ENABLED == 'true' &&
-      github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
-      ((github.event_name == 'workflow_dispatch' &&
-        github.ref == format('refs/heads/{0}', github.event.repository.default_branch)) ||
+      (github.event_name == 'workflow_dispatch' ||
        (github.event.sender.login != 'wechaty[bot]' &&
         (github.event.sender.type == 'User' ||
          (github.event_name == 'issue_comment' && !github.event.issue.pull_request &&
@@ -48,7 +46,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ github.event.repository.default_branch }}
           persist-credentials: false
       - id: context
         uses: actions/github-script@v8
@@ -79,7 +77,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ github.event.repository.default_branch }}
           persist-credentials: false
       - uses: denoland/setup-deno@v2.0.5
         with:
@@ -114,7 +112,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ github.event.repository.default_branch }}
           persist-credentials: false
       - uses: actions/github-script@v8
         env:
@@ -141,7 +139,7 @@ jobs:
           exit 1
       - uses: actions/checkout@v5
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ github.event.repository.default_branch }}
           persist-credentials: false
       - id: silicon
         uses: ./.github/actions/silicon
@@ -156,7 +154,7 @@ jobs:
 
   cleanup:
     needs: [renew, wechaty]
-    if: always() && needs.renew.result == 'success' && needs.renew.outputs.attempt == github.run_attempt
+    if: always() && needs.renew.result == 'success' && needs.renew.outputs.attempt != ''
     runs-on: ubuntu-latest
     environment: silicon
     timeout-minutes: 5
@@ -169,7 +167,18 @@ jobs:
           owner: ${{ github.repository_owner }}
           repositories: ${{ github.event.repository.name }}
           permission-environments: write
-      - name: Delete this attempt's access secret
+      - name: Delete the bearer created by renewal, including on a cleanup retry
+        uses: actions/github-script@v8
         env:
-          GH_TOKEN: ${{ steps.token.outputs.token }}
-        run: gh secret delete "CODEX_ACCESS_${GITHUB_RUN_ID}_${GITHUB_RUN_ATTEMPT}" --env silicon --repo "$GITHUB_REPOSITORY"
+          RENEW_ATTEMPT: ${{ needs.renew.outputs.attempt }}
+        with:
+          github-token: ${{ steps.token.outputs.token }}
+          script: |
+            const name = 'CODEX_ACCESS_' + process.env.GITHUB_RUN_ID + '_' + process.env.RENEW_ATTEMPT
+            try {
+              await github.request('DELETE /repos/{owner}/{repo}/environments/{environment_name}/secrets/{secret_name}', {
+                ...context.repo, environment_name: 'silicon', secret_name: name,
+              })
+            } catch (error) {
+              if (error.status !== 404) throw error
+            }

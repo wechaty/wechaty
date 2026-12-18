@@ -1,6 +1,7 @@
 /** Check the shipped workflow, composite defaults and team table against the offline registry. */
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { runInNewContext } from 'node:vm'
 import { test } from 'node:test'
 import { load } from 'js-yaml'
 import { identity, registry, resolveAgent, verifyMetadata } from '../../agents/registry.ts'
@@ -74,7 +75,8 @@ test('Wechaty serializes authorized writers and passes only attempt-specific acc
   assert.match(notify.if, /needs.renew.result == 'failure'/)
   assert.match(notify.if, /authorized == 'true'/)
   assert.doesNotMatch(JSON.stringify(notify), /secrets\./)
-  assert.match(cleanup.if, /needs.renew.outputs.attempt == github.run_attempt/)
+  assert.match(cleanup.if, /needs.renew.outputs.attempt != ''/)
+  assert.doesNotMatch(cleanup.if, /github.run_attempt/)
   assert.equal(renew.needs, 'admit')
   assert.match(renew.if, /authorized == 'true'/)
   assert.deepEqual(renew.concurrency, { group: 'silicon-codex-renewal', 'cancel-in-progress': false, queue: 'max' })
@@ -83,7 +85,38 @@ test('Wechaty serializes authorized writers and passes only attempt-specific acc
   assert.match(JSON.stringify(renew), /CODEX_SUBSCRIPTION_JSON/)
   const launch = wechaty.steps.find(step => step.uses === './.github/actions/silicon')
   assert.match(launch.with['codex-access'], /CODEX_ACCESS_\{0\}_\{1\}.*github.run_id, github.run_attempt/)
-  assert.match(JSON.stringify(cleanup), /CODEX_ACCESS_.*GITHUB_RUN_ID.*GITHUB_RUN_ATTEMPT/)
   assert.doesNotMatch(JSON.stringify(wechaty), /SUBSCRIPTION_JSON|permission-environments|upload-artifact/)
   assert.deepEqual(cleanup.needs, ['renew', 'wechaty'])
+})
+
+// Run the exact github-script step with a simulated partial rerun and API.
+test('cleanup retries delete the original bearer and tolerate only an absent secret', async () => {
+  const step = load(read('../../workflows/wechaty.yml')).jobs.cleanup.steps.at(-1)
+  assert.equal(step.env.RENEW_ATTEMPT, '${{ needs.renew.outputs.attempt }}')
+  const cleanup = (status: number) => runInNewContext('(async () => {\n' + step.with.script + '\n})()', {
+    process: { env: { GITHUB_RUN_ID: '42', GITHUB_RUN_ATTEMPT: '2', RENEW_ATTEMPT: '1' } },
+    context: { repo: { owner: 'wechaty', repo: 'wechaty' } },
+    github: { async request(route, params) {
+      assert.match(route, /^DELETE .*\/environments\//)
+      assert.equal(params.environment_name, 'silicon')
+      assert.equal(params.secret_name, 'CODEX_ACCESS_42_1')
+      if (status !== 204) throw Object.assign(new Error(String(status)), { status })
+    } },
+  })
+  await cleanup(204)
+  await cleanup(404)
+  await assert.rejects(cleanup(403), /403/)
+  await assert.rejects(cleanup(503), /503/)
+})
+
+test('team jobs share silicon and trusted checkouts even for PR refs', () => {
+  for (const file of ['claude', 'huan', 'shipfail', 'wechaty']) {
+    const workflow = load(read('../../workflows/' + file + '.yml'))
+    for (const [name, job] of Object.entries<any>(workflow.jobs)) {
+      if (file !== 'wechaty' || !['admit', 'notify'].includes(name)) assert.equal(job.environment, 'silicon')
+      for (const step of job.steps.filter(item => item.uses?.startsWith('actions/checkout@'))) {
+        assert.equal(step.with.ref, '${{ github.event.repository.default_branch }}')
+      }
+    }
+  }
 })

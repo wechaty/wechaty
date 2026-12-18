@@ -31,6 +31,7 @@ jobs:
       queue: max
       cancel-in-progress: false
     runs-on: ubuntu-latest
+    environment: silicon
     timeout-minutes: 50
     # Maximum workflow token grants; includes OIDC id-token: write.
     # The separately issued Claude App token has its own permission ceiling.
@@ -224,6 +225,7 @@ jobs:
       queue: single
       cancel-in-progress: false
     runs-on: ubuntu-latest
+    environment: silicon
     timeout-minutes: 50
     # Maximum workflow token grants; includes OIDC id-token: write.
     # The separately issued Claude App token has its own permission ceiling.
