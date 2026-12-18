@@ -32,11 +32,11 @@ export async function authorize({ github, context, core, env }) {
   const source = p.comment ?? p.review ?? (context.eventName === 'issues' ? p.issue : undefined)
   if (source && !hasMention(source.body ?? '', mention)) return
   const peer = p.sender?.type === 'Bot' && !automatic
-  // Verified peers can address local workflows directly on open issues.
+  // Only local peers can extend a review through a PR conversation.
   if (peer) {
     const caller = peerMention(p.sender)
     if (!caller || caller === mention || !localPeers.has(mention) || peerMention(p.comment?.user) !== caller ||
-        context.eventName !== 'issue_comment' || p.action !== 'created' || !p.issue || p.issue.pull_request ||
+        context.eventName !== 'issue_comment' || p.action !== 'created' || !p.issue || (p.issue.pull_request && !localPeers.has(caller)) ||
         context.actor !== p.sender.login || env.GITHUB_TRIGGERING_ACTOR !== p.sender.login ||
         env.GITHUB_RUN_ATTEMPT !== '1') return
   }
@@ -72,8 +72,30 @@ export async function authorize({ github, context, core, env }) {
   }
   const number = Number(p.issue?.number ?? p.pull_request?.number ?? env.INPUT_NUMBER)
   if (!Number.isSafeInteger(number) || number <= 0) throw new Error('Invalid issue/PR number')
+  // Only verified requests reach target resolution. Never echo task text or API errors publicly.
+  try {
+    await resolveTarget({ github, context, core, env, number, automatic, eventPR, source, peer })
+  } catch (error) {
+    if (source) {
+      const run = `https://github.com/${owner}/${repo}/actions/runs/${context.runId}/attempts/${env.GITHUB_RUN_ATTEMPT}`
+      const advice = error instanceof RequestError ? error.message : 'Check the target and retry from the conversation.'
+      await github.rest.issues.createComment({
+        owner, repo, issue_number: number,
+        body: `${mention.slice(1)} could not start. ${advice} [Workflow run](${run})`,
+      }).catch(() => core.warning('Could not publish request feedback.'))
+    }
+    throw error
+  }
+}
+
+// Only fixed, public guidance belongs in these errors.
+class RequestError extends Error {}
+
+async function resolveTarget({ github, context, core, env, number, automatic, eventPR, source, peer }) {
+  const { owner, repo } = context.repo
   const issue = automatic ? undefined : (await github.rest.issues.get({ owner, repo, issue_number: number })).data
-  if (peer && (issue.number !== number || issue.state !== 'open' || issue.pull_request)) return
+  if (peer && (issue.number !== number || Boolean(issue.pull_request) !== Boolean(context.payload.issue.pull_request))) return
+  if (peer && issue.state !== 'open') throw new RequestError('Peer requests require an open issue or PR.')
   const isPR = automatic || Boolean(issue?.pull_request)
   let target_url = issue?.html_url
   let sha, base = ''
@@ -82,9 +104,13 @@ export async function authorize({ github, context, core, env }) {
     const { data: pr } = await github.rest.pulls.get({ owner, repo, pull_number: number })
     if (!pr.head.repo) {
       if (automatic) return
-      throw new Error('PR head repository is unavailable')
+      throw new RequestError('PR head repository is unavailable. Restore the source or request review on a replacement PR.')
     }
     isForkPR = pr.head.repo.full_name !== `${owner}/${repo}`
+    if (source && (isForkPR || peer) && pr.state !== 'open') throw new RequestError('Reopen the PR before requesting review.')
+    if (source && isForkPR && context.eventName !== 'issue_comment') {
+      throw new RequestError('Request fork review in a top-level PR conversation comment.')
+    }
     if (automatic && (pr.state !== 'open' || pr.draft || isForkPR)) return
     if (eventPR && env.GITHUB_RUN_ATTEMPT === '1' && (pr.state !== 'open' || pr.draft || pr.head.sha !== eventPR.head.sha || pr.base.sha !== eventPR.base.sha)) {
       core.notice('Automatic review skipped because the PR changed since the event.')
@@ -98,12 +124,11 @@ export async function authorize({ github, context, core, env }) {
     sha = (await github.rest.repos.getBranch({ owner, repo, branch: repository.default_branch })).data.commit.sha
   }
   const task = source ? source.body : (env.INPUT_TASK ?? '').trim()
-  const mode = automatic || (!source && env.INPUT_MODE === 'review') ? 'review' : 'interaction'
+  // Route by verified identity and live repository, regardless of the wording of the task.
+  const requestedReview = source && isPR && (isForkPR || peer)
+  const mode = automatic || requestedReview || (!source && env.INPUT_MODE === 'review') ? 'review' : 'interaction'
   if (mode === 'review' && !isPR) throw new Error('Review mode requires a pull request')
-  // A fork review requires explicit dispatch; natural-language intent is not an authorization boundary.
-  if (isForkPR && (context.eventName !== 'workflow_dispatch' || mode !== 'review')) {
-    throw new Error('Fork PRs require explicit review dispatch')
-  }
+  if (isForkPR && mode !== 'review') throw new Error('Fork PRs require review mode')
   if (!source && mode === 'interaction' && !task) throw new Error('Interaction dispatch requires a task')
   const request_url = source?.html_url ?? ''
   for (const [key, value] of Object.entries({ number, sha, base, task, mode, target_url, request_url, authorized: 'true' })) {

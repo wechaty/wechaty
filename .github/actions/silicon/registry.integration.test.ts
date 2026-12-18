@@ -73,11 +73,19 @@ for (const entry of registry) {
   })
 }
 
-test('each local caller accepts all other local issue peers, excluding itself', () => {
+test('local callers admit peer conversation comments and exclude automatic fork reviews', () => {
   const peers = [...registry.map(app => app.slug), 'claude']
   for (const slug of peers) {
     const { jobs } = load(read('../../workflows/' + slug + '.yml'))
     const gate = Object.values<any>(jobs).find(job => job.if?.includes('github.event.issue.body'))
+    assert.ok(gate.if.includes("github.event_name == 'issue_comment'"))
+    assert.ok(!gate.if.includes('!github.event.issue.pull_request'))
+    assert.ok((jobs.review ?? gate).if.includes('github.event.pull_request.head.repo.full_name == github.repository'))
+    if (slug === 'claude') {
+      const checkout = gate.steps.find(step => step.name === 'Checkout repository')
+      assert.ok(checkout.if.includes("steps.context.outputs.mode == 'interaction'"))
+      assert.ok(gate.steps.find(step => step.id === 'claude').with.prompt.includes('Mode: ${{ steps.context.outputs.mode }}'))
+    }
     for (const peer of peers) {
       assert.equal(gate.if.includes('"' + peer + '[bot]"'), peer !== slug, peer + ' to ' + slug)
     }
@@ -134,8 +142,10 @@ test('Codex serializes authorized writers and passes only attempt-specific acces
   assert.equal(admit.environment, 'silicon')
   assert.deepEqual(Object.keys(codex.on), ['workflow_call'])
   assert.equal(codex.permissions.issues, 'read')
-  assert.equal(notify.permissions.issues, 'write')
-  assert.equal(notify.permissions['pull-requests'], 'write')
+  for (const job of [admit, notify, execute]) {
+    assert.equal(job.permissions.issues, 'write')
+    assert.equal(job.permissions['pull-requests'], 'write')
+  }
   assert.equal(codex.permissions['pull-requests'], 'read')
   for (const job of [admit, renew, notify, execute, cleanup]) {
     const prefix = job === admit ? 'steps.context' : 'needs.admit'

@@ -5,7 +5,7 @@ import { authorize, hasMention } from './authorize.ts'
 
 /** Supply API boundary responses and observe only published authorization/context. */
 function fixture(eventName = 'issue_comment', options = {}) {
-  const output = {}, checked = []
+  const output = {}, checked = [], notices = []
   const pr = { html_url: 'target', state: 'open', draft: false, user: { login: 'author', type: 'User' },
     head: { sha: 'head', repo: { full_name: 'owner/repo' } }, base: { sha: 'base' }, ...options.pr }
   const user = { login: 'human', type: 'User' }
@@ -14,8 +14,8 @@ function fixture(eventName = 'issue_comment', options = {}) {
   const payload = { sender: user, ...(eventName === 'pull_request' ? { pull_request: { number: 1, ...pr } }
     : eventName === 'workflow_dispatch' ? {} : { issue, [eventName === 'issues' ? 'issue' : eventName === 'pull_request_review' ? 'review' : 'comment']: eventName === 'issues' ? { ...issue, ...source } : source }), ...options.payload }
   const api = async () => ({ data: pr })
-  return { output, checked, pr, args: {
-    context: { repo: { owner: 'owner', repo: 'repo' }, eventName, payload, actor: 'human' },
+  return { output, checked, notices, pr, args: {
+    context: { runId: 42, repo: { owner: 'owner', repo: 'repo' }, eventName, payload, actor: 'human' },
     env: { GITHUB_TRIGGERING_ACTOR: 'rerunner', GITHUB_RUN_ATTEMPT: '1', INPUT_NUMBER: '1', ...options.env },
     core: { setOutput: (k, v) => { output[k] = v }, notice: () => {} },
     github: { rest: {
@@ -24,7 +24,7 @@ function fixture(eventName = 'issue_comment', options = {}) {
         if (options.apiError) throw new Error('API unavailable')
         return { data: { permission: options.denied === username ? 'read' : 'write' } }
       }, get: async () => ({ data: { default_branch: 'main' } }), getBranch: async () => ({ data: { commit: { sha: 'main' } } }) },
-      issues: { get: async () => ({ data: issue }) }, pulls: { get: api },
+      issues: { get: async () => ({ data: issue }), createComment: async comment => notices.push(comment) }, pulls: { get: api },
     } },
   } }
 }
@@ -100,18 +100,7 @@ test('bot source and bot sender cannot invoke agent', async () => {
     const f = fixture('issue_comment', options); await authorize(f.args); assert.deepEqual(f.output, {})
   }
 })
-test('fork PR requires explicit review dispatch', async () => {
-  const f = fixture('issue_comment', { pr: { head: { sha: 'head', repo: { full_name: 'fork/repo' } } } })
-  await assert.rejects(authorize(f.args), /Fork PRs require explicit review dispatch/)
-  assert.deepEqual(f.output, {})
-
-  const g = fixture('issue_comment', {
-    pr: { head: { sha: 'head', repo: { full_name: 'fork/repo' } } },
-    source: { body: '@huan fix this' },
-  })
-  await assert.rejects(authorize(g.args), /Fork PRs require explicit review dispatch/)
-  assert.deepEqual(g.output, {})
-
+test('fork dispatch remains review-only and deleted heads cannot launch', async () => {
   const dReview = fixture('workflow_dispatch', {
     pr: { head: { sha: 'head', repo: { full_name: 'fork/repo' } } },
     env: { INPUT_MODE: 'review' },
@@ -125,7 +114,7 @@ test('fork PR requires explicit review dispatch', async () => {
       pr: { head: { sha: 'head', repo: { full_name: 'fork/repo' } } },
       env,
     })
-    await assert.rejects(authorize(dInter.args), /Fork PRs require explicit review dispatch/)
+    await assert.rejects(authorize(dInter.args), /Fork PRs require review mode/)
     assert.deepEqual(dInter.output, {})
   }
 
@@ -136,6 +125,9 @@ test('fork PR requires explicit review dispatch', async () => {
   const deletedManual = fixture('issue_comment', { pr: { head: { sha: 'head', repo: null } } })
   await assert.rejects(authorize(deletedManual.args), /PR head repository is unavailable/)
   assert.deepEqual(deletedManual.output, {})
+  assert.equal(deletedManual.notices.length, 1)
+  assert.match(deletedManual.notices[0].body, /Restore the source/)
+  assert.deepEqual(deletedAuto.notices, [])
 })
 test('obsolete automatic event skips; explicit rerun resolves current comparison', async () => {
   const f = fixture('pull_request'); f.pr.head = { ...f.pr.head, sha: 'new' }
@@ -237,7 +229,8 @@ test('ShipFail reviews current same-repository PRs and skips drafts, forks and u
   assert.equal(auto.output.mode, 'review')
   assert.equal(auto.output.authorized, 'true')
   const request = fixture('issue_comment', { env: shipfail, pr: fork, source: { body: '@shipfail' } })
-  await assert.rejects(authorize(request.args), /explicit review dispatch/)
+  await authorize(request.args)
+  assert.equal(request.output.mode, 'review')
   const review = fixture('workflow_dispatch', { env: { ...shipfail, INPUT_MODE: 'review' }, pr: fork })
   await authorize(review.args)
   assert.equal(review.output.authorized, 'true')
@@ -313,6 +306,69 @@ function peerRequest(target, source) {
   return f
 }
 
+const forkPR = { head: { sha: 'external', repo: { full_name: 'fork/repo' } } }
+
+for (const target of localTargets) {
+  test(target + ' accepts explicit fork mentions only as reviews and skips automatic forks', async () => {
+    const env = { MENTION: '@' + target }
+    const body = env.MENTION + ' take ownership, collaborate and fix this'
+    const f = fixture('issue_comment', { env, source: { body }, pr: forkPR })
+    await authorize(f.args)
+    assert.equal(f.output.mode, 'review')
+    assert.equal(f.output.task, body)
+    assert.equal(f.output.sha, 'external')
+    assert.deepEqual(f.notices, [])
+
+    const automatic = fixture('pull_request', { env, pr: forkPR })
+    await authorize(automatic.args)
+    assert.deepEqual(automatic.output, {})
+    assert.deepEqual(automatic.notices, [])
+    const denied = fixture('issue_comment', { env, pr: forkPR, source: { body }, denied: 'human' })
+    await assert.rejects(authorize(denied.args), /write permission/)
+    assert.deepEqual(denied.output, {})
+    assert.deepEqual(denied.notices, [])
+  })
+
+  test(target + ' accepts PR conversation reviews only from other local peers', async () => {
+    for (const [name, sender] of Object.entries(bots)) {
+      for (const external of [true, false]) {
+        const f = peerRequest(target, publication(1, sender, '@' + target + ' critique this'))
+        f.args.context.payload.issue.pull_request = {}
+        if (external) f.pr.head = forkPR.head
+        await authorize(f.args)
+        if (localTargets.includes(name) && name !== target) assert.equal(f.output.mode, 'review')
+        else assert.deepEqual(f.output, {})
+        assert.deepEqual(f.notices, [])
+      }
+    }
+  })
+}
+
+test('verified requests get actionable feedback without echoing input or API failures', async () => {
+  const f = fixture('issue_comment', { source: { body: '@huan private task' } })
+  f.args.github.rest.pulls.get = async () => { throw new Error('private response') }
+  await assert.rejects(authorize(f.args), /private response/)
+  assert.deepEqual(f.output, {})
+  assert.equal(f.notices.length, 1)
+  const notice = f.notices[0]
+  assert.equal(notice.issue_number, 1)
+  assert.match(notice.body, /retry.*actions\/runs\/42\/attempts\/1/)
+  assert.doesNotMatch(notice.body, /private|@/)
+
+  const peer = peerRequest('huan', publication(1, bots.zixia, '@huan review'))
+  peer.args.context.payload.issue.state = 'closed'
+  await assert.rejects(authorize(peer.args), /open issue or PR/)
+  assert.equal(peer.notices.length, 1)
+  assert.deepEqual(peer.output, {})
+
+  for (const event of ['pull_request_review', 'pull_request_review_comment']) {
+    const inline = fixture(event, { pr: forkPR })
+    await assert.rejects(authorize(inline.args), /top-level/)
+    assert.deepEqual(inline.output, {})
+    assert.match(inline.notices[0].body, /top-level/)
+  }
+})
+
 for (const [name, sender] of Object.entries(bots)) {
   for (const target of Object.keys(bots)) {
     const expected = localTargets.includes(target) && name !== target ? 'true' : undefined
@@ -349,8 +405,7 @@ test('reject unverified peers, reruns and invalid events', async () => {
     a => { a.env.GITHUB_TRIGGERING_ACTOR = 'other' },
     a => { a.context.actor = 'other' },
     a => { a.context.eventName = 'pull_request_review_comment' },
-    a => { a.context.payload.issue.pull_request = {} },
-    a => { a.context.payload.issue.state = 'closed' },
+    a => { a.context.payload.issue = { ...a.context.payload.issue, pull_request: {} } },
     a => { a.context.payload.sender = { ...bots.huan, id: 123 } },
     a => { a.context.payload.sender = { ...bots.huan, login: 'other[bot]' } },
     a => { a.context.payload.sender = { ...bots.cursor, id: 123 }; a.context.payload.comment.user = { ...bots.cursor, id: 123 }; a.context.actor = 'cursor[bot]'; a.env.GITHUB_TRIGGERING_ACTOR = 'cursor[bot]' },
