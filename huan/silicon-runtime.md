@@ -8,6 +8,7 @@ Verified 2026-12-11 (`95e73dca`). Canonical architecture: `docs/silicon-huan.md`
 
 - **App identity:** `huan[bot]` (user ID `360579530`); workflow `.github/workflows/silicon-huan.yml` invokes composite action `.github/actions/silicon` exclusively from `default_branch` (`persist-credentials: false`).
 - **Wechaty App (`50159`, `2026-12-17`):** `GET /apps/wechaty` verified slug `wechaty`, display `Wechatyˢⁱ ⚡`, client `Iv1.de64dfe61cdca062`, bot `wechaty[bot]` (`59394408`); holds `environments: write` and `secrets: write` (among other grants) and lacks `workflows: write` as of `2026-12-17T16:57:53Z`.
+- **zixia App (`6280153`, `2026-12-18`, PR `#3499`):** `GET /apps/zixia` verified slug `zixia`, display `zixiaˢⁱ ⚡`, client `Iv23litCDX0G0RUz4qDw`, bot `zixia[bot]` (`370614204`); `APP_PRIVATE_KEY_ZIXIA` exists at repository scope (live installation access and key validity pending post-merge verification).
 - **Authorization (`.github/agents/authorize.ts`):**
   - Accepts human collaborators (`admin`/`maintain`/`write`) via literal `@huan` mention with username boundaries (`hasMention`), or `workflow_dispatch`, or automatic `pull_request` events from same-repo non-draft PRs authored by humans or trusted bots (`claude[bot]`, `chatgpt-codex-connector[bot]`, `copilot-swe-agent[bot]`).
   - Reruns (`GITHUB_RUN_ATTEMPT !== '1'`) require a human triggering actor with write access even when the original PR event was bot-authored.
