@@ -40,11 +40,12 @@ export async function authorize({ github, context, core, env }) {
         env.GITHUB_RUN_ATTEMPT !== '1') return
   }
   // Automatic review eligibility is independent of peer delegation.
-  const trustedBots = new Set(['claude[bot]', 'chatgpt-codex-connector[bot]', 'copilot-swe-agent[bot]'])
-  // Existing reviewers accept Wechaty contributions. Wechaty does not review itself.
-  if (mention === '@huan' || mention === '@shipfail') trustedBots.add('wechaty[bot]')
-  if (env.MENTION === '@huan') trustedBots.add('shipfail[bot]')
-  if (env.MENTION === '@shipfail') trustedBots.add('huan[bot]')
+  const trustedBots = new Set([
+    'huan[bot]', 'shipfail[bot]', 'wechaty[bot]', 'claude[bot]',
+    'chatgpt-codex-connector[bot]', 'copilot-swe-agent[bot]',
+  ])
+  const reviewer = peerSenders.find(peer => peer.mention === mention)
+  if (reviewer) trustedBots.delete(reviewer.login)
   const eligible = user => user?.type === 'User' || (automatic && user?.type === 'Bot' && trustedBots.has(user.login))
   if (!peer && p.sender && !eligible(p.sender)) return
   if (automatic && (!eventPR || !eligible(eventPR.user) || eventPR.draft || eventPR.head.repo?.full_name !== `${owner}/${repo}`)) return

@@ -283,16 +283,18 @@ const bots = {
   copilot: { type: 'Bot', login: 'Copilot', id: 198982749 },
 }
 
-test('Wechaty cannot authorize its own automatic review', async () => {
-  const bot = bots.wechaty
-  const f = fixture('pull_request', { pr: { user: bot }, payload: { sender: bot },
-    env: { MENTION: '@wechaty', GITHUB_TRIGGERING_ACTOR: bot.login } })
-  f.args.context.actor = bot.login
-  await authorize(f.args)
-  assert.deepEqual(f.output, {})
-})
-
 const localTargets = ['huan', 'claude', 'shipfail', 'wechaty']
+
+for (const target of localTargets) {
+  test(target + ' cannot authorize its own automatic review', async () => {
+    const bot = bots[target]
+    const f = fixture('pull_request', { pr: { user: bot }, payload: { sender: bot },
+      env: { MENTION: '@' + target, GITHUB_TRIGGERING_ACTOR: bot.login } })
+    f.args.context.actor = bot.login
+    await authorize(f.args)
+    assert.deepEqual(f.output, {})
+  })
+}
 
 function publication(id, user, body) {
   return { id, user, body, html_url: 'https://github.com/owner/repo/issues/1#issuecomment-' + id }
