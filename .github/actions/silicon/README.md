@@ -67,6 +67,12 @@ only the first six, so they carry neither secret grant nor Workflows write.
 A missing grant fails token setup instead of silently changing access.
 Grant nothing else: every extra App grant is available to future engines.
 
+**PoC limitation.** The write-back job cannot verify ChatGPT token signatures.
+A prompt-injected run can seal a forged login with the right account and a
+future expiry, which overwrites the secret and breaks later runs until someone
+reseeds. That run already holds the real login, so this is an availability risk,
+not a new disclosure. The fixed warning and the steps below are the recovery.
+
 **Seed or recover** after `refresh_token_reused` or an expired login. Use a
 dedicated login and do not keep using that copy locally:
 

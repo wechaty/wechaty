@@ -156,7 +156,7 @@ export function persist(env = process.env, warn = (message: string) => console.l
       env: { PATH: env.PATH, HOME: env.HOME, GH_TOKEN: env.GH_TOKEN },
     })
     if (result.status === 0) return 'updated'
-    if (attempt < 3) spawnSync('sleep', [String(attempt * 5)])
+    if (attempt < 3) spawnSync('sleep', [String(attempt * 5)], { env: { PATH: env.PATH } })
   }
   throw new Error('Refreshed Codex login could not be stored. Seed a fresh login before the next run.')
 }
