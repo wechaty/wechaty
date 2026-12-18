@@ -38,7 +38,8 @@ function validateScope(scope: string) {
   check(typeof scope === 'string', 'Missing OAuth scope')
   const scopes = scope.split(/\s+/).filter(Boolean)
   check(scopes.every(s => requested.split(' ').includes(s)), 'Unexpected OAuth scope')
-  for (const s of ['resource.invoke', 'chatgpt.tokens.use.direct', 'offline_access']) {
+  check(scopes.includes('chatgpt.tokens.use.direct'), 'Plan sharing was not granted. To enable it, run login --consent.')
+  for (const s of ['resource.invoke', 'offline_access']) {
     check(scopes.includes(s), 'Missing grant for ' + s)
   }
 }
@@ -66,8 +67,14 @@ async function discovery() {
   return config as Record<string, string>
 }
 
+/** Preserve registration on retry. Ask for plan consent only on explicit user request. */
+function loginOptions(url: URL, previous: string | undefined, consent: boolean) {
+  if (!previous) url.searchParams.set('agent_name_hint', 'Wechaty Codex Subscription')
+  if (consent) url.searchParams.set('prompt', 'consent')
+}
+
 /** Bind the browser response to this ephemeral loopback listener, PKCE verifier and nonce. */
-async function authorize(endpoint: string, host: string, previous?: string) {
+async function authorize(endpoint: string, host: string, previous: string | undefined, consent: boolean) {
   const state = nonce(), verifier = nonce(), challenge = nonce()
   const done = Promise.withResolvers<URLSearchParams>()
   const server = Deno.serve({ hostname: '127.0.0.1', port: 0, onListen() {} }, req => {
@@ -92,7 +99,7 @@ async function authorize(endpoint: string, host: string, previous?: string) {
       code_challenge_method: 'S256',
       code_challenge: createHash('sha256').update(verifier).digest('base64url'),
     }).toString()
-    if (!previous) url.searchParams.set('agent_name_hint', 'Wechaty Codex Subscription')
+    loginOptions(url, previous, consent)
     const opened = await new Deno.Command('/usr/bin/open', {
       args: [url.href], stdout: 'null', stderr: 'null', signal: timeout(),
     }).output()
@@ -236,7 +243,7 @@ function refreshDue(expires: number, earliest: number, now: number) {
  * Logout keeps registration data. If rotation fails after the server consumes
  * a refresh token, run login to recover. Never reset a grant during a token read.
  */
-async function session(action: string) {
+async function session(action: string, consent: boolean) {
   const home = Deno.env.get('HOME')
   check(home && Deno.build.os === 'darwin', 'This experiment requires macOS and HOME')
   const dir = home + '/.codex-subscription-store'
@@ -286,7 +293,7 @@ async function session(action: string) {
     const { host, client } = registrationForLogin(saved, old?.client)
     if (saved !== JSON.stringify({ host, client })) await save(registration, JSON.stringify({ host, client }))
     const provider = await discovery()
-    const auth = await authorize(provider.authorization_endpoint, host, client)
+    const auth = await authorize(provider.authorization_endpoint, host, client, consent)
     await save(registration, JSON.stringify({ host, client: auth.client }))
     grant = await exchange(provider, auth.client, auth.fields, old, auth.challenge)
   } else {
@@ -394,6 +401,12 @@ function selfTest() {
     try { fn() } catch { return }
     throw new Failure('Expected rejection')
   }
+  const retry = new URL(issuer)
+  loginOptions(retry, 'existing', false)
+  check(!retry.searchParams.has('prompt'), 'Unexpected consent prompt')
+  loginOptions(retry, 'existing', true)
+  check(retry.searchParams.get('prompt') === 'consent' && !retry.searchParams.has('agent_name_hint'),
+    'Consent recovery must reuse the existing client')
   const uuid = crypto.randomUUID()
   const urn = 'urn:uuid:' + uuid
   check(hostIdentifier(uuid) === urn && hostIdentifier(urn) === urn, 'Host registration changed')
@@ -438,11 +451,13 @@ function selfTest() {
 
 /** Keep token output exclusive to the noninteractive provider command. */
 async function main(action: string) {
+  const consent = action === 'login' && Deno.args[1] === '--consent'
+  check(Deno.args.length <= (consent ? 2 : 1), 'Only login accepts --consent')
   if (action === 'self-test') return selfTest()
   check(['login', 'setup', 'status', 'token', 'model', 'test', 'logout'].includes(action),
-    'Usage: login | setup | status | model | test | token | logout | self-test')
+    'Usage: login [--consent] | setup | status | model | test | token | logout | self-test')
   if (action === 'token') check(!Deno.stdout.isTerminal(), 'Use token through Codex auth.command only')
-  const grant = await session(action)
+  const grant = await session(action, consent)
   if (!grant) return console.log('Disconnected')
   if (action === 'token') return console.log(grant.access)
   if (action === 'login') return console.log('Signed in. Granted scopes', grant.scope)
