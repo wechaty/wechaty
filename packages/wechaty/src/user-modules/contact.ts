@@ -47,7 +47,10 @@ import type {
 }                                     from '../sayable/mod.ts'
 import { stringifyFilter }            from '../helper-functions/stringify-filter.ts'
 
-import type { Message }       from './message.ts'
+import {
+  type Message,
+  findSentMessage,
+}                               from './message.ts'
 import type { Tag }           from './tag.ts'
 import type { ContactSelfImpl }   from './contact-self.ts'
 
@@ -264,7 +267,8 @@ class ContactMixin extends MixinBase implements SayableSayer {
    * @param {(string | Contact | FileBox | UrlLink | MiniProgram | Location)} sayable
    * send text, Contact, or file to contact. </br>
    * You can use {@link https://www.npmjs.com/package/file-box|FileBox} to send file
-   * @returns {Promise<void | Message>}
+   * @returns {Promise<void | Message>} The sent message, or `undefined` when the
+   *   puppet returns no message id.
    * @example
    * const bot = new Wechaty()
    * await bot.start()
@@ -324,6 +328,10 @@ class ContactMixin extends MixinBase implements SayableSayer {
    * })
    * await contact.say(location)
    * const msg = await contact.say(location)
+   * @throws {GError} `DEADLINE_EXCEEDED` if the puppet returned a message id but
+   *   the message could not be read back within 60 s. The message was sent:
+   *   its id is in the error's `google.rpc.ResourceInfo` detail, so don't
+   *   send it again.
    * @throws {GError} `CANCELLED` if the puppet is stopping or stopped;
    *   `FAILED_PRECONDITION` if it never started or failed. In-flight calls
    *   drain before `stop()` completes.
@@ -335,14 +343,9 @@ class ContactMixin extends MixinBase implements SayableSayer {
 
     return this.wechaty.puppet.operation(async signal => {
       const msgId = await deliverSayableConversationPuppet(this.wechaty.puppet)(this.id)(sayable)
-
-      if (msgId) {
-        const msg = await (this.wechaty.Message as any).find({ id: msgId }, signal)
-        if (msg) {
-          return msg
-        }
-      }
-      return undefined
+      return msgId
+        ? findSentMessage(this.wechaty.Message, msgId, signal)
+        : undefined
     })
   }
 
