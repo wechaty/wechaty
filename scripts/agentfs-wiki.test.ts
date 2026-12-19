@@ -196,3 +196,16 @@ test('an encoded absolute link cannot silently become a relative route', () => {
   assert.deepEqual(wiki.report.warnings, ['Outside wiki: README.md:1 -> %2Fother.md'])
   assert.deepEqual(wiki.report.orphaned, ['other.md'])
 })
+
+test('wrapped setext headings retain word boundaries and duplicate numbering', () => {
+  const files = new Map([
+    ['README.md', '[first](topic.md#review-status) [second](topic.md#review-status-1)'],
+    ['topic.md', 'Review\nstatus\n======\n\n[A](a.md)\n\nReview  \nstatus\n------\n\n[B](b.md)'],
+    ['a.md', 'a'],
+    ['b.md', 'b'],
+  ])
+  const wiki = lint(files)
+  assert.deepEqual(wiki.report.broken, [])
+  assert.equal(cost(wiki, 'topic.md#review-status').choices, 2)
+  assert.equal(cost(wiki, 'topic.md#review-status-1').choices, 1)
+})
