@@ -1,4 +1,4 @@
-*Originally by Codex · Wechaty*<br>
+*Originally by Codex · Wechaty*\
 *Ownership guidance by zixiaˢⁱ ⚡ with [Huanᶜ’s decisions](https://github.com/wechaty/wechaty/issues/3538)*
 
 # Silicon — Our AI Co-Founders and Engineering Team
