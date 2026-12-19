@@ -94,3 +94,27 @@ test('no inference on missing setup or excess input and no retry on drift or int
   await assert.rejects(trial('same', 'policy', guide, async () => '', save), /complete response/)
   assert.deepEqual(rows, [{ started: 1 }])
 })
+
+test('a capped or failed reader keeps only trustworthy usage and stops immediately', async () => {
+  const usage = { input_tokens: 92, output_tokens: 1024, total_tokens: 1116 }
+  for (const status of ['incomplete', 'failed']) {
+    const event = (counts?: typeof usage) => 'data: ' + JSON.stringify({
+      type: 'response.' + status, response: {
+        status, model: 'same', usage: counts, incomplete_details: { reason: 'max_output_tokens' },
+        output: [{ text: 'partial answer' }], error: { message: 'private provider detail' },
+      },
+    })
+    const valid = event(usage)
+    for (const stream of [valid, event(), event({ ...usage, total_tokens: 1115 }), valid + '\n' + valid]) {
+      const rows: any[] = []
+      let calls = 0
+      await assert.rejects(trial('same', 'policy', guide, async () =>
+        ++calls === 1 ? result('UNCHANGED') : stream, row => rows.push(row)))
+      assert.equal(calls, 2)
+      assert.deepEqual(rows.slice(3), stream === valid
+        ? [{ started: 2 }, { attempt: 2, usage: { input: 92, output: 1024, model: 'same' } }]
+        : [{ started: 2 }])
+      assert.equal(rows.some(r => r.complete || r.case), false)
+    }
+  }
+})

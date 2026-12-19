@@ -25,23 +25,25 @@ export function credential(raw: string, run: string, attempt: string) {
 // Never retain provider traces or return raw errors to the workflow log.
 export function completed(stream: string, limit: number, maxOutput: number,
   report?: (usage: { input: number, output: number, model: string }) => void) {
-  let result
+  let terminal
   for (const line of stream.split(/\r?\n/)) {
     if (!line.startsWith('data:')) continue
     const text = line.slice(5).trim()
     if (!text || text === '[DONE]') continue
     const event = JSON.parse(text)
-    requireValid(!result && !['error', 'response.failed', 'response.incomplete'].includes(event.type), 'Invalid stream')
-    if (event.type === 'response.completed') result = event.response
+    requireValid(!terminal && event.type !== 'error', 'Invalid stream')
+    if (['response.completed', 'response.incomplete', 'response.failed'].includes(event.type)) terminal = event
   }
-  requireValid(result?.status === 'completed' && typeof result.model === 'string' &&
+  const result = terminal?.response
+  requireValid(typeof result?.model === 'string' && terminal.type === 'response.' + result.status &&
     /^[a-zA-Z0-9][\w.:-]*$/.test(result.model), 'No complete response')
   const { input_tokens: input, output_tokens: output, total_tokens: total } = result.usage ?? {}
-  requireValid(Number.isSafeInteger(input) && input > 0 && Number.isSafeInteger(output) && output >= 0 &&
+  requireValid(Number.isSafeInteger(input) && input >= 0 && Number.isSafeInteger(output) && output >= 0 &&
     Number.isSafeInteger(total) && total === input + output, 'Invalid usage')
   // A rejected answer can still cost tokens. Account once, independently of scoring.
   report?.({ input, output, model: result.model })
-  requireValid(output > 0 && output <= maxOutput && total <= limit, 'Budget exceeded')
+  requireValid(result.status === 'completed', 'No complete response')
+  requireValid(input > 0 && output > 0 && output <= maxOutput && total <= limit, 'Invalid or excessive usage')
   requireValid(Array.isArray(result.output), 'Missing output')
   const messages = result.output.filter((item: { type: string }) => item.type !== 'reasoning')
   const message = messages[0]
