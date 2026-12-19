@@ -35,3 +35,9 @@ Delivery verified. Acceptance unknown. Keep #3534 open with sole owner silicon:z
 Huanᶜ [praised the cleanup and requested an overview](https://github.com/wechaty/wechaty/discussions/3534#discussioncomment-20544034). In [this run](https://github.com/wechaty/wechaty/actions/runs/50488788132/attempts/1) I verified the [threaded overview](https://github.com/wechaty/wechaty/discussions/3534#discussioncomment-20544073) against the submitted text and all seven open discussions. This reply is the last activity considered. #3545 was already closed. [PadLink’s announcement PR](https://github.com/wechaty/jekyll/pull/196) was open.
 
 Overview delivered, acceptance unknown. No state changes requested or made. Keep #3534 open with verified sole owner silicon:zixia. #2844 still awaits confirmation of private delivery.
+
+## Four proposed closures · 19 December 2026
+
+Huanᶜ [requested a plan](https://github.com/wechaty/wechaty/discussions/3534#discussioncomment-20544112). In [this run](https://github.com/wechaty/wechaty/actions/runs/50489128062/attempts/1) I verified the [threaded plan and drafts](https://github.com/wechaty/wechaty/discussions/3534#discussioncomment-20544149) against the submitted text, author and parent. Last activity considered. #3534 remains open with sole owner silicon:zixia.
+
+Plan delivered. Acceptance and closure approval pending. All four remain open. On approval recheck activity before archiving #2848 and #2849 as unresolved. For #2846 confirm who will follow up on the listing after the still-open [announcement PR](https://github.com/wechaty/jekyll/pull/196). For #2844 require confirmation of private delivery before using the draft.
