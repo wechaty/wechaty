@@ -726,7 +726,7 @@ test('Discussion peer requests use verified identities and never fall back to ow
 
 test('Discussion admission skips ineligible, ambiguous, stale and incomplete evidence', async () => {
   for (const change of [
-    f => { f.discussion.closed = true },
+    f => { f.discussion.closed = undefined },
     f => { f.discussion.locked = true },
     f => { f.discussion.id = 'moved' },
     f => { f.discussion.labels.nodes = [] },
@@ -765,4 +765,110 @@ test('Discussion reruns recheck human grants and skip peer invocations', async (
     ({ data: { permission: username === 'unauthorized' ? 'read' : 'write' } })
   await assert.rejects(authorize(f.args), /write permission/)
   assert.deepEqual(f.output, {})
+})
+
+for (const slug of ['huan', 'shipfail', 'wechaty', 'zixia']) {
+  test(slug + ' considers new evidence on closed assignments without replaying old work', async () => {
+    for (const sender of [reporter, helper]) {
+      const issue = ownedIssue(slug, sender)
+      issue.issue.state = issue.context.payload.issue.state = 'closed'
+      const thread = discussionRequest(slug, sender)
+      thread.discussion.closed = true
+      for (const f of [issue, thread]) {
+        await authorize(f.args)
+        assert.equal(f.output.authorized, 'true')
+        assert.match(f.output.task, /evidence only/)
+        assert.equal(/private|stale|old instructions/.test(f.output.task), false)
+      }
+      assert.equal(issue.output.owned_issue, 'true')
+      assert.equal(thread.output.owned_discussion, 'true')
+      assert.equal(thread.output.request_url, 'thread')
+    }
+  })
+}
+
+test('a new direct request on a closed Discussion keeps the normal authority checks', async () => {
+  for (const sender of [reporter, bots.wechaty, helper]) {
+    const f = discussionRequest('huan', sender, '@huan investigate')
+    f.discussion.closed = true
+    f.discussion.labels.nodes = []
+    await authorize(f.args)
+    if (sender === helper) assert.deepEqual(f.output, {})
+    else {
+      assert.equal(f.output.task, '@huan investigate')
+      assert.equal(f.output.owned_discussion, undefined)
+    }
+  }
+  const f = discussionRequest('huan', reporter, '@huan investigate')
+  f.discussion.closed = true
+  f.args.github.rest.repos.getCollaboratorPermissionLevel = async () => ({ data: { permission: 'read' } })
+  await assert.rejects(authorize(f.args), /write permission/)
+  assert.deepEqual(f.output, {})
+})
+
+test('closed assignments still reject withdrawn ownership, locks, self activity and implicit retries', async () => {
+  for (const reason of ['transfer', 'conflict', 'locked', 'self', 'rerun']) {
+    const sender = reason === 'self' ? bots.huan : reporter
+    const issue = ownedIssue('huan', sender)
+    issue.context.payload.issue.state = issue.issue.state = 'closed'
+    const thread = discussionRequest('huan', sender)
+    thread.discussion.closed = true
+    const other = { name: 'silicon:zixia', id: 'other' }
+    if (reason === 'transfer') {
+      issue.issue.labels = [other]
+      thread.discussion.labels.nodes = [other]
+    }
+    if (reason === 'conflict') {
+      issue.issue.labels = [...issue.issue.labels, other]
+      thread.discussion.labels.nodes.push(other)
+    }
+    if (reason === 'locked') issue.issue.locked = thread.discussion.locked = true
+    for (const f of [issue, thread]) {
+      if (reason === 'rerun') f.args.env.GITHUB_RUN_ATTEMPT = '2'
+      const logs = []
+      f.args.core.notice = message => logs.push(message)
+      await authorize(f.args)
+      assert.deepEqual(f.output, {}, reason)
+      assert.equal(logs.length, 1)
+      assert.equal(/private|stale instructions/.test(logs[0]), false)
+    }
+  }
+})
+
+test('a closed Discussion cannot replay its original post or accept a request while locked', async () => {
+  for (const created of [true, false]) {
+    const f = discussionRequest('huan', reporter, '@huan investigate')
+    f.discussion.closed = true
+    if (created) {
+      f.context.eventName = 'discussion'
+      f.context.payload.discussion.user = reporter
+      delete f.context.payload.comment
+    } else f.discussion.locked = true
+    await authorize(f.args)
+    assert.deepEqual(f.output, {})
+  }
+})
+
+test('Discussion reopening follows live ownership without replaying a mention or confusing the author with the sender', async () => {
+  for (const change of ['none', 'closed', 'locked', 'transfer', 'self', 'rerun', 'ambiguous', 'comment']) {
+    const f = discussionRequest('huan', change === 'self' ? bots.huan : reporter)
+    f.context.eventName = 'discussion'
+    f.context.payload.action = 'reopened'
+    f.context.payload.discussion.user = helper
+    if (change !== 'comment') delete f.context.payload.comment
+    if (change === 'closed') f.discussion.closed = true
+    if (change === 'locked') f.discussion.locked = true
+    if (change === 'transfer') f.discussion.labels.nodes[0].name = 'silicon:zixia'
+    if (change === 'ambiguous') f.discussion.labels.nodes.push({ name: 'silicon:zixia', id: 'other' })
+    if (change === 'rerun') f.args.env.GITHUB_RUN_ATTEMPT = '2'
+    await authorize(f.args)
+    if (change === 'none') {
+      assert.equal(f.output.authorized, 'true')
+      assert.equal(f.output.owned_discussion, 'true')
+      assert.equal(f.output.request_url, 'target')
+      assert.match(f.output.task, /evidence only/)
+      assert.equal(f.output.task.includes('stale instructions'), false)
+      assert.deepEqual(f.checked, [])
+    } else assert.deepEqual(f.output, {}, change)
+  }
 })
