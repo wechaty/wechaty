@@ -19,14 +19,15 @@ test('preserves current assignments and live links across repeat runs', () => {
   const root = fixture()
   try {
     const link = 'https://github.com/wechaty/wechaty/commits/agentfs/'
+    const quote = 'Observed `/commits/agentfs/huan/` at 6811f60.\n'
     const frozen = 'https://github.com/wechaty/wechaty/blob/abc123/huan/README.md'
     writeFileSync(join(root, 'huan/assignments/latest.md'),
-      link + 'huan/assignments/latest.md [team](../../shared/README.md) ' + frozen)
+      quote + link + 'huan/assignments/latest.md [team](../../shared/README.md) ' + frozen)
     migrate(root)
     migrate(root)
     assert.equal(existsSync(join(root, 'huan')), false)
     assert.equal(readFileSync(join(root, 'agents/huan/assignments/latest.md'), 'utf8'),
-      link + 'agents/huan/assignments/latest.md [team](../../../shared/README.md) ' + frozen)
+      quote + link + 'agents/huan/assignments/latest.md [team](../../../shared/README.md) ' + frozen)
     assert.equal(readFileSync(join(root, 'agents/huan/README.md'), 'utf8'), '[team](../../shared/README.md)')
     assert.equal(readFileSync(join(root, 'AGENTS.md'), 'utf8'), 'policy')
   } finally { rmSync(root, { recursive: true, force: true }) }

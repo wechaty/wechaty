@@ -52,6 +52,8 @@ function update(path: string, edit: (text: string) => string): void {
 
 /** Move live branch references at the document's depth, leaving historical snapshots intact. */
 function relink(dir: string, slug: string, depth = 1): void {
+  // A bare path can be a quotation from a review of an earlier snapshot.
+  const history = 'https://github.com/wechaty/wechaty/commits/agentfs/'
   const old = '../'.repeat(depth) + 'shared/'
   const current = '../' + old
   for (const file of readdirSync(dir, { withFileTypes: true })) {
@@ -60,7 +62,7 @@ function relink(dir: string, slug: string, depth = 1): void {
       relink(path, slug, depth + 1)
     } else if (file.name.endsWith('.md')) {
       update(path, text => text
-        .replaceAll('/commits/agentfs/' + slug + '/', '/commits/agentfs/agents/' + slug + '/')
+        .replaceAll(history + slug + '/', history + 'agents/' + slug + '/')
         .replace(/(?:\.\.\/)+shared\//g, link => link === old ? current : link))
     }
   }
