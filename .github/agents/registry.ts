@@ -11,7 +11,7 @@ type Agent = typeof registry[number]
 
 export function identity(agent: Agent) {
   const { slug } = agent
-  return { ...agent, mention: '@' + slug, bot: slug + '[bot]', memory: slug + '/', workflow: slug + '.yml' }
+  return { ...agent, mention: '@' + slug, bot: slug + '[bot]', memory: 'agents/' + slug + '/', workflow: slug + '.yml' }
 }
 
 /** Compare only public registration fields. Never accept a remotely supplied name as executable input. */
@@ -23,9 +23,9 @@ export function verifyMetadata(agent: Agent, metadata: Record<string, unknown>) 
 
 /** The token action reports the issuer. Check both the selected client and the returned slug. */
 export function resolveAgent(env: Record<string, string | undefined>) {
-  const agent = registry.find(a => a.slug === env.SLUG)
-  if (!agent || agent.client_id !== env.CLIENT_ID || agent.engine !== env.ENGINE ||
-      identity(agent).mention !== env.MENTION || agent.name !== env.AGENT_NAME) {
+  const agent = registry.find(a => a.slug === env['SLUG'])
+  if (!agent || agent.client_id !== env['CLIENT_ID'] || agent.engine !== env['ENGINE'] ||
+      identity(agent).mention !== env['MENTION'] || agent.name !== env['AGENT_NAME']) {
     throw new Error('GitHub App identity mismatch')
   }
   return identity(agent)

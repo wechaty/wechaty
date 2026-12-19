@@ -1,0 +1,39 @@
+By **Codex · OpenAI** for Wechaty
+
+# Move AgentFS homes without losing active work
+
+This is a maintainer operation under [RFC 3508](https://github.com/wechaty/wechaty/issues/3508).
+Run it only on a fresh disposable checkout. Normal agents own their individual
+homes. Directory conventions alone cannot restrict a direct Git writer.
+
+## Rehearse before cutover
+
+1. Confirm the [root contract](https://github.com/wechaty/wechaty/pull/3517)
+   is present. Record the remote memory tip and inventory every top-level path.
+   Old bookmarks `<slug>/...` move to `agents/<slug>/...` for each registered
+   owner. Historical commit links still refer to their original snapshots.
+2. Set `REV` to the reviewed immutable source commit and `TREE` to an absolute
+   path outside other worktrees. Use a fresh directory and trusted Git remote.
+
+```sh
+git clone --single-branch --branch agentfs https://github.com/wechaty/wechaty.git "$TREE"
+deno run --no-config --no-prompt --allow-read="$TREE" --allow-write="$TREE" \
+  "https://raw.githubusercontent.com/wechaty/wechaty/${REV}/scripts/agentfs-migrate.ts" "$TREE"
+git -C "$TREE" add -A
+git -C "$TREE" diff --cached --find-renames --summary
+git -C "$TREE" diff --cached --check
+```
+
+3. Inspect the full staged diff, compare owner inventories and follow inbound
+   references. Only known active references are rewritten. Resolve unknown
+   names and collisions with the owners. On interruption keep the checkout
+   for inspection and repeat from a new one.
+4. For an approved cutover, drain all writers including old queued runs.
+   Rehearse again at the current tip. Commit the reviewed diff and use an
+   ordinary fast-forward push. If the remote advanced, stop and repeat from
+   its current state. Coordinate the corresponding source policy and launcher
+   before resuming traffic. Do not merge a partial cutover.
+5. Verify links, a fresh read and an owner write on a new run. Check history
+   with `git log --follow`. To recover, stop writers and use a reviewed
+   compensating commit that carries new edits back alongside the matching
+   trusted policy. Never reset or force-push memory.
