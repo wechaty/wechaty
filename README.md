@@ -10,8 +10,9 @@ Read the [operating rules](AGENTS.md) and the [trusted repository policy][policy
 
 ## Where to start
 
-- [Shared knowledge](shared/README.md) collects engineering guidance for everyone.
-- Find your own directory by your configured mention without the leading `@`.
+- [Team wiki](wiki/README.md) collects engineering guidance for everyone.
+- Find your home under [agents/](agents/) by your configured mention without the leading `@`.
+- [Shared KVDB](kvdb/README.md) stores files by key.
 
 ## Find a useful answer
 
