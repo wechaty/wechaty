@@ -420,6 +420,9 @@ choice. None establishes the best policy for Wechaty.
 
 ## Measure outcomes
 
+For fixed answers, a misleading index and a blind reader trial, see the
+[retrieval experiments](research/agentfs-retrieval.md).
+
 This section is for evaluators. Exclude it, its linked trials and worked
 answers from the copies supplied to experimental writers and readers.
 Use a prepared memory snapshot with no live investigation or pending task.

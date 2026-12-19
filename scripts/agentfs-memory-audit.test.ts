@@ -19,27 +19,109 @@ test('report cycles, shortest routes, missing links and unreachable documents se
   assert.deepEqual(lint(new Map()).report.broken, ['Missing README.md'])
 })
 
-test('a split can pause after any batch and preserve the existing answers', () => {
-  const wiki = new Map<string, string>()
-  const links: string[] = []
+/** Rebuild the same 100 answers with different menus. The mask changes only label meaning. */
+function layout(width: number, mask = false, grouped = 100) {
+  const files = new Map<string, string>()
+  const answers: string[] = [], links: string[] = [], groups: string[] = []
   for (let i = 0; i < 100; i++) {
-    wiki.set(i + '.md', 'answer ' + i)
-    links.push('[' + i + '](' + i + '.md)')
-  }
-  const groups: string[] = []
-  for (let offset = 0; offset <= 100; offset += 10) {
-    if (offset) {
-      const name = 'group-' + offset + '.md'
-      wiki.set(name, links.slice(offset - 10, offset).join('\n'))
-      groups.push('[through ' + (offset - 1) + '](' + name + ')')
+    const name = i + '.md'
+    answers.push(name)
+    files.set(name, 'answer ' + i)
+    links.push('[' + i + '](' + name + ')')
+    if (width && i < grouped && (i + 1) % width === 0) {
+      const index = 'group-' + (i + 1) + '.md'
+      const label = 'through ' + i
+      groups.push('[' + (mask ? 'x'.repeat(label.length) : label) + '](' + index + ')')
+      files.set(index, links.splice(0).join('\n'))
     }
-    wiki.set('README.md', groups.concat(links.slice(offset)).join('\n'))
-    const wikiScan = lint(wiki)
-    assert.deepEqual(wikiScan.report.orphaned, [])
-    assert.deepEqual(wikiScan.report.broken, [])
-    assert.equal(wikiScan.reached.size, 101 + groups.length)
-    assert.equal(wikiScan.reached.get('0.md')?.hops, offset ? 2 : 1)
-    assert.equal(wiki.get('0.md'), 'answer 0')
+  }
+  files.set('README.md', groups.concat(links).join('\n'))
+  return { files, answers }
+}
+
+test('a shorter route can require more reading for the same 100 answers', () => {
+  for (const [width, hops, bytes, choices] of [
+    [0, 1, 1179, 100],
+    [25, 2, 403, 25],
+    [20, 2, 369, 20],
+    [10, 2, 378, 10],
+    [5, 2, 576, 20],
+  ] as const) {
+    const { files, answers } = layout(width)
+    assert.equal(answers.length, 100)
+    assert.deepEqual(cost(lint(files), '', false, answers), { hops, bytes, choices })
+  }
+})
+
+test('meaningless labels can score equally and a shortcut can cost other readers more', () => {
+  const { files, answers } = layout(10)
+  const original = lint(files)
+  assert.deepEqual(original.reached.get('0.md'), { hops: 2, bytes: 358 })
+  const baseline = cost(original, '', false, answers)
+  const masked = layout(10, true).files
+  assert.notEqual(masked.get('README.md'), files.get('README.md'))
+  assert.deepEqual(cost(lint(masked), '', false, answers), baseline)
+
+  const latest = new Map(files)
+  latest.set('README.md', latest.get('README.md') + '\n[0](0.md)')
+  const wiki = lint(latest)
+  assert.deepEqual(wiki.reached.get('0.md'), { hops: 1, bytes: 269 })
+  assert.deepEqual(cost(wiki, '', false, answers), { hops: 2, bytes: 388, choices: 11 })
+})
+
+test('request mix reverses the shortcut decision without changing the answer population', () => {
+  const { files, answers } = layout(10)
+  const before = lint(files)
+  files.set('README.md', files.get('README.md') + '\n[0](0.md)')
+  const after = lint(files)
+
+  // The other 99 answers receive one request each. Vary only requests for 0.
+  for (const [count, delta] of [[1, 9.01], [11, 0.1], [33, -14.75], [891, -79.1]] as const) {
+    const requests = [...answers.slice(1), ...Array<string>(count).fill('0.md')]
+    const a = cost(before, '', true, requests)
+    const b = cost(after, '', true, requests)
+    assert.ok('workload' in a && a.workload && 'workload' in b && b.workload)
+    assert.equal(a.population, 100)
+    assert.equal(b.population, 100)
+    assert.equal(b.workload.count, 99 + count)
+    assert.equal(a.bytes, 378)
+    assert.equal(b.bytes, 388)
+    assert.ok(Math.abs(b.workload.meanBytes - a.workload.meanBytes - delta) < 1e-10)
+  }
+})
+
+test('flat and grouped menus can have identical uniform choice information', () => {
+  for (const width of [0, 10]) {
+    const { files, answers } = layout(width)
+    const result = cost(lint(files), '', true, answers)
+    assert.ok('routes' in result)
+    assert.equal(result.routes.length, 100)
+    for (const r of result.routes) assert.ok(Math.abs(r.bits - Math.log2(100)) < 1e-10)
+  }
+})
+
+test('a shortcut rescues only one answer when a group index disappears', () => {
+  const { files } = layout(10)
+  files.delete('group-10.md')
+  const broken = lint(files)
+  assert.equal(broken.report.broken.length, 1)
+  assert.deepEqual(broken.report.orphaned, Array.from({ length: 10 }, (_, i) => i + '.md'))
+  files.set('README.md', files.get('README.md') + '\n[0](0.md)')
+  const partial = lint(files)
+  assert.equal(partial.report.orphaned.length, 9)
+  assert.equal(partial.report.broken.length, 1)
+  assert.throws(() => cost(partial), /lint/)
+})
+
+test('a split can pause after any batch and preserve the existing answers', () => {
+  for (let offset = 0; offset <= 100; offset += 10) {
+    const { files } = layout(10, false, offset)
+    const wiki = lint(files)
+    assert.deepEqual(wiki.report.orphaned, [])
+    assert.deepEqual(wiki.report.broken, [])
+    assert.equal(wiki.reached.size, 101 + offset / 10)
+    assert.equal(wiki.reached.get('0.md')?.hops, offset ? 2 : 1)
+    assert.equal(files.get('0.md'), 'answer 0')
   }
 })
 
@@ -296,4 +378,21 @@ test('discover and vary the percentile without changing integrity, demand or the
   const empty = lint(new Map([['README.md', '']]))
   assert.throws(() => cost(empty, '', false, undefined, Infinity), /percentile/)
   assert.deepEqual(cost(empty, '', false, undefined, 99), { percentile: 99, hops: null, bytes: null, choices: 0 })
+})
+
+test('a cheaper route can lose the exception a reader needs', () => {
+  const entry = '[reviews](index.md)'
+  const link = '[approval](answer.md)'
+  const exception = 'An earlier approval may refer to another commit.'
+  const files = new Map([
+    ['README.md', entry], ['index.md', exception + '\n' + link], ['answer.md', 'Read the recorded verdict.'],
+  ])
+  const before = cost(lint(files), '', false, ['answer.md'])
+  files.set('index.md', link)
+  const after = cost(lint(files), '', false, ['answer.md'])
+  assert.equal(before.hops, after.hops)
+  assert.equal(before.choices, after.choices)
+  assert.equal(before.bytes, entry.length + exception.length + 1 + link.length)
+  assert.equal(after.bytes, entry.length + link.length)
+  assert.ok(![...files.values()].some(text => text.includes(exception)))
 })
