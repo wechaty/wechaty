@@ -9,12 +9,14 @@ on:
         required: true
 permissions:
   contents: read
+  discussions: read
   issues: read
   pull-requests: read
 jobs:
   admit:
     permissions:
       contents: read
+      discussions: read
       issues: write
       pull-requests: write
     runs-on: ubuntu-latest
@@ -58,7 +60,7 @@ jobs:
 
       # A queued continuation can become obsolete during renewal. Acknowledge after the composite recheck.
       - id: reaction-token
-        if: steps.context.outputs.authorized == 'true' && steps.context.outputs.owned_issue != 'true' && github.event_name != 'pull_request_target' && github.event_name != 'workflow_dispatch' && github.event_name != 'pull_request_review'
+        if: steps.context.outputs.authorized == 'true' && steps.context.outputs.owned_issue != 'true' && steps.context.outputs.owned_discussion != 'true' && github.event_name != 'pull_request_target' && github.event_name != 'workflow_dispatch' && github.event_name != 'pull_request_review'
         continue-on-error: true
         uses: actions/create-github-app-token@v3
         with:
@@ -127,6 +129,7 @@ jobs:
     environment: silicon
     permissions:
       contents: read
+      discussions: write
       issues: write
       pull-requests: write
     steps:
@@ -142,12 +145,11 @@ jobs:
         with:
           script: |
             const { pathToFileURL } = await import('node:url')
-            const { failureNotice } = await import(pathToFileURL('.github/agents/failure.ts').href)
+            const { failureNotice, publishFailure } = await import(pathToFileURL('.github/agents/failure.ts').href)
             const run = 'https://github.com/' + process.env.GITHUB_REPOSITORY + '/actions/runs/' +
               context.runId + '/attempts/' + process.env.GITHUB_RUN_ATTEMPT
             const body = failureNotice(process.env.AGENT_NAME, 'setup', run, 'workflow')
-            const { data } = await github.rest.issues.createComment({ ...context.repo, issue_number: Number(process.env.NUMBER), body })
-            if (data.body === body && data.user?.login === 'github-actions[bot]') core.setOutput('published', 'true')
+            if (await publishFailure(github, context, Number(process.env.NUMBER), body, 'github-actions[bot]')) core.setOutput('published', 'true')
       - id: reaction-token
         if: steps.notice.outputs.published == 'true' && needs.admit.outputs.eyes != ''
         continue-on-error: true
@@ -172,6 +174,7 @@ jobs:
   execute:
     permissions:
       contents: read
+      discussions: read
       issues: write
       pull-requests: write
     needs: [admit, renew]

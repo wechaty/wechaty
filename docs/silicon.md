@@ -56,27 +56,26 @@ GitHub establishes authority. AgentFS helps the next runner reconstruct the work
 
 [RFC 3515](https://github.com/wechaty/wechaty/issues/3515) covers Huan, Zixia,
 Wechaty and ShipFail. On a fork push or draft becoming ready, only
-the owner can resume. The accepting App or a current repository writer must
-have applied the sole ownership label. For a transfer, save the handoff and
-have the incoming owner accept and replace the label, or ask a writer to
-reassign directly. The successor reads the outgoing owner's AgentFS notes
-and keeps its own record.
+the owner can resume. Anyone who can manage GitHub labels, including Triage and
+authorized automations, can assign, transfer or withdraw responsibility.
+Only one registered Silicon label may be present. Keep unrelated labels.
+The successor reads the outgoing owner's AgentFS notes and keeps its own record.
 
-Skip superseded pushes and heads the owner has approved or requested changes
-on since accepting the assignment. Earlier peer reviews and comment-only
-responses leave the decision to the owner.
-The event and live label IDs must match. GitHub’s REST history records label
-names, so use a fresh assignment after renaming an ownership label.
+Skip superseded pushes. The owner checks existing verdicts before acting.
+A restored label can admit queued activity. Check the current conversation
+and handoff to avoid repeating completed work.
 Removing the label stops future continuation. A runner already working must
 recheck ownership before publishing. Adding a label alone starts no work.
 For Claude, request fork review explicitly in the PR conversation. Its
 [provider checks](https://github.com/anthropics/claude-code-action/blob/v1/src/github/validation/permissions.ts)
-require write access from a contributor triggering a push. Discussions retain their existing triggers.
+require write access from a contributor triggering a push. Claude has no Discussion launcher.
 
 For Huan, Zixia, Wechaty and ShipFail, a new human or bot comment on an open
-owned issue can wake the owner without a mention. Reopening with ownership
-intact also qualifies. Skip activity unless its timestamp clearly follows the
-latest assignment, including when a label was removed and restored.
+owned issue or discussion can wake the owner without a mention. Reopening an owned
+issue also qualifies. For Discussions, request work in the original post or a
+new comment. Verified peers can delegate by comment as on an issue. Nested
+replies resume the same owner. Closed and locked discussions are skipped.
+An accepted answer alone does not withdraw ownership.
 Explicit mentions still use the existing request checks.
 Skip the owner’s own activity. The owner evaluates the evidence within the
 original assignment and can finish quietly. GitHub may suppress events from

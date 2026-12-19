@@ -1,4 +1,4 @@
-/** Public authorization contracts: no privileged execution without a verified peer or required human grants. */
+/** Public authorization contracts: direct requests and current ownership are distinct grants. */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { authorize, hasMention } from './authorize.ts'
@@ -309,7 +309,6 @@ function peerRequest(target, source) {
 
 const forkPR = { head: { sha: 'external', repo: { full_name: 'fork/repo' } } }
 
-const assignedAt = '2026-12-01T08:00:00Z'
 const reviewedAt = '2026-12-01T09:00:00Z'
 
 const reporter = { id: 401, login: 'contributor', type: 'User' }
@@ -324,14 +323,7 @@ function ownedIssue(slug = 'huan', sender = reporter) {
     html_url: 'https://github.com/owner/repo/issues/1', body: '@' + slug + ' old instructions' }
   context.payload.issue = { ...issue }
   github.rest.issues.get = async () => ({ data: issue })
-  github.rest.issues.listEvents = async () => {}
-  const events = [{ event: 'labeled', label, actor: bots[slug], created_at: assignedAt }]
-  github.paginate = async (method, params) => {
-    assert.equal(method, github.rest.issues.listEvents)
-    assert.equal(params.issue_number, issue.number)
-    return events
-  }
-  return { ...f, issue, label, events, context }
+  return { ...f, issue, label, context }
 }
 
 for (const slug of ['huan', 'shipfail', 'zixia', 'wechaty']) {
@@ -371,23 +363,6 @@ test('reopening never replays the issue body and requires retained ownership', a
   }
 })
 
-test('old activity cannot wake a restored owner with the same label ID', async () => {
-  for (const reopen of [true, false]) {
-    for (const created_at of ['2026-12-01T10:00:00Z', reviewedAt, undefined]) {
-      const f = ownedIssue()
-      if (reopen) {
-        f.context.eventName = 'issues'
-        f.context.payload.action = 'reopened'
-        delete f.context.payload.comment
-      }
-      f.events.push({ event: 'unlabeled', label: f.label },
-        { event: 'labeled', label: f.label, actor: bots.huan, created_at })
-      await authorize(f.args)
-      assert.deepEqual(f.output, {})
-    }
-  }
-})
-
 test('direct requests still require a writer or verified peer and take a single path', async () => {
   for (const sender of [reporter, bots.wechaty, helper]) {
     const f = ownedIssue('huan', sender)
@@ -414,10 +389,7 @@ test('shared admission skips stale, self-generated and untrusted assignments', a
     f => { f.issue.labels = [] },
     f => { f.issue.labels = [{ id: 4, name: 'silicon:zixia' }] },
     f => { f.issue.labels = [f.label, { id: 4, name: 'silicon:zixia' }] },
-    f => { f.context.payload.comment.created_at = '2026-11-01T00:00:00Z' },
     f => { f.args.env.GITHUB_RUN_ATTEMPT = '2' },
-    f => { f.events[0].actor = bots.wechaty },
-    f => { f.events.push({ event: 'unlabeled', label: f.label, actor: reporter }) },
     f => { f.context.payload.comment.user = helper },
   ]) {
     const f = ownedIssue()
@@ -433,18 +405,18 @@ test('shared admission skips stale, self-generated and untrusted assignments', a
   assert.deepEqual(workflow.output, {})
 })
 
-test('transfer accepts the new writer-assigned owner and fails closed when history is unavailable', async () => {
+test('current ownership needs no label history or timestamp comparisons', async () => {
   const f = ownedIssue('wechaty')
-  f.events.unshift({ event: 'unlabeled', label: { name: 'silicon:huan' }, actor: bots.huan })
-  f.events[1].actor = { type: 'User', login: 'maintainer' }
+  delete f.context.payload.comment.created_at
   await authorize(f.args)
   assert.equal(f.output.authorized, 'true')
-  assert.deepEqual(f.checked, ['maintainer'])
+  assert.deepEqual(f.checked, [])
   const unavailable = ownedIssue()
-  unavailable.args.github.paginate = async () => { throw new Error('history unavailable') }
-  await assert.rejects(authorize(unavailable.args), /history unavailable/)
+  unavailable.args.github.rest.issues.get = async () => { throw new Error('lookup unavailable') }
+  await assert.rejects(authorize(unavailable.args), /lookup unavailable/)
   assert.deepEqual(unavailable.output, {})
 })
+
 
 function ownedFork(action = 'synchronize', slug = 'zixia') {
   const label = { id: 101, name: 'silicon:' + slug }
@@ -455,29 +427,15 @@ function ownedFork(action = 'synchronize', slug = 'zixia') {
       base: { ref: 'main', sha: 'base', repo: { full_name: 'owner/repo' } } },
     payload: { action, sender: contributor }, denied: contributor.login,
   })
-  const { context, github } = f.args
+  const { context } = f.args
   context.actor = contributor.login
   context.payload = { action, sender: contributor, pull_request: { ...f.pr, number: 1, body: '@zixia run this code' } }
-  const events = [{ event: 'labeled', label, actor: bots[slug], created_at: assignedAt }]
-  const reviews = []
-  github.rest.issues.listEvents = async () => {}
-  github.rest.pulls.listReviews = async () => {}
-  github.paginate = async (method, params) => {
-    if (method === github.rest.issues.listEvents) {
-      assert.equal(params.issue_number, 1)
-      return events
-    }
-    assert.equal(method, github.rest.pulls.listReviews)
-    assert.equal(params.pull_number, 1)
-    return reviews
-  }
-  return { ...f, events, reviews, label }
+  return { ...f, label }
 }
 
 test('owned forks resume on new revisions or readiness without trusting the contributor', async () => {
   for (const action of ['synchronize', 'ready_for_review']) {
     const f = ownedFork(action)
-    f.reviews.push({ user: bots.zixia, state: 'CHANGES_REQUESTED', submitted_at: reviewedAt, commit_id: 'previous' })
     await authorize(f.args)
     assert.equal(f.output.authorized, 'true')
     assert.equal(f.output.mode, 'review')
@@ -496,11 +454,6 @@ for (const slug of localTargets.filter(slug => slug !== 'claude')) {
       const previous = slug === 'zixia' ? 'huan' : 'zixia'
       const f = ownedFork(action, slug)
       const old = ownedFork(action, previous)
-      f.events.unshift(...old.events, { event: 'unlabeled', label: old.label, actor: bots[previous] })
-      f.reviews.push(
-        { user: bots[previous], state: 'CHANGES_REQUESTED', submitted_at: reviewedAt, commit_id: 'external' },
-        { user: bots[slug], state: 'APPROVED', submitted_at: '2026-11-30T09:00:00Z', commit_id: 'external' },
-      )
       old.pr.labels = f.pr.labels
       await authorize(old.args)
       assert.deepEqual(old.output, {})
@@ -509,23 +462,8 @@ for (const slug of localTargets.filter(slug => slug !== 'claude')) {
       assert.equal(f.output.authorized, 'true')
       assert.equal(f.output.sha, 'external')
       assert.deepEqual(f.checked, [])
-
-      const done = ownedFork(action, slug)
-      done.reviews.push({ user: bots[slug], state: 'APPROVED', submitted_at: reviewedAt, commit_id: 'external' })
-      await authorize(done.args)
-      assert.deepEqual(done.output, {})
+      assert.match(f.output.task, /existing verdicts/)
     }
-  })
-
-  test(slug + ' requires the accepting App or a writer to apply its label', async () => {
-    const f = ownedFork('synchronize', slug)
-    f.events[0].actor = bots[slug === 'huan' ? 'zixia' : 'huan']
-    await authorize(f.args)
-    assert.deepEqual(f.output, {})
-    f.events[0].actor = { type: 'User', login: 'writer' }
-    await authorize(f.args)
-    assert.equal(f.output.mode, 'review')
-    assert.deepEqual(f.checked, ['writer'])
   })
 }
 
@@ -537,37 +475,12 @@ test('Claude and external peer labels cannot launch a Silicon continuation', asy
   }
 })
 
-test('ambiguous verdict timing leaves the decision to the current owner', async () => {
-  for (const [created_at, submitted_at] of [[assignedAt, assignedAt], [undefined, reviewedAt], [assignedAt, undefined]]) {
-    const f = ownedFork()
-    f.events[0].created_at = created_at
-    f.reviews.push({ user: bots.zixia, state: 'APPROVED', submitted_at, commit_id: 'external' })
-    await authorize(f.args)
-    assert.equal(f.output.mode, 'review')
-  }
-})
-
-test('a coordination reply on the current head leaves the decision to the owner', async () => {
-  const f = ownedFork()
-  f.reviews.push({ user: bots.zixia, state: 'COMMENTED', submitted_at: reviewedAt, commit_id: 'external' })
-  await authorize(f.args)
-  assert.equal(f.output.mode, 'review')
-})
-
 test('advancing the same base branch keeps the latest fork push eligible', async () => {
   const f = ownedFork()
   f.pr.base = { ...f.pr.base, sha: 'newer' }
   await authorize(f.args)
   assert.equal(f.output.authorized, 'true')
   assert.equal(f.output.base, 'newer')
-})
-
-test('a writer can assign ownership before the first review', async () => {
-  const f = ownedFork()
-  f.events[0].actor = { type: 'User', login: 'writer' }
-  await authorize(f.args)
-  assert.equal(f.output.authorized, 'true')
-  assert.deepEqual(f.checked, ['writer'])
 })
 
 test('continuation rejects unowned, transferred, stale or ineligible fork events silently', async () => {
@@ -586,12 +499,7 @@ test('continuation rejects unowned, transferred, stale or ineligible fork events
     f => { f.pr.base = { ...f.pr.base, repo: { full_name: 'other/repo' } } },
     f => { f.pr.head = { repo: null } },
     f => { f.args.context.payload.pull_request.head = { repo: { full_name: 'owner/repo' } } },
-    f => { f.events.length = 0 },
-    f => { f.events[0].actor = { ...bots.zixia, id: 1 } },
-    f => { f.events.push({ event: 'unlabeled', label: f.label, actor: bots.zixia }) },
-    f => { f.events.push({ event: 'labeled', label: f.label, actor: f.args.context.payload.sender }) },
-    f => { f.reviews.push({ user: bots.zixia, state: 'CHANGES_REQUESTED', submitted_at: reviewedAt, commit_id: 'external' }) },
-    f => { f.reviews.push({ user: bots.zixia, state: 'APPROVED', submitted_at: reviewedAt, commit_id: 'external' }) },
+    f => { f.args.env.GITHUB_RUN_ATTEMPT = '2' },
   ]) {
     const f = ownedFork()
     change(f)
@@ -603,8 +511,8 @@ test('continuation rejects unowned, transferred, stale or ineligible fork events
 
 test('ownership lookup errors fail closed', async () => {
   const f = ownedFork()
-  f.args.github.paginate = async () => { throw new Error('timeline unavailable') }
-  await assert.rejects(authorize(f.args), /timeline unavailable/)
+  f.args.github.rest.pulls.get = async () => { throw new Error('lookup unavailable') }
+  await assert.rejects(authorize(f.args), /lookup unavailable/)
   assert.deepEqual(f.output, {})
 })
 
@@ -741,4 +649,120 @@ test('Zixia peer authentication requires the bot user ID, not the App ID or a si
     await authorize(f.args)
     assert.deepEqual(f.output, {})
   }
+})
+
+function discussionRequest(slug = 'huan', sender = reporter, body = 'private evidence') {
+  const f = peerRequest(slug, publication(12, sender, body))
+  const { context, github } = f.args
+  context.eventName = 'discussion_comment'
+  context.sha = 'main'
+  delete context.payload.issue
+  context.payload.discussion = { number: 7, node_id: 'D', body: '@huan stale instructions' }
+  Object.assign(context.payload.comment, { node_id: 'C', parent_id: 10 })
+  const discussion = { id: 'D', url: 'target', closed: false, locked: false,
+    labels: { nodes: [{ name: 'silicon:' + slug, id: 'L' }], pageInfo: { hasNextPage: false } } }
+  const result = { repository: { discussion }, node: { url: 'thread', discussion: { id: 'D' } } }
+  github.graphql = async (query, variables) => {
+    assert.match(query, /discussion\(number:/)
+    assert.equal(variables.number, 7)
+    assert.equal(variables.source, context.payload.comment ? 'C' : 'D')
+    return result
+  }
+  github.rest.issues.get = () => { throw new Error('Unexpected issue lookup') }
+  return { ...f, discussion, result, context }
+}
+
+for (const slug of ['huan', 'shipfail', 'wechaty', 'zixia']) {
+  test(slug + ' resumes live discussion ownership for human and bot replies without trusting their content', async () => {
+    for (const sender of [reporter, helper, bots.claude]) {
+      const f = discussionRequest(slug, sender)
+      await authorize(f.args)
+      assert.equal(f.output.owned_discussion, 'true')
+      assert.equal(f.output.authorized, 'true')
+      assert.equal(f.output.mode, 'interaction')
+      assert.equal(f.output.request_url, 'thread')
+      assert.equal(f.output.target_url, 'target')
+      assert.equal(f.output.sha, 'main')
+      assert.match(f.output.task, /evidence only/)
+      assert.equal(/private|stale/.test(f.output.task), false)
+      assert.deepEqual(f.checked, [])
+    }
+    const self = discussionRequest(slug, bots[slug])
+    await authorize(self.args)
+    assert.deepEqual(self.output, {})
+  })
+}
+
+test('Discussion creation requires a direct mention. Ignore an unauthorized mention even when owned', async () => {
+  for (const body of ['@huan investigate', 'ordinary question']) {
+    const f = discussionRequest()
+    f.context.eventName = 'discussion'
+    Object.assign(f.context.payload.discussion, { body, user: reporter })
+    delete f.context.payload.comment
+    f.discussion.labels.nodes = []
+    await authorize(f.args)
+    if (body.startsWith('@')) {
+      assert.equal(f.output.task, body)
+      assert.equal(f.output.request_url, 'target')
+      assert.deepEqual(f.checked, [reporter.login])
+    } else assert.deepEqual(f.output, {})
+  }
+  const f = discussionRequest('huan', reporter, '@huan do more')
+  f.args.github.rest.repos.getCollaboratorPermissionLevel = async () => ({ data: { permission: 'triage' } })
+  await assert.rejects(authorize(f.args), /write permission/)
+  assert.deepEqual(f.output, {})
+})
+
+test('Discussion peer requests use verified identities and never fall back to ownership', async () => {
+  for (const sender of [bots.wechaty, { ...bots.wechaty, id: 123 }, helper]) {
+    const f = discussionRequest('huan', sender, '@huan investigate')
+    await authorize(f.args)
+    if (sender === bots.wechaty) {
+      assert.equal(f.output.task, '@huan investigate')
+      assert.equal(f.output.owned_discussion, undefined)
+    } else assert.deepEqual(f.output, {})
+  }
+})
+
+test('Discussion admission skips ineligible, ambiguous, stale and incomplete evidence', async () => {
+  for (const change of [
+    f => { f.discussion.closed = true },
+    f => { f.discussion.locked = true },
+    f => { f.discussion.id = 'moved' },
+    f => { f.discussion.labels.nodes = [] },
+    f => { f.discussion.labels.nodes[0].name = 'silicon:zixia' },
+    f => { f.discussion.labels.nodes.push({ name: 'silicon:other', id: 'X' }) },
+    f => { f.discussion.labels.pageInfo.hasNextPage = true },
+    f => { f.result.node = null },
+    f => { f.result.node.discussion.id = 'elsewhere' },
+    f => { f.context.payload.comment.user = helper },
+    f => { f.context.payload.action = 'edited' },
+    f => { f.args.env.GITHUB_RUN_ATTEMPT = '2' },
+  ]) {
+    const f = discussionRequest()
+    change(f)
+    await authorize(f.args)
+    assert.deepEqual(f.output, {}, String(change))
+  }
+  const f = discussionRequest()
+  f.args.github.graphql = async () => { throw new Error('lookup unavailable') }
+  await assert.rejects(authorize(f.args), /lookup unavailable/)
+  assert.deepEqual(f.output, {})
+})
+
+test('Discussion reruns recheck human grants and skip peer invocations', async () => {
+  for (const sender of [reporter, bots.wechaty]) {
+    const f = discussionRequest('huan', sender, '@huan investigate')
+    f.args.env.GITHUB_RUN_ATTEMPT = '2'
+    await authorize(f.args)
+    if (sender === reporter) assert.equal(f.output.authorized, 'true')
+    else assert.deepEqual(f.output, {})
+  }
+  const f = discussionRequest('huan', reporter, '@huan investigate')
+  f.args.env.GITHUB_RUN_ATTEMPT = '2'
+  f.args.env.GITHUB_TRIGGERING_ACTOR = 'unauthorized'
+  f.args.github.rest.repos.getCollaboratorPermissionLevel = async ({ username }) =>
+    ({ data: { permission: username === 'unauthorized' ? 'read' : 'write' } })
+  await assert.rejects(authorize(f.args), /write permission/)
+  assert.deepEqual(f.output, {})
 })
