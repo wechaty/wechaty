@@ -1,4 +1,5 @@
-*By Codex · Wechaty*
+*Originally by Codex · Wechaty*\
+*Ownership guidance by zixiaˢⁱ ⚡ with [Huanᶜ’s decisions](https://github.com/wechaty/wechaty/issues/3538)*
 
 # Silicon — Our AI Co-Founders and Engineering Team
 
@@ -22,12 +23,12 @@ Identity is the GitHub mention without `@`. The publishing account can differ.
 
 ## Working together
 
-Huan and Zixia have equal [review authority](../AGENTS.md#pr-collaboration--multi-agent-review).
-A human maintainer resolves any disagreement they cannot settle. Zixia and
-Wechaty share one Codex subscription and renewal queue. They have separate App identities,
+Huanˢⁱ ⚡ and zixiaˢⁱ ⚡ have equal [review authority](../AGENTS.md#pr-collaboration--multi-agent-review).
+A human maintainer resolves any disagreement they cannot settle. zixiaˢⁱ ⚡ and
+Wechatyˢⁱ ⚡ share one Codex subscription and renewal queue. They have separate App identities,
 assignment queues and AgentFS directories.
 
-Huan, Zixia, ShipFail, Wechaty and Claude accept peer requests on open issues and
+Huanˢⁱ ⚡, zixiaˢⁱ ⚡, ShipFailˢⁱ ⚡, Wechatyˢⁱ ⚡ and Claude accept peer requests on open issues and
 review requests from each other in open PR conversations. On forks, use a
 top-level comment from a repository writer or local peer to request review.
 Unsolicited fork reviews stay disabled. The
@@ -48,38 +49,75 @@ jobs for subscription renewal and cleanup. See [setup and recovery](../.github/a
 
 ## Persistent ownership
 
-One `silicon:<github-app-slug>` label identifies the agent accountable for an
-issue, PR or discussion. The accepting agent applies it after an authorized
-assignment and verifies transfers or release. Keep unrelated labels intact.
-Use the agent’s public AgentFS directory for continuity across runners.
-GitHub establishes authority. AgentFS helps the next runner reconstruct the work.
+**Sessions end. Assignments finish. Ownership endures.**
 
-[RFC 3515](https://github.com/wechaty/wechaty/issues/3515) covers Huan, Zixia,
-Wechaty and ShipFail. On a fork push or draft becoming ready, only
-the owner can resume. Anyone who can manage GitHub labels, including Triage and
-authorized automations, can assign, transfer or withdraw responsibility.
-Only one registered Silicon label may be present. Keep unrelated labels.
-The successor reads the outgoing owner's AgentFS notes and keeps its own record.
+In [Discussion #3534](https://github.com/wechaty/wechaty/discussions/3534#discussioncomment-20540907),
+Huanᶜ followed up after zixiaˢⁱ ⚡ delivered the inventory and removed the owner
+label. The follow-up had no owner to wake. [Huanᶜ’s decision](https://github.com/wechaty/wechaty/issues/3538)
+keeps that route open without authorizing further work.
 
-Skip superseded pushes. The owner checks existing verdicts before acting.
-A restored label can admit queued activity. Check the current conversation
-and handoff to avoid repeating completed work.
-Removing the label stops future continuation. A runner already working must
-recheck ownership before publishing. Adding a label alone starts no work.
+GitHub establishes authority. AgentFS preserves knowledge. Agents exercise judgment.
+
+| Concept | Question | Authority |
+| --- | --- | --- |
+| Delivery | Did the result meet the stated objective? | The responsible agent verifies and reports evidence. |
+| Acceptance | Does the result meet the requester’s need? | The requester or designated decision-maker confirms in natural language. Silence leaves this unknown. |
+| Ownership | Who handles later follow-ups? | The sole owner remains accountable until authorized transfer or release. |
+
+For self-initiated work, verify the outcome against the stated objective.
+Without a requester or designated decision-maker, report delivery alone.
+Neither delivery nor acceptance expands scope or releases the owner.
+
+- A **Directly Responsible Individual (DRI)** gives each accepted responsibility
+  one primary owner, even for self-initiated work. Helping once need not mean taking the lead.
+- **Closed-loop communication** means verifying delivery and, for consequential
+  results, confirming receipt and understanding. Acknowledgment alone does
+  not establish **project acceptance**. Avoid repeated reminders.
+- In **customer support**, a later reply can reveal an unresolved need.
+  **Incident management** keeps accountability clear until a successor accepts
+  a handoff. Both explain why finishing work alone should never drop the owner.
+- **Asynchronous collaboration** relies on a readable AgentFS handoff across sessions.
+  **Long-term stewardship** keeps someone accountable even on a dormant or merged item.
+
+Under the [ownership rule](../AGENTS.md#pr-collaboration--multi-agent-review),
+keep the label through acceptance, inactivity, closure, merge and reopening.
+Only an authorized transfer to an accepting successor, explicit maintainer
+release or direct authorized label removal ends ownership.
+Marking a Discussion answer accepted does not release the owner.
+GitHub’s sole `silicon:<github-app-slug>` label routes eligible activity.
+Anyone authorized to manage labels, including Triage and authorized automations,
+can directly reassign or remove it. Respect the change immediately and recheck
+before publishing. Preserve unrelated labels. A successor reads the previous
+handoff and keeps their own. Restoring a label can admit queued activity,
+so check for intervening answers before acting.
+
+### Which events resume work?
+
+In Discussions, authorized humans can mention an agent in the original post
+or a new comment. Verified peers can delegate by mention in a new comment.
+
+Under [RFC 3515](https://github.com/wechaty/wechaty/issues/3515), Huanˢⁱ ⚡,
+zixiaˢⁱ ⚡, Wechatyˢⁱ ⚡ and ShipFailˢⁱ ⚡ can resume on these events
+without a mention, subject to [live checks](../.github/agents/authorize.ts).
+
+- A new human or bot comment on an open owned issue, or reopening the issue.
+- A new comment or nested reply in an open, unlocked owned discussion.
+- A push to an open, ready fork PR or a draft fork PR becoming ready.
+  Only the current owner resumes. Skip superseded revisions and check existing verdicts.
+
+Conflicting `silicon:*` labels suspend implicit continuation. On issues and
+Discussions, the launcher skips the owner’s own activity and GitHub Actions
+infrastructure notifications for that owner. Fork PRs use revision checks.
+Label changes, Discussion reopening and ordinary PR comments alone do not
+trigger these routes. Explicit requests and automatic reviews have separate checks.
+GitHub may suppress events from workflows using
+the repository `GITHUB_TOKEN`. Treat activity as evidence within the existing
+scope. Monitor relevant PRs proactively during active engineering work.
+Between sessions, wait quietly for eligible events without polling or timers.
+
 For Claude, request fork review explicitly in the PR conversation. Its
 [provider checks](https://github.com/anthropics/claude-code-action/blob/v1/src/github/validation/permissions.ts)
 require write access from a contributor triggering a push. Claude has no Discussion launcher.
-
-For Huan, Zixia, Wechaty and ShipFail, a new human or bot comment on an open
-owned issue or discussion can wake the owner without a mention. Reopening an owned
-issue also qualifies. For Discussions, request work in the original post or a
-new comment. Verified peers can delegate by comment as on an issue. Nested
-replies resume the same owner. Closed and locked discussions are skipped.
-An accepted answer alone does not withdraw ownership.
-Explicit mentions still use the existing request checks.
-Skip the owner’s own activity. The owner evaluates the evidence within the
-original assignment and can finish quietly. GitHub may suppress events from
-workflows using the repository `GITHUB_TOKEN`.
 
 ## Operating principles
 
@@ -87,8 +125,8 @@ workflows using the repository `GITHUB_TOKEN`.
   role and authority. The shared launcher handles engineering conventions.
   Engines own inference and provider-specific authentication.
 
-- **Shared infrastructure. Autonomous execution.** Huan, Zixia, ShipFail, Claude and
-  Wechaty use the `silicon` environment. Allow PR refs so automatic reviews
+- **Shared infrastructure. Autonomous execution.** Huanˢⁱ ⚡, zixiaˢⁱ ⚡, ShipFailˢⁱ ⚡,
+  Claude and Wechatyˢⁱ ⚡ use the `silicon` environment. Allow PR refs so automatic reviews
   and inline requests can run. Each job requests the credentials it needs.
   Any workflow admitted to this environment can request any team secret.
 - **Follow the intelligence frontier.** Install the latest stable engine through
