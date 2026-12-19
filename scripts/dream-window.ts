@@ -48,12 +48,20 @@ export function rehearse(now: Date, snapshot: Snapshot) {
   })
 }
 
-if (import.meta.main) {
+/** A parseable instant can still be a different calendar day (for example February 30). */
+export async function preview(time: string | undefined) {
+  const now = new Date(time ?? '')
+  if (!time || time.startsWith('0000') || !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/.test(time)
+      || !Number.isFinite(now.getTime()) || now.toISOString() !== time.slice(0, -1) + '.000Z') {
+    // The standalone Deno URL has no import map. Node uses the workspace lockfile.
+    const { Code, GError } = await import('Deno' in globalThis ? 'npm:gerror@2.5.0' : 'gerror')
+    throw new GError('Expected a valid UTC instant in YYYY-MM-DDTHH:mm:ssZ format', { code: Code.InvalidArgument })
+  }
   // All inputs here are synthetic. Never inspect real accounts or consume a memory queue.
-  const time = argv[2]
-  if (!time || !time.endsWith('Z')) throw new Error('Supply a UTC timestamp ending in Z')
-  console.log(JSON.stringify(rehearse(new Date(time), {
+  return rehearse(now, {
     stopped: false, remainingTokens: 20000, perRunTokens: 10000, seconds: 60, slots: 2,
     eligible: new Set(owners), pending: new Set(owners), seen: new Set(), busy: new Set(),
-  })))
+  })
 }
+
+if (import.meta.main) console.log(JSON.stringify(await preview(argv[2])))

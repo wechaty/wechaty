@@ -14,11 +14,15 @@ deno run --no-config --no-prompt "$URL" 2026-01-05T11:00:00Z
 deno run --no-config --no-prompt "$URL" 2026-07-05T10:00:00Z
 ```
 
+Supply a real UTC date with whole seconds in `YYYY-MM-DDTHH:mm:ssZ` format.
+Missing, malformed and impossible dates fail with `InvalidArgument` before output.
 Both instants are 03:00 in Los Angeles. Rehearse a one-hour grace window.
 A missed day creates no catch-up backlog. The per-repository key combines
 the Pacific calendar date and registered owner. Simulated candidates take
-one slot and one full token reservation. The deterministic roster order
-is for reproducible tests only. Never use it as a production priority queue.
+one slot and one full token reservation. A nonpositive configured cap
+rejects the budget. Exhausting a valid slot allocation defers later candidates.
+The deterministic roster order is for reproducible tests only.
+Never use it as a production priority queue.
 
 ## Before considering a pilot
 

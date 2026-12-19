@@ -1,7 +1,7 @@
 /** Exercise local days and resource limits deterministically with no vendor access. */
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { rehearse } from './dream-window.ts'
+import { preview, rehearse } from './dream-window.ts'
 
 const selected = new Set(['huan', 'claude', 'unregistered'])
 const state = {
@@ -47,7 +47,20 @@ test('distinguish a deferred candidate from a rejected snapshot', () => {
   assert.equal(reason({ eligible: new Set() }), 'unverified boundary')
   assert.equal(reason({ pending: new Set() }), 'no work')
   assert.equal(reason({ slots: 1 }), 'defer')
+  assert.equal(reason({ slots: 0 }), 'budget')
   assert.equal(reason({ slots: 0, seconds: 0 }), 'budget')
   assert.equal(reason({ slots: 0, remainingTokens: Number.NaN }), 'budget')
   assert.equal(reason({ busy: new Set(['claude']) }), 'defer')
+})
+
+
+test('CLI rejects malformed and normalized times before returning any rows', async () => {
+  for (const input of [undefined, '', 'badZ', '2026-02-30T11:00:00Z', '2026-01-05T24:00:00Z', '2026-07-05T10:00:00']) {
+    await assert.rejects(preview(input), { code: 3 }) // google.rpc.Code.INVALID_ARGUMENT
+  }
+  for (const input of ['2026-01-05T11:00:00Z', '2026-07-05T10:00:00Z', '2028-02-29T11:00:00Z']) {
+    const rows = await preview(input)
+    assert.equal(rows.filter(row => row.reason === 'dry run').length, 2)
+    assert.ok(rows.every(row => row.key.startsWith(input.slice(0, 10) + '/')))
+  }
 })
