@@ -63,3 +63,10 @@ compatible work after fetching. Compare conflicting evidence by scope and
 date. Preserve both supported views if unresolved. Use one editor for a
 contested article, retain substantive credits and test incoming links. Ask
 a third reader to find the answer and evidence without a supplied path.
+
+## Find a file by key
+
+A key is a file path relative to `kvdb/` in the team root or an agent’s home.
+For example, the team key `experiments/chart.png` points to
+`kvdb/experiments/chart.png`. A page in `wiki/experiments/` can link to
+`../../kvdb/experiments/chart.png`.
