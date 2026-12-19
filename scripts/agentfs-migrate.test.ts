@@ -79,3 +79,16 @@ test('a personal Markdown value stays byte-exact during repeat migration', () =>
     assert.ok(existsSync(join(root, 'kvdb/README.md')))
   } finally { rmSync(root, { recursive: true, force: true }) }
 })
+
+test('a partially migrated personal index moves its team link', () => {
+  const root = fixture()
+  try {
+    mkdirSync(join(root, 'agents'))
+    mkdirSync(join(root, 'agents/zixia/wiki'), { recursive: true })
+    const page = join(root, 'agents/zixia/wiki/README.md')
+    writeFileSync(page, '[Team](../../../shared/README.md)')
+    migrate(root)
+    migrate(root)
+    assert.equal(readFileSync(page, 'utf8'), '[Team](../../../wiki/README.md)')
+  } finally { rmSync(root, { recursive: true, force: true }) }
+})

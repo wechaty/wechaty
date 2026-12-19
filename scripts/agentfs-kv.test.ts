@@ -39,7 +39,7 @@ test('a fresh Git clone reads the published bytes after a later local edit', () 
   const root = mkdtempSync(join(tmpdir(), 'store-'))
   const source = join(root, 'source')
   const reader = join(root, 'reader')
-  const git = (...args: string[]) => execFileSync('git', args, { cwd: source, timeout: 10000, stdio: 'ignore' })
+  const git = (...args: string[]) => execFileSync('git', args, { cwd: source, env: { GIT_CONFIG_NOSYSTEM: '1' }, timeout: 10000, stdio: 'ignore' })
   try {
     mkdirSync(source)
     git('init')
