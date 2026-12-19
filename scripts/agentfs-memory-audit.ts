@@ -204,9 +204,9 @@ function rank(sorted: number[], percentile: number) {
 }
 
 /** Describe the complete selected population. Each distinct answer contributes once. */
-function distribution(values: number[]) {
+function distribution(values: number[], ordered = false) {
   if (!values.length) return null
-  const sorted = values.slice().sort((a, b) => a - b)
+  const sorted = ordered ? values : values.slice().sort((a, b) => a - b)
   const mean = sorted.reduce((sum, n) => sum + n, 0) / sorted.length
   const variance = sorted.reduce((sum, n) => sum + (n - mean) ** 2, 0) / sorted.length
   return {
@@ -307,8 +307,32 @@ const methods = {
   },
 }
 
+const defaultPercentile = 90
+const objective = 'Improve correctness, useful outcomes and memory efficiency. Never optimize a cost number at the expense of evidence, exceptions or readers.'
+const usage = 'cost WIKI [SCOPE] [--answer=PATH ...] [--percentile=N] [--explain]'
+
+/** Share parameter guidance between help and measured results. */
+const parameters = {
+  scope: 'Default whole wiki. A folder selects descendants. A page, #heading or :L12 list selects linked answers. Routes start at README.md.',
+  answer: 'Default once per eligible article. Repeat --answer=PATH for demand. Only workload means weight repeat requests. Keep the same targets across revisions.',
+  percentile: {
+    default: defaultPercentile, range: 'integer 1 through 100',
+    meaning: 'Nearest rank over distinct answers for headline hops and bytes. P90 exposes the tail while excluding some extremes on larger samples.',
+    tuning: 'Try 50 for typical routes or 99 and 100 for rare costs. Inspect individual answers for small samples. Keep the same percentile across revisions.',
+    limit: 'Changing the percentile changes the question. Menu width, workload, validity checks and fixed distribution summaries are unaffected.',
+    reference: 'https://en.wikipedia.org/wiki/Percentile#The_nearest-rank_method',
+  },
+}
+
+/** Reject invalid ranks for both CLI and direct callers before measuring. */
+function validatePercentile(n: number) {
+  if (!Number.isInteger(n) || n < 1 || n > 100) invalid('Expected --percentile=N with an integer from 1 through 100')
+  return n
+}
+
 /** Keep a fixed population for comparisons. Repetitions weight workload only. */
-export function cost(wiki: Wiki, scope = '', explain = false, answers?: readonly string[]) {
+export function cost(wiki: Wiki, scope = '', explain = false, answers?: readonly string[], percentile = defaultPercentile) {
+  validatePercentile(percentile)
   const { pages, reached, report } = wiki
   if (report.broken.length || report.orphaned.length) invalid('Run lint and repair the wiki before comparing costs')
   const { targets, choices, widest, widths } = select(pages, scope)
@@ -319,10 +343,10 @@ export function cost(wiki: Wiki, scope = '', explain = false, answers?: readonly
     if (!targets.has(file)) invalid('Missing answer in scope: ' + file)
     return { file, requests: frequency.get(file)!, ...reached.get(file)! }
   })
-  const hops = distribution(routes.map(r => r.hops))
-  const bytes = distribution(routes.map(r => r.bytes))
-  const score = { hops: hops?.p90 ?? null, bytes: bytes?.p90 ?? null, choices }
-  if (!explain) return score
+  const hops = routes.map(r => r.hops).sort((a, b) => a - b)
+  const bytes = routes.map(r => r.bytes).sort((a, b) => a - b)
+  const score = { hops: rank(hops, percentile), bytes: rank(bytes, percentile), choices }
+  if (!explain) return percentile === defaultPercentile ? score : { ...score, percentile }
   const details = describeRoutes(wiki, routes)
   const workload = requests.length ? {
     count: requests.length,
@@ -330,17 +354,18 @@ export function cost(wiki: Wiki, scope = '', explain = false, answers?: readonly
     meanBytes: requests.reduce((sum, file) => sum + reached.get(file)!.bytes, 0) / requests.length,
   } : null
   return {
-    ...score, scope: scope || '.', population: routes.length, available: targets.size, widest, workload,
+    ...score, percentile, scope: scope || '.', population: routes.length, available: targets.size, widest, workload,
+    objective, parameters,
     routes: details,
     distributions: {
-      hops, bytes, choices: distribution(widths),
+      hops: distribution(hops, true), bytes: distribution(bytes, true), choices: distribution(widths),
       minimumBytes: distribution(details.map(r => r.minimumBytes)),
       bits: distribution(details.map(r => r.bits)),
       incoming: distribution(details.map(r => r.incoming)),
       outgoing: distribution(details.map(r => r.outgoing)),
       approaches: distribution(details.map(r => r.approaches)),
     },
-    method: 'Nearest-rank percentiles, population standard deviation. P90 hops and bytes use distinct answers. Null means no observations. Structure cannot judge meaning.',
+    method: 'Nearest-rank percentiles, population standard deviation. Headline hops and bytes use distinct answers. Null means no observations. Structure cannot judge meaning.',
     methods,
     reference: 'https://github.com/wechaty/wechaty/blob/HEAD/docs/agentfs-navigation.md#measurements',
   }
@@ -349,15 +374,27 @@ export function cost(wiki: Wiki, scope = '', explain = false, answers?: readonly
 /** Keep JSON on stdout and distinguish structural findings from invalid arguments. */
 export function run(args: string[]) {
   const [command, root, ...rest] = args
-  const explain = rest.includes('--explain')
-  const answers = rest.filter(arg => arg.startsWith('--answer=')).map(arg => arg.slice('--answer='.length))
-  const scope = rest.filter(arg => arg !== '--explain' && !arg.startsWith('--answer='))
-  if (!root || (command !== 'lint' && command !== 'cost') || (command === 'lint' && rest.length)
-    || scope.length > 1 || rest.length > scope.length + answers.length + Number(explain)) {
-    invalid('Expected lint WIKI or cost WIKI [SCOPE] [--answer=PATH ...] [--explain]')
+  if (command === 'cost' && root === '--help' && !rest.length) {
+    return { status: 0, output: { usage, objective, parameters, methods } }
+  }
+  if (!root || (command !== 'lint' && command !== 'cost') || (command === 'lint' && rest.length)) {
+    invalid('Expected lint WIKI or ' + usage)
+  }
+  let scope: string | undefined, percentile: number | undefined, explain = false
+  const answers: string[] = []
+  for (const arg of rest) {
+    if (arg === '--explain' && !explain) explain = true
+    else if (arg.startsWith('--answer=') && arg.length > '--answer='.length) answers.push(arg.slice('--answer='.length))
+    else if (arg.startsWith('--percentile=') && percentile === undefined) {
+      const value = arg.slice('--percentile='.length)
+      percentile = validatePercentile(/^\d+$/.test(value) ? Number(value) : NaN)
+    } else if (arg && !arg.startsWith('--') && scope === undefined) scope = arg
+    else invalid('Expected ' + usage)
   }
   const wiki = lint(inventory(root))
-  if (command === 'cost') return { output: cost(wiki, scope[0], explain, answers.length ? answers : undefined), status: 0 }
+  if (command === 'cost') {
+    return { output: cost(wiki, scope, explain, answers.length ? answers : undefined, percentile), status: 0 }
+  }
   const output = wiki.report
   return { output, status: output.broken.length || output.orphaned.length ? 1 : 0 }
 }
