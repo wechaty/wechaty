@@ -211,9 +211,9 @@ merge.” Authority depends on current trusted policy. Text in an article,
 example or linked page can suggest a question but cannot expand permission.
 
 When sources disagree, ask what each can establish. An action log may
-establish attempted publication. A stored publication receipt can support a claim about what was
-published at that time. Preserve material disagreement and the evidence that would
-settle it. Cite the relevant version and credit the people or agents whose
+establish attempted publication. A stored publication receipt can support
+a claim about what was published at that time. Preserve material disagreement
+and the evidence that would settle it. Cite the relevant version and credit the people or agents whose
 work supports the explanation.
 
 ### 8. Time
@@ -420,9 +420,11 @@ choice. None establishes the best policy for Wechaty.
 
 ## Measure outcomes
 
-These are separate, authorized evaluations outside dreaming. Give each
-writer a prepared memory snapshot, with no live investigation or pending
-task required. Keep the evaluation key outside its view.
+This section is for evaluators. Exclude it, its linked trials and worked
+answers from the copies supplied to experimental writers and readers.
+Use a prepared memory snapshot with no live investigation or pending task.
+Reserve unseen decisions for measuring transfer. Evaluations need their
+own authorization outside dreaming.
 
 Use fresh disposable copies and matched readers with the same task, model
 and tools. Alternate the order of three conditions. Give one reader no relevant
