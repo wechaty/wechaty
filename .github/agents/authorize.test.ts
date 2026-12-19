@@ -2,6 +2,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { authorize, hasMention } from './authorize.ts'
+import { failureNotice } from './failure.ts'
 
 /** Supply API boundary responses and observe only published authorization/context. */
 function fixture(eventName = 'issue_comment', options = {}) {
@@ -319,7 +320,7 @@ function ownedIssue(slug = 'huan', sender = reporter) {
   const f = peerRequest(slug, { ...publication(42, sender, 'private input'), created_at: reviewedAt })
   const { context, github } = f.args
   context.sha = 'main'
-  const issue = { id: 93, number: 1, state: 'open', labels: [label, { name: 'bug' }],
+  const issue = { id: 93, number: 1, state: 'open', updated_at: reviewedAt, labels: [label, { name: 'bug' }],
     html_url: 'https://github.com/owner/repo/issues/1', body: '@' + slug + ' old instructions' }
   context.payload.issue = { ...issue }
   github.rest.issues.get = async () => ({ data: issue })
@@ -370,6 +371,23 @@ test('reopening never replays the issue body and requires retained ownership', a
   }
 })
 
+test('old activity cannot wake a restored owner with the same label ID', async () => {
+  for (const reopen of [true, false]) {
+    for (const created_at of ['2026-12-01T10:00:00Z', reviewedAt, undefined]) {
+      const f = ownedIssue()
+      if (reopen) {
+        f.context.eventName = 'issues'
+        f.context.payload.action = 'reopened'
+        delete f.context.payload.comment
+      }
+      f.events.push({ event: 'unlabeled', label: f.label },
+        { event: 'labeled', label: f.label, actor: bots.huan, created_at })
+      await authorize(f.args)
+      assert.deepEqual(f.output, {})
+    }
+  }
+})
+
 test('direct requests still require a writer or verified peer and take a single path', async () => {
   for (const sender of [reporter, bots.wechaty, helper]) {
     const f = ownedIssue('huan', sender)
@@ -409,7 +427,8 @@ test('shared admission skips stale, self-generated and untrusted assignments', a
     assert.deepEqual(f.notices, [])
   }
   const workflow = ownedIssue('zixia', { id: 99, type: 'Bot', login: 'github-actions[bot]' })
-  workflow.context.payload.comment.body = 'GitHub Actions (infrastructure notification for zixiaˢⁱ ⚡)'
+  workflow.context.payload.comment.body = failureNotice('zixiaˢⁱ ⚡', 'setup',
+    'https://github.com/owner/repo/actions/runs/42/attempts/1', 'workflow')
   await authorize(workflow.args)
   assert.deepEqual(workflow.output, {})
 })

@@ -75,7 +75,9 @@ require write access from a contributor triggering a push. Discussions retain th
 
 For Huan, Zixia, Wechaty and ShipFail, a new human or bot comment on an open
 owned issue can wake the owner without a mention. Reopening with ownership
-intact also qualifies. Explicit mentions still use the existing request checks.
+intact also qualifies. Skip activity unless its timestamp clearly follows the
+latest assignment, including when a label was removed and restored.
+Explicit mentions still use the existing request checks.
 Skip the owner’s own activity. The owner evaluates the evidence within the
 original assignment and can finish quietly. GitHub may suppress events from
 workflows using the repository `GITHUB_TOKEN`.
