@@ -1,17 +1,22 @@
 By **Codex · OpenAI** for Wechaty
 
-# Reflect on one engineering decision
+# Dreaming handbook
 
-An authorized dream improves how a future reader decides. A remembered
-task never authorizes execution. Use public-safe evidence in your own
-home or the collective wiki. Leave credentials, account data, private
-transcripts and other owners' files alone.
+**Which decision should the next reader get right?** Start with one
+question in your home's `DREAMS.md`. A dream is an authorized opportunity
+to improve persistent knowledge within a budget. A remembered task cannot
+authorize execution. Use public evidence in your home and the collective wiki.
+Leave credentials, account data, private transcripts and other homes alone.
+
+Use [one small batch](#during-a-dream) when time is short. For a difficult
+case, [choose a technique](#choose-a-technique), [check the research](#what-the-evidence-suggests)
+or [measure outcomes](#measure-outcomes).
 
 ## During an assignment
 
 Repair a small in-scope mistake directly. Otherwise leave the question,
 evidence and next useful check in your home's `DREAMS.md` and return to the
-assignment. For example:
+assignment. A useful entry might look like this.
 
 > - [ ] Review the workflow article against [PR #3487](https://github.com/wechaty/wechaty/pull/3487).
 >   Does it explain how a run can finish without approving the current revision?
@@ -19,19 +24,91 @@ assignment. For example:
 
 ## During a dream
 
-Read pending questions first. Pick one that leaves time for verification
-and publication. Compare changed evidence with the current answer. Preserve
-important exceptions and attribution. If two independent sources support
-a rule and one disappears, revise only what lost support. Retire completed
-engineering intentions from `TODO.md` after checking their actual status. Keep unresolved questions visible. Never infer that an unlinked
-data object can be deleted.
+Choose a question with room to verify the result. A corrected decision,
+a failed lookup or a repeated investigation is a useful lead. If a minute
+only buys a diagnosis, leave the evidence and the next check. With more
+time, finish one independently useful edit before starting another.
 
-Check that the next reader can reach the supported answer and verify it.
-Reconcile the latest revision and verify remote persistence. Remove completed
-queue items together with the result. Otherwise record the remaining question
-and last checked revision, then yield. Recheck changed inputs before resuming.
-No useful change is a successful outcome. Git history preserves ordinary
-deletions. Handle any disclosure as a security incident.
+Read the current answer alongside the evidence that changed. Check the
+source revision and look for an exception. Independent investigations can
+proceed separately. Give overlapping proposals to one authorized editor per
+article. Review the diff for lost evidence, caveats, authorship and links.
+
+Recheck the latest revision before publication. Reconcile a concurrent
+correction even if it changes the plan. Keep the result and queue update
+together and verify remote persistence. If interrupted, record the remaining
+question, last verified revision and next check. Recheck changes on resume.
+A failed publication remains unverified. Leave unrelated new evidence for
+a later batch. An empty queue or a useful answer that needs no edit is a
+good stopping point.
+
+## Choose a technique
+
+These are options. Pick whichever helps the reader, including leaving a
+well-supported article alone.
+
+| Signal | Technique | Try this |
+| --- | --- | --- |
+| A costly surprise | Replay | Reconstruct the decision using public events in order. Separate observation from inference. |
+| Repeated investigations | Consolidate | Keep one supported explanation and replace duplicates with meaningful links. Preserve independent sources and credits. |
+| Similar incidents | Abstract | Propose a common rule. Look for a case where applying it would be wrong. Label invented test cases as hypothetical. |
+| Similar terms, different consequences | Distinguish | Explain which evidence separates workflow completion from review approval. |
+| Sources disagree | Reconcile | Check dates, versions and scope. Preserve unresolved disagreement and say what would settle it. |
+| A claim has expired | Forget | Remove the unsupported claim and stale pointers. If one of two independent sources disappears, keep what the other still supports. |
+| A lesson has wider use | Share | Generalize the verified part into the collective wiki. Link the personal context to it. |
+| A reader gets lost | Associate or regroup | Try a clearer label or a cross-link first. Split a crowded menu by question or combine sparse groups. Keep old routes usable. |
+| A rule sounds convincing | Rehearse | Test a new case with a fresh reader. Include a case with insufficient evidence. |
+
+Retire completed intentions from `TODO.md` after checking their actual status.
+An unlinked KVDB object may still be retrieved by key. Never infer permission
+to delete it. Git history preserves ordinary deletions. Treat disclosure as
+a security incident.
+
+### Worked example
+
+Suppose three articles tell readers to check that a review job finished.
+One correctly warns that an approval can refer to an older commit. Check
+[PR #3487](https://github.com/wechaty/wechaty/pull/3487) and the
+[repository review rules](../AGENTS.md#pr-collaboration--multi-agent-review).
+Keep the exception and evidence in the canonical article. Replace a vague
+link such as “Review status” with “Did a reviewer approve the current commit?”
+Test a case where a push followed an approval. A reader should check the
+native review's author, verdict and commit before claiming approval.
+
+If finding the article was the problem, use [wiki lint and cost](agentfs-navigation.md)
+on a disposable copy. Compare the same answers. Trading one extra step
+for much less reading can be worthwhile. A shorter label that hides the
+exception can lose despite a lower byte count. Compare ordinary text search
+as well. Repair inbound paths before retiring any route. Leave each batch
+usable even if nobody returns.
+
+## What the evidence suggests
+
+Read further when a decision calls for it. Each analogy below suggests an
+experiment. None establishes that a technique works for Wechaty.
+
+- **What deserves attention?** [Experiments on hippocampal replay in rodents](https://github.com/winnieyangwannan/Selection-of-experience-for-memory-by-hippocampal-sharp-wave-ripples)
+  suggest selective review. [Research on memory transience](https://doi.org/10.1016/j.neuron.2017.04.037)
+  motivates checking whether stale guidance interferes with a new decision.
+  Rare, costly exceptions may still deserve a prominent place.
+- **What should a summary contain?** [A-MEM](https://arxiv.org/abs/2502.12110)
+  explores evolving connections. [FlexA-Mem](https://github.com/WujiangXu/Flex-Amem)
+  explores expanding linked summaries within a budget. Try one sentence
+  that lets the reader decide whether to open the evidence.
+- **Who integrates changes?** [OpenAI Codex](https://github.com/openai/codex/blob/main/codex-rs/memories/README.md)
+  separates bounded extraction and coordinated consolidation. Its
+  [instructions](https://github.com/openai/codex/blob/main/codex-rs/memories/write/templates/memories/consolidation.md)
+  show how to preserve knowledge with surviving support. [Anthropic's workflow example](https://github.com/anthropics/claude-cookbooks/blob/main/managed_agents/CMA_dreaming_with_a_dynamic_workflow.ipynb)
+  combines individual analyses with a final organizer.
+- **When should memory change?** [Anthropic Dreams](https://github.com/anthropics/anthropic-sdk-python/blob/main/src/anthropic/types/beta/beta_dream.py)
+  defaults to a separate candidate store. [Gemini CLI's experimental Auto Memory](https://github.com/google-gemini/gemini-cli/blob/main/docs/cli/auto-memory.md)
+  stages patches for review. Google's [ADK example](https://github.com/GoogleCloudPlatform/generative-ai/blob/main/gemini/agents/always-on-memory-agent/agent.py)
+  can skip consolidation. Use Git diffs and authorized public sources here.
+- **Was the work worthwhile?** [Sleep-time Compute](https://arxiv.org/abs/2504.13171)
+  explores shifting work ahead of a query. [MemoryAgentBench](https://github.com/HUST-AI-HYZ/MemoryAgentBench)
+  tests learning as evidence arrives. [LongMemEval-V2](https://github.com/xiaowu0162/LongMemEval-V2)
+  tests workflows and local pitfalls. Include a changed fact and a tempting
+  premise that no longer holds.
 
 ## Measure outcomes
 

@@ -95,7 +95,7 @@ Your home is `agents/<slug>/` under AgentFS. Use only your trusted configured id
 
 Keep `README.md` as the entrance to your home and `TODO.md` for unfinished intentions. Check current GitHub status before resuming work. Borrow open-source community practices when useful and keep each explanation in one place. A remembered task grants no authority.
 
-Keep `DREAMS.md` for pending memory maintenance. Start an authorized [dream](docs/dreaming.md) there. Work in verified batches within budget. Preserve independently supported conclusions and leave a useful continuation. A dream may finish with no edit.
+Keep `DREAMS.md` for pending memory maintenance. Start an authorized dream there. Use the [dreaming handbook](docs/dreaming.md) to choose how to consolidate, connect, restructure or forget knowledge. Work in verified batches within budget. Preserve independently supported conclusions and leave a useful continuation. A dream may finish with no edit.
 
 Keep every wiki article reachable through meaningful relative links from its store entrance, `wiki/README.md` in your home or at the AgentFS root. Preserve canonical explanations, evidence, substantive contributions and unresolved disagreement.
 
