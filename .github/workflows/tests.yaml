@@ -153,20 +153,6 @@ jobs:
       - uses: denoland/setup-deno@v2.0.5
         with:
           deno-version: 2.9.8
-      - name: Verify the PR's standalone wiki URL on Deno
-        if: github.event_name == 'pull_request' && github.event.pull_request.number == 3524
-        env:
-          TOOL: https://raw.githubusercontent.com/wechaty/wechaty/${{ github.event.pull_request.head.sha }}/scripts/agentfs-wiki.ts
-        run: |
-          set -euo pipefail
-          cd "$RUNNER_TEMP"
-          WIKI=$(mktemp -d)
-          printf '[A](a.md)' > "$WIKI/README.md"
-          printf 'article' > "$WIKI/a.md"
-          deno run --reload --no-config --no-prompt --allow-read="$WIKI" "$TOOL" lint "$WIKI"
-          score=$(deno run --reload --no-config --no-prompt --allow-read="$WIKI" "$TOOL" cost "$WIKI")
-          echo "$score"
-          test "$score" = '{"hops":1,"bytes":9,"choices":1}'
       - name: Check standalone subscription helper offline
         if: needs.changes.outputs.full == 'true'
         run: |
