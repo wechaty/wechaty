@@ -8,7 +8,7 @@ on:
         type: string
         required: true
       dreaming:
-        description: Isolated manual Wechaty experiment
+        description: One manual Wechaty smoke test
         type: boolean
         default: false
 permissions:
@@ -47,7 +47,7 @@ jobs:
         env:
           SLUG: ${{ inputs.slug }}
           INPUT_NUMBER: ${{ inputs.dreaming && '3512' || github.event.inputs.number }}
-          INPUT_TASK: ${{ inputs.dreaming && 'Isolated memory pilot' || github.event.inputs.task }}
+          INPUT_TASK: ${{ inputs.dreaming && 'Isolated dreaming smoke test' || github.event.inputs.task }}
           INPUT_MODE: ${{ github.event.inputs.mode }}
         with:
           script: |
@@ -223,7 +223,7 @@ jobs:
       contents: read
     runs-on: ubuntu-latest
     environment: silicon
-    timeout-minutes: 25
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v5
         with:
@@ -245,23 +245,15 @@ jobs:
             const { data: blob } = await github.rest.git.getBlob({ ...context.repo, file_sha: approvedPolicy })
             if (blob.encoding !== 'base64' || blob.sha !== approvedPolicy) throw new Error('Missing AgentFS rules')
             core.setOutput('rules', Buffer.from(blob.content, 'base64').toString('utf8'))
-      - name: Evaluate one synthetic snapshot without tools
+      - name: Run one synthetic dream and discard the answer
         env:
           HANDOFF: ${{ secrets[format('CODEX_ACCESS_{0}_{1}', github.run_id, github.run_attempt)] }}
           RULES: ${{ steps.policy.outputs.rules }}
         run: |
-          timeout --kill-after=10s 20m deno run --no-config --cached-only --no-prompt \
-            --allow-env=HANDOFF,RULES,GITHUB_RUN_ID,GITHUB_RUN_ATTEMPT,GITHUB_SHA \
+          deno run --no-config --cached-only --no-prompt \
+            --allow-env=HANDOFF,RULES,GITHUB_RUN_ID,GITHUB_RUN_ATTEMPT \
             --allow-read=docs/dreaming.md --allow-net=api.openai.com:443 \
-            .github/agents/dream.ts > "$RUNNER_TEMP/dream.jsonl"
-      - name: Save observations, including partial trials
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: wechaty-dream-${{ github.run_id }}
-          path: ${{ runner.temp }}/dream.jsonl
-          if-no-files-found: error
-          retention-days: 7
+            .github/agents/dream.ts
 
   cleanup:
     needs: [admit, renew, execute, dream]

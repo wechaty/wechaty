@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs'
 import { constants, runInNewContext } from 'node:vm'
 import { test } from 'node:test'
 import { load } from 'js-yaml'
+import { smoke } from '../../agents/dream.ts'
 import { identity, registry, resolveAgent, verifyMetadata } from '../../agents/registry.ts'
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8')
@@ -292,12 +293,12 @@ test('both Claude modes append the captured AgentFS policy', () => {
   }
 })
 
-test('only a confirmed manual Wechaty run can enter the tool-free pilot', () => {
+test('only a confirmed manual Wechaty run can enter the tool-free smoke test', () => {
   const file = load(read('../../workflows/agentfs-dream.yml'))
   assert.deepEqual(Object.keys(file.on), ['workflow_dispatch'])
   assert.equal(file.on.workflow_dispatch.inputs.confirm.default, false)
-  assert.deepEqual(file.jobs.trial.with, { slug: 'wechaty', dreaming: true })
-  assert.equal(file.jobs.trial.uses, './.github/workflows/silicon-codex.yml')
+  assert.deepEqual(file.jobs.smoke.with, { slug: 'wechaty', dreaming: true })
+  assert.equal(file.jobs.smoke.uses, './.github/workflows/silicon-codex.yml')
   assert.equal(codex.on.workflow_call.inputs.dreaming.default, false)
   const { admit, renew, execute, notify, dream } = codex.jobs
   assert.match(admit.if, /inputs.slug == 'wechaty'/)
@@ -316,5 +317,37 @@ test('only a confirmed manual Wechaty run can enter the tool-free pilot', () => 
   assert.match(run.env.HANDOFF, /CODEX_ACCESS_.*github.run_id, github.run_attempt/)
   assert.match(run.run, /--allow-net=api.openai.com:443/)
   assert.match(run.run, /--no-prompt/)
-  assert.equal(dream.steps.at(-1).if, 'always()')
+  assert.equal(dream['timeout-minutes'], 5)
+  assert.equal(dream.steps.at(-1), run)
+  assert.doesNotMatch(JSON.stringify(dream), /upload-artifact|RUNNER_TEMP|jsonl/)
+  assert.match(file.jobs.smoke.if, /inputs.confirm/)
+})
+
+test('one bounded Wechaty generation returns no payload and never retries', async () => {
+  const guide = read('../../../docs/dreaming.md')
+  const env = {
+    HANDOFF: JSON.stringify({ run: '42', attempt: '1', expires: Date.now() + 600_000, access: 'fake' }),
+    RULES: 'trusted test policy', GITHUB_RUN_ID: '42', GITHUB_RUN_ATTEMPT: '1',
+  }
+  const valid = 'data: ' + JSON.stringify({ type: 'response.completed', response: {
+    status: 'completed', usage: { input_tokens: 90, output_tokens: 10, total_tokens: 100 },
+    output: [{ type: 'message', status: 'completed', role: 'assistant', content: [{ type: 'output_text', text: 'discard me' }] }],
+  } })
+  for (const stream of [valid, '', valid.replace('discard me', ' '), valid.replace('100', '101'), valid + '\n' + valid]) {
+    const calls = []
+    const run = smoke(name => env[name], guide, async (url, options) => {
+      calls.push(url)
+      if (String(url).endsWith('/models')) return Response.json({ models: [{ visibility: 'list', slug: 'test' }] })
+      const body = JSON.parse(String(options?.body))
+      assert.deepEqual(body.tools, [])
+      assert.equal(body.store, false)
+      assert.match(body.instructions, /trusted test policy/)
+      assert.match(body.instructions, /Improve the correctness/)
+      assert.doesNotMatch(body.instructions, /## Wechaty pilot/)
+      return new Response(stream)
+    })
+    if (stream === valid) assert.equal(await run, undefined)
+    else await assert.rejects(run)
+    assert.deepEqual(calls, ['https://api.openai.com/v1/models', 'https://api.openai.com/v1/responses'])
+  }
 })
