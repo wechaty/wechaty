@@ -6,11 +6,11 @@ import { lstatSync, readdirSync, readFileSync } from 'node:fs'
 import { join, posix } from 'node:path'
 import process from 'node:process'
 
-// Deno HTTPS callers have no checkout. Local Node and Deno tests use the workspace lock.
-const remote = import.meta.url.startsWith('https:')
-const { default: MarkdownIt }: typeof import('markdown-it') = await import(remote ? 'npm:markdown-it@14.3.3' : 'markdown-it')
-const { default: Slugger }: typeof import('github-slugger') = await import(remote ? 'npm:github-slugger@2.0.0' : 'github-slugger')
-const { Code, GError }: typeof import('gerror') = await import(remote ? 'npm:gerror@2.5.0' : 'gerror')
+// Use npm: in both Deno tests and HTTPS runs. Node uses the workspace lock.
+const deno = 'Deno' in globalThis
+const { default: MarkdownIt }: typeof import('markdown-it') = await import(deno ? 'npm:markdown-it@14.3.3' : 'markdown-it')
+const { default: Slugger }: typeof import('github-slugger') = await import(deno ? 'npm:github-slugger@2.0.0' : 'github-slugger')
+const { Code, GError }: typeof import('gerror') = await import(deno ? 'npm:gerror@2.5.0' : 'gerror')
 const md = new MarkdownIt({ html: true })
 const entrance = 'README.md'
 const encoder = new TextEncoder()
@@ -63,7 +63,9 @@ function parse(source: string): Page {
       menus.set('#' + slugger.slug(title), section)
     }
     if (token.type.endsWith('_list_open') && token.map) {
-      menus.set(':L' + line, { start: line, end: token.map[1] + 1 })
+      // Nested lists can start on the same line. The first range includes every item.
+      const key = ':L' + line
+      if (!menus.has(key)) menus.set(key, { start: line, end: token.map[1] + 1 })
     }
     for (const child of token.children ?? []) {
       const href = child.type === 'link_open' && child.attrGet('href')
@@ -155,7 +157,7 @@ export function lint(files: ReadonlyMap<string, string>) {
     if (hops > max) { max = hops; deepest = file }
     if (hops) min = Math.min(min, hops)
   }
-  if (max > 3 || max - min > 2) warnings.push('Depth ' + min + '..' + max + ' links, deepest at ' + deepest)
+  if (max > 3) warnings.push('Depth ' + min + '..' + max + ' links, deepest at ' + deepest)
   return { pages, reached, report: { broken: broken.sort(), orphaned, warnings: warnings.sort() } }
 }
 
