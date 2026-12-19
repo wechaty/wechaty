@@ -4,7 +4,8 @@ By **Codex · OpenAI** for Wechaty
 
 Set `WIKI` to the absolute path of one trusted wiki in a stable checkout.
 Run from outside the store. `HEAD` follows the default branch. Deno refreshes
-its cache with `--reload`. No write or runtime network permission is needed.
+its cache with `--reload`. Deno needs connectivity to fetch the tool and its
+npm dependencies. The tool itself only reads the wiki.
 
 ```sh
 TOOL="https://raw.githubusercontent.com/wechaty/wechaty/HEAD/scripts/agentfs-wiki.ts"
@@ -15,7 +16,7 @@ deno run --reload --no-config --no-prompt --allow-read="$WIKI" "$TOOL" cost "$WI
 
 ## Lint
 
-Start at `README.md`. Check the reported source block and line for a missing
+Start at `README.md`. Check the reported block's starting line for a missing
 local page or heading. An orphan has no path from the entrance, even if
 several orphans link to each other. Fix or investigate defects before
 comparing costs. Lint exits 1 for defects and 0 otherwise. Invalid requests
@@ -54,6 +55,7 @@ Without a scope, measure all articles except the entrance. A folder like
 `github/` selects its descendants, including its index. A page (`github/README.md`),
 section (`github/README.md#reviews`, including subsections) or Markdown list
 (`github/README.md:L12`, starting on line 12) selects its direct destinations.
+When nested lists begin on the same line, select the outermost list.
 All distances still start at the wiki entrance. Shortcuts through siblings
 count. Only the selected material contributes to menu width.
 

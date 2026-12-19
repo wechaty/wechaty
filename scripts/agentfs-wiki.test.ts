@@ -140,3 +140,15 @@ test('CLI reads a real wiki and reports findings separately from invalid input',
   assert.throws(() => run(['lint', dir, 'bad']), /Expected/)
   assert.throws(() => run(['fix', dir]), /Expected/)
 })
+
+test('a list selector on a shared starting line keeps the outermost menu', () => {
+  const index = '- - [A](a.md)\n- [B](b.md)'
+  const wiki = lint(new Map([['README.md', index], ['a.md', 'a'], ['b.md', 'b']]))
+  const result = cost(wiki, 'README.md:L1', true)
+  assert.equal(result.choices, 2)
+  assert.ok('routes' in result)
+  assert.deepEqual(result.routes, [
+    { file: 'a.md', hops: 1, bytes: index.length },
+    { file: 'b.md', hops: 1, bytes: index.length },
+  ])
+})
