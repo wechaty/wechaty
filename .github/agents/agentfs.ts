@@ -1,6 +1,6 @@
 /** Prepares and verifies mandatory AgentFS worktrees without saving or discarding agent data. */
 import { execFileSync } from 'node:child_process'
-import { appendFileSync, existsSync, realpathSync } from 'node:fs'
+import { appendFileSync, existsSync, mkdtempSync, realpathSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
 /** Runs Git with noninteractive authentication and visible diagnostics. */
@@ -8,12 +8,16 @@ function runGit(env: NodeJS.ProcessEnv, cwd: string, ...args: string[]): string 
   return execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'], env: { ...env, GIT_TERMINAL_PROMPT: '0' } }).trim()
 }
 
-/** Fetches AgentFS and safely creates or reuses its sibling worktree; never resets existing data. */
-export function prepare(env = process.env): void {
+/**
+ * Prepare the sibling worktree without resetting memory. Require the trusted policyBlob
+ * as a regular AGENTS.md and capture it under RUNNER_TEMP. Missing or different rules
+ * abort before publishing AGENTFS_PATH and AGENTFS_POLICY_FILE to subsequent steps.
+ */
+export function prepare(env = process.env, policyBlob = 'c66bd2fa89344076b754629b5b059181f6edc493'): void {
   const git = (cwd: string, ...args: string[]) => runGit(env, cwd, ...args)
   const workspace = env.GITHUB_WORKSPACE
   const envFile = env.GITHUB_ENV
-  if (!workspace || !envFile) throw new Error('Runner environment unavailable')
+  if (!workspace || !envFile || !env.RUNNER_TEMP) throw new Error('Runner environment unavailable')
   const path = resolve(workspace, '../agentfs')
   git(workspace, 'fetch', 'origin', 'refs/heads/agentfs:refs/remotes/origin/agentfs')
   if (existsSync(path)) {
@@ -35,7 +39,16 @@ export function prepare(env = process.env): void {
       git(workspace, 'worktree', 'add', '-b', 'agentfs', path, 'origin/agentfs')
     }
   }
-  appendFileSync(envFile, 'AGENTFS_PATH=' + path + '\n')
+  // Read the approved object by ID once. A checkout path could be a link or change after validation.
+  const entry = git(path, '--no-replace-objects', 'ls-tree', 'HEAD', '--', 'AGENTS.md')
+  if (entry !== '100644 blob ' + policyBlob + '\tAGENTS.md') throw new Error('Missing or unapproved AgentFS instructions')
+  const policy = execFileSync('git', ['--no-replace-objects', 'cat-file', 'blob', policyBlob], {
+    cwd: path, stdio: ['ignore', 'pipe', 'inherit'], env: { ...env, GIT_TERMINAL_PROMPT: '0' },
+  })
+  const file = resolve(mkdtempSync(resolve(env.RUNNER_TEMP, 'agentfs-')), 'policy.md')
+  writeFileSync(file, policy, { flag: 'wx', mode: 0o600 })
+  console.log('Approved AgentFS instructions', policyBlob)
+  appendFileSync(envFile, 'AGENTFS_PATH=' + path + '\nAGENTFS_POLICY_FILE=' + file + '\n')
 }
 
 /** Rejects dirty, detached or unpublished state; remote advancement alone is acceptable. */

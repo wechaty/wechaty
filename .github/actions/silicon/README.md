@@ -189,3 +189,17 @@ revocation, review publication and cancellation on hosted runners.
 See [Huan rollout](https://github.com/wechaty/wechaty/issues/3281),
 [ShipFail trials](https://github.com/wechaty/wechaty/issues/3454) and
 [peer invocation](https://github.com/wechaty/wechaty/pull/3476) for background.
+
+## AgentFS launch policy
+
+After authorization, preparation requires the reviewed regular Git blob for
+`agentfs:AGENTS.md`. It captures those bytes under runner temp and records
+the object ID. Claude appends the file to its system prompt. Codex receives
+developer instructions. Muse and Antigravity receive the text ahead of the
+assignment in their prompt, with no claim of system precedence. Permissions
+remain independent of model behavior.
+
+Land the matching memory document before enabling the pin. To rotate it,
+drain launches, review the memory revision and its blob ID together, update
+both branches and smoke-test each engine before resuming. During a mismatch
+setup fails closed. Restore the prior matching pair to roll back.
