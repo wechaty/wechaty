@@ -174,7 +174,10 @@ function select(pages: Map<string, Page>, scope: string) {
       if (!file.startsWith(scope)) continue
       if (file !== entrance) targets.add(file)
       widths.push(page.targets.size)
-      if (!widest || page.targets.size > choices) { choices = page.targets.size; widest = file }
+      if (!widest || page.targets.size > choices || (page.targets.size === choices && file < widest)) {
+        choices = page.targets.size
+        widest = file
+      }
     }
     if (scope && !targets.size) invalid('Unknown wiki folder: ' + scope)
   } else {

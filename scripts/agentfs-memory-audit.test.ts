@@ -236,3 +236,12 @@ test('count equally short approaches once per parent and follow the cheaper tie'
   assert.deepEqual(detail.routes[0]?.path, ['README.md', 'b.md', 'd.md'])
   assert.equal(detail.distributions.choices?.count, 1)
 })
+
+test('the widest menu breaks ties by path across inventory orders', () => {
+  const files = new Map([['z.md', '[up](README.md)'], ['README.md', '[z](z.md)']])
+  for (const input of [files, new Map([...files].reverse())]) {
+    const detail = cost(lint(input), '', true)
+    assert.ok('widest' in detail)
+    assert.equal(detail.widest, 'README.md')
+  }
+})

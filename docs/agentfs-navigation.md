@@ -34,7 +34,8 @@ including references and wrapped labels. A trailing slash selects the folder's
 `README.md`. [GitHub Slugger](https://github.com/Flet/github-slugger) numbers
 duplicate headings. GitHub omits soft and hard line breaks from multiline
 heading anchors. For example, wrapping between `Review` and `status` gives
-`#reviewstatus`. Check complex markup, custom HTML anchors and differences
+`#reviewstatus`. This audit compares fragments case-sensitively.
+Check complex markup, custom HTML anchors and differences
 from GitHub rendering by hand. The graph includes regular lowercase `.md`
 files. It skips symlinks, images, external URLs, absolute links and assets.
 Relative article links leaving the wiki get a warning. Check those from the
@@ -102,7 +103,8 @@ Wechaty. Use a measure when it would change an editorial decision.
 | `approaches` | Count distinct final predecessors one hop closer to the entrance, before byte tie-breaking. | Can readers arrive through different menus? Those routes can share a bottleneck. Longer fallback paths require a separate test. |
 
 The displayed path uses the first matching predecessor in sorted path order
-when both hops and bytes tie. Other paths can have different choice costs.
+when both hops and bytes tie. The widest menu also breaks ties by path.
+Other paths can have different choice costs.
 Detailed output can be large on deep wikis. Limit the answer set when
 investigating one change. Both modes inventory the full wiki.
 

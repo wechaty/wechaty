@@ -13,8 +13,10 @@ homes. Directory conventions alone cannot restrict a direct Git writer.
    Old bookmarks `<slug>/...` move to `agents/<slug>/...` for each registered
    owner. Historical commit links still refer to their original snapshots.
 2. Set `TREE` to a new absolute path outside other worktrees. Use a trusted
-   Git remote. The rehearsal follows the default branch at `HEAD`. The
-   `--reload` flag refreshes Deno’s local cache.
+   Git remote. The rehearsal downloads the latest default-branch script
+   with `--reload` and gives it write access to this disposable checkout.
+   Use `HEAD` only when you trust that branch. To run a particular reviewed
+   version, substitute its full commit SHA in the URL before running.
 
 ```sh
 git clone --single-branch --branch agentfs https://github.com/wechaty/wechaty.git "$TREE"
@@ -30,8 +32,7 @@ git -C "$TREE" diff --cached --check
    names and collisions with the owners. On interruption keep the checkout
    for inspection and repeat from a new one.
 4. For an approved cutover, drain all writers including old queued runs.
-   Rehearse again at the current memory tip. To reproduce a particular tool
-   version, replace `HEAD` in the URL with its full commit SHA.
+   Rehearse again at the current memory tip.
    Commit the reviewed diff and use an ordinary fast-forward push. If the
    remote advanced, stop and repeat from its current state. Coordinate the
    corresponding source policy and launcher before resuming traffic. Do not
