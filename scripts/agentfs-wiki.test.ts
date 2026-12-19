@@ -152,3 +152,9 @@ test('a list selector on a shared starting line keeps the outermost menu', () =>
     { file: 'b.md', hops: 1, bytes: index.length },
   ])
 })
+
+test('an encoded absolute link cannot silently become a relative route', () => {
+  const wiki = lint(new Map([['README.md', '[outside](%2Fother.md)'], ['other.md', 'answer']]))
+  assert.deepEqual(wiki.report.warnings, ['Outside wiki: README.md:1 -> %2Fother.md'])
+  assert.deepEqual(wiki.report.orphaned, ['other.md'])
+})

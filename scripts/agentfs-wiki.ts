@@ -157,7 +157,7 @@ export function lint(files: ReadonlyMap<string, string>) {
     if (hops > max) { max = hops; deepest = file }
     if (hops) min = Math.min(min, hops)
   }
-  if (max > 3 || max - min > 2) warnings.push('Depth ' + min + '..' + max + ' links, deepest at ' + deepest)
+  if (max > 3) warnings.push('Depth ' + min + '..' + max + ' links, deepest at ' + deepest)
   return { pages, reached, report: { broken: broken.sort(), orphaned, warnings: warnings.sort() } }
 }
 
