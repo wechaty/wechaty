@@ -540,6 +540,9 @@ for the research basis.
 
 ## Wechaty pilot
 
+This section is for operators and evaluators. Exclude it from the material
+supplied to experimental writers and readers.
+
 **The first pilot is manual and isolated.** A maintainer may start one
 Wechatyˢⁱ ⚡ trial through GitHub Actions `workflow_dispatch` once the scope,
 runtime and budgets are approved. No daily schedule is enabled. The writer
