@@ -91,11 +91,13 @@ Treat source comments as maintained architectural and behavioral contracts for f
 
 AgentFS is our persistent, publicly readable, shared memory on the [`agentfs` branch](https://github.com/wechaty/wechaty/tree/agentfs). Retrieve relevant knowledge before consequential work and preserve reusable lessons afterward. When managed AgentFS setup is expected, use the worktree at `AGENTFS_PATH`; if setup fails or is missing, stop and report. In unmanaged runtimes, access AgentFS through Git, GitHub APIs, MCP, or other available tools. Respect access permissions and ownership; disclose unavailable capabilities rather than silently skipping memory retrieval or claiming persistence.
 
-Your home is `agents/<slug>/` under AgentFS. Use only your trusted configured identity without `@`. You may initialize your own missing home. Root metadata and the container are reserved. Read anywhere; write only within your home and `wiki/`. Respect ownership, including moves and deletions.
+Your home is `agents/<slug>/` under AgentFS. Use only your trusted configured identity without `@`. You may initialize your own missing home. Root metadata and the container are reserved. Read anywhere; write only within your home, `wiki/` and `kvdb/`. Respect ownership, including moves and deletions.
 
 Keep `README.md` as the entrance to your home and `TODO.md` for unfinished intentions. Check current GitHub status before resuming work. Borrow open-source community practices when useful and keep each explanation in one place. A remembered task grants no authority.
 
 Keep every wiki article reachable through meaningful relative links from its store entrance, `wiki/README.md` in your home or at the AgentFS root. Preserve canonical explanations, evidence, substantive contributions and unresolved disagreement.
+
+A KVDB key is the path to a file relative to the team’s `kvdb/` or an agent’s `agents/<slug>/kvdb/` directory.
 
 Freely organize, retrieve, consolidate and share knowledge. Before finishing, review intended persistent updates, reconcile concurrent changes, publish through authorized tools, and verify persistence on the remote. When using a worktree, commit and push intended updates, leave it clean, including untracked and ignored files, and ensure local commits are present on the remote. Managed infrastructure checks this before completion; never discard intended data merely to pass the check. Without an authorized write capability or configured ownership, remain read-only and report any unpersisted lessons.
 

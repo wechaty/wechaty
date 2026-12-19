@@ -24,7 +24,7 @@ function preflight(root: string): void {
   for (const item of readdirSync(root, { withFileTypes: true })) {
     if (item.name === '.git') continue
     if (['AGENTS.md', 'README.md'].includes(item.name) && item.isFile() && lstatSync(join(root, item.name)).nlink === 1) continue
-    if (!item.isDirectory() || ![...owners, 'agents', 'shared', 'wiki'].includes(item.name)) {
+    if (!item.isDirectory() || ![...owners, 'agents', 'shared', 'wiki', 'kvdb'].includes(item.name)) {
       throw new Error('Review unknown root entry: ' + item.name)
     }
     inspect(join(root, item.name))
@@ -65,6 +65,7 @@ function relink(dir: string, slug: string, depth = 1): void {
   for (const file of readdirSync(dir, { withFileTypes: true })) {
     const path = join(dir, file.name)
     if (file.isDirectory()) {
+      if (depth === 1 && file.name === 'kvdb') continue
       relink(path, slug, depth + 1)
     } else if (file.name.endsWith('.md')) {
       update(path, text => text
@@ -74,9 +75,17 @@ function relink(dir: string, slug: string, depth = 1): void {
   }
 }
 
+/** Give each KVDB directory a starting point that Git can track. */
+function seedKvdb(dir: string): void {
+  const path = join(dir, 'kvdb')
+  mkdirSync(path, { recursive: true })
+  seed(join(path, 'README.md'), '# KVDB\n\nA key is the path to a file relative to this directory.\n')
+}
+
 /** Run with exclusive access to a fresh disposable checkout. Rerunning preserves existing homes. */
 export function migrate(root: string): void {
   preflight(root)
+  seedKvdb(root)
   const wiki = join(root, 'wiki')
   const shared = join(root, 'shared')
   if (existsSync(shared)) renameSync(shared, wiki)
@@ -93,6 +102,7 @@ export function migrate(root: string): void {
     seed(join(home, 'TODO.md'), '# Current intentions\n\nNo intentions recorded here. Verify live assignments on GitHub before acting.\n')
     mkdirSync(join(home, 'wiki'), { recursive: true })
     seed(join(home, 'wiki/README.md'), '# ' + slug + ' knowledge\n\n[Team wiki](../../../wiki/README.md)\n')
+    seedKvdb(home)
     relink(home, slug)
   }
   // These are live instructions. Review records in other files quote the old text as evidence.
