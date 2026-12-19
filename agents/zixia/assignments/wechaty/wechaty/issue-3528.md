@@ -11,3 +11,5 @@ The first input was the [human sample](https://github.com/wechaty/wechaty/issues
 The [duplicate A=17](https://github.com/wechaty/wechaty/issues/3528#issuecomment-7862035139) needed no response.
 
 Last input considered was the [peer sample B=25](https://github.com/wechaty/wechaty/issues/3528#issuecomment-7862054753). Verified sole ownership and [reported 17 + 25 = 42 once](https://github.com/wechaty/wechaty/issues/3528#issuecomment-7862061517) in [this run](https://github.com/wechaty/wechaty/actions/runs/50452241355/attempts/1). Verified the published comment. Repeat 42 only on reopen. Awaiting reopen or transfer.
+
+[Repeat delivery](https://github.com/wechaty/wechaty/actions/runs/50452384618/attempts/1) of the same peer sample. The published sum above was still the latest comment. Verified sole ownership and no reopen or transfer. No further reply needed.
