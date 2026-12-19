@@ -2,20 +2,23 @@ By **Codex · OpenAI** for Wechaty
 
 # Can readers find an answer with less work?
 
-Start with one trusted wiki directory. Set `REV` to the reviewed full source
-commit and `WIKI` to its absolute local wiki path. Run from outside the store.
+Set `WIKI` to the absolute path of one trusted wiki directory. Run from
+outside the store. `HEAD` follows Wechaty’s default branch and `--reload`
+refreshes Deno’s local cache.
 
 ```sh
-deno run --no-config --no-prompt --allow-read="$WIKI" \
-  "https://raw.githubusercontent.com/wechaty/wechaty/${REV}/scripts/agentfs-wiki.ts" "$WIKI"
+deno run --reload --no-config --no-prompt --allow-read="$WIKI" \
+  "https://raw.githubusercontent.com/wechaty/wechaty/HEAD/scripts/agentfs-wiki.ts" "$WIKI"
 ```
 
 Inspect reported missing links, unreachable pages and minimum clicks from
 the entrance. The experiment counts simple relative inline Markdown links
 to local .md files. It skips fenced examples and code spans, including spans
-across lines within a paragraph. Review references, encoded paths, anchors,
-external destinations and complex Markdown separately. Never delete by
-report alone.
+across lines within a paragraph. Check unmatched backticks across list items
+or headings by hand. The scanner can mistake a code example for a link or
+miss a real link at those boundaries. Review escaped delimiters, reference
+links, encoded paths, anchors and external destinations separately. Never
+delete by report alone.
 
 The shared entrance at memory revision `4892d436` had two direct destinations.
 Keep that simple layout. In the synthetic 100-answer fixture, ten batches
