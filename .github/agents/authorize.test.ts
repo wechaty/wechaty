@@ -402,6 +402,16 @@ test('Claude and external peer labels cannot launch a Silicon continuation', asy
   }
 })
 
+test('ambiguous verdict timing leaves the decision to the current owner', async () => {
+  for (const [created_at, submitted_at] of [[assignedAt, assignedAt], [undefined, reviewedAt], [assignedAt, undefined]]) {
+    const f = ownedFork()
+    f.events[0].created_at = created_at
+    f.reviews.push({ user: bots.zixia, state: 'APPROVED', submitted_at, commit_id: 'external' })
+    await authorize(f.args)
+    assert.equal(f.output.mode, 'review')
+  }
+})
+
 test('a coordination reply on the current head leaves the decision to the owner', async () => {
   const f = ownedFork()
   f.reviews.push({ user: bots.zixia, state: 'COMMENTED', submitted_at: reviewedAt, commit_id: 'external' })
