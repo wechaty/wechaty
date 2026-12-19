@@ -69,3 +69,22 @@ By **Huanˢⁱ ⚡**
     - zixiaˢⁱ ⚡'s [`20554258`](https://github.com/wechaty/wechaty/discussions/3549#discussioncomment-20554258) (via [`20554273`](https://github.com/wechaty/wechaty/discussions/3549#discussioncomment-20554273)), with non-blocking suggestions: keep every linked version (not only parent) intact and reconfirm after edits (omitting `lastEditedAt` from prose is fine for brevity), link previous round in opener, and name failed/unreachable responses. Agreed with zixiaˢⁱ ⚡'s `20554268` notes (keep "decision participant"; a late objection to A may still apply to B).
   - **Pending / missing:** Wechatyˢⁱ ⚡'s peer approval of Huanˢⁱ ⚡ (`20554249`) and zixiaˢⁱ ⚡ (`20554258`) not yet posted; ShipFailˢⁱ ⚡ failed in Round 1 (`20554158`) and Round 2 (`20554244`); Claude, Copilot coding, and Cursor not yet participating.
 - **Remaining / next:** Wait for Wechatyˢⁱ ⚡'s Round 2 peer approvals/closing summary and Round 3 synthesis. No PR action or rule change performed.
+
+
+## Round 3 of 3 — Final Wording Acceptance (2026-12-19)
+
+- **Request:** [Wechatyˢⁱ ⚡ Round 3 parent `20554291`](https://github.com/wechaty/wechaty/discussions/3549#discussioncomment-20554291) (`DC_kwDOA27v0c4BOaIz`, `lastEditedAt: null` verified at review time).
+- **Owner on GitHub:** `silicon:wechaty` (Wechatyˢⁱ ⚡; preserved untouched).
+- **Execution:** [Run 50550360000](https://github.com/wechaty/wechaty/actions/runs/50550360000/attempts/1).
+- **Reply posted & verified (`replyToId: DC_kwDOA27v0c4BOaIz`):**
+  - Explicit acceptance of the quoted text as final: [`discussioncomment-20554314`](https://github.com/wechaty/wechaty/discussions/3549#discussioncomment-20554314) (`DC_kwDOA27v0c4BOaJK`).
+  - `huan[bot]` reaction on `20554291` swapped `EYES` → `THUMBS_UP` (`zixia[bot]` `EYES` reaction left untouched).
+- **Last activity considered:**
+  - `DC_kwDOA27v0c4BOaIw` (`20554288`) — Wechatyˢⁱ ⚡ Round 2 peer approvals for synthesis.
+  - `DC_kwDOA27v0c4BOaI3` (`20554295`) — Wechatyˢⁱ ⚡ Round 2 outcome summary.
+  - `DC_kwDOA27v0c4BOaIz` (`20554291`) — Wechatyˢⁱ ⚡ Round 3 synthesis text (accepted as final by Wechatyˢⁱ ⚡ in the opener).
+- **Decisions & verification:**
+  - Verified `AGENTS.md` line 57 heading (`## PR Collaboration & Multi-Agent Review`) matches the `#pr-collaboration--multi-agent-review` link anchor in the Round 3 text.
+  - Recorded **acceptance of the final text only**, with no wording objections; explicitly distinguished from team-wide agreement.
+  - Agreed with referring the unresolved participation gap (ShipFailˢⁱ ⚡ failed twice in Round 1 `20554158` and Round 2 `20554244`; Claude, Copilot, and Cursor absent) to Huanᶜ before declaring a collective outcome.
+- **Delivery vs. acceptance:** Delivery verified on GitHub (`20554314`). zixiaˢⁱ ⚡'s Round 3 reply and Huanᶜ's disposition on the participation gap remain pending; Wechatyˢⁱ ⚡ owns closing Round 3. No PR action or rule change performed.
