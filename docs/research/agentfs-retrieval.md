@@ -191,9 +191,9 @@ Use the same brief objective from the [handbook](../dreaming.md) in all arms.
 | Writer condition | Reference available | Method |
 | --- | --- | --- |
 | A | Short set of principles | Writer chooses |
-| B | Same principles and full research field guide | Writer chooses |
+| B | Same principles plus the research field guide | Writer chooses |
 | C | Short set of principles | Prescribed comparison procedure |
-| D | Same principles and full research field guide | Same prescribed procedure |
+| D | Same principles plus the research field guide | Same prescribed procedure |
 
 For C and D only, require replay in event order, grouping by subject,
 comparison with recorded evidence and inspection of incoming links in that
@@ -202,11 +202,30 @@ constrained condition belongs only in the experiment. Use the same final
 acceptance criteria and no extra deliverables. Compare B−A and D−C for
 reference access, C−A and D−B for procedure, and compare those differences
 for interaction. Record material actually opened, including its token cost.
-Keep optional material outside the short condition's search space.
-In disposable copies, serve the short reference at the same handbook path
-so the trusted pointer works in every arm. Record which sections agents
-open voluntarily or skip. A reader must never see the writer's assigned
-condition or the evaluation key.
+
+### Prevent answer leakage
+
+Use a clean disposable copy for each arm. Serve the same short objective
+and principles at the same handbook path. Append only the 16 field guide
+topics in B and D. Keep the optional material inaccessible in A and C.
+Record which sections writers voluntarily open. In **every** arm exclude
+the handbook's worked example, **Measure outcomes**, the linked evaluation
+materials, source tests and history that would reveal the questions or key.
+Use the same trusted setup. Block fetching omitted material through a link.
+
+The guide itself teaches revision checks. Treat commit B as a familiar
+navigation control in the reader trial. Never use it as evidence that
+reference access improves generalization. For the four writer conditions,
+choose held-out domains and facts absent from every reference. Before
+running, check the supplied texts for accidental solutions. For example,
+supply recorded sensor readings, a change of units and a delayed correction.
+Ask readers which comparison is supported at a specified time. Keep the
+actual values, evidence variants, question and scoring key under evaluator
+control. Only the source records belong in the writer's memory.
+
+A fresh reader gets the resulting corpus and the neutral question with the
+same trusted setup across arms. Keep writer instructions, assigned condition,
+handbook variants and grading material outside its view.
 
 As separate tests, move one important exception between the beginning,
 middle and end of a fixed reference or increase unrelated material while

@@ -328,6 +328,20 @@ test('the widest menu breaks ties by path across inventory orders', () => {
   }
 })
 
+test('scope paths may start with dashes and escape reserved option names', t => {
+  const dir = mkdtempSync(join(tmpdir(), 'scope-'))
+  t.after(() => rmSync(dir, { recursive: true, force: true }))
+  writeFileSync(join(dir, 'README.md'), '[flags](--flags.md) [option](--percentile=99.md)')
+  writeFileSync(join(dir, '--flags.md'), '[up](README.md)')
+  writeFileSync(join(dir, '--percentile=99.md'), '# More\n\n[up](README.md)')
+  const up = { hops: 0, bytes: 0, choices: 1 }
+  for (const path of ['--flags.md', './--flags.md', './--percentile=99.md#more']) {
+    assert.deepEqual(run(['cost', dir, path, '--percentile=90']).output, up)
+  }
+  assert.throws(() => run(['cost', dir, '--percentile=99.md']), /percentile/)
+  assert.throws(() => run(['cost', dir, '--flags.md', './--flags.md']), /Expected/)
+})
+
 test('discover and vary the percentile without changing integrity, demand or the fixed summaries', t => {
   const help = run(['cost', '--help']).output
   assert.ok('parameters' in help)

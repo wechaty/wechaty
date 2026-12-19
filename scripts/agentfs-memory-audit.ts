@@ -313,7 +313,7 @@ const usage = 'cost WIKI [SCOPE] [--answer=PATH ...] [--percentile=N] [--explain
 
 /** Share parameter guidance between help and measured results. */
 const parameters = {
-  scope: 'Default whole wiki. A folder selects descendants. A page, #heading or :L12 list selects linked answers. Routes start at README.md.',
+  scope: 'Default whole wiki. A folder selects descendants. A page, #heading or :L12 list selects linked answers. Use ./ for literal scopes resembling options. Routes start at README.md.',
   answer: 'Default once per eligible article. Repeat --answer=PATH for demand. Only workload means weight repeat requests. Keep the same targets across revisions.',
   percentile: {
     default: defaultPercentile, range: 'integer 1 through 100',
@@ -383,13 +383,22 @@ export function run(args: string[]) {
   let scope: string | undefined, percentile: number | undefined, explain = false
   const answers: string[] = []
   for (const arg of rest) {
-    if (arg === '--explain' && !explain) explain = true
-    else if (arg.startsWith('--answer=') && arg.length > '--answer='.length) answers.push(arg.slice('--answer='.length))
-    else if (arg.startsWith('--percentile=') && percentile === undefined) {
+    if (arg === '--explain') {
+      if (explain) invalid('Expected ' + usage)
+      explain = true
+    } else if (arg.startsWith('--answer=')) {
+      const answer = arg.slice('--answer='.length)
+      if (!answer) invalid('Expected --answer=PATH')
+      answers.push(answer)
+    } else if (arg.startsWith('--percentile=')) {
+      if (percentile !== undefined) invalid('Expected ' + usage)
       const value = arg.slice('--percentile='.length)
       percentile = validatePercentile(/^\d+$/.test(value) ? Number(value) : NaN)
-    } else if (arg && !arg.startsWith('--') && scope === undefined) scope = arg
-    else invalid('Expected ' + usage)
+    } else {
+      // Wiki paths may start with dashes. A leading ./ escapes literal option names.
+      if (scope !== undefined || !arg || arg === './') invalid('Expected ' + usage)
+      scope = arg.startsWith('./') ? arg.slice(2) : arg
+    }
   }
   const wiki = lint(inventory(root))
   if (command === 'cost') {
