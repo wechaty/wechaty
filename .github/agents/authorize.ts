@@ -128,13 +128,13 @@ export async function authorize({ github, context, core, env }) {
   const source = discussion ? (context.eventName === 'discussion' ? p.discussion : p.comment)
     : p.comment ?? p.review ?? (context.eventName === 'issues' ? p.issue : undefined)
   if (discussion) {
-    if (p.action !== 'created' || env.GITHUB_RUN_ATTEMPT !== '1' || !p.discussion?.node_id ||
+    if (p.action !== 'created' || !p.discussion?.node_id ||
         !Number.isSafeInteger(p.discussion.number) || p.discussion.number < 1 ||
         !source?.node_id || !p.sender?.id || source.user?.id !== p.sender.id ||
         !['User', 'Bot'].includes(p.sender.type) || source.user.type !== p.sender.type ||
         source.user.login !== p.sender.login || Boolean(p.comment) !== (context.eventName === 'discussion_comment')) return
     if (!hasMention(source.body ?? '', mention)) {
-      if (!p.comment) return
+      if (!p.comment || env.GITHUB_RUN_ATTEMPT !== '1') return
       return resolveDiscussion({ github, context, core, env }, true)
     }
   }

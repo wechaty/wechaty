@@ -749,3 +749,20 @@ test('Discussion admission skips ineligible, ambiguous, stale and incomplete evi
   await assert.rejects(authorize(f.args), /lookup unavailable/)
   assert.deepEqual(f.output, {})
 })
+
+test('Discussion reruns recheck human grants and skip peer invocations', async () => {
+  for (const sender of [reporter, bots.wechaty]) {
+    const f = discussionRequest('huan', sender, '@huan investigate')
+    f.args.env.GITHUB_RUN_ATTEMPT = '2'
+    await authorize(f.args)
+    if (sender === reporter) assert.equal(f.output.authorized, 'true')
+    else assert.deepEqual(f.output, {})
+  }
+  const f = discussionRequest('huan', reporter, '@huan investigate')
+  f.args.env.GITHUB_RUN_ATTEMPT = '2'
+  f.args.env.GITHUB_TRIGGERING_ACTOR = 'unauthorized'
+  f.args.github.rest.repos.getCollaboratorPermissionLevel = async ({ username }) =>
+    ({ data: { permission: username === 'unauthorized' ? 'read' : 'write' } })
+  await assert.rejects(authorize(f.args), /write permission/)
+  assert.deepEqual(f.output, {})
+})

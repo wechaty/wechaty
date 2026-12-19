@@ -28,6 +28,22 @@ export function workflowRestrictionNotice(execution: string): string {
   return '**Claude — Review not confirmed ⏭️**\n\nThe PR workflow differs from the default-branch workflow. Anthropic requires identical workflow definitions; Claude may have skipped execution under this policy. Review completion is not confirmed. No automatic retry was attempted.\n\n' + link.slice(link.indexOf('[Execution logs]'))
 }
 
+/** Organization Discussions use the source repository's API but an /orgs/ permalink. */
+export function failureTarget(context, url: string): number {
+  const { owner, repo } = context.repo
+  const root = 'https://github.com/' + owner + '/' + repo
+  if (context.eventName === 'discussion' || context.eventName === 'discussion_comment') {
+    const number = context.payload.discussion?.number
+    const path = '/discussions/' + number
+    if (Number.isSafeInteger(number) && number > 0 &&
+        (url === root + path || url === 'https://github.com/orgs/' + owner + path)) return number
+  } else if (url.startsWith(root + '/')) {
+    const match = /^(?:issues|pull)\/([1-9]\d*)$/.exec(url.slice(root.length + 1))
+    if (match && Number.isSafeInteger(Number(match[1]))) return Number(match[1])
+  }
+  throw new Error('Invalid failure target')
+}
+
 /** Verify the returned author and body before removing the agent's acknowledgment. */
 export async function publishFailure(github, context, number: number, body: string, login: string) {
   if (context.eventName === 'discussion' || context.eventName === 'discussion_comment') {
@@ -44,10 +60,11 @@ export async function publishFailure(github, context, number: number, body: stri
     }
     const result = await github.graphql(`
       mutation($input: AddDiscussionCommentInput!) {
-        addDiscussionComment(input: $input) { comment { body author { login } } }
+        addDiscussionComment(input: $input) { comment { body author { __typename login } } }
       }`, { input: { discussionId: discussion.node_id, body, replyToId } })
     const published = result.addDiscussionComment.comment
-    return published?.body === body && published.author?.login?.replace(/\[bot\]$/, '') === login.replace(/\[bot\]$/, '')
+    return published?.body === body && published.author?.__typename === 'Bot' &&
+      published.author.login?.replace(/\[bot\]$/, '') === login.replace(/\[bot\]$/, '')
   }
   const { data } = await github.rest.issues.createComment({ ...context.repo, issue_number: number, body })
   return data.body === body && data.user?.login === login
