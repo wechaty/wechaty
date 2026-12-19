@@ -283,6 +283,28 @@ const bots = {
 const localTargets = ['huan', 'zixia', 'claude', 'shipfail', 'wechaty']
 
 for (const target of localTargets) {
+  test(target + ' checks the same automatic review and dispatch boundaries', async () => {
+    const env = { MENTION: '@' + target }
+    for (const author of localTargets) {
+      const f = fixture('pull_request', { env, pr: { user: bots[author] } })
+      await authorize(f.args)
+      if (author === target) assert.deepEqual(f.output, {})
+      else assert.equal(f.output.mode, 'review')
+    }
+    for (const options of [{ denied: 'author' }, { denied: 'human' }, { pr: { user: bots.cursor } },
+      { pr: { draft: true } }, { pr: { head: { repo: { full_name: 'fork/repo' } } } }]) {
+      const f = fixture('pull_request', { env, ...options })
+      await authorize(f.args)
+      assert.deepEqual(f.output, {})
+    }
+    for (const mode of ['review', 'interaction']) {
+      const f = fixture('workflow_dispatch', { env: { ...env, INPUT_MODE: mode, INPUT_TASK: 'investigate' } })
+      await authorize(f.args)
+      assert.equal(f.output.mode, mode)
+      assert.equal(f.output.authorized, 'true')
+    }
+  })
+
   test(target + ' cannot authorize its own automatic review', async () => {
     const bot = bots[target]
     const f = fixture('pull_request', { pr: { user: bot }, payload: { sender: bot },
@@ -345,6 +367,21 @@ for (const slug of ['huan', 'shipfail', 'zixia', 'wechaty']) {
     assert.deepEqual(own.output, {})
   })
 }
+
+test('Claude resumes owned issues for supported actors without replaying their instructions', async () => {
+  for (const sender of [reporter, bots.huan, helper, bots.claude]) {
+    const f = ownedIssue('claude', sender)
+    await authorize(f.args)
+    if (sender === reporter || sender === bots.huan) {
+      assert.equal(f.output.owned_issue, 'true')
+      assert.match(f.output.task, /evidence only/)
+    } else assert.deepEqual(f.output, {})
+  }
+  const denied = ownedIssue('claude', reporter)
+  denied.args.github.rest.repos.getCollaboratorPermissionLevel = async () => ({ data: { permission: 'read' } })
+  await authorize(denied.args)
+  assert.deepEqual(denied.output, {})
+})
 
 test('reopening never replays the issue body and requires retained ownership', async () => {
   for (const retained of [true, false]) {

@@ -94,6 +94,8 @@ jobs:
             for (const app of registry) {
               const { data } = await github.request('GET /apps/{app_slug}', { app_slug: app.slug })
               verifyMetadata(app, data)
+              // Public registration metadata cannot establish an installation's accepted grants.
+              core.info(app.slug + ' registered permissions ' + JSON.stringify(data.permissions ?? 'unavailable'))
             }
       - name: Install ShellCheck
         run: sudo apt-get update && sudo apt-get install --no-install-recommends -y shellcheck
