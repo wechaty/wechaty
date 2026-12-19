@@ -62,3 +62,26 @@ test('cleanup uses the original inline target and tolerates a removed reaction',
   status = 403
   await assert.rejects(removeAcknowledgment(github, context, '42'), /cleanup failed/)
 })
+
+test('Discussion reactions bind to the original GraphQL subject', async () => {
+  for (const eventName of ['discussion', 'discussion_comment']) {
+    const context = { eventName, repo: { owner: 'team', repo: 'project' },
+      payload: { discussion: { node_id: 'D' }, comment: { node_id: 'C' } } }
+    const subjectId = eventName === 'discussion' ? 'D' : 'C'
+    const calls = []
+    const github = {
+      request: async () => { throw new Error('Unexpected REST request') },
+      graphql: async (query, params) => {
+        assert.deepEqual(params, { subjectId })
+        calls.push(query)
+        return { addReaction: { reaction: { content: 'EYES' } } }
+      },
+    }
+    assert.equal(await acknowledge(github, context, 'huan'), subjectId)
+    await removeAcknowledgment(github, context, 'other')
+    await removeAcknowledgment(github, context, subjectId)
+    assert.equal(calls.length, 2)
+    assert.match(calls[0], /addReaction/)
+    assert.match(calls[1], /removeReaction/)
+  }
+})

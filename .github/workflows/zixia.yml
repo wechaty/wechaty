@@ -7,6 +7,10 @@ on:
   # Only an existing assignment can resume. Never check out a fork revision.
   pull_request_target:
     types: [synchronize, ready_for_review]
+  discussion:
+    types: [created]
+  discussion_comment:
+    types: [created]
   issues:
     types: [opened, reopened]
   issue_comment:
@@ -31,6 +35,7 @@ on:
         type: string
 permissions:
   contents: read
+  discussions: write
   issues: write
   pull-requests: write
 # Acquire the assignment slot before minting the short-lived bearer.
@@ -38,11 +43,11 @@ concurrency:
   group: >-
     silicon-zixia-${{ github.repository }}-${{
       (github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request' ||
-       github.event_name == 'pull_request_target' ||
+       github.event_name == 'pull_request_target' || github.event.discussion.number ||
        contains(github.event.issue.labels.*.name, 'silicon:zixia') ||
        contains(github.event.comment.body, '@zixia') || contains(github.event.review.body, '@zixia') ||
        (github.event_name == 'issues' && contains(github.event.issue.body, '@zixia'))) &&
-      (github.event.issue.number || github.event.pull_request.number || inputs.number) || github.run_id
+      (github.event.discussion.number || github.event.issue.number || github.event.pull_request.number || inputs.number) || github.run_id
     }}-${{ github.event_name == 'pull_request' && 'auto' || 'requested' }}
   cancel-in-progress: false
   queue: ${{ github.event_name == 'pull_request' && 'single' || 'max' }}
@@ -54,6 +59,8 @@ jobs:
         github.event.pull_request.head.repo.full_name == github.repository &&
         !github.event.pull_request.draft &&
         github.event.pull_request.user.login != 'zixia[bot]' && github.event.sender.login != 'zixia[bot]') ||
+       (github.event_name == 'discussion' && contains(github.event.discussion.body, '@zixia')) ||
+       (github.event_name == 'discussion_comment' && github.event.sender.login != 'zixia[bot]') ||
        ((github.event_name == 'issue_comment' || (github.event_name == 'issues' && github.event.action == 'reopened')) &&
         !github.event.issue.pull_request && github.event.issue.state == 'open' &&
         github.event.sender.login != 'zixia[bot]' &&

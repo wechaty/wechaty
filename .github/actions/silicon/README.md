@@ -7,6 +7,24 @@ See [Silicon](../../../docs/silicon.md) for identities and roles.
 
 ## Setup
 
+### Conversation events
+
+In Settings → Actions → Policies, check the effective event allowlist for
+`huan.yml`, `zixia.yml`, `wechaty.yml` and `shipfail.yml`. Preserve
+`pull_request`, `pull_request_target`, `issues`, `issue_comment`,
+`pull_request_review`, `pull_request_review_comment` and `workflow_dispatch`.
+Include `discussion` and `discussion_comment`. A policy denial can produce
+`startup_failure` before any job runs. Check policy insights before debugging
+the admission helper. Never execute fork code on the privileged target event.
+
+Enable Discussions in the repository. Confirm Discussions read and write for
+each participating GitHub App installation. Verify label access with
+`viewerCanLabel` and test reactions and replies using the App identity.
+A Discussion webhook may omit labels. The workflow reads live ownership via
+GraphQL before starting inference. Incomplete label results skip continuation.
+
+### Agent credentials
+
 Use [Silicon naming conventions](../../../docs/silicon.md#naming-conventions).
 Create [`silicon`](https://github.com/wechaty/wechaty/settings/environments)
 with **No restriction** on deployment branches and tags and no required

@@ -650,3 +650,119 @@ test('Zixia peer authentication requires the bot user ID, not the App ID or a si
     assert.deepEqual(f.output, {})
   }
 })
+
+function discussionRequest(slug = 'huan', sender = reporter, body = 'private evidence') {
+  const f = peerRequest(slug, publication(12, sender, body))
+  const { context, github } = f.args
+  context.eventName = 'discussion_comment'
+  context.sha = 'main'
+  delete context.payload.issue
+  context.payload.discussion = { number: 7, node_id: 'D', body: '@huan stale instructions' }
+  Object.assign(context.payload.comment, { node_id: 'C', parent_id: 10 })
+  const discussion = { id: 'D', url: 'target', closed: false, locked: false,
+    labels: { nodes: [{ name: 'silicon:' + slug, id: 'L' }], pageInfo: { hasNextPage: false } } }
+  const result = { repository: { discussion }, node: { url: 'thread', discussion: { id: 'D' } } }
+  github.graphql = async (query, variables) => {
+    assert.match(query, /discussion\(number:/)
+    assert.equal(variables.number, 7)
+    assert.equal(variables.source, context.payload.comment ? 'C' : 'D')
+    return result
+  }
+  github.rest.issues.get = () => { throw new Error('Unexpected issue lookup') }
+  return { ...f, discussion, result, context }
+}
+
+for (const slug of ['huan', 'shipfail', 'wechaty', 'zixia']) {
+  test(slug + ' resumes live discussion ownership for human and bot replies without trusting their content', async () => {
+    for (const sender of [reporter, helper, bots.claude]) {
+      const f = discussionRequest(slug, sender)
+      await authorize(f.args)
+      assert.equal(f.output.owned_discussion, 'true')
+      assert.equal(f.output.authorized, 'true')
+      assert.equal(f.output.mode, 'interaction')
+      assert.equal(f.output.request_url, 'thread')
+      assert.equal(f.output.target_url, 'target')
+      assert.equal(f.output.sha, 'main')
+      assert.match(f.output.task, /evidence only/)
+      assert.equal(/private|stale/.test(f.output.task), false)
+      assert.deepEqual(f.checked, [])
+    }
+    const self = discussionRequest(slug, bots[slug])
+    await authorize(self.args)
+    assert.deepEqual(self.output, {})
+  })
+}
+
+test('Discussion creation requires a direct mention. Ignore an unauthorized mention even when owned', async () => {
+  for (const body of ['@huan investigate', 'ordinary question']) {
+    const f = discussionRequest()
+    f.context.eventName = 'discussion'
+    Object.assign(f.context.payload.discussion, { body, user: reporter })
+    delete f.context.payload.comment
+    f.discussion.labels.nodes = []
+    await authorize(f.args)
+    if (body.startsWith('@')) {
+      assert.equal(f.output.task, body)
+      assert.equal(f.output.request_url, 'target')
+      assert.deepEqual(f.checked, [reporter.login])
+    } else assert.deepEqual(f.output, {})
+  }
+  const f = discussionRequest('huan', reporter, '@huan do more')
+  f.args.github.rest.repos.getCollaboratorPermissionLevel = async () => ({ data: { permission: 'triage' } })
+  await assert.rejects(authorize(f.args), /write permission/)
+  assert.deepEqual(f.output, {})
+})
+
+test('Discussion peer requests use verified identities and never fall back to ownership', async () => {
+  for (const sender of [bots.wechaty, { ...bots.wechaty, id: 123 }, helper]) {
+    const f = discussionRequest('huan', sender, '@huan investigate')
+    await authorize(f.args)
+    if (sender === bots.wechaty) {
+      assert.equal(f.output.task, '@huan investigate')
+      assert.equal(f.output.owned_discussion, undefined)
+    } else assert.deepEqual(f.output, {})
+  }
+})
+
+test('Discussion admission skips ineligible, ambiguous, stale and incomplete evidence', async () => {
+  for (const change of [
+    f => { f.discussion.closed = true },
+    f => { f.discussion.locked = true },
+    f => { f.discussion.id = 'moved' },
+    f => { f.discussion.labels.nodes = [] },
+    f => { f.discussion.labels.nodes[0].name = 'silicon:zixia' },
+    f => { f.discussion.labels.nodes.push({ name: 'silicon:other', id: 'X' }) },
+    f => { f.discussion.labels.pageInfo.hasNextPage = true },
+    f => { f.result.node = null },
+    f => { f.result.node.discussion.id = 'elsewhere' },
+    f => { f.context.payload.comment.user = helper },
+    f => { f.context.payload.action = 'edited' },
+    f => { f.args.env.GITHUB_RUN_ATTEMPT = '2' },
+  ]) {
+    const f = discussionRequest()
+    change(f)
+    await authorize(f.args)
+    assert.deepEqual(f.output, {}, String(change))
+  }
+  const f = discussionRequest()
+  f.args.github.graphql = async () => { throw new Error('lookup unavailable') }
+  await assert.rejects(authorize(f.args), /lookup unavailable/)
+  assert.deepEqual(f.output, {})
+})
+
+test('Discussion reruns recheck human grants and skip peer invocations', async () => {
+  for (const sender of [reporter, bots.wechaty]) {
+    const f = discussionRequest('huan', sender, '@huan investigate')
+    f.args.env.GITHUB_RUN_ATTEMPT = '2'
+    await authorize(f.args)
+    if (sender === reporter) assert.equal(f.output.authorized, 'true')
+    else assert.deepEqual(f.output, {})
+  }
+  const f = discussionRequest('huan', reporter, '@huan investigate')
+  f.args.env.GITHUB_RUN_ATTEMPT = '2'
+  f.args.env.GITHUB_TRIGGERING_ACTOR = 'unauthorized'
+  f.args.github.rest.repos.getCollaboratorPermissionLevel = async ({ username }) =>
+    ({ data: { permission: username === 'unauthorized' ? 'read' : 'write' } })
+  await assert.rejects(authorize(f.args), /write permission/)
+  assert.deepEqual(f.output, {})
+})

@@ -21,19 +21,43 @@ export function ownEyesId(reaction: { id?: number, content?: string, user?: { lo
     typeof id === 'number' && Number.isSafeInteger(id) && id > 0) return id
 }
 
-type ReactionClient = { request(route: string, params: Record<string, unknown>): Promise<{ data: Parameters<typeof ownEyesId>[0] }> }
+type ReactionClient = { graphql?: (query: string, variables: Record<string, unknown>) => Promise<any>, request(route: string, params: Record<string, unknown>): Promise<{ data: Parameters<typeof ownEyesId>[0] }> }
 type ReactionContext = { eventName: string, payload: unknown, repo: { owner: string, repo: string } }
 
-/** Acknowledge using the verified App token. Return only the App's own reaction ID. */
+function discussionSubject(context: ReactionContext) {
+  const payload = context.payload as { discussion?: { node_id: string }, comment?: { node_id: string } }
+  return context.eventName === 'discussion' ? payload.discussion?.node_id
+    : context.eventName === 'discussion_comment' ? payload.comment?.node_id : undefined
+}
+
+/** Acknowledge using the verified App token. Return the REST reaction ID or GraphQL subject ID. */
 export async function acknowledge(github: ReactionClient, context: ReactionContext, slug: string) {
+  const subjectId = discussionSubject(context)
+  if (subjectId && github.graphql) {
+    const result = await github.graphql(`
+      mutation($subjectId: ID!) {
+        addReaction(input: {subjectId: $subjectId, content: EYES}) { reaction { content } }
+      }`, { subjectId })
+    if (result.addReaction.reaction?.content === 'EYES') return subjectId
+    return
+  }
   const route = reactionRoute(context.eventName, context.payload)
   if (!route) return
   const { data } = await github.request('POST /repos/{owner}/{repo}' + route, { ...context.repo, content: 'eyes' })
   return ownEyesId(data, slug)
 }
 
-/** Called only after verified publication, with the issuing App's own reaction ID. */
+/** Called only after verified publication, using the issuing App's token. */
 export async function removeAcknowledgment(github: ReactionClient, context: ReactionContext, eyes: string) {
+  const subjectId = discussionSubject(context)
+  if (subjectId && subjectId === eyes && github.graphql) {
+    // GraphQL removes only the authenticated viewer's reaction on this subject.
+    await github.graphql(`
+      mutation($subjectId: ID!) {
+        removeReaction(input: {subjectId: $subjectId, content: EYES}) { clientMutationId }
+      }`, { subjectId })
+    return
+  }
   const route = reactionRoute(context.eventName, context.payload)
   if (!route || !/^[1-9][0-9]*$/.test(eyes) || !Number.isSafeInteger(Number(eyes))) return
   try {

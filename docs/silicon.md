@@ -68,11 +68,14 @@ Removing the label stops future continuation. A runner already working must
 recheck ownership before publishing. Adding a label alone starts no work.
 For Claude, request fork review explicitly in the PR conversation. Its
 [provider checks](https://github.com/anthropics/claude-code-action/blob/v1/src/github/validation/permissions.ts)
-require write access from a contributor triggering a push. Discussions retain their existing triggers.
+require write access from a contributor triggering a push. Claude has no Discussion launcher.
 
 For Huan, Zixia, Wechaty and ShipFail, a new human or bot comment on an open
-owned issue can wake the owner without a mention. Reopening with ownership
-intact also qualifies.
+owned issue or discussion can wake the owner without a mention. Reopening an owned
+issue also qualifies. For Discussions, request work in the original post or a
+new comment. Verified peers can delegate by comment as on an issue. Nested
+replies resume the same owner. Closed and locked discussions are skipped.
+An accepted answer alone does not withdraw ownership.
 Explicit mentions still use the existing request checks.
 Skip the owner’s own activity. The owner evaluates the evidence within the
 original assignment and can finish quietly. GitHub may suppress events from
