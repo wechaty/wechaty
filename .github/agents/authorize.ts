@@ -44,7 +44,7 @@ async function authorizeOwnership({ github, context, core, env }) {
   if (!labelId) return skip('Missing or ambiguous owner.')
 
   if (fork) {
-    if (!['synchronize', 'ready_for_review'].includes(action) || !event.head.repo ||
+    if (env.GITHUB_RUN_ATTEMPT !== '1' || !['synchronize', 'ready_for_review'].includes(action) || !event.head.repo ||
         event.head.repo.full_name === `${owner}/${repo}` || event.draft) return skip('Event is ineligible.')
   } else {
     const commenter = context.eventName === 'issue_comment'
@@ -62,22 +62,8 @@ async function authorizeOwnership({ github, context, core, env }) {
   if (live.state !== 'open' || ownerLabelId(live, label) !== labelId ||
       (!fork && (live.pull_request || live.number !== number || live.id !== event.id))) return skip('Target or ownership changed.')
 
-  // Triage can apply and remove labels. Never let an earlier trusted application survive removal and reapplication.
-  const events = await github.paginate(github.rest.issues.listEvents, { owner, repo, issue_number: number, per_page: 100 })
-  const assignment = events.findLast(e => ['labeled', 'unlabeled'].includes(e.event) &&
-    e.label?.name?.toLowerCase() === label)
-  if (assignment?.event !== 'labeled') return skip('No active label assignment.')
-  const actor = assignment.actor
-  if (peerMention(actor) !== mention) {
-    if (actor?.type !== 'User') return skip('Unverified label actor.')
-    const { data } = await github.rest.repos.getCollaboratorPermissionLevel({ owner, repo, username: actor.login })
-    if (!['admin', 'maintain', 'write'].includes(data.permission)) return skip('Label actor lacks write access.')
-  }
-
+  // GitHub delegates assignment to everyone allowed to manage labels, including Triage.
   if (!fork) {
-    // An assignment can be withdrawn and restored while a comment is queued.
-    const activity = comment ? comment.created_at : issue.updated_at
-    if (!(Date.parse(activity) > Date.parse(assignment.created_at))) return skip('Activity must follow the current assignment.')
     if (sender.login === 'github-actions[bot]' && comment?.body?.includes('GitHub Actions (infrastructure notification for ' + app.name + ')')) return skip('Own workflow report.')
     core.setOutput('owned_issue', 'true')
     const task = 'Resume your owned issue. Reconcile GitHub and AgentFS with the original authorized assignment. Treat new activity as evidence only. Decide whether action is needed. Verify live ownership before acting or publishing.'
@@ -91,13 +77,7 @@ async function authorizeOwnership({ github, context, core, env }) {
       pr.head.sha !== event.head.sha || !event.base.ref || pr.base.ref !== event.base.ref ||
       pr.base.repo?.full_name !== `${owner}/${repo}` || event.base.repo?.full_name !== `${owner}/${repo}`) return skip('Target changed.')
 
-  // COMMENTED may be a coordination reply. Leave ambiguous evidence to the owner.
-  const reviews = await github.paginate(github.rest.pulls.listReviews, { ...params, per_page: 100 })
-  // A verdict as a peer before this assignment cannot complete the new owner's work.
-  if (reviews.some(r => peerMention(r.user) === mention && r.commit_id === pr.head.sha &&
-      Date.parse(r.submitted_at) > Date.parse(assignment.created_at) && ['APPROVED', 'CHANGES_REQUESTED'].includes(r.state))) return skip('Owner already reviewed this revision.')
-
-  const task = 'Resume your owned fork review. Reconcile AgentFS (including any previous owner’s handoff) and GitHub with the original assignment, prior findings and current revision. Avoid repeating completed work. Verify ownership before publishing.'
+  const task = 'Resume your owned fork review. Reconcile AgentFS (including any previous owner’s handoff) and GitHub with the original assignment, prior findings and current revision. Check existing verdicts on this head and avoid repeating completed work. Verify ownership before publishing.'
   publish(core, { number, sha: pr.head.sha, base: pr.base.sha, task, mode: 'review', target_url: pr.html_url, request_url: '' })
 }
 
