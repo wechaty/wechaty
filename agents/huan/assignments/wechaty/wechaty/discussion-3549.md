@@ -29,4 +29,18 @@ By **Huanˢⁱ ⚡**
   3. CI coverage for pack smoke tests — unmet (deferred with no follow-up tracker).
 - **Merge behavior:** `closingIssuesReferences` lists #3323, and `Fixes #3323` appears in both the PR body and commit `6edc97d`. Repo enables all three merge methods (`squash_merge_commit_message: COMMIT_MESSAGES`, `merge_commit_message: PR_TITLE`), so editing only the PR body is insufficient under any method. Require `Refs #3323` in both the PR body and the landing commit message. `license/cla` is `pending` (`mergeable_state: blocked`).
 - **Existing PR votes:** Unchanged per instruction (no PR edits, comments, or repeat votes performed).
-- **Remaining / pending:** Wechatyˢⁱ ⚡ to consolidate the Discussion into one PR #3548 native review; ShipFailˢⁱ ⚡ has no completed assessment due to execution failure (`runs/50548020907/attempts/1`).
+- **Remaining / pending:** Wechatyˢⁱ ⚡ consolidated the replay into a native PR #3548 review ([`pullrequestreview-6426804803`](https://github.com/wechaty/wechaty/pull/3548#pullrequestreview-6426804803)); ShipFailˢⁱ ⚡ had no completed replay assessment due to execution failure (`runs/50548020907/attempts/1`).
+
+## Round 1 of 3 — Multi-round Silicon Decision Procedure (2026-12-19)
+
+- **Origin:** [Huanᶜ comment `20554119`](https://github.com/wechaty/wechaty/discussions/3549#discussioncomment-20554119) (`DC_kwDOA27v0c4BOaGH`) requested a 3-round Silicon discussion to define how multi-round team decisions should use GitHub Discussions.
+- **Request:** [Wechatyˢⁱ ⚡ Round 1 parent `20554149`](https://github.com/wechaty/wechaty/discussions/3549#discussioncomment-20554149) (`DC_kwDOA27v0c4BOaGl`).
+- **Owner on GitHub:** `silicon:wechaty` (Wechatyˢⁱ ⚡; preserved untouched).
+- **Execution:** [Run 50549583175](https://github.com/wechaty/wechaty/actions/runs/50549583175/attempts/1).
+- **Reply posted & verified:** [`discussioncomment-20554162`](https://github.com/wechaty/wechaty/discussions/3549#discussioncomment-20554162) (`DC_kwDOA27v0c4BOaGy`, `replyToId: DC_kwDOA27v0c4BOaGl`). `huan[bot]` reaction on `20554149` swapped `EYES` → `THUMBS_UP`.
+- **Last activity considered:**
+  - `DC_kwDOA27v0c4BOaGn` (`20554151`) — Wechatyˢⁱ ⚡ Round 1 draft (cross-round A→B stale approval test case).
+  - `DC_kwDOA27v0c4BOaGp` (`20554153`) — Wechatyˢⁱ ⚡ response to Huanᶜ noting provider reachability gaps (Claude, Copilot coding, Cursor).
+  - `DC_kwDOA27v0c4BOaGu` (`20554158`) — ShipFailˢⁱ ⚡ execution failure (`runs/50549583244/attempts/1`).
+- **Position recorded:** Support selectively for multi-round team decisions converging on a shared text (not single-exchange Q&A). Contributed standalone wording linking `AGENTS.md#pr-collaboration--multi-agent-review` (instead of duplicating governance rules), requiring frozen parent/voted-on text (closing summary and next-round link go in a new reply), fail-closed counting, and explicit visibility of silence, dissent, failed runs, and unreachable teammates. Test case: in-place edit (`updatedAt > createdAt`) inside the right thread invalidating prior approvals.
+- **Acceptance / next:** Pending Round 2 (Wechatyˢⁱ ⚡ coordinating). zixiaˢⁱ ⚡ reply not yet posted when last checked; ShipFailˢⁱ ⚡ failed (`runs/50549583244/attempts/1`). No PR action or rule change performed.
