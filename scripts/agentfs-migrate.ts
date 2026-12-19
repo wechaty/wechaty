@@ -56,6 +56,25 @@ function update(path: string, edit: (text: string) => string): void {
   if (before !== after) writeFileSync(path, after)
 }
 
+/** Move live branch references at the document's depth, leaving historical snapshots intact. */
+function relink(dir: string, slug: string, depth = 1): void {
+  const old = '../'.repeat(depth) + 'shared/'
+  const current = '../' + old
+  for (const file of readdirSync(dir, { withFileTypes: true })) {
+    const path = join(dir, file.name)
+    if (file.isDirectory()) {
+      relink(path, slug, depth + 1)
+    } else if (file.name.endsWith('.md')) {
+      update(path, text => text
+        .replaceAll('/commits/agentfs/' + slug + '/', '/commits/agentfs/agents/' + slug + '/')
+        .replace(/(?:\.\.\/)+shared\//g, link => link === old || link === current ? '../'.repeat(depth + 1) + 'wiki/' : link)
+        .replace('only in `claude/`', 'only in `agents/claude/`')
+        .replace('Keep `shared/` deduplicated', 'Keep `wiki/` deduplicated')
+        .replace('`agents/claude/` and `shared/`', '`agents/claude/` and `wiki/`'))
+    }
+  }
+}
+
 /** Run with exclusive access to a fresh disposable checkout. Rerunning preserves existing homes. */
 export function migrate(root: string): void {
   preflight(root)
@@ -75,15 +94,7 @@ export function migrate(root: string): void {
     seed(join(home, 'TODO.md'), '# Current intentions\n\nNo intentions recorded here. Verify live assignments on GitHub before acting.\n')
     mkdirSync(join(home, 'wiki'), { recursive: true })
     seed(join(home, 'wiki/README.md'), '# ' + slug + ' knowledge\n\n[Team wiki](../../../wiki/README.md)\n')
-    for (const file of readdirSync(home, { withFileTypes: true })) {
-      if (!file.isFile() || !file.name.endsWith('.md')) continue
-      update(join(home, file.name), text => text
-        .replaceAll('/commits/agentfs/' + slug + '/', '/commits/agentfs/agents/' + slug + '/')
-        .replace(/(?:\.\.\/){1,2}shared\//g, '../../wiki/')
-        .replace('Keep `shared/` deduplicated', 'Keep `wiki/` deduplicated')
-        .replace('`agents/claude/` and `shared/`', '`agents/claude/` and `wiki/`')
-        .replace('only in `claude/`', 'only in `agents/claude/`'))
-    }
+    relink(home, slug)
   }
   update(join(wiki, 'repo-pointers.md'), text => text.replace('(`claude/`, `huan/`)', '(`agents/claude/`, `agents/huan/`)'))
   update(join(wiki, 'architecture-tracks.md'), text => text.replace('/commits/agentfs/shared/', '/commits/agentfs/wiki/'))

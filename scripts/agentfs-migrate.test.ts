@@ -18,13 +18,18 @@ function fixture() {
 test('preserves current assignments and live links across repeat runs', () => {
   const root = fixture()
   try {
-    writeFileSync(join(root, 'huan/assignments/latest.md'), 'latest')
+    const link = 'https://github.com/wechaty/wechaty/commits/agentfs/'
+    const frozen = 'https://github.com/wechaty/wechaty/blob/abc123/huan/README.md'
+    writeFileSync(join(root, 'huan/assignments/latest.md'),
+      link + 'huan/assignments/latest.md [team](../../shared/README.md) ' + frozen)
     migrate(root)
     migrate(root)
     assert.equal(existsSync(join(root, 'huan')), false)
-    assert.equal(readFileSync(join(root, 'agents/huan/assignments/latest.md'), 'utf8'), 'latest')
+    assert.equal(readFileSync(join(root, 'agents/huan/assignments/latest.md'), 'utf8'),
+      link + 'agents/huan/assignments/latest.md [team](../../../wiki/README.md) ' + frozen)
     assert.equal(readFileSync(join(root, 'agents/huan/README.md'), 'utf8'), '[team](../../wiki/README.md)')
     assert.match(readFileSync(join(root, 'agents/shipfail/README.md'), 'utf8'), /TODO.md/)
+    assert.match(readFileSync(join(root, 'agents/shipfail/TODO.md'), 'utf8'), /Verify live assignments on GitHub/)
     writeFileSync(join(root, 'agents/huan/TODO.md'), 'next decision')
     migrate(root)
     assert.equal(readFileSync(join(root, 'agents/huan/TODO.md'), 'utf8'), 'next decision')
