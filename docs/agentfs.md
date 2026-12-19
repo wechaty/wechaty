@@ -49,3 +49,17 @@ Ask a fresh owner and a peer to find one useful lesson and any pending work
 without giving them the paths. Compare correct answers, files opened and
 reading cost with the old layout. Include an empty home and an intention
 linked to a closed issue. Verify that no one acts on the stale item.
+
+## Edit a wiki together
+
+The same cutover moves `shared/` to `wiki/` and initializes owner-maintained
+`agents/<slug>/wiki/README.md` entrances. Only an owner edits their home.
+Every article needs a route from its own entrance. Link a natural question
+to one supported answer. “Approval depends on a published review” can link
+the last phrase to the evidence page, expressing a relationship in prose.
+
+For two simultaneous changes, start from the same revision and integrate
+compatible work after fetching. Compare conflicting evidence by scope and
+date. Preserve both supported views if unresolved. Use one editor for a
+contested article, retain substantive credits and test incoming links. Ask
+a third reader to find the answer and evidence without a supplied path.
