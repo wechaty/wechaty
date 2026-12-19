@@ -6,10 +6,20 @@ import { join } from 'node:path'
 import { test } from 'node:test'
 import { dream } from '../../agents/dream.ts'
 
+const { Code, GError }: typeof import('gerror') = await import('Deno' in globalThis ? 'npm:gerror@2.5.0' : 'gerror')
 const guide = readFileSync(new URL('../../../docs/dreaming.md', import.meta.url), 'utf8')
 const change = { 'wiki/README.md': '[Lesson](lesson.md)', 'wiki/lesson.md': 'A new synthesis.' }
 
-for (const mode of ['edit', 'unchanged', 'missing', 'escape', 'incomplete', 'usage', 'drift', 'verbose', 'retry']) {
+// Expected number of generation calls before each failure and its RPC code.
+const failures: Record<string, [number, import('gerror').Code]> = {
+  missing: [0, Code.FailedPrecondition], retry: [0, Code.FailedPrecondition],
+  escape: [1, Code.InvalidArgument], incomplete: [1, Code.FailedPrecondition],
+  usage: [1, Code.FailedPrecondition], drift: [2, Code.FailedPrecondition],
+  verbose: [2, Code.ResourceExhausted], throttled: [1, Code.ResourceExhausted],
+  malformed: [1, Code.Aborted],
+}
+
+for (const mode of ['edit', 'unchanged', ...Object.keys(failures)]) {
   test('one Wechaty dream: ' + mode, async () => {
     const root = mkdtempSync(join(tmpdir(), 'dream-'))
     try {
@@ -30,6 +40,8 @@ for (const mode of ['edit', 'unchanged', 'missing', 'escape', 'incomplete', 'usa
         const edits = mode === 'unchanged' ? {} : mode === 'escape' ? { '../outside.md': 'no' } : change
         const text = i === 1 ? '```json\n' + JSON.stringify(edits) + '\n```' :
           mode === 'verbose' ? 'x'.repeat(2401) : 'Uncertain.\n::error:: ##[warning]test'
+        if (mode === 'throttled') return new Response('provider details', { status: 429 })
+        if (mode === 'malformed') return new Response('data: provider details')
         if (mode === 'incomplete') return new Response('data: {"type":"response.incomplete"}')
         return new Response('data: ' + JSON.stringify({ type: 'response.completed', response: {
           model: mode === 'drift' && i === 2 ? 'other' : 'mock', status: 'completed',
@@ -58,8 +70,15 @@ for (const mode of ['edit', 'unchanged', 'missing', 'escape', 'incomplete', 'usa
         assert.match(rows[2], /self-assessment .*Uncertain/)
         assert.doesNotMatch(rows.join(''), /::|##\[|\n|new synthesis|evidence/)
       } else {
-        await assert.rejects(run, /Inconclusive dream during/)
-        assert.equal(calls.length, { missing: 0, escape: 1, incomplete: 1, usage: 1, drift: 2, verbose: 2, retry: 0 }[mode])
+        const [count, code] = failures[mode]
+        await assert.rejects(run, (error: unknown) => {
+          assert.ok(GError.isGError(error))
+          assert.ok(GError.hasCode(error, code))
+          assert.match(error.message, /^Inconclusive dream during [a-z ]+\. No automatic retry\.$/)
+          assert.doesNotMatch(JSON.stringify(error), /provider details|fake-access/)
+          return true
+        })
+        assert.equal(calls.length, count)
         assert.ok(!rows.some(s => s.includes('self-assessment')))
       }
       assert.equal(readFileSync(root + '/wiki/README.md', 'utf8'), 'Entry')

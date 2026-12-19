@@ -241,9 +241,9 @@ jobs:
             const { approvedPolicy } = await import(pathToFileURL('.github/agents/agentfs.ts').href)
             const { data } = await github.rest.git.getTree({ ...context.repo, tree_sha: 'agentfs' })
             const file = data.tree.find(item => item.path === 'AGENTS.md')
-            if (data.truncated || file?.mode !== '100644' || file.sha !== approvedPolicy) throw new Error('Unapproved AgentFS rules')
+            if (data.truncated || file?.mode !== '100644' || file.sha !== approvedPolicy) return core.setFailed('Unapproved AgentFS rules')
             const { data: blob } = await github.rest.git.getBlob({ ...context.repo, file_sha: approvedPolicy })
-            if (blob.encoding !== 'base64' || blob.sha !== approvedPolicy) throw new Error('Missing AgentFS rules')
+            if (blob.encoding !== 'base64' || blob.sha !== approvedPolicy) return core.setFailed('Missing AgentFS rules')
             core.setOutput('rules', Buffer.from(blob.content, 'base64').toString('utf8'))
       - name: Extract the frozen public home without a writable AgentFS checkout
         id: home

@@ -5,9 +5,17 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { cost, lint } from '../../scripts/agentfs-memory-audit.ts'
 import { registry } from './registry.ts'
 
+const { Code, GError }: typeof import('gerror') = await import('Deno' in globalThis ? 'npm:gerror@2.5.0' : 'gerror')
+
 /** Stop the pilot on a failed precondition without exposing its inputs. */
-function check(ok: unknown): asserts ok {
-  if (!ok) throw new Error('Incomplete dream')
+function check(ok: unknown, code: import('gerror').Code = Code.FailedPrecondition): asserts ok {
+  if (!ok) throw new GError('Incomplete dream', { code })
+}
+
+/** Classify HTTP failure without retaining response bodies. */
+function requireSuccess(res: Response) {
+  check(res.ok, res.status === 401 ? Code.Unauthenticated : res.status === 403 ? Code.PermissionDenied :
+    res.status === 429 ? Code.ResourceExhausted : Code.Unavailable)
 }
 
 const bytes = (s: string) => new TextEncoder().encode(s).length
@@ -30,6 +38,7 @@ function measure(home: Map<string, string>) {
 export async function dream(env: (name: string) => string, root: string, guide: string,
   report: (line: string) => void, request = fetch) {
   let stage = 'baseline'
+  const signal = AbortSignal.timeout(10 * 60_000)
   try {
     // The workflow verifies the tree ID and regular file modes before extraction.
     const files = readdirSync(root, { recursive: true, encoding: 'utf8' }).filter(p => p.endsWith('.md')).sort()
@@ -50,10 +59,9 @@ export async function dream(env: (name: string) => string, root: string, guide: 
       typeof grant.access === 'string' && /^[A-Za-z0-9._~+/=-]+$/.test(grant.access))
     const api = 'https://api.openai.com/v1'
     const headers = { authorization: 'Bearer ' + grant.access }
-    const signal = AbortSignal.timeout(10 * 60_000)
     stage = 'catalog'
     const catalog = await request(api + '/models', { headers, signal, redirect: 'error' })
-    check(catalog.ok)
+    requireSuccess(catalog)
     const model = (await catalog.json()).models.find((m: { visibility: string }) => m.visibility === 'list')?.slug
     check(typeof model === 'string' && /^[a-zA-Z0-9][\w.:-]*$/.test(model))
     const instructions = [agent.name + ' · ' + agent.role, rules, handbook,
@@ -68,12 +76,12 @@ export async function dream(env: (name: string) => string, root: string, guide: 
     async function turn(task: string, max: number) {
       const body = JSON.stringify({ model, instructions: instructions + '\n' + task, input: history,
         store: false, stream: true, tools: [], max_output_tokens: max })
-      check(bytes(body) + 512 + max <= 160_000)
+      check(bytes(body) + 512 + max <= 160_000, Code.ResourceExhausted)
       const res = await request(api + '/responses', {
         method: 'POST', body, signal, redirect: 'error',
         headers: { ...headers, 'content-type': 'application/json', accept: 'text/event-stream' },
       })
-      check(res.ok)
+      requireSuccess(res)
       let result
       for (const line of (await res.text()).split(/\r?\n/)) {
         if (!line.startsWith('data:')) continue
@@ -109,7 +117,7 @@ export async function dream(env: (name: string) => string, root: string, guide: 
     check(edits && typeof edits === 'object' && !Array.isArray(edits))
     const copy = new Map(home)
     for (const [path, text] of Object.entries(edits)) {
-      check(/^(?!assignments\/|kvdb\/)(?:[\w-]+\/)*[\w-]+\.md$/.test(path) && typeof text === 'string' && text.trim())
+      check(/^(?!assignments\/|kvdb\/)(?:[\w-]+\/)*[\w-]+\.md$/.test(path) && typeof text === 'string' && text.trim(), Code.InvalidArgument)
       copy.set(path, text)
     }
     const changed = [...copy.keys()].filter(p => copy.get(p) !== home.get(p))
@@ -127,11 +135,13 @@ export async function dream(env: (name: string) => string, root: string, guide: 
     ].join(' '), 4096)
     // Plain public prose only. Disable both forms of Actions commands.
     const prose = reflection.replace(/[\p{Cc}\p{Cf}]/gu, ' ').replaceAll('##[', '# #[').replace(/:(?=:)/g, ': ')
-    check(prose.trim() && prose.length <= limit)
+    check(prose.trim())
+    check(prose.length <= limit, Code.ResourceExhausted)
     report('Wechaty self-assessment (' + tokens + ' total tokens) | ' + prose)
-  } catch {
-    // Provider errors and malformed responses can contain sensitive data.
-    throw new Error('Inconclusive dream during ' + stage + '. No automatic retry.')
+  } catch (error) {
+    // Preserve the RPC code only. Even a provider error's cause can contain sensitive data.
+    const code = signal.aborted ? Code.DeadlineExceeded : GError.isGError(error) ? error.code : Code.Aborted
+    throw new GError('Inconclusive dream during ' + stage + '. No automatic retry.', { code })
   }
 }
 
@@ -139,7 +149,7 @@ if (import.meta.main) {
   try {
     await dream(name => Deno.env.get(name) ?? '', Deno.args[0], await Deno.readTextFile('docs/dreaming.md'), console.log)
   } catch (error) {
-    console.error(error instanceof Error ? error.message : 'Incomplete dream')
+    console.error(GError.isGError(error) ? error.message : 'Incomplete dream')
     Deno.exitCode = 1
   }
 }
