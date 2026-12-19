@@ -91,12 +91,29 @@ jobs:
           script: |
             const { pathToFileURL } = await import('node:url')
             const { registry, verifyMetadata } = await import(pathToFileURL('.github/agents/registry.ts').href)
+            const registrations = []
             for (const app of registry) {
               const { data } = await github.request('GET /apps/{app_slug}', { app_slug: app.slug })
               verifyMetadata(app, data)
-              // Public registration metadata cannot establish an installation's accepted grants.
-              core.info(app.slug + ' registered permissions ' + JSON.stringify(data.permissions ?? 'unavailable'))
+              if (!data.permissions || !Object.keys(data.permissions).length) {
+                core.warning('Public permissions unavailable for ' + app.slug)
+                continue
+              }
+              registrations.push(data.permissions)
             }
+            if (registrations.length !== registry.length) return
+            // Registration is a ceiling. Never use private installation credentials in PR CI.
+            const keys = new Set(registrations.flatMap(p => Object.keys(p)))
+            const differences = [...keys].sort().map(key => [key, ...registrations.map(p => p[key] ?? '—')])
+              .filter(row => new Set(row.slice(1)).size > 1)
+            core.summary.addHeading('Silicon App registration differences', 3)
+              .addRaw('Public registrations only. A dash means the field was absent. Verify installation grants separately.', true)
+            if (differences.length) {
+              core.summary.addTable([['Permission', ...registry.map(app => app.name)].map(data => ({ data, header: true })), ...differences])
+            } else {
+              core.summary.addRaw('All reported fields match.', true)
+            }
+            await core.summary.write()
       - name: Install ShellCheck
         run: sudo apt-get update && sudo apt-get install --no-install-recommends -y shellcheck
       # Check the root and the packages in the root `workspaces` list. Packages

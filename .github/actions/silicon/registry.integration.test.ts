@@ -363,3 +363,28 @@ for (const app of registry.map(identity)) {
     }
   })
 }
+
+test('Claude automatic rerun checks out the live comparison and leaves requested fork reviews on trusted code', async () => {
+  const { steps } = load(read('../../workflows/claude.yml')).jobs.claude
+  const auth = steps.find(step => step.id === 'context')
+  const checkout = steps.find(step => step.name === 'Checkout repository')
+  assert.equal(checkout.if, "steps.context.outputs.authorized == 'true' && (github.event_name == 'pull_request' || (github.event_name != 'workflow_dispatch' && steps.context.outputs.mode == 'interaction'))")
+  assert.equal(checkout.with.ref, '${{ steps.context.outputs.sha }}')
+  const user = { login: 'writer', type: 'User' }
+  const pr = { number: 42, state: 'open', user, head: { repo: { full_name: 'org/repo' }, sha: 'A' }, base: { sha: 'base' } }
+  const context = { eventName: 'pull_request', actor: user.login, repo: { owner: 'org', repo: 'repo' },
+    payload: { sender: user, pull_request: pr } }
+  const github = { rest: {
+    repos: { getCollaboratorPermissionLevel: () => ({ data: { permission: 'write' } }) },
+    pulls: { get: () => ({ data: { ...pr, head: { ...pr.head, sha: 'B' } } }) },
+  } }
+  const output = {}
+  const env = { MENTION: auth.env.MENTION, GITHUB_WORKSPACE: resolve('.'), GITHUB_TRIGGERING_ACTOR: user.login, GITHUB_RUN_ATTEMPT: '2' }
+  await runInNewContext('(async () => {\n' + auth.with.script + '\n})()', {
+    github, context, core: { setOutput(key, value) { output[key] = value } }, process: { env },
+  }, { importModuleDynamically: constants.USE_MAIN_CONTEXT_DEFAULT_LOADER })
+  assert.equal(output.authorized, 'true')
+  assert.equal(output.mode, 'review')
+  assert.equal(output.sha, 'B')
+  assert.ok(steps.find(step => step.id === 'claude').with.prompt.includes('Original HEAD: ' + checkout.with.ref))
+})
