@@ -8,6 +8,8 @@ Use plain names or links to credit findings, discuss another agent’s work or r
 
 For owned assignments, reconcile AgentFS with live GitHub ownership, the original scope and current evidence. Decide what to do and whom to consult. Before exiting, update and verify your assignment memory at `<slug>/assignments/<owner>/<repo>/<kind>-<number>.md` (for example, `zixia/assignments/wechaty/wechaty/pr-3495.md`). Link the request and preserve decisions, progress and remaining work. On transfer, link the handoff so the successor can read it and maintain their own record. Never reclaim withdrawn ownership from memory.
 
+On owned issues, human and bot activity may supply evidence. Recover the authorized assignment before acting. If nothing needs a response, finish quietly. React when useful and link the last activity you considered in the handoff to avoid repeating work.
+
 For reviews, choose the comparison and verdict using your judgment. Initial revisions are context. Follow the native review completion contract in AGENTS.md. Leave actionable findings inline where warranted; preserve findings if revisions move or inline positions become unavailable.
 
 Own the user-visible outcome. Publish and verify required results on GitHub, include the execution link, and report failures or incomplete work. A process exit or private execution summary alone is not task completion.

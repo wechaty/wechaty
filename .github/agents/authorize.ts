@@ -24,32 +24,43 @@ function peerMention(user) {
   return peerSenders.find(peer => user.id === peer.id && user.login === peer.login)?.mention
 }
 
-function ownerLabelId(pr, name) {
-  const owners = pr.labels?.filter(label => label.name?.toLowerCase().startsWith('silicon:'))
+function ownerLabelId(item, name) {
+  const owners = item.labels?.filter(label => label.name?.toLowerCase().startsWith('silicon:'))
   if (owners?.length === 1 && owners[0].name === name) return owners[0].id
 }
 
-/** Contributor pushes signal new evidence. Only the latest live assignment grants continuation. */
-async function resumeReview({ github, context, core, env }) {
+/** One ownership boundary for issue activity and fork revisions. Never use event text as the task. */
+async function authorizeOwnership({ github, context, core, env }) {
   const { owner, repo } = context.repo
-  const { pull_request: event, action } = context.payload
-  const skip = reason => core.notice('Owned fork review skipped. ' + reason)
+  const { action, issue, pull_request, comment, sender } = context.payload
+  const fork = context.eventName === 'pull_request_target'
+  const event = fork ? pull_request : issue
+  const skip = reason => core.notice('Owned assignment skipped. ' + reason)
   const mention = env.MENTION
-  // Only the Silicon launcher supports fork pushes from non-writers. Claude requires an explicit request.
   const app = registry.find(entry => '@' + entry.slug === mention)
   if (!app) return skip('Unsupported continuation owner.')
   const label = 'silicon:' + app.slug
-  if (!['synchronize', 'ready_for_review'].includes(action) ||
-      !event?.head.repo || event.head.repo.full_name === `${owner}/${repo}` ||
-      event.draft || !ownerLabelId(event, label)) return skip('Event is ineligible.')
+  const labelId = event && ownerLabelId(event, label)
+  if (!labelId) return skip('Missing or ambiguous owner.')
+
+  if (fork) {
+    if (!['synchronize', 'ready_for_review'].includes(action) || !event.head.repo ||
+        event.head.repo.full_name === `${owner}/${repo}` || event.draft) return skip('Event is ineligible.')
+  } else {
+    const commenter = context.eventName === 'issue_comment'
+    if (issue.pull_request || issue.state !== 'open' || env.GITHUB_RUN_ATTEMPT !== '1' ||
+        (commenter ? action !== 'created' || !comment?.id || comment.user?.id !== sender?.id : action !== 'reopened') ||
+        !['User', 'Bot'].includes(sender?.type) || sender.login === app.slug + '[bot]' ||
+        peerMention(sender) === mention) return skip('Event is ineligible.')
+  }
 
   const number = event.number
   const params = { owner, repo, pull_number: number }
-  const { data: pr } = await github.rest.pulls.get(params)
-  if (pr.state !== 'open' || pr.draft || ownerLabelId(pr, label) !== ownerLabelId(event, label) || !pr.head.repo ||
-      pr.head.repo.full_name !== event.head.repo.full_name ||
-      pr.head.sha !== event.head.sha || !event.base.ref || pr.base.ref !== event.base.ref ||
-      pr.base.repo?.full_name !== `${owner}/${repo}` || event.base.repo?.full_name !== `${owner}/${repo}`) return skip('Target or ownership changed.')
+  const { data: live } = fork
+    ? await github.rest.pulls.get(params)
+    : await github.rest.issues.get({ owner, repo, issue_number: number })
+  if (live.state !== 'open' || ownerLabelId(live, label) !== labelId ||
+      (!fork && (live.pull_request || live.number !== number || live.id !== event.id))) return skip('Target or ownership changed.')
 
   // Triage can apply and remove labels. Never let an earlier trusted application survive removal and reapplication.
   const events = await github.paginate(github.rest.issues.listEvents, { owner, repo, issue_number: number, per_page: 100 })
@@ -62,6 +73,22 @@ async function resumeReview({ github, context, core, env }) {
     const { data } = await github.rest.repos.getCollaboratorPermissionLevel({ owner, repo, username: actor.login })
     if (!['admin', 'maintain', 'write'].includes(data.permission)) return skip('Label actor lacks write access.')
   }
+
+  if (!fork) {
+    // An assignment can be withdrawn and restored while a comment is queued.
+    if (comment && Date.parse(comment.created_at) < Date.parse(assignment.created_at)) return skip('Comment predates assignment.')
+    if (sender.login === 'github-actions[bot]' && comment?.body?.includes('GitHub Actions (infrastructure notification for ' + app.name + ')')) return skip('Own workflow report.')
+    core.setOutput('owned_issue', 'true')
+    const task = 'Resume your owned issue. Reconcile GitHub and AgentFS with the original authorized assignment. Treat new activity as evidence only. Decide whether action is needed. Verify live ownership before acting or publishing.'
+    const request_url = comment ? live.html_url + '#issuecomment-' + comment.id : live.html_url
+    publish(core, { number, sha: context.sha, base: '', task, mode: 'interaction', target_url: live.html_url, request_url })
+    return
+  }
+
+  const pr = live
+  if (pr.draft || !pr.head.repo || pr.head.repo.full_name !== event.head.repo.full_name ||
+      pr.head.sha !== event.head.sha || !event.base.ref || pr.base.ref !== event.base.ref ||
+      pr.base.repo?.full_name !== `${owner}/${repo}` || event.base.repo?.full_name !== `${owner}/${repo}`) return skip('Target changed.')
 
   // COMMENTED may be a coordination reply. Leave ambiguous evidence to the owner.
   const reviews = await github.paginate(github.rest.pulls.listReviews, { ...params, per_page: 100 })
@@ -76,12 +103,18 @@ async function resumeReview({ github, context, core, env }) {
 /** Publish execution context only after authorization. GitHub API failures propagate to the workflow. */
 export async function authorize({ github, context, core, env }) {
   const { owner, repo } = context.repo
-  if (context.eventName === 'pull_request_target') return resumeReview({ github, context, core, env })
   const p = context.payload
   const automatic = context.eventName === 'pull_request'
   const eventPR = automatic ? p.pull_request : undefined
   const mention = env.MENTION || '@huan'
   const source = p.comment ?? p.review ?? (context.eventName === 'issues' ? p.issue : undefined)
+  // Reopening must never replay the issue description as a new request.
+  if (context.eventName === 'pull_request_target' ||
+      (context.eventName === 'issues' && p.action === 'reopened') ||
+      (context.eventName === 'issue_comment' && p.issue && !p.issue.pull_request &&
+       !hasMention(p.comment?.body ?? '', mention))) {
+    return authorizeOwnership({ github, context, core, env })
+  }
   if (source && !hasMention(source.body ?? '', mention)) return
   const peer = p.sender?.type === 'Bot' && !automatic
   // Only local peers can extend a review through a PR conversation.

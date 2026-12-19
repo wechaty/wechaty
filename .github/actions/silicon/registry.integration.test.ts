@@ -52,6 +52,14 @@ for (const entry of registry) {
     for (const source of ['comment', 'review', 'issue']) {
       assert.ok(gate.if.includes("contains(github.event." + source + ".body, '" + app.mention + "')"))
     }
+    assert.deepEqual(workflow.on.issues.types, ['opened', 'reopened'])
+    assert.deepEqual(workflow.on.issue_comment.types, ['created'])
+    const ownership = "contains(github.event.issue.labels.*.name, 'silicon:" + app.slug + "')"
+    const condition = gate.if.replace(/\s+/g, ' ')
+    assert.ok(condition.includes("github.event_name == 'issue_comment' || (github.event_name == 'issues' && github.event.action == 'reopened')"))
+    assert.ok(condition.includes("!github.event.issue.pull_request && github.event.issue.state == 'open' && github.event.sender.login != '" + app.bot + "' && " + ownership))
+    assert.ok(condition.includes("github.event.action == 'opened' && contains(github.event.issue.body"))
+    if (shared) assert.ok(queue.group.includes(ownership))
     assert.deepEqual(workflow.on.pull_request, { types: ['opened', 'reopened', 'ready_for_review', 'synchronize'] })
     for (const source of ['pull_request.user', 'sender']) {
       assert.ok(gate.if.includes("github.event." + source + ".login != '" + app.bot + "'"))
@@ -185,6 +193,7 @@ test('Codex serializes authorized writers and passes only attempt-specific acces
   const token = admit.steps.find(step => step.id === 'reaction-token')
   assert.match(token.if, /outputs.authorized == 'true'/)
   assert.ok(token.if.includes("github.event_name != 'pull_request_target'"))
+  assert.ok(token.if.includes("steps.context.outputs.owned_issue != 'true'"))
   assert.match(admit.steps.find(step => step.id === 'ack').if, /app-slug == inputs\.slug/)
   assert.equal(admit.outputs.eyes, '${{ steps.ack.outputs.eyes }}')
   assert.match(action.runs.steps.find(step => step.id === 'ack').if, /inputs.eyes == ''/)
