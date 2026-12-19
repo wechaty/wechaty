@@ -48,7 +48,6 @@ jobs:
             f.startsWith('.github/agents/') || f.startsWith('.github/actions/silicon/') ||
             f === '.github/workflows/huan.yml' || f === '.github/workflows/shipfail.yml' ||
             f === '.github/workflows/claude.yml' || f === '.github/workflows/wechaty.yml' ||
-            f === '.github/workflows/agentfs-dream.yml' ||
             f === '.github/workflows/zixia.yml' || f === '.github/workflows/silicon-codex.yml'
           )
           fs.appendFileSync(
