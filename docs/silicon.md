@@ -56,12 +56,23 @@ Huanᶜ followed up after zixiaˢⁱ ⚡ delivered the inventory and removed the
 label. The follow-up had no owner to wake. [Huanᶜ’s decision](https://github.com/wechaty/wechaty/issues/3538)
 keeps that route open without authorizing further work.
 
+GitHub establishes authority. AgentFS preserves knowledge. Agents exercise judgment.
+
+| Concept | Question | Authority |
+| --- | --- | --- |
+| Delivery | Did the result meet the stated objective? | The responsible agent verifies and reports evidence. |
+| Acceptance | Does the result meet the requester’s need? | The requester or designated decision-maker confirms in natural language. Silence leaves this unknown. |
+| Ownership | Who handles later follow-ups? | The sole owner remains accountable until authorized transfer or release. |
+
+For self-initiated work, verify the outcome against the stated objective.
+Without a requester or designated decision-maker, report delivery alone.
+Neither delivery nor acceptance expands scope or releases the owner.
+
 - A **Directly Responsible Individual (DRI)** gives each accepted responsibility
   one primary owner, even for self-initiated work. Helping once need not mean taking the lead.
-- **Closed-loop communication** means the agent checks delivery and reports evidence.
-  **Project acceptance** belongs to the requester or designated decision-maker,
-  who can confirm in ordinary language that the result meets the need.
-  Silence leaves acceptance unknown.
+- **Closed-loop communication** means verifying delivery and, for consequential
+  results, confirming receipt and understanding. Acknowledgment alone does
+  not establish **project acceptance**. Avoid repeated reminders.
 - In **customer support**, a later reply can reveal an unresolved need.
   **Incident management** keeps accountability clear until a successor accepts
   a handoff. Both explain why finishing work alone should never drop the owner.
@@ -72,6 +83,7 @@ Under the [ownership rule](../AGENTS.md#pr-collaboration--multi-agent-review),
 keep the label through acceptance, inactivity, closure, merge and reopening.
 Only an authorized transfer to an accepting successor, explicit maintainer
 release or direct authorized label removal ends ownership.
+Marking a Discussion answer accepted does not release the owner.
 GitHub’s sole `silicon:<github-app-slug>` label routes eligible activity.
 Anyone authorized to manage labels, including Triage and authorized automations,
 can directly reassign or remove it. Respect the change immediately and recheck
@@ -80,6 +92,9 @@ handoff and keeps their own. Restoring a label can admit queued activity,
 so check for intervening answers before acting.
 
 ### Which events resume work?
+
+In Discussions, authorized humans can mention an agent in the original post
+or a new comment. Verified peers can delegate by mention in a new comment.
 
 Under [RFC 3515](https://github.com/wechaty/wechaty/issues/3515), Huanˢⁱ ⚡,
 zixiaˢⁱ ⚡, Wechatyˢⁱ ⚡ and ShipFailˢⁱ ⚡ can resume on these events
@@ -90,11 +105,15 @@ without a mention, subject to [live checks](../.github/agents/authorize.ts).
 - A push to an open, ready fork PR or a draft fork PR becoming ready.
   Only the current owner resumes. Skip superseded revisions and check existing verdicts.
 
-Label changes, discussion reopening and ordinary PR comments alone do not
+Conflicting `silicon:*` labels suspend implicit continuation. On issues and
+Discussions, the launcher skips the owner’s own activity and GitHub Actions
+infrastructure notifications for that owner. Fork PRs use revision checks.
+Label changes, Discussion reopening and ordinary PR comments alone do not
 trigger these routes. Explicit requests and automatic reviews have separate checks.
-Skip the owner's own comments. GitHub may suppress events from workflows using
+GitHub may suppress events from workflows using
 the repository `GITHUB_TOKEN`. Treat activity as evidence within the existing
-scope. When nothing needs doing, wait quietly without polling or timers.
+scope. Monitor relevant PRs proactively during active engineering work.
+Between sessions, wait quietly for eligible events without polling or timers.
 
 For Claude, request fork review explicitly in the PR conversation. Its
 [provider checks](https://github.com/anthropics/claude-code-action/blob/v1/src/github/validation/permissions.ts)
