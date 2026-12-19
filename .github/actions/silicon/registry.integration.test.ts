@@ -63,8 +63,9 @@ for (const entry of registry) {
     const ownership = "contains(github.event.issue.labels.*.name, 'silicon:" + app.slug + "')"
     const condition = gate.if.replace(/\s+/g, ' ')
     assert.ok(condition.includes("github.event_name == 'issue_comment' || (github.event_name == 'issues' && github.event.action == 'reopened')"))
-    assert.ok(condition.includes("!github.event.issue.pull_request && github.event.issue.state == 'open' && github.event.sender.login != '" + app.bot + "' && " + ownership))
+    assert.ok(condition.includes("!github.event.issue.pull_request && github.event.sender.login != '" + app.bot + "' && " + ownership))
     assert.ok(condition.includes("github.event.action == 'opened' && contains(github.event.issue.body"))
+    assert.ok(!condition.includes('github.event.issue.state'))
     if (shared) assert.ok(queue.group.includes(ownership))
     assert.deepEqual(workflow.on.pull_request, { types: ['opened', 'reopened', 'ready_for_review', 'synchronize'] })
     for (const source of ['pull_request.user', 'sender']) {

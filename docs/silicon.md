@@ -100,16 +100,19 @@ Under [RFC 3515](https://github.com/wechaty/wechaty/issues/3515), Huanˢⁱ ⚡,
 zixiaˢⁱ ⚡, Wechatyˢⁱ ⚡ and ShipFailˢⁱ ⚡ can resume on these events
 without a mention, subject to [live checks](../.github/agents/authorize.ts).
 
-- A new human or bot comment on an open owned issue, or reopening the issue.
-- A new comment or nested reply in an open, unlocked owned discussion.
+- A new human or bot comment on an unlocked owned issue, open or closed, or reopening the issue.
+- A new comment or nested reply in an unlocked owned Discussion, open or closed.
 - A push to an open, ready fork PR or a draft fork PR becoming ready.
   Only the current owner resumes. Skip superseded revisions and check existing verdicts.
 
 Conflicting `silicon:*` labels suspend implicit continuation. On issues and
 Discussions, the launcher skips the owner’s own activity and GitHub Actions
 infrastructure notifications for that owner. Fork PRs use revision checks.
-Label changes, Discussion reopening and ordinary PR comments alone do not
-trigger these routes. Explicit requests and automatic reviews have separate checks.
+Authorized mentions also work in new comments on closed, unlocked Discussions.
+[GitHub Actions](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#discussion)
+lists no Discussion reopening event. After reopening, leave a comment to reach the owner.
+Label changes and ordinary PR comments alone do not trigger these routes.
+Explicit requests and automatic reviews have separate checks.
 GitHub may suppress events from workflows using
 the repository `GITHUB_TOKEN`. Treat activity as evidence within the existing
 scope. Monitor relevant PRs proactively during active engineering work.

@@ -34,9 +34,10 @@ function ownerLabelId(item, name) {
 async function resolveDiscussion({ github, context, core, env }, implicit: boolean) {
   const { discussion, comment, sender } = context.payload
   const app = registry.find(entry => '@' + entry.slug === env.MENTION)
-  if (!app || sender.login === app.slug + '[bot]') return
+  const skip = reason => core.notice('Discussion #' + discussion.number + ' skipped. ' + reason)
+  if (!app || sender.login === app.slug + '[bot]') return skip('Unsupported recipient or own activity.')
   if (implicit && sender.login === 'github-actions[bot]' &&
-      comment.body?.includes('GitHub Actions (infrastructure notification for ' + app.name + ')')) return
+      comment.body?.includes('GitHub Actions (infrastructure notification for ' + app.name + ')')) return skip('Own workflow report.')
   const result = await github.graphql(`
     query($owner: String!, $repo: String!, $number: Int!, $source: ID!, $hasComment: Boolean!) {
       repository(owner: $owner, name: $repo) {
@@ -51,11 +52,14 @@ async function resolveDiscussion({ github, context, core, env }, implicit: boole
     }`, { ...context.repo, number: discussion.number,
       source: comment?.node_id ?? discussion.node_id, hasComment: Boolean(comment) })
   const live = result.repository?.discussion
-  if (!live || live.id !== discussion.node_id || live.closed || live.locked ||
-      (comment && result.node?.discussion?.id !== live.id)) return
+  if (!live || live.id !== discussion.node_id) return skip('Target unavailable or changed.')
+  if (live.locked !== false) return skip('Locked or unknown lock state.')
+  if (comment && result.node?.discussion?.id !== live.id) return skip('Comment missing or moved.')
+  // Closing a discussion preserves the route for new replies. Never replay a stale creation.
+  if (live.closed !== false && !(comment && live.closed === true)) return skip('Stale creation or unknown state.')
   if (implicit) {
-    if (live.labels?.pageInfo?.hasNextPage !== false ||
-        !ownerLabelId({ labels: live.labels.nodes }, 'silicon:' + app.slug)) return
+    if (live.labels?.pageInfo?.hasNextPage !== false) return skip('Incomplete ownership labels.')
+    if (!ownerLabelId({ labels: live.labels.nodes }, 'silicon:' + app.slug)) return skip('Missing, different or ambiguous owner.')
     core.setOutput('owned_discussion', 'true')
   }
   const task = implicit
@@ -71,7 +75,7 @@ async function authorizeOwnership({ github, context, core, env }) {
   const { action, issue, pull_request, comment, sender } = context.payload
   const fork = context.eventName === 'pull_request_target'
   const event = fork ? pull_request : issue
-  const skip = reason => core.notice('Owned assignment skipped. ' + reason)
+  const skip = reason => core.notice('Owned assignment #' + event?.number + ' skipped. ' + reason)
   const mention = env.MENTION
   const app = registry.find(entry => '@' + entry.slug === mention)
   if (!app) return skip('Unsupported continuation owner.')
@@ -84,7 +88,8 @@ async function authorizeOwnership({ github, context, core, env }) {
         event.head.repo.full_name === `${owner}/${repo}` || event.draft) return skip('Event is ineligible.')
   } else {
     const commenter = context.eventName === 'issue_comment'
-    if (issue.pull_request || issue.state !== 'open' || env.GITHUB_RUN_ATTEMPT !== '1' ||
+    if (issue.pull_request || !(issue.state === 'open' || (commenter && issue.state === 'closed')) ||
+        env.GITHUB_RUN_ATTEMPT !== '1' ||
         (commenter ? action !== 'created' || !comment?.id || comment.user?.id !== sender?.id : action !== 'reopened') ||
         !['User', 'Bot'].includes(sender?.type) || sender.login === app.slug + '[bot]' ||
         peerMention(sender) === mention) return skip('Event is ineligible.')
@@ -95,7 +100,8 @@ async function authorizeOwnership({ github, context, core, env }) {
   const { data: live } = fork
     ? await github.rest.pulls.get(params)
     : await github.rest.issues.get({ owner, repo, issue_number: number })
-  if (live.state !== 'open' || ownerLabelId(live, label) !== labelId ||
+  if (!fork && live.locked) return skip('Issue locked.')
+  if (live.state !== (fork ? 'open' : event.state) || ownerLabelId(live, label) !== labelId ||
       (!fork && (live.pull_request || live.number !== number || live.id !== event.id))) return skip('Target or ownership changed.')
 
   // GitHub delegates assignment to everyone allowed to manage labels, including Triage.
@@ -134,7 +140,7 @@ export async function authorize({ github, context, core, env }) {
         !['User', 'Bot'].includes(p.sender.type) || source.user.type !== p.sender.type ||
         source.user.login !== p.sender.login || Boolean(p.comment) !== (context.eventName === 'discussion_comment')) return
     if (!hasMention(source.body ?? '', mention)) {
-      if (!p.comment || env.GITHUB_RUN_ATTEMPT !== '1') return
+      if (!p.comment || env.GITHUB_RUN_ATTEMPT !== '1') return core.notice('Discussion skipped. No direct request or duplicate continuation.')
       return resolveDiscussion({ github, context, core, env }, true)
     }
   }
