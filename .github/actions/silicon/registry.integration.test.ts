@@ -292,6 +292,14 @@ test('Claude routes reviews and interactions through one authorized launch', () 
   const auth = steps.find(step => step.id === 'context')
   assert.ok(auth.with.script.includes('await authorize('))
   assert.equal(auth.env.MENTION, '@claude')
+  for (const key of ['number', 'mode', 'task']) {
+    assert.equal(auth.env['INPUT_' + key.toUpperCase()], '${{ github.event.inputs.' + key + ' }}')
+  }
+  // The native provider must accept every local App, inbound peer and automatic review bot.
+  assert.deepEqual(launches[0].with.allowed_bots.split(',').sort(), [
+    ...registry.map(app => identity(app).bot), 'cursor[bot]', 'chatgpt-codex-connector[bot]',
+    'Copilot', 'copilot-swe-agent[bot]',
+  ].sort())
   assert.ok(steps.indexOf(auth) < steps.indexOf(launches[0]))
   assert.ok(jobs.claude.if.includes("github.event_name == 'pull_request'"))
   assert.ok(jobs.claude.if.includes("github.event_name == 'workflow_dispatch'"))
