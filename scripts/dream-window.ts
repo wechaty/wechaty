@@ -39,8 +39,9 @@ export function rehearse(now: Date, snapshot: Snapshot) {
     if (snapshot.seen.has(key)) return { key, reason: 'duplicate' }
     if (!snapshot.eligible.has(owner)) return { key, reason: 'unverified boundary' }
     if (!snapshot.pending.has(owner)) return { key, reason: 'no work' }
-    if (snapshot.busy.has(owner) || slots === 0) return { key, reason: 'defer' }
+    if (snapshot.busy.has(owner)) return { key, reason: 'defer' }
     if (!valid || remainingTokens < perRunTokens) return { key, reason: 'budget' }
+    if (slots === 0) return { key, reason: 'defer' }
     slots--
     remainingTokens -= perRunTokens
     return { key, reason: 'dry run', perRunTokens, seconds }

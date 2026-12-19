@@ -13,6 +13,7 @@ test('03:00 Pacific tracks both clock changes and delays within the hour', () =>
   for (const time of ['2026-01-05T11:00Z', '2026-03-08T10:00Z', '2026-07-02T10:42Z', '2026-11-01T11:00Z']) {
     const now = new Date(time)
     const rows = rehearse(now, state)
+    assert.ok(rows.every(r => r.key.startsWith(time.slice(0, 10) + '/')))
     assert.equal(rows.filter(r => r.reason === 'dry run').length, 2)
     assert.ok(!rows.some(r => r.key.includes('unregistered')))
     const seen = new Set(rows.map(r => r.key))
@@ -34,4 +35,19 @@ test('stop, queue, credentials, foreground work and hard caps constrain candidat
   assert.equal(count({ remainingTokens: 199 }), 1)
   assert.equal(count({ remainingTokens: Number.NaN }), 0)
   assert.equal(count({ seen: new Set(['2026-12-18/huan']) }), 2)
+})
+
+test('distinguish a deferred candidate from a rejected snapshot', () => {
+  const reason = (changes: Partial<typeof state>, time = '2026-11-01T11:00Z') =>
+    rehearse(new Date(time), { ...state, ...changes }).find(row => row.key.endsWith('/claude'))?.reason
+  assert.equal(reason({}, '2026-11-01T10:00Z'), 'outside window')
+  const prior = rehearse(new Date('2026-11-01T05:00Z'), state)
+  assert.ok(prior.every(row => row.key.startsWith('2026-10-31/')))
+  assert.equal(reason({ stopped: true }), 'stopped')
+  assert.equal(reason({ eligible: new Set() }), 'unverified boundary')
+  assert.equal(reason({ pending: new Set() }), 'no work')
+  assert.equal(reason({ slots: 1 }), 'defer')
+  assert.equal(reason({ slots: 0, seconds: 0 }), 'budget')
+  assert.equal(reason({ slots: 0, remainingTokens: Number.NaN }), 'budget')
+  assert.equal(reason({ busy: new Set(['claude']) }), 'defer')
 })
