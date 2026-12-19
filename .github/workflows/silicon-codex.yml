@@ -7,10 +7,6 @@ on:
         description: Registered Codex GitHub App slug
         type: string
         required: true
-      dreaming:
-        description: One manual Wechaty smoke test
-        type: boolean
-        default: false
 permissions:
   contents: read
   discussions: read
@@ -18,11 +14,6 @@ permissions:
   pull-requests: read
 jobs:
   admit:
-    if: >-
-      !inputs.dreaming ||
-      (inputs.slug == 'wechaty' && github.repository == 'wechaty/wechaty' &&
-       github.event_name == 'workflow_dispatch' && github.event.inputs.confirm == 'true' &&
-       github.ref == 'refs/heads/main' && github.run_attempt == '1')
     permissions:
       contents: read
       discussions: read
@@ -46,8 +37,8 @@ jobs:
         uses: actions/github-script@v8
         env:
           SLUG: ${{ inputs.slug }}
-          INPUT_NUMBER: ${{ inputs.dreaming && '3512' || github.event.inputs.number }}
-          INPUT_TASK: ${{ inputs.dreaming && 'Isolated dreaming smoke test' || github.event.inputs.task }}
+          INPUT_NUMBER: ${{ github.event.inputs.number }}
+          INPUT_TASK: ${{ github.event.inputs.task }}
           INPUT_MODE: ${{ github.event.inputs.mode }}
         with:
           script: |
@@ -92,7 +83,7 @@ jobs:
 
   renew:
     needs: admit
-    if: needs.admit.outputs.authorized == 'true' && (!inputs.dreaming || github.run_attempt == '1')
+    if: needs.admit.outputs.authorized == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     # Read the latest environment snapshot only after acquiring the writer slot.
@@ -133,7 +124,7 @@ jobs:
   # Report setup failures without giving the credential writer a publication token.
   notify:
     needs: [admit, renew]
-    if: failure() && !inputs.dreaming && needs.renew.result == 'failure' && needs.admit.outputs.authorized == 'true'
+    if: failure() && needs.renew.result == 'failure' && needs.admit.outputs.authorized == 'true'
     runs-on: ubuntu-latest
     environment: silicon
     permissions:
@@ -181,7 +172,6 @@ jobs:
             await removeAcknowledgment(github, context, process.env.EYES).catch(() => core.warning('Unable to remove startup reaction'))
 
   execute:
-    if: ${{ !inputs.dreaming }}
     permissions:
       contents: read
       discussions: read
@@ -212,51 +202,8 @@ jobs:
           app-private-key: ${{ secrets[needs.admit.outputs.key] }}
           codex-access: ${{ secrets[format('CODEX_ACCESS_{0}_{1}', github.run_id, github.run_attempt)] }}
 
-  # No engineering launcher, app credentials, live memory checkout or publication.
-  dream:
-    needs: [admit, renew]
-    if: >-
-      inputs.dreaming && inputs.slug == 'wechaty' && github.event_name == 'workflow_dispatch' &&
-      github.ref == 'refs/heads/main' && github.run_attempt == '1' &&
-      needs.renew.outputs.attempt == github.run_attempt
-    permissions:
-      contents: read
-    runs-on: ubuntu-latest
-    environment: silicon
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          ref: ${{ github.sha }}
-          persist-credentials: false
-      - uses: denoland/setup-deno@v2.0.5
-        with:
-          deno-version: 2.9.8
-      - name: Load only the approved AgentFS rules
-        id: policy
-        uses: actions/github-script@v8
-        with:
-          script: |
-            const { pathToFileURL } = await import('node:url')
-            const { approvedPolicy } = await import(pathToFileURL('.github/agents/agentfs.ts').href)
-            const { data } = await github.rest.git.getTree({ ...context.repo, tree_sha: 'agentfs' })
-            const file = data.tree.find(item => item.path === 'AGENTS.md')
-            if (data.truncated || file?.mode !== '100644' || file.sha !== approvedPolicy) throw new Error('Unapproved AgentFS rules')
-            const { data: blob } = await github.rest.git.getBlob({ ...context.repo, file_sha: approvedPolicy })
-            if (blob.encoding !== 'base64' || blob.sha !== approvedPolicy) throw new Error('Missing AgentFS rules')
-            core.setOutput('rules', Buffer.from(blob.content, 'base64').toString('utf8'))
-      - name: Run one synthetic dream and discard the answer
-        env:
-          HANDOFF: ${{ secrets[format('CODEX_ACCESS_{0}_{1}', github.run_id, github.run_attempt)] }}
-          RULES: ${{ steps.policy.outputs.rules }}
-        run: |
-          deno run --no-config --cached-only --no-prompt \
-            --allow-env=HANDOFF,RULES,GITHUB_RUN_ID,GITHUB_RUN_ATTEMPT \
-            --allow-read=docs/dreaming.md --allow-net=api.openai.com:443 \
-            .github/agents/dream.ts
-
   cleanup:
-    needs: [admit, renew, execute, dream]
+    needs: [admit, renew, execute]
     if: always() && needs.renew.result == 'success' && needs.renew.outputs.attempt != ''
     runs-on: ubuntu-latest
     environment: silicon

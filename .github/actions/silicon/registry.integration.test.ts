@@ -6,7 +6,6 @@ import { resolve } from 'node:path'
 import { constants, runInNewContext } from 'node:vm'
 import { test } from 'node:test'
 import { load } from 'js-yaml'
-import { smoke } from '../../agents/dream.ts'
 import { identity, registry, resolveAgent, verifyMetadata } from '../../agents/registry.ts'
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8')
@@ -231,7 +230,7 @@ test('Codex serializes authorized writers and passes only attempt-specific acces
   assert.equal(launch.with.eyes, '${{ needs.admit.outputs.eyes }}')
   assert.match(launch.with['codex-access'], /CODEX_ACCESS_\{0\}_\{1\}.*github.run_id, github.run_attempt/)
   assert.doesNotMatch(JSON.stringify(execute), /SUBSCRIPTION_JSON|permission-environments|upload-artifact/)
-  assert.deepEqual(cleanup.needs, ['admit', 'renew', 'execute', 'dream'])
+  assert.deepEqual(cleanup.needs, ['admit', 'renew', 'execute'])
 })
 
 // Run the exact github-script step with a simulated partial rerun and API.
@@ -263,7 +262,7 @@ test('team jobs share silicon and trusted checkouts even for PR refs', () => {
       if (name === 'cleanup') continue
       // Claude loads trusted policy first, then checks out the same-repository review target.
       assert.equal(checkouts.length, file === 'claude' ? 2 : 1)
-      assert.equal(checkouts[0].with.ref, file === 'silicon-codex' && name === 'dream' ? '${{ github.sha }}' : '${{ github.event.repository.default_branch }}')
+      assert.equal(checkouts[0].with.ref, '${{ github.event.repository.default_branch }}')
       for (const step of checkouts) assert.equal(step.with['persist-credentials'], false)
     }
   }
@@ -279,7 +278,7 @@ test('Claude and Codex workflow changes select Silicon tests while docs alone do
     ${scope.run}
     cat "$GITHUB_OUTPUT"
   `
-  for (const [path, silicon] of [['.github/workflows/claude.yml', 'true'], ['.github/workflows/zixia.yml', 'true'], ['.github/workflows/silicon-codex.yml', 'true'], ['.github/workflows/agentfs-dream.yml', 'true'], ['docs/silicon.md', 'false']]) {
+  for (const [path, silicon] of [['.github/workflows/claude.yml', 'true'], ['.github/workflows/zixia.yml', 'true'], ['.github/workflows/silicon-codex.yml', 'true'], ['docs/silicon.md', 'false']]) {
     const result = execFileSync('bash', ['-c', script], { encoding: 'utf8', env: {
       PATH: process.env.PATH, EVENT_NAME: 'pull_request', GITHUB_REPOSITORY: 'owner/repo', PR_NUMBER: '1', CHANGED_PATH: path,
     } })
@@ -399,63 +398,4 @@ test('Claude automatic rerun checks out the live comparison and leaves requested
   assert.equal(output.mode, 'review')
   assert.equal(output.sha, 'B')
   assert.ok(steps.find(step => step.id === 'claude').with.prompt.includes('Original HEAD: ' + checkout.with.ref))
-})
-
-test('only a confirmed manual Wechaty run can enter the tool-free smoke test', () => {
-  const file = load(read('../../workflows/agentfs-dream.yml'))
-  assert.deepEqual(Object.keys(file.on), ['workflow_dispatch'])
-  assert.equal(file.on.workflow_dispatch.inputs.confirm.default, false)
-  assert.deepEqual(file.jobs.smoke.with, { slug: 'wechaty', dreaming: true })
-  assert.equal(file.jobs.smoke.uses, './.github/workflows/silicon-codex.yml')
-  assert.equal(codex.on.workflow_call.inputs.dreaming.default, false)
-  const { admit, renew, execute, notify, dream } = codex.jobs
-  assert.match(admit.if, /inputs.slug == 'wechaty'/)
-  assert.match(admit.if, /github.event.inputs.confirm == 'true'/)
-  for (const job of [admit, dream]) {
-    assert.match(job.if, /github.event_name == 'workflow_dispatch'/)
-    assert.match(job.if, /github.ref == 'refs\/heads\/main'/)
-    assert.match(job.if, /github.run_attempt == '1'/)
-  }
-  assert.match(renew.if, /!inputs.dreaming .* github.run_attempt == '1'/)
-  for (const job of [execute, notify]) assert.match(job.if, /!inputs.dreaming/)
-  assert.deepEqual(dream.permissions, { contents: 'read' })
-  assert.deepEqual(dream.needs, ['admit', 'renew'])
-  assert.doesNotMatch(JSON.stringify(dream), /APP_PRIVATE_KEY|CODEX_SUBSCRIPTION_JSON|actions\/silicon|GH_TOKEN|allow-run|allow-write/)
-  const run = dream.steps.find(step => step.env?.HANDOFF)
-  assert.match(run.env.HANDOFF, /CODEX_ACCESS_.*github.run_id, github.run_attempt/)
-  assert.match(run.run, /--allow-net=api.openai.com:443/)
-  assert.match(run.run, /--no-prompt/)
-  assert.equal(dream['timeout-minutes'], 5)
-  assert.equal(dream.steps.at(-1), run)
-  assert.doesNotMatch(JSON.stringify(dream), /upload-artifact|RUNNER_TEMP|jsonl/)
-  assert.match(file.jobs.smoke.if, /inputs.confirm/)
-})
-
-test('one bounded Wechaty generation returns no payload and never retries', async () => {
-  const guide = read('../../../docs/dreaming.md')
-  const env = {
-    HANDOFF: JSON.stringify({ run: '42', attempt: '1', expires: Date.now() + 600_000, access: 'fake' }),
-    RULES: 'trusted test policy', GITHUB_RUN_ID: '42', GITHUB_RUN_ATTEMPT: '1',
-  }
-  const valid = 'data: ' + JSON.stringify({ type: 'response.completed', response: {
-    status: 'completed', usage: { input_tokens: 90, output_tokens: 10, total_tokens: 100 },
-    output: [{ type: 'message', status: 'completed', role: 'assistant', content: [{ type: 'output_text', text: 'discard me' }] }],
-  } })
-  for (const stream of [valid, '', valid.replace('discard me', ' '), valid.replace('100', '101'), valid + '\n' + valid]) {
-    const calls = []
-    const run = smoke(name => env[name], guide, async (url, options) => {
-      calls.push(url)
-      if (String(url).endsWith('/models')) return Response.json({ models: [{ visibility: 'list', slug: 'test' }] })
-      const body = JSON.parse(String(options?.body))
-      assert.deepEqual(body.tools, [])
-      assert.equal(body.store, false)
-      assert.match(body.instructions, /trusted test policy/)
-      assert.match(body.instructions, /Improve the correctness/)
-      assert.doesNotMatch(body.instructions, /## Wechaty pilot/)
-      return new Response(stream)
-    })
-    if (stream === valid) assert.equal(await run, undefined)
-    else await assert.rejects(run)
-    assert.deepEqual(calls, ['https://api.openai.com/v1/models', 'https://api.openai.com/v1/responses'])
-  }
 })
