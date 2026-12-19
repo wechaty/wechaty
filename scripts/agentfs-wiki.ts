@@ -56,11 +56,9 @@ function parse(source: string): Page {
     if (token.type === 'heading_open') {
       const level = Number(token.tag.slice(1))
       while (headings.length && headings.at(-1)!.level >= level) headings.pop()!.end = line
-      // A setext heading may span lines. Keep the word boundary in the slug.
-      const title = tokens[i + 1]?.children?.map(t => {
-        if (t.type === 'softbreak' || t.type === 'hardbreak') return ' '
-        return t.type === 'text' || t.type === 'code_inline' ? t.content : ''
-      }).join('') ?? ''
+      // GitHub drops line breaks in setext heading IDs. Only literal spaces become hyphens.
+      const title = tokens[i + 1]?.children?.filter(t => t.type === 'text' || t.type === 'code_inline')
+        .map(t => t.content).join('') ?? ''
       const section = { start: line, end: Infinity, level }
       headings.push(section)
       menus.set('#' + slugger.slug(title), section)
