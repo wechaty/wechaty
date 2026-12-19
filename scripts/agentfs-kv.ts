@@ -13,6 +13,7 @@ const limit = 256 * 1024
 /** Validate every part before doing I/O. README.md and temporary names lie outside the keyspace. */
 function validate(key: Key, prefix = false): void {
   if (!prefix && !key.length) throw new Error('Expected a nonempty key')
+  if (key[0] === 'readme.md') throw new Error('Invalid metadata key')
   for (const part of key) {
     if (!/^[a-z0-9]+(?:[.-][a-z0-9]+)*$/.test(part) || /^(con|prn|aux|nul|com\d|lpt\d)(\.|$)/.test(part)) {
       throw new Error('Invalid key part')
@@ -26,8 +27,13 @@ function kind(path: string) {
   if (!stat) return 'missing'
   if (stat.isDirectory()) return 'directory'
   if (!stat.isFile() || stat.nlink !== 1) throw new Error('Unsafe store entry')
-  if (stat.size > limit) throw new Error('Oversized value')
   return 'file'
+}
+
+/** Enforce the trial read cap without preventing recovery of oversized existing entries. */
+function readValue(path: string) {
+  if (lstatSync(path).size > limit) throw new Error('Oversized value')
+  return readFileSync(path)
 }
 
 /** Bind operations to a single store root supplied by a trusted caller. */
@@ -49,9 +55,10 @@ export function openStore(root: string) {
     return { parent, file, exists: type === 'file' }
   }
 
+  /** Return exact bytes or null for a miss. Invalid paths, prefix collisions and oversized reads throw. */
   function get(key: Key) {
     const { file, exists } = locate(key)
-    return exists ? readFileSync(file) : null
+    return exists ? readValue(file) : null
   }
 
   /** Traverse in tuple order. Do not follow filesystem links or include store metadata. */
@@ -73,7 +80,9 @@ export function openStore(root: string) {
 
   return {
     get,
+    /** Read in input order from this exclusive checkout. A failed read rejects the batch. */
     getMany: (keys: readonly Key[]) => keys.map(get),
+    /** Yield strict descendants or a half-open tuple range. Reject invalid keys and unsafe entries. */
     *list(selector: { prefix: Key } | { start: Key, end: Key } = { prefix: [] }) {
       if ('prefix' in selector) {
         yield* list(selector.prefix)
@@ -88,6 +97,7 @@ export function openStore(root: string) {
         if (value >= selector.start.join('\0')) yield key
       }
     },
+    /** Replace one limited value via adjacent rename. Reject collisions and leave Git publication to the caller. */
     set(key: Key, bytes: Uint8Array) {
       if (bytes.length > limit) throw new Error('Oversized value')
       const { parent, file } = locate(key, true)
@@ -97,6 +107,7 @@ export function openStore(root: string) {
         renameSync(join(tmp, 'value'), file)
       } finally { rmSync(tmp, { recursive: true, force: true }) }
     },
+    /** Remove exactly one regular value. Missing is harmless and directories are never deleted. */
     delete(key: Key) {
       const { file, exists } = locate(key)
       if (exists) unlinkSync(file)
@@ -117,7 +128,7 @@ if (import.meta.main) {
   } else if (op === 'set' && key.length >= 2) {
     const source = key.pop()!
     if (kind(source) !== 'file') throw new Error('Expected a regular input file')
-    store.set(key, readFileSync(source))
+    store.set(key, readValue(source))
   } else if (op === 'delete') store.delete(key)
   else throw new Error('Expected get, list, set with a source file, or delete')
 }

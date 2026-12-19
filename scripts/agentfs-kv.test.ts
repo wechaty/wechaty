@@ -6,6 +6,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
+import { migrate } from './agentfs-migrate.ts'
 import { openStore } from './agentfs-kv.ts'
 
 test('exact values, empty vs missing, tuple ordering and safe failure', () => {
@@ -29,28 +30,61 @@ test('exact values, empty vs missing, tuple ordering and safe failure', () => {
     }
     assert.throws(() => store.set(['a', 'b'], new Uint8Array(262145)), /Oversized/)
     assert.deepEqual([...store.get(['a', 'b'])!], [...data])
+    for (const op of [() => store.get(['readme.md']), () => store.delete(['readme.md']),
+      () => store.set(['readme.md', 'x'], data), () => [...store.list({ prefix: ['readme.md'] })]]) {
+      assert.throws(op, /Invalid/)
+    }
+    writeFileSync(join(root, 'over'), new Uint8Array(262145))
+    assert.throws(() => store.get(['over']), /Oversized/)
+    assert.ok([...store.list()].some(k => k[0] === 'over'))
+    store.set(['over'], data)
+    store.delete(['over'])
     store.delete(['z'])
     store.delete(['z'])
     assert.equal(store.get(['z']), null)
   } finally { rmSync(root, { recursive: true, force: true }) }
 })
 
-test('a fresh Git clone reads the published bytes after a later local edit', () => {
+test('a fresh Git clone reads the published bytes after a later local edit', async () => {
   const root = mkdtempSync(join(tmpdir(), 'store-'))
   const source = join(root, 'source')
   const reader = join(root, 'reader')
-  const git = (...args: string[]) => execFileSync('git', args, { cwd: source, env: { GIT_CONFIG_NOSYSTEM: '1' }, timeout: 10000, stdio: 'ignore' })
+  const git = async (...args: string[]) => {
+    const env = { GIT_CONFIG_NOSYSTEM: '1' }
+    // Deno's Node shim probes runner variables outside this test's environment grant.
+    const deno = Reflect.get(globalThis, 'Deno')
+    if (deno) {
+      const result = await new deno.Command('git', {
+        args, cwd: source, clearEnv: true, env, signal: AbortSignal.timeout(10000),
+      }).output()
+      assert.equal(result.code, 0, new TextDecoder().decode(result.stderr))
+    } else {
+      execFileSync('git', args, { cwd: source, env, timeout: 10000, stdio: 'ignore' })
+    }
+  }
   try {
     mkdirSync(source)
-    git('init')
-    const store = openStore(source)
+    await git('init')
+    writeFileSync(join(source, 'AGENTS.md'), 'policy')
+    writeFileSync(join(source, 'README.md'), 'fixture')
+    migrate(source)
+    const store = openStore(join(source, 'kvdb'))
+    const attributes = join(root, 'global-attributes')
+    writeFileSync(attributes, '*.md ident text\n')
+    const value = Buffer.from('$Id$\r\n')
+    store.set(['example.md'], value)
+    const lines = Buffer.from('x\ny\n')
+    store.set(['raw.txt'], lines)
     const key = ['experiment', 'chart.png']
     const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=', 'base64')
     store.set(key, png)
-    git('add', '.')
-    git('-c', 'user.name=Fixture', '-c', 'user.email=test@example.invalid', 'commit', '-m', 'bytes')
-    git('clone', '--no-local', source, reader)
+    await git('-c', 'core.autocrlf=true', '-c', 'core.attributesFile=' + attributes, 'add', '.')
+    await git('-c', 'user.name=Fixture', '-c', 'user.email=test@example.invalid', 'commit', '-m', 'bytes')
+    await git('-c', 'core.autocrlf=true', '-c', 'core.attributesFile=' + attributes, 'clone', '--no-local', source, reader)
     store.set(key, Uint8Array.of(1))
-    assert.deepEqual(openStore(reader).get(key), png)
+    const clone = openStore(join(reader, 'kvdb'))
+    assert.deepEqual(clone.get(key), png)
+    assert.deepEqual(clone.get(['example.md']), value)
+    assert.deepEqual(clone.get(['raw.txt']), lines)
   } finally { rmSync(root, { recursive: true, force: true }) }
 })
