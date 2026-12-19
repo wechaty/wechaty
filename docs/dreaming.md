@@ -448,3 +448,33 @@ separately in the matched trial. Retaining both is a failed retirement. Use the 
 only with separate authorization for live model calls. A parser check alone
 does not measure learning. See [RFC 3512](https://github.com/wechaty/wechaty/issues/3512)
 for the research basis.
+
+## Before scheduling a daily dream
+
+**Scheduling is off.** If a maintainer approves the trial in
+[RFC 3514](https://github.com/wechaty/wechaty/issues/3514), use the
+[GitHub Actions schedule](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)
+on the default branch. This is a design example.
+
+```yaml
+on:
+  schedule:
+    - cron: '0 3 * * *'
+      timezone: 'America/Los_Angeles'
+```
+
+Each eligible owner gets a daily opportunity at 03:00 Los Angeles local
+time. Delivery is best effort. Foreground work takes priority and a missed
+opportunity can wait. Existing memory is sufficient for selection. The
+earlier design made reflection depend on pending tasks and added a custom
+admission window. Neither helps an agent decide what to learn.
+
+Use existing authorization, concurrency, cost limits and publication
+controls. Skip a runtime that cannot enforce the memory boundary. A clock
+grants no new access. Check that foreground work continues, concurrent
+corrections survive, uncertain publication stays unverified until checked
+and disabling the schedule stops new opportunities.
+
+Compare subsequent supported decisions and total effort with awake
+maintenance alone. Include skipped and unchanged sessions. Leave the
+schedule off if the controls or evidence of benefit are insufficient.
