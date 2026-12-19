@@ -9,7 +9,7 @@ import { migrate } from './agentfs-migrate.ts'
 function fixture() {
   const root = mkdtempSync(join(tmpdir(), 'agentfs-'))
   writeFileSync(join(root, 'AGENTS.md'), 'policy')
-  writeFileSync(join(root, 'README.md'), 'Find your own directory by slug')
+  writeFileSync(join(root, 'README.md'), 'Find your own directory by slug\n[Shared knowledge](shared/README.md)')
   mkdirSync(join(root, 'huan/assignments'), { recursive: true })
   writeFileSync(join(root, 'huan/README.md'), '[team](../shared/README.md)')
   return root
@@ -27,10 +27,10 @@ test('preserves current assignments and live links across repeat runs', () => {
     migrate(root)
     assert.equal(existsSync(join(root, 'huan')), false)
     assert.equal(readFileSync(join(root, 'agents/huan/assignments/latest.md'), 'utf8'),
-      quote + link + 'agents/huan/assignments/latest.md [team](../../../shared/README.md) ' + frozen)
-    assert.equal(readFileSync(join(root, 'agents/huan/README.md'), 'utf8'), '[team](../../shared/README.md)')
+      quote + link + 'agents/huan/assignments/latest.md [team](../../../wiki/README.md) ' + frozen)
+    assert.equal(readFileSync(join(root, 'agents/huan/README.md'), 'utf8'), '[team](../../wiki/README.md)')
     assert.match(readFileSync(join(root, 'agents/shipfail/README.md'), 'utf8'), /TODO.md/)
-    assert.ok(readFileSync(join(root, 'agents/shipfail/README.md'), 'utf8').includes('(../../shared/README.md)'))
+    assert.ok(readFileSync(join(root, 'agents/shipfail/README.md'), 'utf8').includes('(../../wiki/README.md)'))
     assert.match(readFileSync(join(root, 'agents/shipfail/TODO.md'), 'utf8'), /Verify live assignments on GitHub/)
     writeFileSync(join(root, 'agents/huan/TODO.md'), 'next decision')
     migrate(root)
@@ -49,7 +49,8 @@ test('update active guidance once and leave quoted evidence alone', () => {
     writeFileSync(join(root, 'huan/assignments/record.md'), quotes)
     for (let pass = 0; pass < 2; pass++) {
       migrate(root)
-      assert.equal(readFileSync(join(root, 'agents/claude/working-lessons.md'), 'utf8'), 'write only in `agents/claude/` and `shared/`')
+      assert.ok(readFileSync(join(root, 'README.md'), 'utf8').includes('[Shared knowledge](wiki/README.md)'))
+      assert.equal(readFileSync(join(root, 'agents/claude/working-lessons.md'), 'utf8'), 'write only in `agents/claude/` and `wiki/`')
       assert.equal(readFileSync(join(root, 'agents/huan/assignments/record.md'), 'utf8'), quotes)
     }
   } finally { rmSync(root, { recursive: true, force: true }) }
@@ -64,4 +65,23 @@ test('collision or unregistered identity stops the move before writing', () => {
       assert.ok(existsSync(join(root, 'huan/README.md')))
     } finally { rmSync(root, { recursive: true, force: true }) }
   }
+})
+
+test('the old shared index and credit survive under one team entrance', () => {
+  const root = fixture()
+  try {
+    mkdirSync(join(root, 'shared'))
+    mkdirSync(join(root, 'wiki'))
+    assert.throws(() => migrate(root), /Ambiguous team wiki/)
+    rmSync(join(root, 'wiki'), { recursive: true })
+    const credit = 'Originally by two engineers\n[Answer](answer.md)'
+    writeFileSync(join(root, 'shared/README.md'), credit)
+    writeFileSync(join(root, 'shared/answer.md'), 'evidence')
+    migrate(root)
+    migrate(root)
+    assert.equal(readFileSync(join(root, 'wiki/README.md'), 'utf8'), credit)
+    assert.equal(readFileSync(join(root, 'wiki/answer.md'), 'utf8'), 'evidence')
+    assert.equal(existsSync(join(root, 'shared')), false)
+    assert.match(readFileSync(join(root, 'agents/claude/wiki/README.md'), 'utf8'), /Team wiki/)
+  } finally { rmSync(root, { recursive: true, force: true }) }
 })

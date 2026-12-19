@@ -24,7 +24,7 @@ function preflight(root: string): void {
   for (const item of readdirSync(root, { withFileTypes: true })) {
     if (item.name === '.git') continue
     if (['AGENTS.md', 'README.md'].includes(item.name) && item.isFile() && lstatSync(join(root, item.name)).nlink === 1) continue
-    if (!item.isDirectory() || ![...owners, 'agents', 'shared'].includes(item.name)) {
+    if (!item.isDirectory() || ![...owners, 'agents', 'shared', 'wiki'].includes(item.name)) {
       throw new Error('Review unknown root entry: ' + item.name)
     }
     inspect(join(root, item.name))
@@ -32,6 +32,7 @@ function preflight(root: string): void {
   for (const file of ['AGENTS.md', 'README.md']) {
     if (!existsSync(join(root, file))) throw new Error('Missing AgentFS foundation: ' + file)
   }
+  if (existsSync(join(root, 'wiki')) && existsSync(join(root, 'shared'))) throw new Error('Ambiguous team wiki')
   const homes = join(root, 'agents')
   if (existsSync(homes)) {
     for (const item of readdirSync(homes, { withFileTypes: true })) {
@@ -68,7 +69,7 @@ function relink(dir: string, slug: string, depth = 1): void {
     } else if (file.name.endsWith('.md')) {
       update(path, text => text
         .replaceAll(history + slug + '/', history + 'agents/' + slug + '/')
-        .replace(/(?:\.\.\/)+shared\//g, link => link === old ? current : link))
+        .replace(/(?:\.\.\/)+shared\//g, link => link === old || link === current ? '../'.repeat(depth + 1) + 'wiki/' : link))
     }
   }
 }
@@ -76,6 +77,11 @@ function relink(dir: string, slug: string, depth = 1): void {
 /** Run with exclusive access to a fresh disposable checkout. Rerunning preserves existing homes. */
 export function migrate(root: string): void {
   preflight(root)
+  const wiki = join(root, 'wiki')
+  const shared = join(root, 'shared')
+  if (existsSync(shared)) renameSync(shared, wiki)
+  mkdirSync(wiki, { recursive: true })
+  seed(join(wiki, 'README.md'), '# Team knowledge\n\nLink each new article from a reachable page.\n')
   const homes = join(root, 'agents')
   mkdirSync(homes, { recursive: true })
   for (const slug of owners) {
@@ -83,15 +89,22 @@ export function migrate(root: string): void {
     const home = join(homes, slug)
     if (existsSync(from)) renameSync(from, home)
     mkdirSync(home, { recursive: true })
-    seed(join(home, 'README.md'), '# ' + slug + ' memory\n\n[Current intentions](TODO.md) · [Team knowledge](../../shared/README.md)\n')
+    seed(join(home, 'README.md'), '# ' + slug + ' memory\n\n[Current intentions](TODO.md) · [Team knowledge](../../wiki/README.md)\n')
     seed(join(home, 'TODO.md'), '# Current intentions\n\nNo intentions recorded here. Verify live assignments on GitHub before acting.\n')
+    mkdirSync(join(home, 'wiki'), { recursive: true })
+    seed(join(home, 'wiki/README.md'), '# ' + slug + ' knowledge\n\n[Team wiki](../../../wiki/README.md)\n')
     relink(home, slug)
   }
   // These are live instructions. Review records in other files quote the old text as evidence.
   update(join(homes, 'claude/working-lessons.md'), text => text
-    .replace('write only in `claude/` and `shared/`', 'write only in `agents/claude/` and `shared/`'))
-  update(join(root, 'shared/repo-pointers.md'), text => text.replace('(`claude/`, `huan/`)', '(`agents/claude/`, `agents/huan/`)'))
-  update(join(root, 'README.md'), text => text.replace('your own directory by', 'your home in [agents/](agents/) by'))
+    .replace('write only in `claude/` and `shared/`', 'write only in `agents/claude/` and `wiki/`')
+    .replace('write only in `agents/claude/` and `shared/`', 'write only in `agents/claude/` and `wiki/`'))
+  update(join(homes, 'huan/README.md'), text => text.replace('Keep `shared/` deduplicated', 'Keep `wiki/` deduplicated'))
+  update(join(wiki, 'repo-pointers.md'), text => text.replace('(`claude/`, `huan/`)', '(`agents/claude/`, `agents/huan/`)'))
+  update(join(wiki, 'architecture-tracks.md'), text => text.replace('/commits/agentfs/shared/', '/commits/agentfs/wiki/'))
+  update(join(root, 'README.md'), text => text
+    .replace('your own directory by', 'your home in [agents/](agents/) by')
+    .replace('(shared/README.md)', '(wiki/README.md)'))
 }
 
 if (import.meta.main) {
