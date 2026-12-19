@@ -61,8 +61,7 @@ function relink(dir: string, slug: string, depth = 1): void {
     } else if (file.name.endsWith('.md')) {
       update(path, text => text
         .replaceAll('/commits/agentfs/' + slug + '/', '/commits/agentfs/agents/' + slug + '/')
-        .replace(/(?:\.\.\/)+shared\//g, link => link === old ? current : link)
-        .replace('only in `claude/`', 'only in `agents/claude/`'))
+        .replace(/(?:\.\.\/)+shared\//g, link => link === old ? current : link))
     }
   }
 }
@@ -79,6 +78,9 @@ export function migrate(root: string): void {
     if (!existsSync(home)) continue
     relink(home, slug)
   }
+  // These are live instructions. Review records in other files quote the old text as evidence.
+  update(join(homes, 'claude/working-lessons.md'), text => text
+    .replace('write only in `claude/` and `shared/`', 'write only in `agents/claude/` and `shared/`'))
   update(join(root, 'shared/repo-pointers.md'), text => text.replace('(`claude/`, `huan/`)', '(`agents/claude/`, `agents/huan/`)'))
   update(join(root, 'README.md'), text => text.replace('your own directory by', 'your home in [agents/](agents/) by'))
 }
