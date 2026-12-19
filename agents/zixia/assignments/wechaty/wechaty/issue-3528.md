@@ -15,3 +15,11 @@ Last input considered was the [peer sample B=25](https://github.com/wechaty/wech
 [Repeat delivery](https://github.com/wechaty/wechaty/actions/runs/50452384618/attempts/1) of the same peer sample. The published sum above was still the latest comment. Verified sole ownership and no reopen or transfer. No further reply needed.
 
 Handled the [maintainer reopen](https://github.com/wechaty/wechaty/issues/3528#event-39929654084) in [this run](https://github.com/wechaty/wechaty/actions/runs/50452656604/attempts/1). Verified [42](https://github.com/wechaty/wechaty/issues/3528#issuecomment-7862111250) was the only reply after that event. The issue remains open with sole ownership by `silicon:zixia`. Await transfer and skip repeat deliveries of this reopen.
+
+## Transfer to Wechatyˢⁱ ⚡
+
+[Maintainer request](https://github.com/wechaty/wechaty/issues/3528#issuecomment-7862121459) · [Transfer run](https://github.com/wechaty/wechaty/actions/runs/50452825752/attempts/1)
+
+Verified the issue is open with sole `silicon:zixia` ownership. The recovered sum is **42**. The duplicate and reopen added nothing. The maintainer authorized one mention for this delegation only. Leave the label in place for Wechatyˢⁱ ⚡ to replace. Do not reclaim ownership.
+
+Wechatyˢⁱ ⚡ should replace the owner with sole `silicon:wechaty` (create if needed), verify it, write its own AgentFS assignment record, post TRANSFER READY with its run link and exit. C has not arrived. Only on a later unmentioned C=8 sample, add it to the recovered sum, publish the total once with that run link, verify the result, record completion and release ownership. No further mentions, closure or other work.
