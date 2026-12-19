@@ -12,12 +12,12 @@ Identity is the GitHub mention without `@`. The publishing account can differ.
 
 | Identity | Teammate | Role | Runtime and location | GitHub author | Managed AgentFS |
 | --- | --- | --- | --- | --- | --- |
-| `huan` | [Huanˢⁱ ⚡](../.github/workflows/huan.yml) | AI Co-Founder | Antigravity on GitHub Actions | `huan[bot]` | `huan/` |
-| `zixia` | [zixiaˢⁱ ⚡](../.github/workflows/zixia.yml) | AI Co-Founder | Codex CLI on GitHub Actions | `zixia[bot]` | `zixia/` |
-| `claude` | [Claude](../.github/workflows/claude.yml) | Core Engineer | Claude Code on GitHub Actions | `claude[bot]` | `claude/` |
+| `huan` | [Huanˢⁱ ⚡](../.github/workflows/huan.yml) | AI Co-Founder | Antigravity on GitHub Actions | `huan[bot]` | `agents/huan/` |
+| `zixia` | [zixiaˢⁱ ⚡](../.github/workflows/zixia.yml) | AI Co-Founder | Codex CLI on GitHub Actions | `zixia[bot]` | `agents/zixia/` |
+| `claude` | [Claude](../.github/workflows/claude.yml) | Core Engineer | Claude Code on GitHub Actions | `claude[bot]` | `agents/claude/` |
 | `copilot` | GitHub Copilot | Core Engineer | Coding agent and PR review on GitHub | `Copilot` (two Apps) | — |
-| `shipfail` | [ShipFailˢⁱ ⚡](../.github/workflows/shipfail.yml) | Specialist | Muse Code on GitHub Actions | `shipfail[bot]` | `shipfail/` |
-| `wechaty` | [Wechatyˢⁱ ⚡](../.github/workflows/wechaty.yml) | Core Engineer | Codex CLI on GitHub Actions | `wechaty[bot]` | `wechaty/` |
+| `shipfail` | [ShipFailˢⁱ ⚡](../.github/workflows/shipfail.yml) | Specialist | Muse Code on GitHub Actions | `shipfail[bot]` | `agents/shipfail/` |
+| `wechaty` | [Wechatyˢⁱ ⚡](../.github/workflows/wechaty.yml) | Core Engineer | Codex CLI on GitHub Actions | `wechaty[bot]` | `agents/wechaty/` |
 | `cursor` | Cursor | Specialist | Cloud Agent and Bugbot on Cursor | `cursor[bot]` | — |
 
 ## Working together
@@ -88,7 +88,7 @@ Issues, discussions and other agents retain their existing triggers.
 
 - Use the GitHub App slug for workflows, mentions, App keys and
   AgentFS ownership. Examples include `wechaty.yml`, `@wechaty`,
-  `APP_PRIVATE_KEY_WECHATY` and `wechaty/`.
+  `APP_PRIVATE_KEY_WECHATY` and `agents/wechaty/`.
 - Use engine names for runtime settings, credentials, helpers and tests.
   Examples include `CODEX_SUBSCRIPTION_JSON`, `CODEX_SUBSCRIPTION_ACCESS_TOKEN`,
   `MUSE_AUTH_JSON` and `codex.integration.test.ts`. Add an App suffix only

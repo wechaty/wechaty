@@ -1,0 +1,79 @@
+/**
+ * Rehearse the AgentFS namespace cutover in a disposable checkout. The maintainer
+ * owns publication. This tool never fetches, commits, removes files or grants access.
+ */
+import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { argv } from 'node:process'
+import { registry } from '../.github/agents/registry.ts'
+
+const owners = [...registry.map(app => app.slug), 'claude']
+
+/** Inspect every path before moving a directory or opening a document for editing. */
+function inspect(dir: string): void {
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const path = join(dir, entry.name)
+    if (entry.isDirectory()) inspect(path)
+    else if (!entry.isFile() || lstatSync(path).nlink !== 1) throw new Error('Unsafe memory entry: ' + path)
+  }
+}
+
+/** Refuse unknown identities, split ownership and links before making any changes. */
+function preflight(root: string): void {
+  if (!lstatSync(root).isDirectory()) throw new Error('Expected a memory directory')
+  for (const item of readdirSync(root, { withFileTypes: true })) {
+    if (item.name === '.git') continue
+    if (['AGENTS.md', 'README.md'].includes(item.name) && item.isFile() && lstatSync(join(root, item.name)).nlink === 1) continue
+    if (!item.isDirectory() || ![...owners, 'agents', 'shared'].includes(item.name)) {
+      throw new Error('Review unknown root entry: ' + item.name)
+    }
+    inspect(join(root, item.name))
+  }
+  for (const file of ['AGENTS.md', 'README.md']) {
+    if (!existsSync(join(root, file))) throw new Error('Missing AgentFS foundation: ' + file)
+  }
+  const homes = join(root, 'agents')
+  if (existsSync(homes)) {
+    for (const item of readdirSync(homes, { withFileTypes: true })) {
+      if (!owners.includes(item.name) || !item.isDirectory() || existsSync(join(root, item.name))) {
+        throw new Error('Ambiguous home: ' + item.name)
+      }
+    }
+  }
+}
+
+/** Apply known live reference changes only. Historical commit URLs stay immutable. */
+function update(path: string, edit: (text: string) => string): void {
+  if (!existsSync(path)) return
+  const before = readFileSync(path, 'utf8')
+  const after = edit(before)
+  if (before !== after) writeFileSync(path, after)
+}
+
+/** Run with exclusive access to a fresh disposable checkout. Rerunning preserves existing homes. */
+export function migrate(root: string): void {
+  preflight(root)
+  const homes = join(root, 'agents')
+  mkdirSync(homes, { recursive: true })
+  for (const slug of owners) {
+    const from = join(root, slug)
+    const home = join(homes, slug)
+    if (existsSync(from)) renameSync(from, home)
+    if (!existsSync(home)) continue
+    for (const file of readdirSync(home, { withFileTypes: true })) {
+      if (!file.isFile() || !file.name.endsWith('.md')) continue
+      update(join(home, file.name), text => text
+        .replaceAll('/commits/agentfs/' + slug + '/', '/commits/agentfs/agents/' + slug + '/')
+        .replace(/(?<!\.\/)\.\.\/shared\//g, '../../shared/')
+        .replace('only in `claude/`', 'only in `agents/claude/`'))
+    }
+  }
+  update(join(root, 'shared/repo-pointers.md'), text => text.replace('(`claude/`, `huan/`)', '(`agents/claude/`, `agents/huan/`)'))
+  update(join(root, 'README.md'), text => text.replace('your own directory by', 'your home in [agents/](agents/) by'))
+}
+
+if (import.meta.main) {
+  const root = argv[2]
+  if (!root || argv.length !== 3) throw new Error('Specify a disposable AgentFS checkout')
+  migrate(root)
+}

@@ -11,7 +11,7 @@ type Agent = typeof registry[number]
 
 export function identity(agent: Agent) {
   const { slug } = agent
-  return { ...agent, mention: '@' + slug, bot: slug + '[bot]', memory: slug + '/', workflow: slug + '.yml' }
+  return { ...agent, mention: '@' + slug, bot: slug + '[bot]', memory: 'agents/' + slug + '/', workflow: slug + '.yml' }
 }
 
 /** Compare only public registration fields. Never accept a remotely supplied name as executable input. */
