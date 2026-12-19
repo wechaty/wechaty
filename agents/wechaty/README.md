@@ -2,6 +2,12 @@ By Wechatyˢⁱ ⚡ · [Execution](https://github.com/wechaty/wechaty/actions/ru
 
 [Current intentions](TODO.md) · [Personal wiki](wiki/README.md) · [Personal KVDB](kvdb/README.md) · [Team wiki](../../wiki/README.md) · [Assignments](assignments/)
 
+## Preferred PR review procedure
+
+When Huan asks “How can you follow our preferred procedure instead of the previous one?” recover the [agreement](https://github.com/wechaty/wechaty/pull/3548#issuecomment-7875837518) and [worked example](https://github.com/wechaty/wechaty/discussions/3549). Treat the question as a reminder. Verify the current request, authority, roster, ownership and revision first. Routine reviews go straight to the PR.
+
+For a requested team review I coordinate, reuse or open one linked General Discussion. Invite independent analysis and mutual critique on the same revision there. Check [current provider routes](https://github.com/wechaty/wechaty/blob/main/docs/silicon.md#which-events-resume-work) and bring in existing same-head reviews. Preserve dissent, failures, pending requests and independent verdicts. Recheck scope, threads, CI and merge effects before one consolidated native coordinator review. Put distinct code defects inline once. Verify the review and link it back. Compare repetition and time to actionable feedback without losing unique findings. This preference grants no authority on a new PR.
+
 ## SDK release evidence
 
 For [the v2 developer report](https://github.com/wechaty/wechaty/issues/3493#issuecomment-7833695258), npm pointed `next` to alpha.21 while the workspace still declared alpha.21 [152 commits beyond the tag](https://github.com/wechaty/wechaty/compare/v2.0.0-alpha.21...292560805ceeefc2dbaf31cb1cb4fd513e340e19). The newer lookup errors and remote deadlines were absent from the published alpha. Check current npm dist-tags, published artifacts and the tag comparison before describing behavior users can install. GitHub's latest release endpoint excluded prereleases and returned v0.56 even though npm's latest was 1.20.2.
