@@ -23,7 +23,7 @@ Read pending questions first. Pick one that leaves time for verification
 and publication. Compare changed evidence with the current answer. Preserve
 important exceptions and attribution. If two independent sources support
 a rule and one disappears, revise only what lost support. Retire completed
-intentions. Keep unresolved questions visible. Never infer that an unlinked
+engineering intentions from `TODO.md` after checking their actual status. Keep unresolved questions visible. Never infer that an unlinked
 data object can be deleted.
 
 Check that the next reader can reach the supported answer and verify it.
@@ -48,8 +48,9 @@ and tokens including the dream. Repeat with another owner and an interrupted
 batch where a source changes. Report negative results. A cleaner index alone
 does not establish an improvement.
 
-The [KDT fixture](../kdt/experiments/agentfs/forgetting.kdt.md) isolates one
-decision about forgetting. Use the existing [KDT harness](../kdt/README.md)
+The [KDT fixture](../kdt/experiments/agentfs/forgetting.kdt.md) measures only whether the reader
+retains the supported conclusion. Score removal of the obsolete flag or path
+separately in the matched trial. Retaining both is a failed retirement. Use the existing [KDT harness](../kdt/README.md)
 only with separate authorization for live model calls. A parser check alone
 does not measure learning. See [RFC 3512](https://github.com/wechaty/wechaty/issues/3512)
 for the research basis.
