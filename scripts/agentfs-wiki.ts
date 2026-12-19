@@ -30,11 +30,12 @@ export function audit(files: ReadonlyMap<string, string>) {
         if (marker?.startsWith(fence) && line.trim() === marker) fence = ''
         continue
       }
-      if (marker) {
+      if (marker && !(marker.startsWith('`') && line.trimStart().slice(marker.length).includes('`'))) {
         fence = marker
         continue
       }
-      for (const match of line.replace(/`[^`]*`/g, '').matchAll(/\]\(([^()\s#?]+\.md)(?:[?#][^)]*)?\)/g)) {
+      const prose = line.replace(/(?<!`)(`+)(?!`).*?(?<!`)\1(?!`)/g, ' ')
+      for (const match of prose.matchAll(/(?<![!\\])\[[^[\]\\]+\]\(([^()\s#?]+\.md)(?:[?#][^)]*)?\)/g)) {
         const href = match[1]!
         if (/^(?:[a-z]+:|\/)/i.test(href)) continue
         const path = posix.join(posix.dirname(file), href)
@@ -54,7 +55,7 @@ export function audit(files: ReadonlyMap<string, string>) {
     }
   }
   const orphaned = [...files.keys()].filter(file => !distance.has(file))
-  return { broken, orphaned, distance }
+  return { broken: broken.sort(), orphaned: orphaned.sort(), distance }
 }
 
 if (import.meta.main) {

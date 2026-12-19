@@ -39,3 +39,15 @@ test('a split can pause after any batch and preserve the existing answers', () =
     assert.equal(wiki.get('0.md'), 'answer 0')
   }
 })
+
+test('an image, incomplete label, escaped bracket or code span cannot rescue an orphan', () => {
+  const wiki = new Map([['answer.md', 'evidence']])
+  for (const text of ['![preview](answer.md)', 'answer](answer.md)', '\\[answer](answer.md)', '``[x](answer.md)``']) {
+    wiki.set('README.md', text)
+    assert.deepEqual(audit(wiki).orphaned, ['answer.md'], text)
+  }
+  wiki.set('README.md', '```inline``` [answer](answer.md)\n[miss](missing.md)')
+  const report = audit(wiki)
+  assert.equal(report.distance.get('answer.md'), 1)
+  assert.deepEqual(report.broken, ['README.md -> missing.md'])
+})
