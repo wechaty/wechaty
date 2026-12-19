@@ -16,6 +16,30 @@ function pages(root: string, dir = '', result = new Map<string, string>()) {
   return result
 }
 
+/** Code spans may cross soft line breaks. Blank lines and fences end the paragraph. */
+function* proseLines(source: string) {
+  let fence = ''
+  const lines: string[] = []
+  // A final blank line flushes the last paragraph even without a trailing newline.
+  for (const line of source.split(/\r?\n/).concat('')) {
+    const marker = /^ {0,3}(`{3,}|~{3,})/.exec(line)?.[1]
+    if (fence) {
+      if (marker?.startsWith(fence) && line.trim() === marker) fence = ''
+      continue
+    }
+    if (marker && !(marker.startsWith('`') && line.trimStart().slice(marker.length).includes('`'))) {
+      fence = marker
+    }
+    if (!fence && line.trim()) {
+      lines.push(line)
+    } else if (lines.length) {
+      const prose = lines.join('\n').replace(/(?<![\\`])(`+)(?!`).*?(?<!`)\1(?!`)/gs, ' ')
+      yield* prose.split('\n')
+      lines.length = 0
+    }
+  }
+}
+
 /** Report minimum link counts and defects. Ignore other stores and literal examples. */
 export function audit(files: ReadonlyMap<string, string>) {
   const links = new Map<string, Set<string>>()
@@ -23,18 +47,7 @@ export function audit(files: ReadonlyMap<string, string>) {
   for (const [file, source] of files) {
     const targets = new Set<string>()
     links.set(file, targets)
-    let fence = ''
-    for (const line of source.split(/\r?\n/)) {
-      const marker = /^ {0,3}(`{3,}|~{3,})/.exec(line)?.[1]
-      if (fence) {
-        if (marker?.startsWith(fence) && line.trim() === marker) fence = ''
-        continue
-      }
-      if (marker && !(marker.startsWith('`') && line.trimStart().slice(marker.length).includes('`'))) {
-        fence = marker
-        continue
-      }
-      const prose = line.replace(/(?<!`)(`+)(?!`).*?(?<!`)\1(?!`)/g, ' ')
+    for (const prose of proseLines(source)) {
       for (const match of prose.matchAll(/(?<![!\\])\[[^[\]\\]+\]\(([^()\s#?]+\.md)(?:[?#][^)]*)?\)/g)) {
         const href = match[1]!
         if (/^(?:[a-z]+:|\/)/i.test(href)) continue

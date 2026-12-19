@@ -51,3 +51,19 @@ test('an image, incomplete label, escaped bracket or code span cannot rescue an 
   assert.equal(report.distance.get('answer.md'), 1)
   assert.deepEqual(report.broken, ['README.md -> missing.md'])
 })
+
+test('multiline code examples never establish a route or a broken link', () => {
+  const wiki = new Map([['answer.md', 'evidence']])
+  for (const tick of ['`', '``']) {
+    wiki.set('README.md', [tick, '[example](answer.md)', '[missing](missing.md)', tick].join('\r\n'))
+    const report = audit(wiki)
+    assert.deepEqual(report.orphaned, ['answer.md'])
+    assert.deepEqual(report.broken, [])
+  }
+  wiki.set('README.md', '`example\n[missing](missing.md)\n` [live](answer.md)')
+  assert.equal(audit(wiki).distance.get('answer.md'), 1)
+  for (const separator of ['\n\n', '\n~~~\ncode\n~~~\n']) {
+    wiki.set('README.md', 'unmatched `' + separator + '[live](answer.md) `')
+    assert.equal(audit(wiki).distance.get('answer.md'), 1)
+  }
+})

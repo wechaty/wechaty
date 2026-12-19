@@ -12,8 +12,10 @@ deno run --no-config --no-prompt --allow-read="$WIKI" \
 
 Inspect reported missing links, unreachable pages and minimum clicks from
 the entrance. The experiment counts simple relative inline Markdown links
-to local .md files. Review references, encoded paths, anchors, external
-destinations and complex Markdown separately. Never delete by report alone.
+to local .md files. It skips fenced examples and code spans, including spans
+across lines within a paragraph. Review references, encoded paths, anchors,
+external destinations and complex Markdown separately. Never delete by
+report alone.
 
 The shared entrance at memory revision `4892d436` had two direct destinations.
 Keep that simple layout. In the synthetic 100-answer fixture, ten batches
