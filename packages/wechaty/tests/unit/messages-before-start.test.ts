@@ -6,6 +6,9 @@
  * `events()` attaches its listener only when called, so `bot.messages()` after
  * `await bot.start()` can miss a message emitted during startup. This test
  * subscribes first and checks that the one ding from `PuppetMock` is yielded.
+ * The mock holds `onStart()` open until the bot has dispatched the ding, so
+ * the ding is always gone before `start()` resolves. A control bot that
+ * subscribes after `start()` checks that a late subscriber never sees it.
  *
  * Architectural boundaries:
  * Unit test of `Wechaty` over `PuppetMock`. No production code.
@@ -41,9 +44,15 @@ const withWatchdog = async <T>(promise: Promise<T>, label: string, timeoutMs = 5
 
 /**
  * Emits exactly one `ding` from the mocker while `onStart()` is still running,
- * then sends nothing else.
+ * waits until the bot has dispatched it, then sends nothing else.
+ *
+ * `PuppetEventBridge` awaits a message lookup before the bot dispatches
+ * `message`, so without the wait `start()` could resolve first and a late
+ * subscriber could still receive the ding.
  */
 class DingOnStartPuppet extends PuppetMock {
+
+  delivered?: Promise<unknown>
 
   override async onStart (signal?: AbortSignal): Promise<void> {
     await super.onStart(signal)
@@ -52,24 +61,50 @@ class DingOnStartPuppet extends PuppetMock {
     const peer = this.mocker.createContact()
     const room = this.mocker.createRoom()
     peer.say('ding').to(room)
+    if (this.delivered) await withWatchdog(this.delivered, 'bot message dispatch')
   }
 
 }
 
-test('messages() subscribed before start() yields a ding emitted during startup', async t => {
+/**
+ * Starts a bot whose puppet only finishes `onStart()` after the bot itself
+ * has dispatched the startup ding.
+ */
+const startDingBot = async (t: { after: (fn: () => unknown) => void }, subscribeEarly: boolean) => {
   const puppet = new DingOnStartPuppet()
   const bot = new Wechaty({ puppet })
   t.after(() => bot.stop())
 
-  // Subscribe before start() so the ding is queued instead of dropped.
-  const messages = bot.messages()
-  const iterator = messages[Symbol.asyncIterator]()
-  t.after(() => iterator.return?.())
+  puppet.delivered = bot.next('message')
+  const early = subscribeEarly ? bot.messages() : undefined
 
   await withWatchdog(bot.start(), 'bot.start()')
+
+  // Create the iterator after start(), as the examples do. Only the
+  // subscription made by messages() itself happened before start().
+  const iterator = (early ?? bot.messages())[Symbol.asyncIterator]()
+  t.after(() => iterator.return?.())
+  return iterator
+}
+
+test('messages() subscribed before start() yields a ding emitted during startup', async t => {
+  const iterator = await startDingBot(t, true)
 
   const first = await withWatchdog(iterator.next(), 'startup ding')
   assert.equal(first.done, false)
   assert.ok(first.value)
   assert.equal(first.value.text(), 'ding')
+})
+
+test('messages() subscribed after start() misses the startup ding (control)', async t => {
+  const iterator = await startDingBot(t, false)
+
+  const missed = Symbol('missed')
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const result = await Promise.race([
+    iterator.next(),
+    new Promise<typeof missed>(resolve => { timer = setTimeout(() => resolve(missed), 100) }),
+  ])
+  clearTimeout(timer)
+  assert.equal(result, missed)
 })
