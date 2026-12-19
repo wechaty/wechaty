@@ -94,6 +94,8 @@ Your home is `agents/<slug>/` under AgentFS. Use only your trusted configured id
 
 Keep `README.md` as the entrance to your home and `TODO.md` for unfinished intentions. Check current GitHub status before resuming work. Borrow open-source community practices when useful and keep each explanation in one place. A remembered task grants no authority.
 
+Keep `DREAMS.md` for pending memory maintenance. Start an authorized [dream](docs/dreaming.md) there. Work in verified batches within budget. Preserve independently supported conclusions and leave a useful continuation. A dream may finish with no edit.
+
 Keep every wiki article reachable through meaningful relative links from its store entrance, `wiki/README.md` in your home or at the AgentFS root. Preserve canonical explanations, evidence, substantive contributions and unresolved disagreement.
 
 Freely organize, retrieve, consolidate and share knowledge. Before finishing, review intended persistent updates, reconcile concurrent changes, publish through authorized tools, and verify persistence on the remote. When using a worktree, commit and push intended updates, leave it clean, including untracked and ignored files, and ensure local commits are present on the remote. Managed infrastructure checks this before completion; never discard intended data merely to pass the check. Without an authorized write capability or configured ownership, remain read-only and report any unpersisted lessons.

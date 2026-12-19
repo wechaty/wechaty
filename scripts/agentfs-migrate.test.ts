@@ -48,6 +48,20 @@ test('collision or unregistered identity stops the move before writing', () => {
   }
 })
 
+test('a subsequent cutover preserves unfinished reflection separately from assigned work', () => {
+  const root = fixture()
+  try {
+    migrate(root)
+    const queue = join(root, 'agents/huan/DREAMS.md')
+    assert.match(readFileSync(queue, 'utf8'), /no authority/)
+    const next = '- [ ] Verify the remaining source before retiring the review rule.'
+    writeFileSync(queue, next)
+    migrate(root)
+    assert.equal(readFileSync(queue, 'utf8'), next)
+    assert.ok(!readFileSync(join(root, 'agents/huan/TODO.md'), 'utf8').includes(next))
+  } finally { rmSync(root, { recursive: true, force: true }) }
+})
+
 test('the old shared index and credit survive under one team entrance', () => {
   const root = fixture()
   try {

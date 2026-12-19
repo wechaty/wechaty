@@ -92,6 +92,7 @@ export function migrate(root: string): void {
     mkdirSync(home, { recursive: true })
     seed(join(home, 'README.md'), '# ' + slug + ' memory\n\n[Current intentions](TODO.md) · [Team knowledge](../../wiki/README.md)\n')
     seed(join(home, 'TODO.md'), '# Current intentions\n\nNo intentions recorded here. Verify live assignments on GitHub before acting.\n')
+    seed(join(home, 'DREAMS.md'), '# Pending memory maintenance\n\nNo pending tasks. A queue entry grants no authority.\n')
     mkdirSync(join(home, 'wiki'), { recursive: true })
     seed(join(home, 'wiki/README.md'), '# ' + slug + ' knowledge\n\n[Team wiki](../../../wiki/README.md)\n')
     relink(home, slug)
