@@ -6,12 +6,13 @@ Scheduling is **off**. This [RFC 3514](https://github.com/wechaty/wechaty/issues
 experiment uses synthetic availability and budgets. There is no timer,
 dispatch, credential access, queue mutation or permission grant.
 
-Set `REV` to the reviewed full source commit. Compare winter and summer:
+Compare winter and summer using the latest script on Wechaty’s default
+branch. `--reload` refreshes Deno’s local cache on each run.
 
 ```sh
-URL="https://raw.githubusercontent.com/wechaty/wechaty/${REV}/scripts/dream-window.ts"
-deno run --no-config --no-prompt "$URL" 2026-01-05T11:00:00Z
-deno run --no-config --no-prompt "$URL" 2026-07-05T10:00:00Z
+URL="https://raw.githubusercontent.com/wechaty/wechaty/HEAD/scripts/dream-window.ts"
+deno run --reload --no-config --no-prompt "$URL" 2026-01-05T11:00:00Z
+deno run --reload --no-config --no-prompt "$URL" 2026-07-05T10:00:00Z
 ```
 
 Supply a real UTC date with whole seconds in `YYYY-MM-DDTHH:mm:ssZ` format.
