@@ -36,7 +36,7 @@ jobs:
        !github.event.pull_request.draft &&
        github.event.pull_request.user.login != 'claude[bot]' && github.event.sender.login != 'claude[bot]') ||
       ((github.event_name == 'issue_comment' || (github.event_name == 'issues' && github.event.action == 'reopened')) &&
-       !github.event.issue.pull_request && github.event.issue.state == 'open' &&
+       !github.event.issue.pull_request &&
        github.event.sender.login != 'claude[bot]' &&
        contains(github.event.issue.labels.*.name, 'silicon:claude')) ||
       ((github.event.sender.type == 'User' ||

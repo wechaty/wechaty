@@ -7,7 +7,7 @@ on:
   pull_request:
     types: [opened, reopened, ready_for_review, synchronize]
   discussion:
-    types: [created]
+    types: [created, reopened]
   discussion_comment:
     types: [created]
   issues:
@@ -41,10 +41,11 @@ jobs:
   shipfail:
     if: >-
       github.event_name == 'workflow_dispatch' ||
-       (github.event_name == 'discussion' && contains(github.event.discussion.body, '@shipfail')) ||
+       (github.event_name == 'discussion' && github.event.action == 'created' && contains(github.event.discussion.body, '@shipfail')) ||
+       (github.event_name == 'discussion' && github.event.action == 'reopened' && github.event.sender.login != 'shipfail[bot]') ||
        (github.event_name == 'discussion_comment' && github.event.sender.login != 'shipfail[bot]') ||
        ((github.event_name == 'issue_comment' || (github.event_name == 'issues' && github.event.action == 'reopened')) &&
-        !github.event.issue.pull_request && github.event.issue.state == 'open' &&
+        !github.event.issue.pull_request &&
         github.event.sender.login != 'shipfail[bot]' &&
         contains(github.event.issue.labels.*.name, 'silicon:shipfail')) ||
        (github.event_name == 'pull_request_target' &&
