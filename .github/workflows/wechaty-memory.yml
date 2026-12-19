@@ -1,0 +1,30 @@
+# No schedule. The Actions log retains measurements and a short public reflection.
+name: Wechaty memory dream
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Allow one dream on the public snapshot (two turns, up to 160k tokens each) and log a short self-assessment'
+        required: true
+        type: boolean
+        default: false
+
+# The shared workflow checks the actor and renews the existing subscription.
+# The isolated dream job reduces this ceiling to contents: read.
+permissions:
+  contents: read
+  issues: write
+  discussions: write
+  pull-requests: write
+
+concurrency: wechaty-memory-dream
+jobs:
+  dream:
+    if: >-
+      inputs.confirm && github.repository == 'wechaty/wechaty' &&
+      github.ref == 'refs/heads/main' && github.run_attempt == '1'
+    uses: ./.github/workflows/silicon-codex.yml
+    with:
+      slug: wechaty
+      dreaming: true
+    secrets: inherit
