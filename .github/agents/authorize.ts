@@ -2,6 +2,8 @@
  * Authorize human requests, peer mentions and automatic reviews for the Silicon and Claude agent workflows.
  * Resolve GitHub targets and revisions before credential setup. Agents interpret the task.
  */
+import { registry } from './registry.ts'
+
 // #3393 pilot + #3486 external peer expansion. GitHub bot user IDs (not App IDs), verified via GitHub API.
 // Local workflows accept mentions for @huan, @zixia, @shipfail, @wechaty and @claude; verified external peers may summon them on open issues.
 const localPeers = new Set(['@huan', '@zixia', '@shipfail', '@wechaty', '@claude'])
@@ -22,9 +24,9 @@ function peerMention(user) {
   return peerSenders.find(peer => user.id === peer.id && user.login === peer.login)?.mention
 }
 
-function zixiaOwnerId(pr) {
+function ownerLabelId(pr, name) {
   const owners = pr.labels?.filter(label => label.name?.toLowerCase().startsWith('silicon:'))
-  if (owners?.length === 1 && owners[0].name === 'silicon:zixia') return owners[0].id
+  if (owners?.length === 1 && owners[0].name === name) return owners[0].id
 }
 
 /** Contributor pushes signal new evidence. Only the latest live assignment grants continuation. */
@@ -32,14 +34,19 @@ async function resumeReview({ github, context, core, env }) {
   const { owner, repo } = context.repo
   const { pull_request: event, action } = context.payload
   const skip = reason => core.notice('Owned fork review skipped. ' + reason)
-  if (env.MENTION !== '@zixia' || !['synchronize', 'ready_for_review'].includes(action) ||
+  const mention = env.MENTION
+  // Only the Silicon launcher supports fork pushes from non-writers. Claude requires an explicit request.
+  const app = registry.find(entry => '@' + entry.slug === mention)
+  if (!app) return skip('Unsupported continuation owner.')
+  const label = 'silicon:' + app.slug
+  if (!['synchronize', 'ready_for_review'].includes(action) ||
       !event?.head.repo || event.head.repo.full_name === `${owner}/${repo}` ||
-      event.draft || !zixiaOwnerId(event)) return skip('Event is ineligible.')
+      event.draft || !ownerLabelId(event, label)) return skip('Event is ineligible.')
 
   const number = event.number
   const params = { owner, repo, pull_number: number }
   const { data: pr } = await github.rest.pulls.get(params)
-  if (pr.state !== 'open' || pr.draft || zixiaOwnerId(pr) !== zixiaOwnerId(event) || !pr.head.repo ||
+  if (pr.state !== 'open' || pr.draft || ownerLabelId(pr, label) !== ownerLabelId(event, label) || !pr.head.repo ||
       pr.head.repo.full_name !== event.head.repo.full_name ||
       pr.head.sha !== event.head.sha || !event.base.ref || pr.base.ref !== event.base.ref ||
       pr.base.repo?.full_name !== `${owner}/${repo}` || event.base.repo?.full_name !== `${owner}/${repo}`) return skip('Target or ownership changed.')
@@ -47,10 +54,10 @@ async function resumeReview({ github, context, core, env }) {
   // Triage can apply and remove labels. Never let an earlier trusted application survive removal and reapplication.
   const events = await github.paginate(github.rest.issues.listEvents, { owner, repo, issue_number: number, per_page: 100 })
   const assignment = events.findLast(e => ['labeled', 'unlabeled'].includes(e.event) &&
-    e.label?.name?.toLowerCase() === 'silicon:zixia')
+    e.label?.name?.toLowerCase() === label)
   if (assignment?.event !== 'labeled') return skip('No active label assignment.')
   const actor = assignment.actor
-  if (peerMention(actor) !== '@zixia') {
+  if (peerMention(actor) !== mention) {
     if (actor?.type !== 'User') return skip('Unverified label actor.')
     const { data } = await github.rest.repos.getCollaboratorPermissionLevel({ owner, repo, username: actor.login })
     if (!['admin', 'maintain', 'write'].includes(data.permission)) return skip('Label actor lacks write access.')
@@ -58,10 +65,11 @@ async function resumeReview({ github, context, core, env }) {
 
   // COMMENTED may be a coordination reply. Leave ambiguous evidence to the owner.
   const reviews = await github.paginate(github.rest.pulls.listReviews, { ...params, per_page: 100 })
-  if (reviews.some(r => peerMention(r.user) === '@zixia' && r.commit_id === pr.head.sha &&
-      r.submitted_at && ['APPROVED', 'CHANGES_REQUESTED'].includes(r.state))) return skip('Owner already reviewed this revision.')
+  // A verdict as a peer before this assignment cannot complete the new owner's work.
+  if (reviews.some(r => peerMention(r.user) === mention && r.commit_id === pr.head.sha &&
+      Date.parse(r.submitted_at) > Date.parse(assignment.created_at) && ['APPROVED', 'CHANGES_REQUESTED'].includes(r.state))) return skip('Owner already reviewed this revision.')
 
-  const task = 'Resume your owned fork review. Reconcile AgentFS and GitHub with the original assignment, prior findings and current revision. Avoid repeating completed work. Verify ownership before publishing.'
+  const task = 'Resume your owned fork review. Reconcile AgentFS (including any previous owner’s handoff) and GitHub with the original assignment, prior findings and current revision. Avoid repeating completed work. Verify ownership before publishing.'
   publish(core, { number, sha: pr.head.sha, base: pr.base.sha, task, mode: 'review', target_url: pr.html_url, request_url: '' })
 }
 

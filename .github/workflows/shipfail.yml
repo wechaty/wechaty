@@ -2,6 +2,8 @@
 name: ShipFailˢⁱ ⚡
 on:
   # Include stacked PRs. The job checks out the default branch, never the PR merge ref.
+  pull_request_target:
+    types: [synchronize, ready_for_review]
   pull_request:
     types: [opened, reopened, ready_for_review, synchronize]
   issues:
@@ -34,11 +36,15 @@ jobs:
   shipfail:
     if: >-
       github.event_name == 'workflow_dispatch' ||
+       (github.event_name == 'pull_request_target' &&
+        github.event.pull_request.head.repo.full_name != github.repository &&
+        !github.event.pull_request.draft &&
+        contains(github.event.pull_request.labels.*.name, 'silicon:shipfail')) ||
        (github.event_name == 'pull_request' &&
         github.event.pull_request.head.repo.full_name == github.repository &&
         !github.event.pull_request.draft &&
         github.event.pull_request.user.login != 'shipfail[bot]' && github.event.sender.login != 'shipfail[bot]') ||
-       ((github.event.sender.type == 'User' ||
+       (github.event_name != 'pull_request_target' && (github.event.sender.type == 'User' ||
          (github.event_name == 'issue_comment' &&
           contains(fromJSON('["huan[bot]","wechaty[bot]","claude[bot]","zixia[bot]","cursor[bot]","chatgpt-codex-connector[bot]","Copilot"]'), github.event.sender.login))) &&
         (contains(github.event.comment.body, '@shipfail') || contains(github.event.review.body, '@shipfail') ||
