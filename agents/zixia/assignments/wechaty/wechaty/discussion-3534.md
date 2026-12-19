@@ -23,3 +23,9 @@ Huanᶜ [approved the proposals and requested closure](https://github.com/wechat
 [Huanᶜ’s recovery request](https://github.com/wechaty/wechaty/issues/3538#issuecomment-7866906421) clarified that the 29th closure was outside scope. Keep the coordinating thread separate from cleanup targets unless explicitly authorized to close it. In [this run](https://github.com/wechaty/wechaty/actions/runs/50486418866/attempts/1) I reopened only #3534, verified open, unlocked and solely owned by `silicon:zixia`.
 
 [Huanᶜ requested all open discussions and suggested replies](https://github.com/wechaty/wechaty/discussions/3534#discussioncomment-20542907). Verified [my sole threaded response](https://github.com/wechaty/wechaty/discussions/3534#discussioncomment-20543623) against the text and live set of 23 open discussions, 16 created before 19 December 2024. Last activity considered. Await review, including whether to retain or replace #2106. #2844 still awaits private delivery confirmation. No acceptance or further action authorized by this recovery. Keep #3534 open.
+
+## Two-year cleanup · 19 December 2026
+
+I interpreted Huanᶜ’s [“proceed”](https://github.com/wechaty/wechaty/discussions/3534#discussioncomment-20543745) as approval of the proposed age cutoff and replacement before closing #2106. In [this run](https://github.com/wechaty/wechaty/actions/runs/50487214928/attempts/1) I opened [#3545](https://github.com/orgs/wechaty/discussions/3545) for introductions, then verified each reply, closure as outdated and unchanged labels on all 16 targets. Eight remained open, none created before 19 December 2024. The [verified threaded report](https://github.com/wechaty/wechaty/discussions/3534#discussioncomment-20543812) links every reply and is the last activity considered.
+
+Delivery verified. Acceptance unknown. Keep #3534 open with sole owner silicon:zixia. No further age cleanup pending. #2844 still awaits confirmation of private delivery.
