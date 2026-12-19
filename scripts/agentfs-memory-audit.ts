@@ -167,12 +167,17 @@ type Wiki = ReturnType<typeof lint>
 /** A directory selects articles. An article, section or list selects its direct destinations. */
 function select(pages: Map<string, Page>, scope: string) {
   const targets = new Set<string>()
+  const widths: number[] = []
   let choices = 0, widest = ''
   if (!scope || scope.endsWith('/')) {
     for (const [file, page] of pages) {
       if (!file.startsWith(scope)) continue
       if (file !== entrance) targets.add(file)
-      if (page.targets.size > choices) { choices = page.targets.size; widest = file }
+      widths.push(page.targets.size)
+      if (!widest || page.targets.size > choices || (page.targets.size === choices && file < widest)) {
+        choices = page.targets.size
+        widest = file
+      }
     }
     if (scope && !targets.size) invalid('Unknown wiki folder: ' + scope)
   } else {
@@ -187,33 +192,156 @@ function select(pages: Map<string, Page>, scope: string) {
       targets.add(target)
     }
     choices = targets.size
+    widths.push(choices)
     widest = scope
   }
-  return { targets, choices, widest }
+  return { targets, choices, widest, widths }
 }
 
-function p90(values: number[]) {
-  return values.sort((a, b) => a - b)[Math.ceil(values.length * 0.9) - 1] ?? 0
+/** Nearest rank starts at one. Keep an empty sample distinct from a zero-hop route. */
+function rank(sorted: number[], percentile: number) {
+  return sorted[Math.ceil(percentile * sorted.length / 100) - 1] ?? null
 }
 
-/** Keep a fixed answer population for experiments even when intermediate pages change. */
+/** Describe the complete selected population. Each distinct answer contributes once. */
+function distribution(values: number[]) {
+  if (!values.length) return null
+  const sorted = values.slice().sort((a, b) => a - b)
+  const mean = sorted.reduce((sum, n) => sum + n, 0) / sorted.length
+  const variance = sorted.reduce((sum, n) => sum + (n - mean) ** 2, 0) / sorted.length
+  return {
+    count: sorted.length, min: sorted[0], mean, standardDeviation: Math.sqrt(variance),
+    p50: rank(sorted, 50), p90: rank(sorted, 90), p99: rank(sorted, 99), max: sorted.at(-1),
+  }
+}
+
+/** Each edge costs the source page's bytes. Revisit only improved labels.
+ * Nonnegative costs and strict improvements let cycles terminate. */
+function minimumBytes(pages: Map<string, Page>) {
+  const best = new Map([[entrance, 0]])
+  const pending = new Set([entrance])
+  for (const file of pending) {
+    pending.delete(file)
+    const page = pages.get(file)!
+    const bytes = best.get(file)! + page.size
+    for (const next of page.targets) {
+      if (bytes >= (best.get(next) ?? Infinity)) continue
+      best.set(next, bytes)
+      pending.add(next)
+    }
+  }
+  return best
+}
+
+/** Distinguish equally short approaches from links that require a detour.
+ * A single representative path witnesses the byte tie-break, never reader behavior. */
+function describeRoutes(wiki: Wiki, routes: Array<{ file: string, requests: number, hops: number, bytes: number }>) {
+  const incoming = new Map<string, string[]>()
+  for (const file of [...wiki.pages.keys()].sort()) {
+    const page = wiki.pages.get(file)!
+    for (const target of page.targets) {
+      if (!incoming.has(target)) incoming.set(target, [])
+      incoming.get(target)!.push(file)
+    }
+  }
+  const best = minimumBytes(wiki.pages)
+  return routes.map(route => {
+    const path = [route.file]
+    let current = route.file, bits = 0, approaches = 0
+    while (current !== entrance) {
+      const { hops, bytes } = wiki.reached.get(current)!
+      const parents = incoming.get(current)!.filter(file => wiki.reached.get(file)!.hops === hops - 1)
+      if (current === route.file) approaches = parents.length
+      current = parents.find(file => wiki.reached.get(file)!.bytes + wiki.pages.get(file)!.size === bytes)!
+      bits += Math.log2(wiki.pages.get(current)!.targets.size)
+      path.push(current)
+    }
+    return {
+      ...route, path: path.reverse(), bits, minimumBytes: best.get(route.file)!,
+      incoming: incoming.get(route.file)?.length ?? 0,
+      outgoing: wiki.pages.get(route.file)!.targets.size, approaches,
+    }
+  })
+}
+
+/** Each interpretation travels with its assumptions, blind spot and further reading. */
+const paths = 'https://networkx.org/documentation/stable/reference/algorithms/shortest_paths.html'
+const foraging = 'https://doi.org/10.1037/0033-295X.106.4.643'
+const degree = 'https://networkx.org/documentation/stable/reference/classes/digraph.html'
+const methods = {
+  hops: {
+    meaning: 'Fewest links from README.md by breadth-first search. Lower means fewer necessary steps.',
+    limit: 'A shortcut may bypass the selected menu. Readers may miss it.', reference: paths,
+  },
+  bytes: {
+    meaning: 'UTF-8 bytes on a fewest-hop path, minimizing bytes on ties. Include the entrance and intermediates, exclude the answer.',
+    limit: 'Lower estimates less reading. Readers may skim and bytes differ from model tokens.', reference: foraging,
+  },
+  minimumBytes: {
+    meaning: 'Least intermediate bytes across all paths by relaxing source-page costs. A gap below bytes suggests a lighter detour.',
+    limit: 'Extra steps can cost more time than the reading saved.', reference: paths,
+  },
+  choices: {
+    meaning: 'Count distinct other local articles per scoped menu. The headline is the maximum. Lower reduces visible alternatives.',
+    limit: 'Human choice experiments cannot establish optimal width for agents.', reference: 'https://doi.org/10.1080/17470215208416600',
+  },
+  bits: {
+    meaning: 'Sum log2(outgoing choices) along the displayed route. Lower means less surprise under uniform local choices.',
+    limit: 'This model ignores labels, search and actual reader preferences.', reference: 'https://doi.org/10.1002/j.1538-7305.1948.tb01338.x',
+  },
+  incoming: {
+    meaning: 'Distinct local pages linking to each answer. A low count suggests checking reliance on a single pointer.',
+    limit: 'Incoming links may share an upstream bottleneck.', reference: degree,
+  },
+  outgoing: {
+    meaning: 'Distinct other articles linked from each answer in the full wiki. High counts can identify hubs.',
+    limit: 'A useful index can be wide. These counts ignore section boundaries.', reference: degree,
+  },
+  approaches: {
+    meaning: 'Distinct last hops on minimum-hop paths. More than one gives alternative approaches.',
+    limit: 'These routes may share earlier pages. Longer fallbacks are excluded.', reference: paths,
+  },
+  workload: {
+    meaning: 'Mean hops and intermediate bytes per request. Repeated answer arguments represent repeated lookups.',
+    limit: 'Benefit depends on the supplied demand. Test actual time and success with readers.', reference: foraging,
+  },
+}
+
+/** Keep a fixed population for comparisons. Repetitions weight workload only. */
 export function cost(wiki: Wiki, scope = '', explain = false, answers?: readonly string[]) {
   const { pages, reached, report } = wiki
   if (report.broken.length || report.orphaned.length) invalid('Run lint and repair the wiki before comparing costs')
-  const { targets, choices, widest } = select(pages, scope)
-  const routes = [...new Set(answers ?? targets)].sort().map(file => {
+  const { targets, choices, widest, widths } = select(pages, scope)
+  const requests = answers ?? [...targets]
+  const frequency = new Map<string, number>()
+  for (const file of requests) frequency.set(file, (frequency.get(file) ?? 0) + 1)
+  const routes = [...frequency.keys()].sort().map(file => {
     if (!targets.has(file)) invalid('Missing answer in scope: ' + file)
-    return { file, ...reached.get(file)! }
+    return { file, requests: frequency.get(file)!, ...reached.get(file)! }
   })
-  const score = {
-    hops: p90(routes.map(r => r.hops)),
-    bytes: p90(routes.map(r => r.bytes)),
-    choices,
-  }
+  const hops = distribution(routes.map(r => r.hops))
+  const bytes = distribution(routes.map(r => r.bytes))
+  const score = { hops: hops?.p90 ?? null, bytes: bytes?.p90 ?? null, choices }
   if (!explain) return score
+  const details = describeRoutes(wiki, routes)
+  const workload = requests.length ? {
+    count: requests.length,
+    meanHops: requests.reduce((sum, file) => sum + reached.get(file)!.hops, 0) / requests.length,
+    meanBytes: requests.reduce((sum, file) => sum + reached.get(file)!.bytes, 0) / requests.length,
+  } : null
   return {
-    ...score, widest, routes,
-    method: 'P90 shortest hops and intermediate UTF-8 bytes from README.md, fewest bytes on ties. Maximum distinct article choices. These estimates cannot judge meaning.',
+    ...score, scope: scope || '.', population: routes.length, available: targets.size, widest, workload,
+    routes: details,
+    distributions: {
+      hops, bytes, choices: distribution(widths),
+      minimumBytes: distribution(details.map(r => r.minimumBytes)),
+      bits: distribution(details.map(r => r.bits)),
+      incoming: distribution(details.map(r => r.incoming)),
+      outgoing: distribution(details.map(r => r.outgoing)),
+      approaches: distribution(details.map(r => r.approaches)),
+    },
+    method: 'Nearest-rank percentiles, population standard deviation. P90 hops and bytes use distinct answers. Null means no observations. Structure cannot judge meaning.',
+    methods,
     reference: 'https://github.com/wechaty/wechaty/blob/HEAD/docs/agentfs-navigation.md#measurements',
   }
 }
@@ -222,13 +350,14 @@ export function cost(wiki: Wiki, scope = '', explain = false, answers?: readonly
 export function run(args: string[]) {
   const [command, root, ...rest] = args
   const explain = rest.includes('--explain')
-  const scope = rest.filter(arg => arg !== '--explain')
+  const answers = rest.filter(arg => arg.startsWith('--answer=')).map(arg => arg.slice('--answer='.length))
+  const scope = rest.filter(arg => arg !== '--explain' && !arg.startsWith('--answer='))
   if (!root || (command !== 'lint' && command !== 'cost') || (command === 'lint' && rest.length)
-    || scope.length > 1 || rest.length > scope.length + Number(explain)) {
-    invalid('Expected lint WIKI or cost WIKI [SCOPE] [--explain]')
+    || scope.length > 1 || rest.length > scope.length + answers.length + Number(explain)) {
+    invalid('Expected lint WIKI or cost WIKI [SCOPE] [--answer=PATH ...] [--explain]')
   }
   const wiki = lint(inventory(root))
-  if (command === 'cost') return { output: cost(wiki, scope[0], explain), status: 0 }
+  if (command === 'cost') return { output: cost(wiki, scope[0], explain, answers.length ? answers : undefined), status: 0 }
   const output = wiki.report
   return { output, status: output.broken.length || output.orphaned.length ? 1 : 0 }
 }

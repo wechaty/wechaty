@@ -8,7 +8,7 @@ its cache with `--reload`. Deno needs connectivity to fetch the tool and its
 npm dependencies. The tool itself only reads the wiki.
 
 ```sh
-TOOL="https://raw.githubusercontent.com/wechaty/wechaty/HEAD/scripts/agentfs-wiki.ts"
+TOOL="https://raw.githubusercontent.com/wechaty/wechaty/HEAD/scripts/agentfs-memory-audit.ts"
 deno run --reload --no-config --no-prompt --allow-read="$WIKI" "$TOOL" lint "$WIKI"
 deno run --reload --no-config --no-prompt --allow-read="$WIKI" "$TOOL" cost "$WIKI"
 deno run --reload --no-config --no-prompt --allow-read="$WIKI" "$TOOL" cost "$WIKI" github/ --explain
@@ -34,7 +34,8 @@ including references and wrapped labels. A trailing slash selects the folder's
 `README.md`. [GitHub Slugger](https://github.com/Flet/github-slugger) numbers
 duplicate headings. GitHub omits soft and hard line breaks from multiline
 heading anchors. For example, wrapping between `Review` and `status` gives
-`#reviewstatus`. Check complex markup, custom HTML anchors and differences
+`#reviewstatus`. This audit compares fragments case-sensitively.
+Check complex markup, custom HTML anchors and differences
 from GitHub rendering by hand. The graph includes regular lowercase `.md`
 files. It skips symlinks, images, external URLs, absolute links and assets.
 Relative article links leaving the wiki get a warning. Check those from the
@@ -42,30 +43,85 @@ other store. No link causes a file read.
 
 ## Measurements
 
-Cost returns three independent estimates. Use `--explain` to inspect each
-target's route length and bytes, the widest menu and this method.
-For a sorted sample of size N, P90 takes rank ⌈0.9 × N⌉ starting at one.
-An empty selection scores zero. Inspect small samples individually.
+`cost` prints three independent estimates. With `--explain` it also returns
+a research report. Use `methods` for each measure's meaning, limitation and
+reference. `routes` includes actual article paths that witness the estimates.
+The link graph cannot see whether a label is useful or an answer is correct.
 
-| Measure | Interpretation | Method and limitations |
+For example, an editor deciding whether to add a shortcut can compare the
+same two answers before and after. Here three requests give the first answer
+twice the demand of the second. Use public, synthetic requests for experiments.
+
+```sh
+deno run --reload --no-config --no-prompt --allow-read="$WIKI" "$TOOL" cost "$WIKI" \
+  --answer=github/reviews.md --answer=github/reviews.md --answer=github/ci.md --explain
+```
+
+- With no scope, every article except the entrance is eligible. A folder
+  (`github/`) selects its descendants, including its index. A page
+  (`github/README.md`), section (`github/README.md#reviews`, including
+  subsections) or list (`github/README.md:L12`, starting on line 12)
+  selects its direct destinations. Nested lists starting on the same line
+  select the outermost list. Routes always start at the wiki entrance.
+  A sibling shortcut can bypass the menu under investigation.
+- `available` counts eligible answers. Each `--answer=PATH` names an exact
+  wiki-relative member of that set. Missing or out-of-scope answers fail
+  the comparison. The default includes every eligible answer once.
+  `population` counts distinct answers. Repetition affects only request
+  counts and `workload` means. Keep answer paths and demand fixed across
+  layouts so a new index counts as effort without becoming an extra answer.
+- `hops` and `bytes` are independent P90 values. Their tails may come from
+  different answers. `choices` is the widest menu across the scope, even
+  when only a few answers are requested. A page, list or section supplies
+  one width. A folder or wiki supplies one per article including leaves.
+- `distributions` shows count, minimum, mean, population standard deviation,
+  nearest-rank P50/P90/P99 and maximum. For N observations take rank
+  ⌈p × N / 100⌉ starting at one. A null sample has no observations.
+  A link back to the entrance can legitimately cost zero hops. A leaf can
+  offer zero choices. Inspect small samples and outliers individually.
+
+### Research catalog
+
+The first two tables describe calculated quantities. References explain an
+algorithm or motivate a proxy. No paper establishes a universal target for
+Wechaty. Use a measure when it would change an editorial decision.
+
+| Structural observation | Method and source | Question and limitation |
 | --- | --- | --- |
-| `hops` | P90 fewest links from the entrance | [Breadth-first search](https://networkx.org/documentation/stable/reference/algorithms/generated/networkx.algorithms.shortest_paths.unweighted.single_source_shortest_path_length.html) gives a lower bound. Readers can take wrong turns. |
-| `bytes` | P90 UTF-8 bytes of whole pages opened before reaching the destination, including the entrance | Break shortest-path ties by the least reading. [Information foraging](https://doi.org/10.1037/0033-295X.106.4.643) motivates counting effort. Actual readers can search snippets and models tokenize differently. |
-| `choices` | Maximum distinct other local articles offered by a selected page or menu | Count repeated destinations once. [Choice research](https://doi.org/10.1080/17470215208416600) concerns humans. Test whether width helps predict agent performance. |
+| Reachability and orphans | [Breadth-first traversal](https://networkx.org/documentation/stable/reference/algorithms/shortest_paths.html) from the entrance. Divide the orphan count from lint by all inventoried articles for the orphan fraction when nonempty. | Which answers disappeared? An isolated cycle can have ample incoming links. Missing entrances and disconnected articles block cost. |
+| Broken links | Compare local parsed targets and supported fragments with the inventory. Inspect the reported locations. | Did a move strand a reference? External links and custom anchors need separate checks. |
+| `hops` and depth dispersion | Breadth-first distances. Compare the median with the tail and the standard deviation. | Did a rare warning sink too deep? Variation can be appropriate when demand differs. |
+| `bytes` | [Information foraging](https://doi.org/10.1037/0033-295X.106.4.643) motivates estimating search effort. Count full UTF-8 pages before the answer, including the entrance. Minimize bytes among shortest routes. | Did the new hierarchy save reading? An agent may skim, search or tokenize differently. |
+| `minimumBytes` | [Weighted shortest paths](https://networkx.org/documentation/stable/reference/algorithms/shortest_paths.html) charge the source page for each edge. Revisit improved distances, allowing more hops. | Does a lighter detour exist? Compare with `bytes` for the same answer. Additional tool calls can erase savings. |
+| `choices` and `widest` | Count distinct local destinations excluding the page itself. [Hick's human experiments](https://doi.org/10.1080/17470215208416600) motivate testing choice load. | Does splitting the widest menu improve decisions? Human reaction time cannot predict an agent's optimum. |
 
-Without a scope, measure all articles except the entrance. A folder like
-`github/` selects its descendants, including its index. A page (`github/README.md`),
-section (`github/README.md#reviews`, including subsections) or Markdown list
-(`github/README.md:L12`, starting on line 12) selects its direct destinations.
-When nested lists begin on the same line, select the outermost list.
-All distances still start at the wiki entrance. Shortcuts through siblings
-count. Only the selected material contributes to menu width.
+| Distribution or model | Method and source | Interpretation and counterexample |
+| --- | --- | --- |
+| `bits` | [Shannon information](https://doi.org/10.1002/j.1538-7305.1948.tb01338.x). Sum log₂(outdegree) over the displayed route before the answer. Assume uniform local choices. | This is the route's self-information under that model. Real choice entropy needs probabilities. A flat 100 and two levels of ten each cost about 6.64 bits. Meaningless labels can tie. |
+| `workload` | Arithmetic means of shortest hops and associated intermediate bytes over requests. Compare several plausible mixes. | Would a frequent lookup justify a shortcut? Artificial frequencies are sensitivity tests. Preserve rare, high-consequence cases separately. |
+| `incoming` and `outgoing` | [Directed degree](https://networkx.org/documentation/stable/reference/classes/digraph.html) counts distinct linking and linked articles in the full wiki per answer. | Inspect hubs and sparsely linked answers. A narrow scope may still have substantial traffic from elsewhere. |
+| `approaches` | Count distinct final predecessors one hop closer to the entrance, before byte tie-breaking. | Can readers arrive through different menus? Those routes can share a bottleneck. Longer fallback paths require a separate test. |
 
-Hold answer targets constant when comparing revisions. Inspect the per-file
-rows if introducing new index pages changes the population. Prefer an
-improvement on all measures when meaning is preserved. Otherwise test the
-trade-off against reader questions. [WikiGame](https://github.com/crux82/wikigame-llm-eval)
-illustrates why valid paths and actual navigation success need separate checks.
+The displayed path uses the first matching predecessor in sorted path order
+when both hops and bytes tie. The widest menu also breaks ties by path.
+Other paths can have different choice costs.
+Detailed output can be large on deep wikis. Limit the answer set when
+investigating one change. Both modes inventory the full wiki.
+
+### Investigations beyond the report
+
+Use a disposable graph or a matched reader trial for these questions.
+The CLI does not compute these measures. Keep the smallest experiment that
+distinguishes a proposed edit from leaving the current index alone.
+
+| Candidate | Experiment | How it can mislead |
+| --- | --- | --- |
+| [Betweenness](https://doi.org/10.2307/3033543) | Sum the fractions of shortest paths through each article. Compare all pairs with entrance-to-answer traffic. | Agents can search directly. A frequently crossed index may be efficient. |
+| [PageRank](https://networkx.org/documentation/stable/reference/algorithms/generated/networkx.algorithms.link_analysis.pagerank_alg.pagerank.html) | Compare incoming-link prominence with actual reader visits. Record damping, restart distribution and treatment of leaves. | Template links inflate prominence. Popularity cannot establish reliability. |
+| [Community detection](https://arxiv.org/abs/0803.0476) | Compare Louvain groups against questions that readers ask together. Document direction, resolution and seed. | Navigation templates create artificial clusters. Subjects can overlap. |
+| [Dominators](https://networkx.org/documentation/stable/reference/algorithms/generated/networkx.algorithms.dominance.immediate_dominators.html) and resilience | Remove one intermediate index in a copy. Count surviving answers that lose every directed route from the entrance. Try a cross-link and repeat. | A second final hop gives little protection if both paths traverse the same index. Exclude the removed article itself. |
+| Demand entropy | Estimate −Σ p log₂ p from a declared query mix. Compare with the uniform assumption and perturb the mix. | Low entropy can mean skewed demand or a biased sample. |
+| Discovery and transfer | [WikiGame](https://github.com/crux82/wikigame-llm-eval) separates valid navigation from success. Check ranked retrieval, evidence, confident errors, conflicts and cost on unseen questions as proposed in [RFC 3513](https://github.com/wechaty/wechaty/issues/3513). | A tidier menu can hide the key exception. Hold the evidence fixed and include unanswered cases. |
 
 ## One batch at a time
 
