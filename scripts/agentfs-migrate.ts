@@ -55,6 +55,23 @@ function update(path: string, edit: (text: string) => string): void {
   if (before !== after) writeFileSync(path, after)
 }
 
+/** Move live branch references at the document's depth, leaving historical snapshots intact. */
+function relink(dir: string, slug: string, depth = 1): void {
+  const old = '../'.repeat(depth) + 'shared/'
+  const current = '../' + old
+  for (const file of readdirSync(dir, { withFileTypes: true })) {
+    const path = join(dir, file.name)
+    if (file.isDirectory()) {
+      relink(path, slug, depth + 1)
+    } else if (file.name.endsWith('.md')) {
+      update(path, text => text
+        .replaceAll('/commits/agentfs/' + slug + '/', '/commits/agentfs/agents/' + slug + '/')
+        .replace(/(?:\.\.\/)+shared\//g, link => link === old ? current : link)
+        .replace('only in `claude/`', 'only in `agents/claude/`'))
+    }
+  }
+}
+
 /** Run with exclusive access to a fresh disposable checkout. Rerunning preserves existing homes. */
 export function migrate(root: string): void {
   preflight(root)
@@ -67,13 +84,7 @@ export function migrate(root: string): void {
     mkdirSync(home, { recursive: true })
     seed(join(home, 'README.md'), '# ' + slug + ' memory\n\n[Current intentions](TODO.md) · [Team knowledge](../../shared/README.md)\n')
     seed(join(home, 'TODO.md'), '# Current intentions\n\nNo intentions recorded here. Verify live assignments on GitHub before acting.\n')
-    for (const file of readdirSync(home, { withFileTypes: true })) {
-      if (!file.isFile() || !file.name.endsWith('.md')) continue
-      update(join(home, file.name), text => text
-        .replaceAll('/commits/agentfs/' + slug + '/', '/commits/agentfs/agents/' + slug + '/')
-        .replace(/(?<!\.\/)\.\.\/shared\//g, '../../shared/')
-        .replace('only in `claude/`', 'only in `agents/claude/`'))
-    }
+    relink(home, slug)
   }
   update(join(root, 'shared/repo-pointers.md'), text => text.replace('(`claude/`, `huan/`)', '(`agents/claude/`, `agents/huan/`)'))
   update(join(root, 'README.md'), text => text.replace('your own directory by', 'your home in [agents/](agents/) by'))
