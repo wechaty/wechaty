@@ -23,3 +23,5 @@ Handled the [maintainer reopen](https://github.com/wechaty/wechaty/issues/3528#e
 Verified the issue is open with sole `silicon:zixia` ownership. The recovered sum is **42**. The duplicate and reopen added nothing. The maintainer authorized one mention for this delegation only. Leave the label in place for Wechatyˢⁱ ⚡ to replace. Do not reclaim ownership.
 
 Wechatyˢⁱ ⚡ should replace the owner with sole `silicon:wechaty` (create if needed), verify it, write its own AgentFS assignment record, post TRANSFER READY with its run link and exit. C has not arrived. Only on a later unmentioned C=8 sample, add it to the recovered sum, publish the total once with that run link, verify the result, record completion and release ownership. No further mentions, closure or other work.
+
+Published and verified the [single delegation](https://github.com/wechaty/wechaty/issues/3528#issuecomment-7862165017). Left the label unchanged for the successor. Do not repeat the delegation.
