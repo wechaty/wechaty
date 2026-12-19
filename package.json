@@ -44,6 +44,7 @@
   "license": "Apache-2.0",
   "devDependencies": {
     "@biomejs/biome": "^2.6.5",
+    "@types/markdown-it": "14.2.0",
     "@types/node": "^26.6.6",
     "@types/picomatch": "^4.0.3",
     "@typescript/native": "npm:typescript@^7.0.2",
@@ -52,7 +53,10 @@
     "@web/test-runner": "^1.0.1",
     "@web/test-runner-playwright": "^1.0.2",
     "chai": "^6.3.0",
+    "gerror": "2.5.0",
+    "github-slugger": "2.0.0",
     "js-yaml": "^5.5.0",
+    "markdown-it": "14.3.3",
     "markdownlint-cli": "^0.50.0",
     "picomatch": "^4.0.7",
     "rollup-plugin-node-polyfills": "^0.2.1"

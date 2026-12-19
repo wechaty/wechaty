@@ -1,19 +1,22 @@
 /** Verify navigability at each independently publishable stage of a split. */
 import assert from 'node:assert/strict'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { test } from 'node:test'
-import { audit } from './agentfs-wiki.ts'
+import { cost, lint, run } from './agentfs-wiki.ts'
 
 test('report cycles, shortest routes, missing links and unreachable documents separately', () => {
-  const report = audit(new Map([
+  const wikiScan = lint(new Map([
     ['README.md', '[topic](sub/index.md) [shortcut](a.md#detail) [outside](../other.md)'],
     ['sub/index.md', '[a](../a.md) [missing](unknown.md)'],
-    ['a.md', '[back](README.md)\n```md\n[example](example.md)\n```'],
+    ['a.md', '# Detail\n[back](README.md)\n```md\n[example](example.md)\n```'],
     ['hidden.md', '[self](hidden.md)'],
   ]))
-  assert.deepEqual(report.broken, ['sub/index.md -> sub/unknown.md'])
-  assert.deepEqual(report.orphaned, ['hidden.md'])
-  assert.equal(report.distance.get('a.md'), 1)
-  assert.deepEqual(audit(new Map()).broken, ['Missing README.md'])
+  assert.deepEqual(wikiScan.report.broken, ['sub/index.md:1 -> unknown.md'])
+  assert.deepEqual(wikiScan.report.orphaned, ['hidden.md'])
+  assert.equal(wikiScan.reached.get('a.md')?.hops, 1)
+  assert.deepEqual(lint(new Map()).report.broken, ['Missing README.md'])
 })
 
 test('a split can pause after any batch and preserve the existing answers', () => {
@@ -31,11 +34,11 @@ test('a split can pause after any batch and preserve the existing answers', () =
       groups.push('[through ' + (offset - 1) + '](' + name + ')')
     }
     wiki.set('README.md', groups.concat(links.slice(offset)).join('\n'))
-    const report = audit(wiki)
-    assert.deepEqual(report.orphaned, [])
-    assert.deepEqual(report.broken, [])
-    assert.equal(report.distance.size, 101 + groups.length)
-    assert.equal(report.distance.get('0.md'), offset ? 2 : 1)
+    const wikiScan = lint(wiki)
+    assert.deepEqual(wikiScan.report.orphaned, [])
+    assert.deepEqual(wikiScan.report.broken, [])
+    assert.equal(wikiScan.reached.size, 101 + groups.length)
+    assert.equal(wikiScan.reached.get('0.md')?.hops, offset ? 2 : 1)
     assert.equal(wiki.get('0.md'), 'answer 0')
   }
 })
@@ -44,26 +47,96 @@ test('an image, incomplete label, escaped bracket or code span cannot rescue an 
   const wiki = new Map([['answer.md', 'evidence']])
   for (const text of ['![preview](answer.md)', 'answer](answer.md)', '\\[answer](answer.md)', '``[x](answer.md)``']) {
     wiki.set('README.md', text)
-    assert.deepEqual(audit(wiki).orphaned, ['answer.md'], text)
+    assert.deepEqual(lint(wiki).report.orphaned, ['answer.md'], text)
   }
   wiki.set('README.md', '```inline``` [answer](answer.md)\n[miss](missing.md)')
-  const report = audit(wiki)
-  assert.equal(report.distance.get('answer.md'), 1)
-  assert.deepEqual(report.broken, ['README.md -> missing.md'])
+  const wikiScan = lint(wiki)
+  assert.equal(wikiScan.reached.get('answer.md')?.hops, 1)
+  assert.deepEqual(wikiScan.report.broken, ['README.md:1 -> missing.md'])
 })
 
 test('multiline code examples never establish a route or a broken link', () => {
   const wiki = new Map([['answer.md', 'evidence']])
   for (const tick of ['`', '``']) {
     wiki.set('README.md', [tick, '[example](answer.md)', '[missing](missing.md)', tick].join('\r\n'))
-    const report = audit(wiki)
-    assert.deepEqual(report.orphaned, ['answer.md'])
-    assert.deepEqual(report.broken, [])
+    const wikiScan = lint(wiki)
+    assert.deepEqual(wikiScan.report.orphaned, ['answer.md'])
+    assert.deepEqual(wikiScan.report.broken, [])
   }
   wiki.set('README.md', '`example\n[missing](missing.md)\n` [live](answer.md)')
-  assert.equal(audit(wiki).distance.get('answer.md'), 1)
+  assert.equal(lint(wiki).reached.get('answer.md')?.hops, 1)
   for (const separator of ['\n\n', '\n~~~\ncode\n~~~\n']) {
     wiki.set('README.md', 'unmatched `' + separator + '[live](answer.md) `')
-    assert.equal(audit(wiki).distance.get('answer.md'), 1)
+    assert.equal(lint(wiki).reached.get('answer.md')?.hops, 1)
   }
+})
+
+test('wrapped links, references, duplicate headings, escaped paths and missing fragments', () => {
+  const files = new Map([
+    ['README.md', '[Two\nlines](a.md#hello-1) [a\nmiss](absent.md)\n\n[More][b]\n\n[b]: a%20b.md'],
+    ['a.md', '# Hello\n\n# Hello\n\n[missing](#bad)'],
+    ['a b.md', '[Other](https://example.org/a.md)\n\n[x](../other.md)'],
+  ])
+  const wiki = lint(files)
+  assert.deepEqual(wiki.report.orphaned, [])
+  assert.deepEqual(wiki.report.broken, ['README.md:1 -> absent.md', 'a.md:5 -> #bad'])
+  assert.deepEqual(wiki.report.warnings, ['Outside wiki: a b.md:3 -> ../other.md'])
+  assert.throws(() => cost(wiki), /lint/)
+  assert.throws(() => cost(lint(new Map([['README.md', ''], ['alone.md', '']]))), /lint/)
+})
+
+test('count UTF-8 bytes on the cheaper equally short route through a sibling folder', () => {
+  const root = '[long](a.md) [short](b.md)'
+  const short = '[🐱](sub/c.md)'
+  const wiki = lint(new Map([
+    ['README.md', root],
+    ['a.md', '[more expensive](sub/c.md)'],
+    ['b.md', short],
+    ['sub/c.md', '[next](d.md)'],
+    ['sub/d.md', 'answer'],
+  ]))
+  assert.deepEqual(wiki.reached.get('sub/c.md'), { hops: 2, bytes: root.length + short.length + 2 })
+  const bytes = root.length + short.length + 2 + '[next](d.md)'.length
+  assert.deepEqual(cost(wiki, 'sub/'), { hops: 3, bytes, choices: 1 })
+  assert.deepEqual(cost(wiki), { hops: 3, bytes, choices: 2 })
+  assert.throws(() => cost(wiki, 'missing/'), /folder/)
+  assert.throws(() => cost(wiki, '', false, ['gone.md']), /answer/)
+})
+
+test('select one page, section or list without charging twice for repeated choices', () => {
+  const index = '# One\n\n- [A](a.md)\n- [A](a.md)\n\n## Two\n\n1. [B](b.md)\n\n# Three\n\n[C](c.md)'
+  const wiki = lint(new Map([['README.md', index], ['a.md', 'a'], ['b.md', 'b'], ['c.md', 'c']]))
+  assert.deepEqual(cost(wiki, 'README.md'), { hops: 1, bytes: index.length, choices: 3 })
+  assert.equal(cost(wiki, 'README.md#one').choices, 2)
+  assert.equal(cost(wiki, 'README.md:L3').choices, 1)
+  assert.equal(cost(wiki, 'README.md:L8').choices, 1)
+  assert.throws(() => cost(wiki, 'README.md#missing'), /scope/)
+  assert.throws(() => cost(wiki, 'README.md:L4'), /scope/)
+  assert.ok('reference' in cost(wiki, 'README.md#two', true))
+})
+
+test('P90 uses nearest rank and warnings leave valid articles measurable', () => {
+  const index = Array.from({ length: 29 }, (_, i) => '[' + i + '](' + i + '.md)').join('\n')
+  const files = new Map([['README.md', index]])
+  for (let i = 0; i < 29; i++) files.set(i + '.md', '')
+  files.set('0.md', '[more](tail.md)')
+  files.set('tail.md', 'x'.repeat(17000))
+  const wiki = lint(files)
+  assert.deepEqual(cost(wiki), { hops: 1, bytes: index.length, choices: 29 })
+  assert.equal(wiki.report.warnings.length, 3)
+  assert.deepEqual(cost(lint(new Map([['README.md', '']]))), { hops: 0, bytes: 0, choices: 0 })
+})
+
+test('CLI reads a real wiki and reports findings separately from invalid input', t => {
+  const dir = mkdtempSync(join(tmpdir(), 'wiki-'))
+  t.after(() => rmSync(dir, { recursive: true, force: true }))
+  mkdirSync(join(dir, 'topic'))
+  writeFileSync(join(dir, 'topic', 'README.md'), 'hello')
+  assert.equal(run(['lint', dir]).status, 1)
+  writeFileSync(join(dir, 'README.md'), '[topic](topic/)')
+  assert.equal(run(['lint', dir]).status, 0)
+  assert.deepEqual(run(['cost', dir, 'topic/']).output, { hops: 1, bytes: 15, choices: 0 })
+  assert.ok('routes' in run(['cost', dir, '--explain']).output)
+  assert.throws(() => run(['lint', dir, 'bad']), /Expected/)
+  assert.throws(() => run(['fix', dir]), /Expected/)
 })
