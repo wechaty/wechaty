@@ -19,27 +19,63 @@ test('report cycles, shortest routes, missing links and unreachable documents se
   assert.deepEqual(lint(new Map()).report.broken, ['Missing README.md'])
 })
 
-test('a split can pause after any batch and preserve the existing answers', () => {
-  const wiki = new Map<string, string>()
-  const links: string[] = []
+/** Rebuild the same 100 answers with different menus. The mask changes only label meaning. */
+function layout(width: number, mask = false, grouped = 100) {
+  const files = new Map<string, string>()
+  const answers: string[] = [], links: string[] = [], groups: string[] = []
   for (let i = 0; i < 100; i++) {
-    wiki.set(i + '.md', 'answer ' + i)
-    links.push('[' + i + '](' + i + '.md)')
-  }
-  const groups: string[] = []
-  for (let offset = 0; offset <= 100; offset += 10) {
-    if (offset) {
-      const name = 'group-' + offset + '.md'
-      wiki.set(name, links.slice(offset - 10, offset).join('\n'))
-      groups.push('[through ' + (offset - 1) + '](' + name + ')')
+    const name = i + '.md'
+    answers.push(name)
+    files.set(name, 'answer ' + i)
+    links.push('[' + i + '](' + name + ')')
+    if (width && i < grouped && (i + 1) % width === 0) {
+      const index = 'group-' + (i + 1) + '.md'
+      const label = 'through ' + i
+      groups.push('[' + (mask ? 'x'.repeat(label.length) : label) + '](' + index + ')')
+      files.set(index, links.splice(0).join('\n'))
     }
-    wiki.set('README.md', groups.concat(links.slice(offset)).join('\n'))
-    const wikiScan = lint(wiki)
-    assert.deepEqual(wikiScan.report.orphaned, [])
-    assert.deepEqual(wikiScan.report.broken, [])
-    assert.equal(wikiScan.reached.size, 101 + groups.length)
-    assert.equal(wikiScan.reached.get('0.md')?.hops, offset ? 2 : 1)
-    assert.equal(wiki.get('0.md'), 'answer 0')
+  }
+  files.set('README.md', groups.concat(links).join('\n'))
+  return { files, answers }
+}
+
+test('a shorter route can require more reading for the same 100 answers', () => {
+  for (const [width, hops, bytes, choices] of [
+    [0, 1, 1179, 100],
+    [25, 2, 403, 25],
+    [20, 2, 369, 20],
+    [10, 2, 378, 10],
+    [5, 2, 576, 20],
+  ] as const) {
+    const { files, answers } = layout(width)
+    assert.equal(answers.length, 100)
+    assert.deepEqual(cost(lint(files), '', false, answers), { hops, bytes, choices })
+  }
+})
+
+test('meaningless labels can score equally and a shortcut can cost other readers more', () => {
+  const { files, answers } = layout(10)
+  const baseline = cost(lint(files), '', false, answers)
+  const masked = layout(10, true).files
+  assert.notEqual(masked.get('README.md'), files.get('README.md'))
+  assert.deepEqual(cost(lint(masked), '', false, answers), baseline)
+
+  const latest = new Map(files)
+  latest.set('README.md', latest.get('README.md') + '\n[0](0.md)')
+  const wiki = lint(latest)
+  assert.deepEqual(wiki.reached.get('0.md'), { hops: 1, bytes: 269 })
+  assert.deepEqual(cost(wiki, '', false, answers), { hops: 2, bytes: 388, choices: 11 })
+})
+
+test('a split can pause after any batch and preserve the existing answers', () => {
+  for (let offset = 0; offset <= 100; offset += 10) {
+    const { files } = layout(10, false, offset)
+    const wiki = lint(files)
+    assert.deepEqual(wiki.report.orphaned, [])
+    assert.deepEqual(wiki.report.broken, [])
+    assert.equal(wiki.reached.size, 101 + offset / 10)
+    assert.equal(wiki.reached.get('0.md')?.hops, offset ? 2 : 1)
+    assert.equal(files.get('0.md'), 'answer 0')
   }
 })
 

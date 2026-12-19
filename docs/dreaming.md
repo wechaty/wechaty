@@ -112,6 +112,9 @@ experiment. None establishes that a technique works for Wechaty.
 
 ## Measure outcomes
 
+For an example with fixed targets and a misleading index, see the
+[retrieval experiments](research/agentfs-retrieval.md).
+
 Use fresh disposable copies and matched readers with the same task, model
 and tools. Alternate the order of three conditions. Give one reader no relevant
 prior example, one the dated notes and one the curated answer. Keep mandatory
