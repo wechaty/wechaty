@@ -32,8 +32,9 @@ makes depths uneven. Never delete by report alone.
 [Markdown-it](https://github.com/markdown-it/markdown-it) parses Markdown links,
 including references and wrapped labels. A trailing slash selects the folder's
 `README.md`. [GitHub Slugger](https://github.com/Flet/github-slugger) numbers
-duplicate headings. Soft and hard breaks in a multiline heading each count
-as a space. Check complex markup, custom HTML anchors and differences
+duplicate headings. GitHub omits soft and hard line breaks from multiline
+heading anchors. For example, wrapping between `Review` and `status` gives
+`#reviewstatus`. Check complex markup, custom HTML anchors and differences
 from GitHub rendering by hand. The graph includes regular lowercase `.md`
 files. It skips symlinks, images, external URLs, absolute links and assets.
 Relative article links leaving the wiki get a warning. Check those from the
