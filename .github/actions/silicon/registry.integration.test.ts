@@ -401,12 +401,12 @@ test('Claude automatic rerun checks out the live comparison and leaves requested
   assert.ok(steps.find(step => step.id === 'claude').with.prompt.includes('Original HEAD: ' + checkout.with.ref))
 })
 
-test('only a new confirmed Wechaty dispatch can compare disposable memory', () => {
+test('only a new confirmed Wechaty dispatch can dream on disposable memory', () => {
   const file = load(read('../../workflows/wechaty-memory.yml'))
   assert.deepEqual(Object.keys(file.on), ['workflow_dispatch'])
   assert.equal(file.on.workflow_dispatch.inputs.confirm.default, false)
-  assert.deepEqual(file.jobs.compare.with, { slug: 'wechaty', dreaming: true })
-  assert.match(file.jobs.compare.if, /inputs.confirm/)
+  assert.deepEqual(file.jobs.dream.with, { slug: 'wechaty', dreaming: true })
+  assert.match(file.jobs.dream.if, /inputs.confirm/)
   assert.equal(codex.on.workflow_call.inputs.dreaming.default, false)
   const { admit, renew, execute, notify, dream } = codex.jobs
   for (const job of [admit, dream]) {
@@ -421,7 +421,9 @@ test('only a new confirmed Wechaty dispatch can compare disposable memory', () =
   assert.deepEqual(dream.permissions, { contents: 'read' })
   assert.doesNotMatch(JSON.stringify(dream), /APP_PRIVATE_KEY|CODEX_SUBSCRIPTION_JSON|actions\/silicon|GH_TOKEN|allow-run|upload-artifact/)
   const run = dream.steps.find(step => step.env?.HANDOFF)
-  assert.match(run.run, /--allow-write="\$WORK\/candidate"/)
+  assert.doesNotMatch(run.run, /--allow-write|--allow-run/)
+  assert.match(run.run, /--cached-only/)
+  assert.match(run.run, /--allow-read="docs\/dreaming\.md,\$WORK"/)
   assert.match(run.run, /--allow-net=api.openai.com:443/)
   assert.match(dream.steps.at(-1).if, /always\(\)/)
 })

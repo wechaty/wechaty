@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process'
 import { appendFileSync, existsSync, mkdtempSync, realpathSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
-/** The isolated comparison and engineering worktrees use the same reviewed policy. */
+/** The isolated dream and engineering worktrees use the same reviewed policy. */
 export const approvedPolicy = 'c66bd2fa89344076b754629b5b059181f6edc493'
 
 /** Runs Git with noninteractive authentication and visible diagnostics. */

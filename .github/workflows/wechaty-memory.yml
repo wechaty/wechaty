@@ -1,10 +1,10 @@
-# No schedule. Only numerical comparisons reach the Actions log.
-name: Wechaty memory comparison
+# No schedule. The Actions log retains measurements and a short public reflection.
+name: Wechaty memory dream
 on:
   workflow_dispatch:
     inputs:
       confirm:
-        description: 'Allow two readers and one dream on a public snapshot (six calls, up to 60,000 tokens)'
+        description: 'Allow one dream on the public snapshot (two turns, up to 160k tokens each) and log a short self-assessment'
         required: true
         type: boolean
         default: false
@@ -17,9 +17,9 @@ permissions:
   discussions: write
   pull-requests: write
 
-concurrency: wechaty-memory-comparison
+concurrency: wechaty-memory-dream
 jobs:
-  compare:
+  dream:
     if: >-
       inputs.confirm && github.repository == 'wechaty/wechaty' &&
       github.ref == 'refs/heads/main' && github.run_attempt == '1'
