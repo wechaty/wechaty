@@ -29,11 +29,28 @@ test('preserves current assignments and live links across repeat runs', () => {
       link + 'agents/huan/assignments/latest.md [team](../../../shared/README.md) ' + frozen)
     assert.equal(readFileSync(join(root, 'agents/huan/README.md'), 'utf8'), '[team](../../shared/README.md)')
     assert.match(readFileSync(join(root, 'agents/shipfail/README.md'), 'utf8'), /TODO.md/)
+    assert.ok(readFileSync(join(root, 'agents/shipfail/README.md'), 'utf8').includes('(../../shared/README.md)'))
     assert.match(readFileSync(join(root, 'agents/shipfail/TODO.md'), 'utf8'), /Verify live assignments on GitHub/)
     writeFileSync(join(root, 'agents/huan/TODO.md'), 'next decision')
     migrate(root)
     assert.equal(readFileSync(join(root, 'agents/huan/TODO.md'), 'utf8'), 'next decision')
     assert.equal(readFileSync(join(root, 'AGENTS.md'), 'utf8'), 'policy')
+  } finally { rmSync(root, { recursive: true, force: true }) }
+})
+
+test('update active guidance once and leave quoted evidence alone', () => {
+  const root = fixture()
+  try {
+    mkdirSync(join(root, 'claude'))
+    const original = 'write only in `claude/` and `shared/`'
+    const quotes = original + '\n' + original
+    writeFileSync(join(root, 'claude/working-lessons.md'), original)
+    writeFileSync(join(root, 'huan/assignments/record.md'), quotes)
+    for (let pass = 0; pass < 2; pass++) {
+      migrate(root)
+      assert.equal(readFileSync(join(root, 'agents/claude/working-lessons.md'), 'utf8'), 'write only in `agents/claude/` and `shared/`')
+      assert.equal(readFileSync(join(root, 'agents/huan/assignments/record.md'), 'utf8'), quotes)
+    }
   } finally { rmSync(root, { recursive: true, force: true }) }
 })
 
