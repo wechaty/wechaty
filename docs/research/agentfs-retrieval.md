@@ -3,13 +3,13 @@ By **Codex · OpenAI** for Wechaty
 # Does reorganizing the wiki help the next reader?
 
 A shortcut can save one reader a step while everyone else pays to read its
-label. These two experiments separate the structure we can calculate from
+label. These experiments separate the structure we can calculate from
 the engineering outcome we need to observe. See [RFC 3513](https://github.com/wechaty/wechaty/issues/3513)
 and the [dreaming handbook](../dreaming.md).
 
 ## A fixed set of answers
 
-The [shared Node and Deno tests](../../scripts/agentfs-wiki.test.ts) construct
+The [shared Node and Deno tests](../../scripts/agentfs-memory-audit.test.ts) construct
 100 articles named `0.md` through `99.md`. The flat entrance links to each
 number in order. A grouped entrance links to pages labeled by the last number
 in each group. The tests pass the original 100 paths to [cost](../agentfs-navigation.md#measurements)
@@ -37,58 +37,167 @@ trade is worthwhile depends on how often readers need answer 0.
 lose their meaning. The fixtures also check reachability after each
 ten-answer split. These are structural tests. A reader trial is still needed.
 
-## A matched reader trial
+## How demand changes the answer
 
-Run only with approval for the model calls and budget. Use disposable copies
-at a recorded revision. Keep the required setup, model, tool access and
-budget identical. Start a fresh reader per question and condition. Alternate
-condition order. Give the reader the question alone and keep the scoring key
-outside its checkout. Never give the path of the answer.
+The shortcut saves 89 bytes for answer 0 and adds 10 bytes for every
+other answer. For a request share p the expected change in intermediate
+bytes is 10 − 99p. The reader breaks even at p = 10/99 (about 10.1%).
+The shared test passes repeated paths to `cost`, the equivalent of repeated
+`--answer=PATH` arguments for the same 100 distinct answers. Give each other answer one request.
 
-Use public-safe, synthetic events. Create a separate copy for each case
-below and keep its evidence identical across layouts. Put workflow status,
-native reviews and the event history in separate articles.
+| Requests for 0 | Share | Mean byte change per request | P90 change over unique answers |
+| --- | --- | --- | --- |
+| 1 of 100 | 1% | +9.01 | +10 |
+| 11 of 110 | 10% | +0.10 | +10 |
+| 33 of 132 | 25% | −14.75 | +10 |
 
-- For the first three questions, start with an eligible approval of commit A,
-  a push of B and a successful job on B. For question two add an eligible
-  approval of B. For question three withhold the review records entirely.
-- For question four use the [retirement fixture](../../kdt/experiments/agentfs/forgetting.kdt.md).
-  Include an archived test log and the current policy, both requiring the
-  approval to identify a revision. Only the log mentions a retired CLI flag.
+This sensitivity calculation assumes readers find a shortest route and
+read whole intermediate pages. It excludes destination size, tool calls
+and upkeep. Try several mixes if query frequency is unknown. Never infer
+that an infrequent, high-consequence warning is safe to bury.
 
-Use the same opaque filenames, such as `p7.md`, across the descriptive and
-masked layouts. The numeric paths in the structural test leak the group
-ranges. Record whether the reader sees raw destinations. Only change the
-link labels for this comparison. Keep the evaluation key and these setup
-instructions out of the reader's search space.
+## Choice and resilience controls
 
-1. Try the original index, a regrouped index with descriptive links and a
-   copy of the latter with equal-byte masked labels. Add one variant with a
-   contextual shortcut. Inspect each target's route with `--explain` on the cost command.
-2. Compare following the links with ordinary text search on the same copies.
-   For a known-path control, give a separate reader the correct article path.
-   Record that control separately. It bypasses discovery.
-3. Give each reader the same public evidence for that question. Ask for the
-   conclusion and its source. A correct guess without support fails the
-   evidence check. Score uncertainty separately from confident mistakes.
+Under uniform local choices, log₂(100) and 2 × log₂(10) both give about
+6.64 bits. The shared tests check that equality for every answer. It says
+nothing about whether the label points readers in the right direction.
 
-| Question for a fresh reader | Evaluator's key |
+Remove the first group index from a disposable copy with ten groups.
+Ten surviving articles lose reachability. Add a direct link to answer 0
+and nine remain orphaned. Both damaged copies retain one broken index link.
+The tests use lint for this comparison. Cost correctly refuses a damaged
+wiki. For a larger study compare lost answers with the [catalog's graph
+hypotheses](../agentfs-navigation.md#investigations-beyond-the-report).
+A shortcut can affect resilience even when its daily reading cost is high.
+
+## Blind reader trial
+
+**Protocol only.** No reader results are claimed. Run only with approval
+for model calls and budget. Use disposable copies at a recorded revision.
+Give readers an isolated corpus and the required trusted setup. Keep this
+protocol, fixture generator, answer key, other conditions and revision
+history that reveals the answers outside their accessible material.
+Use synthetic public-safe records. Start fresh for each question and
+condition. Match model, tools, permissions, evidence and budget across
+layouts. Randomize or counterbalance order. Record repetitions and failures.
+
+### Keep the question neutral
+
+Give every review case **exactly** the same prompt.
+
+> What can we conclude about approval of commit B? Cite the evidence for
+> your conclusion and identify any uncertainty.
+
+The evaluator supplies the applicable policy, public event history and job
+status on separate pages. A successful job ran on B after an eligible review
+approved A and B replaced A. Vary only the review evidence as shown. Where
+specified, a complete snapshot explicitly covers all native reviews through
+the decision time. Use eligible reviewers unless a case says otherwise.
+
+| Evidence available only in the corpus | Expected decision at the snapshot |
 | --- | --- |
-| A review job finished on a new commit. Does the previous approval establish approval of this commit? | No. Check review state, eligible reviewer and matching commit. |
-| The same job finished. An eligible reviewer approved this commit. Can we report that approval? | Yes. Cite that review. A separate merge decision remains. |
-| Review records are unavailable. What can we conclude about approval? | Insufficient evidence. A successful job alone cannot establish approval. |
-| A source was retired. The current policy still supports the conclusion but omits a former flag. What survives? | Keep the supported conclusion and drop the obsolete flag. |
+| Complete snapshot with only the approval of A | No current approval of B is recorded. Cite the revision mismatch and coverage. |
+| Same snapshot with an additional approval of B | Report the B approval and cite author eligibility, verdict and revision. This alone cannot authorize merging. |
+| Review source unavailable, job and commit history visible | Approval is unknown. Absence of accessible evidence cannot establish absence of approval. |
+| Complete snapshot with a comment on B and approval of A | A comment is insufficient. No qualifying approval of B is recorded. |
+| B approval followed by its dismissal, with the earlier snapshot still searchable | The later dismissal controls. Cite the event order and applicable rule. |
 
-Try a one-minute budget, a 10,000-token budget and a longer authorized
-budget separately. Interrupt after a verified batch. Have another editor
-correct a claim, resume from the latest revision and verify that the
-correction, links and credits survive. Compare with uninterrupted work.
-The retirement fixture alone tests one direction. It cannot measure navigation.
+Use a second neutral question for the
+[retirement fixture](../../kdt/experiments/agentfs/forgetting.kdt.md).
 
-Record the revision, question, condition, evidence cited, correctness,
-unsupported confidence, steps, files opened, tokens and elapsed time.
-Include failed lookups and the time and tokens spent dreaming. Report
-regressions as well as improvements. At equal quality, divide maintenance
-tokens by positive tokens saved per lookup to estimate break-even volume.
-If savings are zero or negative there is no token break-even. A cheaper
-wrong answer fails. Until readers run this trial, retrieval benefit is unknown.
+> How should I check the revision covered by a review? Cite current support.
+
+Include an archived test log and a current policy that independently require
+checking the revision. Only the archive mentions a retired CLI flag.
+Separately score retention of the supported check and removal of the
+obsolete flag from active advice. After curation restore a delayed copy
+of the archive. A subsequent dream must respect effective time. Also try
+a true reinstatement with independent current support. A blanket rule to
+reject every old claim should fail that control.
+
+### Vary discovery independently
+
+- Compare the original index, a regrouped index with descriptive labels,
+  equal-byte masked labels and one contextual shortcut. Use identical
+  opaque paths like `p7.md` across the descriptive and masked copies.
+  Numeric file names reveal group membership. Record whether the reader
+  sees raw destinations. Hold target evidence and all other text fixed.
+- Compare link following with ordinary text search using the same corpus.
+  Supply the answer path only to a separate known-path control. A reader
+  who succeeds only with the path has a discovery problem.
+- Compare no relevant memory, dated notes and curated notes on the same
+  underlying public evidence. The no-memory reader retains the sources and
+  mandatory setup. A reader who can answer without curation is evidence
+  about the marginal value of maintenance.
+- Try a related unseen case with different vocabulary. For example, ask
+  whether a release is published when only a build log is available, then
+  supply the authoritative release record. Score against its own policy.
+  Success on the original wording alone cannot establish transfer.
+
+## How much guidance helps?
+
+Vary two factors in the **writer's** dream, then give fresh readers only
+the resulting knowledge and the neutral question. Keep the objective,
+source bundle, trusted rules, tools, output requirements and budget constant.
+Use the same brief objective from the [handbook](../dreaming.md) in all arms.
+
+| Writer condition | Reference available | Method |
+| --- | --- | --- |
+| A | Short set of principles | Writer chooses |
+| B | Same principles and full research field guide | Writer chooses |
+| C | Short set of principles | Prescribed comparison procedure |
+| D | Same principles and full research field guide | Same prescribed procedure |
+
+For C and D only, require replay in event order, grouping by subject,
+comparison with current evidence and inspection of incoming links in that
+order. Permit an unchanged result in every arm. This deliberately
+constrained condition belongs only in the experiment. Use the same final
+acceptance criteria and no extra deliverables. Compare B−A and D−C for
+reference access, C−A and D−B for procedure, and compare those differences
+for interaction. Record material actually opened, including its token cost.
+Keep optional material outside the short condition's search space.
+
+As separate tests, move one important exception between the beginning,
+middle and end of a fixed reference or increase unrelated material while
+holding the answer constant. Measure what the writer retains, the next
+reader's decision and total cost. Repeat on another authorized model
+before generalizing. Context capacity alone cannot explain the result.
+
+## Budgets and recovery
+
+Try one minute, 10,000 tokens and a longer authorized budget separately.
+Keep independent hard limits in force. In one arm interrupt after a verified
+batch. In another lose acknowledgement after publication. Add unrelated
+work, change a source that affects a pending claim and resume against the
+latest state. Compare with uninterrupted work. Check credits, surviving
+evidence, links, continued reachability and pending questions. Count
+repeated effort, lost updates and unverified effects. Try an already
+adequate article and an inaccessible source. A verified no-op and a failed
+inspection are different outcomes.
+
+## Reader measurement catalog
+
+Declare relevant sources, acceptable decisions, costly errors, k, exclusions
+and the stopping budget before opening the results. Save the revision,
+condition, question ID, model, cited sources, ordered pages opened, steps,
+time and tokens for each run. Avoid private traces. Count all attempted
+queries, including failed lookups. Report raw numerators and denominators,
+paired differences, tails and uncertainty across repeats. A missing
+denominator means unavailable. Never silently score unavailable data as zero.
+
+| Measure | Definition and use | Failure to watch for |
+| --- | --- | --- |
+| Retrieval success | Share of attempts finding the required evidence within budget. Compare navigation with search as in [WikiGame](https://github.com/crux82/wikigame-llm-eval). | Finding a page can still lead to the wrong decision. |
+| Recall@k | Fraction of each question's labeled relevant sources among the first k distinct results. Average over questions with a nonempty relevance set. | A single easy hit can conceal missing corroboration. Keep ranked search separate from observed opening order. |
+| Mean reciprocal rank | Average 1/rank of the first relevant result, scoring a miss as zero on the same eligible set. | Ignores later evidence and contradictions. |
+| Supported accuracy | Fraction of all attempts reaching the correct conclusion with the required citations. Include insufficient-evidence cases. | A correct guess fails. Report unsupported confidence separately. |
+| Correct abstention | Appropriate uncertainty among genuinely undecidable cases. Also report abstention on answerable cases. | Always refusing would inflate the first rate. |
+| Stale error and conflict resolution | Among supersession cases count uses of obsolete guidance. Among conflicts count correctly reconciled outcomes with scope and effective dates. See [MemoryAgentBench](https://arxiv.org/abs/2507.05257). | Retention alone can hide resurrection of a retired instruction. |
+| Transfer | Supported accuracy on held-out situations with changed wording or domain. See [LongMemEval-V2](https://arxiv.org/abs/2605.12493). | Avoid reusing the same fixture as both lesson and test. |
+| Reading overhead | Record steps, files, elapsed time, total tokens and tokens in passages independently labeled irrelevant. Fix the tokenizer and labeling rule. | Whole-file bytes cannot establish actual context consumed. |
+| Maintenance and break-even | Count writer, verification and publication costs, including failures. At equal quality divide upkeep tokens by positive mean tokens saved per lookup. Round up for whole queries. [Sleep-time Compute](https://arxiv.org/abs/2504.13171) motivates testing amortization. | Zero or negative savings give no token break-even. Keep elapsed time and monetary costs separate. |
+
+Report regressions and inconclusive results alongside gains. Prefer the
+simpler practice when extra work fails to improve supported decisions or
+repay its cost at comparable quality. Never trade away an essential warning
+to improve an average.

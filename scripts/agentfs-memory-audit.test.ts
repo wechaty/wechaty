@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
-import { cost, lint, run } from './agentfs-wiki.ts'
+import { cost, lint, run } from './agentfs-memory-audit.ts'
 
 test('report cycles, shortest routes, missing links and unreachable documents separately', () => {
   const wikiScan = lint(new Map([
@@ -67,6 +67,48 @@ test('meaningless labels can score equally and a shortcut can cost other readers
   const wiki = lint(latest)
   assert.deepEqual(wiki.reached.get('0.md'), { hops: 1, bytes: 269 })
   assert.deepEqual(cost(wiki, '', false, answers), { hops: 2, bytes: 388, choices: 11 })
+})
+
+test('request mix reverses the shortcut decision without changing the answer population', () => {
+  const { files, answers } = layout(10)
+  const before = lint(files)
+  files.set('README.md', files.get('README.md') + '\n[0](0.md)')
+  const after = lint(files)
+
+  // The other 99 answers receive one request each. Vary only requests for 0.
+  for (const [count, delta] of [[1, 9.01], [11, 0.1], [33, -14.75]] as const) {
+    const requests = [...answers.slice(1), ...Array<string>(count).fill('0.md')]
+    const a = cost(before, '', true, requests)
+    const b = cost(after, '', true, requests)
+    assert.ok('workload' in a && a.workload && 'workload' in b && b.workload)
+    assert.equal(a.population, 100)
+    assert.equal(b.population, 100)
+    assert.equal(b.workload.count, 99 + count)
+    assert.equal(a.bytes, 378)
+    assert.equal(b.bytes, 388)
+    assert.ok(Math.abs(b.workload.meanBytes - a.workload.meanBytes - delta) < 1e-10)
+  }
+})
+
+test('equal uniform choice information can hide an index failure', () => {
+  for (const width of [0, 10]) {
+    const { files, answers } = layout(width)
+    const result = cost(lint(files), '', true, answers)
+    assert.ok('routes' in result)
+    assert.equal(result.routes.length, 100)
+    for (const r of result.routes) assert.ok(Math.abs(r.bits - Math.log2(100)) < 1e-10)
+  }
+
+  const { files } = layout(10)
+  files.delete('group-10.md')
+  const broken = lint(files)
+  assert.equal(broken.report.broken.length, 1)
+  assert.deepEqual(broken.report.orphaned, Array.from({ length: 10 }, (_, i) => i + '.md'))
+  files.set('README.md', files.get('README.md') + '\n[0](0.md)')
+  const partial = lint(files)
+  assert.equal(partial.report.orphaned.length, 9)
+  assert.equal(partial.report.broken.length, 1)
+  assert.throws(() => cost(partial), /lint/)
 })
 
 test('a split can pause after any batch and preserve the existing answers', () => {
@@ -162,7 +204,7 @@ test('P90 uses nearest rank and warnings leave valid articles measurable', () =>
   const wiki = lint(files)
   assert.deepEqual(cost(wiki), { hops: 1, bytes: index.length, choices: 29 })
   assert.equal(wiki.report.warnings.length, 3)
-  assert.deepEqual(cost(lint(new Map([['README.md', '']]))), { hops: 0, bytes: 0, choices: 0 })
+  assert.deepEqual(cost(lint(new Map([['README.md', '']]))), { hops: null, bytes: null, choices: 0 })
 })
 
 test('CLI reads a real wiki and reports findings separately from invalid input', t => {
@@ -174,7 +216,13 @@ test('CLI reads a real wiki and reports findings separately from invalid input',
   writeFileSync(join(dir, 'README.md'), '[topic](topic/)')
   assert.equal(run(['lint', dir]).status, 0)
   assert.deepEqual(run(['cost', dir, 'topic/']).output, { hops: 1, bytes: 15, choices: 0 })
-  assert.ok('routes' in run(['cost', dir, '--explain']).output)
+  const selected = run(['cost', dir, '--explain', '--answer=topic/README.md']).output
+  assert.ok('routes' in selected)
+  assert.equal(selected.population, 1)
+  assert.throws(() => run(['cost', dir, '--answer=missing.md']), /answer/)
+  assert.throws(() => run(['cost', dir, '--answer=']), /answer/)
+  assert.throws(() => run(['cost', dir, '--explain', '--explain']), /Expected/)
+  assert.throws(() => run(['lint', dir, '--answer=topic/README.md']), /Expected/)
   assert.throws(() => run(['lint', dir, 'bad']), /Expected/)
   assert.throws(() => run(['fix', dir]), /Expected/)
 })
@@ -185,7 +233,7 @@ test('a list selector on a shared starting line keeps the outermost menu', () =>
   const result = cost(wiki, 'README.md:L1', true)
   assert.equal(result.choices, 2)
   assert.ok('routes' in result)
-  assert.deepEqual(result.routes, [
+  assert.deepEqual(result.routes.map(({ file, hops, bytes }) => ({ file, hops, bytes })), [
     { file: 'a.md', hops: 1, bytes: index.length },
     { file: 'b.md', hops: 1, bytes: index.length },
   ])
@@ -211,4 +259,69 @@ test('GitHub omits breaks in setext anchors and numbers duplicates', () => {
 
   files.set('README.md', '[wrong](topic.md#review-status)')
   assert.deepEqual(lint(files).report.broken, ['README.md:1 -> topic.md#review-status'])
+})
+
+test('a longer path can cost less reading even with cycles and a repeated request', () => {
+  const entry = '[a](a.md) [b](b.md)'
+  const a = 'x'.repeat(80) + '[d](d.md)'
+  const b = '[c](c.md)', c = '[d](d.md)'
+  const wiki = lint(new Map([
+    ['README.md', entry], ['a.md', a], ['b.md', b], ['c.md', c], ['d.md', '[loop](b.md)'],
+  ]))
+  const result = cost(wiki, '', true, ['b.md', 'd.md', 'd.md'])
+  assert.ok('routes' in result)
+  assert.equal(result.population, 2)
+  assert.equal(result.available, 4)
+  assert.deepEqual(result.workload, {
+    count: 3, meanHops: 5 / 3, meanBytes: (3 * entry.length + 2 * a.length) / 3,
+  })
+  assert.deepEqual(result.routes[1], {
+    file: 'd.md', requests: 2, hops: 2, bytes: entry.length + a.length,
+    path: ['README.md', 'a.md', 'd.md'], bits: 1, minimumBytes: entry.length + b.length + c.length,
+    incoming: 2, outgoing: 1, approaches: 1,
+  })
+  assert.deepEqual(result.distributions.hops, {
+    count: 2, min: 1, mean: 1.5, standardDeviation: 0.5, p50: 1, p90: 2, p99: 2, max: 2,
+  })
+  assert.equal(result.distributions.choices?.count, 5)
+  for (const method of Object.values(result.methods)) {
+    assert.ok(method.meaning && method.limit && method.reference.startsWith('https://'))
+  }
+})
+
+test('empty samples differ from a real zero-hop link back to the entrance', () => {
+  const wiki = lint(new Map([['README.md', '[a](a.md)'], ['a.md', '[up](README.md)']]))
+  const empty = cost(wiki, '', true, [])
+  assert.ok('workload' in empty)
+  assert.equal(empty.workload, null)
+  assert.equal(empty.distributions.hops, null)
+  assert.equal(empty.population, 0)
+  assert.equal(empty.choices, 1)
+  const up = cost(wiki, 'a.md', true)
+  assert.ok('routes' in up)
+  assert.equal(up.hops, 0)
+  assert.equal(up.bytes, 0)
+  assert.deepEqual(up.routes[0]?.path, ['README.md'])
+})
+
+test('count equally short approaches once per parent and follow the cheaper tie', () => {
+  const wiki = lint(new Map([
+    ['README.md', '[a](a.md) [b](b.md)'], ['a.md', '[x](d.md) [again](d.md)'],
+    ['b.md', '[x](d.md)'], ['d.md', 'answer'],
+  ]))
+  const detail = cost(wiki, 'a.md', true)
+  assert.ok('routes' in detail)
+  assert.equal(detail.routes[0]?.approaches, 2)
+  assert.equal(detail.routes[0]?.incoming, 2)
+  assert.deepEqual(detail.routes[0]?.path, ['README.md', 'b.md', 'd.md'])
+  assert.equal(detail.distributions.choices?.count, 1)
+})
+
+test('the widest menu breaks ties by path across inventory orders', () => {
+  const files = new Map([['z.md', '[up](README.md)'], ['README.md', '[z](z.md)']])
+  for (const input of [files, new Map([...files].reverse())]) {
+    const detail = cost(lint(input), '', true)
+    assert.ok('widest' in detail)
+    assert.equal(detail.widest, 'README.md')
+  }
 })
