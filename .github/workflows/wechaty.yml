@@ -7,7 +7,7 @@ on:
   pull_request:
     types: [opened, reopened, ready_for_review, synchronize]
   discussion:
-    types: [created]
+    types: [created, reopened]
   discussion_comment:
     types: [created]
   issues:
@@ -55,7 +55,8 @@ jobs:
   wechaty:
     if: >-
       (github.event_name == 'workflow_dispatch' ||
-       (github.event_name == 'discussion' && contains(github.event.discussion.body, '@wechaty')) ||
+       (github.event_name == 'discussion' && github.event.action == 'created' && contains(github.event.discussion.body, '@wechaty')) ||
+       (github.event_name == 'discussion' && github.event.action == 'reopened' && github.event.sender.login != 'wechaty[bot]') ||
        (github.event_name == 'discussion_comment' && github.event.sender.login != 'wechaty[bot]') ||
        ((github.event_name == 'issue_comment' || (github.event_name == 'issues' && github.event.action == 'reopened')) &&
         !github.event.issue.pull_request &&

@@ -52,7 +52,8 @@ for (const entry of registry) {
     for (const source of ['comment', 'review', 'issue']) {
       assert.ok(gate.if.includes("contains(github.event." + source + ".body, '" + app.mention + "')"))
     }
-    assert.deepEqual(workflow.on.discussion.types, ['created'])
+    assert.deepEqual(workflow.on.discussion.types, ['created', 'reopened'])
+    assert.ok(gate.if.includes("github.event_name == 'discussion' && github.event.action == 'reopened' && github.event.sender.login != '" + app.bot + "'"))
     assert.deepEqual(workflow.on.discussion_comment.types, ['created'])
     assert.ok(gate.if.includes("github.event_name == 'discussion_comment'"))
     assert.ok(gate.if.includes("contains(github.event.discussion.body, '" + app.mention + "')"))

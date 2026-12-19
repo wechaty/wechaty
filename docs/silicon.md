@@ -109,8 +109,10 @@ Conflicting `silicon:*` labels suspend implicit continuation. On issues and
 Discussions, the launcher skips the owner’s own activity and GitHub Actions
 infrastructure notifications for that owner. Fork PRs use revision checks.
 Authorized mentions also work in new comments on closed, unlocked Discussions.
-[GitHub Actions](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#discussion)
-lists no Discussion reopening event. After reopening, leave a comment to reach the owner.
+The workflows also subscribe to the [Discussion reopening webhook](https://docs.github.com/en/webhooks/webhook-events-and-payloads#discussion).
+If delivered, only the live owner resumes. The original post is never replayed.
+[Actions](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#discussion)
+does not list this activity type. If reopening alone produces no run, leave a new comment.
 Label changes and ordinary PR comments alone do not trigger these routes.
 Explicit requests and automatic reviews have separate checks.
 GitHub may suppress events from workflows using

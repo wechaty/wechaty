@@ -848,3 +848,27 @@ test('a closed Discussion cannot replay its original post or accept a request wh
     assert.deepEqual(f.output, {})
   }
 })
+
+test('Discussion reopening follows live ownership without replaying a mention or confusing the author with the sender', async () => {
+  for (const change of ['none', 'closed', 'locked', 'transfer', 'self', 'rerun', 'ambiguous', 'comment']) {
+    const f = discussionRequest('huan', change === 'self' ? bots.huan : reporter)
+    f.context.eventName = 'discussion'
+    f.context.payload.action = 'reopened'
+    f.context.payload.discussion.user = helper
+    if (change !== 'comment') delete f.context.payload.comment
+    if (change === 'closed') f.discussion.closed = true
+    if (change === 'locked') f.discussion.locked = true
+    if (change === 'transfer') f.discussion.labels.nodes[0].name = 'silicon:zixia'
+    if (change === 'ambiguous') f.discussion.labels.nodes.push({ name: 'silicon:zixia', id: 'other' })
+    if (change === 'rerun') f.args.env.GITHUB_RUN_ATTEMPT = '2'
+    await authorize(f.args)
+    if (change === 'none') {
+      assert.equal(f.output.authorized, 'true')
+      assert.equal(f.output.owned_discussion, 'true')
+      assert.equal(f.output.request_url, 'target')
+      assert.match(f.output.task, /evidence only/)
+      assert.equal(f.output.task.includes('stale instructions'), false)
+      assert.deepEqual(f.checked, [])
+    } else assert.deepEqual(f.output, {}, change)
+  }
+})
