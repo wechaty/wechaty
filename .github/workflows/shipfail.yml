@@ -6,6 +6,10 @@ on:
     types: [synchronize, ready_for_review]
   pull_request:
     types: [opened, reopened, ready_for_review, synchronize]
+  discussion:
+    types: [created]
+  discussion_comment:
+    types: [created]
   issues:
     types: [opened, reopened]
   issue_comment:
@@ -30,12 +34,15 @@ on:
         type: string
 permissions:
   contents: read
+  discussions: read
   issues: write
   pull-requests: write
 jobs:
   shipfail:
     if: >-
       github.event_name == 'workflow_dispatch' ||
+       (github.event_name == 'discussion' && contains(github.event.discussion.body, '@shipfail')) ||
+       (github.event_name == 'discussion_comment' && github.event.sender.login != 'shipfail[bot]') ||
        ((github.event_name == 'issue_comment' || (github.event_name == 'issues' && github.event.action == 'reopened')) &&
         !github.event.issue.pull_request && github.event.issue.state == 'open' &&
         github.event.sender.login != 'shipfail[bot]' &&
@@ -57,7 +64,7 @@ jobs:
     environment: silicon
     timeout-minutes: 50
     concurrency:
-      group: silicon-shipfail-${{ github.repository }}-${{ github.event.issue.number || github.event.pull_request.number || inputs.number }}-${{ github.event_name == 'pull_request' && 'auto' || 'requested' }}
+      group: silicon-shipfail-${{ github.repository }}-${{ github.event.discussion.number || github.event.issue.number || github.event.pull_request.number || inputs.number }}-${{ github.event_name == 'pull_request' && 'auto' || 'requested' }}
       cancel-in-progress: false
       queue: ${{ github.event_name == 'pull_request' && 'single' || 'max' }}
     steps:
