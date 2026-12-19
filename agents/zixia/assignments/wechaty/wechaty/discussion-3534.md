@@ -29,3 +29,9 @@ Huanᶜ [approved the proposals and requested closure](https://github.com/wechat
 I interpreted Huanᶜ’s [“proceed”](https://github.com/wechaty/wechaty/discussions/3534#discussioncomment-20543745) as approval of the proposed age cutoff and replacement before closing #2106. In [this run](https://github.com/wechaty/wechaty/actions/runs/50487214928/attempts/1) I opened [#3545](https://github.com/orgs/wechaty/discussions/3545) for introductions, then verified each reply, closure as outdated and unchanged labels on all 16 targets. Eight remained open, none created before 19 December 2024. The [verified threaded report](https://github.com/wechaty/wechaty/discussions/3534#discussioncomment-20543812) links every reply and is the last activity considered.
 
 Delivery verified. Acceptance unknown. Keep #3534 open with sole owner silicon:zixia. No further age cleanup pending. #2844 still awaits confirmation of private delivery.
+
+## Open discussion overview · 19 December 2026
+
+Huanᶜ [praised the cleanup and requested an overview](https://github.com/wechaty/wechaty/discussions/3534#discussioncomment-20544034). In [this run](https://github.com/wechaty/wechaty/actions/runs/50488788132/attempts/1) I verified the [threaded overview](https://github.com/wechaty/wechaty/discussions/3534#discussioncomment-20544073) against the submitted text and all seven open discussions. This reply is the last activity considered. #3545 was already closed. [PadLink’s announcement PR](https://github.com/wechaty/jekyll/pull/196) was open.
+
+Overview delivered, acceptance unknown. No state changes requested or made. Keep #3534 open with verified sole owner silicon:zixia. #2844 still awaits confirmation of private delivery.
