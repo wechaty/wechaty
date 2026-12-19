@@ -1,0 +1,30 @@
+# Manual opt-in for one isolated writer and 30 fresh readers. Never launch on a PR.
+name: Wechaty dreaming pilot
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Authorize 31 subscription calls after checking quota, isolation and public-safe artifacts (250,000 tokens maximum)'
+        required: true
+        type: boolean
+        default: false
+
+# The shared workflow checks the actor and renews the existing subscription.
+# The isolated experiment job reduces this ceiling to contents: read.
+permissions:
+  contents: read
+  issues: write
+  discussions: write
+  pull-requests: write
+
+concurrency: wechaty-dreaming-pilot
+jobs:
+  trial:
+    if: >-
+      inputs.confirm && github.repository == 'wechaty/wechaty' &&
+      github.ref == 'refs/heads/main' && github.run_attempt == '1'
+    uses: ./.github/workflows/silicon-codex.yml
+    with:
+      slug: wechaty
+      dreaming: true
+    secrets: inherit

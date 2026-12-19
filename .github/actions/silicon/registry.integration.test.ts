@@ -107,7 +107,7 @@ test('only the matching owner can resume a fork in its requested queue', () => {
   for (const job of [codex.jobs.admit, codex.jobs.renew, codex.jobs.execute]) {
     const checkouts = job.steps.filter(step => step.uses?.startsWith('actions/checkout@'))
     assert.equal(checkouts.length, 1)
-    assert.equal(checkouts[0].with.ref, '${{ github.event.repository.default_branch }}')
+    assert.equal(checkouts[0].with.ref, name === 'dream' ? '${{ github.sha }}' : '${{ github.event.repository.default_branch }}')
     assert.equal(checkouts[0].with['persist-credentials'], false)
   }
 })
@@ -227,7 +227,7 @@ test('Codex serializes authorized writers and passes only attempt-specific acces
   assert.equal(launch.with.eyes, '${{ needs.admit.outputs.eyes }}')
   assert.match(launch.with['codex-access'], /CODEX_ACCESS_\{0\}_\{1\}.*github.run_id, github.run_attempt/)
   assert.doesNotMatch(JSON.stringify(execute), /SUBSCRIPTION_JSON|permission-environments|upload-artifact/)
-  assert.deepEqual(cleanup.needs, ['admit', 'renew', 'execute'])
+  assert.deepEqual(cleanup.needs, ['admit', 'renew', 'execute', 'dream'])
 })
 
 // Run the exact github-script step with a simulated partial rerun and API.
@@ -290,4 +290,31 @@ test('both Claude modes append the captured AgentFS policy', () => {
   for (const step of launches) {
     assert.ok(step.with.claude_args.includes('--append-system-prompt-file "${{ env.AGENTFS_POLICY_FILE }}"'))
   }
+})
+
+test('only a confirmed manual Wechaty run can enter the tool-free pilot', () => {
+  const file = load(read('../../workflows/agentfs-dream.yml'))
+  assert.deepEqual(Object.keys(file.on), ['workflow_dispatch'])
+  assert.equal(file.on.workflow_dispatch.inputs.confirm.default, false)
+  assert.deepEqual(file.jobs.trial.with, { slug: 'wechaty', dreaming: true })
+  assert.equal(file.jobs.trial.uses, './.github/workflows/silicon-codex.yml')
+  assert.equal(codex.on.workflow_call.inputs.dreaming.default, false)
+  const { admit, renew, execute, notify, dream } = codex.jobs
+  assert.match(admit.if, /inputs.slug == 'wechaty'/)
+  assert.match(admit.if, /github.event.inputs.confirm == 'true'/)
+  for (const job of [admit, dream]) {
+    assert.match(job.if, /github.event_name == 'workflow_dispatch'/)
+    assert.match(job.if, /github.ref == 'refs\/heads\/main'/)
+    assert.match(job.if, /github.run_attempt == '1'/)
+  }
+  assert.match(renew.if, /!inputs.dreaming .* github.run_attempt == '1'/)
+  for (const job of [execute, notify]) assert.match(job.if, /!inputs.dreaming/)
+  assert.deepEqual(dream.permissions, { contents: 'read' })
+  assert.deepEqual(dream.needs, ['admit', 'renew'])
+  assert.doesNotMatch(JSON.stringify(dream), /APP_PRIVATE_KEY|CODEX_SUBSCRIPTION_JSON|actions\/silicon|GH_TOKEN|allow-run|allow-write/)
+  const run = dream.steps.find(step => step.env?.HANDOFF)
+  assert.match(run.env.HANDOFF, /CODEX_ACCESS_.*github.run_id, github.run_attempt/)
+  assert.match(run.run, /--allow-net=api.openai.com:443/)
+  assert.match(run.run, /--no-prompt/)
+  assert.equal(dream.steps.at(-1).if, 'always()')
 })
