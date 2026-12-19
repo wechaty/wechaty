@@ -78,8 +78,16 @@ spent. Rehearse the following in a disposable environment with public data.
    reconciles the evidence and preserves both credits. Interrupt publication
    and confirm the result stays unverified until checked remotely. Bound retries
    and check that a memory push starts no further engineering or dreaming job.
-4. Stop new runs without losing pending work. Record costs, deferrals, skips
-   and failures without exposing credentials.
+4. Select two questions. Lose the acknowledgement for a published edit to
+   the first. Add a third question while another owner corrects the evidence
+   for the second. On recovery inspect the remote state before repeating
+   any effect. Verify the first result once, reconsider the second in light
+   of the correction and preserve the third for later. Repeat with a rejected
+   push and a withdrawn question. Recovery grants no extra launch or budget.
+5. Stop new runs without losing pending work. Record costs, deferrals, skips
+   and failures without exposing credentials. Distinguish an empty queue,
+   a verified decision to keep an article and an inability to read evidence.
+   Include the cost of reading the handbook and of failed attempts.
 
 Start with one owner only after these checks pass and a maintainer explicitly
 approves the scope, participants and limits.
