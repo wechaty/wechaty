@@ -156,6 +156,10 @@ acceptance criteria and no extra deliverables. Compare B−A and D−C for
 reference access, C−A and D−B for procedure, and compare those differences
 for interaction. Record material actually opened, including its token cost.
 Keep optional material outside the short condition's search space.
+In disposable copies, serve the short reference at the same handbook path
+so the trusted pointer works in every arm. Record which sections agents
+open voluntarily or skip. A reader must never see the writer's assigned
+condition or the evaluation key.
 
 As separate tests, move one important exception between the beginning,
 middle and end of a fixed reference or increase unrelated material while
