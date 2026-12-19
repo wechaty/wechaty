@@ -54,3 +54,32 @@ separately in the matched trial. Retaining both is a failed retirement. Use the 
 only with separate authorization for live model calls. A parser check alone
 does not measure learning. See [RFC 3512](https://github.com/wechaty/wechaty/issues/3512)
 for the research basis.
+
+## Before scheduling a daily dream
+
+**Scheduling is off.** [RFC 3514](https://github.com/wechaty/wechaty/issues/3514)
+proposes giving each eligible owner a chance to reflect at 03:00 Los Angeles
+time. If an assignment is in progress, leave the question in `DREAMS.md`
+and let the assignment continue.
+
+Before a pilot, compare the benefit measured above with the time and tokens
+spent. Rehearse the following in a disposable environment with public data.
+
+1. Deliver the same event to two workers. Trusted infrastructure outside
+   AgentFS must claim the owner's daily slot and reserve budget in one atomic
+   operation. Allow at most one launch per repository, owner and Pacific date.
+   Check both clock changes, a missed day and a busy owner. Give deferred
+   owners a fair turn without replaying missed days.
+2. Verify that the runtime enforces time, spend and concurrency limits. Use
+   harmless test fixtures to confirm it blocks source and policy edits,
+   private data access, messages and recursive dispatch. Skip any runtime
+   that cannot enforce these boundaries independently of the model.
+3. Have two owners propose conflicting wiki edits. One authorized editor
+   reconciles the evidence and preserves both credits. Interrupt publication
+   and confirm the result stays unverified until checked remotely. Bound retries
+   and check that a memory push starts no further engineering or dreaming job.
+4. Stop new runs without losing pending work. Record costs, deferrals, skips
+   and failures without exposing credentials.
+
+Start with one owner only after these checks pass and a maintainer explicitly
+approves the scope, participants and limits.
