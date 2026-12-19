@@ -21,12 +21,11 @@ const puppet = new PuppetService()
  * 2. Register event handlers for Bot
  *
  */
-puppet
-  .on('logout', onLogout)
-  .on('login',  onLogin)
-  .on('scan',   onScan)
-  .on('error',  onError)
-  .on('message', onMessage)
+puppet.addEventListener('logout', event => onLogout(event.detail))
+puppet.addEventListener('login', event => onLogin(event.detail))
+puppet.addEventListener('scan', event => onScan(event.detail))
+puppet.addEventListener('error', event => onError(event.detail))
+puppet.addEventListener('message', event => onMessage(event.detail))
 
 /**
  *

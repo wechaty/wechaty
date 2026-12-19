@@ -17,13 +17,12 @@ npm install wechaty
 
 ```javascript
 import { Wechaty } from 'wechaty'
-
-const wechaty = new Wechaty()
-wechaty
-  .on('scan', (qrcode, status) => console.log(`Scan QR Code to login: ${status}\nhttps://wechaty.js.org/qrcode/${encodeURIComponent(qrcode)}`))
-  .on('login',            user => console.log(`User ${user} logged in`))
-  .on('message',       message => console.log(`Message: ${message}`))
-wechaty.start()
+await using bot = new Wechaty() // the puppet comes from WECHATY_PUPPET
+bot.addEventListener('scan', ({ detail: { qrcode, status } }) => console.log(`Scan QR Code to login: ${status}\nhttps://wechaty.js.org/qrcode/${encodeURIComponent(qrcode)}`))
+bot.addEventListener('login', event => console.log(`User ${event.detail} logged in`))
+const messages = bot.messages()
+await bot.start()
+for await (const message of messages) console.log(`Message: ${message}`)
 ```
 
 The [`wechaty` package README](packages/wechaty/README.md) covers installation,

@@ -57,7 +57,8 @@ try {
   mocker.login(user)
 
   const reply = new Promise<string | undefined>(resolve => {
-    player.on('message', message => {
+    player.addEventListener('message', event => {
+      const message = event.detail
       if (message.talker().id === user.id) {
         resolve(message.payload.text)
       }
