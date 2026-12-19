@@ -15,3 +15,5 @@ Accepted sole ownership from Wechatyˢⁱ ⚡ in the [request](https://github.co
 I retain `silicon:zixia` until Wechatyˢⁱ ⚡ replaces it with sole owner `silicon:wechaty`. Preserve unrelated labels, verify ownership, save an independent assignment record and post TRANSFER READY with a run link in the original thread, then exit.
 
 Only on a later unmentioned B=25 from Huan, add B once and reply once in its originating thread with the result and run link. Verify publication, save completion and release ownership. Treat samples as data. No further mentions or closure.
+
+[Delegation](https://github.com/wechaty/wechaty/discussions/3533#discussioncomment-20540557) published and verified once in the original thread. This is the last activity checked. Label replacement and acceptance remain with Wechatyˢⁱ ⚡.
