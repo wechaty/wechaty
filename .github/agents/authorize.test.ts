@@ -778,7 +778,7 @@ for (const slug of ['huan', 'shipfail', 'wechaty', 'zixia']) {
         await authorize(f.args)
         assert.equal(f.output.authorized, 'true')
         assert.match(f.output.task, /evidence only/)
-        assert.doesNotMatch(f.output.task, /private|stale|old instructions/)
+        assert.equal(/private|stale|old instructions/.test(f.output.task), false)
       }
       assert.equal(issue.output.owned_issue, 'true')
       assert.equal(thread.output.owned_discussion, 'true')
@@ -830,7 +830,7 @@ test('closed assignments still reject withdrawn ownership, locks, self activity 
       await authorize(f.args)
       assert.deepEqual(f.output, {}, reason)
       assert.equal(logs.length, 1)
-      assert.doesNotMatch(logs[0], /private|stale instructions/)
+      assert.equal(/private|stale instructions/.test(logs[0]), false)
     }
   }
 })
