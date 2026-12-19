@@ -76,7 +76,7 @@ test('request mix reverses the shortcut decision without changing the answer pop
   const after = lint(files)
 
   // The other 99 answers receive one request each. Vary only requests for 0.
-  for (const [count, delta] of [[1, 9.01], [11, 0.1], [33, -14.75]] as const) {
+  for (const [count, delta] of [[1, 9.01], [11, 0.1], [33, -14.75], [891, -79.1]] as const) {
     const requests = [...answers.slice(1), ...Array<string>(count).fill('0.md')]
     const a = cost(before, '', true, requests)
     const b = cost(after, '', true, requests)
@@ -90,7 +90,7 @@ test('request mix reverses the shortcut decision without changing the answer pop
   }
 })
 
-test('equal uniform choice information can hide an index failure', () => {
+test('flat and grouped menus can have identical uniform choice information', () => {
   for (const width of [0, 10]) {
     const { files, answers } = layout(width)
     const result = cost(lint(files), '', true, answers)
@@ -98,7 +98,9 @@ test('equal uniform choice information can hide an index failure', () => {
     assert.equal(result.routes.length, 100)
     for (const r of result.routes) assert.ok(Math.abs(r.bits - Math.log2(100)) < 1e-10)
   }
+})
 
+test('a shortcut rescues only one answer when a group index disappears', () => {
   const { files } = layout(10)
   files.delete('group-10.md')
   const broken = lint(files)

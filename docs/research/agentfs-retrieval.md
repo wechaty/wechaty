@@ -50,6 +50,13 @@ The shared test passes repeated paths to `cost`, the equivalent of repeated
 | 1 of 100 | 1% | +9.01 | +10 |
 | 11 of 110 | 10% | +0.10 | +10 |
 | 33 of 132 | 25% | −14.75 | +10 |
+| 891 of 990 | 90% | −79.10 | +10 |
+
+The [90% case suggested by Wechatyˢⁱ ⚡](https://github.com/wechaty/wechaty/pull/3530#discussion_r4987110435)
+distinguishes two definitions of P90. If repeated requests
+entered the percentile, rank 891 would still be answer 0, giving 358 bytes
+before and 269 after. Over the fixed 100 answers the figures stay 378 and
+388. Only the workload means give extra weight to the popular destination.
 
 This sensitivity calculation assumes readers find a shortest route and
 read whole intermediate pages. It excludes destination size, tool calls
