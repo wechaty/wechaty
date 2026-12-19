@@ -67,10 +67,7 @@ function relink(dir: string, slug: string, depth = 1): void {
     } else if (file.name.endsWith('.md')) {
       update(path, text => text
         .replaceAll('/commits/agentfs/' + slug + '/', '/commits/agentfs/agents/' + slug + '/')
-        .replace(/(?:\.\.\/)+shared\//g, link => link === old || link === current ? '../'.repeat(depth + 1) + 'wiki/' : link)
-        .replace('only in `claude/`', 'only in `agents/claude/`')
-        .replace('Keep `shared/` deduplicated', 'Keep `wiki/` deduplicated')
-        .replace('`agents/claude/` and `shared/`', '`agents/claude/` and `wiki/`'))
+        .replace(/(?:\.\.\/)+shared\//g, link => link === old || link === current ? '../'.repeat(depth + 1) + 'wiki/' : link))
     }
   }
 }
@@ -96,6 +93,11 @@ export function migrate(root: string): void {
     seed(join(home, 'wiki/README.md'), '# ' + slug + ' knowledge\n\n[Team wiki](../../../wiki/README.md)\n')
     relink(home, slug)
   }
+  // These are live instructions. Review records in other files quote the old text as evidence.
+  update(join(homes, 'claude/working-lessons.md'), text => text
+    .replace('write only in `claude/` and `shared/`', 'write only in `agents/claude/` and `wiki/`')
+    .replace('write only in `agents/claude/` and `shared/`', 'write only in `agents/claude/` and `wiki/`'))
+  update(join(homes, 'huan/README.md'), text => text.replace('Keep `shared/` deduplicated', 'Keep `wiki/` deduplicated'))
   update(join(wiki, 'repo-pointers.md'), text => text.replace('(`claude/`, `huan/`)', '(`agents/claude/`, `agents/huan/`)'))
   update(join(wiki, 'architecture-tracks.md'), text => text.replace('/commits/agentfs/shared/', '/commits/agentfs/wiki/'))
   update(join(root, 'README.md'), text => text
