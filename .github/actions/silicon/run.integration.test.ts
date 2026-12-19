@@ -39,10 +39,12 @@ for (const failure of ['', 'agent', 'auth', 'quota', 'structured', 'timeout']) {
     for (const [name, body] of Object.entries(commands)) writeFileSync(join(bin, name), '#!/bin/bash\n' + body + '\n', { mode: 0o755 })
     try {
       writeFileSync(join(root, 'failure'), failure)
+      const policy = join(root, 'policy.md')
+      writeFileSync(policy, 'Keep fixture evidence.\n')
       const result = spawnSync('bash', [fileURLToPath(new URL('./run.sh', import.meta.url))], {
         timeout: 20000, encoding: 'utf8', env: {
           PATH: `${bin}:/usr/bin:/bin`, USER: 'test', RUNNER_TEMP: temp,
-          ACTION_PATH: fileURLToPath(new URL('.', import.meta.url)), GITHUB_ENV: 'blocked',
+          AGENTFS_POLICY_FILE: policy, ACTION_PATH: fileURLToPath(new URL('.', import.meta.url)), GITHUB_ENV: 'blocked',
           EXTRA_SECRET: 'blocked', APP_PRIVATE_KEY: 'blocked',
           GH_TOKEN: 'installation-test-token', GITHUB_PERSONAL_ACCESS_TOKEN: 'installation-test-token',
           ANTIGRAVITY_AUTH_JSON: failure === 'auth' ? '{}' : '{"token":{"refresh_token":"subscription-test-secret"},"auth_method":"test"}',
@@ -57,7 +59,7 @@ for (const failure of ['', 'agent', 'auth', 'quota', 'structured', 'timeout']) {
       assert.deepEqual(readdirSync(temp), [])
       assert.doesNotMatch(result.stdout + result.stderr, /subscription-test-secret|sensitive-session-output|installation-test-token/)
       if (failure === 'auth') {
-        assert.deepEqual(readdirSync(root).sort(), ['bin', 'failure', 'temp'])
+        assert.deepEqual(readdirSync(root).sort(), ['bin', 'failure', 'policy.md', 'temp'])
       } else {
         if (failure) {
           const hint = failure === 'structured' ? 'authentication' : failure === 'quota' ? 'usage-limit' : failure === 'timeout' ? 'timeout-or-kill' : 'unknown'
@@ -72,6 +74,7 @@ for (const failure of ['', 'agent', 'auth', 'quota', 'structured', 'timeout']) {
         assert.match(result.stdout, /"result_events":1/)
         assert.match(result.stdout, /"tool_count":1/)
         assert.match(result.stdout, /"duration_seconds":1/)
+        assert.match(args, /Keep fixture evidence\.[\s\S]*Identity:/)
         assert.match(args, /Role: AI Co-Founder/)
         assert.match(args, /Original HEAD: head/)
         assert.match(args, /https:\/\/github\.com\/owner\/repo\/actions\/runs\/123\/attempts\/1/)

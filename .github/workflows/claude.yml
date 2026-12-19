@@ -141,6 +141,7 @@ jobs:
             discussions: write
             workflows: write
           claude_args: |
+            --append-system-prompt-file "${{ env.AGENTFS_POLICY_FILE }}"
             --mcp-config '{"mcpServers":{"github":{"command":"bash","args":["-c","exec docker run -i --rm -e GITHUB_PERSONAL_ACCESS_TOKEN=\"$GH_TOKEN\" -e GITHUB_TOOLSETS=all -e GITHUB_INSIDERS=true ghcr.io/github/github-mcp-server:latest"]}}}'
             --dangerously-skip-permissions
           prompt: |
@@ -293,6 +294,7 @@ jobs:
             discussions: write
             workflows: write
           claude_args: |
+            --append-system-prompt-file "${{ env.AGENTFS_POLICY_FILE }}"
             --mcp-config '{"mcpServers":{"github":{"command":"bash","args":["-c","exec docker run -i --rm -e GITHUB_PERSONAL_ACCESS_TOKEN=\"$GH_TOKEN\" -e GITHUB_TOOLSETS=all -e GITHUB_INSIDERS=true ghcr.io/github/github-mcp-server:latest"]}}}'
             --dangerously-skip-permissions
           prompt: |

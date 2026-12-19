@@ -56,9 +56,11 @@ for (const scenario of ['success', 'invalid', 'wrong-host', 'mcp-error', ...Obje
           esac`,
       }
       for (const [name, body] of Object.entries(commands)) writeFileSync(join(root, name), '#!/bin/bash\n' + body, { mode: 0o700 })
+      const policy = join(root, 'policy.md')
+      writeFileSync(policy, 'Keep fixture evidence.\n')
       const result = spawnSync('bash', [join(action, 'run.sh')], {
         timeout: 20000, encoding: 'utf8', env: {
-          PATH: root + ':' + process.env.PATH, ACTION_PATH: action, RUNNER_TEMP: temp, ENGINE: 'muse',
+          PATH: root + ':' + process.env.PATH, AGENTFS_POLICY_FILE: policy, ACTION_PATH: action, RUNNER_TEMP: temp, ENGINE: 'muse',
           META_API_KEY: 'fake-metered', GH_TOKEN: 'fake-installation', APP_PRIVATE_KEY: 'fake-private',
           MUSE_AUTH_JSON: scenario === 'invalid' ? '{invalid' : JSON.stringify({ providers: { meta: provider } }),
           GITHUB_ENV: 'blocked', GITHUB_REPOSITORY: 'wechaty/wechaty', GITHUB_RUN_ID: '42', GITHUB_STEP_SUMMARY: join(root, 'summary'),
@@ -86,6 +88,7 @@ for (const scenario of ['success', 'invalid', 'wrong-host', 'mcp-error', ...Obje
         assert.match(read('args'), /--provider meta --contributor-mode off --yolo .*--max-model-steps 100 --prompt-file/)
         assert.equal(read('mcp'), 'mcp add github --user -e GITHUB_PERSONAL_ACCESS_TOKEN=${GITHUB_PERSONAL_ACCESS_TOKEN} -- docker run -i --rm -e GITHUB_PERSONAL_ACCESS_TOKEN -e GITHUB_TOOLSETS=all -e GITHUB_INSIDERS=true github-image\n')
         assert.doesNotMatch(read('prompt'), /AI Co-Founder|COMMENT only/)
+        assert.match(read('prompt'), /Keep fixture evidence\.[\s\S]*Identity:/)
         assert.match(read('prompt'), /Identity: ShipFailˢⁱ ⚡\nMention: @shipfail\nRole: Specialist[\s\S]*inspect \$\(false\)/)
       }
     } finally { rmSync(root, { recursive: true, force: true }) }

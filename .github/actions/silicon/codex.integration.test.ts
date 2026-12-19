@@ -35,6 +35,7 @@ for (const scenario of ['success', 'invalid', 'api-key', 'expired', 'wrong-run',
           grep -A1 -Fx '[shell_environment_policy]' "$CODEX_HOME/config.toml" | grep -Fxq 'exclude = ["CODEX_SUBSCRIPTION_ACCESS_TOKEN"]'
           test ! -e "$CODEX_HOME/auth.json"
           grep -q 'env_key = "CODEX_SUBSCRIPTION_ACCESS_TOKEN"' "$CODEX_HOME/config.toml"
+          grep -Fq 'developer_instructions = "Keep fixture evidence.\\n"' "$CODEX_HOME/config.toml"
           grep -q 'model_provider = "subscription"' "$CODEX_HOME/config.toml"
           if grep -Eq '^(model|(model|plan_mode)_reasoning_effort) *=' "$CODEX_HOME/config.toml"; then exit 1; fi
           grep -q 'apps = false' "$CODEX_HOME/config.toml"
@@ -56,9 +57,11 @@ for (const scenario of ['success', 'invalid', 'api-key', 'expired', 'wrong-run',
           ...scenario === 'wrong-run' && { run: '43' },
           ...scenario === 'wrong-attempt' && { attempt: '2' },
         })
+      const policy = join(root, 'policy.md')
+      writeFileSync(policy, 'Keep fixture evidence.\n')
       const result = spawnSync('bash', [join(action, 'run.sh')], {
         timeout: 20000, encoding: 'utf8', env: {
-          PATH: root + ':' + process.env.PATH, ACTION_PATH: action, RUNNER_TEMP: temp, ENGINE: 'codex',
+          PATH: root + ':' + process.env.PATH, AGENTFS_POLICY_FILE: policy, ACTION_PATH: action, RUNNER_TEMP: temp, ENGINE: 'codex',
           OPENAI_API_KEY: 'fake-metered', CODEX_API_KEY: 'fake-metered', CODEX_ACCESS_TOKEN: 'fake-login', MUSE_AUTH_JSON: 'other-login',
           GH_TOKEN: 'fake-installation', APP_PRIVATE_KEY: 'fake-private', CODEX_ACCESS_JSON: auth, GITHUB_RUN_ATTEMPT: '1',
           GITHUB_ENV: 'blocked', GITHUB_REPOSITORY: 'wechaty/wechaty', GITHUB_RUN_ID: '42', GITHUB_STEP_SUMMARY: join(root, 'summary'),

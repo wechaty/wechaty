@@ -27,8 +27,13 @@ diagnose() {
     echo unknown
   fi
 }
+test -s "${AGENTFS_POLICY_FILE:?Missing approved AgentFS policy}"
 {
   cat "$ACTION_PATH/../../agents/PROMPT.md"
+  if [[ ${ENGINE:-antigravity} != codex ]]; then
+    printf '\n'
+    cat "$AGENTFS_POLICY_FILE"
+  fi
   printf '\nIdentity: %s\nMention: %s\nRole: %s\nMode: %s\nTarget: %s\nRequest: %s\nOriginal HEAD: %s\nOriginal BASE: %s\nTask/focus: %s\nAdditional trusted policy: %s\n' \
     "$AGENT_NAME" "$AGENT_MENTION" "${AGENT_ROLE:?Missing registered role}" "$MODE" "$TARGET_URL" "$REQUEST_URL" "$HEAD_SHA" "$BASE_SHA" "$TASK" "$EXTRA_PROMPT"
   printf '\nExecution: %s/%s/actions/runs/%s/attempts/%s\n' \
@@ -99,7 +104,9 @@ case "${ENGINE:-antigravity}" in
     # CODEX_ACCESS_TOKEN is reserved for the CLI login flow.
     read -r expires CODEX_SUBSCRIPTION_ACCESS_TOKEN <<< "$payload"
     unset payload
+    instructions="$(jq -Rs . < "$AGENTFS_POLICY_FILE")"
     cat > "$codex_home/config.toml" <<TOML
+developer_instructions = $instructions
 model_provider = "subscription"
 web_search = "live"
 [shell_environment_policy]

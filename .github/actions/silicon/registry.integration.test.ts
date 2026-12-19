@@ -264,3 +264,12 @@ test('Claude and Codex workflow changes select Silicon tests while docs alone do
     assert.equal(result, 'full=false\nsilicon=' + silicon + '\n')
   }
 })
+
+test('both Claude modes append the captured AgentFS policy', () => {
+  const jobs = load(read('../../workflows/claude.yml')).jobs
+  const launches = Object.values<any>(jobs).flatMap(job => job.steps.filter(step => step.id === 'claude'))
+  assert.equal(launches.length, 2)
+  for (const step of launches) {
+    assert.ok(step.with.claude_args.includes('--append-system-prompt-file "${{ env.AGENTFS_POLICY_FILE }}"'))
+  }
+})

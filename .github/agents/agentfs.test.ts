@@ -25,13 +25,19 @@ test('prepare, reuse, dirty and unpublished checks, then published verification'
     git(workspace, 'config', 'user.name', 'Fixture')
     git(workspace, 'config', 'user.email', 'fixture@example.invalid')
     git(workspace, 'checkout', '-b', 'main')
-    git(workspace, 'commit', '--allow-empty', '-m', 'initial')
+    const rules = 'Preserve the fixture.\n'
+    writeFileSync(join(workspace, 'AGENTS.md'), rules)
+    git(workspace, 'add', 'AGENTS.md')
+    git(workspace, 'commit', '-m', 'initial')
+    const blob = execFileSync('git', ['rev-parse', 'HEAD:AGENTS.md'], { cwd: workspace, encoding: 'utf8' }).trim()
     git(workspace, 'push', 'origin', 'HEAD:agentfs')
-    const env = { ...process.env, GITHUB_WORKSPACE: workspace, GITHUB_ENV: envFile, AGENTFS_PATH: path }
-    prepare(env)
+    const env = { ...process.env, RUNNER_TEMP: root, GITHUB_WORKSPACE: workspace, GITHUB_ENV: envFile, AGENTFS_PATH: path }
+    prepare(env, blob)
     assert.ok(readFileSync(envFile, 'utf8').includes('AGENTFS_PATH=' + path))
-    prepare(env)
+    prepare(env, blob)
     verify(env)
+    const captured = readFileSync(envFile, 'utf8').trim().split('AGENTFS_POLICY_FILE=').at(-1)!
+    assert.equal(readFileSync(captured, 'utf8'), rules)
     writeFileSync(join(path, 'note'), 'memory')
     assert.throws(() => verify(env), /uncommitted/)
     git(path, 'add', 'note')
@@ -39,6 +45,17 @@ test('prepare, reuse, dirty and unpublished checks, then published verification'
     assert.throws(() => verify(env), /not verified/)
     git(path, 'push', 'origin', 'agentfs')
     verify(env)
+    writeFileSync(join(path, 'AGENTS.md'), 'different policy')
+    assert.equal(readFileSync(captured, 'utf8'), rules)
+    git(path, 'commit', '-am', 'change policy')
+    git(path, 'push', 'origin', 'agentfs')
+    const before = readFileSync(envFile, 'utf8')
+    assert.throws(() => prepare(env, blob), /unapproved/)
+    git(path, 'rm', 'AGENTS.md')
+    git(path, 'commit', '-m', 'remove policy')
+    git(path, 'push', 'origin', 'agentfs')
+    assert.throws(() => prepare(env, blob), /unapproved/)
+    assert.equal(readFileSync(envFile, 'utf8'), before)
   } finally {
     rmSync(root, { recursive: true, force: true })
   }
