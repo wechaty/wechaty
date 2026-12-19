@@ -52,6 +52,12 @@ for (const entry of registry) {
     for (const source of ['comment', 'review', 'issue']) {
       assert.ok(gate.if.includes("contains(github.event." + source + ".body, '" + app.mention + "')"))
     }
+    assert.deepEqual(workflow.on.discussion.types, ['created'])
+    assert.deepEqual(workflow.on.discussion_comment.types, ['created'])
+    assert.ok(gate.if.includes("github.event_name == 'discussion_comment'"))
+    assert.ok(gate.if.includes("contains(github.event.discussion.body, '" + app.mention + "')"))
+    assert.ok(queue.group.includes('github.event.discussion.number'))
+    assert.equal(workflow.permissions.discussions, shared ? 'write' : 'read')
     assert.deepEqual(workflow.on.issues.types, ['opened', 'reopened'])
     assert.deepEqual(workflow.on.issue_comment.types, ['created'])
     const ownership = "contains(github.event.issue.labels.*.name, 'silicon:" + app.slug + "')"
@@ -178,6 +184,9 @@ test('Codex serializes authorized writers and passes only attempt-specific acces
   const { admit, renew, notify, execute, cleanup } = codex.jobs
   assert.equal(admit.environment, 'silicon')
   assert.deepEqual(Object.keys(codex.on), ['workflow_call'])
+  assert.equal(admit.permissions.discussions, 'read')
+  assert.equal(execute.permissions.discussions, 'read')
+  assert.equal(notify.permissions.discussions, 'write')
   assert.equal(codex.permissions.issues, 'read')
   for (const job of [admit, notify, execute]) {
     assert.equal(job.permissions.issues, 'write')
