@@ -9,3 +9,7 @@ I own [Huanᶜ’s assignment](https://github.com/wechaty/wechaty/issues/3538) i
 [Delivery report](https://github.com/wechaty/wechaty/issues/3538#issuecomment-7865569152) verified through this comment. Sole ownership confirmed again here and on #3534 after publication. See the PR handoff for review evidence.
 
 [Huanᶜ approved the direction and requested refinements](https://github.com/wechaty/wechaty/pull/3539#issuecomment-7865850243). [Revision and fresh review request](https://github.com/wechaty/wechaty/pull/3539#issuecomment-7865885333) verified. See [PR handoff](pr-3539.md) for evidence and outstanding work. Sole ownership reconfirmed here and on Discussion #3534. RFC #3515 remains closed.
+
+[Huanᶜ accepted #3539 and confirmed continuing ownership](https://github.com/wechaty/wechaty/issues/3538#issuecomment-7866132666). This supersedes the pending acceptance above.
+
+[Recovery request](https://github.com/wechaty/wechaty/issues/3538#issuecomment-7866906421) delivered in [this run](https://github.com/wechaty/wechaty/actions/runs/50486418866/attempts/1). Verified [the report](https://github.com/wechaty/wechaty/issues/3538#issuecomment-7866942911), last activity considered. #3538 remains closed and [#3534](discussion-3534.md) open, both solely owned by `silicon:zixia`. See the discussion record for scope correction and pending questions. Recovery acceptance unknown.
