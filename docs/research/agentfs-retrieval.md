@@ -45,14 +45,26 @@ budget identical. Start a fresh reader per question and condition. Alternate
 condition order. Give the reader the question alone and keep the scoring key
 outside its checkout. Never give the path of the answer.
 
-Start with a public fixture about pull request reviews. Put the same facts
-in each copy, including the older approval, the later push and the successful
-job. Use separate stable article paths for workflow status, native reviews
-and the history of the example. Keep the evidence identical across layouts.
+Use public-safe, synthetic events. Create a separate copy for each case
+below and keep its evidence identical across layouts. Put workflow status,
+native reviews and the event history in separate articles.
+
+- For the first three questions, start with an eligible approval of commit A,
+  a push of B and a successful job on B. For question two add an eligible
+  approval of B. For question three withhold the review records entirely.
+- For question four use the [retirement fixture](../../kdt/experiments/agentfs/forgetting.kdt.md).
+  Include an archived test log and the current policy, both requiring the
+  approval to identify a revision. Only the log mentions a retired CLI flag.
+
+Use the same opaque filenames, such as `p7.md`, across the descriptive and
+masked layouts. The numeric paths in the structural test leak the group
+ranges. Record whether the reader sees raw destinations. Only change the
+link labels for this comparison. Keep the evaluation key and these setup
+instructions out of the reader's search space.
 
 1. Try the original index, a regrouped index with descriptive links and a
    copy of the latter with equal-byte masked labels. Add one variant with a
-   contextual shortcut. Record each target's route in `cost --explain`.
+   contextual shortcut. Inspect each target's route with `--explain` on the cost command.
 2. Compare following the links with ordinary text search on the same copies.
    For a known-path control, give a separate reader the correct article path.
    Record that control separately. It bypasses discovery.
@@ -71,8 +83,7 @@ Try a one-minute budget, a 10,000-token budget and a longer authorized
 budget separately. Interrupt after a verified batch. Have another editor
 correct a claim, resume from the latest revision and verify that the
 correction, links and credits survive. Compare with uninterrupted work.
-The small [forgetting fixture](../../kdt/experiments/agentfs/forgetting.kdt.md)
-can test one direction independently. It cannot measure navigation.
+The retirement fixture alone tests one direction. It cannot measure navigation.
 
 Record the revision, question, condition, evidence cited, correctness,
 unsupported confidence, steps, files opened, tokens and elapsed time.

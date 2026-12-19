@@ -55,7 +55,9 @@ test('a shorter route can require more reading for the same 100 answers', () => 
 
 test('meaningless labels can score equally and a shortcut can cost other readers more', () => {
   const { files, answers } = layout(10)
-  const baseline = cost(lint(files), '', false, answers)
+  const original = lint(files)
+  assert.deepEqual(original.reached.get('0.md'), { hops: 2, bytes: 358 })
+  const baseline = cost(original, '', false, answers)
   const masked = layout(10, true).files
   assert.notEqual(masked.get('README.md'), files.get('README.md'))
   assert.deepEqual(cost(lint(masked), '', false, answers), baseline)
@@ -175,4 +177,22 @@ test('CLI reads a real wiki and reports findings separately from invalid input',
   assert.ok('routes' in run(['cost', dir, '--explain']).output)
   assert.throws(() => run(['lint', dir, 'bad']), /Expected/)
   assert.throws(() => run(['fix', dir]), /Expected/)
+})
+
+test('a list selector on a shared starting line keeps the outermost menu', () => {
+  const index = '- - [A](a.md)\n- [B](b.md)'
+  const wiki = lint(new Map([['README.md', index], ['a.md', 'a'], ['b.md', 'b']]))
+  const result = cost(wiki, 'README.md:L1', true)
+  assert.equal(result.choices, 2)
+  assert.ok('routes' in result)
+  assert.deepEqual(result.routes, [
+    { file: 'a.md', hops: 1, bytes: index.length },
+    { file: 'b.md', hops: 1, bytes: index.length },
+  ])
+})
+
+test('an encoded absolute link cannot silently become a relative route', () => {
+  const wiki = lint(new Map([['README.md', '[outside](%2Fother.md)'], ['other.md', 'answer']]))
+  assert.deepEqual(wiki.report.warnings, ['Outside wiki: README.md:1 -> %2Fother.md'])
+  assert.deepEqual(wiki.report.orphaned, ['other.md'])
 })
