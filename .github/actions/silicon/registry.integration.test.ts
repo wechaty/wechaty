@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { constants, runInNewContext } from 'node:vm'
 import { test } from 'node:test'
 import { load } from 'js-yaml'
@@ -129,7 +130,7 @@ test('local callers admit peer conversation comments and exclude automatic fork 
       assert.ok(claude.if.includes("steps.context.outputs.authorized == 'true'"))
       assert.equal(claude.with.allow_fork_prs, "${{ github.event_name == 'issue_comment' && steps.context.outputs.mode == 'review' }}")
       assert.ok(claude.with.prompt.includes('Mode: ${{ steps.context.outputs.mode }}'))
-      assert.ok(jobs.review.steps.every(step => step.with?.allow_fork_prs === undefined))
+      assert.ok(gate.if.includes("contains(github.event.issue.labels.*.name, 'silicon:claude')"))
     }
     for (const peer of peers) {
       assert.equal(gate.if.includes('"' + peer + '[bot]"'), peer !== slug, peer + ' to ' + slug)
@@ -285,11 +286,116 @@ test('Claude and Codex workflow changes select Silicon tests while docs alone do
   }
 })
 
-test('both Claude modes append the captured AgentFS policy', () => {
+test('Claude routes reviews and interactions through one authorized launch', () => {
   const jobs = load(read('../../workflows/claude.yml')).jobs
   const launches = Object.values<any>(jobs).flatMap(job => job.steps.filter(step => step.id === 'claude'))
-  assert.equal(launches.length, 2)
+  assert.equal(launches.length, 1)
+  const { steps } = jobs.claude
+  const auth = steps.find(step => step.id === 'context')
+  assert.ok(auth.with.script.includes('await authorize('))
+  assert.equal(auth.env.MENTION, '@claude')
+  for (const key of ['number', 'mode', 'task']) {
+    assert.equal(auth.env['INPUT_' + key.toUpperCase()], '${{ github.event.inputs.' + key + ' }}')
+  }
+  // The native provider must accept every local App, inbound peer and automatic review bot.
+  assert.deepEqual(launches[0].with.allowed_bots.split(',').sort(), [
+    ...registry.map(app => identity(app).bot), 'cursor[bot]', 'chatgpt-codex-connector[bot]',
+    'Copilot', 'copilot-swe-agent[bot]',
+  ].sort())
+  assert.ok(steps.indexOf(auth) < steps.indexOf(launches[0]))
+  assert.ok(jobs.claude.if.includes("github.event_name == 'pull_request'"))
+  assert.ok(jobs.claude.if.includes("github.event_name == 'workflow_dispatch'"))
+  assert.ok(!jobs.claude.if.includes('github.event.issue.state'))
   for (const step of launches) {
     assert.ok(step.with.claude_args.includes('--append-system-prompt-file "${{ env.AGENTFS_POLICY_FILE }}"'))
   }
+})
+
+/** Execute the shipped github-script admission step with GitHub REST at the boundary. */
+for (const app of registry.map(identity)) {
+  test(app.slug + ' connects dispatch and automatic reviews to the authorized engineering token', async () => {
+    const workflow = load(read('../../workflows/' + app.workflow))
+    const [gate] = Object.values<any>(workflow.jobs)
+    const shared = app.engine === 'codex'
+    const job = shared ? codex.jobs.execute : gate
+    const launch = job.steps.find(step => step.uses === './.github/actions/silicon')
+    const permissions = job.permissions ?? workflow.permissions
+    assert.equal(job.environment, 'silicon')
+    assert.equal(job['timeout-minutes'], 50)
+    assert.deepEqual(permissions, { contents: 'read', discussions: 'read', issues: 'write', 'pull-requests': 'write' })
+    assert.equal(launch.with['app-private-key'], shared
+      ? '${{ secrets[needs.admit.outputs.key] }}'
+      : '${{ secrets.APP_PRIVATE_KEY_' + app.slug.toUpperCase() + ' }}')
+    assert.deepEqual(workflow.on.pull_request_review.types, ['submitted'])
+    assert.deepEqual(workflow.on.pull_request_review_comment.types, ['created'])
+    const { number, mode, task } = workflow.on.workflow_dispatch.inputs
+    assert.equal(number.required, true)
+    assert.deepEqual(mode.options, ['interaction', 'review'])
+    assert.equal(mode.default, 'interaction')
+    assert.equal(task.type, 'string')
+    assert.ok(gate.if.includes("github.event_name == 'workflow_dispatch'"))
+    const steps = action.runs.steps
+    const auth = steps.find(step => step.id === 'context')
+    for (const input of ['number', 'mode', 'task']) {
+      assert.equal(auth.env['INPUT_' + input.toUpperCase()], '${{ github.event.inputs.' + input + ' }}')
+    }
+    for (const id of ['app-token', 'identity', 'agentfs', 'installations', 'agent']) {
+      const step = steps.find(step => step.id === id)
+      assert.ok(steps.indexOf(step) > steps.indexOf(auth))
+      assert.equal(step.if, "steps.context.outputs.authorized == 'true'")
+    }
+    const agent = steps.find(step => step.id === 'agent')
+    assert.equal(agent.env.GH_TOKEN, '${{ steps.app-token.outputs.token }}')
+    assert.equal(agent.env.GITHUB_PERSONAL_ACCESS_TOKEN, agent.env.GH_TOKEN)
+
+    const user = { login: 'writer', type: 'User' }
+    const pr = { number: 42, state: 'open', user, html_url: 'target', head: { repo: { full_name: 'org/repo' }, sha: 'head' }, base: { sha: 'base' } }
+    for (const eventName of ['workflow_dispatch', 'pull_request']) {
+      for (const permission of ['write', 'read']) {
+        const output = {}
+        const context = { eventName, actor: user.login, repo: { owner: 'org', repo: 'repo' },
+          payload: { sender: user, ...(eventName === 'pull_request' ? { pull_request: pr } : {}) } }
+        const github = { rest: {
+          repos: { getCollaboratorPermissionLevel: () => ({ data: { permission } }) },
+          issues: { get: () => ({ data: { pull_request: {} } }) },
+          pulls: { get: () => ({ data: pr }) },
+        } }
+        const env = { ACTION_PATH: resolve('.github/actions/silicon'), ENGINE: app.engine, MENTION: app.mention,
+          INPUT_NUMBER: '42', INPUT_MODE: 'review', INPUT_TASK: eventName === 'workflow_dispatch' ? 'check' : '', GITHUB_TRIGGERING_ACTOR: user.login, GITHUB_RUN_ATTEMPT: '1' }
+        const run = runInNewContext('(async () => {\n' + auth.with.script + '\n})()', {
+          github, context, core: { notice() {}, setOutput(key, value) { output[key] = value } }, process: { env },
+        }, { importModuleDynamically: constants.USE_MAIN_CONTEXT_DEFAULT_LOADER })
+        if (permission === 'read' && eventName === 'workflow_dispatch') await assert.rejects(run, /write permission/)
+        else await run
+        if (permission === 'read') assert.deepEqual(output, {})
+        else assert.deepEqual(output, { number: '42', sha: 'head', base: 'base', mode: 'review', authorized: 'true',
+          task: eventName === 'workflow_dispatch' ? 'check' : '', target_url: 'target', request_url: '' })
+      }
+    }
+  })
+}
+
+test('Claude automatic rerun checks out the live comparison and leaves requested fork reviews on trusted code', async () => {
+  const { steps } = load(read('../../workflows/claude.yml')).jobs.claude
+  const auth = steps.find(step => step.id === 'context')
+  const checkout = steps.find(step => step.name === 'Checkout repository')
+  assert.equal(checkout.if, "steps.context.outputs.authorized == 'true' && (github.event_name == 'pull_request' || (github.event_name != 'workflow_dispatch' && steps.context.outputs.mode == 'interaction'))")
+  assert.equal(checkout.with.ref, '${{ steps.context.outputs.sha }}')
+  const user = { login: 'writer', type: 'User' }
+  const pr = { number: 42, state: 'open', user, head: { repo: { full_name: 'org/repo' }, sha: 'A' }, base: { sha: 'base' } }
+  const context = { eventName: 'pull_request', actor: user.login, repo: { owner: 'org', repo: 'repo' },
+    payload: { sender: user, pull_request: pr } }
+  const github = { rest: {
+    repos: { getCollaboratorPermissionLevel: () => ({ data: { permission: 'write' } }) },
+    pulls: { get: () => ({ data: { ...pr, head: { ...pr.head, sha: 'B' } } }) },
+  } }
+  const output = {}
+  const env = { MENTION: auth.env.MENTION, GITHUB_WORKSPACE: resolve('.'), GITHUB_TRIGGERING_ACTOR: user.login, GITHUB_RUN_ATTEMPT: '2' }
+  await runInNewContext('(async () => {\n' + auth.with.script + '\n})()', {
+    github, context, core: { setOutput(key, value) { output[key] = value } }, process: { env },
+  }, { importModuleDynamically: constants.USE_MAIN_CONTEXT_DEFAULT_LOADER })
+  assert.equal(output.authorized, 'true')
+  assert.equal(output.mode, 'review')
+  assert.equal(output.sha, 'B')
+  assert.ok(steps.find(step => step.id === 'claude').with.prompt.includes('Original HEAD: ' + checkout.with.ref))
 })

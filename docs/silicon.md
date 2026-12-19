@@ -120,9 +120,26 @@ the repository `GITHUB_TOKEN`. Treat activity as evidence within the existing
 scope. Monitor relevant PRs proactively during active engineering work.
 Between sessions, wait quietly for eligible events without polling or timers.
 
-For Claude, request fork review explicitly in the PR conversation. Its
+Claude uses the same authorization for internal PR reviews and manual dispatch.
+On open or closed unlocked issues it owns, Claude resumes for repository writers and verified peers.
+For fork reviews, request Claude explicitly in the PR conversation. Its
 [provider checks](https://github.com/anthropics/claude-code-action/blob/v1/src/github/validation/permissions.ts)
-require write access from a contributor triggering a push. Claude has no Discussion launcher.
+require write access from a contributor triggering a push. The
+[native event parser](https://github.com/anthropics/claude-code-action/blob/v1/src/github/context.ts)
+does not support Discussions. Assign those and continuing fork reviews to
+one of the four Wechaty-managed Apps.
+
+### Verifying permissions
+
+CI checks the four public App registrations. Compare accepted installations
+separately in GitHub. Check each owner's repository selection, suspended
+installations, pending changes and granted permissions. A shared launcher
+requests all available grants, and each installation determines the result.
+Keep installation inventories private. Claude uses its provider's App token.
+
+The execution job allows 50 minutes including setup. The managed engines
+run for up to 40 minutes. Codex also respects bearer expiry. Muse has a
+100-step limit. Keep Claude background tasks disabled pending [#3424](https://github.com/wechaty/wechaty/issues/3424).
 
 ## Operating principles
 
