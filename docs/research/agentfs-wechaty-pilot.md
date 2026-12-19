@@ -50,7 +50,9 @@ small and related. Report outcomes per case, not as independent replications.
 Download the run's `wechaty-dream-<run ID>` artifact within seven days.
 The JSON Lines file contains the source revision, writer result, observations
 and actual model, token counts and elapsed time. Each started call has
-an attempt number. A missing terminal `complete: true` row makes the run
+an attempt number. Count tokens only from the separate `usage` rows keyed
+by attempt. They include validated counts for rejected answers, without
+their text. A missing terminal `complete: true` row makes the run
 incomplete. Include failed attempts in cost accounting and mark unknown
 usage unavailable. No session traces or raw provider errors are retained.
 

@@ -107,7 +107,7 @@ test('only the matching owner can resume a fork in its requested queue', () => {
   for (const job of [codex.jobs.admit, codex.jobs.renew, codex.jobs.execute]) {
     const checkouts = job.steps.filter(step => step.uses?.startsWith('actions/checkout@'))
     assert.equal(checkouts.length, 1)
-    assert.equal(checkouts[0].with.ref, name === 'dream' ? '${{ github.sha }}' : '${{ github.event.repository.default_branch }}')
+    assert.equal(checkouts[0].with.ref, '${{ github.event.repository.default_branch }}')
     assert.equal(checkouts[0].with['persist-credentials'], false)
   }
 })
@@ -259,7 +259,7 @@ test('team jobs share silicon and trusted checkouts even for PR refs', () => {
       if (name === 'cleanup') continue
       // Claude loads trusted policy first, then checks out the same-repository review target.
       assert.equal(checkouts.length, file === 'claude' ? 2 : 1)
-      assert.equal(checkouts[0].with.ref, '${{ github.event.repository.default_branch }}')
+      assert.equal(checkouts[0].with.ref, file === 'silicon-codex' && name === 'dream' ? '${{ github.sha }}' : '${{ github.event.repository.default_branch }}')
       for (const step of checkouts) assert.equal(step.with['persist-credentials'], false)
     }
   }
@@ -275,7 +275,7 @@ test('Claude and Codex workflow changes select Silicon tests while docs alone do
     ${scope.run}
     cat "$GITHUB_OUTPUT"
   `
-  for (const [path, silicon] of [['.github/workflows/claude.yml', 'true'], ['.github/workflows/zixia.yml', 'true'], ['.github/workflows/silicon-codex.yml', 'true'], ['docs/silicon.md', 'false']]) {
+  for (const [path, silicon] of [['.github/workflows/claude.yml', 'true'], ['.github/workflows/zixia.yml', 'true'], ['.github/workflows/silicon-codex.yml', 'true'], ['.github/workflows/agentfs-dream.yml', 'true'], ['docs/silicon.md', 'false']]) {
     const result = execFileSync('bash', ['-c', script], { encoding: 'utf8', env: {
       PATH: process.env.PATH, EVENT_NAME: 'pull_request', GITHUB_REPOSITORY: 'owner/repo', PR_NUMBER: '1', CHANGED_PATH: path,
     } })

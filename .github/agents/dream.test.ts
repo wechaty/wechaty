@@ -35,6 +35,9 @@ for (const candidate of ['UNCHANGED', 'N1: Compare the exact target.']) {
       return result(requests.length === 1 ? candidate : 'answer')
     }, row => rows.push(row))
     assert.equal(requests.length, 31)
+    assert.deepEqual(rows.filter(r => r.usage), requests.map((_, i) => ({
+      attempt: i + 1, usage: { input: 92, output: 8, model: 'same' },
+    })))
     const writer = requests[0]
     assert.deepEqual(JSON.parse(writer.input[0].content), { notebook })
     assert.match(writer.instructions, /Improve the correctness/)
@@ -72,13 +75,22 @@ test('no inference on missing setup or excess input and no retry on drift or int
   let calls = 0
   const rows: any[] = []
   const save = (row: object) => rows.push(row)
-  const send = async () => result('UNCHANGED', String(++calls))
+  const send = async () => result(++calls === 1 ? 'UNCHANGED' : 'discard me', String(calls))
   await assert.rejects(trial('same', 'policy', '', send, save), /Missing setup/)
   await assert.rejects(trial('same', 'policy'.repeat(2000), guide, send, save), /budget/)
   assert.equal(calls, 0)
   await assert.rejects(trial('same', 'policy', guide, send, save), /changed/)
   assert.equal(calls, 2)
+  assert.deepEqual(rows.filter(r => r.usage), [
+    { attempt: 1, usage: { input: 92, output: 8, model: '1' } },
+    { attempt: 2, usage: { input: 92, output: 8, model: '2' } },
+  ])
+  assert.ok(!JSON.stringify(rows).includes('discard me'))
+  assert.equal(rows.some(r => r.complete || r.case), false)
+  rows.length = 0
   await assert.rejects(trial('same', 'policy', guide, async () => result('字'.repeat(1200)), save), /Oversized/)
+  assert.deepEqual(rows, [{ started: 1 }, { attempt: 1, usage: { input: 92, output: 8, model: 'same' } }])
+  rows.length = 0
   await assert.rejects(trial('same', 'policy', guide, async () => '', save), /complete response/)
-  assert.equal(rows.some(r => r.complete), false)
+  assert.deepEqual(rows, [{ started: 1 }])
 })

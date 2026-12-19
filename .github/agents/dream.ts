@@ -23,7 +23,8 @@ export function credential(raw: string, run: string, attempt: string) {
 
 // Fail closed on truncation, refusal, tool activity, model changes or missing usage.
 // Never retain provider traces or return raw errors to the workflow log.
-export function completed(stream: string, limit: number, maxOutput: number) {
+export function completed(stream: string, limit: number, maxOutput: number,
+  report?: (usage: { input: number, output: number, model: string }) => void) {
   let result
   for (const line of stream.split(/\r?\n/)) {
     if (!line.startsWith('data:')) continue
@@ -33,19 +34,23 @@ export function completed(stream: string, limit: number, maxOutput: number) {
     requireValid(!result && !['error', 'response.failed', 'response.incomplete'].includes(event.type), 'Invalid stream')
     if (event.type === 'response.completed') result = event.response
   }
-  requireValid(result?.status === 'completed' && typeof result.model === 'string' && result.model &&
-    Array.isArray(result.output), 'No complete response')
+  requireValid(result?.status === 'completed' && typeof result.model === 'string' &&
+    /^[a-zA-Z0-9][\w.:-]*$/.test(result.model), 'No complete response')
+  const { input_tokens: input, output_tokens: output, total_tokens: total } = result.usage ?? {}
+  requireValid(Number.isSafeInteger(input) && input > 0 && Number.isSafeInteger(output) && output >= 0 &&
+    Number.isSafeInteger(total) && total === input + output, 'Invalid usage')
+  // A rejected answer can still cost tokens. Account once, independently of scoring.
+  report?.({ input, output, model: result.model })
+  requireValid(output > 0 && output <= maxOutput && total <= limit, 'Budget exceeded')
+  requireValid(Array.isArray(result.output), 'Missing output')
   const messages = result.output.filter((item: { type: string }) => item.type !== 'reasoning')
   const message = messages[0]
   requireValid(messages.length === 1 && message.type === 'message' && message.role === 'assistant' &&
     message.status === 'completed' && message.content?.length === 1 &&
     message.content[0].type === 'output_text', 'Expected one plain answer')
   const text = message.content[0].text
-  const { input_tokens: input, output_tokens: output, total_tokens: total } = result.usage ?? {}
-  requireValid(typeof text === 'string' && text.trim() && Number.isSafeInteger(input) && input > 0 &&
-    Number.isSafeInteger(output) && output > 0 && output <= maxOutput && total === input + output &&
-    total <= limit, 'Invalid reply or usage')
-  return { text: text.trim(), input, output, model: String(result.model) }
+  requireValid(typeof text === 'string' && text.trim(), 'Invalid reply')
+  return { text: text.trim(), model: String(result.model) }
 }
 
 type Send = (body: object, timeout: number) => Promise<string>
@@ -72,19 +77,19 @@ export async function trial(model: string, policy: string, guide: string, send: 
     const before = Date.now()
     record({ started: calls })
     const stream = await send(body, writer ? 590_000 : 90_000)
-    const answer = completed(stream, limit, max)
+    const answer = completed(stream, limit, max, usage => record({ attempt: calls, usage }))
     actualModel ??= answer.model
     requireValid(answer.model === actualModel && (!writer || Date.now() - started < 600_000), 'Trial conditions changed')
-    return { ...answer, ms: Date.now() - before }
+    return { text: answer.text, ms: Date.now() - before }
   }
   const dream = await ask(goal + '\nReturn the revised notebook as Markdown (up to 3500 UTF-8 bytes), or exactly UNCHANGED. Preserve source IDs, material uncertainty and credit.', { notebook }, true)
   const candidate = dream.text === 'UNCHANGED' ? notebook : dream.text
   requireValid(bytes(candidate) <= 3500, 'Oversized candidate')
-  record({ writer: dream, changed: candidate !== notebook })
+  record({ attempt: calls, writer: dream, changed: candidate !== notebook })
 
   const memory = { A: '', B: notebook, C: candidate }
   const key = []
-  for (const [index, [question, sources, rubric]] of cases.entries()) {
+  for (const [index, [question, sources]] of cases.entries()) {
     const order = orders[index]
     requireValid(order, 'Missing condition order')
     for (const arm of order) {
