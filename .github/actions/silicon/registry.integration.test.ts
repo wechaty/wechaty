@@ -230,7 +230,7 @@ test('Codex serializes authorized writers and passes only attempt-specific acces
   assert.equal(launch.with.eyes, '${{ needs.admit.outputs.eyes }}')
   assert.match(launch.with['codex-access'], /CODEX_ACCESS_\{0\}_\{1\}.*github.run_id, github.run_attempt/)
   assert.doesNotMatch(JSON.stringify(execute), /SUBSCRIPTION_JSON|permission-environments|upload-artifact/)
-  assert.deepEqual(cleanup.needs, ['admit', 'renew', 'execute'])
+  assert.deepEqual(cleanup.needs, ['admit', 'renew', 'execute', 'dream'])
 })
 
 // Run the exact github-script step with a simulated partial rerun and API.
@@ -262,7 +262,8 @@ test('team jobs share silicon and trusted checkouts even for PR refs', () => {
       if (name === 'cleanup') continue
       // Claude loads trusted policy first, then checks out the same-repository review target.
       assert.equal(checkouts.length, file === 'claude' ? 2 : 1)
-      assert.equal(checkouts[0].with.ref, '${{ github.event.repository.default_branch }}')
+      const experiment = file === 'silicon-codex' && name === 'dream'
+      assert.equal(checkouts[0].with.ref, experiment ? '${{ github.sha }}' : '${{ github.event.repository.default_branch }}')
       for (const step of checkouts) assert.equal(step.with['persist-credentials'], false)
     }
   }
@@ -278,7 +279,7 @@ test('Claude and Codex workflow changes select Silicon tests while docs alone do
     ${scope.run}
     cat "$GITHUB_OUTPUT"
   `
-  for (const [path, silicon] of [['.github/workflows/claude.yml', 'true'], ['.github/workflows/zixia.yml', 'true'], ['.github/workflows/silicon-codex.yml', 'true'], ['docs/silicon.md', 'false']]) {
+  for (const [path, silicon] of [['.github/workflows/claude.yml', 'true'], ['.github/workflows/zixia.yml', 'true'], ['.github/workflows/silicon-codex.yml', 'true'], ['.github/workflows/wechaty-memory.yml', 'true'], ['docs/silicon.md', 'false']]) {
     const result = execFileSync('bash', ['-c', script], { encoding: 'utf8', env: {
       PATH: process.env.PATH, EVENT_NAME: 'pull_request', GITHUB_REPOSITORY: 'owner/repo', PR_NUMBER: '1', CHANGED_PATH: path,
     } })
@@ -398,4 +399,29 @@ test('Claude automatic rerun checks out the live comparison and leaves requested
   assert.equal(output.mode, 'review')
   assert.equal(output.sha, 'B')
   assert.ok(steps.find(step => step.id === 'claude').with.prompt.includes('Original HEAD: ' + checkout.with.ref))
+})
+
+test('only a new confirmed Wechaty dispatch can compare disposable memory', () => {
+  const file = load(read('../../workflows/wechaty-memory.yml'))
+  assert.deepEqual(Object.keys(file.on), ['workflow_dispatch'])
+  assert.equal(file.on.workflow_dispatch.inputs.confirm.default, false)
+  assert.deepEqual(file.jobs.compare.with, { slug: 'wechaty', dreaming: true })
+  assert.match(file.jobs.compare.if, /inputs.confirm/)
+  assert.equal(codex.on.workflow_call.inputs.dreaming.default, false)
+  const { admit, renew, execute, notify, dream } = codex.jobs
+  for (const job of [admit, dream]) {
+    assert.match(job.if, /inputs.slug == 'wechaty'/)
+    assert.match(job.if, /github.event.inputs.confirm == 'true'/)
+    assert.match(job.if, /github.event_name == 'workflow_dispatch'/)
+    assert.match(job.if, /github.ref == 'refs\/heads\/main'/)
+    assert.match(job.if, /github.run_attempt == '1'/)
+  }
+  assert.match(renew.if, /!inputs.dreaming .* github.run_attempt == '1'/)
+  for (const job of [execute, notify]) assert.match(job.if, /!inputs.dreaming/)
+  assert.deepEqual(dream.permissions, { contents: 'read' })
+  assert.doesNotMatch(JSON.stringify(dream), /APP_PRIVATE_KEY|CODEX_SUBSCRIPTION_JSON|actions\/silicon|GH_TOKEN|allow-run|upload-artifact/)
+  const run = dream.steps.find(step => step.env?.HANDOFF)
+  assert.match(run.run, /--allow-write="\$WORK\/candidate"/)
+  assert.match(run.run, /--allow-net=api.openai.com:443/)
+  assert.match(dream.steps.at(-1).if, /always\(\)/)
 })

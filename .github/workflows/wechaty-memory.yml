@@ -1,0 +1,30 @@
+# No schedule. Only numerical comparisons reach the Actions log.
+name: Wechaty memory comparison
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Allow two readers and one dream on a public snapshot (six calls, up to 60,000 tokens)'
+        required: true
+        type: boolean
+        default: false
+
+# The shared workflow checks the actor and renews the existing subscription.
+# The isolated dream job reduces this ceiling to contents: read.
+permissions:
+  contents: read
+  issues: write
+  discussions: write
+  pull-requests: write
+
+concurrency: wechaty-memory-comparison
+jobs:
+  compare:
+    if: >-
+      inputs.confirm && github.repository == 'wechaty/wechaty' &&
+      github.ref == 'refs/heads/main' && github.run_attempt == '1'
+    uses: ./.github/workflows/silicon-codex.yml
+    with:
+      slug: wechaty
+      dreaming: true
+    secrets: inherit

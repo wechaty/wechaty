@@ -48,6 +48,7 @@ jobs:
             f.startsWith('.github/agents/') || f.startsWith('.github/actions/silicon/') ||
             f === '.github/workflows/huan.yml' || f === '.github/workflows/shipfail.yml' ||
             f === '.github/workflows/claude.yml' || f === '.github/workflows/wechaty.yml' ||
+            f === '.github/workflows/wechaty-memory.yml' ||
             f === '.github/workflows/zixia.yml' || f === '.github/workflows/silicon-codex.yml'
           )
           fs.appendFileSync(
@@ -183,6 +184,9 @@ jobs:
       - name: Silicon Deno tests
         if: needs.changes.outputs.silicon == 'true'
         run: env -i PATH="$PATH" HOME="$HOME" CI="${CI:-}" deno test --no-check --ignore=.github/agents/agentfs.test.ts .github/agents
+      - name: Check disposable readers offline
+        if: needs.changes.outputs.silicon == 'true'
+        run: env -i PATH="$PATH" HOME="$HOME" deno test --no-config --no-check --allow-read=docs/dreaming.md,/tmp --allow-write=/tmp --allow-env=TMPDIR,TMP,TEMP .github/actions/silicon/compare-memory.integration.test.ts
       - name: Deno workspace tests with native coverage
         if: needs.changes.outputs.full == 'true'
         run: npm run coverage:deno
