@@ -71,6 +71,8 @@ bot.addEventListener('error',  event => onError(event.detail))
  * 3. Start the bot!
  *
  */
+// Created before start() so a message that arrives during startup is buffered, not missed.
+const messages = bot.messages()
 await bot.start()
 
 /**
@@ -193,6 +195,6 @@ Please wait... I'm trying to login in...
 `
 console.info(welcome)
 
-for await (const message of bot.messages()) {
+for await (const message of messages) {
   await onMessage(message)
 }

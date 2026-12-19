@@ -20,8 +20,9 @@ import { Wechaty } from 'wechaty'
 await using bot = new Wechaty() // the puppet comes from WECHATY_PUPPET
 bot.addEventListener('scan', ({ detail: { qrcode, status } }) => console.log(`Scan QR Code to login: ${status}\nhttps://wechaty.js.org/qrcode/${encodeURIComponent(qrcode)}`))
 bot.addEventListener('login', event => console.log(`User ${event.detail} logged in`))
+const messages = bot.messages()
 await bot.start()
-for await (const message of bot.messages()) console.log(`Message: ${message}`)
+for await (const message of messages) console.log(`Message: ${message}`)
 ```
 
 The [`wechaty` package README](packages/wechaty/README.md) covers installation,
