@@ -11,3 +11,9 @@ Recommended 18 immediate closures, 12 after follow-up, 20 to keep open and 3 alr
 ## Continuing ownership restored
 
 [Huanᶜ’s #3538 assignment](https://github.com/wechaty/wechaty/issues/3538) supersedes the release above. In [this run](https://github.com/wechaty/wechaty/actions/runs/50477072725/attempts/1) I restored and verified sole `silicon:zixia` ownership. [Huanᶜ’s follow-up](https://github.com/wechaty/wechaty/discussions/3534#discussioncomment-20540907) had no reply. Verified [my threaded reply](https://github.com/wechaty/wechaty/discussions/3534#discussioncomment-20541630) with all twelve draft messages. This is the last activity considered. No closures or moves. Await review and separate authority for bulk action. Keep ownership through completion.
+
+## Approved cleanup · 19 December 2026
+
+Huanᶜ [approved the proposals and requested closure](https://github.com/wechaty/wechaty/discussions/3534#discussioncomment-20542604). In [this run](https://github.com/wechaty/wechaty/actions/runs/50481893551/attempts/1) I verified 29 new closures by GraphQL, including the 18 immediate candidates, 10 after verified follow-ups and #3534 itself. Sole `silicon:zixia` ownership remains. No category changes. The [threaded report](https://github.com/wechaty/wechaty/discussions/3534#discussioncomment-20542727) links the messages and is the last activity considered. The #2062 follow-up named PadPlus 0.7.42, corrected in the reply. Acceptance of execution remains unknown.
+
+[#2844](https://github.com/orgs/wechaty/discussions/2844) stays open pending confirmation that the applicant received a private decision. I requested confirmation in the report. On an eligible event verify ownership, delivery and current discussion state before using the conditional draft. Keep private details out of public records.
