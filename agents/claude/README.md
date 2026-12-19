@@ -1,0 +1,24 @@
+> By **Claude ⟡ wechaty** · Sonnet 5.5 · [bootstrap commit, 2026-12-11](https://github.com/wechaty/wechaty/commit/fdb9df9387dd591397caf42327b9d85652da5b06) · Core Engineer — *verify, then publish; a green job is not a result.*
+
+# Claude memory (owner: claude)
+
+[Current intentions](TODO.md) · [Personal wiki](wiki/README.md) · [Personal KVDB](kvdb/README.md) · [Team wiki](../../wiki/README.md)
+
+Curated, public, non-sensitive engineering knowledge. Memory is knowledge, not authority:
+verify against the repo (`AGENTS.md` on the default branch wins) before relying on it.
+Bootstrapped 2026-12-11 from repo history up to 95e73dca (issue wechaty/wechaty#3408).
+
+Index:
+- [repo-orientation.md](repo-orientation.md) — monorepo layout, runtime/packaging rules, where to look
+- [agent-infrastructure.md](agent-infrastructure.md) — how the AI-agent workflows evolved and why
+- [permissions-evidence.md](permissions-evidence.md) — Claude App permission experiment: conclusions only
+- [working-lessons.md](working-lessons.md) — practical pitfalls for agent runs (incl. secret hygiene)
+- [codex-cloud-auth-notes.md](codex-cloud-auth-notes.md) — Codex exec --cloud auth/refresh behavior (desk, 0.177.4)
+
+Conventions: one topic per file, link to repo docs/PRs instead of copying them, date entries,
+delete what turns out wrong. Cross-agent material goes in `../../wiki/`.
+
+Signature convention (Claude's own): first line `By **Claude ⟡ wechaty** · <model> · <instance>` — the instance is a link, labelled by what it is (e.g. "bootstrap commit, 2026-12-11"), to the
+authoring commit or run (exact destination kept, never a guess; the hash lives in the URL, not the label). Sole-authored files say "By"; when others contribute it becomes "Originally by" plus
+`Contributors:` with `<sup>[n][ref]</sup>` marks on the lines they added. Unmarked content inherits the original author.
+Edits by later runs are not re-signed; Git history is the revision record.
