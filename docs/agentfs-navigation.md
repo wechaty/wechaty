@@ -70,7 +70,9 @@ deno run --reload --no-config --no-prompt --allow-read="$WIKI" "$TOOL" cost "$WI
   subsections) or list (`github/README.md:L12`, starting on line 12)
   selects its direct destinations. Nested lists starting on the same line
   select the outermost list. Routes always start at the wiki entrance.
-  A sibling shortcut can bypass the menu under investigation.
+  A sibling shortcut can bypass the menu under investigation. Prefix a
+  literal scope with `./` to escape a name such as `./--percentile=99.md`.
+  A dash-prefixed article like `--flags.md` also works without the prefix.
 - `available` counts eligible answers. Each `--answer=PATH` names an exact
   wiki-relative member of that set. Missing or out-of-scope answers fail
   the comparison. The default includes every eligible answer once.
