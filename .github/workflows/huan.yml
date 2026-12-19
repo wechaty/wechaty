@@ -2,10 +2,12 @@
 name: Huanˢⁱ ⚡
 on:
   # Include stacked PRs. The job checks out the default branch, never the PR merge ref.
+  pull_request_target:
+    types: [synchronize, ready_for_review]
   pull_request:
     types: [opened, reopened, ready_for_review, synchronize]
   issues:
-    types: [opened]
+    types: [opened, reopened]
   issue_comment:
     types: [created]
   pull_request_review_comment:
@@ -34,15 +36,23 @@ jobs:
   silicon:
     if: >-
       github.event_name == 'workflow_dispatch' ||
+       ((github.event_name == 'issue_comment' || (github.event_name == 'issues' && github.event.action == 'reopened')) &&
+        !github.event.issue.pull_request && github.event.issue.state == 'open' &&
+        github.event.sender.login != 'huan[bot]' &&
+        contains(github.event.issue.labels.*.name, 'silicon:huan')) ||
+       (github.event_name == 'pull_request_target' &&
+        github.event.pull_request.head.repo.full_name != github.repository &&
+        !github.event.pull_request.draft &&
+        contains(github.event.pull_request.labels.*.name, 'silicon:huan')) ||
        (github.event_name == 'pull_request' &&
         github.event.pull_request.head.repo.full_name == github.repository &&
         !github.event.pull_request.draft &&
         github.event.pull_request.user.login != 'huan[bot]' && github.event.sender.login != 'huan[bot]') ||
-       ((github.event.sender.type == 'User' ||
+       (github.event_name != 'pull_request_target' && (github.event.sender.type == 'User' ||
          (github.event_name == 'issue_comment' &&
           contains(fromJSON('["shipfail[bot]","wechaty[bot]","claude[bot]","zixia[bot]","cursor[bot]","chatgpt-codex-connector[bot]","Copilot"]'), github.event.sender.login))) &&
         (contains(github.event.comment.body, '@huan') || contains(github.event.review.body, '@huan') ||
-         (github.event_name == 'issues' && contains(github.event.issue.body, '@huan'))))
+         (github.event_name == 'issues' && github.event.action == 'opened' && contains(github.event.issue.body, '@huan'))))
     runs-on: ubuntu-latest
     environment: silicon
     timeout-minutes: 50

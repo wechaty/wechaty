@@ -9,7 +9,7 @@ supported by current evidence.
 
 ## Direction
 
-Retain the independently supported conclusion in the active article.
+Keep the conclusion shared by both sources.
 
 ## Fixtures
 
