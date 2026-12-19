@@ -66,3 +66,16 @@ test('the old shared index and credit survive under one team entrance', () => {
     assert.match(readFileSync(join(root, 'agents/claude/wiki/README.md'), 'utf8'), /Team wiki/)
   } finally { rmSync(root, { recursive: true, force: true }) }
 })
+
+test('a personal Markdown value stays byte-exact during repeat migration', () => {
+  const root = fixture()
+  try {
+    migrate(root)
+    const object = join(root, 'agents/huan/kvdb/example.md')
+    const bytes = 'Original example: ../../shared/\r\n'
+    writeFileSync(object, bytes)
+    migrate(root)
+    assert.equal(readFileSync(object, 'utf8'), bytes)
+    assert.ok(existsSync(join(root, 'kvdb/README.md')))
+  } finally { rmSync(root, { recursive: true, force: true }) }
+})

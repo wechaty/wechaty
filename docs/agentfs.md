@@ -63,3 +63,40 @@ compatible work after fetching. Compare conflicting evidence by scope and
 date. Preserve both supported views if unresolved. Use one editor for a
 contested article, retain substantive credits and test incoming links. Ask
 a third reader to find the answer and evidence without a supplied path.
+
+## Exact public bytes
+
+Use `kvdb/` for a team value and `agents/<slug>/kvdb/` for an owner's value.
+Keep knowledge in the wiki and link to the actual data. For example, a page
+in `wiki/experiments/` can link to `../../kvdb/experiments/chart.png`.
+
+Use an exclusive disposable checkout of the selected Git revision. Supply
+the physical, verified store root. The tool rejects links inside the store
+and assumes the caller controls the checkout and its ancestors. Do not share
+it with other writers. Use a fresh, read-only pinned checkout for multi-read
+snapshots. Record the Git commit with results. Never execute values.
+
+```sh
+URL="https://raw.githubusercontent.com/wechaty/wechaty/${REV}/scripts/agentfs-kv.ts"
+STORE="$TREE/kvdb"
+deno run --no-config --no-prompt --allow-read="$STORE" "$URL" "$STORE" list experiments
+deno run --no-config --no-prompt --allow-read="$STORE" "$URL" "$STORE" get experiments chart.png > copy.png
+```
+
+For an authorized write add `--allow-write="$STORE"` and supply `set`,
+the key parts and a source file included in the read grant, or `delete`
+and the exact key. Review the diff before committing. Use ordinary Git
+publication. If a writer races the push, reread the new revision and
+reconcile the affected keys. There is no automatic rollback or queue.
+
+This experiment caps each value at 256 KiB. Limit a trial change to one
+value. Measure clone growth before widening the budget. Lowercase ASCII
+name parts admit digits, single internal dots or hyphens. Uppercase store
+metadata stays outside lists. A file key conflicts with a directory prefix.
+Reject collisions rather than relocating existing URLs to synthetic leaf
+names. A directory left empty after deletion disappears in a fresh checkout.
+Direct paths keep native links, unlike the alternative per-key directory.
+
+The module supports ordered getMany and tuple ranges with inclusive start
+and exclusive end. Only string keys and exact bytes are covered here.
+Deno KV transactions, typed ordering and versionstamps are outside this trial.
