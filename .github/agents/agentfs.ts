@@ -8,7 +8,11 @@ function runGit(env: NodeJS.ProcessEnv, cwd: string, ...args: string[]): string 
   return execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'], env: { ...env, GIT_TERMINAL_PROMPT: '0' } }).trim()
 }
 
-/** Fetches AgentFS and safely creates or reuses its sibling worktree; never resets existing data. */
+/**
+ * Prepare the sibling worktree without resetting memory. Require the trusted policyBlob
+ * as a regular AGENTS.md and capture it under RUNNER_TEMP. Missing or different rules
+ * abort before publishing AGENTFS_PATH and AGENTFS_POLICY_FILE to subsequent steps.
+ */
 export function prepare(env = process.env, policyBlob = 'c66bd2fa89344076b754629b5b059181f6edc493'): void {
   const git = (cwd: string, ...args: string[]) => runGit(env, cwd, ...args)
   const workspace = env.GITHUB_WORKSPACE
@@ -38,7 +42,9 @@ export function prepare(env = process.env, policyBlob = 'c66bd2fa89344076b754629
   // Read the approved object by ID once. A checkout path could be a link or change after validation.
   const entry = git(path, '--no-replace-objects', 'ls-tree', 'HEAD', '--', 'AGENTS.md')
   if (entry !== '100644 blob ' + policyBlob + '\tAGENTS.md') throw new Error('Missing or unapproved AgentFS instructions')
-  const policy = execFileSync('git', ['--no-replace-objects', 'cat-file', 'blob', policyBlob], { cwd: path })
+  const policy = execFileSync('git', ['--no-replace-objects', 'cat-file', 'blob', policyBlob], {
+    cwd: path, stdio: ['ignore', 'pipe', 'inherit'], env: { ...env, GIT_TERMINAL_PROMPT: '0' },
+  })
   const file = resolve(mkdtempSync(resolve(env.RUNNER_TEMP, 'agentfs-')), 'policy.md')
   writeFileSync(file, policy, { flag: 'wx', mode: 0o600 })
   console.log('Approved AgentFS instructions', policyBlob)
