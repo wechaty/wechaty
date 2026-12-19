@@ -1,9 +1,11 @@
-/** One disposable Wechaty dream. Only the public baseline and the agent's
- * own changes supply memory evidence. The editable copy lives entirely in memory. */
+/** Wechaty evaluates its own disposable memory edits. The workflow pins the
+ * public home and policy. This host bounds the subscription calls, measures
+ * both versions with the existing wiki audit and never writes a file. */
 import { readdirSync, readFileSync } from 'node:fs'
 import { cost, lint } from '../../scripts/agentfs-memory-audit.ts'
 import { registry } from './registry.ts'
 
+/** Stop the pilot on a failed precondition without exposing its inputs. */
 function check(ok: unknown): asserts ok {
   if (!ok) throw new Error('Incomplete dream')
 }
@@ -21,6 +23,10 @@ function measure(home: Map<string, string>) {
   }
 }
 
+/** Inspect the verified export before inference. With a fresh, attempt-bound
+ * grant, send the full home and handbook to Wechaty, then its measured changes
+ * for reflection. Report counts and public prose only. Reject incomplete runs
+ * with a fixed stage name so provider payloads stay out of diagnostics. */
 export async function dream(env: (name: string) => string, root: string, guide: string,
   report: (line: string) => void, request = fetch) {
   let stage = 'baseline'
@@ -57,8 +63,8 @@ export async function dream(env: (name: string) => string, root: string, guide: 
     const history = [{ role: 'user', content: JSON.stringify({ baseline, files: Object.fromEntries(home) }) }]
     let actual: string | undefined, tokens = 0
 
-    // Two turns of the same conversation. Bound both requests before sending,
-    // then verify actual usage. No retries, tools or provider-side history.
+    /** Continue one conversation without provider-side history. Bound each
+     * request before sending and reject model drift or unverified usage. */
     async function turn(task: string, max: number) {
       const body = JSON.stringify({ model, instructions: instructions + '\n' + task, input: history,
         store: false, stream: true, tools: [], max_output_tokens: max })
@@ -111,16 +117,17 @@ export async function dream(env: (name: string) => string, root: string, guide: 
     report('After ' + JSON.stringify({ ...after, changed: changed.length }))
 
     stage = 'reflection'
-    history.push({ role: 'assistant', content: answer },
+    history.push({ role: 'assistant', content: JSON.stringify(edits) },
       { role: 'user', content: JSON.stringify({ after, changed }) })
+    const limit = 2400
     const reflection = await turn([
-      'Your edits above have been applied to the copy. Compare with the baseline in one short public paragraph.',
-      'Explain a concrete improvement or why you left memory alone. Cite the evidence, possible losses,',
+      `Compare with the baseline in one short public paragraph (maximum ${limit} characters).`,
+      'Explain what improved or regressed, or why you made no changes. Cite evidence and address possible losses,',
       'uncertainty and what remains untested. Do not reproduce notes or give a score.',
     ].join(' '), 4096)
     // Plain public prose only. Disable both forms of Actions commands.
     const prose = reflection.replace(/[\p{Cc}\p{Cf}]/gu, ' ').replaceAll('##[', '# #[').replace(/:(?=:)/g, ': ')
-    check(prose.trim() && prose.length <= 2400)
+    check(prose.trim() && prose.length <= limit)
     report('Wechaty self-assessment (' + tokens + ' total tokens) | ' + prose)
   } catch {
     // Provider errors and malformed responses can contain sensitive data.
