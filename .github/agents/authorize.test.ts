@@ -684,7 +684,7 @@ for (const slug of ['huan', 'shipfail', 'wechaty', 'zixia']) {
       assert.equal(f.output.target_url, 'target')
       assert.equal(f.output.sha, 'main')
       assert.match(f.output.task, /evidence only/)
-      assert.doesNotMatch(f.output.task, /private|stale/)
+      assert.equal(/private|stale/.test(f.output.task), false)
       assert.deepEqual(f.checked, [])
     }
     const self = discussionRequest(slug, bots[slug])
