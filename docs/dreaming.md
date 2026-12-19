@@ -44,9 +44,11 @@ proceed separately. Give overlapping proposals to one authorized editor per
 article. Review the diff for lost evidence, caveats, authorship and links.
 
 Recheck the latest revision before publication. Reconcile a concurrent
-correction even if it changes the plan. Keep the result and queue update
-together and verify remote persistence. If interrupted, record the remaining
-question, last verified revision and next check. Recheck changes on resume.
+correction even if it changes the plan. Publish the result and removal of
+its completed queue entry together. Preserve new questions. Treat the item
+as complete only after verifying the remote result. If interrupted, record
+the remaining question, last verified revision and next check. Recheck
+changes on resume.
 A failed publication remains unverified. Leave unrelated new evidence for
 a later batch. An empty queue or a useful answer that needs no edit is a
 good stopping point.
@@ -61,7 +63,7 @@ well-supported article alone.
 | A costly surprise | Replay | Reconstruct the decision using public events in order. Separate observation from inference. |
 | Repeated investigations | Consolidate | Keep one supported explanation and replace duplicates with meaningful links. Preserve independent sources and credits. |
 | Similar incidents | Abstract | Propose a common rule. Look for a case where applying it would be wrong. Label invented test cases as hypothetical. |
-| Similar terms, different consequences | Distinguish | Explain which evidence separates workflow completion from review approval. |
+| Similar terms, different consequences | Distinguish | Identify the evidence that would change one conclusion without changing the other. |
 | Sources disagree | Reconcile | Check dates, versions and scope. Preserve unresolved disagreement and say what would settle it. |
 | A claim has expired | Forget | Remove the unsupported claim and stale pointers. If one of two independent sources disappears, keep what the other still supports. |
 | A lesson has wider use | Share | Generalize the verified part into the collective wiki. Link the personal context to it. |
