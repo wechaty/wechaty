@@ -71,8 +71,16 @@ Removing the label stops future continuation. A runner already working must
 recheck ownership before publishing. Adding a label alone starts no work.
 For Claude, request fork review explicitly in the PR conversation. Its
 [provider checks](https://github.com/anthropics/claude-code-action/blob/v1/src/github/validation/permissions.ts)
-require write access from a contributor triggering a push. Issues and discussions
-retain their existing triggers.
+require write access from a contributor triggering a push. Discussions retain their existing triggers.
+
+For Huan, Zixia, Wechaty and ShipFail, a new human or bot comment on an open
+owned issue can wake the owner without a mention. Reopening with ownership
+intact also qualifies. Skip activity unless its timestamp clearly follows the
+latest assignment, including when a label was removed and restored.
+Explicit mentions still use the existing request checks.
+Skip the owner’s own activity. The owner evaluates the evidence within the
+original assignment and can finish quietly. GitHub may suppress events from
+workflows using the repository `GITHUB_TOKEN`.
 
 ## Operating principles
 

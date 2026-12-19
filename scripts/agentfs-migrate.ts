@@ -75,19 +75,17 @@ function relink(dir: string, slug: string, depth = 1): void {
   }
 }
 
-/** Preserve exact bytes on checkout, even when a writer enables line-ending conversion. */
-function store(dir: string): void {
+/** Give each KVDB directory a starting point that Git can track. */
+function seedKvdb(dir: string): void {
   const path = join(dir, 'kvdb')
   mkdirSync(path, { recursive: true })
-  seed(join(path, 'README.md'), '# Public values\n\nUse stable lowercase keys for small public objects. See [the storage contract](https://github.com/wechaty/wechaty/blob/main/docs/agentfs.md).\n')
-  const attributes = join(path, '.gitattributes')
-  if (!existsSync(attributes)) writeFileSync(attributes, '* -text -ident -filter -working-tree-encoding\n/README.md text eol=lf\n', { flag: 'wx' })
+  seed(join(path, 'README.md'), '# KVDB\n\nA key is the path to a file relative to this directory.\n')
 }
 
 /** Run with exclusive access to a fresh disposable checkout. Rerunning preserves existing homes. */
 export function migrate(root: string): void {
   preflight(root)
-  store(root)
+  seedKvdb(root)
   const wiki = join(root, 'wiki')
   const shared = join(root, 'shared')
   if (existsSync(shared)) renameSync(shared, wiki)
@@ -104,7 +102,7 @@ export function migrate(root: string): void {
     seed(join(home, 'TODO.md'), '# Current intentions\n\nNo intentions recorded here. Verify live assignments on GitHub before acting.\n')
     mkdirSync(join(home, 'wiki'), { recursive: true })
     seed(join(home, 'wiki/README.md'), '# ' + slug + ' knowledge\n\n[Team wiki](../../../wiki/README.md)\n')
-    store(home)
+    seedKvdb(home)
     relink(home, slug)
   }
   // These are live instructions. Review records in other files quote the old text as evidence.

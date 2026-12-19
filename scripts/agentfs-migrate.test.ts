@@ -86,16 +86,21 @@ test('the old shared index and credit survive under one team entrance', () => {
   } finally { rmSync(root, { recursive: true, force: true }) }
 })
 
-test('a personal Markdown value stays byte-exact during repeat migration', () => {
+test('seed team and personal KVDB directories and leave their files alone on reruns', () => {
   const root = fixture()
   try {
     migrate(root)
-    const object = join(root, 'agents/huan/kvdb/example.md')
-    const bytes = 'Original example: ../../shared/\r\n'
-    writeFileSync(object, bytes)
+    const team = join(root, 'kvdb/README.md')
+    const home = join(root, 'agents/huan/kvdb')
+    assert.ok(existsSync(team))
+    assert.ok(existsSync(join(home, 'README.md')))
+    writeFileSync(team, 'Team data')
+    const example = join(home, 'example.md')
+    const link = '[Example](../../shared/README.md)'
+    writeFileSync(example, link)
     migrate(root)
-    assert.equal(readFileSync(object, 'utf8'), bytes)
-    assert.ok(existsSync(join(root, 'kvdb/README.md')))
+    assert.equal(readFileSync(team, 'utf8'), 'Team data')
+    assert.equal(readFileSync(example, 'utf8'), link)
   } finally { rmSync(root, { recursive: true, force: true }) }
 })
 
