@@ -73,28 +73,33 @@ for (const entry of registry) {
   })
 }
 
-test('only Zixia resumes labeled forks in the requested queue with trusted checkouts', () => {
+test('only the matching owner can resume a fork in its requested queue', () => {
   for (const slug of [...registry.map(app => app.slug), 'claude']) {
     const workflow = load(read('../../workflows/' + slug + '.yml'))
-    if (slug !== 'zixia') {
-      assert.equal(workflow.on.pull_request_target, undefined)
-      continue
-    }
     assert.deepEqual(workflow.on.pull_request_target.types, ['synchronize', 'ready_for_review'])
-    const gate = workflow.jobs.zixia.if
-    assert.ok(gate.includes("github.event_name != 'pull_request_target'"))
-    assert.match(gate.replace(/\s+/g, ' '), /github.event_name == 'pull_request_target' && github.event.pull_request.head.repo.full_name != github.repository && !github.event.pull_request.draft && contains/)
-    assert.ok(gate.includes("contains(github.event.pull_request.labels.*.name, 'silicon:zixia')"))
-    assert.ok(gate.includes('github.event.pull_request.head.repo.full_name != github.repository'))
-    assert.ok(workflow.concurrency.group.includes("github.event_name == 'pull_request_target'"))
-    assert.ok(workflow.concurrency.group.includes("github.event_name == 'pull_request' && 'auto' || 'requested'"))
-    assert.ok(action.runs.steps.find(step => step.id === 'ack').if.includes("github.event_name == 'pull_request_target'"))
-    for (const job of [codex.jobs.admit, codex.jobs.renew, codex.jobs.execute]) {
-      const checkouts = job.steps.filter(step => step.uses?.startsWith('actions/checkout@'))
-      assert.equal(checkouts.length, 1)
-      assert.equal(checkouts[0].with.ref, '${{ github.event.repository.default_branch }}')
-      assert.equal(checkouts[0].with['persist-credentials'], false)
+    const job = Object.values<any>(workflow.jobs).find(job => job.if?.includes('github.event.issue.body'))
+    const gate = job.if.replace(/\s+/g, ' ')
+    assert.match(gate, /github.event_name == 'pull_request_target' && github.event.pull_request.head.repo.full_name != github.repository && !github.event.pull_request.draft && contains/)
+    assert.ok(gate.includes("contains(github.event.pull_request.labels.*.name, 'silicon:" + slug + "')"))
+    const queue = workflow.concurrency ?? job.concurrency
+    assert.ok(queue.group.includes('github.event.pull_request.number'))
+    assert.equal(queue['cancel-in-progress'], false)
+    if (slug === 'claude') {
+      assert.equal(queue.queue, 'max')
+      assert.ok(job.steps.find(step => step.id === 'context').with.script.includes('await authorize('))
+      assert.ok(job.steps.find(step => step.env?.REACTION_ROUTE).if.includes("github.event_name == 'pull_request_target'"))
+    } else {
+      assert.ok(gate.includes("github.event_name != 'pull_request_target'"))
+      if (workflow.concurrency) assert.ok(queue.group.includes("github.event_name == 'pull_request_target'"))
+      assert.ok(queue.group.includes("github.event_name == 'pull_request' && 'auto' || 'requested'"))
     }
+  }
+  assert.ok(action.runs.steps.find(step => step.id === 'ack').if.includes("github.event_name == 'pull_request_target'"))
+  for (const job of [codex.jobs.admit, codex.jobs.renew, codex.jobs.execute]) {
+    const checkouts = job.steps.filter(step => step.uses?.startsWith('actions/checkout@'))
+    assert.equal(checkouts.length, 1)
+    assert.equal(checkouts[0].with.ref, '${{ github.event.repository.default_branch }}')
+    assert.equal(checkouts[0].with['persist-credentials'], false)
   }
 })
 
@@ -111,7 +116,7 @@ test('local callers admit peer conversation comments and exclude automatic fork 
       assert.ok(checkout.if.includes("steps.context.outputs.mode == 'interaction'"))
       const claude = gate.steps.find(step => step.id === 'claude')
       assert.ok(claude.if.includes("steps.context.outputs.authorized == 'true'"))
-      assert.equal(claude.with.allow_fork_prs, "${{ github.event_name == 'issue_comment' && steps.context.outputs.mode == 'review' }}")
+      assert.equal(claude.with.allow_fork_prs, "${{ (github.event_name == 'issue_comment' || github.event_name == 'pull_request_target') && steps.context.outputs.mode == 'review' }}")
       assert.ok(claude.with.prompt.includes('Mode: ${{ steps.context.outputs.mode }}'))
       assert.ok(jobs.review.steps.every(step => step.with?.allow_fork_prs === undefined))
     }

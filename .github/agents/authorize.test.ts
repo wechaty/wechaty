@@ -308,11 +308,14 @@ function peerRequest(target, source) {
 
 const forkPR = { head: { sha: 'external', repo: { full_name: 'fork/repo' } } }
 
-function ownedFork(action = 'synchronize') {
-  const label = { id: 101, name: 'silicon:zixia' }
+const assignedAt = '2026-12-01T08:00:00Z'
+const reviewedAt = '2026-12-01T09:00:00Z'
+
+function ownedFork(action = 'synchronize', slug = 'zixia') {
+  const label = { id: 101, name: 'silicon:' + slug }
   const contributor = { type: 'User', login: 'contributor' }
   const f = fixture('pull_request_target', {
-    env: { MENTION: '@zixia', GITHUB_TRIGGERING_ACTOR: contributor.login },
+    env: { MENTION: '@' + slug, GITHUB_TRIGGERING_ACTOR: contributor.login },
     pr: { ...forkPR, user: contributor, labels: [label, { name: 'docs' }],
       base: { ref: 'main', sha: 'base', repo: { full_name: 'owner/repo' } } },
     payload: { action, sender: contributor }, denied: contributor.login,
@@ -320,7 +323,7 @@ function ownedFork(action = 'synchronize') {
   const { context, github } = f.args
   context.actor = contributor.login
   context.payload = { action, sender: contributor, pull_request: { ...f.pr, number: 1, body: '@zixia run this code' } }
-  const events = [{ event: 'labeled', label, actor: bots.zixia }]
+  const events = [{ event: 'labeled', label, actor: bots[slug], created_at: assignedAt }]
   const reviews = []
   github.rest.issues.listEvents = async () => {}
   github.rest.pulls.listReviews = async () => {}
@@ -339,7 +342,7 @@ function ownedFork(action = 'synchronize') {
 test('owned forks resume on new revisions or readiness without trusting the contributor', async () => {
   for (const action of ['synchronize', 'ready_for_review']) {
     const f = ownedFork(action)
-    f.reviews.push({ user: bots.zixia, state: 'CHANGES_REQUESTED', submitted_at: 'then', commit_id: 'previous' })
+    f.reviews.push({ user: bots.zixia, state: 'CHANGES_REQUESTED', submitted_at: reviewedAt, commit_id: 'previous' })
     await authorize(f.args)
     assert.equal(f.output.authorized, 'true')
     assert.equal(f.output.mode, 'review')
@@ -352,9 +355,54 @@ test('owned forks resume on new revisions or readiness without trusting the cont
   }
 })
 
+for (const slug of localTargets) {
+  test(slug + ' alone resumes its fork assignments after a transfer', async () => {
+    for (const action of ['synchronize', 'ready_for_review']) {
+      const previous = slug === 'zixia' ? 'huan' : 'zixia'
+      const f = ownedFork(action, slug)
+      const old = ownedFork(action, previous)
+      f.events.unshift(...old.events, { event: 'unlabeled', label: old.label, actor: bots[previous] })
+      f.reviews.push(
+        { user: bots[previous], state: 'CHANGES_REQUESTED', submitted_at: reviewedAt, commit_id: 'external' },
+        { user: bots[slug], state: 'APPROVED', submitted_at: '2026-11-30T09:00:00Z', commit_id: 'external' },
+      )
+      old.pr.labels = f.pr.labels
+      await authorize(old.args)
+      assert.deepEqual(old.output, {})
+      await authorize(f.args)
+      assert.equal(f.output.mode, 'review')
+      assert.equal(f.output.authorized, 'true')
+      assert.equal(f.output.sha, 'external')
+      assert.deepEqual(f.checked, [])
+
+      const done = ownedFork(action, slug)
+      done.reviews.push({ user: bots[slug], state: 'APPROVED', submitted_at: reviewedAt, commit_id: 'external' })
+      await authorize(done.args)
+      assert.deepEqual(done.output, {})
+    }
+  })
+
+  test(slug + ' requires the accepting App or a writer to apply its label', async () => {
+    const f = ownedFork('synchronize', slug)
+    f.events[0].actor = bots[slug === 'huan' ? 'zixia' : 'huan']
+    await authorize(f.args)
+    assert.deepEqual(f.output, {})
+    f.events[0].actor = { type: 'User', login: 'writer' }
+    await authorize(f.args)
+    assert.equal(f.output.mode, 'review')
+    assert.deepEqual(f.checked, ['writer'])
+  })
+}
+
+test('a matching external peer label cannot launch a local workflow', async () => {
+  const f = ownedFork('synchronize', 'cursor')
+  await authorize(f.args)
+  assert.deepEqual(f.output, {})
+})
+
 test('a coordination reply on the current head leaves the decision to the owner', async () => {
   const f = ownedFork()
-  f.reviews.push({ user: bots.zixia, state: 'COMMENTED', submitted_at: 'now', commit_id: 'external' })
+  f.reviews.push({ user: bots.zixia, state: 'COMMENTED', submitted_at: reviewedAt, commit_id: 'external' })
   await authorize(f.args)
   assert.equal(f.output.mode, 'review')
 })
@@ -395,8 +443,8 @@ test('continuation rejects unowned, transferred, stale or ineligible fork events
     f => { f.events[0].actor = { ...bots.zixia, id: 1 } },
     f => { f.events.push({ event: 'unlabeled', label: f.label, actor: bots.zixia }) },
     f => { f.events.push({ event: 'labeled', label: f.label, actor: f.args.context.payload.sender }) },
-    f => { f.reviews.push({ user: bots.zixia, state: 'CHANGES_REQUESTED', submitted_at: 'now', commit_id: 'external' }) },
-    f => { f.reviews.push({ user: bots.zixia, state: 'APPROVED', submitted_at: 'now', commit_id: 'external' }) },
+    f => { f.reviews.push({ user: bots.zixia, state: 'CHANGES_REQUESTED', submitted_at: reviewedAt, commit_id: 'external' }) },
+    f => { f.reviews.push({ user: bots.zixia, state: 'APPROVED', submitted_at: reviewedAt, commit_id: 'external' }) },
   ]) {
     const f = ownedFork()
     change(f)

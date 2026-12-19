@@ -2,6 +2,8 @@
 name: Wechatyˢⁱ ⚡
 on:
   # Include stacked PRs. The job checks out the default branch, never the PR merge ref.
+  pull_request_target:
+    types: [synchronize, ready_for_review]
   pull_request:
     types: [opened, reopened, ready_for_review, synchronize]
   issues:
@@ -36,6 +38,7 @@ concurrency:
   group: >-
     silicon-wechaty-${{ github.repository }}-${{
       (github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request' ||
+       github.event_name == 'pull_request_target' ||
        contains(github.event.comment.body, '@wechaty') || contains(github.event.review.body, '@wechaty') ||
        (github.event_name == 'issues' && contains(github.event.issue.body, '@wechaty'))) &&
       (github.event.issue.number || github.event.pull_request.number || inputs.number) || github.run_id
@@ -46,11 +49,15 @@ jobs:
   wechaty:
     if: >-
       (github.event_name == 'workflow_dispatch' ||
+       (github.event_name == 'pull_request_target' &&
+        github.event.pull_request.head.repo.full_name != github.repository &&
+        !github.event.pull_request.draft &&
+        contains(github.event.pull_request.labels.*.name, 'silicon:wechaty')) ||
        (github.event_name == 'pull_request' &&
         github.event.pull_request.head.repo.full_name == github.repository &&
         !github.event.pull_request.draft &&
         github.event.pull_request.user.login != 'wechaty[bot]' && github.event.sender.login != 'wechaty[bot]') ||
-       (github.event.sender.login != 'wechaty[bot]' &&
+       (github.event_name != 'pull_request_target' && github.event.sender.login != 'wechaty[bot]' &&
         (github.event.sender.type == 'User' ||
          (github.event_name == 'issue_comment' &&
           contains(fromJSON('["huan[bot]","shipfail[bot]","claude[bot]","zixia[bot]","cursor[bot]","chatgpt-codex-connector[bot]","Copilot"]'), github.event.sender.login))) &&
