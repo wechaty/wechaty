@@ -327,3 +327,58 @@ test('the widest menu breaks ties by path across inventory orders', () => {
     assert.equal(detail.widest, 'README.md')
   }
 })
+
+test('discover and vary the percentile without changing integrity, demand or the fixed summaries', t => {
+  const help = run(['cost', '--help']).output
+  assert.ok('parameters' in help)
+  assert.equal(help.parameters.percentile.default, 90)
+  assert.match(help.objective, /correctness/)
+  const dir = mkdtempSync(join(tmpdir(), 'audit-'))
+  t.after(() => rmSync(dir, { recursive: true, force: true }))
+  const root = '[a](a.md)', a = '[b](b.md)'
+  writeFileSync(join(dir, 'README.md'), root)
+  writeFileSync(join(dir, 'a.md'), a)
+  assert.throws(() => run(['cost', dir, '--percentile=1']), /lint/)
+  writeFileSync(join(dir, 'b.md'), 'answer')
+
+  const args = ['cost', dir, '--answer=a.md', '--answer=b.md', '--answer=b.md']
+  const prior = run([...args, '--explain']).output
+  const median = run([...args, '--percentile=50', '--explain']).output
+  assert.ok('routes' in prior && 'routes' in median)
+  assert.equal(prior.percentile, 90)
+  assert.equal(prior.hops, 2)
+  assert.equal(median.percentile, 50)
+  assert.equal(median.hops, 1)
+  assert.equal(median.bytes, root.length)
+  assert.equal(median.choices, prior.choices)
+  assert.deepEqual(median.distributions, prior.distributions)
+  assert.deepEqual(median.workload, prior.workload)
+  assert.deepEqual(median.parameters, help.parameters)
+  assert.deepEqual(run([...args, '--percentile=1']).output, { percentile: 1, hops: 1, bytes: root.length, choices: 1 })
+  assert.deepEqual(run([...args, '--percentile=100']).output, { percentile: 100, hops: 2, bytes: root.length + a.length, choices: 1 })
+  for (const value of ['', '0', '-1', '101', '2.5', '1e1', 'NaN']) {
+    assert.throws(() => run([...args, '--percentile=' + value]), /percentile/)
+  }
+  assert.throws(() => run([...args, '--percentile=90', '--percentile=50']), /Expected/)
+  assert.throws(() => run(['lint', dir, '--percentile=50']), /Expected/)
+  const empty = lint(new Map([['README.md', '']]))
+  assert.throws(() => cost(empty, '', false, undefined, Infinity), /percentile/)
+  assert.deepEqual(cost(empty, '', false, undefined, 99), { percentile: 99, hops: null, bytes: null, choices: 0 })
+})
+
+test('a cheaper route can lose the exception a reader needs', () => {
+  const entry = '[reviews](index.md)'
+  const link = '[approval](answer.md)'
+  const exception = 'An earlier approval may refer to another commit.'
+  const files = new Map([
+    ['README.md', entry], ['index.md', exception + '\n' + link], ['answer.md', 'Read the recorded verdict.'],
+  ])
+  const before = cost(lint(files), '', false, ['answer.md'])
+  files.set('index.md', link)
+  const after = cost(lint(files), '', false, ['answer.md'])
+  assert.equal(before.hops, after.hops)
+  assert.equal(before.choices, after.choices)
+  assert.equal(before.bytes, entry.length + exception.length + 1 + link.length)
+  assert.equal(after.bytes, entry.length + link.length)
+  assert.ok(![...files.values()].some(text => text.includes(exception)))
+})

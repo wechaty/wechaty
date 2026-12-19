@@ -67,19 +67,21 @@ test('collision or unregistered identity stops the move before writing', () => {
   }
 })
 
-test('a subsequent cutover preserves unfinished reflection separately from assigned work', () => {
+test('new homes need no dream file and a repeat migration preserves earlier owner notes', () => {
   const root = fixture()
   try {
-    migrate(root)
-    const queue = join(root, 'agents/huan/DREAMS.md')
-    const index = readFileSync(join(root, 'agents/shipfail/README.md'), 'utf8')
-    assert.ok(index.includes('(DREAMS.md)') && index.includes('(wiki/README.md)'))
-    assert.match(readFileSync(queue, 'utf8'), /no authority/)
-    const next = '- [ ] Verify the remaining source before retiring the review rule.'
-    writeFileSync(queue, next)
-    migrate(root)
-    assert.equal(readFileSync(queue, 'utf8'), next)
-    assert.ok(!readFileSync(join(root, 'agents/huan/TODO.md'), 'utf8').includes(next))
+    const old = '- [ ] Check the archived incident before changing the rule.'
+    writeFileSync(join(root, 'huan/DREAMS.md'), old)
+    for (let pass = 0; pass < 2; pass++) {
+      migrate(root)
+      const fresh = join(root, 'agents/shipfail')
+      const index = readFileSync(join(fresh, 'README.md'), 'utf8')
+      assert.ok(index.includes('(TODO.md)') && index.includes('(wiki/README.md)'))
+      assert.ok(!index.includes('DREAMS.md'))
+      assert.equal(existsSync(join(fresh, 'DREAMS.md')), false)
+      assert.equal(readFileSync(join(root, 'agents/huan/DREAMS.md'), 'utf8'), old)
+      assert.ok(!readFileSync(join(root, 'agents/huan/TODO.md'), 'utf8').includes(old))
+    }
   } finally { rmSync(root, { recursive: true, force: true }) }
 })
 

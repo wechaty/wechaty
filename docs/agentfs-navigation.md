@@ -2,6 +2,12 @@ By **Codex · OpenAI** for Wechaty
 
 # Can readers find an answer with less work?
 
+**Optimize for correct, useful decisions and efficient memory.** Lower
+numbers can hide a missing exception or a misleading label. Check what a
+reader can conclude, with what evidence, before considering savings.
+At comparable quality count the work to maintain, find and understand an
+answer. No score alone justifies an edit.
+
 Set `WIKI` to the absolute path of one trusted wiki in a stable checkout.
 Run from outside the store. `HEAD` follows the default branch. Deno refreshes
 its cache with `--reload`. Deno needs connectivity to fetch the tool and its
@@ -9,6 +15,7 @@ npm dependencies. The tool itself only reads the wiki.
 
 ```sh
 TOOL="https://raw.githubusercontent.com/wechaty/wechaty/HEAD/scripts/agentfs-memory-audit.ts"
+deno run --reload --no-config --no-prompt "$TOOL" cost --help
 deno run --reload --no-config --no-prompt --allow-read="$WIKI" "$TOOL" lint "$WIKI"
 deno run --reload --no-config --no-prompt --allow-read="$WIKI" "$TOOL" cost "$WIKI"
 deno run --reload --no-config --no-prompt --allow-read="$WIKI" "$TOOL" cost "$WIKI" github/ --explain
@@ -70,7 +77,7 @@ deno run --reload --no-config --no-prompt --allow-read="$WIKI" "$TOOL" cost "$WI
   `population` counts distinct answers. Repetition affects only request
   counts and `workload` means. Keep answer paths and demand fixed across
   layouts so a new index counts as effort without becoming an extra answer.
-- `hops` and `bytes` are independent P90 values. Their tails may come from
+- `hops` and `bytes` use the selected percentile (default P90). Their tails may come from
   different answers. `choices` is the widest menu across the scope, even
   when only a few answers are requested. A page, list or section supplies
   one width. A folder or wiki supplies one per article including leaves.
@@ -79,6 +86,40 @@ deno run --reload --no-config --no-prompt --allow-read="$WIKI" "$TOOL" cost "$WI
   ⌈p × N / 100⌉ starting at one. A null sample has no observations.
   A link back to the entrance can legitimately cost zero hops. A leaf can
   offer zero choices. Inspect small samples and outliers individually.
+
+### Tuning a comparison
+
+`cost --help` describes the inputs without opening a wiki. `--explain`
+records the effective percentile, scope and per-answer request counts.
+No calibration is necessary to start.
+
+| Input | Default and valid values | How to investigate |
+| --- | --- | --- |
+| Scope | Whole wiki or a folder, page, section or list | Narrow the selection to isolate one decision. Keep routes through the whole graph available. |
+| `--answer=PATH` | Each eligible article once or exact eligible paths, repeated for demand | Hold answer identities fixed. Repeat a popular answer to test how demand changes the mean. This leaves one observation per distinct answer for percentiles. |
+| `--percentile=N` | 90, integer 1–100 | [Nearest rank](https://en.wikipedia.org/wiki/Percentile#The_nearest-rank_method) selects headline hops and bytes. P90 exposes a tail without selecting the maximum on larger samples. Try 50 for a typical lookup, 99 or 100 for rare costs. Small samples can give the same result for several ranks. |
+
+```sh
+deno run --reload --no-config --no-prompt --allow-read="$WIKI" "$TOOL" cost "$WIKI" github/ --percentile=99 --explain
+```
+
+A nondefault percentile is labeled even in compact output. The maximum
+menu width, fixed distribution summaries, workload means and integrity
+rules never depend on it. Use the same tool revision, scope, targets,
+demand and percentile on both layouts. Record each memory revision.
+Change one assumption on the same snapshot separately to see whether a
+recommendation depends on it. Report reversals and costly exceptions.
+
+This guards against [Goodhart's law](https://en.wikipedia.org/wiki/Goodhart%27s_law).
+An editor could show a smaller number by omitting a warning or switching to P50.
+Neither demonstrates better memory. A longer route that prevents an
+unsupported answer can be the better design.
+
+Extend the method that needs tuning when a reader question warrants it.
+Give the option a unit, valid range, default and rationale. Explain what
+changes, what stays fixed and what could mislead the reader. Include a
+source, reject malformed input and test both default and boundary cases.
+Keep measurements separate from validity checks.
 
 ### Research catalog
 
@@ -129,12 +170,14 @@ Map questions to pages and list inbound routes at a recorded revision.
 Group competing edits under one authorized editor. Split a crowded index by
 reader questions or collapse a sparse one. Keep canonical paths. Recheck
 evidence if the source changed. Audit before and after each change, verify
-publication and leave a continuation in [the dream queue](dreaming.md).
+remote publication and leave each revision usable. An authorized
+[dream](dreaming.md) chooses its own focus from AgentFS and its history.
+External investigation and reader trials belong in separate awake work.
 
 Try one minute, 10,000 tokens and a longer budget on disposable copies.
 Interrupt after a batch and add a concurrent correction. Check the correction
 survives. Compare search, indexes and semantic cross-links on identical unseen
 questions. Record correctness, false confidence, tail latency, files opened,
 irrelevant tokens and upkeep. Divide upkeep cost by positive savings per
-successful lookup to estimate break-even volume. Keep the original if cost
-or correctness worsens. See [RFC 3513](https://github.com/wechaty/wechaty/issues/3513).
+successful lookup to estimate break-even volume. Reject a cheaper wrong answer. Compare total effort
+when decisions are equally well supported. See [RFC 3513](https://github.com/wechaty/wechaty/issues/3513).
