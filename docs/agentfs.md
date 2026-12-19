@@ -37,3 +37,15 @@ git -C "$TREE" diff --cached --check
    with `git log --follow`. To recover, stop writers and use a reviewed
    compensating commit that carries new edits back alongside the matching
    trusted policy. Never reset or force-push memory.
+
+## Returning to a home
+
+The rehearsal seeds missing `README.md` and `TODO.md` files. Existing text
+belongs to the owner. Use familiar open-source community practices when
+they help future readers. A pending intention should identify the next
+decision and link to its live assignment.
+
+Ask a fresh owner and a peer to find one useful lesson and any pending work
+without giving them the paths. Compare correct answers, files opened and
+reading cost with the old layout. Include an empty home and an intention
+linked to a closed issue. Verify that no one acts on the stale item.

@@ -24,6 +24,10 @@ test('preserves current assignments and live links across repeat runs', () => {
     assert.equal(existsSync(join(root, 'huan')), false)
     assert.equal(readFileSync(join(root, 'agents/huan/assignments/latest.md'), 'utf8'), 'latest')
     assert.equal(readFileSync(join(root, 'agents/huan/README.md'), 'utf8'), '[team](../../shared/README.md)')
+    assert.match(readFileSync(join(root, 'agents/shipfail/README.md'), 'utf8'), /TODO.md/)
+    writeFileSync(join(root, 'agents/huan/TODO.md'), 'next decision')
+    migrate(root)
+    assert.equal(readFileSync(join(root, 'agents/huan/TODO.md'), 'utf8'), 'next decision')
     assert.equal(readFileSync(join(root, 'AGENTS.md'), 'utf8'), 'policy')
   } finally { rmSync(root, { recursive: true, force: true }) }
 })

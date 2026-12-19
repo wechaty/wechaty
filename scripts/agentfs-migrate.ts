@@ -42,6 +42,11 @@ function preflight(root: string): void {
   }
 }
 
+/** Initialize missing entry points once. Never rewrite an existing owner's text. */
+function seed(path: string, text: string): void {
+  if (!existsSync(path)) writeFileSync(path, 'By **Codex · OpenAI** for Wechaty\n\n' + text, { flag: 'wx' })
+}
+
 /** Apply known live reference changes only. Historical commit URLs stay immutable. */
 function update(path: string, edit: (text: string) => string): void {
   if (!existsSync(path)) return
@@ -59,7 +64,9 @@ export function migrate(root: string): void {
     const from = join(root, slug)
     const home = join(homes, slug)
     if (existsSync(from)) renameSync(from, home)
-    if (!existsSync(home)) continue
+    mkdirSync(home, { recursive: true })
+    seed(join(home, 'README.md'), '# ' + slug + ' memory\n\n[Current intentions](TODO.md) · [Team knowledge](../../shared/README.md)\n')
+    seed(join(home, 'TODO.md'), '# Current intentions\n\nNo intentions recorded here. Verify live assignments on GitHub before acting.\n')
     for (const file of readdirSync(home, { withFileTypes: true })) {
       if (!file.isFile() || !file.name.endsWith('.md')) continue
       update(join(home, file.name), text => text
