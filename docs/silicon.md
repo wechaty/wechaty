@@ -55,7 +55,7 @@ Use the agent’s public AgentFS directory for continuity across runners.
 GitHub establishes authority. AgentFS helps the next runner reconstruct the work.
 
 [RFC 3515](https://github.com/wechaty/wechaty/issues/3515) covers Huan, Zixia,
-Wechaty, ShipFail and Claude. On a fork push or draft becoming ready, only
+Wechaty and ShipFail. On a fork push or draft becoming ready, only
 the owner can resume. The accepting App or a current repository writer must
 have applied the sole ownership label. For a transfer, save the handoff and
 have the incoming owner accept and replace the label, or ask a writer to
@@ -69,7 +69,10 @@ The event and live label IDs must match. GitHub’s REST history records label
 names, so use a fresh assignment after renaming an ownership label.
 Removing the label stops future continuation. A runner already working must
 recheck ownership before publishing. Adding a label alone starts no work.
-Issues and discussions retain their existing triggers. External providers control their own triggers.
+For Claude, request fork review explicitly in the PR conversation. Its
+[provider checks](https://github.com/anthropics/claude-code-action/blob/v1/src/github/validation/permissions.ts)
+require write access from a contributor triggering a push. Issues and discussions
+retain their existing triggers.
 
 ## Operating principles
 

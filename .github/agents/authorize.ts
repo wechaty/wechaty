@@ -2,6 +2,8 @@
  * Authorize human requests, peer mentions and automatic reviews for the Silicon and Claude agent workflows.
  * Resolve GitHub targets and revisions before credential setup. Agents interpret the task.
  */
+import { registry } from './registry.ts'
+
 // #3393 pilot + #3486 external peer expansion. GitHub bot user IDs (not App IDs), verified via GitHub API.
 // Local workflows accept mentions for @huan, @zixia, @shipfail, @wechaty and @claude; verified external peers may summon them on open issues.
 const localPeers = new Set(['@huan', '@zixia', '@shipfail', '@wechaty', '@claude'])
@@ -33,8 +35,10 @@ async function resumeReview({ github, context, core, env }) {
   const { pull_request: event, action } = context.payload
   const skip = reason => core.notice('Owned fork review skipped. ' + reason)
   const mention = env.MENTION
-  if (!localPeers.has(mention)) return skip('Unknown local owner.')
-  const label = 'silicon:' + mention.slice(1)
+  // Only the Silicon launcher supports fork pushes from non-writers. Claude requires an explicit request.
+  const app = registry.find(entry => '@' + entry.slug === mention)
+  if (!app) return skip('Unsupported continuation owner.')
+  const label = 'silicon:' + app.slug
   if (!['synchronize', 'ready_for_review'].includes(action) ||
       !event?.head.repo || event.head.repo.full_name === `${owner}/${repo}` ||
       event.draft || !ownerLabelId(event, label)) return skip('Event is ineligible.')

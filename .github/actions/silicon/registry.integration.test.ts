@@ -74,7 +74,8 @@ for (const entry of registry) {
 }
 
 test('only the matching owner can resume a fork in its requested queue', () => {
-  for (const slug of [...registry.map(app => app.slug), 'claude']) {
+  assert.equal(load(read('../../workflows/claude.yml')).on.pull_request_target, undefined)
+  for (const { slug } of registry) {
     const workflow = load(read('../../workflows/' + slug + '.yml'))
     assert.deepEqual(workflow.on.pull_request_target.types, ['synchronize', 'ready_for_review'])
     const job = Object.values<any>(workflow.jobs).find(job => job.if?.includes('github.event.issue.body'))
@@ -84,15 +85,9 @@ test('only the matching owner can resume a fork in its requested queue', () => {
     const queue = workflow.concurrency ?? job.concurrency
     assert.ok(queue.group.includes('github.event.pull_request.number'))
     assert.equal(queue['cancel-in-progress'], false)
-    if (slug === 'claude') {
-      assert.equal(queue.queue, 'max')
-      assert.ok(job.steps.find(step => step.id === 'context').with.script.includes('await authorize('))
-      assert.ok(job.steps.find(step => step.env?.REACTION_ROUTE).if.includes("github.event_name == 'pull_request_target'"))
-    } else {
-      assert.ok(gate.includes("github.event_name != 'pull_request_target'"))
-      if (workflow.concurrency) assert.ok(queue.group.includes("github.event_name == 'pull_request_target'"))
-      assert.ok(queue.group.includes("github.event_name == 'pull_request' && 'auto' || 'requested'"))
-    }
+    assert.ok(gate.includes("github.event_name != 'pull_request_target'"))
+    if (workflow.concurrency) assert.ok(queue.group.includes("github.event_name == 'pull_request_target'"))
+    assert.ok(queue.group.includes("github.event_name == 'pull_request' && 'auto' || 'requested'"))
   }
   assert.ok(action.runs.steps.find(step => step.id === 'ack').if.includes("github.event_name == 'pull_request_target'"))
   for (const job of [codex.jobs.admit, codex.jobs.renew, codex.jobs.execute]) {
@@ -116,7 +111,7 @@ test('local callers admit peer conversation comments and exclude automatic fork 
       assert.ok(checkout.if.includes("steps.context.outputs.mode == 'interaction'"))
       const claude = gate.steps.find(step => step.id === 'claude')
       assert.ok(claude.if.includes("steps.context.outputs.authorized == 'true'"))
-      assert.equal(claude.with.allow_fork_prs, "${{ (github.event_name == 'issue_comment' || github.event_name == 'pull_request_target') && steps.context.outputs.mode == 'review' }}")
+      assert.equal(claude.with.allow_fork_prs, "${{ github.event_name == 'issue_comment' && steps.context.outputs.mode == 'review' }}")
       assert.ok(claude.with.prompt.includes('Mode: ${{ steps.context.outputs.mode }}'))
       assert.ok(jobs.review.steps.every(step => step.with?.allow_fork_prs === undefined))
     }
