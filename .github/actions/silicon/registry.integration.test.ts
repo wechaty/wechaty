@@ -111,8 +111,8 @@ test('local callers admit peer conversation comments and exclude automatic fork 
   for (const slug of peers) {
     const { jobs } = load(read('../../workflows/' + slug + '.yml'))
     const gate = Object.values<any>(jobs).find(job => job.if?.includes('github.event.issue.body'))
-    assert.ok(gate.if.includes("github.event_name == 'issue_comment'"))
-    assert.ok(!gate.if.includes('!github.event.issue.pull_request'))
+    // The issue-only guard belongs to implicit continuation. Explicit peer comments also work on PRs.
+    assert.match(gate.if, /github\.event_name == 'issue_comment' &&\s+contains\(fromJSON\(/)
     assert.ok((jobs.review ?? gate).if.includes('github.event.pull_request.head.repo.full_name == github.repository'))
     if (slug === 'claude') {
       const checkout = gate.steps.find(step => step.name === 'Checkout repository')
