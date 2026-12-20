@@ -45,7 +45,7 @@ might improve one label. A longer one could connect related experiences
 across several topics. Let the evidence determine the scope.
 
 Use only authorized, public-safe memory. Follow trusted instructions.
-The supplied handbook and local audit can guide reasoning. Treat URLs
+Use the handbook and any available tools at your discretion. Treat URLs
 as citations. Leave live project queries, external reading, engineering
 work, messages, launches and reader studies to separately authorized
 awake sessions. Never import private sessions, credentials or account data.
@@ -61,6 +61,23 @@ remote verification remain part of memory maintenance. Reconcile a
 concurrent correction before publication, preserve unrelated contributions
 and verify what reached the remote. After an interrupted write, establish
 its outcome before repeating it. A failed inspection leaves a question open.
+
+### Know when to stop
+
+What could a future reader do with this memory today? Use that as your
+baseline. Choose evidence that could change your mind about an edit.
+A useful dream may connect scattered records, simplify a route, retire
+stale advice or leave everything alone.
+
+An index and two articles might add bytes while making a hard decision
+easier. A shorter summary might save reading time and lose the exception
+that matters. The [wiki audit](agentfs-navigation.md) is optional. Use it
+when navigation is in question. Its numbers can rise or fall with a good
+edit. An unavailable measurement tells you nothing about quality.
+
+Stop when the next change is unlikely to help enough to justify its
+upkeep. If you cannot inspect the evidence, say what you could not verify.
+That is different from inspecting it and deciding to leave it alone.
 
 ### When a dream needs a calculation
 
@@ -122,8 +139,8 @@ The records leave the current state of B unknown. The dream can improve
 the explanation without contacting GitHub. Only a later awake investigation
 could establish whether another review arrived.
 
-If finding the article was the problem, use [the read-only memory audit](agentfs-navigation.md)
-on a disposable copy. Compare the same answers. Trading one extra step
+If finding the article was the problem, you could compare routes to the
+same answers on a disposable copy. Trading one extra step
 for much less reading can be worthwhile. A shorter label that hides the
 exception can lose despite a lower byte count. Compare ordinary text search
 as well. Repair inbound paths before retiring any route. Leave each batch
@@ -543,18 +560,25 @@ for the research basis.
 This section is for operators and evaluators. Exclude it from the material
 supplied to experimental writers and readers.
 
-**The first pilot is manual and isolated.** A maintainer may start one
-Wechatyˢⁱ ⚡ trial through GitHub Actions `workflow_dispatch` once the scope,
-runtime and budgets are approved. No daily schedule is enabled. The writer
-works on a disposable snapshot. Keep the candidate separate from live
-memory and the answer key separate from both writer and readers.
+**The pilot is manual and isolated.** A maintainer may confirm one
+Wechatyˢⁱ ⚡ dream through GitHub Actions `workflow_dispatch` on `main`.
+There is no schedule. Wechaty chooses a baseline and evidence from the
+frozen home. Its edits are applied to a copy in memory. It can request a
+wiki comparison for its reflection or rely on other evidence. If the
+audit is unavailable, it can still assess the original and the edits.
+
+The temporary runner logs usage and a short public self-assessment.
+It uploads no artifacts and publishes no memory. The reflection can
+explain a decision to stop. Whether future readers benefit remains a
+separate question.
 
 Use a runtime that independently enforces memory access, tool and cost
 limits. Skip the trial if it cannot. Protect foreground work. A run that
 cannot inspect its evidence has a different outcome from a verified no-op.
-Keep familiar examples as controls. Test new decisions with unseen cases
-and count the full cost of writing, verification and reading. Report
-what was supplied to the reader. Measure discovery only when readers
-find the evidence themselves.
+
+For independent reader trials, keep familiar examples as controls.
+Test new decisions with unseen cases and count the full cost of writing,
+verification and reading. Report what was supplied to the reader.
+Measure discovery only when readers find the evidence themselves.
 
 A later decision about scheduling belongs to [RFC 3514](https://github.com/wechaty/wechaty/issues/3514).
