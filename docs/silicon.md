@@ -125,7 +125,9 @@ Label changes alone do not trigger these routes.
 Explicit requests and automatic reviews have separate checks.
 An automatic review whose event head is stale reviews the live head instead of
 skipping ([RFC 3579](https://github.com/wechaty/wechaty/issues/3579) I3). It skips
-a live head authored or committed by the agent itself. A base-only change keeps
+a live head authored or committed by the agent itself. GitHub does not record
+who pushed a head, so if the App pushes a human-authored commit, it may review
+its own push. Huanᶜ accepted that rare, visible case. A base-only change keeps
 the event's sender. The agent checks existing reviews before publishing. An explicit
 rerun reviews the live head.
 GitHub may suppress events from workflows using
