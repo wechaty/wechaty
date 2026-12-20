@@ -26,7 +26,8 @@ jobs:
       name: ${{ steps.context.outputs.name }}
       key: ${{ steps.context.outputs.key }}
       authorized: ${{ steps.context.outputs.authorized }}
-      number: ${{ steps.context.outputs.number }}
+      target: ${{ steps.context.outputs.target_url }}
+      discussion_route: ${{ steps.context.outputs.discussion_route }}
       eyes: ${{ steps.ack.outputs.eyes }}
     steps:
       - uses: actions/checkout@v5
@@ -141,15 +142,18 @@ jobs:
         uses: actions/github-script@v8
         env:
           AGENT_NAME: ${{ needs.admit.outputs.name }}
-          NUMBER: ${{ needs.admit.outputs.number }}
+          TARGET_URL: ${{ needs.admit.outputs.target }}
+          DISCUSSION_ROUTE: ${{ needs.admit.outputs.discussion_route }}
         with:
           script: |
             const { pathToFileURL } = await import('node:url')
-            const { failureNotice, publishFailure } = await import(pathToFileURL('.github/agents/failure.ts').href)
+            const { failureNotice, failureTarget, publishFailure } = await import(pathToFileURL('.github/agents/failure.ts').href)
             const run = 'https://github.com/' + process.env.GITHUB_REPOSITORY + '/actions/runs/' +
               context.runId + '/attempts/' + process.env.GITHUB_RUN_ATTEMPT
             const body = failureNotice(process.env.AGENT_NAME, 'setup', run, 'workflow')
-            if (await publishFailure(github, context, Number(process.env.NUMBER), body, 'github-actions[bot]')) core.setOutput('published', 'true')
+            const route = process.env.DISCUSSION_ROUTE ? { ...JSON.parse(process.env.DISCUSSION_ROUTE), repo: context.repo } : context
+            const number = failureTarget(route, process.env.TARGET_URL)
+            if (await publishFailure(github, route, number, body, 'github-actions[bot]')) core.setOutput('published', 'true')
       - id: reaction-token
         if: steps.notice.outputs.published == 'true' && needs.admit.outputs.eyes != ''
         continue-on-error: true

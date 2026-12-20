@@ -399,3 +399,54 @@ test('Claude automatic rerun checks out the live comparison and leaves requested
   assert.equal(output.sha, 'B')
   assert.ok(steps.find(step => step.id === 'claude').with.prompt.includes('Original HEAD: ' + checkout.with.ref))
 })
+
+test('all local dispatchers preserve numeric and Discussion inputs', () => {
+  for (const slug of ['claude', ...registry.map(app => app.slug)]) {
+    const { number } = load(read('../../workflows/' + slug + '.yml')).on.workflow_dispatch.inputs
+    assert.equal(number.type, 'string')
+    assert.equal(number.required, true)
+    assert.match(number.description, /Issue or PR number.*Discussion URL.*comment GraphQL ID/)
+  }
+})
+
+test('manual Discussion acknowledgment and failures stay on the authorized thread', async () => {
+  const ack = action.runs.steps.find(step => step.id === 'ack')
+  const failure = action.runs.steps.find(step => step.env?.FAILURE_STAGE)
+  const notice = codex.jobs.notify.steps.find(step => step.id === 'notice')
+  assert.match(ack.if, /owned_discussion != 'true' && \(steps.context.outputs.discussion_route/)
+  assert.equal(ack.env.DISCUSSION_ROUTE, '${{ steps.context.outputs.discussion_route }}')
+  assert.equal(failure.env.DISCUSSION_ROUTE, ack.env.DISCUSSION_ROUTE)
+  assert.equal(codex.jobs.admit.outputs.discussion_route, ack.env.DISCUSSION_ROUTE)
+  assert.equal(notice.env.DISCUSSION_ROUTE, '${{ needs.admit.outputs.discussion_route }}')
+  const context = { eventName: 'workflow_dispatch', repo: { owner: 'org', repo: 'repo' },
+    runId: 1, payload: { repository: { default_branch: 'main' } } }
+  const env = { ACTION_PATH: resolve('.github/actions/silicon'), APP_SLUG: 'zixia', AGENT_NAME: 'Zixia',
+    GITHUB_REPOSITORY: 'org/repo', GITHUB_RUN_ATTEMPT: '1', FAILURE_STAGE: 'execution', EYES: 'DC_source',
+    TARGET_URL: 'https://github.com/org/repo/discussions/42',
+    DISCUSSION_ROUTE: JSON.stringify({ eventName: 'discussion_comment', payload: {
+      discussion: { number: 42, node_id: 'D_target' }, comment: { node_id: 'DC_source' },
+    } }) }
+  const events = []
+  for (const step of [ack, failure, notice]) {
+    const github = {
+      rest: { repos: { getContent: ({ path }) => ({ data: { type: 'file', encoding: 'base64',
+        content: readFileSync(path, 'base64') } }) } },
+      graphql(query, { subjectId, id, input }) {
+        if (query.includes('addReaction')) {
+          events.push(['eyes', subjectId])
+          return { addReaction: { reaction: { content: 'EYES' } } }
+        }
+        if (query.includes('removeReaction')) return events.push(['remove', subjectId])
+        if (id === 'DC_source') return { node: { id, discussion: { id: 'D_target' }, replyTo: { id: 'DC_parent' } } }
+        events.push(['reply', input.discussionId, input.replyToId])
+        const author = { __typename: 'Bot', login: step === notice ? 'github-actions' : 'zixia' }
+        return { addDiscussionComment: { comment: { body: input.body, author } } }
+      },
+    }
+    await runInNewContext('(async () => {\n' + step.with.script + '\n})()', {
+      github, context, Buffer, core: { setOutput() {} }, process: { env },
+    }, { importModuleDynamically: constants.USE_MAIN_CONTEXT_DEFAULT_LOADER })
+  }
+  const reply = ['reply', 'D_target', 'DC_parent']
+  assert.deepEqual(events, [['eyes', 'DC_source'], reply, ['remove', 'DC_source'], reply])
+})
