@@ -145,9 +145,19 @@ We limit bot requests to verified peers. Reopening alone cannot establish the
 original author as the actor, so leave a new comment. Fork continuations remain
 with the four managed Apps.
 
-The [native event experiment](https://github.com/wechaty/wechaty/actions/runs/50576855817)
-failed during OIDC exchange. Keep the [verified relay](https://github.com/wechaty/wechaty/actions/runs/50582078960)
-when changing the inference runtime.
+Anthropic rejected the [direct `discussion_comment` OIDC exchange](https://github.com/wechaty/wechaty/actions/runs/50576855817)
+even without a permissions request body. A separate [`workflow_run` obtained a Claude App token](https://github.com/wechaty/wechaty/actions/runs/50581054667).
+Silicon checks the original Discussion source before requesting the token
+for that run. Changing the inference runtime alone leaves this GitHub
+authentication step in place.
+
+Retire the relay when direct `discussion` and `discussion_comment` runs
+can authenticate and publish replies as Claude. Verify the author and
+destination of each reply, including follow-ups on Claude-owned threads.
+Compare with the [relayed reply](https://github.com/wechaty/wechaty/actions/runs/50582078960)
+and preserve the same authorization and ownership checks. Replace the
+`workflow_run` subscription and remove the relay in the same change to
+avoid duplicate replies.
 
 ### Verifying permissions
 
