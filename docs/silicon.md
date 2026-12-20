@@ -126,12 +126,16 @@ For fork reviews, request Claude explicitly in the PR conversation. Its
 [provider checks](https://github.com/anthropics/claude-code-action/blob/v1/src/github/validation/permissions.ts)
 require write access from a contributor triggering a push. The
 [native event parser](https://github.com/anthropics/claude-code-action/blob/v1/src/github/context.ts)
-does not accept Discussion webhooks. For a manual interaction with any of the five local agents on the
+does not accept Discussion webhooks. Claude v1 checks for `write` or `admin`
+when a human starts a Discussion interaction.
+
+For a manual interaction with any of the five local agents on the
 default branch, enter the repository or organization Discussion URL in
 `number`, or use a Discussion comment's GraphQL node ID to target its thread.
 Provide an explicit task. A linked comment supplies context only. All targets must be
 unlocked. A comment ID also works on a closed Discussion. A post URL requires
-an open Discussion. Different URLs and comment IDs can queue independently.
+an open Discussion. Manual URLs, manual comment IDs and relayed comment IDs
+can queue independently, even within the same Discussion.
 
 The [Claude relay](../.github/workflows/claude-discussion.yml) passes a source
 node ID through the run title. Only a successful first run from this repository’s

@@ -8,7 +8,7 @@ on:
         type: string
         required: true
       dreaming:
-        description: Run one isolated Wechaty dream on a confirmed dispatch
+        description: Permit one confirmed Wechaty dream to update its AgentFS home
         type: boolean
         default: false
 permissions:
@@ -47,8 +47,10 @@ jobs:
         uses: actions/github-script@v8
         env:
           SLUG: ${{ inputs.slug }}
-          INPUT_NUMBER: ${{ inputs.dreaming && '3512' || github.event.inputs.number }}
-          INPUT_TASK: ${{ inputs.dreaming && 'Disposable Wechaty dream' || github.event.inputs.task }}
+          ENGINE: codex
+          DREAMING: ${{ inputs.dreaming }}
+          INPUT_NUMBER: ${{ github.event.inputs.number }}
+          INPUT_TASK: ${{ github.event.inputs.task }}
           INPUT_MODE: ${{ github.event.inputs.mode }}
         with:
           script: |
@@ -185,7 +187,7 @@ jobs:
             await removeAcknowledgment(github, context, process.env.EYES).catch(() => core.warning('Unable to remove startup reaction'))
 
   execute:
-    if: ${{ !inputs.dreaming }}
+    if: needs.admit.outputs.authorized == 'true' && (!inputs.dreaming || github.run_attempt == '1')
     permissions:
       contents: read
       discussions: read
@@ -209,6 +211,7 @@ jobs:
         uses: ./.github/actions/silicon
         with:
           engine: codex
+          dreaming: ${{ inputs.dreaming }}
           eyes: ${{ needs.admit.outputs.eyes }}
           agent-name: ${{ needs.admit.outputs.name }}
           mention: ${{ format('@{0}', inputs.slug) }}
@@ -216,71 +219,8 @@ jobs:
           app-private-key: ${{ secrets[needs.admit.outputs.key] }}
           codex-access: ${{ secrets[format('CODEX_ACCESS_{0}_{1}', github.run_id, github.run_attempt)] }}
 
-  # No engineering launcher, app credentials, live memory checkout or publication.
-  dream:
-    needs: [admit, renew]
-    if: >-
-      inputs.dreaming && inputs.slug == 'wechaty' && github.event_name == 'workflow_dispatch' &&
-      github.ref == 'refs/heads/main' && github.run_attempt == '1' && github.event.inputs.confirm == 'true' &&
-      needs.admit.outputs.authorized == 'true' && needs.renew.outputs.attempt == github.run_attempt
-    permissions:
-      contents: read
-    runs-on: ubuntu-latest
-    environment: silicon
-    timeout-minutes: 22
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          ref: ${{ github.sha }}
-          persist-credentials: false
-      - uses: denoland/setup-deno@v2.0.5
-        with:
-          deno-version: 2.9.8
-      - name: Read the AgentFS section from main
-        id: policy
-        uses: actions/github-script@v8
-        with:
-          script: |
-            const { pathToFileURL } = await import('node:url')
-            const { readMainPolicy } = await import(pathToFileURL('.github/agents/agentfs.ts').href)
-            const rules = readMainPolicy()
-            if (!rules) return core.setFailed('Missing or ambiguous AgentFS instructions on main')
-            core.setOutput('rules', rules)
-      - name: Extract the frozen public home without a writable AgentFS checkout
-        id: home
-        env:
-          SNAPSHOT: 13067dd199073dfc6bcceba73009f6c6cd073bf6
-        shell: bash
-        run: |
-          set -euo pipefail
-          git fetch --no-tags --depth=1 origin "$SNAPSHOT"
-          tree="$(git rev-parse "$SNAPSHOT:agents/wechaty")"
-          test "$tree" = 992d0b7a7e5c21b96a868d7725768ef882a6d3ea
-          git ls-tree -r "$tree" | awk '$1 != "100644" {exit 1} END {if (NR != 31) exit 1}'
-          work="$(mktemp -d "$RUNNER_TEMP/wechaty.XXXXXXXX")"
-          echo "path=$work" >> "$GITHUB_OUTPUT"
-          git archive "$tree" | tar -x -C "$work"
-      - name: Prepare dependencies without credentials
-        run: deno run --no-config --no-prompt .github/agents/dream.ts --prepare
-      - name: Let Wechaty dream once and evaluate its changes
-        env:
-          HANDOFF: ${{ secrets[format('CODEX_ACCESS_{0}_{1}', github.run_id, github.run_attempt)] }}
-          RULES: ${{ steps.policy.outputs.rules }}
-          WORK: ${{ steps.home.outputs.path }}
-        run: |
-          deno run --no-config --cached-only --no-prompt \
-            --allow-env=HANDOFF,RULES,GITHUB_RUN_ID,GITHUB_RUN_ATTEMPT \
-            --allow-read="docs/dreaming.md,$WORK" \
-            --allow-net=api.openai.com:443 .github/agents/dream.ts "$WORK"
-      - name: Discard the extracted snapshot even after an incomplete run
-        if: always() && steps.home.outputs.path != ''
-        env:
-          WORK: ${{ steps.home.outputs.path }}
-        run: |
-          [[ "$WORK" == "$RUNNER_TEMP"/wechaty.???????? ]] && rm -rf -- "$WORK"
-
   cleanup:
-    needs: [admit, renew, execute, dream]
+    needs: [admit, renew, execute]
     if: always() && needs.renew.result == 'success' && needs.renew.outputs.attempt != ''
     runs-on: ubuntu-latest
     environment: silicon

@@ -234,6 +234,12 @@ export async function authorize({ github, context, core, env }) {
   const automatic = context.eventName === 'pull_request'
   const eventPR = automatic ? p.pull_request : undefined
   const mention = env.MENTION || '@huan'
+  // A dream is a confirmed dispatch, never an interpretation of a task or a remembered issue.
+  const dream = env.DREAMING === 'true'
+  if (dream && (env.ENGINE !== 'codex' || context.eventName !== 'workflow_dispatch' || context.ref !== 'refs/heads/main' ||
+      owner !== 'wechaty' || repo !== 'wechaty' || mention !== '@wechaty' ||
+      p.inputs?.confirm !== 'true' || env.GITHUB_RUN_ATTEMPT !== '1')) throw new Error('Invalid dream dispatch')
+  const dispatchDiscussion = !dream && context.eventName === 'workflow_dispatch' && !/^\d+$/.test(env.INPUT_NUMBER)
   const discussion = context.eventName === 'discussion' || context.eventName === 'discussion_comment'
   const source = discussion ? (context.eventName === 'discussion' ? p.discussion : p.comment)
     : p.comment ?? p.review ?? (context.eventName === 'issues' ? p.issue : undefined)
@@ -298,7 +304,9 @@ export async function authorize({ github, context, core, env }) {
     // A rerun must be authorized as a human, even when the original event was a bot.
     if (automatic && eventBots.has(username) && !(env.GITHUB_RUN_ATTEMPT !== '1' && username === env.GITHUB_TRIGGERING_ACTOR)) continue
     const { data } = await github.rest.repos.getCollaboratorPermissionLevel({ owner, repo, username })
-    if (!['admin', 'maintain', 'write'].includes(data.permission)) {
+    // Claude v1 checks the literal permission string before running a Discussion task.
+    const providerCheck = mention === '@claude' && (discussion || dispatchDiscussion)
+    if (!['admin', 'write'].includes(data.permission) && (providerCheck || data.permission !== 'maintain')) {
       if (automatic) {
         core.notice('Automatic review skipped because a repository write permission check failed.')
         return
@@ -306,8 +314,9 @@ export async function authorize({ github, context, core, env }) {
       throw new Error('Repository write permission required')
     }
   }
+  if (dream) return publish(core, { mode: 'dream' })
   if (discussion) return resolveDiscussion({ github, context, core, env }, false)
-  if (context.eventName === 'workflow_dispatch' && !/^\d+$/.test(env.INPUT_NUMBER)) {
+  if (dispatchDiscussion) {
     return manualDiscussion({ github, context, core, env })
   }
   const number = Number(p.issue?.number ?? p.pull_request?.number ?? env.INPUT_NUMBER)

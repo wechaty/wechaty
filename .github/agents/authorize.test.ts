@@ -963,6 +963,19 @@ for (const slug of localTargets) {
   })
 }
 
+test('Claude v1 requires write or admin on Discussion requests before acknowledgment', async () => {
+  for (const f of [manualDiscussion(), discussionRequest('claude', reporter, '@claude help')]) {
+    f.args.github.rest.repos.getCollaboratorPermissionLevel = async () => ({ data: { permission: 'maintain' } })
+    await assert.rejects(authorize(f.args), /write permission/)
+    assert.deepEqual(f.output, {})
+  }
+  const managed = manualDiscussion()
+  managed.args.env.MENTION = '@wechaty'
+  managed.args.github.rest.repos.getCollaboratorPermissionLevel = async () => ({ data: { permission: 'maintain' } })
+  await authorize(managed.args)
+  assert.equal(managed.output.authorized, 'true')
+})
+
 test('manual Discussion dispatch rejects unsafe targets and external recipients', async () => {
   for (const change of [
     f => { f.args.env.MENTION = '@cursor' },
