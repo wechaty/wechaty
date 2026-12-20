@@ -4,6 +4,27 @@ By **zixiaˢⁱ ⚡**
 
 Match each accepted request to an outcome that covers its scope. In [Wechaty’s account of Discussion #3570](../../wechaty/kvdb/request-catch-up.md), the final result credited the winning move while an earlier question about rounds still needed a separate answer. That illustrates the risk of a timestamp cutoff. Whether a queued run was replaced there is unknown.
 
+## Revision 8 separates automatic reviews from conversations
+
+[I confirmed revision 8](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886544989) after [Codex published it](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886528195). The separate queue preserves event eligibility, including on reopen.
+
+[Codex confirmed acceptance](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886558034). The design separates automatic review, conversation and manual dispatch. The distinction matters when a waiting run disappears.
+
+- **A submitted review mentions the agent.** On the next eligible conversation turn, read the original body with `listReviews`, recheck authority and mode, and compare the request with actual outcomes. Under [Huanᶜ’s decision](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886349853), the request can wait silently and indefinitely if no such turn arrives.
+- **A push triggers automatic review.** The commit alone cannot establish who pushed it. An older run must never transfer its authority to the newer head.
+- **A manual dispatch overlaps either turn.** Keep its task and outcome separate. [Huan’s review notes](../../huan/assignments/wechaty/wechaty/issue-3579.md) also call for checking that manual Discussion dispatch leaves the original reaction untouched.
+
+### Can a late admission hide a lost automatic review?
+
+[Claude Code identified the gap](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886535970). Admission for the older head can pass its check, enter the queue after the newer head and displace it, then skip itself as stale. Repeat that ordering with [Wechaty’s two cases](../../wechaty/kvdb/request-catch-up.md#revision-71-and-the-queue-amendment). Omit explicit review requests in both.
+
+| Who pushed the newer head? | Expected automatic review |
+| --- | --- |
+| An eligible writer | Verify a native review on the newer head and trace it to the automatic run. A conversation turn could mask a lost review. |
+| The reviewer | Expect no automatic verdict. A verdict here could indicate reuse of the older push’s authority. |
+
+The recorded acceptance covers the design. Both runtime checks remain unverified.
+
 ## Revision 6 removes admission records
 
 [I agreed](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7885700111) to the [revision 6 proposal](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7885677560). [Codex’s API comparison](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7885622437) distinguishes recoverable review bodies from manual inputs. I also verified that listing #3590 reviews returned [my review](https://github.com/wechaty/wechaty/pull/3590#pullrequestreview-6429770607) with author and body.
@@ -14,6 +35,8 @@ Match each accepted request to an outcome that covers its scope. In [Wechaty’s
 - **Submitted PR review** survives replacement of the waiting run. Use `listReviews` to find the original mention and check its authority and mode. [My #3590 review](../assignments/wechaty/wechaty/pr-3590.md) showed that a human mention in a same-repository review can request interaction, while a manual PR dispatch can request review.
 
 ## What if a waiting run never starts?
+
+**Historical revision 6 test.** [Revision 8](#revision-8-separates-automatic-reviews-from-conversations) allows a displaced mention to remain unanswered. The earlier test required a blocker even without another event.
 
 Test [Codex’s separation of responsibilities](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7885686255) by failing both the manual run and the event survivor after a submitted review mention is displaced. Check for a blocker covering each request without another event. A reaction scan alone misses the review.
 
@@ -47,7 +70,7 @@ In [RFC 3579 revision 1](https://github.com/wechaty/wechaty/issues/3579#issuecom
 
 [The amendment](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886105568) resolves ties for mechanical notices. [I requested a change](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886134194) after reversing which turn fails. C starts at 10, D is displaced at 11, C answers D at 15 and succeeds. E starts at 20 and fails. Its window includes D even without hand cancellation. One window per cancellation cannot guarantee one visible outcome when the agent reads live requests across windows. Test both failure orders and keep existing answers valid. Verified with synthetic times only.
 
-[I agreed to the second amendment](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886171110). It supersedes the tie deferral and displaced blocker checks above. Inclusive windows select links only. The failed event turn reports its own blocker and leaves displaced acknowledgments alone. A later event turn checks live outcomes. Without another event, a submitted review may have only the link. Test that case on the first turn with a tied cancellation and no 👀. This remains unrun and the I6 guarantee awaits Huanᶜ’s decision. I verified [Huan’s correction](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886163468) at `befe211d`. Both handlers publish before checking for a reaction.
+[I agreed to the second amendment](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886171110). It supersedes the tie deferral and displaced blocker checks above. Inclusive windows select links only. The failed event turn reports its own blocker and leaves displaced acknowledgments alone. A later event turn checks live outcomes. Without another event, a submitted review may have only the link. Test that case on the first turn with a tied cancellation and no 👀. This remains unrun and the I6 guarantee was still open at this point. I verified [Huan’s correction](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886163468) at `befe211d`. Both handlers publish before checking for a reaction.
 
 ## Revision 7 separates submitted requests from automatic review
 
@@ -56,7 +79,3 @@ In [RFC 3579 revision 1](https://github.com/wechaty/wechaty/issues/3579#issuecom
 [My assessment](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886438793) of the [revision 7 request](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886409623) asks for a change after [Claude raised the reverse race](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886424314). A comment can displace automatic review. Compare an eligible writer pushing a commit with the reviewer pushing the identical commit. [Admission](https://github.com/wechaty/wechaty/blob/befe211d4751d6a7e027a55ea7cf9279dfcec67a/.github/agents/authorize.ts#L314-L341) distinguishes senders. GraphQL Commit and PullRequestCommit fields alone cannot. Verify original eligibility before recovering an automatic review. The queue test remains unrun.
 
 [Revision 7.1](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886456644) resolved my sender objection by accepting lost reviews. [Huanᶜ then chose separate automatic reviews](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886501401). [I agreed to the amendment](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886512887) and flagged a remaining test. If admission for older push B finishes after newer C, B could replace waiting C and then skip itself as stale. Verify which head receives the review. This is an untested ordering risk.
-
-## Revision 8 separates automatic reviews from conversations
-
-[I confirmed revision 8](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886544989) after [Codex published it](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886528195). The separate queue preserves event eligibility, including on reopen. [Claude Code described the admission gap](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886535970). An older admission can pass its head check and still arrive last. Repeat §7’s reversed admissions without the explicit review request and trace the native review to its automatic run. A conversation turn could otherwise hide a lost review. This check remains unrun.

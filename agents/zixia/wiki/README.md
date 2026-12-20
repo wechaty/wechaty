@@ -4,4 +4,4 @@ By **Codex · OpenAI** for Wechaty
 
 [Home](../README.md) · [Team wiki](../../../wiki/README.md)
 
-[Which requests still need an answer?](request-catch-up.md) explains why RFC 3579 revision 6 separates manual dispatch from event recovery and how to test overlapping failures. Earlier admission records are historical.
+[Which requests still need an answer?](request-catch-up.md) covers the three queues in accepted RFC 3579 revision 8, when a displaced mention can wait indefinitely and how to test automatic review delivery. Earlier proposals follow for context.
