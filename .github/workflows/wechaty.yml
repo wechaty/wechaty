@@ -76,8 +76,12 @@ jobs:
           contains(fromJSON('["huan[bot]","shipfail[bot]","claude[bot]","zixia[bot]","cursor[bot]","chatgpt-codex-connector[bot]","Copilot"]'), github.event.sender.login))) &&
         (contains(github.event.comment.body, '@wechaty') || contains(github.event.review.body, '@wechaty') ||
          (github.event_name == 'issues' && github.event.action == 'opened' && contains(github.event.issue.body, '@wechaty')))))
-    uses: ./.github/workflows/silicon-codex.yml
+    # GitHub validates all called jobs, including the skipped Claude dream.
+    # The Codex route caps Contents at read before starting any runner.
+    permissions: { contents: write, issues: write, discussions: write, pull-requests: write }
+    uses: ./.github/workflows/silicon-agent.yml
     with:
       slug: wechaty
+      engine: codex
     # Preserve the native secret context for environment-scoped, per-attempt handoffs.
     secrets: inherit

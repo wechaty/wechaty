@@ -67,8 +67,9 @@ gh secret list -R wechaty/wechaty --env silicon
 
 ## Codex subscription
 
-[Wechaty](../../workflows/wechaty.yml) and [Zixia](../../workflows/zixia.yml) call [Silicon Codex](../../workflows/silicon-codex.yml)
-with their respective App slugs. This local workflow inherits the caller's secret context,
+[Wechaty](../../workflows/wechaty.yml) calls the [shared launcher](../../workflows/silicon-agent.yml)
+with the same slug and engine as its dream turn. The launcher delegates to
+[Silicon Codex](../../workflows/silicon-codex.yml), which [zixia](../../workflows/zixia.yml) still calls directly. This local workflow inherits the caller's secret context,
 so treat edits to it as privileged. Each job selects `silicon` and passes
 only the required secrets to its steps. The default-branch registry determines
 the App key name. An environment key takes precedence over the repository key.
@@ -223,7 +224,7 @@ instructions. Muse and Antigravity receive the text ahead of the assignment.
 preparation and independent persistence check. Each agent commits,
 synchronizes and verifies its own updates. The [hourly workflow](../../workflows/wechaty-memory.yml)
 reads the public `team` from the [registry](../../agents/registry.ts) on
-`main`. Each matrix entry calls [one turn](../../workflows/silicon-dream.yml)
+`main`. Each matrix entry calls [one turn](../../workflows/silicon-agent.yml)
 with its registered identity and engine. Keep `max-parallel: 1` through
 cleanup because Codex agents share a temporary bearer name for a run
 and attempt. The order of turns is unspecified.

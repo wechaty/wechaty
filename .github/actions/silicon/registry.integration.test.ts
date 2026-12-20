@@ -37,8 +37,14 @@ for (const entry of registry) {
     assert.equal(queue['cancel-in-progress'], false)
     assert.equal(value('engine'), app.engine)
     if (shared) {
-      assert.equal(gate.uses, './.github/workflows/silicon-codex.yml')
-      assert.deepEqual(gate.with, { slug: app.slug })
+      if (app.slug === 'wechaty') {
+        assert.equal(gate.uses, './.github/workflows/silicon-agent.yml')
+        assert.deepEqual(gate.with, { slug: app.slug, engine: app.engine })
+        assert.equal(turn.on.workflow_call.inputs.dreaming.default, false)
+      } else {
+        assert.equal(gate.uses, './.github/workflows/silicon-codex.yml')
+        assert.deepEqual(gate.with, { slug: app.slug })
+      }
       assert.equal(gate.secrets, 'inherit')
       assert.equal(workflow.permissions['pull-requests'], 'write')
       assert.equal(workflow.permissions.issues, 'write')
@@ -206,6 +212,7 @@ test('Codex serializes authorized writers and passes only attempt-specific acces
   assert.ok(token.if.includes("github.event_name != 'pull_request_target'"))
   assert.ok(token.if.includes("steps.context.outputs.owned_issue != 'true'"))
   assert.match(admit.steps.find(step => step.id === 'ack').if, /app-slug == inputs\.slug/)
+  for (const field of ['number', 'mode']) assert.equal(admit.outputs[field], '${{ steps.context.outputs.' + field + ' }}')
   assert.equal(admit.outputs.eyes, '${{ steps.ack.outputs.eyes }}')
   assert.match(action.runs.steps.find(step => step.id === 'ack').if, /inputs.eyes == ''/)
   assert.equal(notify.environment, 'silicon')
@@ -253,9 +260,10 @@ test('cleanup retries delete the original bearer and tolerate only an absent sec
 })
 
 test('team jobs share silicon and trusted checkouts even for PR refs', () => {
-  for (const file of ['claude', 'huan', 'shipfail', 'silicon-codex']) {
+  for (const file of ['claude', 'huan', 'shipfail', 'silicon-codex', 'silicon-agent']) {
     const workflow = load(read('../../workflows/' + file + '.yml'))
     for (const [name, job] of Object.entries<any>(workflow.jobs)) {
+      if (job.uses) continue
       assert.equal(job.environment, 'silicon')
       const checkouts = job.steps.filter(item => item.uses?.startsWith('actions/checkout@'))
       if (name === 'cleanup') continue
@@ -276,7 +284,7 @@ test('Claude and Codex workflow changes select Silicon tests while docs alone do
     ${scope.run}
     cat "$GITHUB_OUTPUT"
   `
-  for (const [path, silicon] of [['.github/workflows/claude.yml', 'true'], ['.github/workflows/zixia.yml', 'true'], ['.github/workflows/silicon-codex.yml', 'true'], ['.github/workflows/wechaty-memory.yml', 'true'], ['.github/workflows/silicon-dream.yml', 'true'], ['.github/workflows/claude-discussion.yml', 'true'], ['docs/silicon.md', 'false']]) {
+  for (const [path, silicon] of [['.github/workflows/claude.yml', 'true'], ['.github/workflows/zixia.yml', 'true'], ['.github/workflows/silicon-codex.yml', 'true'], ['.github/workflows/wechaty-memory.yml', 'true'], ['.github/workflows/silicon-agent.yml', 'true'], ['.github/workflows/claude-discussion.yml', 'true'], ['docs/silicon.md', 'false']]) {
     const result = execFileSync('bash', ['-c', script], { encoding: 'utf8', env: {
       PATH: process.env.PATH, EVENT_NAME: 'pull_request', GITHUB_REPOSITORY: 'owner/repo', PR_NUMBER: '1', CHANGED_PATH: path,
     } })
@@ -477,7 +485,7 @@ test('manual Discussion acknowledgment and failures stay on the authorized threa
 })
 
 const dreams = load(read('../../workflows/wechaty-memory.yml'))
-const turn = load(read('../../workflows/silicon-dream.yml'))
+const turn = load(read('../../workflows/silicon-agent.yml'))
 
 test('one scheduled or confirmed run serializes complete turns and keeps failures visible', () => {
   const { roster, dream } = dreams.jobs
@@ -494,12 +502,31 @@ test('one scheduled or confirmed run serializes complete turns and keeps failure
   assert.equal(roster.steps[0].with.ref, '${{ github.event.repository.default_branch }}')
   assert.equal(roster.steps[0].with['persist-credentials'], false)
   assert.equal(roster.outputs.matrix, '${{ steps.agents.outputs.result }}')
+  assert.deepEqual(dream.permissions, { contents: 'write', issues: 'write', discussions: 'write', 'pull-requests': 'write' })
   assert.equal(dream.needs, 'roster')
   assert.equal(dream.if, "github.run_attempt == '1'")
-  assert.equal(dream.uses, './.github/workflows/silicon-dream.yml')
+  assert.equal(dream.uses, './.github/workflows/silicon-agent.yml')
   assert.equal(dream.secrets, 'inherit')
   assert.deepEqual(dream.strategy, { 'max-parallel': 1, 'fail-fast': false,
     matrix: '${{ fromJSON(needs.roster.outputs.matrix) }}' })
+})
+
+/** Run the launcher's actual public registry lookup with the caller's input bindings. */
+async function registeredInputs(step, inputs) {
+  const env = Object.fromEntries(Object.entries<string>(step.env).map(([key, expr]) =>
+    [key, runInNewContext(expr.slice(3, -2), { inputs })]))
+  const out = {}
+  await runInNewContext('(async () => {\n' + step.with.script + '\n})()', {
+    process: { env }, core: { setOutput(key, value) { out[key] = value }, setFailed: assert.fail },
+  }, { importModuleDynamically: constants.USE_MAIN_CONTEXT_DEFAULT_LOADER })
+  return out
+}
+
+test('the launcher rejects an unknown native agent or a mismatched engine', async () => {
+  const step = turn.jobs.managed.steps.find(s => s.id === 'app')
+  for (const slug of ['unknown', 'wechaty', 'claude']) {
+    await assert.rejects(registeredInputs(step, { slug, engine: 'muse' }), /Unknown Silicon/)
+  }
 })
 
 test('the shipped matrix routes each registered identity to one launcher with its own credentials', async () => {
@@ -514,39 +541,42 @@ test('the shipped matrix routes each registered identity to one launcher with it
   for (const matrix of entries) {
     const app = identity(team.find(a => a.slug === matrix.slug)!)
     const inputs = Object.fromEntries(Object.entries<string>(dream.with).map(([k, expr]) =>
-      [k, runInNewContext(expr.slice(3, -2), { matrix })]))
+      [k, typeof expr === 'string' ? runInNewContext(expr.slice(3, -2), { matrix }) : expr]))
+    assert.equal(inputs.dreaming, true)
     const routes = Object.values<any>(turn.jobs).filter(job => runInNewContext(job.if, { inputs }))
     assert.equal(routes.length, 1, app.slug)
     const [job] = routes
     if (app.engine === 'codex') {
       assert.equal(job.uses, './.github/workflows/silicon-codex.yml')
-      assert.deepEqual(job.with, { slug: '${{ inputs.slug }}', dreaming: true })
+      assert.deepEqual(job.with, { slug: '${{ inputs.slug }}', dreaming: '${{ inputs.dreaming }}' })
+      assert.deepEqual(job.permissions, { contents: 'read', issues: 'write', discussions: 'write', 'pull-requests': 'write' })
       assert.equal(inputs.slug, app.slug)
       assert.equal(job.secrets, 'inherit')
       continue
     }
     assert.equal(job.environment, 'silicon')
     assert.deepEqual(job.permissions ?? turn.permissions, { contents: app.engine === 'claude' ? 'write' : 'read' })
-    const [checkout, launch] = job.steps
-    const awake = Object.values<any>(load(read('../../workflows/' + app.workflow)).jobs)[0].steps
-    assert.deepEqual(checkout.with, awake[0].with)
+    const [checkout, lookup, launch] = job.steps
+    assert.deepEqual(checkout.with, roster.steps[0].with)
+    const outputs = await registeredInputs(lookup, inputs)
+    const steps = { app: { outputs } }
     assert.equal(launch.uses, './.github/actions/silicon')
     // Compare secret names, never values. GitHub looks them up case-insensitively.
     const secrets = new Proxy({}, { get: (_, key) => String(key).toUpperCase() })
     const format = (template, arg) => template.replace('{0}', arg)
     const value = key => {
       const expr = launch.with[key]
-      return expr ? runInNewContext(expr.slice(3, -2), { inputs, secrets, format }) : ''
+      return expr ? runInNewContext(expr.slice(3, -2), { inputs, steps, secrets, format }) : ''
     }
-    assert.equal(launch.with.dreaming, true)
+    assert.equal(value('dreaming'), true)
     assert.equal(value('engine'), app.engine)
     assert.equal(value('agent-name'), app.name)
     assert.equal(value('mention'), app.mention)
     assert.equal(value('app-client-id'), app.client_id)
-    for (const key of ['app-private-key', 'antigravity-auth', 'muse-auth', 'claude-auth']) {
-      const expected = awake.at(-1).with[key]
-      assert.equal(value(key), expected ? runInNewContext(expected.slice(3, -2), { secrets }) : '')
-    }
+    assert.equal(value('app-private-key'), app.engine === 'claude' ? '' : 'APP_PRIVATE_KEY_' + app.slug.toUpperCase())
+    assert.equal(value('antigravity-auth'), app.engine === 'antigravity' ? 'ANTIGRAVITY_AUTH_JSON' : '')
+    assert.equal(value('muse-auth'), app.engine === 'muse' ? 'MUSE_AUTH_JSON' : '')
+    assert.equal(value('claude-auth'), app.engine === 'claude' ? 'CLAUDE_CODE_OAUTH_TOKEN' : '')
   }
 })
 
