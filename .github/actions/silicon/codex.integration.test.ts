@@ -84,6 +84,7 @@ for (const scenario of ['success', 'invalid', 'api-key', 'expired', 'wrong-run',
       assert.match(args, /^exec --dangerously-bypass-approvals-and-sandbox --ephemeral --json --color never -$/m)
       const prompt = readFileSync(join(root, 'prompt'), 'utf8')
       assert.match(prompt, /Identity: Wechatyˢⁱ ⚡/)
+      assert.doesNotMatch(prompt, /Discussion replyToId:/)
       assert.match(prompt, /Role: Core Engineer/)
       assert.match(prompt, /inspect \$\(false\)/)
       if (failure) {

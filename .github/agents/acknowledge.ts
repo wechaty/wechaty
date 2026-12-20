@@ -36,9 +36,10 @@ export async function acknowledge(github: ReactionClient, context: ReactionConte
   if (subjectId && github.graphql) {
     const result = await github.graphql(`
       mutation($subjectId: ID!) {
-        addReaction(input: {subjectId: $subjectId, content: EYES}) { reaction { content } }
+        addReaction(input: {subjectId: $subjectId, content: EYES}) { reaction { content user { login } } }
       }`, { subjectId })
-    if (result.addReaction.reaction?.content === 'EYES') return subjectId
+    const reaction = result.addReaction.reaction
+    if (reaction?.content === 'EYES' && reaction.user?.login === slug + '[bot]') return subjectId
     return
   }
   const route = reactionRoute(context.eventName, context.payload)

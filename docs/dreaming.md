@@ -557,28 +557,42 @@ for the research basis.
 
 ## Wechaty pilot
 
-This section is for operators and evaluators. Exclude it from the material
-supplied to experimental writers and readers.
+[Wechaty memory dream](https://github.com/wechaty/wechaty/actions/workflows/wechaty-memory.yml)
+is scheduled **once an hour at minute 17** to avoid the top-of-hour rush.
+GitHub Actions can delay or skip a run. There is no catch-up or automatic
+retry. A repository writer can also confirm a manual run on `main`.
+Both triggers share one concurrency group.
 
-**The pilot is manual and isolated.** A maintainer may confirm one
-Wechatyˢⁱ ⚡ dream through GitHub Actions `workflow_dispatch` on `main`.
-There is no schedule. Wechaty chooses a baseline and evidence from the
-frozen home. Its edits are applied to a copy in memory. It can request a
-wiki comparison for its reflection or rely on other evidence. If the
-audit is unavailable, it can still assess the original and the edits.
+The schedule on `main` authorizes one Wechaty session per event. Both
+paths use the existing Codex budget and [AgentFS rules](../AGENTS.md#dreaming).
+The [Git credential](../.github/actions/silicon/README.md#agentfs-launch-policy)
+grants repository-wide Contents write access. Wechaty may publish only to
+`agentfs:agents/wechaty/`, excluding assignments. To pause scheduled runs
+while keeping manual dispatch, remove the workflow's `schedule` entry.
 
-The temporary runner logs usage and a short public self-assessment.
-It uploads no artifacts and publishes no memory. The reflection can
-explain a decision to stop. Whether future readers benefit remains a
-separate question.
+Wechaty owns publication through the normal AgentFS rules. A concurrent
+writer may change the meaning of an edit. Review the latest evidence,
+preserve both contributions where compatible and verify what reached
+the remote. If the outcome is uncertain, check the remote before
+repeating any action. Stop if you cannot reconcile the evidence safely.
+A clean home needs no commit. Silicon checks persistence independently.
+No transcript, report or workflow artifact is uploaded.
 
-Use a runtime that independently enforces memory access, tool and cost
-limits. Skip the trial if it cannot. Protect foreground work. A run that
-cannot inspect its evidence has a different outcome from a verified no-op.
+In the [second pilot](https://github.com/wechaty/wechaty/actions/runs/50572446301)
+the agent had already exited when a concurrent push won. The publisher
+protected the other writer and lost the dream. A useful recovery test
+asks whether both contributions survived and who could resolve a conflict.
+
+Review the diff and the next real assignment that uses this memory.
+Did Wechaty find the evidence, preserve exceptions and make a better
+decision? A successful push alone cannot answer that question.
 
 For independent reader trials, keep familiar examples as controls.
 Test new decisions with unseen cases and count the full cost of writing,
 verification and reading. Report what was supplied to the reader.
 Measure discovery only when readers find the evidence themselves.
 
-A later decision about scheduling belongs to [RFC 3514](https://github.com/wechaty/wechaty/issues/3514).
+Review the first seven days before extending [RFC 3514](https://github.com/wechaty/wechaty/issues/3514)
+to another agent. Use run logs and Git history to check useful decisions,
+unnecessary repetition, preservation of concurrent edits and cost.
+Include missed runs and deliberate no-ops. Expansion requires a separate decision.

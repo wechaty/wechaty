@@ -1,16 +1,17 @@
-# No schedule. The Actions log retains usage and a short public reflection.
+# Wechaty owns publication for scheduled and writer-confirmed dreams.
 name: Wechaty memory dream
 on:
+  schedule:
+    - cron: '17 * * * *'
   workflow_dispatch:
     inputs:
       confirm:
-        description: 'Allow one dream on the public snapshot (two turns, up to 160k tokens each) and log a short self-assessment'
+        description: 'Trust Wechaty with repository Contents write access for one dream in agents/wechaty/ on agentfs (up to 40 minutes)'
         required: true
         type: boolean
         default: false
 
-# The shared workflow checks the actor and renews the existing subscription.
-# The isolated dream job reduces this ceiling to contents: read.
+# The session uses a repository-scoped Contents token for AgentFS Git operations.
 permissions:
   contents: read
   issues: write
@@ -21,7 +22,8 @@ concurrency: wechaty-memory-dream
 jobs:
   dream:
     if: >-
-      inputs.confirm && github.repository == 'wechaty/wechaty' &&
+      (github.event_name == 'schedule' || inputs.confirm) &&
+      github.repository == 'wechaty/wechaty' &&
       github.ref == 'refs/heads/main' && github.run_attempt == '1'
     uses: ./.github/workflows/silicon-codex.yml
     with:

@@ -22,7 +22,7 @@ on:
   workflow_dispatch:
     inputs:
       number:
-        description: Issue or PR number
+        description: Issue or PR number, Discussion URL or Discussion comment GraphQL ID
         required: true
         type: string
       mode:

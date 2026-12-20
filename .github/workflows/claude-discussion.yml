@@ -1,0 +1,21 @@
+name: Claude Discussion relay
+# Anthropic rejected OIDC exchange for discussion_comment (#3562).
+# A separate workflow_run succeeded (#3565). Pass only the source node ID.
+# Retire this relay once direct Discussion posts and comments can authenticate
+# and receive verified replies from Claude under the same authorization rules.
+run-name: ${{ github.event.comment.node_id || github.event.discussion.node_id }}
+on:
+  discussion:
+    types: [created]
+  discussion_comment:
+    types: [created]
+permissions: {}
+jobs:
+  mention:
+    if: >-
+      github.run_attempt == '1' && github.event.sender.login != 'claude[bot]' &&
+      (github.event_name == 'discussion_comment' || contains(github.event.discussion.body, '@claude'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    steps:
+      - run: echo 'The Claude workflow checks the original source and sender.'

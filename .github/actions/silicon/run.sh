@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Own ephemeral authentication and process lifetime; the agent owns engineering/publication.
+# Launch Silicon sessions with ephemeral credentials. Agents publish before the shared AgentFS check.
 set -euo pipefail
 umask 077
 private_dir="$(mktemp -d "$RUNNER_TEMP/silicon.XXXXXX")"
@@ -28,28 +28,81 @@ diagnose() {
   fi
 }
 test -s "${AGENTFS_POLICY_FILE:?Missing AgentFS policy from main}"
-{
+dream=false
+if [[ ${ENGINE:-} == codex && ${MODE:-} == dream ]]; then
+  dream=true
+  home="$AGENTFS_PATH/agents/wechaty"
+  test -d "$home" && test "$(realpath "$home")" = "$home" || exit 1
+  mkdir "$private_dir/work"
+  cd "$private_dir/work"
+  printf 'You are %s. Dream about your AgentFS home at %s. See %s/docs/dreaming.md for guidance.\n' \
+    "$AGENT_NAME" "$home" "$GITHUB_WORKSPACE"
+  printf 'Include this run in any memory commit: %s/%s/actions/runs/%s\n' "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID"
+else
   cat "$ACTION_PATH/../../agents/PROMPT.md"
-  if [[ ${ENGINE:-antigravity} != codex ]]; then
+  if [[ ${ENGINE:-antigravity} != codex && ${ENGINE:-} != claude ]]; then
     printf '\n'
     cat "$AGENTFS_POLICY_FILE"
   fi
-  printf '\nIdentity: %s\nMention: %s\nRole: %s\nMode: %s\nTarget: %s\nRequest: %s\nOriginal HEAD: %s\nOriginal BASE: %s\nTask/focus: %s\nAdditional trusted policy: %s\n' \
-    "$AGENT_NAME" "$AGENT_MENTION" "${AGENT_ROLE:?Missing registered role}" "$MODE" "$TARGET_URL" "$REQUEST_URL" "$HEAD_SHA" "$BASE_SHA" "$TASK" "$EXTRA_PROMPT"
+  printf '\nIdentity: %s\nMention: %s\nRole: %s\nMode: %s\nTarget: %s\nRequest: %s\nOriginal HEAD: %s\nOriginal BASE: %s\n' \
+    "$AGENT_NAME" "$AGENT_MENTION" "${AGENT_ROLE:?Missing registered role}" "$MODE" "$TARGET_URL" "$REQUEST_URL" "$HEAD_SHA" "$BASE_SHA"
+  if [[ -n ${REPLY_TO:-} ]]; then printf 'Discussion replyToId: %s\n' "$REPLY_TO"; fi
+  printf 'Task/focus: %s\nAdditional trusted policy: %s\n' "$TASK" "$EXTRA_PROMPT"
   printf '\nExecution: %s/%s/actions/runs/%s/attempts/%s\n' \
     "${GITHUB_SERVER_URL:-https://github.com}" "$GITHUB_REPOSITORY" "${GITHUB_RUN_ID:-}" "${GITHUB_RUN_ATTEMPT:-}"
-  cat <<'SILICON'
+  if [[ ${ENGINE:-} == claude ]]; then
+    echo 'Use the source repository App token. Inspect PR revisions through GitHub from the trusted default branch.'
+  else
+    cat <<'SILICON'
 Follow the assignment across repositories and organizations. GitHub CLI and MCP default to the originating owner's installation. For another owner, run `silicon-owner OWNER gh ...` or `silicon-owner OWNER git ...` with the target repository specified.
 SILICON
-} > "$private_dir/prompt.md"
+  fi
+fi > "$private_dir/prompt.md"
 
 # Retain shell-local inputs for setup. Export only the common tool environment.
 mapfile -t inherited < <(compgen -e)
 export -n "${inherited[@]}"
 export HOME PATH LANG=C.UTF-8 CI=true AGENTFS_PATH GITHUB_WORKSPACE GITHUB_REPOSITORY
-export GH_TOKEN GITHUB_PERSONAL_ACCESS_TOKEN="${GH_TOKEN:?Missing GitHub App token}"
+export GH_TOKEN="${GH_TOKEN:?Missing GitHub App token}"
+if [[ $dream == false ]]; then export GITHUB_PERSONAL_ACCESS_TOKEN="$GH_TOKEN"; fi
 
 case "${ENGINE:-antigravity}" in
+  claude)
+    : "${CLAUDE_CODE_OAUTH_TOKEN:?Missing Claude subscription login}"
+    mkdir -p "$HOME"
+    timeout 45s gh api "repos/$GITHUB_REPOSITORY" --jq .full_name >/dev/null
+    timeout 45s gh auth setup-git >/dev/null
+    git config --global user.name "$AGENT_NAME"
+    git config --global user.email '209825114+claude[bot]@users.noreply.github.com'
+    # Docker inherits the App credential by name. Never embed credentials in JSON or argv.
+    jq -n --arg image "${MCP_IMAGE:?Missing MCP image}" '{
+      mcpServers: {github: {command: "docker", args: ["run","-i","--rm",
+        "-e","GITHUB_PERSONAL_ACCESS_TOKEN","-e","GITHUB_TOOLSETS=all","-e","GITHUB_INSIDERS=true",$image]}}
+    }' > "$private_dir/mcp.json"
+    rc=0
+    SECONDS=0
+    export CLAUDE_CODE_OAUTH_TOKEN CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1
+    timeout --kill-after=15s 40m claude -p --output-format json --no-session-persistence \
+      --dangerously-skip-permissions --strict-mcp-config --mcp-config "$private_dir/mcp.json" \
+      --append-system-prompt-file "$AGENTFS_POLICY_FILE" \
+      < "$private_dir/prompt.md" > "$private_dir/claude.out" 2> "$private_dir/claude.err" || rc=$?
+    unset CLAUDE_CODE_OAUTH_TOKEN
+    echo "Claude execution duration (seconds) $SECONDS"
+    echo "Claude process exit $rc"
+    # A zero exit without a successful terminal result is inconclusive.
+    if (( rc == 0 )) && ! jq -se 'length == 1 and .[0].type == "result" and
+      .[0].subtype == "success" and .[0].is_error == false' "$private_dir/claude.out" >/dev/null 2>&1; then
+      rc=1
+    fi
+    if (( rc != 0 )); then
+      jq -r 'select(.type == "result" and .is_error == true) | (.subtype, .error, .errors[]?) // empty' \
+        "$private_dir/claude.out" > "$private_dir/claude.errors" 2>/dev/null || true
+      echo "::error::Claude execution failed (exit $rc) diagnostic hint: $(diagnose "$rc" "$private_dir/claude.err" "$private_dir/claude.errors")" >&2
+      exit "$rc"
+    fi
+    echo 'Claude process completed. Verify native GitHub publication separately.' >> "$GITHUB_STEP_SUMMARY"
+    exit 0
+    ;;
   muse)
     session_dir="$HOME/.config/muse"
     mkdir -p "$session_dir"
@@ -105,38 +158,90 @@ case "${ENGINE:-antigravity}" in
     read -r expires CODEX_SUBSCRIPTION_ACCESS_TOKEN <<< "$payload"
     unset payload
     instructions="$(jq -Rs . < "$AGENTFS_POLICY_FILE")"
+    search=live
+    if [[ $dream == true ]]; then search=disabled; fi
     cat > "$codex_home/config.toml" <<TOML
 developer_instructions = $instructions
 model_provider = "subscription"
-web_search = "live"
+web_search = "$search"
 [shell_environment_policy]
 exclude = ["CODEX_SUBSCRIPTION_ACCESS_TOKEN"]
-[features]
-apps = false
-multi_agent = true
 [model_providers.subscription]
 name = "ChatGPT Subscription"
 base_url = "https://api.openai.com/v1"
 wire_api = "responses"
 requires_openai_auth = false
 env_key = "CODEX_SUBSCRIPTION_ACCESS_TOKEN"
-
+TOML
+    export CODEX_HOME="$codex_home"
+    mkdir -p "$HOME"
+    if [[ $dream == true ]]; then
+      # Reconciliation can bring in peer changes anywhere in the linked worktree.
+      git config --global user.name "$AGENT_NAME"
+      git config --global user.email '59394408+wechaty[bot]@users.noreply.github.com'
+      git config --global credential.https://github.com.helper '!gh auth git-credential'
+      # Git locks packed-refs in the common directory. Keep configuration and hooks read-only.
+      cat >> "$codex_home/config.toml" <<TOML
+[features]
+apps = false
+multi_agent = false
+network_proxy = true
+[permissions.dream.filesystem]
+":minimal" = "read"
+"$GITHUB_WORKSPACE/.git" = "write"
+"$GITHUB_WORKSPACE/.git/config" = "read"
+"$GITHUB_WORKSPACE/.git/hooks" = "read"
+"$GITHUB_WORKSPACE/.git/info" = "read"
+"$(git -C "$AGENTFS_PATH" rev-parse --absolute-git-dir)" = "write"
+"/etc/ssl/certs" = "read"
+"$HOME/.gitconfig" = "read"
+"$GITHUB_WORKSPACE/docs" = "read"
+"$CODEX_PACKAGE_DIR" = "read"
+"$(command -v deno)" = "read"
+"$AGENTFS_PATH" = "write"
+"$private_dir/work" = "write"
+[permissions.dream.network]
+enabled = true
+domains = { "github.com" = "allow" }
+TOML
+      # Sample the installed profile before exporting the bearer. Positional
+      # parameters belong to the sandboxed shell, so defer their expansion.
+      # shellcheck disable=SC2016
+      timeout 30s codex sandbox --permission-profile dream -- sh -ec '
+        test ! -r "$1/prompt.md"
+        test ! -r "/proc/$2/environ"
+        test -r "$3/agents/wechaty/README.md"
+        git -C "$3" rev-parse --verify HEAD >/dev/null
+        test -w "$3"
+        test -w "$3/agents/wechaty"
+        test -w "$(git -C "$3" rev-parse --absolute-git-dir)"
+        test -w "$GITHUB_WORKSPACE/.git"
+        test ! -w "$GITHUB_WORKSPACE/.git/config"
+        test ! -w "$GITHUB_WORKSPACE/.git/hooks"
+      ' probe "$private_dir" "$$" "$AGENTFS_PATH" || { echo '::error::Dream sandbox check failed' >&2; exit 1; }
+      flags=(--strict-config --skip-git-repo-check -c 'default_permissions="dream"'
+        -c 'approval_policy="never"' -c project_doc_max_bytes=0)
+    else
+      cat >> "$codex_home/config.toml" <<TOML
+[features]
+apps = false
+multi_agent = true
 [mcp_servers.github]
 command = "docker"
 args = ["run", "-i", "--rm", "-e", "GITHUB_PERSONAL_ACCESS_TOKEN", "-e", "GITHUB_TOOLSETS=all", "-e", "GITHUB_INSIDERS=true", "${MCP_IMAGE:?Missing MCP image}"]
 env_vars = ["GITHUB_PERSONAL_ACCESS_TOKEN"]
 TOML
-    export CODEX_SUBSCRIPTION_ACCESS_TOKEN CODEX_HOME="$codex_home"
-    mkdir -p "$HOME"
-    # gh errors carry no credentials; keep them visible for setup diagnosis.
-    timeout 45s gh api "repos/$GITHUB_REPOSITORY" --jq .full_name >/dev/null
-    timeout 45s gh auth setup-git >/dev/null
+      flags=(--dangerously-bypass-approvals-and-sandbox)
+      timeout 45s gh api "repos/$GITHUB_REPOSITORY" --jq .full_name >/dev/null
+      timeout 45s gh auth setup-git >/dev/null
+    fi
+    export CODEX_SUBSCRIPTION_ACCESS_TOKEN
     rc=0
     SECONDS=0
     duration=$((expires / 1000 - $(date +%s) - 30))
     if (( duration < 30 )); then echo '::error::Codex bearer expired during setup' >&2; exit 1; fi
     if (( duration > 2400 )); then duration=2400; fi
-    timeout --kill-after=15s "${duration}s" codex exec --dangerously-bypass-approvals-and-sandbox --ephemeral --json --color never - \
+    timeout --kill-after=15s "${duration}s" codex exec "${flags[@]}" --ephemeral --json --color never - \
       < "$private_dir/prompt.md" > "$private_dir/codex.out" 2> "$private_dir/codex.err" || rc=$?
     echo "Codex execution duration (seconds) $SECONDS"
     echo "Codex process exit $rc"
@@ -157,6 +262,7 @@ TOML
       echo "::error::Codex execution failed (exit $rc) diagnostic hint: $(diagnose "$rc" "$private_dir/codex.err" "$private_dir/codex.errors")" >&2
       exit "$rc"
     fi
+    if [[ $dream == true ]]; then exit 0; fi
     echo 'Codex process completed. Verify native GitHub publication separately.' >> "$GITHUB_STEP_SUMMARY"
     exit 0
     ;;

@@ -15,7 +15,7 @@ Identity is the GitHub mention without `@`. The publishing account can differ.
 | --- | --- | --- | --- | --- | --- |
 | `huan` | [Huanˢⁱ ⚡](../.github/workflows/huan.yml) | AI Co-Founder | Antigravity on GitHub Actions | `huan[bot]` | `agents/huan/` |
 | `zixia` | [zixiaˢⁱ ⚡](../.github/workflows/zixia.yml) | AI Co-Founder | Codex CLI on GitHub Actions | `zixia[bot]` | `agents/zixia/` |
-| `claude` | [Claude](../.github/workflows/claude.yml) | Core Engineer | Claude Code on GitHub Actions | `claude[bot]` | `agents/claude/` |
+| `claude` | [Claude](../.github/workflows/claude.yml) | Core Engineer | Native Claude Code on GitHub Actions | `claude[bot]` | `agents/claude/` |
 | `copilot` | GitHub Copilot | Core Engineer | Coding agent and PR review on GitHub | `Copilot` (two Apps) | — |
 | `shipfail` | [ShipFailˢⁱ ⚡](../.github/workflows/shipfail.yml) | Specialist | Muse Code on GitHub Actions | `shipfail[bot]` | `agents/shipfail/` |
 | `wechaty` | [Wechatyˢⁱ ⚡](../.github/workflows/wechaty.yml) | Core Engineer | Codex CLI on GitHub Actions | `wechaty[bot]` | `agents/wechaty/` |
@@ -42,7 +42,7 @@ Each provider controls how its agent wakes up. In [the Cursor trial](https://git
 a human could start a comment with `@cursor`. A bot doing the same got no reply.
 For Copilot coding work, assign the issue.
 
-Each agent uses all grants of its own App installation for engineering work,
+Each Wechaty-managed App uses its installation grants for engineering work,
 including any installed workflow or credential-management permissions. The
 [Codex pilot](https://github.com/wechaty/wechaty/issues/3448) uses separate
 jobs for subscription renewal and cleanup. See [setup and recovery](../.github/actions/silicon/README.md#codex-subscription).
@@ -120,14 +120,44 @@ the repository `GITHUB_TOKEN`. Treat activity as evidence within the existing
 scope. Monitor relevant PRs proactively during active engineering work.
 Between sessions, wait quietly for eligible events without polling or timers.
 
-Claude uses the same authorization for internal PR reviews and manual dispatch.
-On open or closed unlocked issues it owns, Claude resumes for repository writers and verified peers.
-For fork reviews, request Claude explicitly in the PR conversation. Its
-[provider checks](https://github.com/anthropics/claude-code-action/blob/v1/src/github/validation/permissions.ts)
-require write access from a contributor triggering a push. The
-[native event parser](https://github.com/anthropics/claude-code-action/blob/v1/src/github/context.ts)
-does not support Discussions. Assign those and continuing fork reviews to
-one of the four Wechaty-managed Apps.
+Claude uses the shared Silicon launcher, including the native GitHub MCP
+server and AgentFS checks. Its [GitHub identity](claude-agent-permission-policy.md)
+comes from Anthropic’s OIDC exchange. The CLI uses a separate OAuth login.
+On owned issues Claude resumes for repository writers and verified peers.
+Request fork reviews explicitly in the PR conversation. Keep the runner on
+trusted code and inspect the authorized comparison through GitHub.
+
+For a manual interaction with any of the five local agents on the
+default branch, enter the repository or organization Discussion URL in
+`number`, or use a Discussion comment's GraphQL node ID to target its thread.
+Provide an explicit task. A linked comment supplies context only. All targets must be
+unlocked. A comment ID also works on a closed Discussion. A post URL requires
+an open Discussion. Manual URLs, manual comment IDs and relayed comment IDs
+can queue independently, even within the same Discussion.
+
+The [Claude relay](../.github/workflows/claude-discussion.yml) passes a source
+node ID through the run title. Only a successful first run from this repository’s
+default branch can supply an event. The launcher checks the original actor,
+unedited source and live thread before applying the same mention and ownership
+rules. A new comment without a mention can resume a Discussion owned by Claude.
+The shared authorizer retains the write or admin check for human Claude Discussion requests.
+We limit bot requests to verified peers. Reopening alone cannot establish the
+original author as the actor, so leave a new comment. Fork continuations remain
+with the four managed Apps.
+
+Anthropic rejected the [direct `discussion_comment` OIDC exchange](https://github.com/wechaty/wechaty/actions/runs/50576855817)
+even without a permissions request body. A separate [`workflow_run` obtained a Claude App token](https://github.com/wechaty/wechaty/actions/runs/50581054667).
+Silicon checks the original Discussion source before requesting the token
+for that run. Changing the inference runtime alone leaves this GitHub
+authentication step in place.
+
+Retire the relay when direct `discussion` and `discussion_comment` runs
+can authenticate and publish replies as Claude. Verify the author and
+destination of each reply, including follow-ups on Claude-owned threads.
+Compare with the [relayed reply](https://github.com/wechaty/wechaty/actions/runs/50582078960)
+and preserve the same authorization and ownership checks. Replace the
+`workflow_run` subscription and remove the relay in the same change to
+avoid duplicate replies.
 
 ### Verifying permissions
 
