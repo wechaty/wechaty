@@ -1,6 +1,6 @@
 /** Prepares and verifies mandatory AgentFS worktrees without saving or discarding agent data. */
 import { execFileSync } from 'node:child_process'
-import { appendFileSync, existsSync, realpathSync } from 'node:fs'
+import { appendFileSync, existsSync, mkdtempSync, realpathSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
 /** Runs Git with noninteractive authentication and visible diagnostics. */
@@ -8,12 +8,48 @@ function runGit(env: NodeJS.ProcessEnv, cwd: string, ...args: string[]): string 
   return execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'], env: { ...env, GIT_TERMINAL_PROMPT: '0' } }).trim()
 }
 
-/** Fetches AgentFS and safely creates or reuses its sibling worktree; never resets existing data. */
+/**
+ * Read the single AgentFS section at the tip of main, even when the runner
+ * checked out a PR. Read the committed regular file by object ID so neither
+ * a worktree edit nor a later push can change this run's instructions.
+ * Git failures propagate. Missing, empty or ambiguous policy returns undefined.
+ */
+export function readMainPolicy(env = process.env): string | undefined {
+  const workspace = env.GITHUB_WORKSPACE
+  if (!workspace) return
+  const git = (...args: string[]) => runGit(env, workspace, '--no-replace-objects', ...args)
+  git('fetch', '--no-tags', 'origin', 'refs/heads/main:refs/remotes/origin/main')
+  const commit = git('show-ref', '--verify', '--hash', 'refs/remotes/origin/main')
+  const entry = git('ls-tree', commit, '--', 'AGENTS.md')
+  const blob = /^100644 blob ([a-f0-9]+)\tAGENTS\.md$/.exec(entry)?.[1]
+  if (!blob) return
+  // Headings in fenced examples are data. Only a matching fence of at
+  // least the opening length can resume heading detection.
+  const lines: string[] = []
+  let inside = false, fence = ''
+  for (const line of git('cat-file', 'blob', blob).split(/\r?\n/)) {
+    const marker = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(line)
+    if (marker) {
+      if (!fence) fence = marker[1]!
+      else if (marker[1]!.startsWith(fence) && !marker[2]!.trim()) fence = ''
+    } else if (!fence && /^ {0,3}#{1,2}(?:[ \t]|$)/.test(line)) {
+      inside = /^ {0,3}##[ \t]+AgentFS(?:[ \t]+#+)?[ \t]*$/.test(line)
+      if (inside && lines.length) return
+    }
+    if (inside) lines.push(line)
+  }
+  if ((inside && fence) || !lines.slice(1).join('\n').trim()) return
+  console.log('AgentFS instructions from main', commit)
+  return lines.join('\n').trimEnd() + '\n'
+}
+
+/** Capture main's policy separately from the sibling memory worktree.
+ * Publish both paths only after synchronization and validation succeed. */
 export function prepare(env = process.env): void {
   const git = (cwd: string, ...args: string[]) => runGit(env, cwd, ...args)
   const workspace = env.GITHUB_WORKSPACE
   const envFile = env.GITHUB_ENV
-  if (!workspace || !envFile) throw new Error('Runner environment unavailable')
+  if (!workspace || !envFile || !env.RUNNER_TEMP) throw new Error('Runner environment unavailable')
   const path = resolve(workspace, '../agentfs')
   git(workspace, 'fetch', 'origin', 'refs/heads/agentfs:refs/remotes/origin/agentfs')
   if (existsSync(path)) {
@@ -35,7 +71,11 @@ export function prepare(env = process.env): void {
       git(workspace, 'worktree', 'add', '-b', 'agentfs', path, 'origin/agentfs')
     }
   }
-  appendFileSync(envFile, 'AGENTFS_PATH=' + path + '\n')
+  const policy = readMainPolicy(env)
+  if (!policy) throw new Error('Missing or unapproved AgentFS instructions')
+  const file = resolve(mkdtempSync(resolve(env.RUNNER_TEMP, 'agentfs-')), 'policy.md')
+  writeFileSync(file, policy, { flag: 'wx', mode: 0o600 })
+  appendFileSync(envFile, 'AGENTFS_PATH=' + path + '\nAGENTFS_POLICY_FILE=' + file + '\n')
 }
 
 /** Rejects dirty, detached or unpublished state; remote advancement alone is acceptable. */

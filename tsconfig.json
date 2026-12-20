@@ -7,12 +7,15 @@
     ]
   },
   "include": [
-    "scripts/**/*.ts"
+    "scripts/**/*.ts",
+    "kdt/**/*.ts"
   ],
   // The release smoke test imports the published packages: scripts/pack-release.sh
   // and scripts/pack-browser-test.sh type-check them against the release tarballs,
   // where the packages have compiled types (here they would need a built dist/).
   "exclude": [
+    // Deno checks its native globals and npm: imports in the Deno job.
+    "scripts/codex-subscription.ts",
     "scripts/fixtures/release-smoke.ts",
     "scripts/fixtures/browser-consumer-smoke.ts"
   ]

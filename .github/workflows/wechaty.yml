@@ -1,0 +1,83 @@
+# Wechaty: Codex CLI on a ChatGPT subscription login (RFC 3448). See .github/actions/silicon/README.md for setup.
+name: Wechatyˢⁱ ⚡
+on:
+  # Include stacked PRs. The job checks out the default branch, never the PR merge ref.
+  pull_request_target:
+    types: [synchronize, ready_for_review]
+  pull_request:
+    types: [opened, reopened, ready_for_review, synchronize]
+  discussion:
+    types: [created, reopened]
+  discussion_comment:
+    types: [created]
+  issues:
+    types: [opened, reopened]
+  issue_comment:
+    types: [created]
+  pull_request_review_comment:
+    types: [created]
+  pull_request_review:
+    types: [submitted]
+  workflow_dispatch:
+    inputs:
+      number:
+        description: Issue or PR number
+        required: true
+        type: string
+      mode:
+        description: Engineering interaction or review
+        type: choice
+        default: interaction
+        options: [interaction, review]
+      task:
+        description: Required interaction task or optional review focus
+        type: string
+permissions:
+  contents: read
+  # The called workflow grants writes only to its failure reporter.
+  discussions: write
+  issues: write
+  pull-requests: write
+# Acquire the assignment slot before minting the short-lived bearer.
+concurrency:
+  group: >-
+    silicon-wechaty-${{ github.repository }}-${{
+      (github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request' ||
+       github.event_name == 'pull_request_target' || github.event.discussion.number ||
+       contains(github.event.issue.labels.*.name, 'silicon:wechaty') ||
+       contains(github.event.comment.body, '@wechaty') || contains(github.event.review.body, '@wechaty') ||
+       (github.event_name == 'issues' && contains(github.event.issue.body, '@wechaty'))) &&
+      (github.event.discussion.number || github.event.issue.number || github.event.pull_request.number || inputs.number) || github.run_id
+    }}-${{ github.event_name == 'pull_request' && 'auto' || 'requested' }}
+  cancel-in-progress: false
+  queue: ${{ github.event_name == 'pull_request' && 'single' || 'max' }}
+jobs:
+  wechaty:
+    if: >-
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event_name == 'discussion' && github.event.action == 'created' && contains(github.event.discussion.body, '@wechaty')) ||
+       (github.event_name == 'discussion' && github.event.action == 'reopened' && github.event.sender.login != 'wechaty[bot]') ||
+       (github.event_name == 'discussion_comment' && github.event.sender.login != 'wechaty[bot]') ||
+       ((github.event_name == 'issue_comment' || (github.event_name == 'issues' && github.event.action == 'reopened')) &&
+        !github.event.issue.pull_request &&
+        github.event.sender.login != 'wechaty[bot]' &&
+        contains(github.event.issue.labels.*.name, 'silicon:wechaty')) ||
+       (github.event_name == 'pull_request_target' &&
+        github.event.pull_request.head.repo.full_name != github.repository &&
+        !github.event.pull_request.draft &&
+        contains(github.event.pull_request.labels.*.name, 'silicon:wechaty')) ||
+       (github.event_name == 'pull_request' &&
+        github.event.pull_request.head.repo.full_name == github.repository &&
+        !github.event.pull_request.draft &&
+        github.event.pull_request.user.login != 'wechaty[bot]' && github.event.sender.login != 'wechaty[bot]') ||
+       (github.event_name != 'pull_request_target' && github.event.sender.login != 'wechaty[bot]' &&
+        (github.event.sender.type == 'User' ||
+         (github.event_name == 'issue_comment' &&
+          contains(fromJSON('["huan[bot]","shipfail[bot]","claude[bot]","zixia[bot]","cursor[bot]","chatgpt-codex-connector[bot]","Copilot"]'), github.event.sender.login))) &&
+        (contains(github.event.comment.body, '@wechaty') || contains(github.event.review.body, '@wechaty') ||
+         (github.event_name == 'issues' && github.event.action == 'opened' && contains(github.event.issue.body, '@wechaty')))))
+    uses: ./.github/workflows/silicon-codex.yml
+    with:
+      slug: wechaty
+    # Preserve the native secret context for environment-scoped, per-attempt handoffs.
+    secrets: inherit

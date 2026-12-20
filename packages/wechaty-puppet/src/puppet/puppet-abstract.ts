@@ -159,6 +159,17 @@ abstract class PuppetImpl extends PuppetSkeleton implements Lifecycle {
 
   readonly #watchdog: WatchdogAgent
   readonly #cache: CacheAgent
+  /**
+   * Counts cache invalidations ({@link onDirty}). A payload fetch stores its
+   * result only if none happened while it ran: a fetch that started before an
+   * invalidation may carry the payload that invalidation retired, and storing
+   * it would refill the cache with stale data for every later reader (for
+   * example a read-back right after a write). Such a fetch still returns its
+   * result to its own caller. One counter for every type and id keeps this
+   * free of per-id state; an unrelated invalidation only costs a concurrent
+   * fetch its caching.
+   */
+  #invalidations = 0
   readonly #cacheCleanCallbackList: (() => void)[] = []
   readonly #loginCleanCallbackList: (() => void)[] = []
   readonly #counter: number
@@ -403,6 +414,7 @@ abstract class PuppetImpl extends PuppetSkeleton implements Lifecycle {
     if (!dirtyFunc || payloadId === undefined) {
       throw new GError(`Unknown or invalid dirty payloadType: ${String(payloadType)} with id: ${String(payloadId)}`, { code: Code.InvalidArgument })
     }
+    this.#invalidations++
     dirtyFunc(payloadId)
   }
 
@@ -968,9 +980,12 @@ abstract class PuppetImpl extends PuppetSkeleton implements Lifecycle {
         return cachedPayload
       }
 
+      const invalidations = this.#invalidations
       const rawPayload = await this.contactRawPayload(contactId)
       const payload    = await this.contactRawPayloadParser(rawPayload)
-      this.#cache.contact.set(contactId, payload)
+      if (invalidations === this.#invalidations) {
+        this.#cache.contact.set(contactId, payload)
+      }
       return payload
     }, admittedSignal)
   }
@@ -1068,16 +1083,21 @@ abstract class PuppetImpl extends PuppetSkeleton implements Lifecycle {
         return memberPayload
       }
 
+      const invalidations = this.#invalidations
       const rawPayload = await this.roomMemberRawPayload(roomId, memberId)
       if (!rawPayload) {
         throw new GError('contact(' + memberId + ') is not in the Room(' + roomId + ')', { code: Code.NotFound })
       }
       const payload = await this.roomMemberRawPayloadParser(rawPayload)
 
-      this.#cache.roomMember.set(roomId, {
-        ...cachedPayload,
-        [memberId]: payload,
-      })
+      // `cachedPayload` was read before the fetch, so after an invalidation
+      // it is stale as well as the fetched member.
+      if (invalidations === this.#invalidations) {
+        this.#cache.roomMember.set(roomId, {
+          ...cachedPayload,
+          [memberId]: payload,
+        })
+      }
       return payload
     }, admittedSignal)
   }
@@ -1214,9 +1234,12 @@ abstract class PuppetImpl extends PuppetSkeleton implements Lifecycle {
         return cachedPayload
       }
 
+      const invalidations = this.#invalidations
       const rawPayload = await this.roomRawPayload(roomId)
       const payload    = await this.roomRawPayloadParser(rawPayload)
-      this.#cache.room.set(roomId, payload)
+      if (invalidations === this.#invalidations) {
+        this.#cache.room.set(roomId, payload)
+      }
       return payload
     }, admittedSignal)
   }
@@ -1284,9 +1307,12 @@ abstract class PuppetImpl extends PuppetSkeleton implements Lifecycle {
         return cachedPayload
       }
 
+      const invalidations = this.#invalidations
       const rawPayload = await this.friendshipRawPayload(friendshipId)
       const payload    = await this.friendshipRawPayloadParser(rawPayload)
-      this.#cache.friendship.set(friendshipId, payload)
+      if (invalidations === this.#invalidations) {
+        this.#cache.friendship.set(friendshipId, payload)
+      }
       return payload
     })
   }
@@ -1342,9 +1368,12 @@ abstract class PuppetImpl extends PuppetSkeleton implements Lifecycle {
         return cachedPayload
       }
 
+      const invalidations = this.#invalidations
       const rawPayload = await this.roomInvitationRawPayload(roomInvitationId)
       const payload    = await this.roomInvitationRawPayloadParser(rawPayload)
-      this.#cache.roomInvitation.set(roomInvitationId, payload)
+      if (invalidations === this.#invalidations) {
+        this.#cache.roomInvitation.set(roomInvitationId, payload)
+      }
       return payload
     }, admittedSignal)
   }
@@ -1400,9 +1429,12 @@ abstract class PuppetImpl extends PuppetSkeleton implements Lifecycle {
         return cachedPayload
       }
 
+      const invalidations = this.#invalidations
       const rawPayload = await this.messageRawPayload(messageId)
       const payload    = await this.messageRawPayloadParser(rawPayload)
-      this.#cache.message.set(messageId, payload)
+      if (invalidations === this.#invalidations) {
+        this.#cache.message.set(messageId, payload)
+      }
       return payload
     }, admittedSignal)
   }
@@ -1559,9 +1591,12 @@ abstract class PuppetImpl extends PuppetSkeleton implements Lifecycle {
         return cachedPayload
       }
 
+      const invalidations = this.#invalidations
       const rawPayload = await this.postRawPayload(postId)
       const payload    = await this.postRawPayloadParser(rawPayload)
-      this.#cache.post.set(postId, payload)
+      if (invalidations === this.#invalidations) {
+        this.#cache.post.set(postId, payload)
+      }
       return payload
     }, admittedSignal)
   }

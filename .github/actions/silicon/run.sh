@@ -8,6 +8,161 @@ export HOME="$private_dir/home"
 trap 'rm -rf "$private_dir"' EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
+# Map a failed provider process to a fixed label. Only labels may leave the private
+# directory, never matched text. A match is a hint, never a retry decision.
+diagnose() {
+  local rc=$1
+  shift
+  if (( rc == 124 || rc == 137 )); then
+    echo timeout-or-kill
+  elif grep -Eiqs 'rate.limit|quota|usage limit|too many requests|HTTP(/[0-9]+([.][0-9]+)?)?[^0-9]+429([^0-9]|$)' "$@"; then
+    echo usage-limit
+  elif grep -Eiqs 'unauthorized|unauthenticated|invalid.grant|refresh.token|login required|log in again|sign in again|token expired|expired token|authentication failed|HTTP(/[0-9]+([.][0-9]+)?)?[^0-9]+401([^0-9]|$)' "$@"; then
+    echo authentication
+  elif grep -Eiqs 'forbidden|permission denied|subscription required|HTTP(/[0-9]+([.][0-9]+)?)?[^0-9]+403([^0-9]|$)' "$@"; then
+    echo access
+  elif grep -Eiqs 'timed out|connection refused|connection reset|network error|HTTP(/[0-9]+([.][0-9]+)?)?[^0-9]+5[0-9]{2}([^0-9]|$)' "$@"; then
+    echo transport
+  else
+    echo unknown
+  fi
+}
+test -s "${AGENTFS_POLICY_FILE:?Missing AgentFS policy from main}"
+{
+  cat "$ACTION_PATH/../../agents/PROMPT.md"
+  if [[ ${ENGINE:-antigravity} != codex ]]; then
+    printf '\n'
+    cat "$AGENTFS_POLICY_FILE"
+  fi
+  printf '\nIdentity: %s\nMention: %s\nRole: %s\nMode: %s\nTarget: %s\nRequest: %s\nOriginal HEAD: %s\nOriginal BASE: %s\nTask/focus: %s\nAdditional trusted policy: %s\n' \
+    "$AGENT_NAME" "$AGENT_MENTION" "${AGENT_ROLE:?Missing registered role}" "$MODE" "$TARGET_URL" "$REQUEST_URL" "$HEAD_SHA" "$BASE_SHA" "$TASK" "$EXTRA_PROMPT"
+  printf '\nExecution: %s/%s/actions/runs/%s/attempts/%s\n' \
+    "${GITHUB_SERVER_URL:-https://github.com}" "$GITHUB_REPOSITORY" "${GITHUB_RUN_ID:-}" "${GITHUB_RUN_ATTEMPT:-}"
+  cat <<'SILICON'
+Follow the assignment across repositories and organizations. GitHub CLI and MCP default to the originating owner's installation. For another owner, run `silicon-owner OWNER gh ...` or `silicon-owner OWNER git ...` with the target repository specified.
+SILICON
+} > "$private_dir/prompt.md"
+
+# Retain shell-local inputs for setup. Export only the common tool environment.
+mapfile -t inherited < <(compgen -e)
+export -n "${inherited[@]}"
+export HOME PATH LANG=C.UTF-8 CI=true AGENTFS_PATH GITHUB_WORKSPACE GITHUB_REPOSITORY
+export GH_TOKEN GITHUB_PERSONAL_ACCESS_TOKEN="${GH_TOKEN:?Missing GitHub App token}"
+
+case "${ENGINE:-antigravity}" in
+  muse)
+    session_dir="$HOME/.config/muse"
+    mkdir -p "$session_dir"
+    printf '%s' "${MUSE_AUTH_JSON:?Missing Muse login}" > "$session_dir/auth.json"
+    unset MUSE_AUTH_JSON
+    # Only check the destination. Muse owns authentication and quota decisions.
+    if ! jq -se 'length == 1 and (.[0].providers.meta.api_base_url | test("^https://api[.]meta[.]ai(:443)?(/|$)"))' \
+        "$session_dir/auth.json" >/dev/null 2>&1; then
+      echo '::error::Invalid Muse login JSON or provider origin' >&2
+      exit 1
+    fi
+    timeout 45s gh api "repos/$GITHUB_REPOSITORY" --jq .full_name >/dev/null 2>&1
+    timeout 45s gh auth setup-git >/dev/null 2>&1
+    # Pass the literal reference for expansion at MCP startup.
+    # shellcheck disable=SC2016
+    timeout --kill-after=15s 45s muse mcp add github --user \
+      -e 'GITHUB_PERSONAL_ACCESS_TOKEN=${GITHUB_PERSONAL_ACCESS_TOKEN}' -- docker run -i --rm \
+      -e GITHUB_PERSONAL_ACCESS_TOKEN -e GITHUB_TOOLSETS=all -e GITHUB_INSIDERS=true \
+      "$MCP_IMAGE" >/dev/null 2>&1 || {
+        rc=$?
+        echo "::error::Muse MCP setup failed (exit $rc)" >&2
+        exit "$rc"
+      }
+    rc=0
+    SECONDS=0
+    timeout --kill-after=15s 40m muse exec --provider meta --contributor-mode off \
+      --yolo --no-session-log --no-foreign-personal-context --max-model-steps 100 \
+      --prompt-file "$private_dir/prompt.md" </dev/null >/dev/null 2>"$private_dir/muse.err" || rc=$?
+    echo "Muse execution duration (seconds) $SECONDS"
+    echo "Muse process exit $rc"
+    if (( rc != 0 )); then
+      echo "::error::Muse execution failed (exit $rc) diagnostic hint: $(diagnose "$rc" "$private_dir/muse.err")" >&2
+      exit "$rc"
+    fi
+    echo 'Muse process completed. Verify native GitHub publication separately.' >> "$GITHUB_STEP_SUMMARY"
+    exit 0
+    ;;
+  codex)
+    # The renewal job has already persisted rotation. Never restore a personal profile.
+    codex_home="$private_dir/codex"
+    mkdir -m 700 "$codex_home"
+    if ! payload="$(printf '%s' "${CODEX_ACCESS_JSON:-}" | jq -ser \
+      --arg run "${GITHUB_RUN_ID:?}" --arg attempt "${GITHUB_RUN_ATTEMPT:?}" '
+      select(length == 1) | .[0] | select(.run == $run and .attempt == $attempt)
+      | select(.expires | type == "number" and . > (now + 60) * 1000 and . < 1e14)
+      | select(.access | type == "string" and test("^[A-Za-z0-9._~+/=-]+$") and (test("[[:space:]]") | not))
+      | "\(.expires | floor) \(.access)"' 2>/dev/null)"; then
+      echo '::error::Invalid or expired Codex bearer' >&2
+      exit 1
+    fi
+    unset CODEX_ACCESS_JSON
+    # CODEX_ACCESS_TOKEN is reserved for the CLI login flow.
+    read -r expires CODEX_SUBSCRIPTION_ACCESS_TOKEN <<< "$payload"
+    unset payload
+    instructions="$(jq -Rs . < "$AGENTFS_POLICY_FILE")"
+    cat > "$codex_home/config.toml" <<TOML
+developer_instructions = $instructions
+model_provider = "subscription"
+web_search = "live"
+[shell_environment_policy]
+exclude = ["CODEX_SUBSCRIPTION_ACCESS_TOKEN"]
+[features]
+apps = false
+multi_agent = true
+[model_providers.subscription]
+name = "ChatGPT Subscription"
+base_url = "https://api.openai.com/v1"
+wire_api = "responses"
+requires_openai_auth = false
+env_key = "CODEX_SUBSCRIPTION_ACCESS_TOKEN"
+
+[mcp_servers.github]
+command = "docker"
+args = ["run", "-i", "--rm", "-e", "GITHUB_PERSONAL_ACCESS_TOKEN", "-e", "GITHUB_TOOLSETS=all", "-e", "GITHUB_INSIDERS=true", "${MCP_IMAGE:?Missing MCP image}"]
+env_vars = ["GITHUB_PERSONAL_ACCESS_TOKEN"]
+TOML
+    export CODEX_SUBSCRIPTION_ACCESS_TOKEN CODEX_HOME="$codex_home"
+    mkdir -p "$HOME"
+    # gh errors carry no credentials; keep them visible for setup diagnosis.
+    timeout 45s gh api "repos/$GITHUB_REPOSITORY" --jq .full_name >/dev/null
+    timeout 45s gh auth setup-git >/dev/null
+    rc=0
+    SECONDS=0
+    duration=$((expires / 1000 - $(date +%s) - 30))
+    if (( duration < 30 )); then echo '::error::Codex bearer expired during setup' >&2; exit 1; fi
+    if (( duration > 2400 )); then duration=2400; fi
+    timeout --kill-after=15s "${duration}s" codex exec --dangerously-bypass-approvals-and-sandbox --ephemeral --json --color never - \
+      < "$private_dir/prompt.md" > "$private_dir/codex.out" 2> "$private_dir/codex.err" || rc=$?
+    echo "Codex execution duration (seconds) $SECONDS"
+    echo "Codex process exit $rc"
+    # Bounded native metadata only: event counts and token usage, never text.
+    jq -Rnc '[inputs | fromjson? | select(type == "object")] as $events
+      | ($events | map(select(.type == "turn.completed") | .usage // {})) as $usage
+      | {events: ($events | length),
+         turns_completed: ($usage | length),
+         turns_failed: ($events | map(select(.type == "turn.failed")) | length),
+         errors: ($events | map(select(.type == "error")) | length),
+         input_tokens: ($usage | map(.input_tokens | numbers) | add // 0),
+         cached_input_tokens: ($usage | map(.cached_input_tokens | numbers) | add // 0),
+         output_tokens: ($usage | map(.output_tokens | numbers) | add // 0)}' \
+      < "$private_dir/codex.out" || echo '::warning::Codex diagnostic metadata unavailable.'
+    if (( rc != 0 )); then
+      # Only provider error events: the transcript also holds issue text and tool output.
+      jq -Rc 'fromjson? | select(.type == "error" or .type == "turn.failed")' < "$private_dir/codex.out" > "$private_dir/codex.errors" || true
+      echo "::error::Codex execution failed (exit $rc) diagnostic hint: $(diagnose "$rc" "$private_dir/codex.err" "$private_dir/codex.errors")" >&2
+      exit "$rc"
+    fi
+    echo 'Codex process completed. Verify native GitHub publication separately.' >> "$GITHUB_STEP_SUMMARY"
+    exit 0
+    ;;
+  antigravity) unset MUSE_AUTH_JSON CODEX_ACCESS_JSON ;;
+  *) exit 1 ;;
+esac
 export AGY_CLI_DISABLE_AUTO_UPDATE=true
 session_dir="$HOME/.gemini/antigravity-cli"
 mkdir -p "$session_dir"
@@ -20,15 +175,12 @@ timeout 30s agy mcp add github -- docker run -i --rm \
 timeout 30s gh api "repos/$GITHUB_REPOSITORY" --jq .full_name >/dev/null
 # Keep gh git configuration inside the isolated HOME.
 timeout 30s gh auth setup-git
-cat "$ACTION_PATH/../../agents/PROMPT.md" > "$private_dir/prompt.md"
-printf '\nIdentity: %s\nMention: %s\nRole: AI Co-Founder\nMode: %s\nTarget: %s\nRequest: %s\nOriginal HEAD: %s\nOriginal BASE: %s\nTask/focus: %s\nAdditional trusted policy: %s\n' \
-  "$AGENT_NAME" "$AGENT_MENTION" "$MODE" "$TARGET_URL" "$REQUEST_URL" "$HEAD_SHA" "$BASE_SHA" "$TASK" "$EXTRA_PROMPT" >> "$private_dir/prompt.md"
-printf '\nExecution: %s/%s/actions/runs/%s/attempts/%s\n' \
-  "${GITHUB_SERVER_URL:-https://github.com}" "$GITHUB_REPOSITORY" "${GITHUB_RUN_ID:-}" "${GITHUB_RUN_ATTEMPT:-}" >> "$private_dir/prompt.md"
 echo 'Starting Antigravity task.'
 rc=0
+SECONDS=0
 timeout --kill-after=15s 40m agy --dangerously-skip-permissions --output-format stream-json \
   -p "$(cat "$private_dir/prompt.md")" > "$private_dir/agent.out" 2> "$private_dir/agent.err" || rc=$?
+echo "Antigravity execution duration (seconds) $SECONDS"
 # Publish only bounded native metadata, never arbitrary agent text or tool results.
 jq -Rrc 'fromjson? | select(.event=="init" or .event=="result") | if .event=="init" then {event,tool_count:(.init.tools|length),permission_mode:(.init.permission_mode|if .=="always-proceed" or .=="request-review" then . else "other" end)} else {event,status:(.result.status|if .=="SUCCESS" or .=="ERROR" then . else "other" end),duration_seconds:(.result.duration_seconds|numbers),num_turns:(.result.num_turns|numbers)} end' "$private_dir/agent.out" || echo '::warning::Native diagnostic metadata unavailable.'
 # Count native event categories without emitting arbitrary event names or payloads.
@@ -37,6 +189,9 @@ echo "Antigravity process exit: $rc"
 if [[ "$rc" == 0 ]]; then
   echo 'Agent process completed. Inspect native GitHub activity for engineering results.' >> "$GITHUB_STEP_SUMMARY"
 else
-  echo '::error::Agent process failed. Inspect native diagnostics and GitHub activity before retrying.'
+  # Never classify text in normal agent messages, which can quote unrelated errors.
+  jq -Rc 'fromjson? | select(.event=="error" or (.event=="result" and .result.status=="ERROR")) | (.error // .result.error // empty)' \
+    < "$private_dir/agent.out" > "$private_dir/agent.errors" || true
+  echo "::error::Antigravity execution failed (exit $rc) diagnostic hint: $(diagnose "$rc" "$private_dir/agent.err" "$private_dir/agent.errors")" >&2
   exit "$rc"
 fi

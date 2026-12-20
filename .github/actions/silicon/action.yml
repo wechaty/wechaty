@@ -5,17 +5,25 @@ inputs:
     description: Repository GitHub App client ID
     required: true
   app-private-key:
-    description: App key used only by the token action, never the agent
+    description: App key used only during token setup
     required: true
+  engine:
+    description: antigravity, muse or codex
+    default: antigravity
   antigravity-auth:
-    description: Ephemeral subscription authentication JSON
-    required: true
+    description: Subscription login for Antigravity only
+  muse-auth:
+    description: Subscription device login for Muse only
+  codex-access:
+    description: Short-lived subscription bearer for this Codex run only
   agent-name:
     description: Agent identity
     default: Huanˢⁱ ⚡
   mention:
     description: Request mention (consumer event prefilters must agree)
     default: '@huan'
+  eyes:
+    description: Reaction ID already verified by admission before renewal
   prompt:
     description: Additional trusted task policy
 runs:
@@ -24,6 +32,7 @@ runs:
     - id: context
       uses: actions/github-script@v8
       env:
+        ENGINE: ${{ inputs.engine }}
         INPUT_NUMBER: ${{ github.event.inputs.number }}
         INPUT_TASK: ${{ github.event.inputs.task }}
         INPUT_MODE: ${{ github.event.inputs.mode }}
@@ -31,6 +40,7 @@ runs:
         ACTION_PATH: ${{ github.action_path }}
       with:
         script: |
+          if (!['antigravity', 'muse', 'codex'].includes(process.env.ENGINE)) throw new Error('Unsupported engine')
           const { pathToFileURL } = await import('node:url')
           const { authorize } = await import(pathToFileURL(`${process.env.ACTION_PATH}/../../agents/authorize.ts`).href)
           await authorize({ github, context, core, env: process.env })
@@ -42,21 +52,41 @@ runs:
         client-id: ${{ inputs.app-client-id }}
         private-key: ${{ inputs.app-private-key }}
         owner: ${{ github.repository_owner }}
-        repositories: ${{ github.event.repository.name }}
-        # Inherit all installation grants for this repository on every authorized run.
+        # Owner alone selects the complete source installation for every trigger.
+    - name: Verify the issuing App before handing off its token
+      # Like authorize.ts, the trusted registry uses native TypeScript stripping in github-script v8 (Node 24).
+      id: identity
+      if: steps.context.outputs.authorized == 'true'
+      uses: actions/github-script@v8
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+        CLIENT_ID: ${{ inputs.app-client-id }}
+        ENGINE: ${{ inputs.engine }}
+        SLUG: ${{ steps.app-token.outputs.app-slug }}
+        MENTION: ${{ inputs.mention }}
+        AGENT_NAME: ${{ inputs.agent-name }}
+      with:
+        script: |
+          const { pathToFileURL } = await import('node:url')
+          const { resolveAgent } = await import(pathToFileURL(process.env.ACTION_PATH + '/../../agents/registry.ts').href)
+          const agent = resolveAgent(process.env)
+          core.setOutput('name', agent.name)
+          core.setOutput('role', agent.role)
     - name: Acknowledge authorized request 👀
-      if: steps.context.outputs.authorized == 'true' && (github.event_name == 'issue_comment' || github.event_name == 'pull_request_review_comment' || github.event_name == 'issues' || github.event_name == 'pull_request')
+      id: ack
+      if: steps.context.outputs.authorized == 'true' && inputs.eyes == '' && (github.event_name == 'discussion' || github.event_name == 'discussion_comment' || github.event_name == 'issue_comment' || github.event_name == 'pull_request_review_comment' || github.event_name == 'issues' || github.event_name == 'pull_request' || github.event_name == 'pull_request_target')
       continue-on-error: true
       uses: actions/github-script@v8
       env:
         ACTION_PATH: ${{ github.action_path }}
+        APP_SLUG: ${{ steps.app-token.outputs.app-slug }}
       with:
         github-token: ${{ steps.app-token.outputs.token }}
         script: |
           const { pathToFileURL } = await import('node:url')
-          const { reactionRoute } = await import(pathToFileURL(`${process.env.ACTION_PATH}/../../agents/acknowledge.ts`).href)
-          const route = reactionRoute(context.eventName, context.payload)
-          if (route) await github.request('POST /repos/{owner}/{repo}' + route, { ...context.repo, content: 'eyes' })
+          const { acknowledge } = await import(pathToFileURL(`${process.env.ACTION_PATH}/../../agents/acknowledge.ts`).href)
+          const id = await acknowledge(github, context, process.env.APP_SLUG)
+          if (id) core.setOutput('eyes', String(id))
     - uses: actions/setup-node@v5
       if: steps.context.outputs.authorized == 'true'
       with:
@@ -71,6 +101,7 @@ runs:
       shell: bash
       env:
         ACTION_PATH: ${{ github.action_path }}
+        ENGINE: ${{ inputs.engine }}
       run: bash "$ACTION_PATH/prepare.sh"
     - name: Prepare mandatory AgentFS worktree
       if: steps.context.outputs.authorized == 'true'
@@ -81,6 +112,20 @@ runs:
       run: |
         echo "AGENTFS_TRUSTED_SHA=$(git -C "$GITHUB_WORKSPACE" rev-parse HEAD)" >> "$GITHUB_ENV"
         node "$ACTION_PATH/../../agents/agentfs.ts" prepare
+    - name: Prepare other App installations
+      id: installations
+      if: steps.context.outputs.authorized == 'true'
+      uses: actions/github-script@v8
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+        CLIENT_ID: ${{ inputs.app-client-id }}
+        APP_KEY: ${{ inputs.app-private-key }}
+        SOURCE_INSTALLATION: ${{ steps.app-token.outputs.installation-id }}
+      with:
+        script: |
+          const { pathToFileURL } = await import('node:url')
+          const { prepare } = await import(pathToFileURL(process.env.ACTION_PATH + '/installations.ts').href)
+          await prepare(core)
     - name: Run agent
       id: agent
       if: steps.context.outputs.authorized == 'true'
@@ -89,8 +134,12 @@ runs:
         ACTION_PATH: ${{ github.action_path }}
         GH_TOKEN: ${{ steps.app-token.outputs.token }}
         GITHUB_PERSONAL_ACCESS_TOKEN: ${{ steps.app-token.outputs.token }}
+        ENGINE: ${{ inputs.engine }}
+        MUSE_AUTH_JSON: ${{ inputs.muse-auth }}
         ANTIGRAVITY_AUTH_JSON: ${{ inputs.antigravity-auth }}
-        AGENT_NAME: ${{ inputs.agent-name }}
+        CODEX_ACCESS_JSON: ${{ inputs.codex-access }}
+        AGENT_NAME: ${{ steps.identity.outputs.name }}
+        AGENT_ROLE: ${{ steps.identity.outputs.role }}
         AGENT_MENTION: ${{ inputs.mention }}
         EXTRA_PROMPT: ${{ inputs.prompt }}
         TARGET_URL: ${{ steps.context.outputs.target_url }}
@@ -101,6 +150,14 @@ runs:
         BASE_SHA: ${{ steps.context.outputs.base }}
         MCP_IMAGE: ${{ steps.prepare.outputs.mcp-image }}
       run: bash "$ACTION_PATH/run.sh"
+    - name: Revoke other installation tokens
+      if: ${{ always() && steps.installations.outputs.directory != '' }}
+      shell: bash
+      env:
+        TOKEN_DIR: ${{ steps.installations.outputs.directory }}
+      run: |
+        git --no-replace-objects -C "$GITHUB_WORKSPACE" show "$AGENTFS_TRUSTED_SHA:.github/actions/silicon/installations.ts" > "$RUNNER_TEMP/revoke.ts"
+        node --input-type=module -e 'import { pathToFileURL } from "node:url"; const { revoke } = await import(pathToFileURL(process.argv[1]).href); await revoke(process.env.TOKEN_DIR)' "$RUNNER_TEMP/revoke.ts"
     - name: Verify AgentFS persistence
       if: ${{ !cancelled() && steps.agentfs.outcome == 'success' }}
       id: agentfs-verify
@@ -111,24 +168,30 @@ runs:
         git -C "$GITHUB_WORKSPACE" show "$AGENTFS_TRUSTED_SHA:.github/agents/agentfs.ts" > "$RUNNER_TEMP/agentfs-verify.ts"
         node "$RUNNER_TEMP/agentfs-verify.ts" verify
     - name: Report unsuccessful agent execution
-      if: failure() && steps.context.outputs.authorized == 'true' && steps.app-token.outcome == 'success'
+      if: failure() && steps.context.outputs.authorized == 'true' && steps.app-token.outcome == 'success' && steps.identity.outcome == 'success'
       continue-on-error: true
       uses: actions/github-script@v8
       env:
-        ACTION_PATH: ${{ github.action_path }}
-        AGENT_NAME: ${{ inputs.agent-name }}
+        AGENT_NAME: ${{ steps.identity.outputs.name }}
+        EYES: ${{ inputs.eyes || steps.ack.outputs.eyes }}
+        APP_SLUG: ${{ steps.app-token.outputs.app-slug }}
         FAILURE_STAGE: ${{ steps.agentfs-verify.outcome == 'failure' && 'persistence' || steps.agent.outcome == 'failure' && 'execution' || 'setup' }}
         TARGET_URL: ${{ steps.context.outputs.target_url }}
       with:
         github-token: ${{ steps.app-token.outputs.token }}
         script: |
-          const { pathToFileURL } = await import('node:url')
-          const { failureNotice } = await import(pathToFileURL(`${process.env.ACTION_PATH}/../../agents/failure.ts`).href)
-          const target = new URL(process.env.TARGET_URL)
-          const prefix = '/' + context.repo.owner + '/' + context.repo.repo + '/'
-          if (target.origin !== 'https://github.com' || !target.pathname.startsWith(prefix)) throw new Error('Invalid failure target')
-          const match = /^(?:issues|pull)\/(\d+)$/.exec(target.pathname.slice(prefix.length))
-          if (!match) throw new Error('Invalid failure target')
+          const { stripTypeScriptTypes } = await import('node:module')
+          const loadTrusted = async (path) => {
+            const { data } = await github.rest.repos.getContent({ ...context.repo, path, ref: context.payload.repository.default_branch })
+            if (data.type !== 'file' || data.encoding !== 'base64') throw new Error(`Trusted helper unavailable: ${path}`)
+            const js = stripTypeScriptTypes(Buffer.from(data.content, 'base64').toString('utf8'))
+            return import('data:text/javascript;base64,' + Buffer.from(js).toString('base64'))
+          }
+          const { failureNotice, failureTarget, publishFailure } = await loadTrusted('.github/agents/failure.ts')
+          const number = failureTarget(context, process.env.TARGET_URL)
           const execution = `https://github.com/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}/attempts/${process.env.GITHUB_RUN_ATTEMPT}`
           const body = failureNotice(process.env.AGENT_NAME, process.env.FAILURE_STAGE, execution)
-          await github.rest.issues.createComment({ ...context.repo, issue_number: Number(match[1]), body })
+          const published = await publishFailure(github, context, number, body, process.env.APP_SLUG + '[bot]')
+          if (!process.env.EYES || !published) return
+          const { removeAcknowledgment } = await loadTrusted('.github/agents/acknowledge.ts')
+          await removeAcknowledgment(github, context, process.env.EYES).catch(() => core.warning('Unable to remove startup reaction'))

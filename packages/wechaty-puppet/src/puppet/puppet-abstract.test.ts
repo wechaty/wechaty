@@ -551,6 +551,44 @@ test('validations, dirty cache invalidation, and helpers', async _t => {
   assert.equal(PUPPET.Puppet.valid({}), false)
 })
 
+test('a payload fetch that an invalidation overtakes never refills the cache with its stale result', async t => {
+  const puppet = new PuppetTest()
+  const Dirty = PUPPET.types.Dirty
+  const cases = [
+    { cache: 'contact', fetch: () => puppet.contactPayload('id'), raw: 'contactRawPayload', type: Dirty.Contact },
+    { cache: 'friendship', fetch: () => puppet.friendshipPayload('id'), raw: 'friendshipRawPayload', type: Dirty.Friendship },
+    { cache: 'message', fetch: () => puppet.messagePayload('id'), raw: 'messageRawPayload', type: Dirty.Message },
+    { cache: 'post', fetch: () => puppet.postPayload('id'), raw: 'postRawPayload', type: Dirty.Post },
+    { cache: 'room', fetch: () => puppet.roomPayload('id'), raw: 'roomRawPayload', type: Dirty.Room },
+    { cache: 'roomMember', fetch: () => puppet.roomMemberPayload('id', 'member'), raw: 'roomMemberRawPayload', type: Dirty.RoomMember },
+  ] as const
+
+  for (const { cache, fetch, raw, type } of cases) {
+    // The first raw fetch is held until released, as a slow backend would.
+    const original = (puppet as any)[raw].bind(puppet)
+    let release = () => {}
+    const held = new Promise<void>(resolve => { release = resolve })
+    let calls = 0
+    const rawMock = t.mock.method(puppet as any, raw, async (...args: unknown[]) => {
+      if (++calls === 1) { await held }
+      return original(...args)
+    })
+    try {
+      const overtaken = fetch()
+      // A write lands and invalidates the entry while that fetch is in flight.
+      puppet.onDirty({ payloadId: 'id', payloadType: type })
+      release()
+      assert.ok(await overtaken, `${cache}: the overtaken fetch still answers its own caller`)
+      assert.equal((puppet.cache as any)[cache].get('id'), undefined, `${cache}: but it leaves the invalidated entry empty`)
+
+      await fetch()
+      assert.ok((puppet.cache as any)[cache].get('id'), `${cache}: a fetch that starts after the invalidation caches as before`)
+    } finally {
+      rawMock.mock.restore()
+    }
+  }
+})
+
 test('sayablePayload() and messageSend() conversions', async _t => {
   const puppet = new PuppetTest()
 

@@ -1,14 +1,15 @@
 /** Tests the shared failure notice contract without credentials or network access.
- * Runtime adapters own publication and authentication; this suite covers formatting and safe links. */
+ * Covers formatting, safe links and native publication routes. */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { failureNotice, workflowRestrictionNotice } from './failure.ts'
+import { failureNotice, failureTarget, publishFailure, workflowRestrictionNotice } from './failure.ts'
 
 const execution = 'https://github.com/wechaty/wechaty/actions/runs/123/attempts/1'
 test('failure notice identifies the configured agent, stage and status', () => {
   for (const [identity, stage, heading] of [
     ['Claude', 'execution', '**Claude — Execution failed ⚠️**'],
     ['Huanˢⁱ ⚡', 'setup', '**Huanˢⁱ ⚡ — Execution failed ⚠️**'],
+    ['ShipFailˢⁱ ⚡', 'persistence', '**ShipFailˢⁱ ⚡ — Execution failed ⚠️**'],
   ] as const) {
     const notice = failureNotice(identity, stage, execution)
     assert.ok(notice.startsWith(heading))
@@ -46,4 +47,51 @@ test('persistence failure is explicitly identified', () => {
   assert.ok(notice.includes('Failure stage: persistence'))
   assert.ok(notice.includes('Status: Incomplete'))
   assert.ok(notice.includes(execution))
+})
+
+test('failure notice rejects invalid stage or publisher at runtime', () => {
+  assert.throws(() => failureNotice('Claude', 'unknown' as never, execution), /Invalid failure stage/)
+  assert.throws(() => failureNotice('Claude', 'execution', execution, 'other' as never), /Invalid failure publisher/)
+})
+
+test('Discussion failures stay in the source thread and verify the returned author', async () => {
+  const context = { eventName: 'discussion_comment', payload: {
+    discussion: { number: 7, node_id: 'D' }, comment: { node_id: 'C' },
+  } }
+  let type = 'Bot'
+  const github = { graphql: async (query, variables) => {
+    if (variables.id) return { node: { id: 'C', replyTo: { id: 'parent' }, discussion: { id: 'D' } } }
+    assert.match(query, /addDiscussionComment/)
+    assert.deepEqual(variables.input, { discussionId: 'D', body: 'notice', replyToId: 'parent' })
+    return { addDiscussionComment: { comment: { body: 'notice', author: { __typename: type, login: 'huan' } } } }
+  } }
+  assert.equal(await publishFailure(github, context, 7, 'notice', 'huan[bot]'), true)
+  assert.equal(await publishFailure(github, context, 7, 'notice', 'wechaty[bot]'), false)
+  type = 'User'
+  assert.equal(await publishFailure(github, context, 7, 'notice', 'huan[bot]'), false)
+  assert.equal(await publishFailure(github, context, 8, 'notice', 'huan[bot]'), false)
+})
+
+test('issue failures retain the REST route', async () => {
+  const github = { rest: { issues: { createComment: async params => {
+    assert.equal(params.issue_number, 7)
+    return { data: { body: params.body, user: { login: 'huan[bot]' } } }
+  } } } }
+  assert.equal(await publishFailure(github, { eventName: 'issue_comment' }, 7, 'notice', 'huan[bot]'), true)
+})
+
+test('the action accepts repository and organization Discussion links only for its event target', () => {
+  const context = { repo: { owner: 'wechaty', repo: 'wechaty' }, eventName: 'discussion_comment',
+    payload: { discussion: { number: 2840 } } }
+  const org = 'https://github.com/orgs/wechaty/discussions/2840'
+  const repo = 'https://github.com/wechaty/wechaty'
+  assert.equal(failureTarget(context, org), 2840)
+  assert.equal(failureTarget(context, repo + '/discussions/2840'), 2840)
+  for (const url of [org + '1', org.replace('wechaty', 'other'), repo + '/issues/2840', org.replace('github.com', 'example.org')]) {
+    assert.throws(() => failureTarget(context, url), /Invalid failure target/)
+  }
+  context.eventName = 'issue_comment'
+  assert.throws(() => failureTarget(context, org), /Invalid failure target/)
+  assert.equal(failureTarget(context, repo + '/issues/7'), 7)
+  assert.equal(failureTarget(context, repo + '/pull/8'), 8)
 })

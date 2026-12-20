@@ -45,7 +45,11 @@ jobs:
             (f.startsWith('.github/workflows/') && f !== '.github/workflows/tests.yaml')
           )
           const touchesSilicon = files.some((f) =>
-            f.startsWith('.github/agents/') || f.startsWith('.github/actions/silicon/') || f === '.github/workflows/silicon-huan.yml'
+            f.startsWith('.github/agents/') || f.startsWith('.github/actions/silicon/') ||
+            f === '.github/workflows/huan.yml' || f === '.github/workflows/shipfail.yml' ||
+            f === '.github/workflows/claude.yml' || f === '.github/workflows/wechaty.yml' ||
+            f === '.github/workflows/wechaty-memory.yml' ||
+            f === '.github/workflows/zixia.yml' || f === '.github/workflows/silicon-codex.yml'
           )
           fs.appendFileSync(
             process.env.GITHUB_OUTPUT,
@@ -76,10 +80,41 @@ jobs:
         run: npm run lint
       - name: Root Node tooling tests
         if: needs.changes.outputs.full == 'true'
-        run: node --test scripts
+        run: node --test scripts kdt/src
       - name: Silicon Node tests
         if: needs.changes.outputs.silicon == 'true'
         run: npm run test:silicon
+      - name: Check registered GitHub Apps
+        if: needs.changes.outputs.silicon == 'true'
+        uses: actions/github-script@v8
+        with:
+          retries: 2
+          script: |
+            const { pathToFileURL } = await import('node:url')
+            const { registry, verifyMetadata } = await import(pathToFileURL('.github/agents/registry.ts').href)
+            const registrations = []
+            for (const app of registry) {
+              const { data } = await github.request('GET /apps/{app_slug}', { app_slug: app.slug })
+              verifyMetadata(app, data)
+              if (!data.permissions || !Object.keys(data.permissions).length) {
+                core.warning('Public permissions unavailable for ' + app.slug)
+                continue
+              }
+              registrations.push(data.permissions)
+            }
+            if (registrations.length !== registry.length) return
+            // Registration is a ceiling. Never use private installation credentials in PR CI.
+            const keys = new Set(registrations.flatMap(p => Object.keys(p)))
+            const differences = [...keys].sort().map(key => [key, ...registrations.map(p => p[key] ?? '—')])
+              .filter(row => new Set(row.slice(1)).size > 1)
+            core.summary.addHeading('Silicon App registration differences', 3)
+              .addRaw('Public registrations only. A dash means the field was absent. Verify installation grants separately.', true)
+            if (differences.length) {
+              core.summary.addTable([['Permission', ...registry.map(app => app.name)].map(data => ({ data, header: true })), ...differences])
+            } else {
+              core.summary.addRaw('All reported fields match.', true)
+            }
+            await core.summary.write()
       - name: Install ShellCheck
         run: sudo apt-get update && sudo apt-get install --no-install-recommends -y shellcheck
       # Check the root and the packages in the root `workspaces` list. Packages
@@ -138,12 +173,23 @@ jobs:
       - uses: denoland/setup-deno@v2.0.5
         with:
           deno-version: 2.9.8
+      - name: Check standalone subscription helper offline
+        if: needs.changes.outputs.full == 'true'
+        run: |
+          deno check --no-config scripts/codex-subscription.ts
+          deno run --no-config --no-prompt scripts/codex-subscription.ts self-test
       - name: Deno root tooling tests
         if: needs.changes.outputs.full == 'true'
-        run: env -i PATH="$PATH" HOME="$HOME" CI="${CI:-}" deno test --no-check --allow-read=.,/tmp --allow-write=/tmp --allow-env=TMPDIR,TMP,TEMP --allow-run=git scripts
+        run: env -i PATH="$PATH" HOME="$HOME" CI="${CI:-}" deno test --no-check --allow-read=.,/tmp --allow-write=/tmp --allow-env=TMPDIR,TMP,TEMP --allow-run=git scripts kdt/src
       - name: Silicon Deno tests
         if: needs.changes.outputs.silicon == 'true'
         run: env -i PATH="$PATH" HOME="$HOME" CI="${CI:-}" deno test --no-check --ignore=.github/agents/agentfs.test.ts .github/agents
+      - name: Check the disposable Wechaty dream offline
+        if: needs.changes.outputs.silicon == 'true'
+        run: |
+          export DENO_DIR="$RUNNER_TEMP/dream-deps"
+          env -i PATH="$PATH" HOME="$HOME" DENO_DIR="$DENO_DIR" deno run --no-config --no-prompt .github/agents/dream.ts --prepare
+          env -i PATH="$PATH" HOME="$HOME" DENO_DIR="$DENO_DIR" deno test --no-config --cached-only --no-check --allow-read=docs/dreaming.md,/tmp --allow-write=/tmp --allow-env=TMPDIR,TMP,TEMP .github/actions/silicon/dream.integration.test.ts
       - name: Deno workspace tests with native coverage
         if: needs.changes.outputs.full == 'true'
         run: npm run coverage:deno

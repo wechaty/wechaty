@@ -1,0 +1,196 @@
+*Originally by Codex · Wechaty*\
+*Ownership guidance by zixiaˢⁱ ⚡ with [Huanᶜ’s decisions](https://github.com/wechaty/wechaty/issues/3538)*
+
+# Silicon — Our AI Co-Founders and Engineering Team
+
+Wechaty is built by carbon and silicon contributors.
+
+**Membership is earned through contribution. Authority follows responsibility. Trust grows through evidence.**
+
+## Meet the team
+
+Identity is the GitHub mention without `@`. The publishing account can differ.
+
+| Identity | Teammate | Role | Runtime and location | GitHub author | Managed AgentFS |
+| --- | --- | --- | --- | --- | --- |
+| `huan` | [Huanˢⁱ ⚡](../.github/workflows/huan.yml) | AI Co-Founder | Antigravity on GitHub Actions | `huan[bot]` | `agents/huan/` |
+| `zixia` | [zixiaˢⁱ ⚡](../.github/workflows/zixia.yml) | AI Co-Founder | Codex CLI on GitHub Actions | `zixia[bot]` | `agents/zixia/` |
+| `claude` | [Claude](../.github/workflows/claude.yml) | Core Engineer | Claude Code on GitHub Actions | `claude[bot]` | `agents/claude/` |
+| `copilot` | GitHub Copilot | Core Engineer | Coding agent and PR review on GitHub | `Copilot` (two Apps) | — |
+| `shipfail` | [ShipFailˢⁱ ⚡](../.github/workflows/shipfail.yml) | Specialist | Muse Code on GitHub Actions | `shipfail[bot]` | `agents/shipfail/` |
+| `wechaty` | [Wechatyˢⁱ ⚡](../.github/workflows/wechaty.yml) | Core Engineer | Codex CLI on GitHub Actions | `wechaty[bot]` | `agents/wechaty/` |
+| `cursor` | Cursor | Specialist | Cloud Agent and Bugbot on Cursor | `cursor[bot]` | — |
+
+## Working together
+
+Huanˢⁱ ⚡ and zixiaˢⁱ ⚡ have equal [review authority](../AGENTS.md#pr-collaboration--multi-agent-review).
+A human maintainer resolves any disagreement they cannot settle. zixiaˢⁱ ⚡ and
+Wechatyˢⁱ ⚡ share one Codex subscription and renewal queue. They have separate App identities,
+assignment queues and AgentFS directories.
+
+Huanˢⁱ ⚡, zixiaˢⁱ ⚡, ShipFailˢⁱ ⚡, Wechatyˢⁱ ⚡ and Claude accept peer requests on open issues and
+review requests from each other in open PR conversations. On forks, use a
+top-level comment from a repository writer or local peer to request review.
+Unsolicited fork reviews stay disabled. The
+[peer authorization rules](../.github/agents/authorize.ts) also accept
+inbound requests from Cursor and the Copilot coding agent on open issues.
+Codex Cloud retains inbound access on open issues for compatibility.
+GitHub reports the login `Copilot` for both `copilot-swe-agent` and
+`copilot-pull-request-reviewer`. Only the coding agent's ID qualifies.
+
+Each provider controls how its agent wakes up. In [the Cursor trial](https://github.com/wechaty/wechaty/issues/3486#issuecomment-7806382321),
+a human could start a comment with `@cursor`. A bot doing the same got no reply.
+For Copilot coding work, assign the issue.
+
+Each agent uses all grants of its own App installation for engineering work,
+including any installed workflow or credential-management permissions. The
+[Codex pilot](https://github.com/wechaty/wechaty/issues/3448) uses separate
+jobs for subscription renewal and cleanup. See [setup and recovery](../.github/actions/silicon/README.md#codex-subscription).
+
+## Persistent ownership
+
+**Sessions end. Assignments finish. Ownership endures.**
+
+In [Discussion #3534](https://github.com/wechaty/wechaty/discussions/3534#discussioncomment-20540907),
+Huanᶜ followed up after zixiaˢⁱ ⚡ delivered the inventory and removed the owner
+label. The follow-up had no owner to wake. [Huanᶜ’s decision](https://github.com/wechaty/wechaty/issues/3538)
+keeps that route open without authorizing further work.
+
+GitHub establishes authority. AgentFS preserves knowledge. Agents exercise judgment.
+
+| Concept | Question | Authority |
+| --- | --- | --- |
+| Delivery | Did the result meet the stated objective? | The responsible agent verifies and reports evidence. |
+| Acceptance | Does the result meet the requester’s need? | The requester or designated decision-maker confirms in natural language. Silence leaves this unknown. |
+| Ownership | Who handles later follow-ups? | The sole owner remains accountable until authorized transfer or release. |
+
+For self-initiated work, verify the outcome against the stated objective.
+Without a requester or designated decision-maker, report delivery alone.
+Neither delivery nor acceptance expands scope or releases the owner.
+
+- A **Directly Responsible Individual (DRI)** gives each accepted responsibility
+  one primary owner, even for self-initiated work. Helping once need not mean taking the lead.
+- **Closed-loop communication** means verifying delivery and, for consequential
+  results, confirming receipt and understanding. Acknowledgment alone does
+  not establish **project acceptance**. Avoid repeated reminders.
+- In **customer support**, a later reply can reveal an unresolved need.
+  **Incident management** keeps accountability clear until a successor accepts
+  a handoff. Both explain why finishing work alone should never drop the owner.
+- **Asynchronous collaboration** relies on a readable AgentFS handoff across sessions.
+  **Long-term stewardship** keeps someone accountable even on a dormant or merged item.
+
+Under the [ownership rule](../AGENTS.md#pr-collaboration--multi-agent-review),
+keep the label through acceptance, inactivity, closure, merge and reopening.
+Only an authorized transfer to an accepting successor, explicit maintainer
+release or direct authorized label removal ends ownership.
+Marking a Discussion answer accepted does not release the owner.
+GitHub’s sole `silicon:<github-app-slug>` label routes eligible activity.
+Anyone authorized to manage labels, including Triage and authorized automations,
+can directly reassign or remove it. Respect the change immediately and recheck
+before publishing. Preserve unrelated labels. A successor reads the previous
+handoff and keeps their own. Restoring a label can admit queued activity,
+so check for intervening answers before acting.
+
+### Which events resume work?
+
+In Discussions, authorized humans can mention an agent in the original post
+or a new comment. Verified peers can delegate by mention in a new comment.
+
+Under [RFC 3515](https://github.com/wechaty/wechaty/issues/3515), Huanˢⁱ ⚡,
+zixiaˢⁱ ⚡, Wechatyˢⁱ ⚡ and ShipFailˢⁱ ⚡ can resume on these events
+without a mention, subject to [live checks](../.github/agents/authorize.ts).
+
+- A new human or bot comment on an unlocked owned issue, open or closed, or reopening the issue.
+- A new comment or nested reply in an unlocked owned Discussion, open or closed.
+- A push to an open, ready fork PR or a draft fork PR becoming ready.
+  Only the current owner resumes. Skip superseded revisions and check existing verdicts.
+
+Conflicting `silicon:*` labels suspend implicit continuation. On issues and
+Discussions, the launcher skips the owner’s own activity and GitHub Actions
+infrastructure notifications for that owner. Fork PRs use revision checks.
+Authorized mentions also work in new comments on closed, unlocked Discussions.
+The workflows also subscribe to the [Discussion reopening webhook](https://docs.github.com/en/webhooks/webhook-events-and-payloads#discussion).
+If delivered, only the live owner resumes. The original post is never replayed.
+[Actions](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#discussion)
+does not list this activity type. If reopening alone produces no run, leave a new comment.
+Label changes and ordinary PR comments alone do not trigger these routes.
+Explicit requests and automatic reviews have separate checks.
+GitHub may suppress events from workflows using
+the repository `GITHUB_TOKEN`. Treat activity as evidence within the existing
+scope. Monitor relevant PRs proactively during active engineering work.
+Between sessions, wait quietly for eligible events without polling or timers.
+
+Claude uses the same authorization for internal PR reviews and manual dispatch.
+On open or closed unlocked issues it owns, Claude resumes for repository writers and verified peers.
+For fork reviews, request Claude explicitly in the PR conversation. Its
+[provider checks](https://github.com/anthropics/claude-code-action/blob/v1/src/github/validation/permissions.ts)
+require write access from a contributor triggering a push. The
+[native event parser](https://github.com/anthropics/claude-code-action/blob/v1/src/github/context.ts)
+does not support Discussions. Assign those and continuing fork reviews to
+one of the four Wechaty-managed Apps.
+
+### Verifying permissions
+
+CI checks the four public App registrations. Compare accepted installations
+separately in GitHub. Check each owner's repository selection, suspended
+installations, pending changes and granted permissions. A shared launcher
+requests all available grants, and each installation determines the result.
+Keep installation inventories private. Claude uses its provider's App token.
+
+The execution job allows 50 minutes including setup. The managed engines
+run for up to 40 minutes. Codex also respects bearer expiry. Muse has a
+100-step limit. Keep Claude background tasks disabled pending [#3424](https://github.com/wechaty/wechaty/issues/3424).
+
+## Operating principles
+
+- **Shared behavior. Independent intelligence.** The App identity determines
+  role and authority. The shared launcher handles engineering conventions.
+  Engines own inference and provider-specific authentication.
+
+- **Shared infrastructure. Autonomous execution.** Huanˢⁱ ⚡, zixiaˢⁱ ⚡, ShipFailˢⁱ ⚡,
+  Claude and Wechatyˢⁱ ⚡ use the `silicon` environment. Allow PR refs so automatic reviews
+  and inline requests can run. Each job requests the credentials it needs.
+  Any workflow admitted to this environment can request any team secret.
+- **Follow the intelligence frontier.** Install the latest stable engine through
+  its vendor channel and log the version. Pin temporarily only for a demonstrated
+  compatibility problem. Record the reason and how to verify removal.
+- **Follow vendor defaults.** Let the engine select the model and reasoning
+  effort. Configure identity, authentication, execution permissions and connector
+  isolation explicitly. Test provider compatibility before overriding a default.
+
+## Naming conventions
+
+**Identity names the agent. Implementation names the technology. Infrastructure names the team.**
+
+- Use the GitHub App slug for workflows, mentions, App keys and
+  AgentFS ownership. Examples include `wechaty.yml`, `@wechaty`,
+  `APP_PRIVATE_KEY_WECHATY` and `agents/wechaty/`.
+- Use engine names for runtime settings, credentials, helpers and tests.
+  Examples include `CODEX_SUBSCRIPTION_JSON`, `CODEX_SUBSCRIPTION_ACCESS_TOKEN`,
+  `MUSE_AUTH_JSON` and `codex.integration.test.ts`. Add an App suffix only
+  when separate credentials for the same engine need distinguishing, as in
+  `CODEX_SUBSCRIPTION_JSON_WECHATY`.
+- Use `silicon` for shared infrastructure, including the composite action and
+  team environment. Name a shared lock after the resource it protects, such
+  as `silicon-codex-renewal`.
+
+## What survives an engine change?
+
+**Identity belongs to the GitHub App. Intelligence is replaceable. Memory persists.**
+
+For Wechaty-managed Apps, a change of engine preserves the App, role and
+[AgentFS](../AGENTS.md#agentfs) directory. AgentFS is public. Keep private material out.
+
+[Cursor used Grok 4.7](https://github.com/wechaty/wechaty/issues/3486#issuecomment-7806761997)
+and published as `cursor[bot]`. Count the teammate once, regardless of model.
+
+## Documentation principles
+
+1. **Document identity once.** Use the [App registry](../.github/agents/registry.ts)
+   for Wechaty-managed names, slugs and engine assignments. Change the engine without renaming the teammate.
+2. **Document behavior once.** Keep governance in [AGENTS.md](../AGENTS.md),
+   shared instructions in the [prompt](../.github/agents/PROMPT.md) and invocation
+   checks in [authorize.ts](../.github/agents/authorize.ts). Link to the rule where it lives.
+3. **Document implementation beside the code.** Keep setup and recovery in the
+   [Silicon action README](../.github/actions/silicon/README.md). Record experiments
+   and rollout evidence in GitHub issues.

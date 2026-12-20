@@ -1,34 +1,55 @@
 name: Claude Agent
 
-# Subscription-backed Claude: human-directed coding and automatic PR reviews.
-# Experimental @claude comment trigger; may overlap with native GitHub Claude.
+# Use the native Claude App. The shared authorizer resolves every supported event.
 on:
+  pull_request:
+    types: [opened, reopened, ready_for_review, synchronize]
   issues:
-    types: [opened]
+    types: [opened, reopened]
   issue_comment:
     types: [created]
   pull_request_review_comment:
     types: [created]
   pull_request_review:
     types: [submitted]
-  pull_request:
-    types: [opened, ready_for_review, reopened, synchronize]
+  workflow_dispatch:
+    inputs:
+      number:
+        description: Issue or PR number
+        required: true
+        type: string
+      mode:
+        description: Engineering interaction or review
+        type: choice
+        default: interaction
+        options: [interaction, review]
+      task:
+        description: Required interaction task or optional review focus
+        type: string
 
 jobs:
-  interactive:
-    # Coarse mention prefilter; exact lexical match and human grants checked before execution.
+  claude:
     if: >-
-      (github.event_name == 'issues' || github.event_name == 'issue_comment' || github.event_name == 'pull_request_review_comment' || github.event_name == 'pull_request_review') &&
-      github.event.sender.type == 'User' &&
-      (github.event.comment.user.type == 'User' || github.event.review.user.type == 'User' || (github.event_name == 'issues' && github.event.issue.user.type == 'User')) &&
-      contains(github.event.comment.body || github.event.review.body || (github.event_name == 'issues' && github.event.issue.body) || '', '@claude')
-    # Serialize human-directed tasks for the same issue/PR.
-    # GitHub queue:max holds up to 100 pending jobs; overflow is canceled.
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'pull_request' &&
+       github.event.pull_request.head.repo.full_name == github.repository &&
+       !github.event.pull_request.draft &&
+       github.event.pull_request.user.login != 'claude[bot]' && github.event.sender.login != 'claude[bot]') ||
+      ((github.event_name == 'issue_comment' || (github.event_name == 'issues' && github.event.action == 'reopened')) &&
+       !github.event.issue.pull_request &&
+       github.event.sender.login != 'claude[bot]' &&
+       contains(github.event.issue.labels.*.name, 'silicon:claude')) ||
+      ((github.event.sender.type == 'User' ||
+        (github.event_name == 'issue_comment' &&
+         contains(fromJSON('["huan[bot]","shipfail[bot]","wechaty[bot]","zixia[bot]","cursor[bot]","chatgpt-codex-connector[bot]","Copilot"]'), github.event.sender.login))) &&
+       (contains(github.event.comment.body, '@claude') || contains(github.event.review.body, '@claude') ||
+        (github.event_name == 'issues' && github.event.action == 'opened' && contains(github.event.issue.body, '@claude'))))
     concurrency:
-      group: claude-interactive-${{ github.repository }}-${{ github.event.issue.number || github.event.pull_request.number }}
-      queue: max
+      group: claude-${{ github.event_name == 'pull_request' && 'review' || 'interactive' }}-${{ github.repository }}-${{ github.event.issue.number || github.event.pull_request.number || inputs.number }}
+      queue: ${{ github.event_name == 'pull_request' && 'single' || 'max' }}
       cancel-in-progress: false
     runs-on: ubuntu-latest
+    environment: silicon
     timeout-minutes: 50
     # Maximum workflow token grants; includes OIDC id-token: write.
     # The separately issued Claude App token has its own permission ceiling.
@@ -40,33 +61,19 @@ jobs:
           ref: ${{ github.event.repository.default_branch }}
           persist-credentials: false
 
-      - name: Authorize exact mention
+      - name: Authorize request or automatic review
         id: context
         uses: actions/github-script@v8
         env:
           MENTION: '@claude'
+          INPUT_NUMBER: ${{ github.event.inputs.number }}
+          INPUT_MODE: ${{ github.event.inputs.mode }}
+          INPUT_TASK: ${{ github.event.inputs.task }}
         with:
           script: |
             const { pathToFileURL } = await import('node:url')
             const { authorize } = await import(pathToFileURL(process.env.GITHUB_WORKSPACE + '/.github/agents/authorize.ts').href)
             await authorize({ github, context, core, env: process.env })
-
-      - name: Reject untrusted PR code
-        id: trusted-pr
-        if: steps.context.outputs.authorized == 'true'
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR_NUMBER: ${{ github.event.pull_request.number || (github.event.issue.pull_request && github.event.issue.number) || '' }}
-        run: |
-          set -euo pipefail
-          if [[ -n "$PR_NUMBER" ]]; then
-            head_repo=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" --jq '.head.repo.full_name')
-            if [[ "$head_repo" != "$GITHUB_REPOSITORY" ]]; then
-              echo '::error::Privileged interactive execution is not permitted on fork PRs.'
-              exit 1
-            fi
-          fi
 
       - name: Resolve acknowledgment target
         id: reaction
@@ -80,10 +87,11 @@ jobs:
             core.setOutput('route', reactionRoute(context.eventName, context.payload) ?? '')
 
       - name: Acknowledge authorized request 👀
-        if: steps.context.outputs.authorized == 'true' && (github.event_name == 'issues' || github.event_name == 'issue_comment' || github.event_name == 'pull_request_review_comment')
+        if: steps.context.outputs.authorized == 'true' && steps.context.outputs.owned_issue != 'true' && (github.event_name == 'pull_request' || github.event_name == 'issues' || github.event_name == 'issue_comment' || github.event_name == 'pull_request_review_comment')
         continue-on-error: true
         shell: bash
         env:
+          GH_TOKEN: ${{ github.token }}
           REACTION_ROUTE: ${{ steps.reaction.outputs.route }}
         run: bash .github/scripts/claude-review-eyes.sh
 
@@ -97,9 +105,11 @@ jobs:
             core.setOutput('policy', await fs.readFile('.github/agents/PROMPT.md', 'utf8'))
 
       - name: Checkout repository
-        if: steps.context.outputs.authorized == 'true'
+        if: steps.context.outputs.authorized == 'true' && (github.event_name == 'pull_request' || (github.event_name != 'workflow_dispatch' && steps.context.outputs.mode == 'interaction'))
         uses: actions/checkout@v5
         with:
+          # Reruns retain the old event SHA. Review the live revision authorized above.
+          ref: ${{ steps.context.outputs.sha }}
           fetch-depth: 0
           persist-credentials: false
 
@@ -134,11 +144,17 @@ jobs:
             const { prepare } = await import('data:text/javascript;base64,' + Buffer.from(js).toString('base64'))
             prepare()
 
-      - name: Claude interactive agent
+      - name: Run Claude
         if: steps.context.outputs.authorized == 'true'
         id: claude
         uses: anthropics/claude-code-action@v1
+        env:
+          # TODO(#3424): Remove after upstream #1500 ships in v1 and background-task smoke tests pass.
+          CLAUDE_CODE_DISABLE_BACKGROUND_TASKS: '1'
         with:
+          # Only explicit PR conversation reviews opt into the provider’s fork path.
+          allow_fork_prs: ${{ github.event_name == 'issue_comment' && steps.context.outputs.mode == 'review' }}
+          allowed_bots: 'copilot-swe-agent[bot],huan[bot],shipfail[bot],wechaty[bot],zixia[bot],cursor[bot],chatgpt-codex-connector[bot],Copilot'
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           show_full_output: true
           # Default App grants already include contents, issues and pull requests.
@@ -149,6 +165,7 @@ jobs:
             discussions: write
             workflows: write
           claude_args: |
+            --append-system-prompt-file "${{ env.AGENTFS_POLICY_FILE }}"
             --mcp-config '{"mcpServers":{"github":{"command":"bash","args":["-c","exec docker run -i --rm -e GITHUB_PERSONAL_ACCESS_TOKEN=\"$GH_TOKEN\" -e GITHUB_TOOLSETS=all -e GITHUB_INSIDERS=true ghcr.io/github/github-mcp-server:latest"]}}}'
             --dangerously-skip-permissions
           prompt: |
@@ -157,7 +174,7 @@ jobs:
             Identity: Claude
             Mention: @claude
             Role: Core Engineer
-            Mode: interaction
+            Mode: ${{ steps.context.outputs.mode }}
             Target: ${{ steps.context.outputs.target_url }}
             Request: ${{ steps.context.outputs.request_url }}
             Original HEAD: ${{ steps.context.outputs.sha }}
@@ -181,156 +198,12 @@ jobs:
             verify()
 
       - name: Report unsuccessful Claude execution
-        if: failure() && steps.context.outputs.authorized == 'true' && steps.trusted-pr.outcome == 'success'
+        if: failure() && steps.context.outputs.authorized == 'true'
         continue-on-error: true
         uses: actions/github-script@v8
         env:
           FAILURE_STAGE: ${{ steps.agentfs-verify.outcome == 'failure' && 'persistence' || steps.claude.outcome == 'failure' && 'execution' || 'setup' }}
-          TARGET_NUMBER: ${{ github.event.issue.number || github.event.pull_request.number }}
-        with:
-          script: |
-            const source = await github.rest.repos.getContent({ ...context.repo, path: '.github/agents/failure.ts', ref: context.payload.repository.default_branch })
-            if (source.data.type !== 'file' || source.data.encoding !== 'base64') throw new Error('Trusted failure formatter unavailable')
-            const { stripTypeScriptTypes } = await import('node:module')
-            const js = stripTypeScriptTypes(Buffer.from(source.data.content, 'base64').toString('utf8'))
-            const { failureNotice } = await import('data:text/javascript;base64,' + Buffer.from(js).toString('base64'))
-            const number = Number(process.env.TARGET_NUMBER)
-            if (!Number.isSafeInteger(number) || number <= 0) throw new Error('Invalid failure target')
-            const execution = `https://github.com/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}/attempts/${process.env.GITHUB_RUN_ATTEMPT}`
-            const body = failureNotice('Claude', process.env.FAILURE_STAGE, execution, 'workflow')
-            await github.rest.issues.createComment({ ...context.repo, issue_number: number, body })
-
-  review:
-    # Single automatic reviewer. Draft PRs wait until ready_for_review.
-    # Never execute a subscription-authenticated review on fork PR code.
-    if: >-
-      github.event_name == 'pull_request' &&
-      github.event.pull_request.head.repo.full_name == github.repository &&
-      github.event.pull_request.draft == false &&
-      (github.event.sender.type != 'Bot' ||
-       contains(fromJSON('["Claude","Codex","claude[bot]","huan[bot]","chatgpt-codex-connector[bot]","Copilot","copilot-pull-request-reviewer[bot]","copilot-swe-agent[bot]","gemini-code-assist[bot]"]'), github.event.sender.login)) &&
-      github.actor != 'dependabot[bot]' &&
-      github.event.pull_request.user.login != 'dependabot[bot]'
-    # Serialize reviews per PR independently of human-directed tasks.
-    # Preserve the running review, replacing obsolete pending reviews.
-    concurrency:
-      group: claude-review-${{ github.repository }}-${{ github.event.pull_request.number }}
-      queue: single
-      cancel-in-progress: false
-    runs-on: ubuntu-latest
-    timeout-minutes: 50
-    # Maximum workflow token grants; includes OIDC id-token: write.
-    # The separately issued Claude App token has its own permission ceiling.
-    permissions: write-all
-    steps:
-      - name: Checkout trusted prompt
-        uses: actions/checkout@v5
-        with:
-          ref: ${{ github.event.repository.default_branch }}
-          persist-credentials: false
-
-      - name: Resolve acknowledgment target
-        id: reaction
-        continue-on-error: true
-        uses: actions/github-script@v8
-        with:
-          script: |
-            const { pathToFileURL } = await import('node:url')
-            const { reactionRoute } = await import(pathToFileURL(process.env.GITHUB_WORKSPACE + '/.github/agents/acknowledge.ts').href)
-            core.setOutput('route', reactionRoute(context.eventName, context.payload) ?? '')
-
-      - name: Acknowledge eligible automatic review 👀
-        continue-on-error: true
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REACTION_ROUTE: ${{ steps.reaction.outputs.route }}
-        run: bash .github/scripts/claude-review-eyes.sh
-
-      - name: Load trusted shared prompt
-        id: prompt
-        uses: actions/github-script@v8
-        with:
-          script: |
-            const fs = await import('node:fs/promises')
-            core.setOutput('policy', await fs.readFile('.github/agents/PROMPT.md', 'utf8'))
-
-      - uses: actions/checkout@v5
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v5
-        with:
-          node-version: '26'
-
-      - name: Pull GitHub MCP server image
-        continue-on-error: true
-        shell: bash
-        run: timeout --kill-after=5s 3m docker pull ghcr.io/github/github-mcp-server:latest >/dev/null
-
-      - name: Prepare mandatory AgentFS worktree
-        id: agentfs
-        uses: actions/github-script@v8
-        with:
-          script: |
-            const source = await github.rest.repos.getContent({ ...context.repo, path: '.github/agents/agentfs.ts', ref: context.payload.repository.default_branch })
-            if (source.data.type !== 'file' || source.data.encoding !== 'base64') throw new Error('Trusted AgentFS helper unavailable')
-            const { stripTypeScriptTypes } = await import('node:module')
-            const js = stripTypeScriptTypes(Buffer.from(source.data.content, 'base64').toString('utf8'))
-            const { prepare } = await import('data:text/javascript;base64,' + Buffer.from(js).toString('base64'))
-            prepare()
-
-      - name: Claude PR review
-        id: claude
-        uses: anthropics/claude-code-action@v1
-        with:
-          allowed_bots: 'Claude,Codex,claude[bot],huan[bot],chatgpt-codex-connector[bot],Copilot,copilot-pull-request-reviewer[bot],copilot-swe-agent[bot],gemini-code-assist[bot]'
-          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          show_full_output: true
-          # Default App grants already include contents, issues and pull requests.
-          # https://github.com/anthropics/claude-code-action/blob/main/docs/configuration.md#additional-permissions-for-cicd-integration
-          additional_permissions: |
-            actions: read
-            checks: read
-            discussions: write
-            workflows: write
-          claude_args: |
-            --mcp-config '{"mcpServers":{"github":{"command":"bash","args":["-c","exec docker run -i --rm -e GITHUB_PERSONAL_ACCESS_TOKEN=\"$GH_TOKEN\" -e GITHUB_TOOLSETS=all -e GITHUB_INSIDERS=true ghcr.io/github/github-mcp-server:latest"]}}}'
-            --dangerously-skip-permissions
-          prompt: |
-            ${{ steps.prompt.outputs.policy }}
-
-            Identity: Claude
-            Mention: @claude
-            Role: Core Engineer
-            Mode: review
-            Target: ${{ github.event.pull_request.html_url }}
-            Original HEAD: ${{ github.event.pull_request.head.sha }}
-            Original BASE: ${{ github.event.pull_request.base.sha }}
-            Execution: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}/attempts/${{ github.run_attempt }}
-
-      - name: Verify AgentFS persistence
-        if: ${{ !cancelled() && steps.agentfs.outcome == 'success' }}
-        id: agentfs-verify
-        uses: actions/github-script@v8
-        with:
-          script: |
-            const source = await github.rest.repos.getContent({ ...context.repo, path: '.github/agents/agentfs.ts', ref: context.payload.repository.default_branch })
-            if (source.data.type !== 'file' || source.data.encoding !== 'base64') throw new Error('Trusted AgentFS helper unavailable')
-            const { stripTypeScriptTypes } = await import('node:module')
-            const js = stripTypeScriptTypes(Buffer.from(source.data.content, 'base64').toString('utf8'))
-            const { verify } = await import('data:text/javascript;base64,' + Buffer.from(js).toString('base64'))
-            verify()
-
-      - name: Report unsuccessful Claude execution
-        if: failure()
-        continue-on-error: true
-        uses: actions/github-script@v8
-        env:
-          FAILURE_STAGE: ${{ steps.agentfs-verify.outcome == 'failure' && 'persistence' || steps.claude.outcome == 'failure' && 'execution' || 'setup' }}
-          TARGET_NUMBER: ${{ github.event.issue.number || github.event.pull_request.number }}
+          TARGET_NUMBER: ${{ steps.context.outputs.number }}
         with:
           script: |
             const source = await github.rest.repos.getContent({ ...context.repo, path: '.github/agents/failure.ts', ref: context.payload.repository.default_branch })
@@ -344,7 +217,7 @@ jobs:
             const body = failureNotice('Claude', process.env.FAILURE_STAGE, execution, 'workflow')
             await github.rest.issues.createComment({ ...context.repo, issue_number: number, body })
       - name: Report workflow validation restriction
-        if: success() && steps.claude.outcome == 'success' && steps.claude.outputs.conclusion != 'success'
+        if: success() && github.event_name == 'pull_request' && steps.claude.outcome == 'success' && steps.claude.outputs.conclusion != 'success'
         continue-on-error: true
         uses: actions/github-script@v8
         with:

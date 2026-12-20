@@ -10,12 +10,13 @@ import { freePort } from '../../tests/fixtures/free-port.ts'
 import { useTempHome } from '../../tests/fixtures/temp-home.ts'
 
 import { PuppetMock } from 'wechaty-puppet-mock'
+import { FileBox } from 'file-box'
 
 import { PuppetService } from './puppet-service.ts'
 import { PuppetServer } from '../mod.ts'
 
 /** Give the client, server, and mock one ordered teardown before deleting their temporary home. */
-function useServiceFixture (t: TestContext, endpoint: string, token: string) {
+function useServiceFixture (t: TestContext, endpoint: string, token: string, options: { callTimeoutMs?: number } = {}) {
   const stops: (() => Promise<void>)[] = []
   useTempHome(t, async () => {
     const errors: unknown[] = []
@@ -32,7 +33,7 @@ function useServiceFixture (t: TestContext, endpoint: string, token: string) {
   stops.push(() => mock.stop())
   const server = new PuppetServer({ endpoint, puppet: mock, token })
   stops.push(() => server.stop())
-  const service = new PuppetService({ endpoint, token })
+  const service = new PuppetService({ endpoint, token, ...options })
   stops.push(() => service.stop())
   return { mock, server, service }
 }
@@ -234,3 +235,49 @@ test('PuppetService.ding() throws FAILED_PRECONDITION before start()', { timeout
   assert.throws(() => service.ding('data'), (e: unknown) => GError.hasCode(e, Code.FailedPrecondition))
 })
 
+test('PuppetService: a call past callTimeoutMs rejects DEADLINE_EXCEEDED, while the event stream and file calls outlive it', { timeout: 10_000 }, async t => {
+  const token = `insecure_${crypto.randomUUID()}`
+  const endpoint = `127.0.0.1:${await freePort()}`
+  const { mock, server, service } = useServiceFixture(t, endpoint, token, { callTimeoutMs: 200 })
+  await server.start()
+  await service.start()
+
+  // The provider never answers until released, as a hung backend would.
+  let release = () => {}
+  mock.messageSendText = () => new Promise(resolve => { release = () => resolve(undefined) })
+  try {
+    const started = Date.now()
+    await assert.rejects(service.messageSendText('room-id', 'hi'), (e: unknown) => GError.hasCode(e, Code.DeadlineExceeded), 'a hung call rejects with DEADLINE_EXCEEDED')
+    assert.ok(Date.now() - started < 5_000, 'at the deadline, not at the test timeout')
+  } finally {
+    release()
+  }
+
+  // A call that carries a file may outlast the deadline: its time follows the file.
+  mock.messageFile = async () => {
+    await new Promise(resolve => setTimeout(resolve, 400))
+    return FileBox.fromBase64(btoa('hello'), 'hello.txt')
+  }
+  assert.equal((await service.messageFile('message-id')).name, 'hello.txt', 'a file call has no call deadline')
+
+  // The stream has now been open far longer than 200 ms and still delivers.
+  await new Promise(resolve => setTimeout(resolve, 300))
+  const dong = new Promise(resolve => service.once('dong', resolve))
+  service.ding('after-deadline')
+  assert.equal(((await dong) as PUPPET.payloads.EventDong).data, 'after-deadline', 'the event stream has no call deadline')
+})
+
+test('PuppetService: callTimeoutMs 0 disables the deadline; a negative, non-finite or overflowing value is refused at construction', { timeout: 10_000 }, async t => {
+  for (const callTimeoutMs of [ -1, Number.NaN, Number.POSITIVE_INFINITY, 2 ** 31 ]) {
+    assert.throws(() => new PuppetService({ callTimeoutMs, token: 'test' }), (e: unknown) => GError.hasCode(e, Code.InvalidArgument), `callTimeoutMs ${callTimeoutMs}`)
+  }
+
+  const token = `insecure_${crypto.randomUUID()}`
+  const endpoint = `127.0.0.1:${await freePort()}`
+  const { mock, server, service } = useServiceFixture(t, endpoint, token, { callTimeoutMs: 0 })
+  await server.start()
+  await service.start()
+  mock.messageSendText = async () => 'message-id'
+  // Connect aborts at once for a deadline of 0; the option maps it to "none".
+  assert.equal(await service.messageSendText('room-id', 'hi'), 'message-id', 'a call succeeds with no deadline')
+})

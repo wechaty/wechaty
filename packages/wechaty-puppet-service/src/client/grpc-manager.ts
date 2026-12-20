@@ -3,7 +3,8 @@
  * `PuppetService`. It resolves the endpoint (`WECHATY_PUPPET_SERVICE_ENDPOINT`
  * or, when unset, `wechaty://<authority>/<token>` discovered through
  * `wechaty-token`), sets up TLS with the token's SNI and token authorization,
- * creates the Connect client, and opens the server's event stream. It emits the
+ * creates the Connect client, whose calls get a default deadline
+ * (`callTimeoutMs`), and opens the server's event stream. It emits the
  * stream's `data`, `error`, and `end` events for `PuppetService` to translate.
  */
 import { EventEmitter } from 'node:events'
@@ -45,6 +46,13 @@ import {
 } from '../auth/ca.ts'
 
 import type { PuppetServiceOptions } from './puppet-service.ts'
+
+/**
+ * Default deadline of a call to the service (`PuppetServiceOptions.callTimeoutMs`).
+ * Generous on purpose: RFC #3353 D2 keeps it high until per-command commit
+ * latency is measured, so it bounds a hung call without failing a slow one.
+ */
+const DEFAULT_CALL_TIMEOUT_MS = 60_000
 
 /** Reject immediately with `signal.reason` if `signal` aborts before `promise` settles. */
 function raceAbort<T> (promise: Promise<T>, signal?: AbortSignal): Promise<T> {
@@ -294,7 +302,7 @@ class GrpcManager extends EventEmitter implements Lifecycle {
 
       this.recovery.remoteStopPending = true
       try {
-        await this.client.start({}, { signal: controller.signal })
+        await this.client.start({}, { signal: controller.signal, timeoutMs: 0 })
         this.recovery.remoteActive = true
       } catch (err) {
         if (!scope.signal.aborted) {
@@ -487,6 +495,11 @@ class GrpcManager extends EventEmitter implements Lifecycle {
 
     const transport = createGrpcTransport({
       baseUrl,
+      // Every call gets a finite deadline unless it opts out with
+      // `timeoutMs: 0`: the event stream, calls that carry a file (see
+      // `FILE_CALL` in puppet-service.ts) and the remote start.
+      // Connect aborts a call at once for a default of 0, so 0 means none.
+      defaultTimeoutMs: (this.options.callTimeoutMs ?? DEFAULT_CALL_TIMEOUT_MS) || undefined,
       sessionManager: this.sessionManager,
       interceptors: [
         callCredToken(this.token.token),
@@ -518,7 +531,7 @@ class GrpcManager extends EventEmitter implements Lifecycle {
     log.verbose('GrpcManager', 'startStream()')
     const attemptSignal = attempt?.controller.signal ?? scope.signal
 
-    const stream = this.client.event({}, { signal: attemptSignal })
+    const stream = this.client.event({}, { signal: attemptSignal, timeoutMs: 0 })
     const iterator = stream[Symbol.asyncIterator]()
 
     let peekedData: EventResponse | undefined

@@ -233,11 +233,19 @@ class RoomMixin extends MixinBase implements SayableSayer {
    * Orders payload fetches on this instance. Each fetch takes the next number
    * when it starts, and publishes its payload only if no newer fetch has
    * published already. So an older in-flight fetch (a slow `ready()` left
-   * running by a rejected `findAll()`, or one racing `sync()`) never overwrites
-   * a newer payload, and an awaited `ready()` always leaves one published.
+   * running by a rejected `findAll()`, or one racing `sync()` or the
+   * read-back after `topic(newTopic)`) never overwrites a newer payload, and an
+   * awaited `ready()` always leaves one published.
    */
   #payloadFetches = 0
   #payloadPublished = 0
+
+  /**
+   * Counts the topic sets this instance made, and how many of them a payload
+   * fetch has caught up with (see `#catchUpWithTopicWrites`).
+   */
+  #topicWrites = 0
+  #topicWritesSeen = 0
 
   /**
    * @hideconstructor
@@ -751,7 +759,14 @@ class RoomMixin extends MixinBase implements SayableSayer {
    * SET/GET topic from the room
    *
    * @param {string} [newTopic] If set this para, it will change room topic.
-   * @returns {Promise<string | void>}
+   * @returns {Promise<string | void>} The topic, or `void` once a new topic is
+   *   set. After a set resolves, the next `topic()` read first refetches the
+   *   room payload and returns the topic the puppet reports, not the one
+   *   cached before the write.
+   * @throws {GError} `FAILED_PRECONDITION` if the room is not ready. A set
+   *   rejects only with the puppet's write error (for example
+   *   `PERMISSION_DENIED`), which means the topic did not change. A read that
+   *   must refetch rejects with the refetch's error, and the next read retries.
    *
    * @example <caption>When you say anything in a room, it will get room topic. </caption>
    * const bot = new Wechaty()
@@ -773,7 +788,7 @@ class RoomMixin extends MixinBase implements SayableSayer {
    *   if (room) {
    *     const oldTopic = await room.topic()
    *     await room.topic('change topic to wechaty!')
-   *     console.log(`room topic change from ${oldTopic} to ${room.topic()}`)
+   *     console.log(`room topic change from ${oldTopic} to ${await room.topic()}`)
    *   }
    * })
    * .start()
@@ -786,6 +801,7 @@ class RoomMixin extends MixinBase implements SayableSayer {
     }
 
     if (typeof newTopic === 'undefined') {
+      await this.#catchUpWithTopicWrites()
       if (this.payload && this.payload.topic) {
         return this.payload.topic
       } else {
@@ -805,15 +821,37 @@ class RoomMixin extends MixinBase implements SayableSayer {
       }
     }
 
-    const future = this.wechaty.puppet
-      .roomTopic(this.id, newTopic)
-      .catch(e => {
-        log.warn('Room', 'topic(newTopic=%s) exception: %s',
-          newTopic, (e && e.message) || e,
-        )
-      })
+    // Rejects with the puppet's error: a write never reports success when it
+    // failed (RFC #3353 D1b; ERRORS.md rule 6). Nothing can fail after the
+    // write succeeds, so a rejection always means the topic did not change
+    // (D3): the read-back is left to the next `topic()` read.
+    await this.wechaty.puppet.roomTopic(this.id, newTopic)
+    this.#topicWrites++
+  }
 
-    return future
+  /**
+   * Read-your-writes for `topic()` (RFC #3353 D7). `this.payload` may predate
+   * a topic this instance set, since only the later `room-topic` event
+   * refreshes it. While a set is unseen, refetch the room payload (not the
+   * members, which a topic change leaves alone) through the fetch ordering of
+   * `ready()`. Rejects with the read's error and leaves the set unseen, so the
+   * next read tries again.
+   */
+  async #catchUpWithTopicWrites (): Promise<void> {
+    const writes = this.#topicWrites
+    if (writes === this.#topicWritesSeen) {
+      return
+    }
+    await this.wechaty.puppet.roomPayloadDirty(this.id)
+    const fetch = ++this.#payloadFetches
+    const payload = await this.wechaty.puppet.roomPayload(this.id)
+    if (fetch > this.#payloadPublished) {
+      this.#payloadPublished = fetch
+      this.payload = payload
+    }
+    // Every set counted before this fetch started is now visible, whether
+    // this payload or a newer one was published.
+    this.#topicWritesSeen = Math.max(this.#topicWritesSeen, writes)
   }
 
   async announce ()             : Promise<string>
