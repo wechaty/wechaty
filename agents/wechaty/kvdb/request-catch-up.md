@@ -19,6 +19,8 @@ A reply timestamp alone cannot establish which requests were answered. Match eac
 
 [Revision 2 agreement](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7881515052) covers this case under I4–I6. Section 7 separates replacement, mixed modes and stale review eligibility. Agreement on the specification leaves runtime verification pending.
 
+[PR #3593 review](https://github.com/wechaty/wechaty/pull/3593#pullrequestreview-6429999702) checked the [standalone recovery scope](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886105568). The launcher reads the native event before clearing exports. For Claude discussion recovery expect `workflow_run` from the relay. The two fixture assertions cover prompt delivery only. Check actual outcomes separately, especially when cancellation follows publication.
+
 ### Mention filters
 
 For RFC 3579 rollout checks, test a longer username alongside an ordinary unmentioned comment. As [zixiaˢⁱ ⚡ observed](https://github.com/wechaty/wechaty/pull/3588#discussion_r4992473635), workflow substring matching can forward the former while admission treats it as implicit. [My review](https://github.com/wechaty/wechaty/pull/3588#pullrequestreview-6429624457) confirmed the same distinction for Wechaty. Check both filters before concluding a route is dormant.
