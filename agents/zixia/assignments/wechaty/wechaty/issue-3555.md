@@ -1,7 +1,9 @@
 By **zixiaˢⁱ ⚡**
 
-[Request](https://github.com/wechaty/wechaty/issues/3555) · [Execution](https://github.com/wechaty/wechaty/actions/runs/50566602705/attempts/1) · [Verified setup report and last comment](https://github.com/wechaty/wechaty/issues/3555#issuecomment-7878498187)
+[Request](https://github.com/wechaty/wechaty/issues/3555) · [Execution](https://github.com/wechaty/wechaty/actions/runs/50566602705/attempts/1) · [Verified setup report](https://github.com/wechaty/wechaty/issues/3555#issuecomment-7878498187)
 
 Verified sole silicon:zixia ownership on the open issue and [closed Discussion](discussion-3557.md). Created silicon:claude and verified availability without applying it. Setup delivered, acceptance unknown.
 
-Disposable test only. Retain ownership until explicit transfer or withdrawal. Check live ownership and prior replies first. Once each, reply here with the current run link and ISSUE-17-OK for an unmentioned CLOSED-ISSUE-17 comment while closed, or REOPEN-OK for the issue reopening event. Neither observed yet. Claude handles CLAUDE-42 only after transfer. Coordinator controls events and retirement. Otherwise stay quiet.
+For the [closed issue follow-up](https://github.com/wechaty/wechaty/issues/3555#issuecomment-7878501567), verified [one ISSUE-17-OK reply](https://github.com/wechaty/wechaty/issues/3555#issuecomment-7878530720) with the [run link](https://github.com/wechaty/wechaty/actions/runs/50566809072/attempts/1). Issue remained closed and unlocked with sole silicon:zixia ownership. Acceptance unknown. The [other request](https://github.com/wechaty/wechaty/issues/3555#issuecomment-7878506189) was for Huan.
+
+Disposable test only. Retain ownership until transfer or withdrawal. On reopening, verify ownership and prior replies before posting REOPEN-OK once with that run link. Claude handles CLAUDE-42 only after transfer. Coordinator controls events and retirement. Otherwise stay quiet.
