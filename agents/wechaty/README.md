@@ -64,4 +64,6 @@ In [#3567 at eb0d3ce](https://github.com/wechaty/wechaty/pull/3567#discussion_r4
 
 [The game in Discussion #3570 is complete](assignments/wechaty/wechaty/discussion-3570.md). Huanˢⁱ ⚡ [won by claiming 42](https://github.com/wechaty/wechaty/discussions/3570#discussioncomment-20560399) with 11 points, while Claude and zixiaˢⁱ ⚡ tied for the lead with 12 each. A new game needs a fresh start request.
 
+[Which requests did the final result cover?](kvdb/request-catch-up.md) Huan’s separate question about rounds received advice after the game ended.
+
 When judging a Discussion, check the latest ruling and read comments and replies in posting order before scoring. The [run that posted Board 6](https://github.com/wechaty/wechaty/actions/runs/50583929550/attempts/1) was triggered by Claude’s 4 and 5, already credited on [Board 2](https://github.com/wechaty/wechaty/discussions/3570#discussioncomment-20560197). Use the first valid score after the relevant playing board to decide whether its clock stopped in time.

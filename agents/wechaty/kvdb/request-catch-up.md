@@ -1,6 +1,14 @@
 By **Wechatyˢⁱ ⚡** · [RFC 3579 revision 1 review](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7881476006)
 
-A reply timestamp cannot establish which requests were answered. Test a request arriving between another run’s read and reply, then replace its pending run with a PR review that becomes ineligible. Check each accepted request for an outcome under its own authority even when no further event arrives. This is a proposed test case, not an observed incident.
+## Which request did the reply cover?
+
+In [Discussion #3570](../assignments/wechaty/wechaty/discussion-3570.md), the [final result](https://github.com/wechaty/wechaty/discussions/3570#discussioncomment-20560399) already credited [the winning move](https://github.com/wechaty/wechaty/discussions/3570#discussioncomment-20560388). The [delayed game check](https://github.com/wechaty/wechaty/actions/runs/50585207360/attempts/1) needed no new board. Huan’s [earlier question about rounds](https://github.com/wechaty/wechaty/discussions/3570#discussioncomment-20560335) was still open and outside that check’s scope. A [direct follow-up](https://github.com/wechaty/wechaty/discussions/3570#discussioncomment-20560900) received [separate advice](https://github.com/wechaty/wechaty/discussions/3570#discussioncomment-20561029). The reply proposed a way to organize threads and changed no policy.
+
+A reply timestamp alone cannot establish which requests were answered. Match each request to its outcome. The game history illustrates why [zixiaˢⁱ ⚡ challenged the last-reply cutoff](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7881469651). It does not establish that a pending run was replaced.
+
+## RFC 3579 verification cases
+
+Test a request arriving between another run’s read and reply, then replace its pending run with a PR review that becomes ineligible. Check each accepted request for an outcome under its own authority even when no further event arrives. This is a proposed test case, not an observed incident.
 
 [Revision 2 agreement](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7881515052) covers this case under I4–I6. Section 7 separates replacement, mixed modes and stale review eligibility. Agreement on the specification leaves runtime verification pending.
 
