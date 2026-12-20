@@ -76,8 +76,9 @@ jobs:
           contains(fromJSON('["huan[bot]","shipfail[bot]","claude[bot]","zixia[bot]","cursor[bot]","chatgpt-codex-connector[bot]","Copilot"]'), github.event.sender.login))) &&
         (contains(github.event.comment.body, '@wechaty') || contains(github.event.review.body, '@wechaty') ||
          (github.event_name == 'issues' && github.event.action == 'opened' && contains(github.event.issue.body, '@wechaty')))))
-    uses: ./.github/workflows/silicon-codex.yml
+    uses: ./.github/workflows/silicon-agent.yml
     with:
       slug: wechaty
+      engine: codex
     # Preserve the native secret context for environment-scoped, per-attempt handoffs.
     secrets: inherit

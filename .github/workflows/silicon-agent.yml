@@ -1,12 +1,11 @@
-# One matrix turn. Silicon rechecks the event, registered identity and engine on main.
-name: Silicon dream
+# Callers own events and queues. Silicon checks identity and authority on main.
+name: Silicon agent
 on:
   workflow_call:
     inputs:
       slug: { type: string, required: true }
       engine: { type: string, required: true }
-      name: { type: string, required: true }
-      client: { type: string, required: true }
+      dreaming: { type: boolean, default: false }
 
 permissions:
   contents: read
@@ -18,11 +17,11 @@ jobs:
     uses: ./.github/workflows/silicon-codex.yml
     with:
       slug: ${{ inputs.slug }}
-      dreaming: true
+      dreaming: ${{ inputs.dreaming }}
     secrets: inherit
 
   managed:
-    if: inputs.engine != 'codex' && inputs.engine != 'claude'
+    if: inputs.dreaming && inputs.engine != 'codex' && inputs.engine != 'claude'
     runs-on: ubuntu-latest
     timeout-minutes: 50
     environment: silicon
@@ -31,13 +30,26 @@ jobs:
         with:
           ref: ${{ github.event.repository.default_branch }}
           persist-credentials: false
+      - id: app
+        uses: actions/github-script@v8
+        env:
+          SLUG: ${{ inputs.slug }}
+          ENGINE: ${{ inputs.engine }}
+        with:
+          script: |
+            const { pathToFileURL } = await import('node:url')
+            const { team } = await import(pathToFileURL('.github/agents/registry.ts').href)
+            const app = team.find(a => a.slug === process.env.SLUG && a.engine === process.env.ENGINE)
+            if (!app) return core.setFailed('Unknown Silicon identity or engine')
+            core.setOutput('client', app.client_id)
+            core.setOutput('name', app.name)
       - uses: ./.github/actions/silicon
         with:
-          dreaming: true
+          dreaming: ${{ inputs.dreaming }}
           engine: ${{ inputs.engine }}
-          agent-name: ${{ inputs.name }}
+          agent-name: ${{ steps.app.outputs.name }}
           mention: ${{ format('@{0}', inputs.slug) }}
-          app-client-id: ${{ inputs.client }}
+          app-client-id: ${{ steps.app.outputs.client }}
           app-private-key: ${{ inputs.engine != 'claude' && secrets[format('APP_PRIVATE_KEY_{0}', inputs.slug)] || '' }}
           claude-auth: ${{ inputs.engine == 'claude' && secrets.CLAUDE_CODE_OAUTH_TOKEN || '' }}
           antigravity-auth: ${{ inputs.engine == 'antigravity' && secrets.ANTIGRAVITY_AUTH_JSON || '' }}
@@ -45,7 +57,7 @@ jobs:
 
   # Only native Claude uses the job token to push memory.
   claude:
-    if: inputs.engine == 'claude'
+    if: inputs.dreaming && inputs.engine == 'claude'
     permissions:
       contents: write
     runs-on: ubuntu-latest

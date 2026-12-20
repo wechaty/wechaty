@@ -47,10 +47,9 @@ jobs:
       matrix: ${{ fromJSON(needs.roster.outputs.matrix) }}
     # Ceiling for called workflows. Each runner uses its own narrower grants.
     permissions: { contents: write, issues: write, discussions: write, pull-requests: write }
-    uses: ./.github/workflows/silicon-dream.yml
+    uses: ./.github/workflows/silicon-agent.yml
     with:
       slug: ${{ matrix.slug }}
       engine: ${{ matrix.engine }}
-      name: ${{ matrix.name }}
-      client: ${{ matrix.client_id }}
+      dreaming: true
     secrets: inherit

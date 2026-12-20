@@ -1,4 +1,4 @@
-# Called from an identity workflow after its event filter and per-target queue.
+# Codex owns subscription renewal, execution and cleanup inside the caller’s turn.
 name: Silicon Codex
 on:
   workflow_call:
@@ -32,6 +32,8 @@ jobs:
     runs-on: ubuntu-latest
     environment: silicon
     outputs:
+      number: ${{ steps.context.outputs.number }}
+      mode: ${{ steps.context.outputs.mode }}
       client: ${{ steps.context.outputs.client }}
       name: ${{ steps.context.outputs.name }}
       key: ${{ steps.context.outputs.key }}
