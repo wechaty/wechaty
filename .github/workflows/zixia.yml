@@ -34,21 +34,9 @@ on:
         description: Required interaction task or optional review focus
         type: string
 permissions: {}
-# Acquire the assignment slot before minting the short-lived bearer.
-concurrency:
-  group: >-
-    silicon-zixia-${{ github.repository }}-${{
-      (github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request' ||
-       github.event_name == 'pull_request_target' || github.event.discussion.number ||
-       contains(github.event.issue.labels.*.name, 'silicon:zixia') ||
-       contains(github.event.comment.body, '@zixia') || contains(github.event.review.body, '@zixia') ||
-       (github.event_name == 'issues' && contains(github.event.issue.body, '@zixia'))) &&
-      (github.event.discussion.number || github.event.issue.number || github.event.pull_request.number || inputs.number) || github.run_id
-    }}-${{ github.event_name == 'pull_request' && 'auto' || 'requested' }}
-  cancel-in-progress: false
-  queue: ${{ github.event_name == 'pull_request' && 'single' || 'max' }}
 jobs:
-  zixia:
+  # RFC 3579 I4: filter, authorize and resolve the canonical target before waiting in any queue.
+  admit:
     if: >-
       (github.event_name == 'workflow_dispatch' ||
        (github.event_name == 'pull_request' &&
@@ -59,7 +47,6 @@ jobs:
        (github.event_name == 'discussion' && github.event.action == 'reopened' && github.event.sender.login != 'zixia[bot]') ||
        (github.event_name == 'discussion_comment' && github.event.sender.login != 'zixia[bot]') ||
        ((github.event_name == 'issue_comment' || (github.event_name == 'issues' && github.event.action == 'reopened')) &&
-        !github.event.issue.pull_request &&
         github.event.sender.login != 'zixia[bot]' &&
         contains(github.event.issue.labels.*.name, 'silicon:zixia')) ||
        (github.event_name == 'pull_request_target' &&
@@ -72,6 +59,20 @@ jobs:
           contains(fromJSON('["huan[bot]","wechaty[bot]","shipfail[bot]","claude[bot]","cursor[bot]","chatgpt-codex-connector[bot]","Copilot"]'), github.event.sender.login))) &&
         (contains(github.event.comment.body, '@zixia') || contains(github.event.review.body, '@zixia') ||
          (github.event_name == 'issues' && github.event.action == 'opened' && contains(github.event.issue.body, '@zixia')))))
+    permissions: { contents: read, discussions: read, issues: write, pull-requests: read }
+    uses: ./.github/workflows/silicon-admit.yml
+    with:
+      slug: zixia
+
+  zixia:
+    needs: admit
+    if: needs.admit.outputs.authorized == 'true'
+    # One active turn per agent, target and queue for the whole turn (RFC 3579 revision 8, I2 and I3).
+    # Conversation and automatic review keep only the newest waiting run; manual dispatches all wait.
+    concurrency:
+      group: silicon-zixia-${{ github.repository }}-${{ needs.admit.outputs.number }}-${{ needs.admit.outputs.queue }}
+      cancel-in-progress: false
+      queue: ${{ needs.admit.outputs.queue == 'manual' && 'max' || 'single' }}
     # Call ceiling only. Each reachable runner limits the workflow token.
     permissions: { contents: write, issues: write, discussions: write, pull-requests: write }
     uses: ./.github/workflows/silicon-agent.yml

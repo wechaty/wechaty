@@ -104,10 +104,7 @@ without a mention, subject to [live checks](../.github/agents/authorize.ts).
 - A new comment by a human or a local agent on an unlocked owned issue, open or closed, or reopening the issue.
 - A new comment by a human or a local agent in an owned PR conversation, under
   [RFC 3579](https://github.com/wechaty/wechaty/issues/3579) D3. Same-repository PRs resume on the live head.
-  Fork PRs stay review-only and need an open, ready PR. An explicit mention can still request a draft fork review. The workflows don't yet forward all unmentioned PR
-  conversation comments; that follows with the RFC 3579 queue switch. Their `@<slug>` filters match
-  substrings, so a comment such as `@huan-example` or `user@huan.com` already reaches this route,
-  where the sender guard and live ownership still apply.
+  Fork PRs stay review-only and need an open, ready PR. An explicit mention can still request a draft fork review.
 - A new comment or nested reply in an unlocked owned Discussion, open or closed.
 - A push to an open, ready fork PR or a draft fork PR becoming ready.
   Only the current owner resumes. Skip superseded revisions and check existing verdicts.
@@ -173,12 +170,37 @@ and preserve the same authorization and ownership checks. Replace the
 `workflow_run` subscription and remove the relay in the same change to
 avoid duplicate replies.
 
+### How do agents queue?
+
+Under [RFC 3579](https://github.com/wechaty/wechaty/issues/3579) revision 8, an
+unqueued [admission job](../.github/workflows/silicon-admit.yml) filters,
+authorizes and resolves the target first. A run that won't act never waits.
+Each agent then has three queues per issue, PR or Discussion:
+
+| Queue | Triggers | Waiting runs |
+| --- | --- | --- |
+| Conversation | Mentions, comments, submitted reviews, inline comments, owner continuation | Newest only |
+| Automatic review | PR opened, reopened, ready or pushed; owned fork updates | Newest only |
+| Manual | `workflow_dispatch` | All, in order |
+
+A queue holds one active turn for its whole duration, including Codex
+renewal and cleanup. A newer conversation event replaces the waiting one, so
+**cancelled runs in Actions are expected**. The surviving turn reads the thread
+and handles the replaced requests. A comment never replaces an automatic review,
+and turns from different queues can overlap.
+
+If a turn fails before it catches up and nothing else happens on the thread,
+a request can wait indefinitely; Huanᶜ accepted that trade-off. To nudge the
+agent, leave a new comment that mentions it. To withdraw a request, say so on
+the original thread.
+
 ### Recovering unfinished work
 
 The engineering prompt names the GitHub event in `Trigger`. A manual
-`workflow_dispatch` covers only its selected task or review. On an event, check the
-original post and conversation for unfinished work in the authorized
-assignment. On PRs, read submitted reviews too. A request in a review body
+`workflow_dispatch` covers only its selected task or review. An automatic review
+stays review-only. On other events, check the original post and conversation for
+every unresolved request addressed to the agent, including requests whose runs
+were replaced. On PRs, read submitted reviews too. A request in a review body
 can be absent from both the conversation and inline comments.
 
 For example, a cancelled run may already have published the requested review.

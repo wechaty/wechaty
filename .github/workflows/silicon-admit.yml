@@ -1,0 +1,53 @@
+# RFC 3579 I4: decide, before any queue, whether this event asks this agent to act.
+# Runs the same trusted authorizer as the turn. The turn re-authorizes live, so admission grants nothing.
+name: Silicon admission
+on:
+  workflow_call:
+    inputs:
+      slug: { type: string, required: true }
+    outputs:
+      authorized:
+        value: ${{ jobs.admit.outputs.authorized }}
+      number:
+        description: Canonical issue, PR or discussion number (RFC 3579 I2)
+        value: ${{ jobs.admit.outputs.number }}
+      queue:
+        description: conversation, review or manual (RFC 3579 revision 8, D1 and D2)
+        value: ${{ jobs.admit.outputs.queue }}
+
+permissions:
+  contents: read
+
+jobs:
+  admit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # Read the target. Write only the fixed request feedback that the authorizer posts on a rejected request.
+    permissions: { contents: read, discussions: read, issues: write, pull-requests: read }
+    outputs:
+      authorized: ${{ steps.context.outputs.authorized }}
+      number: ${{ steps.context.outputs.number }}
+      queue: ${{ github.event_name == 'workflow_dispatch' && 'manual' || (github.event_name == 'pull_request' || github.event_name == 'pull_request_target') && 'review' || 'conversation' }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - id: context
+        uses: actions/github-script@v8
+        env:
+          SLUG: ${{ inputs.slug }}
+          INPUT_NUMBER: ${{ github.event.inputs.number }}
+          INPUT_TASK: ${{ github.event.inputs.task }}
+          INPUT_MODE: ${{ github.event.inputs.mode }}
+        with:
+          script: |
+            const { pathToFileURL } = await import('node:url')
+            const { authorize } = await import(pathToFileURL('.github/agents/authorize.ts').href)
+            const { team, identity } = await import(pathToFileURL('.github/agents/registry.ts').href)
+            const entry = team.find(app => app.slug === process.env.SLUG)
+            // A new caller can run on its own PR before the trusted registry contains it.
+            if (!entry && context.eventName === 'pull_request') return core.notice('Skipping until the App is registered on the default branch.')
+            if (!entry) throw new Error('Unknown Silicon App')
+            const app = identity(entry)
+            await authorize({ github, context, core, env: { ...process.env, MENTION: app.mention, ENGINE: app.engine } })

@@ -24,17 +24,15 @@ for (const entry of registry) {
   test(app.slug + ' consumer agrees with its registered App', () => {
     const workflow = load(read('../../workflows/' + app.workflow))
     assert.equal(workflow.name, app.name)
-    const [gate] = Object.values<any>(workflow.jobs)
-    const queue = workflow.concurrency ?? gate.concurrency
-    assert.equal(gate.uses, './.github/workflows/silicon-agent.yml')
-    assert.deepEqual(gate.with, { slug: app.slug, engine: app.engine })
-    assert.equal(gate.secrets, 'inherit')
-    assert.deepEqual(gate.permissions, dreams.jobs.dream.permissions)
+    const { admit: gate, [app.slug]: launcher, ...others } = workflow.jobs
+    assert.deepEqual(others, {})
+    assert.equal(workflow.concurrency, undefined)
+    assertAdmission(gate, launcher, app.slug)
+    assert.equal(launcher.uses, './.github/workflows/silicon-agent.yml')
+    assert.deepEqual(launcher.with, { slug: app.slug, engine: app.engine })
+    assert.equal(launcher.secrets, 'inherit')
+    assert.deepEqual(launcher.permissions, dreams.jobs.dream.permissions)
     assert.equal(turn.on.workflow_call.inputs.dreaming.default, false)
-    assert.ok(queue.group.startsWith('silicon-' + app.slug + '-'))
-    assert.match(queue.group, /github.event.issue.number.*github.event.pull_request.number.*inputs.number/)
-    assert.match(queue.queue, /'pull_request' && 'single' .* 'max'/)
-    assert.equal(queue['cancel-in-progress'], false)
     for (const source of ['comment', 'review', 'issue']) {
       assert.ok(gate.if.includes("contains(github.event." + source + ".body, '" + app.mention + "')"))
     }
@@ -43,17 +41,17 @@ for (const entry of registry) {
     assert.deepEqual(workflow.on.discussion_comment.types, ['created'])
     assert.ok(gate.if.includes("github.event_name == 'discussion_comment'"))
     assert.ok(gate.if.includes("contains(github.event.discussion.body, '" + app.mention + "')"))
-    assert.ok(queue.group.includes('github.event.discussion.number'))
     assert.deepEqual(workflow.permissions, {})
     assert.deepEqual(workflow.on.issues.types, ['opened', 'reopened'])
     assert.deepEqual(workflow.on.issue_comment.types, ['created'])
     const ownership = "contains(github.event.issue.labels.*.name, 'silicon:" + app.slug + "')"
     const condition = gate.if.replace(/\s+/g, ' ')
     assert.ok(condition.includes("github.event_name == 'issue_comment' || (github.event_name == 'issues' && github.event.action == 'reopened')"))
-    assert.ok(condition.includes("!github.event.issue.pull_request && github.event.sender.login != '" + app.bot + "' && " + ownership))
+    // RFC 3579 D3: owner continuation also reaches owned PR conversations; admission checks live ownership.
+    assert.ok(condition.includes("github.event.action == 'reopened')) && github.event.sender.login != '" + app.bot + "' && " + ownership))
+    assert.ok(!condition.includes('!github.event.issue.pull_request'))
     assert.ok(condition.includes("github.event.action == 'opened' && contains(github.event.issue.body"))
     assert.ok(!condition.includes('github.event.issue.state'))
-    if (app.engine === 'codex') assert.ok(queue.group.includes(ownership))
     assert.deepEqual(workflow.on.pull_request, { types: ['opened', 'reopened', 'ready_for_review', 'synchronize'] })
     for (const source of ['pull_request.user', 'sender']) {
       assert.ok(gate.if.includes("github.event." + source + ".login != '" + app.bot + "'"))
@@ -75,6 +73,21 @@ for (const entry of registry) {
   })
 }
 
+/** RFC 3579 revision 8: an unqueued admission job filters, authorizes and resolves the canonical target.
+ * The turn waits in one of three queues per agent and target for its whole duration. */
+function assertAdmission(gate, launcher, slug) {
+  assert.equal(gate.uses, './.github/workflows/silicon-admit.yml')
+  assert.deepEqual(gate.with, { slug })
+  assert.deepEqual(gate.permissions, { contents: 'read', discussions: 'read', issues: 'write', 'pull-requests': 'read' })
+  assert.equal(gate.concurrency, undefined)
+  assert.equal(launcher.needs, 'admit')
+  assert.equal(launcher.if, "needs.admit.outputs.authorized == 'true'")
+  const queue = launcher.concurrency
+  assert.equal(queue.group, 'silicon-' + slug + '-${{ github.repository }}-${{ needs.admit.outputs.number }}-${{ needs.admit.outputs.queue }}')
+  assert.equal(queue.queue, "${{ needs.admit.outputs.queue == 'manual' && 'max' || 'single' }}")
+  assert.equal(queue['cancel-in-progress'], false)
+}
+
 test('only the matching owner can resume a fork in its requested queue', () => {
   assert.equal(load(read('../../workflows/claude.yml')).on.pull_request_target, undefined)
   for (const { slug } of registry) {
@@ -84,12 +97,8 @@ test('only the matching owner can resume a fork in its requested queue', () => {
     const gate = job.if.replace(/\s+/g, ' ')
     assert.match(gate, /github.event_name == 'pull_request_target' && github.event.pull_request.head.repo.full_name != github.repository && !github.event.pull_request.draft && contains/)
     assert.ok(gate.includes("contains(github.event.pull_request.labels.*.name, 'silicon:" + slug + "')"))
-    const queue = workflow.concurrency ?? job.concurrency
-    assert.ok(queue.group.includes('github.event.pull_request.number'))
-    assert.equal(queue['cancel-in-progress'], false)
     assert.ok(gate.includes("github.event_name != 'pull_request_target'"))
-    if (workflow.concurrency) assert.ok(queue.group.includes("github.event_name == 'pull_request_target'"))
-    assert.ok(queue.group.includes("github.event_name == 'pull_request' && 'auto' || 'requested'"))
+    assertAdmission(workflow.jobs.admit, workflow.jobs[slug], slug)
   }
   assert.ok(action.runs.steps.find(step => step.id === 'ack').if.includes("github.event_name == 'pull_request_target'"))
   for (const job of [codex.jobs.admit, codex.jobs.renew, codex.jobs.execute]) {
@@ -286,8 +295,9 @@ test('Claude receives Discussion source IDs only through the unprivileged relay'
   assert.equal(provider.on.discussion, undefined)
   assert.equal(provider.on.discussion_comment, undefined)
   assert.deepEqual(provider.on.workflow_run, { workflows: [relay.name], types: ['completed'] })
-  const { steps, if: gate } = provider.jobs.claude
-  assert.match(gate, /github.event.workflow_run.conclusion == 'success' &&\s+github.event.workflow_run.path == '\.github\/workflows\/claude-discussion.yml'/)
+  const { steps } = provider.jobs.claude
+  assertAdmission(provider.jobs.admit, provider.jobs.claude, 'claude')
+  assert.match(provider.jobs.admit.if, /github.event.workflow_run.conclusion == 'success' &&\s+github.event.workflow_run.path == '\.github\/workflows\/claude-discussion.yml'/)
   assert.equal(steps.at(-1).uses, './.github/actions/silicon')
   assert.equal(action.runs.steps.find(step => step.id === 'ack').env.DISCUSSION_ROUTE, '${{ steps.context.outputs.discussion_route }}')
 })
@@ -334,10 +344,10 @@ test('Claude uses the native Silicon adapter with a separately issued App identi
 for (const app of team.map(identity)) {
   test(app.slug + ' connects dispatch and automatic reviews to the authorized engineering token', async () => {
     const workflow = load(read('../../workflows/' + app.workflow))
-    const [gate] = Object.values<any>(workflow.jobs)
+    const { admit: gate, [app.slug]: launcher } = workflow.jobs
     const shared = app.engine === 'codex'
-    const inputs = { dreaming: turn.on.workflow_call.inputs.dreaming.default, ...gate.with }
-    const [route, ...others] = app.engine === 'claude' ? [gate] : Object.values<any>(turn.jobs)
+    const inputs = { dreaming: turn.on.workflow_call.inputs.dreaming.default, ...launcher.with }
+    const [route, ...others] = app.engine === 'claude' ? [launcher] : Object.values<any>(turn.jobs)
       .filter(job => runInNewContext(job.if, { inputs }))
     assert.ok(route)
     assert.equal(others.length, 0)
@@ -659,4 +669,36 @@ test('scheduled and confirmed dreams require the right engine, event, writer and
   assert.match(steps.find(s => s.env?.FAILURE_STAGE).if, /steps.context.outputs.mode != 'dream'/)
   const lifecycle = ['agentfs', 'agent', 'agentfs-verify']
   assert.deepEqual(steps.map(s => s.id).filter(id => lifecycle.includes(id)), lifecycle)
+})
+
+test('admission classifies the queue by trigger and publishes the canonical target before waiting', async () => {
+  const admission = load(read('../../workflows/silicon-admit.yml'))
+  const { admit } = admission.jobs
+  assert.equal(admit.concurrency, undefined)
+  const queue = admit.outputs.queue.replace(/^\$\{\{|\}\}$/g, '')
+  for (const [event_name, expected] of [['workflow_dispatch', 'manual'], ['pull_request', 'review'], ['pull_request_target', 'review'],
+    ['issue_comment', 'conversation'], ['pull_request_review', 'conversation'], ['pull_request_review_comment', 'conversation'],
+    ['discussion_comment', 'conversation'], ['issues', 'conversation'], ['workflow_run', 'conversation']]) {
+    assert.equal(runInNewContext(queue, { github: { event_name } }), expected, event_name)
+  }
+  const script = admit.steps.find(step => step.id === 'context').with.script
+  const user = { login: 'writer', type: 'User' }
+  for (const app of team.map(identity)) {
+    const output = {}
+    const context = { eventName: 'issue_comment', actor: user.login, runId: 1, repo: { owner: 'org', repo: 'repo' },
+      payload: { sender: user, issue: { number: 7, pull_request: {} },
+        comment: { user, body: app.mention + ' please check', html_url: 'request' } } }
+    const github = { rest: {
+      repos: { getCollaboratorPermissionLevel: () => ({ data: { permission: 'write' } }) },
+      issues: { get: () => ({ data: { number: 7, html_url: 'target', pull_request: {} } }) },
+      pulls: { get: () => ({ data: { number: 7, state: 'open', html_url: 'target', user,
+        head: { sha: 'head', repo: { full_name: 'org/repo' } }, base: { sha: 'base' } } }) },
+    } }
+    await runInNewContext('(async () => {\n' + script + '\n})()', {
+      github, context, core: { notice() {}, setOutput(key, value) { output[key] = value } },
+      process: { env: { SLUG: app.slug, GITHUB_TRIGGERING_ACTOR: user.login, GITHUB_RUN_ATTEMPT: '1' } },
+    }, { importModuleDynamically: constants.USE_MAIN_CONTEXT_DEFAULT_LOADER })
+    assert.equal(output.authorized, 'true', app.slug)
+    assert.equal(output.number, '7', app.slug)
+  }
 })
