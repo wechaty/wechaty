@@ -10,7 +10,7 @@ import { claude, identity, registry, team, resolveAgent, verifyMetadata } from '
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8')
 const action = load(read('action.yml'))
-const codex = load(read('../../workflows/silicon-codex.yml'))
+const codex = load(read('../../workflows/engine-codex.yml'))
 const docs = read('../../../docs/silicon.md')
 
 test('managed App IDs, slugs and clients are unique', () => {
@@ -174,6 +174,7 @@ test('Codex serializes authorized writers and passes only attempt-specific acces
   }
   assert.equal(codex.permissions['pull-requests'], 'read')
   for (const job of [admit, renew, notify, execute, cleanup]) {
+    assert.equal((job.permissions ?? codex.permissions).contents, 'read')
     const prefix = job === admit ? 'steps.context' : 'needs.admit'
     const step = job.steps.find(s => s.uses?.startsWith('actions/create-github-app-token@') || s.id === 'silicon')
     assert.equal(step.with[job === execute ? 'app-private-key' : 'private-key'],
@@ -239,7 +240,7 @@ test('cleanup retries delete the original bearer and tolerate only an absent sec
 })
 
 test('team jobs share silicon and trusted checkouts even for PR refs', () => {
-  for (const file of ['claude', 'silicon-codex', 'silicon-agent']) {
+  for (const file of ['claude', 'engine-codex', 'silicon-agent']) {
     const workflow = load(read('../../workflows/' + file + '.yml'))
     for (const [name, job] of Object.entries<any>(workflow.jobs)) {
       if (job.uses) continue
@@ -263,7 +264,7 @@ test('Claude and Codex workflow changes select Silicon tests while docs alone do
     ${scope.run}
     cat "$GITHUB_OUTPUT"
   `
-  for (const [path, silicon] of [['.github/workflows/claude.yml', 'true'], ['.github/workflows/zixia.yml', 'true'], ['.github/workflows/silicon-codex.yml', 'true'], ['.github/workflows/wechaty-memory.yml', 'true'], ['.github/workflows/silicon-agent.yml', 'true'], ['.github/workflows/claude-discussion.yml', 'true'], ['docs/silicon.md', 'false']]) {
+  for (const [path, silicon] of [['.github/workflows/claude.yml', 'true'], ['.github/workflows/zixia.yml', 'true'], ['.github/workflows/engine-codex.yml', 'true'], ['.github/workflows/wechaty-memory.yml', 'true'], ['.github/workflows/silicon-agent.yml', 'true'], ['.github/workflows/claude-discussion.yml', 'true'], ['docs/silicon.md', 'false']]) {
     const result = execFileSync('bash', ['-c', script], { encoding: 'utf8', env: {
       PATH: process.env.PATH, EVENT_NAME: 'pull_request', GITHUB_REPOSITORY: 'owner/repo', PR_NUMBER: '1', CHANGED_PATH: path,
     } })
@@ -340,7 +341,7 @@ for (const app of team.map(identity)) {
       .filter(job => runInNewContext(job.if, { inputs }))
     assert.ok(route)
     assert.equal(others.length, 0)
-    if (shared) assert.equal(route.uses, './.github/workflows/silicon-codex.yml')
+    if (shared) assert.equal(route.uses, './.github/workflows/engine-codex.yml')
     const job = shared ? codex.jobs.execute : route
     const launch = job.steps.find(step => step.uses === './.github/actions/silicon')
     const permissions = job.permissions ?? workflow.permissions
@@ -552,7 +553,7 @@ test('the shipped matrix routes each registered identity to one launcher with it
     assert.equal(routes.length, 1, app.slug)
     const [job] = routes
     if (app.engine === 'codex') {
-      assert.equal(job.uses, './.github/workflows/silicon-codex.yml')
+      assert.equal(job.uses, './.github/workflows/engine-codex.yml')
       assert.deepEqual(job.with, { slug: '${{ inputs.slug }}', dreaming: '${{ inputs.dreaming }}' })
       assert.deepEqual(job.permissions, { contents: 'read', issues: 'write', discussions: 'write', 'pull-requests': 'write' })
       assert.equal(inputs.slug, app.slug)

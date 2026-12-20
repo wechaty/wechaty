@@ -80,7 +80,7 @@ gh secret list -R wechaty/wechaty --env silicon
 ## Codex subscription
 
 [Wechaty](../../workflows/wechaty.yml) and [zixia](../../workflows/zixia.yml)
-reach [Silicon Codex](../../workflows/silicon-codex.yml) through the [shared launcher](../../workflows/silicon-agent.yml). This local workflow inherits the caller's secret context,
+reach the [Codex engine](../../workflows/engine-codex.yml) through the [shared launcher](../../workflows/silicon-agent.yml). This local workflow inherits the caller's secret context,
 so treat edits to it as privileged. Each job selects `silicon` and passes
 only the required secrets to its steps. The default-branch registry determines
 the App key name. An environment key takes precedence over the repository key.

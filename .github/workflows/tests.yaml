@@ -50,7 +50,7 @@ jobs:
             f === '.github/workflows/claude-discussion.yml' ||
             f === '.github/workflows/claude.yml' || f === '.github/workflows/wechaty.yml' ||
             f === '.github/workflows/wechaty-memory.yml' || f === '.github/workflows/silicon-agent.yml' ||
-            f === '.github/workflows/zixia.yml' || f === '.github/workflows/silicon-codex.yml'
+            f === '.github/workflows/zixia.yml' || f === '.github/workflows/engine-codex.yml'
           )
           fs.appendFileSync(
             process.env.GITHUB_OUTPUT,

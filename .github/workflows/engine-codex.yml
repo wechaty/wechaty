@@ -1,5 +1,5 @@
 # Codex owns subscription renewal, execution and cleanup inside the caller’s turn.
-name: Silicon Codex
+name: Codex engine
 on:
   workflow_call:
     inputs:
