@@ -46,26 +46,37 @@ test('only a live, sole, unedited writer request in the dedicated Discussion qua
   }
 })
 
-for (const scenario of ['success', 'wrong reaction', 'uncertain write', 'wrong author', 'wrong parent', 'revocation failure']) {
+for (const scenario of ['success', 'wrong reaction', 'uncertain write', 'wrong author', 'wrong parent', 'revocation failure',
+  'broker denial', 'graphql denial', 'double failure']) {
   test('native Discussion probe — ' + scenario, async () => {
     const { github, context } = fixture()
-    const core = { getIDToken: async () => 'oidc', setSecret() {}, info() {} }
+    const messages = []
+    const log = message => messages.push(message)
+    const core = { getIDToken: async () => 'oidc', setSecret() {}, info: log, error: log }
     let writes = 0, revoked = false, body = ''
     const bot = 209825114
     const request = async (url, options) => {
       if (url.startsWith('https://api.anthropic.com/')) {
         assert.equal(options.headers.Authorization, 'Bearer oidc')
         assert.deepEqual(JSON.parse(options.body), { permissions: { discussions: 'write' } })
+        if (scenario === 'broker denial') {
+          return Response.json({ error: { details: { error_code: 'invalid_subject' }, message: 'Denied oidc' },
+            extra: 'private' }, { status: 403 })
+        }
         return Response.json({ token: 'app' })
       }
       assert.equal(options.headers.Authorization, 'Bearer app')
       if (url === 'https://api.github.com/installation/token' && options.method === 'DELETE') {
         revoked = true
+        if (scenario === 'double failure') throw Error('cleanup timeout')
         return new Response(null, { status: scenario === 'revocation failure' ? 403 : 204 })
       }
       assert.equal(url, 'https://api.github.com/graphql')
       const { query, variables } = JSON.parse(options.body)
       if (query.includes('addReaction')) {
+        if (scenario === 'graphql denial') {
+          return Response.json({ errors: [{ type: 'FORBIDDEN', message: 'Denied app', extra: 'private' }] })
+        }
         const user = { databaseId: scenario === 'wrong reaction' ? 1 : bot }
         return Response.json({ data: { addReaction: { reaction: { content: 'EYES', user } } } })
       }
@@ -75,7 +86,7 @@ for (const scenario of ['success', 'wrong reaction', 'uncertain write', 'wrong a
         assert.equal(variables.discussion, 'thread')
         body = variables.body
         assert.match(body, /56088/)
-        if (scenario === 'uncertain write') throw Error('timeout')
+        if (scenario === 'uncertain write' || scenario === 'double failure') throw Error('timeout')
         return Response.json({ data: { addDiscussionComment: { comment: { id: 'reply' } } } })
       }
       return Response.json({ data: { node: { id: variables.id, url: 'reply-link', body,
@@ -84,8 +95,14 @@ for (const scenario of ['success', 'wrong reaction', 'uncertain write', 'wrong a
     }
     const result = publish(github, context, core, '56088', request)
     if (scenario === 'success') await result
-    else await assert.rejects(result)
-    assert.equal(writes, scenario === 'wrong reaction' ? 0 : 1)
-    assert.equal(revoked, true)
+    else if (scenario === 'broker denial') await assert.rejects(result, /HTTP 403 invalid_subject Denied \[redacted\]$/)
+    else if (scenario === 'graphql denial') await assert.rejects(result, /FORBIDDEN Denied \[redacted\]$/)
+    else if (scenario === 'double failure') {
+      await assert.rejects(result, /^Error: timeout$/)
+      assert.ok(messages.includes('App token revocation also failed'))
+    } else await assert.rejects(result)
+    if (scenario === 'wrong parent') assert.match(messages.join(' '), /created comment reply/)
+    assert.equal(writes, ['wrong reaction', 'broker denial', 'graphql denial'].includes(scenario) ? 0 : 1)
+    assert.equal(revoked, scenario !== 'broker denial')
   })
 }

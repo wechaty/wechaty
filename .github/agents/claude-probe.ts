@@ -40,7 +40,16 @@ export async function admit(github, context) {
   return { discussion: live.id, parent: source.id }
 }
 
-/** Use the same OIDC exchange as claude-review-eyes.sh. Never retry a mutation of uncertain outcome. */
+// Only selected diagnostic fields, with credentials removed before truncation.
+function diagnostic(fields, secret) {
+  return fields.filter(value => typeof value === 'string').join(' ')
+    .replaceAll(secret, '[redacted]').replace(/[\r\n]/g, ' ').slice(0, 320)
+}
+
+/** Unlike the bodyless eyes exchange, request only discussions:write.
+ * Both the request body and the main-ref OIDC subject (no silicon environment)
+ * can affect broker eligibility independently of the native event type.
+ */
 export async function publish(github, context, core, answer, request = fetch) {
   if (answer !== '56088') throw Error('C1 result missing')
   const { discussion, parent } = await admit(github, context)
@@ -50,7 +59,11 @@ export async function publish(github, context, core, answer, request = fetch) {
     headers: { Authorization: 'Bearer ' + oidc, 'Content-Type': 'application/json' },
     body: JSON.stringify({ permissions: { discussions: 'write' } }),
   })
-  if (!exchange.ok) throw Error('Claude App exchange returned HTTP ' + exchange.status)
+  if (!exchange.ok) {
+    const failure = await exchange.json().catch(() => null)
+    const detail = diagnostic([failure?.error?.details?.error_code, failure?.error?.message ?? failure?.message], oidc)
+    throw Error('Claude App exchange returned HTTP ' + exchange.status + ' ' + detail)
+  }
   const result = await exchange.json()
   const token = result.token ?? result.app_token
   if (!token || typeof token !== 'string') throw Error('Missing App token')
@@ -63,9 +76,13 @@ export async function publish(github, context, core, answer, request = fetch) {
     })
     if (!response.ok) throw Error('GitHub returned HTTP ' + response.status)
     const json = await response.json()
-    if (json.errors?.length || !json.data) throw Error('GitHub GraphQL operation failed')
+    if (json.errors?.length || !json.data) {
+      const detail = diagnostic((json.errors ?? []).flatMap(error => [error.type, error.message]), token)
+      throw Error('GitHub GraphQL operation failed ' + detail)
+    }
     return json.data
   }
+  let failed = false
   try {
     const ack = await graphql(`mutation($parent:ID!) {
       addReaction(input:{subjectId:$parent,content:EYES}) { reaction { content user { databaseId } } }
@@ -75,11 +92,13 @@ export async function publish(github, context, core, answer, request = fetch) {
     core.info('C2 verified the eyes reaction by claude[bot]')
     const body = 'By **Claude** · [Execution](https://github.com/wechaty/wechaty/actions/runs/' + context.runId +
       ')\n\nNative Claude Code returned **' + answer + '**.'
+    core.info('C3 attempting one reply. On failure inspect the thread before retrying. A reply may already exist.')
     const created = await graphql(`mutation($discussion:ID!, $parent:ID!, $body:String!) {
       addDiscussionComment(input:{discussionId:$discussion,replyToId:$parent,body:$body}) { comment { id } }
     }`, { discussion, parent, body })
     const id = created.addDiscussionComment?.comment?.id
     if (!id) throw Error('C3 publication unconfirmed')
+    core.info('C3 created comment ' + id + '. Verifying publication.')
     const { node } = await graphql(`query($id:ID!) {
       node(id:$id) { ... on DiscussionComment {
         id url body discussion { id } replyTo { id } author { ... on Bot { databaseId } }
@@ -90,10 +109,18 @@ export async function publish(github, context, core, answer, request = fetch) {
       throw Error('C3 reply verification failed')
     }
     core.info('C3 verified Claude reply ' + node.url)
+  } catch (error) {
+    failed = true
+    throw error
   } finally {
-    const revoked = await request('https://api.github.com/installation/token', {
-      method: 'DELETE', headers, redirect: 'error', signal: AbortSignal.timeout(15000),
-    })
-    if (!revoked.ok) throw Error('App token revocation failed')
+    try {
+      const revoked = await request('https://api.github.com/installation/token', {
+        method: 'DELETE', headers, redirect: 'error', signal: AbortSignal.timeout(15000),
+      })
+      if (!revoked.ok) throw Error('HTTP ' + revoked.status)
+    } catch {
+      if (!failed) throw Error('App token revocation failed')
+      core.error('App token revocation also failed')
+    }
   }
 }
