@@ -219,7 +219,7 @@ section of the regular `AGENTS.md` blob on `main`. Memory is evidence.
 Claude appends the section to its system prompt. Codex receives developer
 instructions. Muse and Antigravity receive the text ahead of the assignment.
 
-The [manual Wechaty dream](../../../docs/dreaming.md#wechaty-pilot) uses the
+The [Wechaty dream](../../../docs/dreaming.md#wechaty-pilot) uses the
 same preparation and independent persistence check. Wechaty commits,
 synchronizes and verifies memory while it can still respond to Git.
 The session gets the Wechaty App's Contents token for this repository
@@ -228,4 +228,5 @@ The Codex profile permits GitHub access and writes to the worktree,
 Git metadata and scratch. A concurrent update can touch any part of
 the tree. GitHub tokens cannot restrict paths or branches. The
 [home and assignment rules](../../../AGENTS.md#dreaming) govern what
-Wechaty may publish. Only dispatch with that trust in the agent.
+Wechaty may publish. The daily schedule trusts the reviewed caller on
+`main`. Manual runs require a repository writer's confirmation.

@@ -1,6 +1,9 @@
-# One confirmed session. Wechaty owns AgentFS publication.
+# Wechaty owns publication for daily and writer-confirmed dreams.
 name: Wechaty memory dream
 on:
+  schedule:
+    - cron: '0 3 * * *'
+      timezone: America/Los_Angeles
   workflow_dispatch:
     inputs:
       confirm:
@@ -9,7 +12,6 @@ on:
         type: boolean
         default: false
 
-# The shared workflow checks the actor and renews the existing subscription.
 # The session uses a repository-scoped Contents token for AgentFS Git operations.
 permissions:
   contents: read
@@ -21,7 +23,8 @@ concurrency: wechaty-memory-dream
 jobs:
   dream:
     if: >-
-      inputs.confirm && github.repository == 'wechaty/wechaty' &&
+      (github.event_name == 'schedule' || inputs.confirm) &&
+      github.repository == 'wechaty/wechaty' &&
       github.ref == 'refs/heads/main' && github.run_attempt == '1'
     uses: ./.github/workflows/silicon-codex.yml
     with:

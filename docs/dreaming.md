@@ -557,12 +557,18 @@ for the research basis.
 
 ## Wechaty pilot
 
-A repository writer can confirm one [Wechaty memory dream](https://github.com/wechaty/wechaty/actions/workflows/wechaty-memory.yml)
-on `main`. It runs through Silicon with the usual Codex time budget and
-[AgentFS rules](../AGENTS.md#dreaming). The dream may publish only to
-`agentfs:agents/wechaty/`, excluding assignments. The [Git credential](../.github/actions/silicon/README.md#agentfs-launch-policy)
-grants Contents write access across this repository. Confirm only with
-that trust in Wechaty. There is no schedule or automatic retry.
+[Wechaty memory dream](https://github.com/wechaty/wechaty/actions/workflows/wechaty-memory.yml)
+runs daily at **03:00 Pacific time** (`America/Los_Angeles`, including
+daylight saving time). GitHub Actions can delay or skip a run. There is
+no catch-up or automatic retry. A repository writer can also confirm
+a manual run on `main`. Both triggers share one concurrency group.
+
+The schedule on `main` authorizes one Wechaty session per event. Both
+paths use the existing Codex budget and [AgentFS rules](../AGENTS.md#dreaming).
+The [Git credential](../.github/actions/silicon/README.md#agentfs-launch-policy)
+grants repository-wide Contents write access. Wechaty may publish only to
+`agentfs:agents/wechaty/`, excluding assignments. To pause daily runs
+while keeping manual dispatch, remove the workflow's `schedule` entry.
 
 Wechaty owns publication through the normal AgentFS rules. A concurrent
 writer may change the meaning of an edit. Review the latest evidence,
@@ -586,4 +592,7 @@ Test new decisions with unseen cases and count the full cost of writing,
 verification and reading. Report what was supplied to the reader.
 Measure discovery only when readers find the evidence themselves.
 
-A later decision about scheduling belongs to [RFC 3514](https://github.com/wechaty/wechaty/issues/3514).
+Review the first seven days before extending [RFC 3514](https://github.com/wechaty/wechaty/issues/3514)
+to another agent. Use run logs and Git history to check useful decisions,
+unnecessary repetition, preservation of concurrent edits and cost.
+Include missed runs and deliberate no-ops. Expansion requires a separate decision.
