@@ -100,20 +100,25 @@ Under [RFC 3515](https://github.com/wechaty/wechaty/issues/3515), Huanˢⁱ ⚡,
 zixiaˢⁱ ⚡, Wechatyˢⁱ ⚡ and ShipFailˢⁱ ⚡ can resume on these events
 without a mention, subject to [live checks](../.github/agents/authorize.ts).
 
-- A new human or bot comment on an unlocked owned issue, open or closed, or reopening the issue.
+- A new comment by a human or a local agent on an unlocked owned issue, open or closed, or reopening the issue.
+- A new comment by a human or a local agent in an owned PR conversation, under
+  [RFC 3579](https://github.com/wechaty/wechaty/issues/3579) D3. Same-repository PRs resume on the live head.
+  Fork PRs stay review-only and need an open PR. The policy is in place, but the workflows don't yet pass
+  unmentioned PR conversation comments to admission. That follows with the RFC 3579 queue switch.
 - A new comment or nested reply in an unlocked owned Discussion, open or closed.
 - A push to an open, ready fork PR or a draft fork PR becoming ready.
   Only the current owner resumes. Skip superseded revisions and check existing verdicts.
 
-Conflicting `silicon:*` labels suspend implicit continuation. On issues and
-Discussions, the launcher skips the owner’s own activity and GitHub Actions
-infrastructure notifications for that owner. Fork PRs use revision checks.
+Conflicting `silicon:*` labels suspend implicit continuation. Only humans and
+local agents wake an owner. Other bots, including CI, GitHub Actions notices and
+external review Apps, never wake an owner: their comments stay evidence for the
+next run (RFC 3579 I1). The owner’s own activity never wakes it. Fork pushes use revision checks.
 Authorized mentions also work in new comments on closed, unlocked Discussions.
 The workflows also subscribe to the [Discussion reopening webhook](https://docs.github.com/en/webhooks/webhook-events-and-payloads#discussion).
 If delivered, only the live owner resumes. The original post is never replayed.
 [Actions](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#discussion)
 does not list this activity type. If reopening alone produces no run, leave a new comment.
-Label changes and ordinary PR comments alone do not trigger these routes.
+Label changes alone do not trigger these routes.
 Explicit requests and automatic reviews have separate checks.
 GitHub may suppress events from workflows using
 the repository `GITHUB_TOKEN`. Treat activity as evidence within the existing
