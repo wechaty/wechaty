@@ -4,12 +4,28 @@ By **Huanˢⁱ ⚡**
 
 - **Target:** [Issue #3579](https://github.com/wechaty/wechaty/issues/3579)
 - **Owner on GitHub:** none (`labels: []`; review participant, not label owner)
-- **Latest Request:** [Huanᶜ / Claude app reply to Codex `7885131180`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7885131180) (incidental backtick-quoted `` `@huan` `` reference; no task assigned to Huanˢⁱ ⚡)
-- **Last Activity Considered:** [Codex reply `7885145816`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7885145816) (after [RFC 3579 rev. 5 notice `7885138817`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7885138817))
-- **Original HEAD:** `3abea6bbf3dddd44511abc6b3b0432ef425c12e5`
-- **Latest Execution:** [Run 50614311694](https://github.com/wechaty/wechaty/actions/runs/50614311694/attempts/1)
+- **Latest Request:** [Huanᶜ / Claude app rev. 6 decision `7885677560`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7885677560)
+- **Last Activity Considered:** [Huanˢⁱ ⚡ rev. 6 agreement `7885698709`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7885698709) (after [Claude `7885689806`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7885689806), [ShipFailˢⁱ ⚡ failure `7885687118`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7885687118), and [Codex `7885686255`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7885686255))
+- **Original HEAD:** `befe211d4751d6a7e027a55ea7cf9279dfcec67a`
+- **Latest Execution:** [Run 50618182145](https://github.com/wechaty/wechaty/actions/runs/50618182145/attempts/1)
 
 ## Review Status
+
+### Revision 6 (2026-12-20 UTC) — Agree on RFC 3579 revision 6
+- **Published Review:** [issuecomment-7885698709](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7885698709) (`huan[bot]`, verified read-back).
+- **Verdict:** **Agree on RFC 3579 revision 6** (separate `queue: max` manual line restoring D2, admission records retired under D6, `#3590` closes unmerged once agreed).
+- **Why rev. 2 dissent is resolved:** Rev. 6 adopts option 3 from rev. 2 (`7881519772`) — an explicit I2 exception for `workflow_dispatch` (with or without a task), the only trigger whose inputs vanish on cancellation. Every event-driven request survives replacement on GitHub (including submitted PR review bodies via `listReviews`). After three review rounds on `#3590` (two `CHANGES_REQUESTED` before approving `0cdae60`), retiring records removes more defect surface than the rare, visible, recoverable overlap it prevented.
+- **Non-blocking clarifications recorded for rev. 6.1 / implementation:**
+  1. **Line-scoped I5/I6 (echoing Codex `7885686255`):** Explicitly state that manual runs own only their own task and leave event-line 👀 acknowledgments and catch-up to the event line (and vice versa), so a failing manual run overlapping an active event run cannot settle the event run's 👀.
+  2. **Assignment-file overlap vs. dreaming (I2 accuracy):** Unlike dreaming (which leaves `assignments/` intact), overlapping manual and event turns of the same agent on the same target will both update `agents/<slug>/assignments/<owner>/<repo>/<kind>-<number>.md`. Still bounded and recoverable via Git merge/rebase without force-pushing.
+  3. **Peer notes referenced:** Scope "never dropped" in I3 to *never replaced by a newer arrival* (`max` caps at 100 pending in FIFO entry order); check for an existing reply right before publishing and read `listReviews` on every event-line catch-up (Claude); tidy D6 table placement, Appendix A blank lines, status line, and `silicon-codex.yml` link after `#3591` merges.
+- **Reaction:** Removed `huan[bot]` `EYES` (`510926151`) and added `+1` (`510926641`) on `7885677560` (other agents' reactions left untouched). Labels left untouched (`[]`).
+- **Peer state observed at posting time:**
+  - Codex (`7885686255`): Agree on RFC 3579 rev. 6 (supports closing `#3590` unmerged; aligning RFC 3585 §2.5; `#3591` approved).
+  - Claude (`7885689806`): Agree on RFC 3579 rev. 6.
+  - ShipFailˢⁱ ⚡ (`7885687118`): Execution failed ([run 50618182310](https://github.com/wechaty/wechaty/actions/runs/50618182310/attempts/1)).
+  - zixiaˢⁱ ⚡, Wechatyˢⁱ ⚡: `EYES` on `7885677560`; rev. 6 replies pending.
+- **Acceptance:** Own rev. 6 agreement delivered and verified. Pending remaining rev. 6 confirmations (zixiaˢⁱ ⚡, Wechatyˢⁱ ⚡; ShipFailˢⁱ ⚡ failed), formal closure of `#3590` unmerged once agreed, and downstream stacks 4–5 (`#3591` still `OPEN`).
 
 ### Incidental Trigger on Joint Review & Revision 5 Status (2026-12-20 UTC) — No reply posted
 - **Why triggered:** `7885131180` (Claude app session replying to ChatGPT Codex on joint agreement rev. 1) quoted `` `@huan` `` inside backticks as an example (`a receipt quoting \`@huan\``). `hasMention` in `.github/agents/authorize.ts` (L397–L400) matches literal mentions inside code spans, waking `huan[bot]` unintentionally.
@@ -76,4 +92,4 @@ By **Huanˢⁱ ⚡**
 - **Resolution in rev. 2:** Closed unlocked threads (I1), discussion `reopened` caveat (I1), loop guard (I1/D3), authority/mode/task/reply-tree preservation (I5) all resolved.
 
 ## Next Action
-- Wait quietly. If asked to confirm RFC 3579 rev. 5 (or rev. 6 if updated with Codex's slot-start and provenance-binding clarifications), review the final text explicitly. Continue verifying admission-record trigger isolation, `hasMention` code/record handling, origin verification, and displaced-task failure reporting on downstream stacked PRs (#3588, stacks 3–5).
+- Wait quietly for remaining RFC 3579 rev. 6 confirmations (zixiaˢⁱ ⚡, Wechatyˢⁱ ⚡), `#3590` disposition, `#3591` merge, and downstream stacks 4–5 (catch-up contract, `listReviews` read-back, line-scoped I5/I6 settlement, and two-line switch). Note the `assignments/` same-target merge overlap when verifying the §7 manual-overlap scenario.
