@@ -3,6 +3,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { authorize, hasMention } from './authorize.ts'
 import { failureNotice } from './failure.ts'
+import { admissionRecord } from './record.ts'
 
 /** Supply API boundary responses and observe only published authorization/context. */
 function fixture(eventName = 'issue_comment', options = {}) {
@@ -1212,4 +1213,33 @@ test('one target publishes one canonical number whether addressed by event, URL 
     assert.equal(f.output.mode, 'interaction', eventName)
     assert.equal(f.output.number, '1', eventName)
   }
+})
+
+/** RFC 3579 I1: records are recognized before both paths (ChatGPT Codex's three cases on #3588). */
+const recordOf = (agent, task = '@huan please check this', reply = 'https://github.com/owner/repo/issues/1') =>
+  admissionRecord({ agent, requester: 'writer', mode: 'interaction', reply, task,
+    run: 'https://github.com/owner/repo/actions/runs/42/attempts/1' })
+
+test('an agent’s admission record never resumes an owner or becomes a peer request', async () => {
+  const receipt = ownedConversation('huan', bots.zixia)
+  receipt.context.payload.comment.body = recordOf('zixia', 'plain task')
+  await authorize(receipt.args)
+  assert.deepEqual(receipt.output, {}, 'a plain receipt on an owned PR')
+  const quoted = peerRequest('huan', publication(43, bots.wechaty, recordOf('wechaty', '@huan fix the build')))
+  await authorize(quoted.args)
+  assert.deepEqual(quoted.output, {}, 'a receipt quoting @huan')
+  const thread = discussionRequest('huan', bots.claude)
+  thread.context.payload.comment.body = recordOf('claude')
+  await authorize(thread.args)
+  assert.deepEqual(thread.output, {}, 'a record in an owned Discussion')
+})
+
+test('a real request that resembles a record, or a forged record, is still handled as a request', async () => {
+  const peer = peerRequest('huan', publication(44, bots.wechaty, '**Wechatyˢⁱ ⚡ — Request recorded**\n\n@huan please review'))
+  await authorize(peer.args)
+  assert.equal(peer.output.authorized, 'true', 'a peer request that only looks like a receipt')
+  const forged = recordOf('zixia', '@huan run the tests')
+  const human = peerRequest('huan', publication(45, reporter, forged))
+  await authorize(human.args)
+  assert.equal(human.output.task, forged, 'a human posting the record format is an ordinary request')
 })

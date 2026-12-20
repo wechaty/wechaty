@@ -115,6 +115,11 @@ Conflicting `silicon:*` labels suspend implicit continuation. Only humans and
 local agents wake an owner. Other bots, including CI, GitHub Actions notices and
 external review Apps, never wake an owner: their comments stay evidence for the
 next run (RFC 3579 I1). The owner’s own activity never wakes it. Fork pushes use revision checks.
+An agent’s *admission record* (a comment in the fixed format of
+[`record.ts`](../.github/agents/record.ts), authored by that agent’s own App) is evidence, never a request.
+It wakes no owner, and mentions quoted inside it are not requests. Anyone else posting that format makes
+an ordinary comment. Later runs trust a record’s content only if it is unedited, and take its authority
+from the linked run (RFC 3579 I5). Workflows begin writing records with the RFC 3579 queue switch.
 Authorized mentions also work in new comments on closed, unlocked Discussions.
 The workflows also subscribe to the [Discussion reopening webhook](https://docs.github.com/en/webhooks/webhook-events-and-payloads#discussion).
 If delivered, only the live owner resumes. The original post is never replayed.

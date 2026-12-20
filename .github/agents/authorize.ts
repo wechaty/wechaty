@@ -3,6 +3,7 @@
  * Resolve GitHub targets and revisions before credential setup. Agents interpret the task.
  */
 import { team } from './registry.ts'
+import { isAdmissionRecord } from './record.ts'
 
 // #3393 pilot + #3486 external peer expansion. GitHub bot user IDs (not App IDs), verified via GitHub API.
 // Routing includes Claude. Only the managed registry can supply App credentials.
@@ -273,6 +274,11 @@ export async function authorize({ github, context, core, env }) {
   const discussion = context.eventName === 'discussion' || context.eventName === 'discussion_comment'
   const source = discussion ? (context.eventName === 'discussion' ? p.discussion : p.comment)
     : p.comment ?? p.review ?? (context.eventName === 'issues' ? p.issue : undefined)
+  // RFC 3579 I1: an agent's admission record is evidence, never a request. Check it before both the
+  // mention path and owner continuation, so a quoted mention or a receipt never creates work.
+  if (source && isAdmissionRecord(source.user, source.body ?? '')) {
+    return core.notice('Admission record skipped. Records are evidence, never requests.')
+  }
   if (discussion) {
     // The reopener can differ from the author. Ignore the original post, including mentions.
     if (context.eventName === 'discussion' && p.action === 'reopened') {
