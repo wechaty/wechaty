@@ -82,7 +82,7 @@ esac
         CLAUDE_CODE_OAUTH_TOKEN: scenario === 'missing' ? '' : 'private-subscription',
         UNRELATED_SECRET: 'blocked', ACTIONS_ID_TOKEN_REQUEST_TOKEN: 'blocked', MODE: 'interaction',
         TARGET_URL: 'target', REQUEST_URL: 'request', REPLY_TO: 'DC_parent', HEAD_SHA: 'head', BASE_SHA: 'base',
-        TASK: 'literal $(false)', EXTRA_PROMPT: '',
+        TASK: 'literal $(false)', EXTRA_PROMPT: '', GITHUB_EVENT_NAME: 'workflow_dispatch',
       } })
       assert.ifError(result.error)
       assert.equal(result.status, scenario === 'ok' ? 0 : scenario === 'denied' ? 7 : 1, result.stderr)
@@ -103,6 +103,7 @@ esac
       const prompt = readFileSync(join(root, 'prompt'), 'utf8')
       for (const part of ['Identity: Claude', 'Role: Core Engineer', 'Discussion replyToId: DC_parent',
         'literal $(false)', 'Original HEAD: head', 'actions/runs/13/attempts/1']) assert.ok(prompt.includes(part))
+      assert.match(prompt, /^Trigger: workflow_dispatch$/m)
       assert.doesNotMatch(prompt, /silicon-owner|private-/)
     } finally { rmSync(root, { recursive: true, force: true }) }
   })
