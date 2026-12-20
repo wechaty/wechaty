@@ -64,3 +64,11 @@ jobs:
     timeout-minutes: 50
     environment: silicon
     steps: *native
+
+  engineering:
+    if: inputs.dreaming == false && inputs.engine != 'codex' && inputs.engine != 'claude'
+    permissions: { contents: read, discussions: read, issues: write, pull-requests: write }
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    environment: silicon
+    steps: *native

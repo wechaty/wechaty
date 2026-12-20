@@ -24,38 +24,17 @@ for (const entry of registry) {
   test(app.slug + ' consumer agrees with its registered App', () => {
     const workflow = load(read('../../workflows/' + app.workflow))
     assert.equal(workflow.name, app.name)
-    const shared = app.engine === 'codex'
-    const job = shared ? codex.jobs.execute : Object.values<any>(workflow.jobs).find(job =>
-      job.steps.some(step => step.uses === './.github/actions/silicon'))
-    const gate = shared ? workflow.jobs[app.slug] : job
-    const inputs = job.steps.find(step => step.uses === './.github/actions/silicon').with
-    const value = key => inputs[key] ?? action.inputs[key].default
-    const queue = workflow.concurrency ?? job.concurrency
+    const [gate] = Object.values<any>(workflow.jobs)
+    const queue = workflow.concurrency ?? gate.concurrency
+    assert.equal(gate.uses, './.github/workflows/silicon-agent.yml')
+    assert.deepEqual(gate.with, { slug: app.slug, engine: app.engine })
+    assert.equal(gate.secrets, 'inherit')
+    assert.deepEqual(gate.permissions, dreams.jobs.dream.permissions)
+    assert.equal(turn.on.workflow_call.inputs.dreaming.default, false)
     assert.ok(queue.group.startsWith('silicon-' + app.slug + '-'))
     assert.match(queue.group, /github.event.issue.number.*github.event.pull_request.number.*inputs.number/)
     assert.match(queue.queue, /'pull_request' && 'single' .* 'max'/)
     assert.equal(queue['cancel-in-progress'], false)
-    assert.equal(value('engine'), app.engine)
-    if (shared) {
-      if (app.slug === 'wechaty') {
-        assert.equal(gate.uses, './.github/workflows/silicon-agent.yml')
-        assert.deepEqual(gate.with, { slug: app.slug, engine: app.engine })
-        assert.equal(turn.on.workflow_call.inputs.dreaming.default, false)
-      } else {
-        assert.equal(gate.uses, './.github/workflows/silicon-codex.yml')
-        assert.deepEqual(gate.with, { slug: app.slug })
-      }
-      assert.equal(gate.secrets, 'inherit')
-      assert.equal(workflow.permissions['pull-requests'], 'write')
-      assert.equal(workflow.permissions.issues, 'write')
-      assert.equal(value('agent-name'), '${{ needs.admit.outputs.name }}')
-      assert.equal(value('mention'), "${{ format('@{0}', inputs.slug) }}")
-      assert.equal(value('app-client-id'), '${{ needs.admit.outputs.client }}')
-    } else {
-      assert.equal(value('agent-name'), app.name)
-      assert.equal(value('mention'), app.mention)
-      assert.equal(value('app-client-id'), app.client_id)
-    }
     for (const source of ['comment', 'review', 'issue']) {
       assert.ok(gate.if.includes("contains(github.event." + source + ".body, '" + app.mention + "')"))
     }
@@ -65,7 +44,7 @@ for (const entry of registry) {
     assert.ok(gate.if.includes("github.event_name == 'discussion_comment'"))
     assert.ok(gate.if.includes("contains(github.event.discussion.body, '" + app.mention + "')"))
     assert.ok(queue.group.includes('github.event.discussion.number'))
-    assert.equal(workflow.permissions.discussions, shared ? 'write' : 'read')
+    assert.deepEqual(workflow.permissions, {})
     assert.deepEqual(workflow.on.issues.types, ['opened', 'reopened'])
     assert.deepEqual(workflow.on.issue_comment.types, ['created'])
     const ownership = "contains(github.event.issue.labels.*.name, 'silicon:" + app.slug + "')"
@@ -74,7 +53,7 @@ for (const entry of registry) {
     assert.ok(condition.includes("!github.event.issue.pull_request && github.event.sender.login != '" + app.bot + "' && " + ownership))
     assert.ok(condition.includes("github.event.action == 'opened' && contains(github.event.issue.body"))
     assert.ok(!condition.includes('github.event.issue.state'))
-    if (shared) assert.ok(queue.group.includes(ownership))
+    if (app.engine === 'codex') assert.ok(queue.group.includes(ownership))
     assert.deepEqual(workflow.on.pull_request, { types: ['opened', 'reopened', 'ready_for_review', 'synchronize'] })
     for (const source of ['pull_request.user', 'sender']) {
       assert.ok(gate.if.includes("github.event." + source + ".login != '" + app.bot + "'"))
@@ -260,7 +239,7 @@ test('cleanup retries delete the original bearer and tolerate only an absent sec
 })
 
 test('team jobs share silicon and trusted checkouts even for PR refs', () => {
-  for (const file of ['claude', 'huan', 'shipfail', 'silicon-codex', 'silicon-agent']) {
+  for (const file of ['claude', 'silicon-codex', 'silicon-agent']) {
     const workflow = load(read('../../workflows/' + file + '.yml'))
     for (const [name, job] of Object.entries<any>(workflow.jobs)) {
       if (job.uses) continue
@@ -343,7 +322,13 @@ for (const app of team.map(identity)) {
     const workflow = load(read('../../workflows/' + app.workflow))
     const [gate] = Object.values<any>(workflow.jobs)
     const shared = app.engine === 'codex'
-    const job = shared ? codex.jobs.execute : gate
+    const inputs = { dreaming: turn.on.workflow_call.inputs.dreaming.default, ...gate.with }
+    const [route, ...others] = app.engine === 'claude' ? [gate] : Object.values<any>(turn.jobs)
+      .filter(job => runInNewContext(job.if, { inputs }))
+    assert.ok(route)
+    assert.equal(others.length, 0)
+    if (shared) assert.equal(route.uses, './.github/workflows/silicon-codex.yml')
+    const job = shared ? codex.jobs.execute : route
     const launch = job.steps.find(step => step.uses === './.github/actions/silicon')
     const permissions = job.permissions ?? workflow.permissions
     assert.equal(job.environment, 'silicon')
@@ -353,9 +338,15 @@ for (const app of team.map(identity)) {
       assert.equal(launch.with['app-private-key'], undefined)
     } else {
       assert.deepEqual(permissions, { contents: 'read', discussions: 'read', issues: 'write', 'pull-requests': 'write' })
-      assert.equal(launch.with['app-private-key'], shared
-        ? '${{ secrets[needs.admit.outputs.key] }}'
-        : '${{ secrets.APP_PRIVATE_KEY_' + app.slug.toUpperCase() + ' }}')
+      if (shared) {
+        assert.equal(launch.with['app-private-key'], '${{ secrets[needs.admit.outputs.key] }}')
+        assert.equal(launch.with['agent-name'], '${{ needs.admit.outputs.name }}')
+        assert.equal(launch.with['app-client-id'], '${{ needs.admit.outputs.client }}')
+        assert.equal(launch.with.mention, "${{ format('@{0}', inputs.slug) }}")
+      } else {
+        assert.deepEqual(job.steps, turn.jobs.managed.steps)
+        assert.equal(launch.with.dreaming, '${{ inputs.dreaming }}')
+      }
     }
     assert.deepEqual(workflow.on.pull_request_review.types, ['submitted'])
     assert.deepEqual(workflow.on.pull_request_review_comment.types, ['created'])

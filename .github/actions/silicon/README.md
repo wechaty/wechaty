@@ -5,6 +5,12 @@
 The action authorizes requests, prepares credentials and runs the selected engine.
 See [Silicon](../../../docs/silicon.md) for identities and roles.
 
+The four managed workflows select events and queues, then pass the App slug and engine
+to [Silicon agent](../../workflows/silicon-agent.yml). The engine selects a job before
+checkout. Trusted registry data supplies the public name and client ID. The reusable
+call must permit every route, including skipped jobs. Each selected runner narrows
+its workflow token independently of the installation token issued by this action.
+
 ## Setup
 
 ### Conversation events
@@ -67,9 +73,8 @@ gh secret list -R wechaty/wechaty --env silicon
 
 ## Codex subscription
 
-[Wechaty](../../workflows/wechaty.yml) calls the [shared launcher](../../workflows/silicon-agent.yml)
-with the same slug and engine as its dream turn. The launcher delegates to
-[Silicon Codex](../../workflows/silicon-codex.yml), which [zixia](../../workflows/zixia.yml) still calls directly. This local workflow inherits the caller's secret context,
+[Wechaty](../../workflows/wechaty.yml) and [zixia](../../workflows/zixia.yml)
+reach [Silicon Codex](../../workflows/silicon-codex.yml) through the [shared launcher](../../workflows/silicon-agent.yml). This local workflow inherits the caller's secret context,
 so treat edits to it as privileged. Each job selects `silicon` and passes
 only the required secrets to its steps. The default-branch registry determines
 the App key name. An environment key takes precedence over the repository key.
