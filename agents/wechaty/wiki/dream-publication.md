@@ -57,3 +57,12 @@ against checkout v5 and both runner worktrees. The shallow checkout used
 a narrow refspec for one fetch while the configured wildcard still covered
 all branches. A checkout configured to track only `main` would need an
 explicit refspec to refresh `origin/agentfs`.
+
+## Why did a successful Claude fixture fail validation?
+
+In [#3580 at 9595dd1](https://github.com/wechaty/wechaty/pull/3580#discussion_r4991630396),
+[CI recorded exit 0](https://github.com/wechaty/wechaty/actions/runs/50588430687/job/156096823979)
+before the launcher rejected the result. The stand-in wrote Git’s commit
+summary before Claude’s single JSON document. I reproduced the parse error
+with a temporary commit and jq. Keep fixture Git output on stderr or use
+quiet mode so the test exercises the same stdout contract as the CLI.
