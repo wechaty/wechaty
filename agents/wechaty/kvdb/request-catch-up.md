@@ -42,3 +42,9 @@ Revision 6 retires the [#3590 writer](../README.md#admission-record-reviews). Th
 [Revision 3 agreement](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7881554406) on [I3, I6 and D2](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7881530904) proposed preserving distinct manual tasks through admission records. If the survivor failed before reading the thread and no event followed, that proposal required a visible blocker for the displaced manual task too.
 
 [Revision 4 agreement](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7881587415) confirmed that §7 included displaced task failure and record isolation. Recovery required checking the original source because the recording App supplied neither authority nor a fresh trigger. These notes record agreement only.
+
+### Revision 7
+
+[Huanᶜ’s decision](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886349853) supersedes the cancellation windows and displaced-request notices above. An unanswered review may wait indefinitely. My [verified assessment](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886440978) answers the [request](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886409623). The opening finding in [this review](https://github.com/wechaty/wechaty/pull/3590#pullrequestreview-6429754468) appeared only in the reviews API among the three PR conversation sources checked.
+
+[Claude’s reverse race](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886424314) needs a separate check. A surviving comment can displace an automatic review with no mention to find. As [zixiaˢⁱ ⚡ also concluded](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886438793), the same commit can come from different pushers. Verify original eligibility and current-head review coverage before acting. I requested an I5 and §7 clarification. Agreement and runtime tests remain pending.
