@@ -5,8 +5,9 @@
 import { registry } from './registry.ts'
 
 // #3393 pilot + #3486 external peer expansion. GitHub bot user IDs (not App IDs), verified via GitHub API.
-// Local workflows accept mentions for @huan, @zixia, @shipfail, @wechaty and @claude; verified external peers may summon them on open issues and discussions.
-const localPeers = new Set([...registry.map(app => '@' + app.slug), '@claude'])
+// Routing includes Claude. Only the managed registry can supply App credentials.
+const localPeers = new Map([...registry, { slug: 'claude', name: 'Claude' }]
+  .map(({ slug, name }) => ['@' + slug, { slug, name }] as const))
 const peerSenders = [
   { mention: '@huan', login: 'huan[bot]', id: 360579530 },
   { mention: '@zixia', login: 'zixia[bot]', id: 370614204 },
@@ -29,11 +30,16 @@ function ownerLabelId(item, name) {
   if (owners?.length === 1 && owners[0].name === name) return owners[0].id
 }
 
+/** Only a comment can continue a closed thread. Unknown live state fails closed. */
+function acceptsDiscussion(live, comment) {
+  return live.locked === false && (live.closed === false || (live.closed === true && Boolean(comment)))
+}
+
 // Discussion webhooks need not include labels. Read the live target before
 // credential setup. Never use an issue with the same number as a fallback.
 async function resolveDiscussion({ github, context, core, env }, implicit: boolean) {
   const { discussion, comment, sender } = context.payload
-  const app = registry.find(entry => '@' + entry.slug === env.MENTION)
+  const app = localPeers.get(env.MENTION)
   const skip = reason => core.notice('Discussion #' + discussion.number + ' skipped. ' + reason)
   if (!app || sender.login === app.slug + '[bot]') return skip('Unsupported recipient or own activity.')
   if (implicit && sender.login === 'github-actions[bot]' &&
@@ -53,10 +59,8 @@ async function resolveDiscussion({ github, context, core, env }, implicit: boole
       source: comment?.node_id ?? discussion.node_id, hasComment: Boolean(comment) })
   const live = result.repository?.discussion
   if (!live || live.id !== discussion.node_id) return skip('Target unavailable or changed.')
-  if (live.locked !== false) return skip('Locked or unknown lock state.')
+  if (!acceptsDiscussion(live, comment)) return skip('Locked, stale or unknown state.')
   if (comment && result.node?.discussion?.id !== live.id) return skip('Comment missing or moved.')
-  // Closing a discussion preserves the route for new replies. Creation and reopening require a live open target.
-  if (live.closed !== false && !(comment && live.closed === true)) return skip('Stale event or unknown state.')
   if (implicit) {
     if (live.labels?.pageInfo?.hasNextPage !== false) return skip('Incomplete ownership labels.')
     if (!ownerLabelId({ labels: live.labels.nodes }, 'silicon:' + app.slug)) return skip('Missing, different or ambiguous owner.')
@@ -69,14 +73,15 @@ async function resolveDiscussion({ github, context, core, env }, implicit: boole
     task, target_url: live.url, request_url: comment ? result.node.url : live.url })
 }
 
-/** Claude v1 accepts manual dispatch. Resolve a Discussion URL or a comment node
+/** Resolve a Discussion URL or a comment node
  * against this repository without treating quoted content as the dispatch task. */
-async function claudeDiscussion({ github, context, core, env }) {
+async function manualDiscussion({ github, context, core, env }) {
   const { owner, repo } = context.repo
   const input = env.INPUT_NUMBER
   const link = /^https:\/\/github\.com\/([^/]+\/[^/]+)\/discussions\/([1-9]\d*)$/.exec(input)
   const task = env.INPUT_TASK?.trim()
-  if (context.ref !== 'refs/heads/' + context.payload.repository.default_branch ||
+  if (!localPeers.has(env.MENTION) || !context.payload.repository?.default_branch ||
+      context.ref !== 'refs/heads/' + context.payload.repository.default_branch ||
       env.GITHUB_RUN_ATTEMPT !== '1' || env.INPUT_MODE !== 'interaction' || !task ||
       (link ? ![owner + '/' + repo, 'orgs/' + owner].includes(link[1]) : !/^DC_[\w-]+$/.test(input))) {
     throw new RequestError('Use a default-branch interaction with a Discussion URL or comment node ID and an explicit task.')
@@ -93,14 +98,19 @@ async function claudeDiscussion({ github, context, core, env }) {
     }`, { owner, repo, number: Number(link?.[2] ?? 0), source: input, byNumber: Boolean(link) })
   const comment = result.node
   const live = link ? result.repository?.discussion : comment?.discussion
-  if (!live?.id || live.repository.nameWithOwner !== owner + '/' + repo ||
-      live.locked !== false || live.closed !== false ||
+  if (!live?.id || !Number.isSafeInteger(live.number) || live.number < 1 || live.repository?.nameWithOwner !== owner + '/' + repo ||
+      !acceptsDiscussion(live, comment) ||
       (link ? live.number !== Number(link[2]) || (link[1] === 'orgs/' + owner && live.url !== input) : comment.id !== input)) {
     throw new RequestError('Discussion source unavailable, locked, closed or moved.')
   }
+  publishDiscussion(core, context, live, comment, task)
+}
+
+/** Route reactions to the source, replies to its top-level parent and failures to the verified Discussion. */
+function publishDiscussion(core, context, live, comment, task) {
   const route = { eventName: comment ? 'discussion_comment' : 'discussion', payload: {
     discussion: { number: live.number, node_id: live.id },
-    comment: comment && { node_id: comment.id },
+    comment: comment ? { node_id: comment.id } : undefined,
   } }
   publish(core, { number: live.number, sha: context.sha, base: '', mode: 'interaction',
     task, target_url: live.url, request_url: comment?.url ?? live.url,
@@ -117,10 +127,8 @@ async function authorizeOwnership({ github, context, core, env }) {
   const skip = reason => core.notice('Owned assignment #' + event?.number + ' skipped. ' + reason)
   const mention = env.MENTION
   // Claude's native action supports issues but cannot resume arbitrary fork pushes.
-  const app = !fork && mention === '@claude'
-    ? { slug: 'claude', name: 'Claude' }
-    : registry.find(entry => '@' + entry.slug === mention)
-  if (!app) return skip('Unsupported continuation owner.')
+  const app = localPeers.get(mention)
+  if (!app || (fork && app.slug === 'claude')) return skip('Unsupported continuation owner.')
   const label = 'silicon:' + app.slug
   const labelId = event && ownerLabelId(event, label)
   if (!labelId) return skip('Missing or ambiguous owner.')
@@ -225,7 +233,7 @@ export async function authorize({ github, context, core, env }) {
   }
   // Automatic review eligibility is independent of peer delegation.
   const trustedBots = new Set([
-    ...registry.map(app => app.slug + '[bot]'), 'claude[bot]',
+    ...Array.from(localPeers.values(), app => app.slug + '[bot]'),
     'chatgpt-codex-connector[bot]', 'copilot-swe-agent[bot]',
   ])
   const reviewer = peerSenders.find(peer => peer.mention === mention)
@@ -254,8 +262,8 @@ export async function authorize({ github, context, core, env }) {
     }
   }
   if (discussion) return resolveDiscussion({ github, context, core, env }, false)
-  if (mention === '@claude' && context.eventName === 'workflow_dispatch' && !/^\d+$/.test(env.INPUT_NUMBER)) {
-    return claudeDiscussion({ github, context, core, env })
+  if (context.eventName === 'workflow_dispatch' && !/^\d+$/.test(env.INPUT_NUMBER)) {
+    return manualDiscussion({ github, context, core, env })
   }
   const number = Number(p.issue?.number ?? p.pull_request?.number ?? env.INPUT_NUMBER)
   if (!Number.isSafeInteger(number) || number <= 0) throw new Error('Invalid issue/PR number')

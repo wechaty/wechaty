@@ -930,24 +930,38 @@ function manualDiscussion(input = 'DC_source') {
   return { ...f, live, node }
 }
 
-test('Claude dispatch binds the acknowledgment and reply to distinct verified nodes', async () => {
-  const f = manualDiscussion()
-  await authorize(f.args)
-  assert.equal(f.output.subject, 'DC_source')
-  assert.equal(f.output.reply_to, 'DC_parent')
-  assert.equal(f.output.task, 'answer here')
-  assert.equal(f.output.sha, 'trusted')
-  assert.equal(JSON.parse(f.output.discussion_route).payload.discussion.node_id, 'D_target')
-  for (const path of ['owner/repo', 'orgs/owner']) {
-    const post = manualDiscussion('https://github.com/' + path + '/discussions/7')
-    await authorize(post.args)
-    assert.equal(post.output.subject, 'D_target')
-    assert.equal(post.output.reply_to, '')
-  }
-})
+for (const slug of localTargets) {
+  test(slug + ' dispatch separates the writer task, reaction and thread parent', async () => {
+    for (const closed of [true, false]) {
+      const f = manualDiscussion()
+      f.args.env.MENTION = '@' + slug
+      f.live.closed = closed
+      if (closed) f.node.replyTo = null
+      await authorize(f.args)
+      assert.equal(f.output.authorized, 'true')
+      assert.equal(f.output.subject, 'DC_source')
+      assert.equal(f.output.reply_to, closed ? 'DC_source' : 'DC_parent')
+      assert.equal(f.output.task, 'answer here')
+      assert.equal(f.output.sha, 'trusted')
+      assert.equal(JSON.parse(f.output.discussion_route).payload.discussion.node_id, 'D_target')
+    }
+    for (const path of ['owner/repo', 'orgs/owner']) {
+      const post = manualDiscussion('https://github.com/' + path + '/discussions/7')
+      post.args.env.MENTION = '@' + slug
+      await authorize(post.args)
+      assert.equal(post.output.subject, 'D_target')
+      assert.equal(post.output.reply_to, '')
+      post.live.closed = true
+      await assert.rejects(authorize(post.args), /Discussion/)
+    }
+  })
+}
 
-test('Claude rejects unsafe Discussion dispatches before publishing any context', async () => {
+test('manual Discussion dispatch rejects unsafe targets and external recipients', async () => {
   for (const change of [
+    f => { f.args.env.MENTION = '@cursor' },
+    f => { f.node.id = 'DC_moved' },
+    f => { f.args.env.INPUT_NUMBER = f.live.url; f.live.url = 'other' },
     f => { f.args.context.ref = 'refs/heads/topic' },
     f => { f.args.env.INPUT_TASK = ' ' },
     f => { f.args.env.INPUT_MODE = 'review' },
@@ -955,7 +969,7 @@ test('Claude rejects unsafe Discussion dispatches before publishing any context'
     f => { f.args.env.INPUT_NUMBER = 'https://github.com/elsewhere/repo/discussions/7' },
     f => { f.live.repository.nameWithOwner = 'other/repo' },
     f => { f.live.locked = true },
-    f => { f.live.closed = true },
+    f => { f.live.closed = undefined },
     f => { delete f.node.discussion },
   ]) {
     const f = manualDiscussion()
