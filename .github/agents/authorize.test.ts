@@ -704,9 +704,9 @@ function discussionRequest(slug = 'huan', sender = reporter, body = 'private evi
   delete context.payload.issue
   context.payload.discussion = { number: 7, node_id: 'D', body: '@huan stale instructions' }
   Object.assign(context.payload.comment, { node_id: 'C', parent_id: 10 })
-  const discussion = { id: 'D', url: 'target', closed: false, locked: false,
+  const discussion = { id: 'D', number: 7, url: 'target', closed: false, locked: false,
     labels: { nodes: [{ name: 'silicon:' + slug, id: 'L' }], pageInfo: { hasNextPage: false } } }
-  const result = { repository: { discussion }, node: { url: 'thread', discussion: { id: 'D' } } }
+  const result = { repository: { discussion }, node: { id: 'C', url: 'thread', replyTo: { id: 'parent' }, discussion: { id: 'D' } } }
   github.graphql = async (query, variables) => {
     assert.match(query, /discussion\(number:/)
     assert.equal(variables.number, 7)
@@ -779,6 +779,8 @@ test('Discussion admission skips ineligible, ambiguous, stale and incomplete evi
     f => { f.discussion.labels.nodes.push({ name: 'silicon:other', id: 'X' }) },
     f => { f.discussion.labels.pageInfo.hasNextPage = true },
     f => { f.result.node = null },
+    f => { f.result.node.id = 'changed' },
+    f => { f.discussion.number++ },
     f => { f.result.node.discussion.id = 'elsewhere' },
     f => { f.context.payload.comment.user = helper },
     f => { f.context.payload.action = 'edited' },
@@ -828,6 +830,8 @@ for (const slug of ['huan', 'shipfail', 'wechaty', 'zixia']) {
       assert.equal(issue.output.owned_issue, 'true')
       assert.equal(thread.output.owned_discussion, 'true')
       assert.equal(thread.output.request_url, 'thread')
+      assert.equal(thread.output.reply_to, 'parent')
+      assert.equal(thread.output.subject, 'C')
     }
   })
 }
@@ -837,11 +841,13 @@ test('a new direct request on a closed Discussion keeps the normal authority che
     const f = discussionRequest('huan', sender, '@huan investigate')
     f.discussion.closed = true
     f.discussion.labels.nodes = []
+    if (sender === reporter) f.result.node.replyTo = null
     await authorize(f.args)
     if (sender === helper) assert.deepEqual(f.output, {})
     else {
       assert.equal(f.output.task, '@huan investigate')
       assert.equal(f.output.owned_discussion, undefined)
+      assert.equal(f.output.reply_to, sender === reporter ? 'C' : 'parent')
     }
   }
   const f = discussionRequest('huan', reporter, '@huan investigate')
