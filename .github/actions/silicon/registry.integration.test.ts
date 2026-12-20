@@ -342,13 +342,12 @@ for (const app of registry.map(identity)) {
     for (const id of ['app-token', 'identity', 'agentfs', 'installations', 'agent']) {
       const step = steps.find(step => step.id === id)
       assert.ok(steps.indexOf(step) > steps.indexOf(auth))
-      const credential = ['app-token', 'identity', 'installations'].includes(id)
+      const credential = ['app-token', 'installations'].includes(id)
       assert.equal(step.if, "steps.context.outputs.authorized == 'true'" +
         (credential ? " && steps.context.outputs.mode != 'dream'" : ''))
     }
     const agent = steps.find(step => step.id === 'agent')
-    assert.equal(agent.env.GH_TOKEN, '${{ steps.app-token.outputs.token }}')
-    assert.equal(agent.env.GITHUB_PERSONAL_ACCESS_TOKEN, agent.env.GH_TOKEN)
+    assert.equal(agent.env.GITHUB_PERSONAL_ACCESS_TOKEN, '${{ steps.app-token.outputs.token }}')
 
     const user = { login: 'writer', type: 'User' }
     const pr = { number: 42, state: 'open', user, html_url: 'target', head: { repo: { full_name: 'org/repo' }, sha: 'head' }, base: { sha: 'base' } }
@@ -442,14 +441,13 @@ test('confirmed dreams share the Silicon launch without engineering credentials'
     await assert.rejects(dispatch('write', 'true', '1', 'refs/heads/main', 'zixia'), /Invalid dream/)
   }
   assert.doesNotMatch(JSON.stringify([file, execute, action]), /upload-artifact|actions\/cache/)
-  const publisher = step('publisher')
-  assert.ok(steps.indexOf(publisher) > steps.indexOf(step('agent')))
-  assert.equal(publisher.if, "steps.context.outputs.mode == 'dream' && steps.agent.outputs.commit != ''")
-  assert.equal(publisher.with.repositories, '${{ github.event.repository.name }}')
-  assert.equal(publisher.with['permission-contents'], 'write')
-  const push = steps.find(s => s.env?.COMMIT)
-  assert.equal(push.if, publisher.if)
-  assert.equal(push.env.GH_TOKEN, '${{ steps.publisher.outputs.token }}')
-  assert.equal(push.env.COMMIT, '${{ steps.agent.outputs.commit }}')
-  assert.ok(steps.indexOf(push) < steps.indexOf(step('agentfs-verify')))
+  const memory = step('memory-token')
+  assert.equal(memory.if, "steps.context.outputs.authorized == 'true' && steps.context.outputs.mode == 'dream'")
+  assert.equal(memory.with.repositories, '${{ github.event.repository.name }}')
+  assert.equal(memory.with['permission-contents'], 'write')
+  assert.ok(steps.indexOf(memory) < steps.indexOf(step('identity')))
+  assert.equal(step('identity').env.SLUG, '${{ steps.app-token.outputs.app-slug || steps.memory-token.outputs.app-slug }}')
+  assert.equal(step('agent').env.GH_TOKEN, '${{ steps.app-token.outputs.token || steps.memory-token.outputs.token }}')
+  const lifecycle = ['agentfs', 'agent', 'agentfs-verify']
+  assert.deepEqual(steps.map(s => s.id).filter(id => lifecycle.includes(id)), lifecycle)
 })

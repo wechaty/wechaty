@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# Own ephemeral authentication and process lifetime. Engineering agents publish directly.
-# A dream can edit only its home and leaves publication to the trusted workflow.
+# Launch Silicon sessions with ephemeral credentials. Agents publish before the shared AgentFS check.
 set -euo pipefail
 umask 077
 private_dir="$(mktemp -d "$RUNNER_TEMP/silicon.XXXXXX")"
@@ -38,7 +37,7 @@ if [[ ${ENGINE:-} == codex && ${MODE:-} == dream ]]; then
   cd "$private_dir/work"
   printf 'You are %s. Dream about your AgentFS home at %s. See %s/docs/dreaming.md for guidance.\n' \
     "$AGENT_NAME" "$home" "$GITHUB_WORKSPACE"
-  echo 'For verified edits only, leave a public Git commit message in COMMIT_EDITMSG in this scratch directory. Silicon handles Git.'
+  printf 'Include this run in any memory commit: %s/%s/actions/runs/%s\n' "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID"
 else
   cat "$ACTION_PATH/../../agents/PROMPT.md"
   if [[ ${ENGINE:-antigravity} != codex ]]; then
@@ -58,9 +57,8 @@ fi > "$private_dir/prompt.md"
 mapfile -t inherited < <(compgen -e)
 export -n "${inherited[@]}"
 export HOME PATH LANG=C.UTF-8 CI=true AGENTFS_PATH GITHUB_WORKSPACE GITHUB_REPOSITORY
-if [[ $dream == false ]]; then
-  export GH_TOKEN GITHUB_PERSONAL_ACCESS_TOKEN="${GH_TOKEN:?Missing GitHub App token}"
-fi
+export GH_TOKEN="${GH_TOKEN:?Missing GitHub App token}"
+if [[ $dream == false ]]; then export GITHUB_PERSONAL_ACCESS_TOKEN="$GH_TOKEN"; fi
 
 case "${ENGINE:-antigravity}" in
   muse)
@@ -136,22 +134,33 @@ TOML
     export CODEX_HOME="$codex_home"
     mkdir -p "$HOME"
     if [[ $dream == true ]]; then
-      # Grant the CLI's tools only public inputs, scratch space and Wechaty's home.
+      # Reconciliation can bring in peer changes anywhere in the linked worktree.
+      git config --global user.name "$AGENT_NAME"
+      git config --global user.email '59394408+wechaty[bot]@users.noreply.github.com'
+      git config --global credential.https://github.com.helper '!gh auth git-credential'
+      # Git locks packed-refs in the common directory. Keep configuration and hooks read-only.
       cat >> "$codex_home/config.toml" <<TOML
 [features]
 apps = false
 multi_agent = false
+network_proxy = true
 [permissions.dream.filesystem]
 ":minimal" = "read"
-"$GITHUB_WORKSPACE/.git" = "read"
+"$GITHUB_WORKSPACE/.git" = "write"
+"$GITHUB_WORKSPACE/.git/config" = "read"
+"$GITHUB_WORKSPACE/.git/hooks" = "read"
+"$GITHUB_WORKSPACE/.git/info" = "read"
+"$(git -C "$AGENTFS_PATH" rev-parse --absolute-git-dir)" = "write"
+"/etc/ssl/certs" = "read"
+"$HOME/.gitconfig" = "read"
 "$GITHUB_WORKSPACE/docs" = "read"
 "$CODEX_PACKAGE_DIR" = "read"
 "$(command -v deno)" = "read"
-"$AGENTFS_PATH" = "read"
-"$home" = "write"
+"$AGENTFS_PATH" = "write"
 "$private_dir/work" = "write"
 [permissions.dream.network]
-enabled = false
+enabled = true
+domains = { "github.com" = "allow" }
 TOML
       # Sample the installed profile before exporting the bearer. Positional
       # parameters belong to the sandboxed shell, so defer their expansion.
@@ -161,8 +170,12 @@ TOML
         test ! -r "/proc/$2/environ"
         test -r "$3/agents/wechaty/README.md"
         git -C "$3" rev-parse --verify HEAD >/dev/null
+        test -w "$3"
         test -w "$3/agents/wechaty"
-        test ! -w "$3"
+        test -w "$(git -C "$3" rev-parse --absolute-git-dir)"
+        test -w "$GITHUB_WORKSPACE/.git"
+        test ! -w "$GITHUB_WORKSPACE/.git/config"
+        test ! -w "$GITHUB_WORKSPACE/.git/hooks"
       ' probe "$private_dir" "$$" "$AGENTFS_PATH" || { echo '::error::Dream sandbox check failed' >&2; exit 1; }
       flags=(--strict-config --skip-git-repo-check -c 'default_permissions="dream"'
         -c 'approval_policy="never"' -c project_doc_max_bytes=0)
@@ -207,33 +220,7 @@ TOML
       echo "::error::Codex execution failed (exit $rc) diagnostic hint: $(diagnose "$rc" "$private_dir/codex.err" "$private_dir/codex.errors")" >&2
       exit "$rc"
     fi
-    if [[ $dream == true ]]; then
-      # A clean home needs no publication. Never publish a partial edit on CLI exit alone.
-      unset CODEX_SUBSCRIPTION_ACCESS_TOKEN
-      message="$PWD/COMMIT_EDITMSG"
-      cd "$AGENTFS_PATH"
-      test "$(git branch --show-current)" = agentfs
-      test "$(git rev-parse HEAD)" = "$(git rev-parse origin/agentfs)"
-      unsafe=$(find agents/wechaty \( ! -type d ! -type f -o -type f -links +1 -o -name .git -o -name .gitattributes -o -name .gitmodules \) -print -quit)
-      test -z "$unsafe"
-      git add -A -- agents/wechaty
-      # Refuse changes elsewhere, including ignored scratch left in the worktree.
-      git diff --quiet
-      other=$(git ls-files --others)
-      test -z "$other"
-      git diff --cached --quiet -- . ':(exclude)agents/wechaty'
-      git diff --cached --quiet -- agents/wechaty/assignments
-      if git diff --cached --quiet; then exit 0; fi
-      # The Run trailer alone would let Git accept a blank message.
-      test -f "$message" && test ! -L "$message" && grep -q '[^[:space:]]' "$message" || exit 1
-      for page in README.md TODO.md wiki/README.md; do
-        test -f "$home/$page" && test -s "$home/$page" || exit 1
-      done
-      git -c user.name="$AGENT_NAME" -c user.email='59394408+wechaty[bot]@users.noreply.github.com' \
-        commit -q -F "$message" --trailer "Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
-      echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-      exit 0
-    fi
+    if [[ $dream == true ]]; then exit 0; fi
     echo 'Codex process completed. Verify native GitHub publication separately.' >> "$GITHUB_STEP_SUMMARY"
     exit 0
     ;;
