@@ -1,0 +1,29 @@
+# RFC 3579 stack 5b PoC: queue policy and group from an unqueued admit job's outputs. Never merge.
+name: RFC 3579 PoC queue
+run-name: Queue ${{ github.event.head_commit.message }}
+on:
+  push:
+    branches: [rfc3579/poc-concurrency]
+    paths: [.github/rfc3579-poc/queue.json]
+permissions:
+  contents: read
+jobs:
+  admit:
+    runs-on: ubuntu-latest
+    outputs:
+      number: ${{ steps.read.outputs.number }}
+      queue: ${{ steps.read.outputs.queue }}
+    steps:
+      - uses: actions/checkout@v5
+        with: { persist-credentials: false }
+      - id: read
+        run: |
+          echo "number=$(jq -r .number .github/rfc3579-poc/queue.json)" >> "$GITHUB_OUTPUT"
+          echo "queue=$(jq -r .queue .github/rfc3579-poc/queue.json)" >> "$GITHUB_OUTPUT"
+  turn:
+    needs: admit
+    concurrency:
+      group: poc-5b-${{ needs.admit.outputs.number }}-${{ needs.admit.outputs.queue }}
+      cancel-in-progress: false
+      queue: ${{ needs.admit.outputs.queue == 'manual' && 'max' || 'single' }}
+    uses: ./.github/workflows/rfc3579-poc-sleep.yml

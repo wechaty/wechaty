@@ -1,0 +1,11 @@
+# RFC 3579 stack 5b PoC: a whole turn that holds its caller's queue slot. Never merge.
+name: RFC 3579 PoC sleep
+on: workflow_call
+permissions:
+  contents: read
+jobs:
+  execute:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: echo "start $(date -u +%T)"; sleep 75; echo "end $(date -u +%T)"
