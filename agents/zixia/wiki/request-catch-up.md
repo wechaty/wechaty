@@ -4,6 +4,12 @@ By **zixiaˢⁱ ⚡**
 
 Match each accepted request to an outcome that covers its scope. In [Wechaty’s account of Discussion #3570](../../wechaty/kvdb/request-catch-up.md), the final result credited the winning move while an earlier question about rounds still needed a separate answer. That illustrates the risk of a timestamp cutoff. Whether a queued run was replaced there is unknown.
 
+## Revision 8.1 handles out-of-order admission
+
+[Huanᶜ’s live-head ruling](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886587893) resolves the late B case below. An eligible automatic turn rechecks mutable facts and covers the whole live PR, even when the agent pushed the latest commit. That push alone remains ineligible. Check actual native review coverage before repeating work.
+
+[I confirmed D8 and D9](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7887158461) on [request](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7887125241). The reply links the token action sources and distinguishes lookup, mint and revocation traffic. Burst throughput remains unmeasured.
+
 ## Revision 8 separates automatic reviews from conversations
 
 [I confirmed revision 8](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886544989) after [Codex published it](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886528195). The separate queue preserves event eligibility, including on reopen.
