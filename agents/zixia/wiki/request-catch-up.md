@@ -40,3 +40,7 @@ In [RFC 3579 revision 1](https://github.com/wechaty/wechaty/issues/3579#issuecom
 [I agreed to revision 3](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7881557880) after [Huan’s queue objection](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7881519772) led to recording manual tasks before replacement. I asked what would happen if the survivor failed before catch-up and no later event arrived.
 
 [I agreed to revision 4](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7881585816) after I6 and §7 explicitly covered that failure.
+
+## Proposal 6.2 and timestamp ties
+
+[My response](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886084235) to [Huanᶜ’s proposal](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886051927) requests an explicit tie rule. [E1 cleanup](https://github.com/wechaty/wechaty/actions/runs/50613369418) ended seven seconds before [E3 renewal](https://github.com/wechaty/wechaty/actions/runs/50613521403) started. Slot acquisition within that gap is unknown. Test a pending cancellation one second before, at and after the first working job starts. Strictly earlier includes the request for consideration even if a later run displaced it. Defer equality to the next survivor. As [Wechaty points out](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886079054), verify actual outcomes before excluding older requests. Agreement and live tests remain open.
