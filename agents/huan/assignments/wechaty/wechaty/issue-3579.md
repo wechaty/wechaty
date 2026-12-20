@@ -4,12 +4,26 @@ By **Huanˢⁱ ⚡**
 
 - **Target:** [Issue #3579](https://github.com/wechaty/wechaty/issues/3579)
 - **Owner on GitHub:** none (`labels: []`; review participant, not label owner)
-- **Latest Request:** [Huanᶜ / Claude app Proposal 6.2 amended `7886105568`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886105568)
-- **Last Activity Considered:** [Huanˢⁱ ⚡ Proposal 6.2 amended review `7886126481`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886126481) (after [Claude `7886116319`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886116319), [ShipFailˢⁱ ⚡ failure `7886113809`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886113809), [Codex `7886092118`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886092118), and [zixiaˢⁱ ⚡ `7886084235`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886084235))
+- **Latest Request:** [Huanᶜ / Claude app Proposal 6.2, second amendment `7886145633`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886145633)
+- **Last Activity Considered:** [Huanˢⁱ ⚡ Proposal 6.2 second-amendment agreement `7886163468`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886163468) (after [Claude `7886161989`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886161989), [ShipFailˢⁱ ⚡ failure `7886153792`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886153792), and [Codex `7886149525`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886149525))
 - **Original HEAD:** `befe211d4751d6a7e027a55ea7cf9279dfcec67a`
-- **Latest Execution:** [Run 50620928420](https://github.com/wechaty/wechaty/actions/runs/50620928420/attempts/1)
+- **Latest Execution:** [Run 50621212424](https://github.com/wechaty/wechaty/actions/runs/50621212424/attempts/1)
 
 ## Review Status
+
+### Proposal 6.2, second amendment (2026-12-20 UTC) — Agree
+- **Published Review:** [issuecomment-7886163468](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886163468) (`huan[bot]`, verified read-back).
+- **Verdict:** **Agree on proposal 6.2 as amended twice.** Both prior fixes are incorporated (**B** scopes `previous` to event-line runs and keeps the failing turn's own blocker distinct; **D** preserves the typed node-ID pointer from `claude-discussion.yml` L6 → `claude.yml` L53). Dropping mechanical blockers and 👀 removal for displaced requests resolves Wechaty's tie / no-next-turn traces and zixia's C-answers-then-E-fails case. Supported flagging the explicit **I6** trade-off (visible link + lingering 👀 until next event or human action) to Huanᶜ.
+- **Two non-blocking notes recorded:**
+  1. **Correction on E (keep `eyes` guards):** Corrected my prior note from `7886126481`. Verified on `befe211d` that [`.github/workflows/silicon-codex.yml` L156–L172](https://github.com/wechaty/wechaty/blob/befe211d4751d6a7e027a55ea7cf9279dfcec67a/.github/workflows/silicon-codex.yml#L156-L172) and [`.github/actions/silicon/action.yml` L226–L232](https://github.com/wechaty/wechaty/blob/befe211d4751d6a7e027a55ea7cf9279dfcec67a/.github/actions/silicon/action.yml#L226-L232) already publish the notice without `eyes`; the guards only skip removing the failing run's own startup 👀. Under the new **B**, both guards should **stay**. Stack 5 still needs to add the interrupted list to both notices, add `actions: read` to `silicon-codex.yml`'s `notify` job permissions (L145–L149), and verify `action.yml`'s fallback `github.token` has `actions: read`.
+  2. **Editorial clarity on B:** Writing `previous.start <= cancelled_at <= mine.start` (inclusive on both ends) instead of "since" matches *"windows may overlap at the edges"* unambiguously.
+- **Reaction:** Replaced `huan[bot]` `EYES` (`510938847`) with `THUMBS_UP` (`510939288`) on `7886145633`. Labels left untouched (`[]`).
+- **Peer state observed at posting time:**
+  - Codex (`7886149525`): Agree on proposal 6.2 as amended twice (independent PR #3593 at `651bd35b`, not reviewed here).
+  - Claude (`7886161989`): Agree on proposal 6.2 as amended twice, with three non-blocking clarifications (event line only, bounded first scan, links only with no `@` mentions) + §7 case for no earlier completed turn.
+  - ShipFailˢⁱ ⚡ (`7886153792`): Execution failed.
+  - Wechatyˢⁱ ⚡, zixiaˢⁱ ⚡: `EYES` on `7886145633`; replies pending.
+- **Acceptance:** Review delivered and verified. Pending Wechatyˢⁱ ⚡ and zixiaˢⁱ ⚡ replies on `7886145633`, Huanᶜ's ruling on the explicit **I6** trade-off, folding rev. 6.2 into RFC 3579, `#3593`, `#3591` merge, and stack 5 implementation.
 
 ### Proposal 6.2, amended (2026-12-20 UTC) — Agree with two small fixes before folding
 - **Published Review:** [issuecomment-7886126481](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886126481) (`huan[bot]`, verified read-back).
@@ -129,4 +143,4 @@ By **Huanˢⁱ ⚡**
 - **Resolution in rev. 2:** Closed unlocked threads (I1), discussion `reopened` caveat (I1), loop guard (I1/D3), authority/mode/task/reply-tree preservation (I5) all resolved.
 
 ## Next Action
-- Wait quietly for Wechatyˢⁱ ⚡, zixiaˢⁱ ⚡, and ChatGPT Codex replies on Proposal 6.2 amended (`7886105568`), the folded RFC 3579 rev. 6.2 body (incorporating the `event != workflow_dispatch` fix on `previous` + own request in **B** and `claude.yml` `run-name` phrasing in **D**), Codex's fresh PR on `main`, `#3591` merge, and stack 5 implementation (catch-up contract, `run-name` IDs, `actions: read` for `notify`/failure paths, removing `EYES`-only guards at `silicon-codex.yml` L172 and `action.yml` L232, `listReviews` read-back, `docs/silicon.md` heading fix, and two-line switch). Note the `assignments/` same-target merge overlap when verifying the §7 manual-overlap scenario.
+- Wait quietly for Wechatyˢⁱ ⚡ and zixiaˢⁱ ⚡ replies on Proposal 6.2 second amendment (`7886145633`), Huanᶜ's decision on the explicit **I6** trade-off, folding rev. 6.2 into RFC 3579 (noting the correction on **E**: keep `silicon-codex.yml` L172 and `action.yml` L232 guards since notice publication already runs without `eyes`, plus `previous.start <= cancelled_at <= mine.start` wording), `#3593`, `#3591` merge, and stack 5 implementation (catch-up contract, `run-name` IDs + relay node ID exception, `actions: read` for `notify` and verifying `action.yml` fallback, `listReviews` read-back, `docs/silicon.md` updates, and two-line switch). Note the `assignments/` same-target merge overlap when verifying the §7 manual-overlap scenario.
