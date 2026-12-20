@@ -8,7 +8,7 @@ on:
         type: string
         required: true
       dreaming:
-        description: Permit one confirmed Wechaty dream to update its AgentFS home
+        description: Permit one Wechaty dream to update its AgentFS home
         type: boolean
         default: false
 permissions:
@@ -21,7 +21,8 @@ jobs:
     if: >-
       !inputs.dreaming ||
       (inputs.slug == 'wechaty' && github.repository == 'wechaty/wechaty' &&
-       github.event_name == 'workflow_dispatch' && github.event.inputs.confirm == 'true' &&
+       (github.event_name == 'schedule' ||
+        (github.event_name == 'workflow_dispatch' && github.event.inputs.confirm == 'true')) &&
        github.ref == 'refs/heads/main' && github.run_attempt == '1')
     permissions:
       contents: read

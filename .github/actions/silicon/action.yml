@@ -23,7 +23,7 @@ inputs:
     description: Request mention (consumer event prefilters must agree)
     default: '@huan'
   dreaming:
-    description: Confirmed Wechaty memory session
+    description: Wechaty memory session
     default: 'false'
   eyes:
     description: Reaction ID already verified by admission before renewal

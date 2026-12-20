@@ -506,14 +506,16 @@ test('manual Discussion acknowledgment and failures stay on the authorized threa
   assert.deepEqual(events, [['eyes', 'DC_source'], reply, ['remove', 'DC_source'], reply, reply])
 })
 
-test('confirmed dreams share the Silicon launch without engineering credentials', async () => {
+test('daily and confirmed manual dreams share the Silicon launch without engineering credentials', async () => {
   const file = load(read('../../workflows/wechaty-memory.yml'))
-  assert.deepEqual(Object.keys(file.on), ['workflow_dispatch'])
+  assert.deepEqual(Object.keys(file.on).sort(), ['schedule', 'workflow_dispatch'])
+  assert.deepEqual(file.on.schedule, [{ cron: '0 3 * * *', timezone: 'America/Los_Angeles' }])
   assert.equal(file.on.workflow_dispatch.inputs.confirm.default, false)
   assert.deepEqual(file.jobs.dream.with, { slug: 'wechaty', dreaming: true })
   assert.match(file.jobs.dream.if, /inputs.confirm/)
   assert.equal(codex.on.workflow_call.inputs.dreaming.default, false)
   const { admit, renew, execute, notify } = codex.jobs
+  for (const job of [file.jobs.dream, admit]) assert.match(job.if, /github.event_name == 'schedule'/)
   assert.match(admit.if, /inputs.slug == 'wechaty'/)
   assert.match(admit.if, /github.event.inputs.confirm == 'true'/)
   for (const job of [admit, renew, execute]) assert.match(job.if, /github.run_attempt == '1'/)
@@ -523,11 +525,12 @@ test('confirmed dreams share the Silicon launch without engineering credentials'
   const step = id => steps.find(s => s.id === id)
   for (const auth of [admit.steps.find(s => s.id === 'context'), step('context')]) {
     assert.equal(auth.env.DREAMING, '${{ inputs.dreaming }}')
-    const dispatch = async (permission = 'write', confirm = 'true', attempt = '1', ref = 'refs/heads/main', slug = 'wechaty') => {
+    const launch = async ({ eventName = 'workflow_dispatch', permission = 'write', confirm = 'true', attempt = '1',
+      ref = 'refs/heads/main', slug = 'wechaty', owner = 'wechaty' } = {}) => {
       const output = {}
       const user = { login: 'writer', type: 'User' }
-      const context = { eventName: 'workflow_dispatch', ref, actor: user.login, repo: { owner: 'wechaty', repo: 'wechaty' },
-        payload: { sender: user, inputs: { confirm } } }
+      const context = { eventName, ref, actor: user.login, repo: { owner, repo: 'wechaty' },
+        payload: eventName === 'schedule' ? { schedule: file.on.schedule[0].cron } : { sender: user, inputs: { confirm } } }
       const github = { rest: { repos: { getCollaboratorPermissionLevel: () => ({ data: { permission } }) } } }
       const env = { ACTION_PATH: resolve('.github/actions/silicon'), ENGINE: 'codex', SLUG: slug, MENTION: '@' + slug,
         DREAMING: 'true', GITHUB_TRIGGERING_ACTOR: user.login, GITHUB_RUN_ATTEMPT: attempt }
@@ -536,16 +539,19 @@ test('confirmed dreams share the Silicon launch without engineering credentials'
       }, { importModuleDynamically: constants.USE_MAIN_CONTEXT_DEFAULT_LOADER })
       return output
     }
-    const result = await dispatch()
-    assert.equal(result.authorized, 'true')
-    assert.equal(result.mode, 'dream')
-    await assert.rejects(dispatch('read'), /write permission/)
-    await assert.rejects(dispatch('write', 'false'), /Invalid dream/)
-    await assert.rejects(dispatch('write', 'true', '2'), /Invalid dream/)
-    await assert.rejects(dispatch('write', 'true', '1', 'refs/heads/other'), /Invalid dream/)
-    await assert.rejects(dispatch('write', 'true', '1', 'refs/heads/main', 'zixia'), /Invalid dream/)
+    for (const eventName of ['workflow_dispatch', 'schedule']) {
+      const result = await launch({ eventName })
+      assert.equal(result.authorized, 'true')
+      assert.equal(result.mode, 'dream')
+      for (const invalid of [{ attempt: '2' }, { ref: 'refs/heads/other' }, { slug: 'zixia' }, { owner: 'fork' }]) {
+        await assert.rejects(launch({ eventName, ...invalid }), /Invalid dream/)
+      }
+    }
+    await assert.rejects(launch({ permission: 'read' }), /write permission/)
+    await assert.rejects(launch({ confirm: 'false' }), /Invalid dream/)
+    await assert.rejects(launch({ eventName: 'issue_comment' }), /Invalid dream/)
   }
-  assert.doesNotMatch(JSON.stringify([file, execute, action]), /upload-artifact|actions\/cache/)
+  assert.doesNotMatch(JSON.stringify([file, codex, action]), /upload-artifact|actions\/cache/)
   const memory = step('memory-token')
   assert.equal(memory.if, "steps.context.outputs.authorized == 'true' && steps.context.outputs.mode == 'dream'")
   assert.equal(memory.with.repositories, '${{ github.event.repository.name }}')

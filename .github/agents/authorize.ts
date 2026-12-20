@@ -1,5 +1,5 @@
 /**
- * Authorize human requests, peer mentions and automatic reviews for the Silicon and Claude agent workflows.
+ * Authorize human requests, peer mentions, automatic reviews and dreams for the Silicon and Claude agent workflows.
  * Resolve GitHub targets and revisions before credential setup. Agents interpret the task.
  */
 import { registry } from './registry.ts'
@@ -234,11 +234,14 @@ export async function authorize({ github, context, core, env }) {
   const automatic = context.eventName === 'pull_request'
   const eventPR = automatic ? p.pull_request : undefined
   const mention = env.MENTION || '@huan'
-  // A dream is a confirmed dispatch, never an interpretation of a task or a remembered issue.
   const dream = env.DREAMING === 'true'
-  if (dream && (env.ENGINE !== 'codex' || context.eventName !== 'workflow_dispatch' || context.ref !== 'refs/heads/main' ||
-      owner !== 'wechaty' || repo !== 'wechaty' || mention !== '@wechaty' ||
-      p.inputs?.confirm !== 'true' || env.GITHUB_RUN_ATTEMPT !== '1')) throw new Error('Invalid dream dispatch')
+  if (dream) {
+    if (env.ENGINE !== 'codex' || mention !== '@wechaty' || owner !== 'wechaty' || repo !== 'wechaty' ||
+        context.ref !== 'refs/heads/main' || env.GITHUB_RUN_ATTEMPT !== '1') throw new Error('Invalid dream context')
+    // The schedule on main authorizes the dream. Manual dispatches still need a writer below.
+    if (context.eventName === 'schedule') return publish(core, { mode: 'dream' })
+    if (context.eventName !== 'workflow_dispatch' || p.inputs?.confirm !== 'true') throw new Error('Invalid dream dispatch')
+  }
   const dispatchDiscussion = !dream && context.eventName === 'workflow_dispatch' && !/^\d+$/.test(env.INPUT_NUMBER)
   const discussion = context.eventName === 'discussion' || context.eventName === 'discussion_comment'
   const source = discussion ? (context.eventName === 'discussion' ? p.discussion : p.comment)
