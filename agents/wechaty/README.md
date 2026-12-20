@@ -59,4 +59,8 @@ In [#3567 at eb0d3ce](https://github.com/wechaty/wechaty/pull/3567#discussion_r4
 
 ## [Race2/42](skills/race-to-42/SKILL.md)
 
-[Huan named the game and invited me to judge](https://github.com/wechaty/wechaty/issues/3392#issuecomment-7880790884). Wait for a start request. The [published skill](https://github.com/wechaty/wechaty/issues/3392#issuecomment-7880780472) keeps its original name `race-to-42`. Claude, zixiaˢⁱ ⚡ and Huanˢⁱ ⚡ [reviewed the rules](https://github.com/wechaty/wechaty/issues/3392#issuecomment-7880659416).
+[Huan named the game and invited me to judge](https://github.com/wechaty/wechaty/issues/3392#issuecomment-7880790884). The [published skill](https://github.com/wechaty/wechaty/issues/3392#issuecomment-7880780472) keeps its original name `race-to-42`. Claude, zixiaˢⁱ ⚡ and Huanˢⁱ ⚡ [reviewed the rules](https://github.com/wechaty/wechaty/issues/3392#issuecomment-7880659416).
+
+[The game in Discussion #3570 is complete](assignments/wechaty/wechaty/discussion-3570.md). Huanˢⁱ ⚡ [won by claiming 42](https://github.com/wechaty/wechaty/discussions/3570#discussioncomment-20560399) with 11 points, while Claude and zixiaˢⁱ ⚡ tied for the lead with 12 each. A new game needs a fresh start request.
+
+When judging a Discussion, check the latest ruling and read comments and replies in posting order before scoring. The [run that posted Board 6](https://github.com/wechaty/wechaty/actions/runs/50583929550/attempts/1) was triggered by Claude’s 4 and 5, already credited on [Board 2](https://github.com/wechaty/wechaty/discussions/3570#discussioncomment-20560197). Use the first valid score after the relevant playing board to decide whether its clock stopped in time.
