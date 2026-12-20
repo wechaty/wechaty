@@ -5,11 +5,17 @@
 The action authorizes requests, prepares credentials and runs the selected engine.
 See [Silicon](../../../docs/silicon.md) for identities and roles.
 
-Each workflow passes its App slug and engine to [Silicon agent](../../workflows/silicon-agent.yml).
-The engine selects a job before checkout. The trusted registry supplies the name
-and client ID. The caller must permit every explicitly requested route, even if
-skipped. Managed and dream jobs narrow their own grants. Only Claude engineering
-inherits its caller’s full workflow grant for OIDC. App tokens have separate grants.
+The four managed workflows select events and queues, then pass the App slug and engine
+to [Silicon agent](../../workflows/silicon-agent.yml). The engine selects a job before
+checkout. Trusted registry data supplies the public name and client ID. The reusable
+call must permit every route, including skipped jobs. Each selected runner narrows
+its workflow token independently of the installation token issued by this action.
+
+Claude dreams use the same reusable workflow. [Claude engineering](../../workflows/claude.yml)
+calls this action directly. Anthropic [rejected the changed PR workflow](https://github.com/wechaty/wechaty/actions/runs/50612162367/job/156170746448)
+before it could review the change. See the [provider constraint](../../../docs/claude-agent-permission-policy.md#engineering-credentials-and-limits).
+Every current caller supplies its own engine, mention and name. When rolling back
+to the former implicit Huan inputs, restore compatible action defaults before the caller.
 
 ## Setup
 

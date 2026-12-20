@@ -2,8 +2,6 @@
 
 Claude is the Core Engineer identified by the official `claude[bot]` account.
 The [workflow](../.github/workflows/claude.yml) owns event selection and queuing.
-The [shared launcher](../.github/workflows/silicon-agent.yml) selects the Claude
-runner using the caller's engine and the trusted registry.
 [Silicon](../.github/actions/silicon/action.yml) owns admission, acknowledgment,
 execution, failure reporting and AgentFS verification.
 
@@ -17,8 +15,16 @@ Dreams skip the App exchange, GitHub MCP, acknowledgments and notices.
 
 ## Engineering credentials and limits
 
-- The Claude engineering job inherits `permissions: write-all` from its
-  caller, including GitHub Actions OIDC. The dream job sets its own grant.
+Claude engineering calls the Silicon action directly. In [the reusable workflow trial](https://github.com/wechaty/wechaty/actions/runs/50612162367/job/156170746448),
+admission passed and Anthropic returned HTTP 401 `workflow_content_mismatch`.
+The provider required workflow content identical to the default branch. The
+[unchanged caller](https://github.com/wechaty/wechaty/actions/runs/50612030640/job/156170331181)
+obtained a token. This comparison leaves reusable workflow compatibility on
+the default branch open. Keep the direct call until a matching default-branch
+trial verifies issuance, native publication and revocation. This is separate
+from the Discussion relay and from dreaming, which skips the exchange.
+
+- The job keeps `permissions: write-all`, including GitHub Actions OIDC.
   After [authorization](../.github/agents/authorize.ts), the [adapter](../.github/agents/claude.ts)
   uses Anthropic’s exchange for the repository installation. It requests the
   [tested grants](research/claude-agent-permission-experiment.md) from the former

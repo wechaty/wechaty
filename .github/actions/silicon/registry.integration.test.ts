@@ -239,7 +239,7 @@ test('cleanup retries delete the original bearer and tolerate only an absent sec
 })
 
 test('team jobs share silicon and trusted checkouts even for PR refs', () => {
-  for (const file of ['silicon-codex', 'silicon-agent']) {
+  for (const file of ['claude', 'silicon-codex', 'silicon-agent']) {
     const workflow = load(read('../../workflows/' + file + '.yml'))
     for (const [name, job] of Object.entries<any>(workflow.jobs)) {
       if (job.uses) continue
@@ -285,21 +285,33 @@ test('Claude receives Discussion source IDs only through the unprivileged relay'
   assert.equal(provider.on.discussion, undefined)
   assert.equal(provider.on.discussion_comment, undefined)
   assert.deepEqual(provider.on.workflow_run, { workflows: [relay.name], types: ['completed'] })
-  const { uses, if: gate } = provider.jobs.claude
+  const { steps, if: gate } = provider.jobs.claude
   assert.match(gate, /github.event.workflow_run.conclusion == 'success' &&\s+github.event.workflow_run.path == '\.github\/workflows\/claude-discussion.yml'/)
-  assert.equal(uses, './.github/workflows/silicon-agent.yml')
+  assert.equal(steps.at(-1).uses, './.github/actions/silicon')
   assert.equal(action.runs.steps.find(step => step.id === 'ack').env.DISCUSSION_ROUTE, '${{ steps.context.outputs.discussion_route }}')
+})
+
+test('every Silicon caller supplies an explicit identity without a fallback teammate', () => {
+  const callers = [turn.jobs.managed, turn.jobs.claude, turn.jobs.engineering,
+    codex.jobs.execute, load(read('../../workflows/claude.yml')).jobs.claude]
+  for (const key of ['engine', 'agent-name', 'mention', 'app-client-id']) {
+    assert.equal(action.inputs[key].default, undefined)
+    assert.equal(action.inputs[key].required, true)
+    for (const job of callers) {
+      const launch = job.steps.find(step => step.uses === './.github/actions/silicon')
+      assert.ok(launch?.with[key], key)
+    }
+  }
 })
 
 test('Claude uses the native Silicon adapter with a separately issued App identity', () => {
   const workflow = load(read('../../workflows/claude.yml'))
   const job = workflow.jobs.claude
+  const launch = job.steps.at(-1)
   assert.equal(workflow.name, claude.name)
-  assert.deepEqual(job.with, { slug: claude.slug, engine: claude.engine })
-  assert.equal(job.secrets, 'inherit')
-  assert.equal(turn.permissions, undefined)
-  assert.equal(turn.jobs.claude_engineering.permissions, undefined)
-  assert.deepEqual(Object.keys(turn.jobs).filter(id => !turn.jobs[id].permissions), ['claude_engineering'])
+  assert.equal(job.steps.length, 2)
+  assert.deepEqual(launch.with, { 'app-client-id': claude.client_id, engine: 'claude', mention: '@claude', 'agent-name': 'Claude',
+    'claude-auth': '${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}' })
   assert.ok(!job.if.includes('github.event.issue.state'))
   assert.equal(job.permissions, 'write-all')
   const env = { SLUG: 'claude', CLIENT_ID: claude.client_id, ENGINE: 'claude', MENTION: '@claude', AGENT_NAME: 'Claude' }
@@ -324,20 +336,19 @@ for (const app of team.map(identity)) {
     const [gate] = Object.values<any>(workflow.jobs)
     const shared = app.engine === 'codex'
     const inputs = { dreaming: turn.on.workflow_call.inputs.dreaming.default, ...gate.with }
-    const [route, ...others] = Object.values<any>(turn.jobs)
+    const [route, ...others] = app.engine === 'claude' ? [gate] : Object.values<any>(turn.jobs)
       .filter(job => runInNewContext(job.if, { inputs }))
     assert.ok(route)
     assert.equal(others.length, 0)
     if (shared) assert.equal(route.uses, './.github/workflows/silicon-codex.yml')
     const job = shared ? codex.jobs.execute : route
     const launch = job.steps.find(step => step.uses === './.github/actions/silicon')
-    const permissions = job.permissions ?? turn.permissions ?? gate.permissions
+    const permissions = job.permissions ?? workflow.permissions
     assert.equal(job.environment, 'silicon')
     assert.equal(job['timeout-minutes'], 50)
     if (app.engine === 'claude') {
       assert.equal(permissions, 'write-all')
-      assert.deepEqual(job.steps, turn.jobs.claude.steps)
-      assert.equal(launch.with.dreaming, '${{ inputs.dreaming }}')
+      assert.equal(launch.with['app-private-key'], undefined)
     } else {
       assert.deepEqual(permissions, { contents: 'read', discussions: 'read', issues: 'write', 'pull-requests': 'write' })
       if (shared) {
