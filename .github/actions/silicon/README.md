@@ -210,14 +210,15 @@ See [Huan rollout](https://github.com/wechaty/wechaty/issues/3281),
 
 ## AgentFS launch policy
 
-After authorization, preparation requires the reviewed regular Git blob for
-`agentfs:AGENTS.md`. It captures those bytes under runner temp and records
-the object ID. Claude appends the file to its system prompt. Codex receives
-developer instructions. Muse and Antigravity receive the text ahead of the
-assignment in their prompt, with no claim of system precedence. Permissions
-remain independent of model behavior.
+Preparation checks out the current `agentfs` worktree and reads the AgentFS
+section of the regular `AGENTS.md` blob on `main`. Memory is evidence.
+Claude appends the section to its system prompt. Codex receives developer
+instructions. Muse and Antigravity receive the text ahead of the assignment.
 
-Land the matching memory document before enabling the pin. To rotate it,
-drain launches, review the memory revision and its blob ID together, update
-both branches and smoke-test each engine before resuming. During a mismatch
-setup fails closed. Restore the prior matching pair to roll back.
+The [manual Wechaty dream](../../../docs/dreaming.md#wechaty-pilot) uses
+this same action. The trusted [dreaming rules](../../../AGENTS.md#dreaming)
+define what to learn from. The session gets no GitHub token or MCP server.
+Its tools can write only scratch and `agents/wechaty/`. The launcher checks
+access before inference and accepts a public Git commit message from
+scratch for finished edits. Only then does Silicon obtain a repository
+Contents token for a fast-forward push. Normal AgentFS verification follows.

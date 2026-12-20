@@ -230,7 +230,7 @@ test('Codex serializes authorized writers and passes only attempt-specific acces
   assert.equal(launch.with.eyes, '${{ needs.admit.outputs.eyes }}')
   assert.match(launch.with['codex-access'], /CODEX_ACCESS_\{0\}_\{1\}.*github.run_id, github.run_attempt/)
   assert.doesNotMatch(JSON.stringify(execute), /SUBSCRIPTION_JSON|permission-environments|upload-artifact/)
-  assert.deepEqual(cleanup.needs, ['admit', 'renew', 'execute', 'dream'])
+  assert.deepEqual(cleanup.needs, ['admit', 'renew', 'execute'])
 })
 
 // Run the exact github-script step with a simulated partial rerun and API.
@@ -262,8 +262,7 @@ test('team jobs share silicon and trusted checkouts even for PR refs', () => {
       if (name === 'cleanup') continue
       // Claude loads trusted policy first, then checks out the same-repository review target.
       assert.equal(checkouts.length, file === 'claude' ? 2 : 1)
-      const experiment = file === 'silicon-codex' && name === 'dream'
-      assert.equal(checkouts[0].with.ref, experiment ? '${{ github.sha }}' : '${{ github.event.repository.default_branch }}')
+      assert.equal(checkouts[0].with.ref, '${{ github.event.repository.default_branch }}')
       for (const step of checkouts) assert.equal(step.with['persist-credentials'], false)
     }
   }
@@ -343,7 +342,9 @@ for (const app of registry.map(identity)) {
     for (const id of ['app-token', 'identity', 'agentfs', 'installations', 'agent']) {
       const step = steps.find(step => step.id === id)
       assert.ok(steps.indexOf(step) > steps.indexOf(auth))
-      assert.equal(step.if, "steps.context.outputs.authorized == 'true'")
+      const credential = ['app-token', 'identity', 'installations'].includes(id)
+      assert.equal(step.if, "steps.context.outputs.authorized == 'true'" +
+        (credential ? " && steps.context.outputs.mode != 'dream'" : ''))
     }
     const agent = steps.find(step => step.id === 'agent')
     assert.equal(agent.env.GH_TOKEN, '${{ steps.app-token.outputs.token }}')
@@ -401,36 +402,54 @@ test('Claude automatic rerun checks out the live comparison and leaves requested
   assert.ok(steps.find(step => step.id === 'claude').with.prompt.includes('Original HEAD: ' + checkout.with.ref))
 })
 
-test('only a new confirmed Wechaty dispatch can dream on disposable memory', () => {
+test('confirmed dreams share the Silicon launch without engineering credentials', async () => {
   const file = load(read('../../workflows/wechaty-memory.yml'))
   assert.deepEqual(Object.keys(file.on), ['workflow_dispatch'])
   assert.equal(file.on.workflow_dispatch.inputs.confirm.default, false)
   assert.deepEqual(file.jobs.dream.with, { slug: 'wechaty', dreaming: true })
   assert.match(file.jobs.dream.if, /inputs.confirm/)
   assert.equal(codex.on.workflow_call.inputs.dreaming.default, false)
-  const { admit, renew, execute, notify, dream } = codex.jobs
-  for (const job of [admit, dream]) {
-    assert.match(job.if, /inputs.slug == 'wechaty'/)
-    assert.match(job.if, /github.event.inputs.confirm == 'true'/)
-    assert.match(job.if, /github.event_name == 'workflow_dispatch'/)
-    assert.match(job.if, /github.ref == 'refs\/heads\/main'/)
-    assert.match(job.if, /github.run_attempt == '1'/)
+  const { admit, renew, execute, notify } = codex.jobs
+  assert.match(admit.if, /inputs.slug == 'wechaty'/)
+  assert.match(admit.if, /github.event.inputs.confirm == 'true'/)
+  for (const job of [admit, renew, execute]) assert.match(job.if, /github.run_attempt == '1'/)
+  assert.match(notify.if, /!inputs.dreaming/)
+  assert.equal(execute.steps.find(s => s.id === 'silicon').with.dreaming, '${{ inputs.dreaming }}')
+  const steps = action.runs.steps
+  const step = id => steps.find(s => s.id === id)
+  for (const auth of [admit.steps.find(s => s.id === 'context'), step('context')]) {
+    assert.equal(auth.env.DREAMING, '${{ inputs.dreaming }}')
+    const dispatch = async (permission = 'write', confirm = 'true', attempt = '1', ref = 'refs/heads/main', slug = 'wechaty') => {
+      const output = {}
+      const user = { login: 'writer', type: 'User' }
+      const context = { eventName: 'workflow_dispatch', ref, actor: user.login, repo: { owner: 'wechaty', repo: 'wechaty' },
+        payload: { sender: user, inputs: { confirm } } }
+      const github = { rest: { repos: { getCollaboratorPermissionLevel: () => ({ data: { permission } }) } } }
+      const env = { ACTION_PATH: resolve('.github/actions/silicon'), ENGINE: 'codex', SLUG: slug, MENTION: '@' + slug,
+        DREAMING: 'true', GITHUB_TRIGGERING_ACTOR: user.login, GITHUB_RUN_ATTEMPT: attempt }
+      await runInNewContext('(async () => {\n' + auth.with.script + '\n})()', {
+        github, context, core: { setOutput(key, value) { output[key] = value } }, process: { env },
+      }, { importModuleDynamically: constants.USE_MAIN_CONTEXT_DEFAULT_LOADER })
+      return output
+    }
+    const result = await dispatch()
+    assert.equal(result.authorized, 'true')
+    assert.equal(result.mode, 'dream')
+    await assert.rejects(dispatch('read'), /write permission/)
+    await assert.rejects(dispatch('write', 'false'), /Invalid dream/)
+    await assert.rejects(dispatch('write', 'true', '2'), /Invalid dream/)
+    await assert.rejects(dispatch('write', 'true', '1', 'refs/heads/other'), /Invalid dream/)
+    await assert.rejects(dispatch('write', 'true', '1', 'refs/heads/main', 'zixia'), /Invalid dream/)
   }
-  assert.match(renew.if, /!inputs.dreaming .* github.run_attempt == '1'/)
-  for (const job of [execute, notify]) assert.match(job.if, /!inputs.dreaming/)
-  assert.deepEqual(dream.permissions, { contents: 'read' })
-  assert.doesNotMatch(JSON.stringify(dream), /APP_PRIVATE_KEY|CODEX_SUBSCRIPTION_JSON|actions\/silicon|GH_TOKEN|allow-run|upload-artifact/)
-  assert.doesNotMatch(JSON.stringify(file), /upload-artifact|actions\/cache/)
-  const policy = dream.steps.find(step => step.id === 'policy')
-  assert.match(policy.with.script, /readMainPolicy\(\)/)
-  const run = dream.steps.find(step => step.env?.HANDOFF)
-  const prepare = dream.steps.find(step => step.run?.includes('dream.ts --prepare'))
-  assert.ok(prepare && dream.steps.indexOf(prepare) < dream.steps.indexOf(run))
-  assert.ok(!prepare.env?.HANDOFF)
-  assert.equal(run.env.RULES, '${{ steps.policy.outputs.rules }}')
-  assert.doesNotMatch(run.run, /--allow-write|--allow-run/)
-  assert.match(run.run, /--cached-only/)
-  assert.match(run.run, /--allow-read="docs\/dreaming\.md,\$WORK"/)
-  assert.match(run.run, /--allow-net=api.openai.com:443/)
-  assert.match(dream.steps.at(-1).if, /always\(\)/)
+  assert.doesNotMatch(JSON.stringify([file, execute, action]), /upload-artifact|actions\/cache/)
+  const publisher = step('publisher')
+  assert.ok(steps.indexOf(publisher) > steps.indexOf(step('agent')))
+  assert.equal(publisher.if, "steps.context.outputs.mode == 'dream' && steps.agent.outputs.commit != ''")
+  assert.equal(publisher.with.repositories, '${{ github.event.repository.name }}')
+  assert.equal(publisher.with['permission-contents'], 'write')
+  const push = steps.find(s => s.env?.COMMIT)
+  assert.equal(push.if, publisher.if)
+  assert.equal(push.env.GH_TOKEN, '${{ steps.publisher.outputs.token }}')
+  assert.equal(push.env.COMMIT, '${{ steps.agent.outputs.commit }}')
+  assert.ok(steps.indexOf(push) < steps.indexOf(step('agentfs-verify')))
 })

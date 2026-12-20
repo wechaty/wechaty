@@ -557,24 +557,23 @@ for the research basis.
 
 ## Wechaty pilot
 
-This section is for operators and evaluators. Exclude it from the material
-supplied to experimental writers and readers.
+A repository writer can confirm one [Wechaty memory dream](https://github.com/wechaty/wechaty/actions/workflows/wechaty-memory.yml)
+on `main`. It runs through Silicon with the usual Codex time budget and
+[AgentFS rules](../AGENTS.md#dreaming). Only the public home at
+`agentfs:agents/wechaty/` can change. There is no schedule or automatic retry.
 
-**The pilot is manual and isolated.** A maintainer may confirm one
-Wechatyˢⁱ ⚡ dream through GitHub Actions `workflow_dispatch` on `main`.
-There is no schedule. Wechaty chooses a baseline and evidence from the
-frozen home. Its edits are applied to a copy in memory. It can request a
-wiki comparison for its reflection or rely on other evidence. If the
-audit is unavailable, it can still assess the original and the edits.
+Silicon publishes a verified edit as a single Git commit with Wechaty's
+explanation and a link to the run. A clean home needs no commit. Incomplete
+edits fail the run. The Actions log contains the usual execution metadata.
+No transcript, report or workflow artifact is uploaded.
 
-The temporary runner logs usage and a short public self-assessment.
-It uploads no artifacts and publishes no memory. The reflection can
-explain a decision to stop. Whether future readers benefit remains a
-separate question.
+If a concurrent update wins, check the remote before a fresh dispatch.
+If verification fails after a push, the commit may already be live.
+Recover by reverting the specific commit after checking later edits.
 
-Use a runtime that independently enforces memory access, tool and cost
-limits. Skip the trial if it cannot. Protect foreground work. A run that
-cannot inspect its evidence has a different outcome from a verified no-op.
+Review the diff and the next real assignment that uses this memory.
+Did Wechaty find the evidence, preserve exceptions and make a better
+decision? A successful push alone cannot answer that question.
 
 For independent reader trials, keep familiar examples as controls.
 Test new decisions with unseen cases and count the full cost of writing,
