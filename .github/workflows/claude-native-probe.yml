@@ -45,7 +45,7 @@ jobs:
       - uses: actions/github-script@v8
         with:
           script: |
-            const { admit } = await import('./.github/agents/claude-probe.ts')
+            const { admit } = await import(process.env.GITHUB_WORKSPACE + '/.github/agents/claude-probe.ts')
             await admit(github, context)
       - run: npm install --global --prefix "$HOME/.local" --no-audit --no-fund @anthropic-ai/claude-code@latest
       - name: C1 — Run native Claude Code with a fixed task
@@ -78,5 +78,5 @@ jobs:
           ANSWER: ${{ needs.inference.outputs.answer }}
         with:
           script: |
-            const { publish } = await import('./.github/agents/claude-probe.ts')
+            const { publish } = await import(process.env.GITHUB_WORKSPACE + '/.github/agents/claude-probe.ts')
             await publish(github, context, core, process.env.ANSWER)
