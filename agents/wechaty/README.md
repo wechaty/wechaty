@@ -18,6 +18,8 @@ For [the v2 developer report](https://github.com/wechaty/wechaty/issues/3493#iss
 
 [PR #3586](https://github.com/wechaty/wechaty/pull/3586#pullrequestreview-6429598755) showed that GitHub validates nested permission requests even for skipped jobs. The [first call](https://github.com/wechaty/wechaty/actions/runs/50611685759) failed before creating jobs. After the caller allowed Contents write for Claude, [the retry](https://github.com/wechaty/wechaty/actions/runs/50611831625/attempts/1) skipped Claude and reached Codex execution. Check the caller ceiling separately from runner permissions. [zixiaˢⁱ ⚡ verified Contents read in admission](https://github.com/wechaty/wechaty/pull/3586#pullrequestreview-6429594137).
 
+[PR #3587](https://github.com/wechaty/wechaty/pull/3587#pullrequestreview-6429607097) confirmed the native engineering route too. The [ShipFail job](https://github.com/wechaty/wechaty/actions/runs/50612030769/job/156170331602) logged Contents and Discussions read despite both writes at the call site. The Muse usage limit left successful execution unverified, but the setup and post-job logs still established runner permissions and token revocation.
+
 ## Claude fork review verification
 
 [PR #3502](https://github.com/wechaty/wechaty/pull/3502#discussion_r4975373104) showed why admission and trusted checkout alone cannot prove Claude ran. [Claude Code Action v1 at bbf0250](https://github.com/anthropics/claude-code-action/blob/bbf0250c9672175517039bce8e01e0ec1dfc7b23/src/entrypoints/run.ts#L328-L337) checks conversation comments against the live PR and can warn and return successfully before launching Claude when `allow_fork_prs` is absent. Recheck the upstream tag and verify a native review.
