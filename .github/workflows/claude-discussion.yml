@@ -1,0 +1,18 @@
+name: Claude Discussion mention
+# Only GitHub's source ID crosses into the provider-supported workflow_run.
+run-name: ${{ github.event.comment.node_id || github.event.discussion.node_id }}
+on:
+  discussion:
+    types: [created]
+  discussion_comment:
+    types: [created]
+permissions: {}
+jobs:
+  mention:
+    if: >-
+      github.run_attempt == '1' && github.event.sender.login != 'claude[bot]' &&
+      (github.event_name == 'discussion_comment' || contains(github.event.discussion.body, '@claude'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    steps:
+      - run: echo 'Check the live source and sender in Claude Agent.'

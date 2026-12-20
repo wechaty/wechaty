@@ -134,8 +134,22 @@ default branch, enter the repository or organization Discussion URL in
 `number`, or use a Discussion comment's GraphQL node ID to target its thread.
 Provide an explicit task. A linked comment supplies context only. All targets must be
 unlocked. A comment ID also works on a closed Discussion. A post URL requires
-an open Discussion. Assign ongoing Discussions and fork reviews to
-one of the four Wechaty-managed Apps.
+an open Discussion. Manual URLs, manual comment IDs and relayed comment IDs
+can queue independently, even within the same Discussion.
+
+The [Claude relay](../.github/workflows/claude-discussion.yml) passes a source
+node ID through the run title. Only a successful first run from this repository’s
+default branch can supply an event. The launcher checks the original actor,
+unedited source and live thread before applying the same mention and ownership
+rules. A new comment without a mention can resume a Discussion owned by Claude.
+The [provider](https://github.com/anthropics/claude-code-action/blob/v1/src/github/validation/permissions.ts)
+requires human actors with write or admin permission or supported bots.
+We limit bot requests to verified peers. Reopening alone cannot establish the
+original author as the actor, so leave a new comment. Fork continuations remain
+with the four managed Apps.
+
+Keep automatic Claude Discussion handling undeployed until manual dispatch
+proves acknowledgment and a correctly threaded Claude reply with an execution link.
 
 ### Verifying permissions
 
