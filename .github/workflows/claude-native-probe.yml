@@ -1,69 +1,33 @@
-# Temporary matched comparisons on the same workflow path as the failed C2 run.
-# Each real event gets the same three cases. No inference or publication.
+# Verify the two supported entry points independently of Claude inference.
 name: Claude native probe
 on:
-  pull_request:
-    paths:
-      - .github/workflows/claude-native-probe.yml
-      - .github/agents/claude-probe*.ts
-  issue_comment:
-    types: [created]
-  discussion_comment:
-    types: [created]
-
+  workflow_dispatch:
+  workflow_run:
+    workflows: [Claude probe source]
+    types: [completed]
 permissions: {}
-
 jobs:
-  registration:
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    timeout-minutes: 2
-    steps:
-      - uses: actions/github-script@v8
-        with:
-          script: |
-            const { data } = await github.request('GET /apps/{app_slug}', { app_slug: 'claude' })
-            if (data.id !== 1236702) throw Error('Unexpected Claude App')
-            core.info('Public registration only: ' + JSON.stringify(data.permissions ?? {}))
-
-  ref:
-    name: ${{ github.event_name }} / main ref / discussions
-    if: &probe >-
+  verify:
+    if: >-
       github.repository == 'wechaty/wechaty' && github.ref == 'refs/heads/main' &&
-      github.run_attempt == '1' && github.event.sender.type == 'User' &&
-      github.actor == github.triggering_actor && github.event.comment.body == 'Compare Claude OIDC' &&
-      ((github.event_name == 'issue_comment' && github.event.issue.number == 3559) ||
-       (github.event_name == 'discussion_comment' && github.event.discussion.title == 'Silicon OIDC comparison'))
+      github.run_attempt == '1' && github.actor == github.triggering_actor &&
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.path == '.github/workflows/claude-probe-source.yml'))
     runs-on: ubuntu-latest
     timeout-minutes: 3
-    permissions: &probe-permissions
+    environment: silicon
+    permissions:
       contents: read
-      issues: read
       discussions: read
       id-token: write
-    env:
-      PROFILE: discussions
-    steps: &probe-steps
+    steps:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
+          ref: ${{ github.sha }}
       - uses: actions/github-script@v8
         with:
           script: |
             const { compare } = await import(process.env.GITHUB_WORKSPACE + '/.github/agents/claude-probe.ts')
-            await compare(github, context, core, process.env.PROFILE)
-
-  silicon:
-    name: ${{ github.event_name }} / silicon / ${{ matrix.profile }}
-    if: *probe
-    runs-on: ubuntu-latest
-    timeout-minutes: 3
-    environment: silicon
-    permissions: *probe-permissions
-    strategy:
-      fail-fast: false
-      matrix:
-        profile: [discussions, bodyless]
-    env:
-      PROFILE: ${{ matrix.profile }}
-    steps: *probe-steps
+            await compare(github, context, core)
