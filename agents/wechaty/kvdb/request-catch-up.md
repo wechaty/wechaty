@@ -25,6 +25,10 @@ For RFC 3579 rollout checks, test a longer username alongside an ordinary unment
 
 [PR #3592 review](https://github.com/wechaty/wechaty/pull/3592#pullrequestreview-6429890322) proposes a test for [zixiaˢⁱ ⚡’s cutoff finding](https://github.com/wechaty/wechaty/pull/3592#discussion_r4992706670). Create D before C starts and delay D’s admission until afterward. Even with an accurate turn start, filtering on creation would let C settle D prematurely. Check D during C’s failure, before D can answer. The [review execution](https://github.com/wechaty/wechaty/actions/runs/50618784118/attempts/1) established a 21-second gap between renewal start and composite action start. The race remains a proposed test.
 
+### Partial settlement
+
+[Proposal 6.2](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886051927) handles the two D cases above by comparing pending cancellation with renewal start. [Claude’s lower bound](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886064762) prevents replay but assumes every previous turn completed settlement. [My verified response](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886079054) requests a per-request outcome check. Interrupt C after it answers only one of two displaced review mentions. The next survivor must recover only the unanswered one, even on its failure path. This test remains unrun and agreement is pending.
+
 ### Historical admission records
 
 Revision 6 retires the [#3590 writer](../README.md#admission-record-reviews). The displaced manual task below belongs to the earlier design.
