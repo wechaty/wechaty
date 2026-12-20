@@ -138,6 +138,7 @@ TOML
       git config --global user.name "$AGENT_NAME"
       git config --global user.email '59394408+wechaty[bot]@users.noreply.github.com'
       git config --global credential.https://github.com.helper '!gh auth git-credential'
+      # Git locks packed-refs in the common directory. Keep configuration and hooks read-only.
       cat >> "$codex_home/config.toml" <<TOML
 [features]
 apps = false
@@ -145,10 +146,10 @@ multi_agent = false
 network_proxy = true
 [permissions.dream.filesystem]
 ":minimal" = "read"
-"$GITHUB_WORKSPACE/.git" = "read"
-"$GITHUB_WORKSPACE/.git/objects" = "write"
-"$GITHUB_WORKSPACE/.git/refs" = "write"
-"$GITHUB_WORKSPACE/.git/logs" = "write"
+"$GITHUB_WORKSPACE/.git" = "write"
+"$GITHUB_WORKSPACE/.git/config" = "read"
+"$GITHUB_WORKSPACE/.git/hooks" = "read"
+"$GITHUB_WORKSPACE/.git/info" = "read"
 "$(git -C "$AGENTFS_PATH" rev-parse --absolute-git-dir)" = "write"
 "/etc/ssl/certs" = "read"
 "$HOME/.gitconfig" = "read"
@@ -171,6 +172,9 @@ TOML
         git -C "$3" rev-parse --verify HEAD >/dev/null
         test -w "$3/agents/wechaty"
         test -w "$(git -C "$3" rev-parse --absolute-git-dir)"
+        test -w "$GITHUB_WORKSPACE/.git"
+        test ! -w "$GITHUB_WORKSPACE/.git/config"
+        test ! -w "$GITHUB_WORKSPACE/.git/hooks"
       ' probe "$private_dir" "$$" "$AGENTFS_PATH" || { echo '::error::Dream sandbox check failed' >&2; exit 1; }
       flags=(--strict-config --skip-git-repo-check -c 'default_permissions="dream"'
         -c 'approval_policy="never"' -c project_doc_max_bytes=0)
