@@ -372,11 +372,13 @@ for (const slug of ['huan', 'shipfail', 'zixia', 'wechaty']) {
 for (const slug of ['huan', 'shipfail', 'zixia', 'wechaty', 'claude']) {
   test(slug + ' is not woken by non-agent bots on owned issues, PR conversations or Discussions', async () => {
     const external = [helper, { id: 206951365, login: 'cursor[bot]', type: 'Bot' },
-      { id: 199175422, login: 'chatgpt-codex-connector[bot]', type: 'Bot' }, { id: 99, login: 'github-actions[bot]', type: 'Bot' }]
+      { id: 199175422, login: 'chatgpt-codex-connector[bot]', type: 'Bot' }, { id: 198982749, login: 'Copilot', type: 'Bot' },
+      { id: 99, login: 'github-actions[bot]', type: 'Bot' }]
     for (const sender of external) {
       const issue = ownedIssue(slug, sender)
+      const conversation = ownedConversation(slug, sender)
       const thread = discussionRequest(slug, sender)
-      for (const f of [issue, thread]) {
+      for (const f of [issue, conversation, thread]) {
         await authorize(f.args)
         assert.deepEqual(f.output, {}, sender.login)
         assert.deepEqual(f.notices, [])

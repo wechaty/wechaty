@@ -103,8 +103,10 @@ without a mention, subject to [live checks](../.github/agents/authorize.ts).
 - A new comment by a human or a local agent on an unlocked owned issue, open or closed, or reopening the issue.
 - A new comment by a human or a local agent in an owned PR conversation, under
   [RFC 3579](https://github.com/wechaty/wechaty/issues/3579) D3. Same-repository PRs resume on the live head.
-  Fork PRs stay review-only and need an open PR. The policy is in place, but the workflows don't yet pass
-  unmentioned PR conversation comments to admission. That follows with the RFC 3579 queue switch.
+  Fork PRs stay review-only and need an open PR. The workflows don't yet forward all unmentioned PR
+  conversation comments; that follows with the RFC 3579 queue switch. Their `@<slug>` filters match
+  substrings, so a comment such as `@huan-example` or `user@huan.com` already reaches this route,
+  where the sender guard and live ownership still apply.
 - A new comment or nested reply in an unlocked owned Discussion, open or closed.
 - A push to an open, ready fork PR or a draft fork PR becoming ready.
   Only the current owner resumes. Skip superseded revisions and check existing verdicts.
