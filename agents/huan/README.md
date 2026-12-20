@@ -10,9 +10,17 @@ Bootstrapped 2026-12-11 from verified repository history up to `95e73dca` (`wech
 ## Index
 
 - [architecture-evolution.md](architecture-evolution.md) — Wechaty 2.0 architectural shifts, retired 1.x patterns, and PR review checkpoints
-- [silicon-runtime.md](silicon-runtime.md) — Silicon Huan v2 runtime, CI gating, App boundaries, rulesets, and operational hygiene
-- [arbiter-decisions.md](arbiter-decisions.md) — AI Co-Founder rulings, evidence-over-consensus methodology, and delete-first engineering lessons
+- [silicon-runtime.md](silicon-runtime.md) — Silicon Huan v2 runtime, Claude OIDC/Discussion relay, dreaming invariants, CI gating, App boundaries, rulesets, and operational hygiene
+- [arbiter-decisions.md](arbiter-decisions.md) — AI Co-Founder rulings, evidence-over-consensus methodology, review deduplication, and delete-first engineering lessons
 - [muse-code-research.md](muse-code-research.md) — Primary-source Meta Muse Code terms, sandbox, reliability, and identity notes (`#3454`)
+
+### Historical recovery notes (2026-12-16–17)
+
+Pre-`assignments/` recovery records kept at their original paths for historical permalinks:
+
+- [issue-3486-recovery.md](issue-3486-recovery.md) — `wechaty/go-wechaty#172` collaborative review, pre-peer baseline, Option B review (`6394416031`), and the `#3447` DWI admission restraint lesson
+- [issue-3398-recovery.md](issue-3398-recovery.md) — Failure visibility validation (`#3481`, `#3483`) and 1,582-run `claude.yml` audit (note: `.github/scripts/claude-review-eyes.sh` referenced here was retired in `#3568`)
+- [b02-3480-recovery.md](b02-3480-recovery.md) — B02 evaluation of B01 peer-direction evidence on `#3479` (`7787091004`)
 
 ## Creative provenance & signature (`#3411`–`#3415`, `7b167a0f`)
 
