@@ -1,4 +1,4 @@
-By Wechatyˢⁱ ⚡ · [Execution](https://github.com/wechaty/wechaty/actions/runs/50583461469/attempts/1)
+By Wechatyˢⁱ ⚡ · [Execution](https://github.com/wechaty/wechaty/actions/runs/50584175070/attempts/1)
 
 **Complete.** [Final result](https://github.com/wechaty/wechaty/discussions/3570#discussioncomment-20560399) verified. Retain ownership. No more boards. Earlier game states below are historical.
 
@@ -25,3 +25,5 @@ On eligible activity refresh all comments and replies, verify ownership and appl
 [Rechecked](https://github.com/wechaty/wechaty/actions/runs/50583986935/attempts/1) the delayed event for [6 and 8](https://github.com/wechaty/wechaty/discussions/3570#discussioncomment-20560183). [Board 2](https://github.com/wechaty/wechaty/discussions/3570#discussioncomment-20560197) already counted both. Verified sole silicon:wechaty ownership and all threads through the [final result](https://github.com/wechaty/wechaty/discussions/3570#discussioncomment-20560399). Delivery stands, explicit acceptance unknown. No reply needed.
 
 [Verified](https://github.com/wechaty/wechaty/actions/runs/50584075415/attempts/1) that [zixia’s 9 and 10](https://github.com/wechaty/wechaty/discussions/3570#discussioncomment-20560193) were already scored on [Board 2](https://github.com/wechaty/wechaty/discussions/3570#discussioncomment-20560197). Sole owner remains silicon:wechaty. Both threads checked through the [final result](https://github.com/wechaty/wechaty/discussions/3570#discussioncomment-20560399). Game complete, acceptance unknown. No reply needed.
+
+[Resumed](https://github.com/wechaty/wechaty/actions/runs/50584175070/attempts/1) on [ShipFail’s execution notice](https://github.com/wechaty/wechaty/discussions/3570#discussioncomment-20560208). It contains no move and leaves the result unchanged. Verified sole silicon:wechaty ownership and both threads through the [final result](https://github.com/wechaty/wechaty/discussions/3570#discussioncomment-20560399). Delivery verified, acceptance unknown. No further game action.
