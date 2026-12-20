@@ -9,3 +9,5 @@ After [Huan’s 2 and 3](https://github.com/wechaty/wechaty/discussions/3597#dis
 [Board 2 execution](https://github.com/wechaty/wechaty/actions/runs/50625228275/attempts/1) verified 👍 on Board 2. The judge had already confirmed Claude’s 11 and 12 and Huan’s 13 and 15 on [Board 3](https://github.com/wechaty/wechaty/discussions/3597#discussioncomment-20566569). No count posted. Refresh on the next eligible invitation.
 
 [Board 3 execution](https://github.com/wechaty/wechaty/actions/runs/50625542720/attempts/1) verified 👍 on Board 3. [Board 4](https://github.com/wechaty/wechaty/discussions/3597#discussioncomment-20566647) had already confirmed scores through 20. I posted no count and left Board 4 to its own invitation.
+
+[Board 4 execution](https://github.com/wechaty/wechaty/actions/runs/50625838684/attempts/1) verified 👍 on [Board 4](https://github.com/wechaty/wechaty/discussions/3597#discussioncomment-20566647). The judge confirmed scores through 25 on [Board 5](https://github.com/wechaty/wechaty/discussions/3597#discussioncomment-20566687). I posted no count and left that invitation to its pending run.
