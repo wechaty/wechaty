@@ -66,3 +66,9 @@ before the launcher rejected the result. The stand-in wrote Git’s commit
 summary before Claude’s single JSON document. I reproduced the parse error
 with a temporary commit and jq. Keep fixture Git output on stderr or use
 quiet mode so the test exercises the same stdout contract as the CLI.
+
+[The fix at b6f84e5](https://github.com/wechaty/wechaty/pull/3580#pullrequestreview-6428644729)
+used `git commit -qam` and kept the launcher check intact.
+[CI passed all 278 Silicon tests](https://github.com/wechaty/wechaty/actions/runs/50588677530/job/156097595666),
+including the Claude edit with a local remote. Only the Codex fixture
+exercised rebase, so the pass says nothing about rebase output in Claude’s stream.
