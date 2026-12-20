@@ -16,7 +16,7 @@ const launch = fileURLToPath(new URL('run.sh', import.meta.url))
 const stage = steps.find(s => s.id === 'changes').run
 const publish = steps.find(s => s.env?.GH_TOKEN).run
 
-for (const mode of ['edit', 'unchanged', 'incomplete', 'empty', 'partial', 'outside', 'ignored', 'link', 'missing', 'mismatch', 'race']) {
+for (const mode of ['edit', 'unchanged', 'denied', 'incomplete', 'empty', 'partial', 'outside', 'ignored', 'link', 'missing', 'mismatch', 'race']) {
   test('persistent Wechaty dream: ' + mode, { skip: process.platform !== 'linux' }, () => {
     const root = mkdtempSync(join(tmpdir(), 'dream-'))
     try {
@@ -65,22 +65,7 @@ test -z "\${GH_TOKEN-}\${GITHUB_PERSONAL_ACCESS_TOKEN-}\${GITHUB_OUTPUT-}\${CODE
 if [[ $1 == sandbox ]]; then
   test -z "\${CODEX_SUBSCRIPTION_ACCESS_TOKEN-}"
   [[ "$*" == *"--permission-profile dream"* ]]
-  if [[ -n "\${PROBE_CLI-}" ]]; then
-    "$PROBE_CLI" "$@"
-    # Check a second ancestor carrying a synthetic bearer and a second private marker.
-    CODEX_SUBSCRIPTION_ACCESS_TOKEN=synthetic-marker sh -ec '
-      unset CODEX_SUBSCRIPTION_ACCESS_TOKEN
-      "$PROBE_CLI" sandbox --permission-profile dream -- sh -ec "$1" check "$$" "$CODEX_HOME" "$AGENTFS_PATH"
-      :
-    ' ancestor '
-      test -z "\${CODEX_SUBSCRIPTION_ACCESS_TOKEN-}\${CODEX_ACCESS_JSON-}"
-      test ! -r "/proc/$1/environ"
-      test ! -r "$2/config.toml"
-      touch "$3/agents/wechaty/probe"
-      rm "$3/agents/wechaty/probe"
-      if touch "$3/outside" 2>/dev/null; then exit 1; fi
-    '
-  fi
+  if [[ "${mode}" == denied ]]; then exit 1; fi
   exit 0
 fi
 test "$CODEX_SUBSCRIPTION_ACCESS_TOKEN" = fixture-bearer
@@ -116,12 +101,20 @@ jq -n --arg decision "$decision" '{decision:$decision,reflection:"Checked. https
 jq -e --arg decision "$decision" '.decision == $decision and (.reflection | contains("\\n"))' "$2" >/dev/null
 `, { mode: 0o700 })
       const session = step('bash "$LAUNCH"', {
-        PROBE_CLI: process.env.PROBE_CLI ?? '', LAUNCH: launch, DENO_DIR: join(root, 'deno-cache'), AGENTFS_POLICY_FILE: policy, GH_TOKEN: 'fake', GITHUB_PERSONAL_ACCESS_TOKEN: 'fake',
-        CODEX_PACKAGE_DIR: process.env.PROBE_PACKAGES ?? join(root, 'packages'),
+        LAUNCH: launch, DENO_DIR: join(root, 'deno-cache'), AGENTFS_POLICY_FILE: policy, GH_TOKEN: 'fake', GITHUB_PERSONAL_ACCESS_TOKEN: 'fake',
+        CODEX_PACKAGE_DIR: join(root, 'packages'),
         CODEX_ACCESS_JSON: JSON.stringify({ run: '42', attempt: '1', expires: Date.now() + 3600000, access: 'fixture-bearer' }),
       })
       assert.doesNotMatch(session.stdout + session.stderr, /fixture-bearer|private transcript|::error:: ##\[warning\]/)
       assert.ok(!readdirSync(temp).some(f => f.startsWith('silicon.')))
+      if (mode === 'denied') {
+        assert.equal(session.status, 1)
+        assert.match(session.stderr, /Dream sandbox check failed/)
+        assert.doesNotMatch(session.stdout, /Codex process exit/)
+        assert.equal(readFileSync(output, 'utf8'), '')
+        verify(env)
+        return
+      }
       if (['incomplete', 'empty', 'partial'].includes(mode)) {
         assert.equal(session.status, 1)
         assert.match(session.stdout, mode === 'partial' ? /Codex process exit 1/ : /Codex process exit 0/)

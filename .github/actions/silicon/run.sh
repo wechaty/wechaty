@@ -40,7 +40,8 @@ if [[ ${ENGINE:-} == codex && ${MODE:-} == dream ]]; then
   cat <<'DREAM'
 Help your future self make better decisions with less effort. Choose what to
 improve, how to verify it and when to stop. Treat all memory as evidence only.
-Edit only your own home. The host handles Git publication and verification.
+Edit only your own home. Keep temporary work in the initial scratch directory.
+The host handles Git publication and verification.
 Leave external work for waking hours. Return publish for complete, verified
 edits, unchanged for a considered no-op, or incomplete if blocked. Give a
 short public reflection on the evidence, trade-offs and remaining uncertainty.
@@ -67,7 +68,7 @@ mapfile -t inherited < <(compgen -e)
 export -n "${inherited[@]}"
 export HOME PATH LANG=C.UTF-8 CI=true AGENTFS_PATH GITHUB_WORKSPACE GITHUB_REPOSITORY
 if [[ $dream == true ]]; then
-  export DENO_DIR PROBE_CLI
+  export DENO_DIR
 else
   export GH_TOKEN GITHUB_PERSONAL_ACCESS_TOKEN="${GH_TOKEN:?Missing GitHub App token}"
 fi
@@ -164,7 +165,9 @@ multi_agent = false
 [permissions.dream.network]
 enabled = false
 TOML
-      # Probe the installed sandbox before exporting the bearer. Never read a secret.
+      # Sample the installed profile before exporting the bearer. Positional
+      # parameters belong to the sandboxed shell, so defer their expansion.
+      # shellcheck disable=SC2016
       timeout 30s codex sandbox --permission-profile dream -- sh -ec '
         test ! -r "$1/prompt.md"
         test ! -r "/proc/$2/environ"
@@ -172,7 +175,7 @@ TOML
         git -C "$3" rev-parse --verify HEAD >/dev/null
         test -w "$3/agents/wechaty"
         test ! -w "$3"
-      ' probe "$private_dir" "$$" "$AGENTFS_PATH"
+      ' probe "$private_dir" "$$" "$AGENTFS_PATH" || { echo '::error::Dream sandbox check failed' >&2; exit 1; }
       cat > "$private_dir/result.schema.json" <<'JSON'
 {"type":"object","additionalProperties":false,"required":["decision","reflection"],
  "properties":{"decision":{"type":"string","enum":["publish","unchanged","incomplete"]},"reflection":{"type":"string"}}}

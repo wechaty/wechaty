@@ -564,9 +564,10 @@ on `main`. The confirmation authorizes a public update to
 
 Wechaty gets up to ten minutes with its live home and the existing
 history. It can use temporary computation, consult the optional audit
-offline or reason directly from the records. A decision to leave memory
-alone should explain why. If inspection failed, report an incomplete
-dream. The Actions log retains usage and a short public reflection.
+offline or reason directly from the records. A failed sandbox check stops
+the session before inference. Check the installed CLI and its permissions
+before another dispatch. Explain a decision to leave memory alone.
+If inspection failed, report an incomplete dream. The Actions log retains usage and a short public reflection.
 No transcript or workflow artifact is uploaded.
 
 The host handles Git. It checks that the decision agrees with the diff
