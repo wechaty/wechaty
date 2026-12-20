@@ -426,7 +426,7 @@ test('Claude reruns receive the live comparison from a trusted main checkout', a
   const output = {}
   const env = { ENGINE: 'claude', MENTION: '@claude', ACTION_PATH: resolve('.github/actions/silicon'), GITHUB_TRIGGERING_ACTOR: user.login, GITHUB_RUN_ATTEMPT: '2' }
   await runInNewContext('(async () => {\n' + auth.with.script + '\n})()', {
-    github, context, core: { setOutput(key, value) { output[key] = value } }, process: { env },
+    github, context, core: { notice() {}, setOutput(key, value) { output[key] = value } }, process: { env },
   }, { importModuleDynamically: constants.USE_MAIN_CONTEXT_DEFAULT_LOADER })
   assert.equal(output.authorized, 'true')
   assert.equal(output.mode, 'review')
@@ -448,7 +448,8 @@ test('manual Discussion acknowledgment and failures stay on the authorized threa
   const failure = action.runs.steps.find(step => step.env?.FAILURE_STAGE)
   assert.equal(failure.env.TARGET_URL, '${{ steps.context.outputs.target_url }}')
   const notice = codex.jobs.notify.steps.find(step => step.id === 'notice')
-  assert.match(ack.if, /owned_discussion != 'true' && \(steps.context.outputs.discussion_route/)
+  // RFC 3579 I6: a manual dispatch has no reaction target, so its failure can never clear an event run's 👀.
+  assert.match(ack.if, /owned_discussion != 'true' && github.event_name != 'workflow_dispatch' && \(steps.context.outputs.discussion_route/)
   assert.equal(ack.env.DISCUSSION_ROUTE, '${{ steps.context.outputs.discussion_route }}')
   assert.equal(failure.env.DISCUSSION_ROUTE, ack.env.DISCUSSION_ROUTE)
   assert.equal(codex.jobs.admit.outputs.discussion_route, ack.env.DISCUSSION_ROUTE)

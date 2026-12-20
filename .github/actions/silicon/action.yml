@@ -99,9 +99,10 @@ runs:
           core.setOutput('role', agent.role)
           core.setOutput('slug', agent.slug)
           core.setOutput('email', agent.botId + '+' + agent.bot + '@users.noreply.github.com')
+    # Manual tasks have no reaction target (RFC 3579 I6), so a failed dispatch never clears an event run's 👀.
     - name: Acknowledge authorized request 👀
       id: ack
-      if: steps.context.outputs.authorized == 'true' && inputs.eyes == '' && (inputs.engine != 'claude' || steps.context.outputs.owned_issue != 'true') && steps.context.outputs.owned_discussion != 'true' && (steps.context.outputs.discussion_route || github.event_name == 'discussion' || github.event_name == 'discussion_comment' || github.event_name == 'issue_comment' || github.event_name == 'pull_request_review_comment' || github.event_name == 'issues' || github.event_name == 'pull_request' || github.event_name == 'pull_request_target')
+      if: steps.context.outputs.authorized == 'true' && inputs.eyes == '' && (inputs.engine != 'claude' || steps.context.outputs.owned_issue != 'true') && steps.context.outputs.owned_discussion != 'true' && github.event_name != 'workflow_dispatch' && (steps.context.outputs.discussion_route || github.event_name == 'discussion' || github.event_name == 'discussion_comment' || github.event_name == 'issue_comment' || github.event_name == 'pull_request_review_comment' || github.event_name == 'issues' || github.event_name == 'pull_request' || github.event_name == 'pull_request_target')
       continue-on-error: true
       uses: actions/github-script@v8
       env:

@@ -130,10 +130,24 @@ test('fork dispatch remains review-only and deleted heads cannot launch', async 
   assert.match(deletedManual.notices[0].body, /Restore the source/)
   assert.deepEqual(deletedAuto.notices, [])
 })
-test('obsolete automatic event skips; explicit rerun resolves current comparison', async () => {
-  const f = fixture('pull_request'); f.pr.head = { ...f.pr.head, sha: 'new' }
-  await authorize(f.args); assert.deepEqual(f.output, {})
-  f.args.env.GITHUB_RUN_ATTEMPT = '2'; await authorize(f.args); assert.equal(f.output.sha, 'new')
+test('stale automatic event reviews the live head (RFC 3579 I3)', async () => {
+  for (const change of [{ head: { sha: 'new', repo: { full_name: 'owner/repo' } } }, { base: { sha: 'moved' } }]) {
+    const f = fixture('pull_request'); Object.assign(f.pr, change)
+    await authorize(f.args)
+    assert.equal(f.output.mode, 'review'); assert.equal(f.output.sha, f.pr.head.sha); assert.equal(f.output.base, f.pr.base.sha)
+  }
+})
+test('an existing review never blocks the automatic review; the agent judges coverage', async () => {
+  // A coordination note and an inline reply are COMMENTED reviews on the same SHA as a code review.
+  const f = fixture('pull_request'); f.args.github.rest.pulls.listReviews = async () => { throw new Error('authorization must not read reviews') }
+  await authorize(f.args); assert.equal(f.output.sha, 'head')
+})
+test('a stale review may review the agent\'s own push (Huanᶜ: self-review is acceptable)', async () => {
+  for (const attempt of ['1', '2']) {
+    const f = fixture('pull_request', { env: { GITHUB_RUN_ATTEMPT: attempt } }); f.pr.head = { ...f.pr.head, sha: 'new' }
+    f.args.github.rest.repos.getCommit = async () => { throw new Error('authorization must not infer the pusher') }
+    await authorize(f.args); assert.equal(f.output.sha, 'new')
+  }
 })
 test('dispatch semantics and invalid targets', async () => {
   for (const [env, issueOnly, error] of [

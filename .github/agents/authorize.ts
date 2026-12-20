@@ -369,6 +369,14 @@ export async function authorize({ github, context, core, env }) {
 // Only fixed, public guidance belongs in these errors.
 class RequestError extends Error {}
 
+/** RFC 3579 I3 (Huanᶜ's decision): an automatic review whose event head is stale reviews the live head
+ * instead of skipping, so a late, older event can never leave the latest head unreviewed. GitHub does not
+ * record who pushed the new head; Huanᶜ ruled that an agent reviewing its own push is acceptable. Whether
+ * a head is already covered by a review is left to the agent, which verifies effects before publishing. */
+function noteLiveHead(core, pr, eventPR) {
+  if (pr.head.sha !== eventPR.head.sha) core.notice('Reviewing the live head because the event head is stale.')
+}
+
 async function resolveTarget({ github, context, core, env, number, automatic, eventPR, source, peer }) {
   const { owner, repo } = context.repo
   const issue = automatic ? undefined : (await github.rest.issues.get({ owner, repo, issue_number: number })).data
@@ -390,10 +398,7 @@ async function resolveTarget({ github, context, core, env, number, automatic, ev
       throw new RequestError('Request fork review in a top-level PR conversation comment.')
     }
     if (automatic && (pr.state !== 'open' || pr.draft || isForkPR)) return
-    if (eventPR && env.GITHUB_RUN_ATTEMPT === '1' && (pr.state !== 'open' || pr.draft || pr.head.sha !== eventPR.head.sha || pr.base.sha !== eventPR.base.sha)) {
-      core.notice('Automatic review skipped because the PR changed since the event.')
-      return
-    }
+    if (eventPR) noteLiveHead(core, pr, eventPR)
     target_url = pr.html_url
     sha = pr.head.sha
     base = pr.base.sha
