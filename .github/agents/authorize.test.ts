@@ -19,13 +19,14 @@ function fixture(eventName = 'issue_comment', options = {}) {
     context: { runId: 42, repo: { owner: 'owner', repo: 'repo' }, eventName, payload, actor: 'human' },
     env: { GITHUB_TRIGGERING_ACTOR: 'rerunner', GITHUB_RUN_ATTEMPT: '1', INPUT_NUMBER: '1', ...options.env },
     core: { setOutput: (k, v) => { output[k] = v }, notice: () => {} },
-    github: { rest: {
-      repos: { getCollaboratorPermissionLevel: async ({ username }) => {
+    github: { paginate: async (method, params) => (await method(params)).data, rest: {
+      repos: { getCommit: async () => ({ data: { author: { login: 'author' }, committer: { login: 'web-flow' }, ...options.commit } }),
+        getCollaboratorPermissionLevel: async ({ username }) => {
         checked.push(username)
         if (options.apiError) throw new Error('API unavailable')
         return { data: { permission: options.denied === username ? 'read' : 'write' } }
       }, get: async () => ({ data: { default_branch: 'main' } }), getBranch: async () => ({ data: { commit: { sha: 'main' } } }) },
-      issues: { get: async () => ({ data: issue }), createComment: async comment => notices.push(comment) }, pulls: { get: api },
+      issues: { get: async () => ({ data: issue }), createComment: async comment => notices.push(comment) }, pulls: { get: api, listReviews: async () => ({ data: options.reviews ?? [] }) },
     } },
   } }
 }
@@ -130,10 +131,31 @@ test('fork dispatch remains review-only and deleted heads cannot launch', async 
   assert.match(deletedManual.notices[0].body, /Restore the source/)
   assert.deepEqual(deletedAuto.notices, [])
 })
-test('obsolete automatic event skips; explicit rerun resolves current comparison', async () => {
-  const f = fixture('pull_request'); f.pr.head = { ...f.pr.head, sha: 'new' }
-  await authorize(f.args); assert.deepEqual(f.output, {})
-  f.args.env.GITHUB_RUN_ATTEMPT = '2'; await authorize(f.args); assert.equal(f.output.sha, 'new')
+test('stale automatic event reviews the live head (RFC 3579 I3)', async () => {
+  for (const change of [{ head: { sha: 'new', repo: { full_name: 'owner/repo' } } }, { base: { sha: 'moved' } }]) {
+    const f = fixture('pull_request'); Object.assign(f.pr, change)
+    await authorize(f.args)
+    assert.equal(f.output.mode, 'review'); assert.equal(f.output.sha, f.pr.head.sha); assert.equal(f.output.base, f.pr.base.sha)
+  }
+})
+test('stale automatic event never reviews the agent\'s own live commit', async () => {
+  for (const commit of [{ author: { login: 'huan[bot]' } }, { committer: { login: 'huan[bot]' } }]) {
+    const f = fixture('pull_request', { commit }); f.pr.head = { ...f.pr.head, sha: 'new' }
+    await authorize(f.args); assert.deepEqual(f.output, {})
+  }
+  const peer = fixture('pull_request', { commit: { author: { login: 'zixia[bot]' } } }); peer.pr.head = { ...peer.pr.head, sha: 'new' }
+  await authorize(peer.args); assert.equal(peer.output.sha, 'new')
+  const current = fixture('pull_request', { commit: { author: { login: 'huan[bot]' } } })
+  await authorize(current.args); assert.equal(current.output.sha, 'head', 'an unchanged head keeps the event sender checks')
+})
+test('automatic review runs once per head; an explicit rerun reviews again', async () => {
+  const own = [{ user: { login: 'huan[bot]' }, commit_id: 'head' }]
+  const f = fixture('pull_request', { reviews: own }); await authorize(f.args); assert.deepEqual(f.output, {})
+  for (const reviews of [[{ user: { login: 'huan[bot]' }, commit_id: 'older' }], [{ user: { login: 'zixia[bot]' }, commit_id: 'head' }]]) {
+    const g = fixture('pull_request', { reviews }); await authorize(g.args); assert.equal(g.output.sha, 'head')
+  }
+  const rerun = fixture('pull_request', { reviews: own, env: { GITHUB_RUN_ATTEMPT: '2' } })
+  await authorize(rerun.args); assert.equal(rerun.output.sha, 'head')
 })
 test('dispatch semantics and invalid targets', async () => {
   for (const [env, issueOnly, error] of [

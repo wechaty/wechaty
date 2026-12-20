@@ -123,6 +123,10 @@ If delivered, only the live owner resumes. The original post is never replayed.
 does not list this activity type. If reopening alone produces no run, leave a new comment.
 Label changes alone do not trigger these routes.
 Explicit requests and automatic reviews have separate checks.
+An automatic review whose event head is stale reviews the live head instead of
+skipping, unless the live head is the agent's own commit or the agent already
+reviewed it ([RFC 3579](https://github.com/wechaty/wechaty/issues/3579) I3).
+A rerun reviews again.
 GitHub may suppress events from workflows using
 the repository `GITHUB_TOKEN`. Treat activity as evidence within the existing
 scope. Monitor relevant PRs proactively during active engineering work.

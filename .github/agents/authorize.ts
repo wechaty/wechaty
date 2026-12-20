@@ -352,7 +352,7 @@ export async function authorize({ github, context, core, env }) {
   if (!Number.isSafeInteger(number) || number <= 0) throw new Error('Invalid issue/PR number')
   // Only verified requests reach target resolution. Never echo task text or API errors publicly.
   try {
-    await resolveTarget({ github, context, core, env, number, automatic, eventPR, source, peer })
+    await resolveTarget({ github, context, core, env, number, automatic, eventPR, source, peer, mention })
   } catch (error) {
     if (source) {
       const run = `https://github.com/${owner}/${repo}/actions/runs/${context.runId}/attempts/${env.GITHUB_RUN_ATTEMPT}`
@@ -369,7 +369,29 @@ export async function authorize({ github, context, core, env }) {
 // Only fixed, public guidance belongs in these errors.
 class RequestError extends Error {}
 
-async function resolveTarget({ github, context, core, env, number, automatic, eventPR, source, peer }) {
+/** RFC 3579 I3 (Huanᶜ's decision): an automatic review whose event head is stale reviews the live head
+ * instead of skipping, so a late, older event can never leave the latest head unreviewed. GitHub does
+ * not record who pushed a commit, so the agent's own commits are excluded on a best-effort basis.
+ * A first attempt skips a head this agent has already reviewed; an explicit rerun reviews again. */
+async function reviewsLiveHead({ github, core, owner, repo, pr, eventPR, self, firstAttempt }) {
+  if (pr.head.sha !== eventPR.head.sha || pr.base.sha !== eventPR.base.sha) {
+    const { data: commit } = await github.rest.repos.getCommit({ owner, repo, ref: pr.head.sha })
+    if ([commit.author?.login, commit.committer?.login].includes(self)) {
+      core.notice('Automatic review skipped because the live head is this agent\'s own commit.')
+      return false
+    }
+    core.notice('Reviewing the live head because the event head is stale.')
+  }
+  if (!firstAttempt) return true
+  const reviews = await github.paginate(github.rest.pulls.listReviews, { owner, repo, pull_number: pr.number, per_page: 100 })
+  if (reviews.some(review => review.user?.login === self && review.commit_id === pr.head.sha)) {
+    core.notice('Automatic review skipped because this agent already reviewed the live head.')
+    return false
+  }
+  return true
+}
+
+async function resolveTarget({ github, context, core, env, number, automatic, eventPR, source, peer, mention }) {
   const { owner, repo } = context.repo
   const issue = automatic ? undefined : (await github.rest.issues.get({ owner, repo, issue_number: number })).data
   if (peer && (issue.number !== number || Boolean(issue.pull_request) !== Boolean(context.payload.issue.pull_request))) return
@@ -390,10 +412,7 @@ async function resolveTarget({ github, context, core, env, number, automatic, ev
       throw new RequestError('Request fork review in a top-level PR conversation comment.')
     }
     if (automatic && (pr.state !== 'open' || pr.draft || isForkPR)) return
-    if (eventPR && env.GITHUB_RUN_ATTEMPT === '1' && (pr.state !== 'open' || pr.draft || pr.head.sha !== eventPR.head.sha || pr.base.sha !== eventPR.base.sha)) {
-      core.notice('Automatic review skipped because the PR changed since the event.')
-      return
-    }
+    if (eventPR && !(await reviewsLiveHead({ github, core, owner, repo, pr, eventPR, self: mention.slice(1) + '[bot]', firstAttempt: env.GITHUB_RUN_ATTEMPT === '1' }))) return
     target_url = pr.html_url
     sha = pr.head.sha
     base = pr.base.sha

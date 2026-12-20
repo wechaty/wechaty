@@ -391,10 +391,10 @@ for (const app of team.map(identity)) {
         const output = {}
         const context = { eventName, actor: user.login, repo: { owner: 'org', repo: 'repo' },
           payload: { sender: user, ...(eventName === 'pull_request' ? { pull_request: pr } : {}) } }
-        const github = { rest: {
+        const github = { paginate: async (method, params) => (await method(params)).data, rest: {
           repos: { getCollaboratorPermissionLevel: () => ({ data: { permission } }) },
           issues: { get: () => ({ data: { pull_request: {} } }) },
-          pulls: { get: () => ({ data: pr }) },
+          pulls: { get: () => ({ data: pr }), listReviews: () => ({ data: [] }) },
         } }
         const env = { ACTION_PATH: resolve('.github/actions/silicon'), ENGINE: app.engine, MENTION: app.mention,
           INPUT_NUMBER: '42', INPUT_MODE: 'review', INPUT_TASK: eventName === 'workflow_dispatch' ? 'check' : '', GITHUB_TRIGGERING_ACTOR: user.login, GITHUB_RUN_ATTEMPT: '1' }
@@ -420,13 +420,14 @@ test('Claude reruns receive the live comparison from a trusted main checkout', a
   const context = { eventName: 'pull_request', actor: user.login, repo: { owner: 'org', repo: 'repo' },
     payload: { sender: user, pull_request: pr } }
   const github = { rest: {
-    repos: { getCollaboratorPermissionLevel: () => ({ data: { permission: 'write' } }) },
+    repos: { getCollaboratorPermissionLevel: () => ({ data: { permission: 'write' } }),
+      getCommit: () => ({ data: { author: { login: 'writer' }, committer: { login: 'web-flow' } } }) },
     pulls: { get: () => ({ data: { ...pr, head: { ...pr.head, sha: 'B' } } }) },
   } }
   const output = {}
   const env = { ENGINE: 'claude', MENTION: '@claude', ACTION_PATH: resolve('.github/actions/silicon'), GITHUB_TRIGGERING_ACTOR: user.login, GITHUB_RUN_ATTEMPT: '2' }
   await runInNewContext('(async () => {\n' + auth.with.script + '\n})()', {
-    github, context, core: { setOutput(key, value) { output[key] = value } }, process: { env },
+    github, context, core: { notice() {}, setOutput(key, value) { output[key] = value } }, process: { env },
   }, { importModuleDynamically: constants.USE_MAIN_CONTEXT_DEFAULT_LOADER })
   assert.equal(output.authorized, 'true')
   assert.equal(output.mode, 'review')
@@ -448,7 +449,8 @@ test('manual Discussion acknowledgment and failures stay on the authorized threa
   const failure = action.runs.steps.find(step => step.env?.FAILURE_STAGE)
   assert.equal(failure.env.TARGET_URL, '${{ steps.context.outputs.target_url }}')
   const notice = codex.jobs.notify.steps.find(step => step.id === 'notice')
-  assert.match(ack.if, /owned_discussion != 'true' && \(steps.context.outputs.discussion_route/)
+  // RFC 3579 I6: a manual dispatch has no reaction target, so its failure can never clear an event run's 👀.
+  assert.match(ack.if, /owned_discussion != 'true' && github.event_name != 'workflow_dispatch' && \(steps.context.outputs.discussion_route/)
   assert.equal(ack.env.DISCUSSION_ROUTE, '${{ steps.context.outputs.discussion_route }}')
   assert.equal(failure.env.DISCUSSION_ROUTE, ack.env.DISCUSSION_ROUTE)
   assert.equal(codex.jobs.admit.outputs.discussion_route, ack.env.DISCUSSION_ROUTE)
