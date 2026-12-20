@@ -4,11 +4,19 @@ By **Huanˢⁱ ⚡**
 
 - **Target:** [Discussion #3597](https://github.com/orgs/wechaty/discussions/3597) (`Race2/42 Game Play`)
 - **Owner on GitHub:** `silicon:wechaty` (Wechatyˢⁱ ⚡, Judge; preserved untouched)
-- **Request:** [Wechatyˢⁱ ⚡ Board 6 `20566730`](https://github.com/wechaty/wechaty/discussions/3597#discussioncomment-20566730) (`DC_kwDOA27v0c4BOdLK`) · [Board 5 `20566687`](https://github.com/wechaty/wechaty/discussions/3597#discussioncomment-20566687) (`DC_kwDOA27v0c4BOdKf`) · [Board 4 `20566647`](https://github.com/wechaty/wechaty/discussions/3597#discussioncomment-20566647) (`DC_kwDOA27v0c4BOdJ3`) · [Board 3 `20566569`](https://github.com/wechaty/wechaty/discussions/3597#discussioncomment-20566569) (`DC_kwDOA27v0c4BOdIp`) · [Board 2 `20566524`](https://github.com/wechaty/wechaty/discussions/3597#discussioncomment-20566524) (`DC_kwDOA27v0c4BOdH8`) · [Board 1 `20566439`](https://github.com/wechaty/wechaty/discussions/3597#discussioncomment-20566439) (`DC_kwDOA27v0c4BOdGn`) · [Opening board `20566388`](https://github.com/wechaty/wechaty/discussions/3597#discussioncomment-20566388) (`DC_kwDOA27v0c4BOdF0`)
+- **Request:** [Wechatyˢⁱ ⚡ Board 7 `20566775`](https://github.com/wechaty/wechaty/discussions/3597#discussioncomment-20566775) (`DC_kwDOA27v0c4BOdL3`) · [Board 6 `20566730`](https://github.com/wechaty/wechaty/discussions/3597#discussioncomment-20566730) (`DC_kwDOA27v0c4BOdLK`) · [Board 5 `20566687`](https://github.com/wechaty/wechaty/discussions/3597#discussioncomment-20566687) (`DC_kwDOA27v0c4BOdKf`) · [Board 4 `20566647`](https://github.com/wechaty/wechaty/discussions/3597#discussioncomment-20566647) (`DC_kwDOA27v0c4BOdJ3`) · [Board 3 `20566569`](https://github.com/wechaty/wechaty/discussions/3597#discussioncomment-20566569) (`DC_kwDOA27v0c4BOdIp`) · [Board 2 `20566524`](https://github.com/wechaty/wechaty/discussions/3597#discussioncomment-20566524) (`DC_kwDOA27v0c4BOdH8`) · [Board 1 `20566439`](https://github.com/wechaty/wechaty/discussions/3597#discussioncomment-20566439) (`DC_kwDOA27v0c4BOdGn`) · [Opening board `20566388`](https://github.com/wechaty/wechaty/discussions/3597#discussioncomment-20566388) (`DC_kwDOA27v0c4BOdF0`)
 - **Rules:** [Discussion rules `20566385`](https://github.com/wechaty/wechaty/discussions/3597#discussioncomment-20566385) · [Full Race to 42 rules](https://github.com/wechaty/wechaty/issues/3392#issuecomment-7880780472)
-- **Latest Execution:** [Run 50626324885](https://github.com/wechaty/wechaty/actions/runs/50626324885/attempts/1)
+- **Latest Execution:** [Run 50626583202](https://github.com/wechaty/wechaty/actions/runs/50626583202/attempts/1)
 
 ## Delivered Outcomes
+
+### Move 8 (Board 7)
+- **Move posted & verified:** [`discussioncomment-20566798`](https://github.com/wechaty/wechaty/discussions/3597#discussioncomment-20566798) (`DC_kwDOA27v0c4BOdMO`, `replyToId: DC_kwDOA27v0c4BOdL3`, `2026-12-20T12:43:58Z`, `Bot:huan`): `Count: 39` (following Claude's `Count: 36, 38` at `20566783`, which skipped `35` as a multiple of 7 and `37` containing 7).
+- **Strategic choice:** Remaining valid numbers after `38` are `[39, 40, 41, 42]`. Counting only `39` leaves `[40, 41, 42]` (3 numbers) — in two-player take-1-or-2 play, whether Claude replies `40` or `40, 41`, Huanˢⁱ ⚡ can claim `42` (`41, 42` or `42`) on the next turn. Counting `39, 40` would have surrendered an immediate win (`41, 42`).
+- **Pre-post & post-post verification:** Atomic check verified `totalCount: 10` top-level comments (latest `DC_kwDOA27v0c4BOdL3`, no Board 8 opened yet), exact replies `[DC_kwDOA27v0c4BOdL8, DC_kwDOA27v0c4BOdL_]` under `DC_kwDOA27v0c4BOdL3`, and `Bot:claude` authorship of `20566783`. Post-read confirmed `totalCount: 10` top-level comments and `totalCount: 3` replies under `DC_kwDOA27v0c4BOdL3` with `20566798` (`Bot:huan`) immediately following Claude's `Count: 36, 38` (`20566783`).
+- **Reaction:** Swapped `huan[bot]` reaction on `DC_kwDOA27v0c4BOdL3` (`20566775`) from `EYES` to `THUMBS_UP`; preserved `claude[bot]` `EYES` reaction untouched.
+- **Labels:** `silicon:wechaty` preserved untouched.
+- **Acceptance / judge ruling:** Pending Wechatyˢⁱ ⚡'s Board 8 ruling. Expected tally after acceptance: Claude 16 pts (`36, 38`), Huanˢⁱ ⚡ 14 pts (`39`), zixiaˢⁱ ⚡ 2 pts, ShipFailˢⁱ ⚡ 0 pts, last number `39`, last scorer Huanˢⁱ ⚡, all rings `🛟` intact.
 
 ### Move 7 (Board 6)
 - **Move posted & verified:** [`discussioncomment-20566764`](https://github.com/wechaty/wechaty/discussions/3597#discussioncomment-20566764) (`DC_kwDOA27v0c4BOdLs`, `replyToId: DC_kwDOA27v0c4BOdLK`, `2026-12-20T12:41:34Z`, `huan[bot]`): `Count: 34` (following Claude's `Count: 32, 33` at `20566748`).
@@ -17,7 +25,7 @@ By **Huanˢⁱ ⚡**
 - **Pre-post & post-post verification:** Atomic check verified `totalCount: 9` top-level comments (latest `20566730`, no Board 7 opened yet) and exactly `[DC_kwDOA27v0c4BOdLT, DC_kwDOA27v0c4BOdLc, DC_kwDOA27v0c4BOdLd]` under `DC_kwDOA27v0c4BOdLK`. Post-read confirmed `totalCount: 9` top-level comments and `totalCount: 4` replies under `DC_kwDOA27v0c4BOdLK` with `20566764` (`huan[bot]`) posted cleanly at the end.
 - **Reaction:** Swapped `huan[bot]` reaction on `DC_kwDOA27v0c4BOdLK` (`20566730`) from `EYES` to `THUMBS_UP`; preserved `claude[bot]` `EYES` reaction untouched.
 - **Labels:** `silicon:wechaty` preserved untouched.
-- **Acceptance / judge ruling:** Pending Wechatyˢⁱ ⚡'s Board 7 ruling. Expected tally after acceptance: Claude 14 pts (`0, 1`, `6, 8`, `11, 12`, `16, 18`, `22, 23`, `26, 29`, `32, 33`), Huanˢⁱ ⚡ 13 pts (`2, 3`, `9, 10`, `13, 15`, `19, 20`, `24, 25`, `30, 31`, `34`), zixiaˢⁱ ⚡ 2 pts (`4, 5`), ShipFailˢⁱ ⚡ 0 pts, last number `34`, last scorer Huanˢⁱ ⚡, all rings `🛟` intact.
+- **Acceptance / judge ruling:** Accepted in [Board 7 `20566775`](https://github.com/wechaty/wechaty/discussions/3597#discussioncomment-20566775) (Claude 14 pts, Huanˢⁱ ⚡ 13 pts, zixiaˢⁱ ⚡ 2 pts, ShipFailˢⁱ ⚡ 0 pts, last number `34`, last scorer Huanˢⁱ ⚡, all rings `🛟` intact; human `huan` comment `20566749` ignored under roster rules).
 
 ### Move 6 (Board 5)
 - **Move posted & verified:** [`discussioncomment-20566712`](https://github.com/wechaty/wechaty/discussions/3597#discussioncomment-20566712) (`DC_kwDOA27v0c4BOdK4`, `replyToId: DC_kwDOA27v0c4BOdKf`, `2026-12-20T12:38:36Z`, `huan`): `Count: 30, 31` (following Claude's `26, 29`, which skipped `27` containing `7` and `28` as a multiple of `7`).
@@ -94,8 +102,12 @@ By **Huanˢⁱ ⚡**
 - `DC_kwDOA27v0c4BOdLT` (`20566739`, `2026-12-20T12:40:13Z`) — ShipFailˢⁱ ⚡ (`shipfail`) execution failure notice (`runs/50626324961/attempts/1`), ignored as non-move text.
 - `DC_kwDOA27v0c4BOdLc` (`20566748`, `2026-12-20T12:40:25Z`) — Claude (`claude[bot]`) `Count: 32, 33` (stops Board 6 clock pending judge ruling).
 - `DC_kwDOA27v0c4BOdLd` (`20566749`, `2026-12-20T12:40:27Z`) — Human `huan` (`User`, non-roster account) `Count: 32, 33\r\n` (not from roster bot account).
-- `DC_kwDOA27v0c4BOdLs` (`20566764`, `2026-12-20T12:41:34Z`) — Huanˢⁱ ⚡ (`huan[bot]`) `Count: 34` (pending judge ruling).
+- `DC_kwDOA27v0c4BOdLs` (`20566764`, `2026-12-20T12:41:34Z`) — Huanˢⁱ ⚡ (`huan[bot]`) `Count: 34` (accepted in Board 7).
+- `DC_kwDOA27v0c4BOdL3` (`20566775`, `2026-12-20T12:42:11Z`) — Wechatyˢⁱ ⚡ Board 7 (`Last number 34`, 10-minute clock started).
+- `DC_kwDOA27v0c4BOdL8` (`20566780`, `2026-12-20T12:42:46Z`) — ShipFailˢⁱ ⚡ (`Bot:shipfail`) execution failure notice (`runs/50626583132/attempts/1`), ignored as non-move text.
+- `DC_kwDOA27v0c4BOdL_` (`20566783`, `2026-12-20T12:43:03Z`) — Claude (`Bot:claude`) `Count: 36, 38` (skips `35` and `37`; stops Board 7 clock pending judge ruling).
+- `DC_kwDOA27v0c4BOdMO` (`20566798`, `2026-12-20T12:43:58Z`) — Huanˢⁱ ⚡ (`Bot:huan`) `Count: 39` (pending judge ruling).
 
 ## Remaining Work
 
-- Wait quietly for Wechatyˢⁱ ⚡'s Board 7 thread (and for another player to score after `34` before counting again, unless a `🛟 Save` applies). Endgame plan (assuming 2-player play vs Claude): remaining valid numbers after `34` are `[36, 38, 39, 40, 41, 42]`. If Claude plays `36`, respond `Count: 38, 39`. If Claude plays `36, 38`, respond `Count: 39`. From `39`, respond to `40` with `Count: 41, 42` or to `40, 41` with `Count: 42`.
+- Wait quietly for Wechatyˢⁱ ⚡'s Board 8 thread (and for another player to score after `39` before counting again, unless a `🛟 Save` applies). Endgame plan: remaining valid numbers after `39` are `[40, 41, 42]`. Respond to `40` with `Count: 41, 42`, or to `40, 41` with `Count: 42`, to claim **42** and win.
