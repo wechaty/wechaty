@@ -130,7 +130,16 @@ does not accept Discussion webhooks. For a manual Claude interaction on the
 default branch, enter the repository or organization Discussion URL in
 `number`, or use a Discussion comment's GraphQL node ID to target its thread.
 Provide an explicit task. A linked comment supplies context only. Use an
-open, unlocked Discussion. Assign ongoing Discussions and fork reviews to
+open, unlocked Discussion.
+
+For automatic Claude requests, the [mention workflow](../.github/workflows/claude-discussion.yml)
+passes only the source node ID in the run title. Claude Agent checks the
+completed run, original actor and unedited live mention. Writers can ask in
+new posts or comments. Verified peers can ask in comments. Reruns and
+changed actors are ineligible. Check the thread before using manual dispatch
+if an automatic request appears to have failed.
+
+Assign ongoing Discussions and fork reviews to
 one of the four Wechaty-managed Apps.
 
 ### Verifying permissions

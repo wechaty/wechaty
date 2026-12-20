@@ -33,7 +33,9 @@ function ownerLabelId(item, name) {
 // credential setup. Never use an issue with the same number as a fallback.
 async function resolveDiscussion({ github, context, core, env }, implicit: boolean) {
   const { discussion, comment, sender } = context.payload
-  const app = registry.find(entry => '@' + entry.slug === env.MENTION)
+  const app = env.MENTION === '@claude' && !implicit
+    ? { slug: 'claude', name: 'Claude' }
+    : registry.find(entry => '@' + entry.slug === env.MENTION)
   const skip = reason => core.notice('Discussion #' + discussion.number + ' skipped. ' + reason)
   if (!app || sender.login === app.slug + '[bot]') return skip('Unsupported recipient or own activity.')
   if (implicit && sender.login === 'github-actions[bot]' &&
@@ -42,12 +44,12 @@ async function resolveDiscussion({ github, context, core, env }, implicit: boole
     query($owner: String!, $repo: String!, $number: Int!, $source: ID!, $hasComment: Boolean!) {
       repository(owner: $owner, name: $repo) {
         discussion(number: $number) {
-          id url closed locked
+          id number url closed locked body lastEditedAt
           labels(first: 100) { nodes { id name } pageInfo { hasNextPage } }
         }
       }
       node(id: $source) @include(if: $hasComment) {
-        ... on DiscussionComment { url discussion { id } }
+        ... on DiscussionComment { id url body lastEditedAt replyTo { id } discussion { id } }
       }
     }`, { ...context.repo, number: discussion.number,
       source: comment?.node_id ?? discussion.node_id, hasComment: Boolean(comment) })
@@ -55,6 +57,13 @@ async function resolveDiscussion({ github, context, core, env }, implicit: boole
   if (!live || live.id !== discussion.node_id) return skip('Target unavailable or changed.')
   if (live.locked !== false) return skip('Locked or unknown lock state.')
   if (comment && result.node?.discussion?.id !== live.id) return skip('Comment missing or moved.')
+  if (app.slug === 'claude') {
+    const source = comment ? result.node : live
+    if (live.closed !== false || source.lastEditedAt !== null || source.body !== (comment ?? discussion).body) {
+      return skip('Stale Claude request.')
+    }
+    return publishDiscussion(core, context, live, comment && source, source.body)
+  }
   // Closing a discussion preserves the route for new replies. Creation and reopening require a live open target.
   if (live.closed !== false && !(comment && live.closed === true)) return skip('Stale event or unknown state.')
   if (implicit) {
@@ -98,6 +107,11 @@ async function claudeDiscussion({ github, context, core, env }) {
       (link ? live.number !== Number(link[2]) || (link[1] === 'orgs/' + owner && live.url !== input) : comment.id !== input)) {
     throw new RequestError('Discussion source unavailable, locked, closed or moved.')
   }
+  publishDiscussion(core, context, live, comment, task)
+}
+
+/** Share the verified reaction and response targets across both Claude entry points. */
+function publishDiscussion(core, context, live, comment, task) {
   const route = { eventName: comment ? 'discussion_comment' : 'discussion', payload: {
     discussion: { number: live.number, node_id: live.id },
     comment: comment && { node_id: comment.id },
@@ -106,6 +120,42 @@ async function claudeDiscussion({ github, context, core, env }) {
     task, target_url: live.url, request_url: comment?.url ?? live.url,
     discussion_route: JSON.stringify(route), subject: comment?.id ?? live.id,
     reply_to: comment?.replyTo?.id ?? comment?.id ?? '' })
+}
+
+/** v1 supports workflow_run. Bind the upstream actor to the unedited source,
+ * then apply the same writer, peer and mention checks as a native webhook. */
+async function claudeMention({ github, context, core, env }) {
+  const { workflow_run: run, repository } = context.payload
+  const sender = run?.actor
+  const comment = run?.event === 'discussion_comment'
+  if (env.MENTION !== '@claude' || env.GITHUB_RUN_ATTEMPT !== '1' || run?.run_attempt !== 1 ||
+      run.path !== '.github/workflows/claude-discussion.yml' || run.conclusion !== 'success' ||
+      run.head_repository?.full_name !== context.repo.owner + '/' + context.repo.repo ||
+      run.head_branch !== repository.default_branch || context.ref !== 'refs/heads/' + repository.default_branch ||
+      (!comment && run.event !== 'discussion') || !sender?.id || run.triggering_actor?.id !== sender.id ||
+      context.actor !== sender.login || env.GITHUB_TRIGGERING_ACTOR !== sender.login ||
+      (sender.type === 'Bot' && (!comment || !peerMention(sender) || peerMention(sender) === '@claude'))) return
+  const { node } = await github.graphql(`
+    query($id: ID!) {
+      node(id: $id) {
+        ... on Discussion { id number body author { ...Identity } }
+        ... on DiscussionComment { id body author { ...Identity } discussion { id number } }
+      }
+    }
+    fragment Identity on Actor {
+      __typename
+      ... on User { databaseId }
+      ... on Bot { databaseId }
+    }`, { id: run.display_title })
+  if (!node || node.id !== run.display_title || Boolean(node.discussion) !== comment ||
+      node.author?.databaseId !== sender.id || node.author.__typename !== sender.type ||
+      !hasMention(node.body ?? '', '@claude')) return
+  const target = node.discussion ?? node
+  const source = { node_id: node.id, body: node.body, user: sender }
+  const payload = { action: 'created', sender, comment: comment ? source : undefined,
+    discussion: { ...(!comment && source), number: target.number, node_id: target.id } }
+  return authorize({ github, core, env, context: { repo: context.repo, sha: context.sha,
+    actor: context.actor, eventName: run.event, payload } })
 }
 
 /** One ownership boundary for issue activity and fork revisions. Never use event text as the task. */
@@ -177,6 +227,7 @@ async function authorizeOwnership({ github, context, core, env }) {
 /** Publish execution context only after authorization. GitHub API failures propagate to the workflow. */
 export async function authorize({ github, context, core, env }) {
   const { owner, repo } = context.repo
+  if (context.eventName === 'workflow_run') return claudeMention({ github, context, core, env })
   const p = context.payload
   const automatic = context.eventName === 'pull_request'
   const eventPR = automatic ? p.pull_request : undefined
