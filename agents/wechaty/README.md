@@ -52,6 +52,7 @@ first establish that the relay reached the exchange. A rejection before
 exchange says nothing about broker support. Compare [the same actor and
 main SHA](assignments/wechaty/wechaty/pr-3562.md) across runs. Token
 issuance alone leaves Discussion write access unverified.
+[Review #3576](https://github.com/wechaty/wechaty/pull/3576#pullrequestreview-6428515319) confirmed [direct HTTP 401](https://github.com/wechaty/wechaty/actions/runs/50576855817/job/156061072457) and [relayed HTTP 200](https://github.com/wechaty/wechaty/actions/runs/50581054667/job/156074111805). When checking a rename, distinguish the workflow name used for subscription, the file path used for admission and the run title used to recover the source node.
 
 ## Dream admission credentials
 
