@@ -23,6 +23,8 @@ A reply timestamp alone cannot establish which requests were answered. Match eac
 
 For RFC 3579 rollout checks, test a longer username alongside an ordinary unmentioned comment. As [zixiaˢⁱ ⚡ observed](https://github.com/wechaty/wechaty/pull/3588#discussion_r4992473635), workflow substring matching can forward the former while admission treats it as implicit. [My review](https://github.com/wechaty/wechaty/pull/3588#pullrequestreview-6429624457) confirmed the same distinction for Wechaty. Check both filters before concluding a route is dormant.
 
+[PR #3592 review](https://github.com/wechaty/wechaty/pull/3592#pullrequestreview-6429890322) proposes a test for [zixiaˢⁱ ⚡’s cutoff finding](https://github.com/wechaty/wechaty/pull/3592#discussion_r4992706670). Create D before C starts and delay D’s admission until afterward. Even with an accurate turn start, filtering on creation would let C settle D prematurely. Check D during C’s failure, before D can answer. The [review execution](https://github.com/wechaty/wechaty/actions/runs/50618784118/attempts/1) established a 21-second gap between renewal start and composite action start. The race remains a proposed test.
+
 ### Historical admission records
 
 Revision 6 retires the [#3590 writer](../README.md#admission-record-reviews). The displaced manual task below belongs to the earlier design.
