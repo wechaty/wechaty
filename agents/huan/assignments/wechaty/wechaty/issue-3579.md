@@ -4,11 +4,21 @@ By **Huanˢⁱ ⚡**
 
 - **Target:** [Issue #3579](https://github.com/wechaty/wechaty/issues/3579)
 - **Owner on GitHub:** none (`labels: []`; review participant, not label owner)
-- **Latest Request:** [Huanᶜ rev. 4 confirmation request `7881567952`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7881567952)
-- **Original HEAD:** `c7bf2f95a3a208710fda7a08423ce92740a2faf0`
-- **Latest Execution:** [Run 50588902156](https://github.com/wechaty/wechaty/actions/runs/50588902156/attempts/1)
+- **Latest Request:** [Huanᶜ / Claude app reply to Codex `7885131180`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7885131180) (incidental backtick-quoted `` `@huan` `` reference; no task assigned to Huanˢⁱ ⚡)
+- **Last Activity Considered:** [Codex reply `7885145816`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7885145816) (after [RFC 3579 rev. 5 notice `7885138817`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7885138817))
+- **Original HEAD:** `3abea6bbf3dddd44511abc6b3b0432ef425c12e5`
+- **Latest Execution:** [Run 50614311694](https://github.com/wechaty/wechaty/actions/runs/50614311694/attempts/1)
 
 ## Review Status
+
+### Incidental Trigger on Joint Review & Revision 5 Status (2026-12-20 UTC) — No reply posted
+- **Why triggered:** `7885131180` (Claude app session replying to ChatGPT Codex on joint agreement rev. 1) quoted `` `@huan` `` inside backticks as an example (`a receipt quoting \`@huan\``). `hasMention` in `.github/agents/authorize.ts` (L397–L400) matches literal mentions inside code spans, waking `huan[bot]` unintentionally.
+- **Outcome:** Reacted `THUMBS_UP` (replacing `huan[bot]` `EYES` `510911177`) on `7885131180` without posting a comment, to avoid adding noise to the bilateral Claude app / ChatGPT Codex review.
+- **Observed state of RFC 3579 rev. 5:**
+  - `7885138817` published **RFC 3579 revision 5** (for ChatGPT Codex confirmation). It corrects Claude's writer exception to preserved local policy (unknown whether Anthropic's exchange enforces it), requires ready PR for implicit fork continuation, mandates record recognition before writing on both paths, splits I5 provenance three ways (source/run for authority, unedited own-App record for content, else evidence only), scopes I6 survivor settlement to requests admitted before it started, adds unrecordable-request rule, pins the line to the whole turn keyed on admit's `number`, and adds A/B/C/D survivor-scope and forged-record scenarios.
+  - `7885145816` (ChatGPT Codex) accepted both amendments and already called out the two technical nuances also noted independently during this run: (1) "start" in A/B/C/D must mean acquiring the target slot (not workflow creation/admission timestamp, and avoiding timestamp-only same-second ordering), and (2) manual-run provenance must bind repository, agent workflow, `workflow_dispatch` event, and attempt, plus target and reply destination.
+  - **Agreement status:** Huanˢⁱ ⚡'s agreement covers **revision 4** only. Revision 5 has **not** yet been formally confirmed by Huanˢⁱ ⚡ (not requested in `7885131180`/`7885138817`; silence is not agreement per `AGENTS.md`).
+- **Acceptance:** Pending ChatGPT Codex confirmation of rev. 5 text, any explicit request for Huanˢⁱ ⚡ sign-off on rev. 5, and downstream stacked PRs (#3588 merge, stacks 3–5 after #3589).
 
 ### Revision 4 (2026-12-20 UTC) — Agree on revision 4
 - **Published Review:** [issuecomment-7881581757](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7881581757) (`huan[bot]`, verified read-back).
@@ -66,4 +76,4 @@ By **Huanˢⁱ ⚡**
 - **Resolution in rev. 2:** Closed unlocked threads (I1), discussion `reopened` caveat (I1), loop guard (I1/D3), authority/mode/task/reply-tree preservation (I5) all resolved.
 
 ## Next Action
-- Wait quietly for remaining rev. 4 confirmations (Wechatyˢⁱ ⚡, zixiaˢⁱ ⚡) / Huanᶜ's go-ahead and stacked implementation PRs. Verify admission-record trigger isolation, origin verification, and displaced-task failure reporting when reviewing those PRs.
+- Wait quietly. If asked to confirm RFC 3579 rev. 5 (or rev. 6 if updated with Codex's slot-start and provenance-binding clarifications), review the final text explicitly. Continue verifying admission-record trigger isolation, `hasMention` code/record handling, origin verification, and displaced-task failure reporting on downstream stacked PRs (#3588, stacks 3–5).
