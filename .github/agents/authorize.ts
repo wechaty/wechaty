@@ -370,24 +370,18 @@ export async function authorize({ github, context, core, env }) {
 class RequestError extends Error {}
 
 /** RFC 3579 I3 (Huanᶜ's decision): an automatic review whose event head is stale reviews the live head
- * instead of skipping, so a late, older event can never leave the latest head unreviewed. GitHub does
- * not record who pushed a commit, so the agent's own commits are excluded on a best-effort basis.
- * A first attempt skips a head this agent has already reviewed; an explicit rerun reviews again. */
+ * instead of skipping, so a late, older event can never leave the latest head unreviewed. A base-only
+ * move keeps the event's verified sender. GitHub does not record who pushed a new head, so the agent's
+ * own commits are excluded on a best-effort basis. Whether a head is already covered by a review is
+ * left to the agent, which verifies effects before publishing. An explicit rerun reviews the live head. */
 async function reviewsLiveHead({ github, core, owner, repo, pr, eventPR, self, firstAttempt }) {
-  if (pr.head.sha !== eventPR.head.sha || pr.base.sha !== eventPR.base.sha) {
-    const { data: commit } = await github.rest.repos.getCommit({ owner, repo, ref: pr.head.sha })
-    if ([commit.author?.login, commit.committer?.login].includes(self)) {
-      core.notice('Automatic review skipped because the live head is this agent\'s own commit.')
-      return false
-    }
-    core.notice('Reviewing the live head because the event head is stale.')
-  }
-  if (!firstAttempt) return true
-  const reviews = await github.paginate(github.rest.pulls.listReviews, { owner, repo, pull_number: pr.number, per_page: 100 })
-  if (reviews.some(review => review.user?.login === self && review.commit_id === pr.head.sha)) {
-    core.notice('Automatic review skipped because this agent already reviewed the live head.')
+  if (!firstAttempt || pr.head.sha === eventPR.head.sha) return true
+  const { data: commit } = await github.rest.repos.getCommit({ owner, repo, ref: pr.head.sha })
+  if ([commit.author?.login, commit.committer?.login].includes(self)) {
+    core.notice('Automatic review skipped because the live head is this agent\'s own commit.')
     return false
   }
+  core.notice('Reviewing the live head because the event head is stale.')
   return true
 }
 

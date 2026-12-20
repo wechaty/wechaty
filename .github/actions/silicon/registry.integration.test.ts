@@ -391,10 +391,10 @@ for (const app of team.map(identity)) {
         const output = {}
         const context = { eventName, actor: user.login, repo: { owner: 'org', repo: 'repo' },
           payload: { sender: user, ...(eventName === 'pull_request' ? { pull_request: pr } : {}) } }
-        const github = { paginate: async (method, params) => (await method(params)).data, rest: {
+        const github = { rest: {
           repos: { getCollaboratorPermissionLevel: () => ({ data: { permission } }) },
           issues: { get: () => ({ data: { pull_request: {} } }) },
-          pulls: { get: () => ({ data: pr }), listReviews: () => ({ data: [] }) },
+          pulls: { get: () => ({ data: pr }) },
         } }
         const env = { ACTION_PATH: resolve('.github/actions/silicon'), ENGINE: app.engine, MENTION: app.mention,
           INPUT_NUMBER: '42', INPUT_MODE: 'review', INPUT_TASK: eventName === 'workflow_dispatch' ? 'check' : '', GITHUB_TRIGGERING_ACTOR: user.login, GITHUB_RUN_ATTEMPT: '1' }

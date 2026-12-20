@@ -19,14 +19,14 @@ function fixture(eventName = 'issue_comment', options = {}) {
     context: { runId: 42, repo: { owner: 'owner', repo: 'repo' }, eventName, payload, actor: 'human' },
     env: { GITHUB_TRIGGERING_ACTOR: 'rerunner', GITHUB_RUN_ATTEMPT: '1', INPUT_NUMBER: '1', ...options.env },
     core: { setOutput: (k, v) => { output[k] = v }, notice: () => {} },
-    github: { paginate: async (method, params) => (await method(params)).data, rest: {
+    github: { rest: {
       repos: { getCommit: async () => ({ data: { author: { login: 'author' }, committer: { login: 'web-flow' }, ...options.commit } }),
         getCollaboratorPermissionLevel: async ({ username }) => {
         checked.push(username)
         if (options.apiError) throw new Error('API unavailable')
         return { data: { permission: options.denied === username ? 'read' : 'write' } }
       }, get: async () => ({ data: { default_branch: 'main' } }), getBranch: async () => ({ data: { commit: { sha: 'main' } } }) },
-      issues: { get: async () => ({ data: issue }), createComment: async comment => notices.push(comment) }, pulls: { get: api, listReviews: async () => ({ data: options.reviews ?? [] }) },
+      issues: { get: async () => ({ data: issue }), createComment: async comment => notices.push(comment) }, pulls: { get: api },
     } },
   } }
 }
@@ -148,14 +148,19 @@ test('stale automatic event never reviews the agent\'s own live commit', async (
   const current = fixture('pull_request', { commit: { author: { login: 'huan[bot]' } } })
   await authorize(current.args); assert.equal(current.output.sha, 'head', 'an unchanged head keeps the event sender checks')
 })
-test('automatic review runs once per head; an explicit rerun reviews again', async () => {
-  const own = [{ user: { login: 'huan[bot]' }, commit_id: 'head' }]
-  const f = fixture('pull_request', { reviews: own }); await authorize(f.args); assert.deepEqual(f.output, {})
-  for (const reviews of [[{ user: { login: 'huan[bot]' }, commit_id: 'older' }], [{ user: { login: 'zixia[bot]' }, commit_id: 'head' }]]) {
-    const g = fixture('pull_request', { reviews }); await authorize(g.args); assert.equal(g.output.sha, 'head')
-  }
-  const rerun = fixture('pull_request', { reviews: own, env: { GITHUB_RUN_ATTEMPT: '2' } })
-  await authorize(rerun.args); assert.equal(rerun.output.sha, 'head')
+test('an existing review never blocks the automatic review; the agent judges coverage', async () => {
+  // A coordination note and an inline reply are COMMENTED reviews on the same SHA as a code review.
+  const f = fixture('pull_request'); f.args.github.rest.pulls.listReviews = async () => { throw new Error('authorization must not read reviews') }
+  await authorize(f.args); assert.equal(f.output.sha, 'head')
+})
+test('a base-only move keeps the verified event sender, even for a bot-authored head', async () => {
+  const f = fixture('pull_request', { commit: { author: { login: 'huan[bot]' } } }); f.pr.base = { sha: 'moved' }
+  await authorize(f.args); assert.equal(f.output.sha, 'head'); assert.equal(f.output.base, 'moved')
+})
+test('an explicit rerun reviews the live head, including the agent\'s own commit', async () => {
+  const f = fixture('pull_request', { commit: { author: { login: 'huan[bot]' } }, env: { GITHUB_RUN_ATTEMPT: '2' } })
+  f.pr.head = { ...f.pr.head, sha: 'new' }
+  await authorize(f.args); assert.equal(f.output.sha, 'new')
 })
 test('dispatch semantics and invalid targets', async () => {
   for (const [env, issueOnly, error] of [
