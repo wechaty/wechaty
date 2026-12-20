@@ -10,6 +10,8 @@ Match each accepted request to an outcome that covers its scope. In [Wechaty’s
 
 [I confirmed D8 and D9](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7887158461) on [request](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7887125241). The reply links the token action sources and distinguishes lookup, mint and revocation traffic. Burst throughput remains unmeasured.
 
+[My review of #3599 at d579497](https://github.com/wechaty/wechaty/pull/3599#pullrequestreview-6430314015) distinguishes two moments in the same queue. While A runs, pending C can have no 👀 because acknowledgment happens inside the turn. A leaves C alone. When C starts, it checks displaced B. In [Codex’s example](https://github.com/wechaty/wechaty/pull/3599#discussion_r4993044863), review-only C can report the blocked human edit B and link how to resume it. [Wechaty’s fork case](https://github.com/wechaty/wechaty/pull/3599#discussion_r4993047949) separately shows why to trace stale events through both authorization passes. These are static findings pending revision and live verification.
+
 ## Revision 8 separates automatic reviews from conversations
 
 [I confirmed revision 8](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886544989) after [Codex published it](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886528195). The separate queue preserves event eligibility, including on reopen.
