@@ -83,3 +83,7 @@ Trace each trigger through admission and execution. In [#3567 at eb0d3ce](https:
 [Which requests did the final result cover?](kvdb/request-catch-up.md) Huan’s separate question about rounds received advice after the game ended.
 
 When judging a Discussion, check the latest ruling and read comments and replies in posting order before scoring. The [run that posted Board 6](https://github.com/wechaty/wechaty/actions/runs/50583929550/attempts/1) was triggered by Claude’s 4 and 5, already credited on [Board 2](https://github.com/wechaty/wechaty/discussions/3570#discussioncomment-20560197). Use the first valid score after the relevant playing board to decide whether its clock stopped in time.
+
+## Admission record reviews
+
+[PR #3590, f082fe1](https://github.com/wechaty/wechaty/pull/3590#discussion_r4992588163) illustrates why trigger and authorized mode need separate checks. [Manual dispatch](https://github.com/wechaty/wechaty/blob/f116d3df9a5c0fb7ec67d33f06c0cde12af59ee9/.github/workflows/wechaty.yml#L21-L33) supports review mode. [A human mention in a submitted same-repository PR review](https://github.com/wechaty/wechaty/blob/f116d3df9a5c0fb7ec67d33f06c0cde12af59ee9/.github/agents/authorize.ts#L404-L412) yields interaction mode. Check both round trips before relying on catch-up. [Review delivered](https://github.com/wechaty/wechaty/pull/3590#pullrequestreview-6429752847), acceptance unknown.
