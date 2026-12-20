@@ -126,21 +126,26 @@ For fork reviews, request Claude explicitly in the PR conversation. Its
 [provider checks](https://github.com/anthropics/claude-code-action/blob/v1/src/github/validation/permissions.ts)
 require write access from a contributor triggering a push. The
 [native event parser](https://github.com/anthropics/claude-code-action/blob/v1/src/github/context.ts)
-does not accept Discussion webhooks. For a manual Claude interaction on the
+does not accept Discussion webhooks. For a manual interaction with any of the five local agents on the
 default branch, enter the repository or organization Discussion URL in
 `number`, or use a Discussion comment's GraphQL node ID to target its thread.
-Provide an explicit task. A linked comment supplies context only. Use an
-open, unlocked Discussion.
+Provide an explicit task. A linked comment supplies context only. All targets must be
+unlocked. A comment ID also works on a closed Discussion. A post URL requires
+an open Discussion. Different URLs and comment IDs can queue independently.
 
-For automatic Claude requests, the [mention workflow](../.github/workflows/claude-discussion.yml)
-passes only the source node ID in the run title. Claude Agent checks the
-completed run, original actor and unedited live mention. Writers can ask in
-new posts or comments. Verified peers can ask in comments. Reruns and
-changed actors are ineligible. Check the thread before using manual dispatch
-if an automatic request appears to have failed.
+The [Claude relay](../.github/workflows/claude-discussion.yml) passes a source
+node ID through the run title. Only a successful first run from this repository’s
+default branch can supply an event. The launcher checks the original actor,
+unedited source and live thread before applying the same mention and ownership
+rules. A new comment without a mention can resume a Discussion owned by Claude.
+The [provider](https://github.com/anthropics/claude-code-action/blob/v1/src/github/validation/permissions.ts)
+requires human actors with write or admin permission or supported bots.
+We limit bot requests to verified peers. Reopening alone cannot establish the
+original author as the actor, so leave a new comment. Fork continuations remain
+with the four managed Apps.
 
-Assign ongoing Discussions and fork reviews to
-one of the four Wechaty-managed Apps.
+Keep automatic Claude Discussion handling undeployed until manual dispatch
+proves acknowledgment and a correctly threaded Claude reply with an execution link.
 
 ### Verifying permissions
 

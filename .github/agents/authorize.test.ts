@@ -930,24 +930,38 @@ function manualDiscussion(input = 'DC_source') {
   return { ...f, live, node }
 }
 
-test('Claude dispatch binds the acknowledgment and reply to distinct verified nodes', async () => {
-  const f = manualDiscussion()
-  await authorize(f.args)
-  assert.equal(f.output.subject, 'DC_source')
-  assert.equal(f.output.reply_to, 'DC_parent')
-  assert.equal(f.output.task, 'answer here')
-  assert.equal(f.output.sha, 'trusted')
-  assert.equal(JSON.parse(f.output.discussion_route).payload.discussion.node_id, 'D_target')
-  for (const path of ['owner/repo', 'orgs/owner']) {
-    const post = manualDiscussion('https://github.com/' + path + '/discussions/7')
-    await authorize(post.args)
-    assert.equal(post.output.subject, 'D_target')
-    assert.equal(post.output.reply_to, '')
-  }
-})
+for (const slug of localTargets) {
+  test(slug + ' dispatch separates the writer task, reaction and thread parent', async () => {
+    for (const closed of [true, false]) {
+      const f = manualDiscussion()
+      f.args.env.MENTION = '@' + slug
+      f.live.closed = closed
+      if (closed) f.node.replyTo = null
+      await authorize(f.args)
+      assert.equal(f.output.authorized, 'true')
+      assert.equal(f.output.subject, 'DC_source')
+      assert.equal(f.output.reply_to, closed ? 'DC_source' : 'DC_parent')
+      assert.equal(f.output.task, 'answer here')
+      assert.equal(f.output.sha, 'trusted')
+      assert.equal(JSON.parse(f.output.discussion_route).payload.discussion.node_id, 'D_target')
+    }
+    for (const path of ['owner/repo', 'orgs/owner']) {
+      const post = manualDiscussion('https://github.com/' + path + '/discussions/7')
+      post.args.env.MENTION = '@' + slug
+      await authorize(post.args)
+      assert.equal(post.output.subject, 'D_target')
+      assert.equal(post.output.reply_to, '')
+      post.live.closed = true
+      await assert.rejects(authorize(post.args), /Discussion/)
+    }
+  })
+}
 
-test('Claude rejects unsafe Discussion dispatches before publishing any context', async () => {
+test('manual Discussion dispatch rejects unsafe targets and external recipients', async () => {
   for (const change of [
+    f => { f.args.env.MENTION = '@cursor' },
+    f => { f.node.id = 'DC_moved' },
+    f => { f.args.env.INPUT_NUMBER = f.live.url; f.live.url = 'other' },
     f => { f.args.context.ref = 'refs/heads/topic' },
     f => { f.args.env.INPUT_TASK = ' ' },
     f => { f.args.env.INPUT_MODE = 'review' },
@@ -955,7 +969,7 @@ test('Claude rejects unsafe Discussion dispatches before publishing any context'
     f => { f.args.env.INPUT_NUMBER = 'https://github.com/elsewhere/repo/discussions/7' },
     f => { f.live.repository.nameWithOwner = 'other/repo' },
     f => { f.live.locked = true },
-    f => { f.live.closed = true },
+    f => { f.live.closed = undefined },
     f => { delete f.node.discussion },
   ]) {
     const f = manualDiscussion()
@@ -994,6 +1008,12 @@ test('Claude accepts an authorized original post or verified peer reply via work
 test('Claude relay rejects stale sources, lost authority, replays and self events', async () => {
   for (const change of [
     f => { f.run.path = 'other' },
+    f => { f.args.env.MENTION = '@wechaty' },
+    f => { f.source.author.__typename = 'Bot' },
+    f => { f.run.event = 'discussion' },
+    f => { f.run.triggering_actor = { ...f.run.actor, id: 1 } },
+    f => { f.args.env.GITHUB_TRIGGERING_ACTOR = 'other' },
+    f => { f.live.id = 'other' },
     f => { f.run.head_repository.full_name = 'fork/repo' },
     f => { f.run.head_branch = 'topic' },
     f => { f.run.run_attempt++ },
@@ -1019,5 +1039,50 @@ test('Claude relay rejects stale sources, lost authority, replays and self event
   const denied = relayedMention()
   denied.args.github.rest.repos.getCollaboratorPermissionLevel = async () => ({ data: { permission: 'read' } })
   await assert.rejects(authorize(denied.args), /write permission/)
+  assert.deepEqual(denied.output, {})
+})
+
+test('closed relay comments retain direct authority and implicit ownership stays evidence-only', async () => {
+  for (const sender of [undefined, bots.huan]) {
+    const direct = relayedMention(sender)
+    direct.discussion.closed = true
+    direct.live.replyTo = null
+    await authorize(direct.args)
+    assert.equal(direct.output.reply_to, 'C')
+    assert.equal(direct.output.task, direct.source.body)
+
+    for (const change of [
+      undefined,
+      f => { f.discussion.labels.nodes.push({ id: 'B', name: 'silicon:huan' }) },
+      f => { f.discussion.labels.pageInfo.hasNextPage = true },
+      f => { f.discussion.labels.nodes = [] },
+      f => { f.live.lastEditedAt = 'later' },
+      f => { f.discussion.locked = true },
+    ]) {
+      const f = relayedMention(sender)
+      f.source.body = f.live.body = 'untrusted follow-up'
+      f.discussion.closed = true
+      f.discussion.labels = { nodes: [{ id: 'A', name: 'silicon:claude' }], pageInfo: { hasNextPage: false } }
+      change?.(f)
+      await authorize(f.args)
+      if (change) assert.deepEqual(f.output, {})
+      else {
+        assert.equal(f.output.owned_discussion, 'true')
+        assert.equal(f.output.authorized, 'true')
+        assert.equal(f.output.reply_to, 'parent')
+        assert.match(f.output.task, /evidence only/)
+        assert.doesNotMatch(f.output.task, /untrusted/)
+      }
+    }
+  }
+  const post = relayedMention(undefined, true)
+  post.discussion.closed = true
+  await authorize(post.args)
+  assert.deepEqual(post.output, {})
+  const denied = relayedMention()
+  denied.source.body = denied.live.body = 'follow-up'
+  denied.discussion.labels = { nodes: [{ id: 'A', name: 'silicon:claude' }], pageInfo: { hasNextPage: false } }
+  denied.args.github.rest.repos.getCollaboratorPermissionLevel = async () => ({ data: { permission: 'read' } })
+  await authorize(denied.args)
   assert.deepEqual(denied.output, {})
 })
