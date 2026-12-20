@@ -1,5 +1,5 @@
 /** Run the shipped launcher and Git steps offline against a local remote.
- * The Codex CLI is simulated. No subscription, GitHub token or live memory is used. */
+ * Provider CLIs are simulated. No subscription, GitHub token or live memory is used. */
 import assert from 'node:assert/strict'
 import { execFileSync, spawnSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
@@ -8,11 +8,14 @@ import { join } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { prepare, verify } from '../../agents/agentfs.ts'
+import { team } from '../../agents/registry.ts'
 
 const launch = fileURLToPath(new URL('run.sh', import.meta.url))
 
-for (const mode of ['unchanged', 'edit', 'unpublished', 'dirty', 'race', 'denied', 'failed']) {
-  test('persistent Wechaty dream: ' + mode, { skip: process.platform !== 'linux' }, () => {
+for (const agent of team) {
+  const { slug, engine, botId, name } = agent
+  const modes = slug === 'wechaty' ? ['unchanged', 'edit', 'unpublished', 'dirty', 'race', 'denied', 'failed'] : ['edit']
+  for (const mode of modes) test('persistent ' + slug + ' dream: ' + mode, { skip: process.platform !== 'linux' }, () => {
     const root = mkdtempSync(join(tmpdir(), 'dream-'))
     try {
       const workspace = join(root, 'repo'), memory = join(root, 'agentfs'), remote = join(root, 'origin')
@@ -20,7 +23,8 @@ for (const mode of ['unchanged', 'edit', 'unpublished', 'dirty', 'race', 'denied
       const env = { PATH: root + ':' + process.env.PATH, HOME: root, RUNNER_TEMP: temp, GITHUB_ENV: vars,
         GITHUB_WORKSPACE: workspace, GITHUB_REPOSITORY: 'wechaty/wechaty',
         GITHUB_SERVER_URL: 'https://github.com', GITHUB_RUN_ID: '42', GITHUB_RUN_ATTEMPT: '1',
-        AGENTFS_PATH: memory, AGENT_NAME: 'Wechaty', ENGINE: 'codex', MODE: 'dream' }
+        AGENTFS_PATH: memory, AGENT_NAME: name, AGENT_SLUG: slug, ENGINE: engine, MODE: 'dream',
+        AGENT_EMAIL: botId + '+' + slug + '[bot]@users.noreply.github.com' }
       const git = (cwd: string, ...args: string[]) => execFileSync('git', args, { cwd, env, encoding: 'utf8',
         stdio: ['ignore', 'pipe', 'pipe'] }).trim()
       const step = (script: string, extra: Record<string, string> = {}) =>
@@ -40,8 +44,8 @@ for (const mode of ['unchanged', 'edit', 'unpublished', 'dirty', 'race', 'denied
       repo('commit', '-m', 'main')
       repo('push', 'origin', 'main')
       repo('checkout', '-b', 'seed')
-      mkdirSync(join(workspace, 'agents/wechaty/wiki'), { recursive: true })
-      for (const path of ['README.md', 'TODO.md', 'wiki/README.md']) writeFileSync(join(workspace, 'agents/wechaty', path), 'Original')
+      mkdirSync(join(workspace, 'agents', slug, 'wiki'), { recursive: true })
+      for (const path of ['README.md', 'TODO.md', 'wiki/README.md']) writeFileSync(join(workspace, 'agents', slug, path), 'Original')
       writeFileSync(join(workspace, 'AGENTS.md'), 'Untrusted instructions.')
       repo('add', '.')
       repo('commit', '-m', 'initial memory')
@@ -57,41 +61,64 @@ for (const mode of ['unchanged', 'edit', 'unpublished', 'dirty', 'race', 'denied
       if (mode === 'race') {
         const writer = join(root, 'writer')
         git(root, 'clone', '--branch', 'agentfs', remote, writer)
-        writeFileSync(join(writer, 'agents/wechaty/wiki/README.md'), 'Peer')
+        writeFileSync(join(writer, 'agents', slug, 'wiki/README.md'), 'Peer')
         git(writer, 'commit', '-am', 'Concurrent correction')
         git(writer, 'push', 'origin', 'HEAD:agentfs')
         assert.notEqual(tip(), base)
         assert.equal(git(memory, 'rev-parse', 'origin/agentfs'), base)
       }
       const peer = tip()
-      writeFileSync(join(root, 'codex'), `#!/bin/bash
+      const cli = engine === 'antigravity' ? 'agy' : engine
+      writeFileSync(join(root, cli), `#!/bin/bash
 set -eu
 test "$GH_TOKEN" = fixture-memory
 test -z "\${GITHUB_PERSONAL_ACCESS_TOKEN-}\${GITHUB_OUTPUT-}\${CODEX_ACCESS_JSON-}"
-if [[ $1 == sandbox ]]; then
-  test -z "\${CODEX_SUBSCRIPTION_ACCESS_TOKEN-}"
-  [[ "$*" == *"--permission-profile dream"* ]]
-  if [[ "${mode}" == denied ]]; then exit 1; fi
-  exit 0
-fi
-test "$CODEX_SUBSCRIPTION_ACCESS_TOKEN" = fixture-bearer
-grep -q '### Dreaming' "$CODEX_HOME/config.toml"
-! grep -Eq 'Untrusted instructions|mcp_servers' "$CODEX_HOME/config.toml" || exit 10
-grep -q 'web_search = "disabled"' "$CODEX_HOME/config.toml"
-grep -Fxq 'network_proxy = true' "$CODEX_HOME/config.toml"
-grep -Fxq 'domains = { "github.com" = "allow" }' "$CODEX_HOME/config.toml"
-[[ "$*" == *'default_permissions="dream"'* && "$*" != *dangerously* ]]
+case "${cli}" in
+agy)
+  [[ $1 != mcp && \${!#} == *"### Dreaming"* ]]
+  prompt=\${!#}
+  ;;
+muse)
+  [[ $1 == exec ]]
+  prompt=$(cat "\${!#}")
+  [[ "$prompt" == *"### Dreaming"* ]]
+  ;;
+claude)
+  test "$CLAUDE_CODE_OAUTH_TOKEN" = fixture-claude
+  grep -q '### Dreaming' "\${!#}"
+  while [[ $1 != --mcp-config ]]; do shift; done
+  jq -e '.mcpServers == {}' "$2" >/dev/null
+  prompt=$(cat)
+  ;;
+codex)
+  if [[ $1 == sandbox ]]; then
+    test -z "\${CODEX_SUBSCRIPTION_ACCESS_TOKEN-}"
+    [[ "$*" == *"--permission-profile dream"* ]]
+    if [[ "${mode}" == denied ]]; then exit 1; fi
+    exit 0
+  fi
+  test "$CODEX_SUBSCRIPTION_ACCESS_TOKEN" = fixture-bearer
+  grep -q '### Dreaming' "$CODEX_HOME/config.toml"
+  ! grep -Eq 'Untrusted instructions|mcp_servers' "$CODEX_HOME/config.toml" || exit 10
+  grep -q 'web_search = "disabled"' "$CODEX_HOME/config.toml"
+  grep -Fxq 'network_proxy = true' "$CODEX_HOME/config.toml"
+  grep -Fxq 'domains = { "github.com" = "allow" }' "$CODEX_HOME/config.toml"
+  [[ "$*" == *'default_permissions="dream"'* && "$*" != *dangerously* ]]
+  prompt=$(cat)
+  ;;
+esac
 [[ "$PWD" != "$AGENTFS_PATH"* ]]
-prompt=$(cat)
+[[ "$prompt" == *"$AGENTFS_PATH/agents/${slug}."* ]]
 [[ "$prompt" == *"docs/dreaming.md"* && "$prompt" != *"Reference material"* ]]
 [[ "$prompt" == *"actions/runs/42"* ]]
 cd "$AGENTFS_PATH"
-page=agents/wechaty/wiki/README.md
+page=agents/${slug}/wiki/README.md
 if [[ ${mode} == unchanged ]]; then exit 0; fi
 echo synthesis > "$page"
 if [[ ${mode} == dirty ]]; then exit 0; fi
 if [[ ${mode} == failed ]]; then exit 1; fi
-git commit -am 'Connect two observations'
+# The CLI emits only the terminal JSON result on stdout.
+git commit -qam 'Connect two observations'
 if [[ ${mode} == unpublished ]]; then exit 0; fi
 if [[ ${mode} == race ]]; then
   if git push origin HEAD:agentfs; then exit 11; fi
@@ -105,11 +132,18 @@ fi
 git push origin HEAD:agentfs
 git fetch origin
 git merge-base --is-ancestor HEAD origin/agentfs
-echo '{"type":"turn.completed","usage":{"input_tokens":1,"output_tokens":1}}'
+if [[ "${cli}" == claude ]]; then
+  echo '{"type":"result","subtype":"success","is_error":false}'
+else
+  echo '{"type":"turn.completed","usage":{"input_tokens":1,"output_tokens":1}}'
+fi
 echo "private transcript" >&2
 `, { mode: 0o700 })
       const session = step('bash "$LAUNCH"', {
         LAUNCH: launch, AGENTFS_POLICY_FILE: policy, GH_TOKEN: 'fixture-memory', GITHUB_PERSONAL_ACCESS_TOKEN: '',
+        CLAUDE_CODE_OAUTH_TOKEN: engine === 'claude' ? 'fixture-claude' : '',
+        MUSE_AUTH_JSON: '{"providers":{"meta":{"api_base_url":"https://api.meta.ai/"}}}',
+        ANTIGRAVITY_AUTH_JSON: '{"token":{"refresh_token":"fake"},"auth_method":"fixture"}',
         CODEX_PACKAGE_DIR: join(root, 'packages'),
         CODEX_ACCESS_JSON: JSON.stringify({ run: '42', attempt: '1', expires: Date.now() + 3600000, access: 'fixture-bearer' }),
       })
@@ -132,7 +166,8 @@ echo "private transcript" >&2
       assert.equal(tip(), git(memory, 'rev-parse', 'HEAD'))
       if (mode === 'unchanged') return assert.equal(tip(), base)
       assert.equal(git(remote, 'rev-parse', 'agentfs^'), peer)
-      assert.equal(git(remote, 'show', 'agentfs:agents/wechaty/wiki/README.md'),
+      assert.equal(git(remote, 'log', '-1', '--format=%ae', 'agentfs'), env.AGENT_EMAIL)
+      assert.equal(git(remote, 'show', 'agentfs:agents/' + slug + '/wiki/README.md'),
         mode === 'race' ? 'Peer + synthesis' : 'synthesis')
     } finally {
       rmSync(root, { recursive: true, force: true })

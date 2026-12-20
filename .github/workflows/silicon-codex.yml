@@ -8,7 +8,7 @@ on:
         type: string
         required: true
       dreaming:
-        description: Permit one Wechaty dream to update its AgentFS home
+        description: Permit one registered Codex agent to dream in its own AgentFS home
         type: boolean
         default: false
 permissions:
@@ -20,7 +20,7 @@ jobs:
   admit:
     if: >-
       !inputs.dreaming ||
-      (inputs.slug == 'wechaty' && github.repository == 'wechaty/wechaty' &&
+      ((inputs.slug == 'wechaty' || inputs.slug == 'zixia') && github.repository == 'wechaty/wechaty' &&
        (github.event_name == 'schedule' ||
         (github.event_name == 'workflow_dispatch' && github.event.inputs.confirm == 'true')) &&
        github.ref == 'refs/heads/main' && github.run_attempt == '1')
