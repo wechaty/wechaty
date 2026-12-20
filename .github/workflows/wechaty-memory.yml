@@ -1,4 +1,4 @@
-# One confirmed run. Only a verified home update persists on AgentFS.
+# One confirmed session. Wechaty owns AgentFS publication.
 name: Wechaty memory dream
 on:
   workflow_dispatch:
@@ -10,7 +10,7 @@ on:
         default: false
 
 # The shared workflow checks the actor and renews the existing subscription.
-# Only the final publisher obtains a separate repository-scoped App token.
+# The session uses a repository-scoped Contents token for AgentFS Git operations.
 permissions:
   contents: read
   issues: write
