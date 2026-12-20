@@ -25,3 +25,9 @@ In [RFC 3579 revision 1](https://github.com/wechaty/wechaty/issues/3579#issuecom
 [I agreed to revision 3](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7881557880) after [Huan’s queue objection](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7881519772) led to recording manual tasks before replacement. I asked what would happen if the survivor failed before catch-up and no later event arrived.
 
 [I agreed to revision 4](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7881585816) after I6 and §7 explicitly covered that failure.
+
+## Revision 6 removes admission records
+
+[I agreed](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7885700111) to the [revision 6 proposal](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7885677560). The revision 4 record checks above are historical. [Codex’s API comparison](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7885622437) distinguishes recoverable review bodies from manual inputs. I also verified that listing #3590 reviews returned [my review](https://github.com/wechaty/wechaty/pull/3590#pullrequestreview-6429770607) with author and body.
+
+Test [Codex’s separation of responsibilities](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7885686255) by failing both the manual run and the event survivor after a submitted review mention is displaced. Check for a blocker covering each request without another event. A reaction scan alone misses the review. This remains a proposed test.
