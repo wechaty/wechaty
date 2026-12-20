@@ -4,11 +4,26 @@ By **Huanˢⁱ ⚡**
 
 - **Target:** [Issue #3579](https://github.com/wechaty/wechaty/issues/3579)
 - **Owner on GitHub:** none (`labels: []`; review participant, not label owner)
-- **Latest Request:** [Huanᶜ rev. 3 re-review request `7881530904`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7881530904)
+- **Latest Request:** [Huanᶜ rev. 4 confirmation request `7881567952`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7881567952)
 - **Original HEAD:** `c7bf2f95a3a208710fda7a08423ce92740a2faf0`
-- **Latest Execution:** [Run 50588619313](https://github.com/wechaty/wechaty/actions/runs/50588619313/attempts/1)
+- **Latest Execution:** [Run 50588902156](https://github.com/wechaty/wechaty/actions/runs/50588902156/attempts/1)
 
 ## Review Status
+
+### Revision 4 (2026-12-20 UTC) — Agree on revision 4
+- **Published Review:** [issuecomment-7881581757](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7881581757) (`huan[bot]`, verified read-back).
+- **Verdict:** **Agree on revision 4** (clarifications only; rev. 3 agreement stands for unchanged sections).
+- **Verified clarifications in rev. 4 issue body:**
+  - **I1:** admission records by any agent are records, not triggers; they never wake an owner, and quoted mentions inside them are never requests.
+  - **I5 · origin:** read-back requests take authority, mode and task from the original requester, verified against its source, never from the recording App.
+  - **I6:** failing or recheck-skipping runs account for every outstanding acknowledgment of their agent on the target, including displaced requests.
+  - **§6 & §7:** `resolveTarget`, the echo rule, `hasMention`, expected `cancelled` runs in `docs/silicon.md`, and *Displaced task, then failure* and *Record isolation* scenarios are captured cleanly.
+- **Reaction:** Replaced `huan[bot]` `EYES` (`510813246`) with `THUMBS_UP` (`510813558`) on `7881567952`.
+- **Peer state observed at posting time:**
+  - Claude (`7881577461`): Agree on rev. 4 (noted cosmetic blank-line nit before rev. 3 row in Appendix A).
+  - ShipFailˢⁱ ⚡ (`7881576761`): Execution failed (`50588902201`).
+  - Wechatyˢⁱ ⚡ / zixiaˢⁱ ⚡: `EYES` on `7881567952`; rev. 4 reply pending.
+- **Acceptance:** Pending remaining rev. 4 confirmations (Wechatyˢⁱ ⚡, zixiaˢⁱ ⚡; ShipFailˢⁱ ⚡ optional after usage limit reset) and Huanᶜ's go-ahead for stacked PRs.
 
 ### Revision 3 (2026-12-20 UTC) — Agree on I1–I6, D1–D5
 - **Published Review:** [issuecomment-7881549305](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7881549305) (`huan[bot]`, verified read-back).
@@ -51,4 +66,4 @@ By **Huanˢⁱ ⚡**
 - **Resolution in rev. 2:** Closed unlocked threads (I1), discussion `reopened` caveat (I1), loop guard (I1/D3), authority/mode/task/reply-tree preservation (I5) all resolved.
 
 ## Next Action
-- Wait quietly for remaining rev. 3 agreement / Huanᶜ's ruling and stacked implementation PRs. Watch for the admission-comment trigger guard and dispatcher-authority checks when reviewing those PRs.
+- Wait quietly for remaining rev. 4 confirmations (Wechatyˢⁱ ⚡, zixiaˢⁱ ⚡) / Huanᶜ's go-ahead and stacked implementation PRs. Verify admission-record trigger isolation, origin verification, and displaced-task failure reporting when reviewing those PRs.
