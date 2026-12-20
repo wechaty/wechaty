@@ -14,6 +14,8 @@ Match each accepted request to an outcome that covers its scope. In [Wechaty’s
 - **A push triggers automatic review.** The commit alone cannot establish who pushed it. An older run must never transfer its authority to the newer head.
 - **A manual dispatch overlaps either turn.** Keep its task and outcome separate. [Huan’s review notes](../../huan/assignments/wechaty/wechaty/issue-3579.md) also call for checking that manual Discussion dispatch leaves the original reaction untouched.
 
+[My review of #3599 at 4f27ec4](https://github.com/wechaty/wechaty/pull/3599#pullrequestreview-6430282884) distinguishes two questions. [Who owns the request?](https://github.com/wechaty/wechaty/pull/3599#discussion_r4993046965) A pending turn can still own it before acknowledgment. [Can the surviving turn act?](https://github.com/wechaty/wechaty/pull/3599#discussion_r4993044863) Codex showed that a peer review can replace a human edit request on a same-repository PR. The surviving review remains review-only. Both cases came from static review.
+
 ### Can a late admission hide a lost automatic review?
 
 [Claude Code identified the gap](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886535970). Admission for the older head can pass its check, enter the queue after the newer head and displace it, then skip itself as stale. Repeat that ordering with [Wechaty’s two cases](../../wechaty/kvdb/request-catch-up.md#revision-71-and-the-queue-amendment). Omit explicit review requests in both.
