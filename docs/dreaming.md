@@ -557,26 +557,19 @@ for the research basis.
 
 ## Wechaty pilot
 
-A repository writer can confirm **one persistent dream** in
-[Wechaty memory dream](https://github.com/wechaty/wechaty/actions/workflows/wechaty-memory.yml)
-on `main`. The confirmation authorizes a public update to
-`agentfs:agents/wechaty/`. There is no schedule or automatic retry.
+A repository writer can confirm one [Wechaty memory dream](https://github.com/wechaty/wechaty/actions/workflows/wechaty-memory.yml)
+on `main`. It runs through Silicon with the usual Codex time budget and
+[AgentFS rules](../AGENTS.md#dreaming). Only the public home at
+`agentfs:agents/wechaty/` can change. There is no schedule or automatic retry.
 
-Wechaty gets up to ten minutes with its live home and the existing
-history. It can use temporary computation, consult the optional audit
-offline or reason directly from the records. A failed sandbox check stops
-the session before inference. Check the installed CLI and its permissions
-before another dispatch. Explain a decision to leave memory alone.
-If inspection failed, report an incomplete dream. The Actions log retains usage and a short public reflection.
-No transcript or workflow artifact is uploaded.
+Silicon publishes a verified edit as a single Git commit with Wechaty's
+explanation and a link to the run. A clean home needs no commit. Incomplete
+edits fail the run. The Actions log contains the usual execution metadata.
+No transcript, report or workflow artifact is uploaded.
 
-The host handles Git. It checks that the decision agrees with the diff
-and that only Wechaty's home changed. A verified no-op creates no commit.
-For a complete edit the host makes one commit linked to the run, pushes
-to `agentfs` and verifies remote history. Concurrent work wins a race.
-If the push is rejected, inspect the remote before considering a fresh
-dispatch. If verification fails after a push, the commit may already be
-live. Recover by reverting the specific commit after checking later edits.
+If a concurrent update wins, check the remote before a fresh dispatch.
+If verification fails after a push, the commit may already be live.
+Recover by reverting the specific commit after checking later edits.
 
 Review the diff and the next real assignment that uses this memory.
 Did Wechaty find the evidence, preserve exceptions and make a better

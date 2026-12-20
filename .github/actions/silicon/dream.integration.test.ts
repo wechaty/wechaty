@@ -10,13 +10,11 @@ import { fileURLToPath } from 'node:url'
 import { load } from 'js-yaml'
 import { prepare, verify } from '../../agents/agentfs.ts'
 
-const workflow = load(readFileSync(new URL('../../workflows/silicon-codex.yml', import.meta.url), 'utf8'))
-const { steps } = workflow.jobs.dream
+const { steps } = load(readFileSync(new URL('./action.yml', import.meta.url), 'utf8')).runs
 const launch = fileURLToPath(new URL('run.sh', import.meta.url))
-const stage = steps.find(s => s.id === 'changes').run
-const publish = steps.find(s => s.env?.GH_TOKEN).run
+const publish = steps.find(s => s.env?.COMMIT).run
 
-for (const mode of ['edit', 'unchanged', 'denied', 'incomplete', 'empty', 'partial', 'outside', 'ignored', 'link', 'missing', 'mismatch', 'race']) {
+for (const mode of ['edit', 'unchanged', 'denied', 'incomplete', 'failed', 'outside', 'ignored', 'link', 'missing', 'race']) {
   test('persistent Wechaty dream: ' + mode, { skip: process.platform !== 'linux' }, () => {
     const root = mkdtempSync(join(tmpdir(), 'dream-'))
     try {
@@ -31,7 +29,6 @@ for (const mode of ['edit', 'unchanged', 'denied', 'incomplete', 'empty', 'parti
       const step = (script: string, extra: Record<string, string> = {}) =>
         spawnSync('bash', ['-e', '-c', script], { cwd: workspace, timeout: 15000, encoding: 'utf8', env: { ...env, ...extra } })
       mkdirSync(temp)
-      mkdirSync(join(root, 'deno-cache'))
       writeFileSync(join(root, 'deno'), '#!/bin/sh\nexit 1\n', { mode: 0o700 })
       writeFileSync(output, '')
       git(root, 'init', '--bare', remote)
@@ -41,8 +38,8 @@ for (const mode of ['edit', 'unchanged', 'denied', 'incomplete', 'empty', 'parti
       repo('config', 'user.email', 'test@example.invalid')
       repo('remote', 'add', 'origin', remote)
       mkdirSync(join(workspace, 'docs'))
-      writeFileSync(join(workspace, 'AGENTS.md'), '## AgentFS\nTrusted instructions.\n')
-      writeFileSync(join(workspace, 'docs/dreaming.md'), 'Choose your evidence.\n## Measure outcomes\nHidden trial.\n')
+      writeFileSync(join(workspace, 'AGENTS.md'), readFileSync(new URL('../../../AGENTS.md', import.meta.url)))
+      writeFileSync(join(workspace, 'docs/dreaming.md'), 'Reference material.')
       repo('add', '.')
       repo('commit', '-m', 'main')
       repo('push', 'origin', 'main')
@@ -69,7 +66,7 @@ if [[ $1 == sandbox ]]; then
   exit 0
 fi
 test "$CODEX_SUBSCRIPTION_ACCESS_TOKEN" = fixture-bearer
-grep -q 'Trusted instructions' "$CODEX_HOME/config.toml"
+grep -q '### Dreaming' "$CODEX_HOME/config.toml"
 ! grep -Eq 'Untrusted instructions|mcp_servers' "$CODEX_HOME/config.toml" || exit 10
 grep -q 'web_search = "disabled"' "$CODEX_HOME/config.toml"
 grep -A1 -Fx '[permissions.dream.network]' "$CODEX_HOME/config.toml" | grep -Fxq 'enabled = false'
@@ -77,65 +74,43 @@ grep -Fxq "\\"$AGENTFS_PATH/agents/wechaty\\" = \\"write\\"" "$CODEX_HOME/config
 [[ "$*" == *'default_permissions="dream"'* && "$*" != *dangerously* ]]
 [[ "$PWD" != "$AGENTFS_PATH"* ]]
 prompt=$(cat)
-[[ "$prompt" == *"Choose your evidence"* && "$prompt" != *"Hidden trial"* ]]
-while [[ $1 != --output-last-message ]]; do shift; done
+[[ "$prompt" == *"docs/dreaming.md"* && "$prompt" != *"Reference material"* ]]
+[[ "$*" != *--output-schema* ]]
 home="$AGENTFS_PATH/agents/wechaty"
-decision=publish
 case ${mode} in
-  unchanged) decision=unchanged ;;
+  unchanged) exit 0 ;;
   outside) echo nope >> "$AGENTFS_PATH/AGENTS.md" ;;
   missing) rm "$home/TODO.md" ;;
-  ignored) echo scratch > "$home/ignored.txt"; echo update >> "$home/README.md" ;;
+  ignored) echo scratch > "$home/ignored.txt" ;;
   link) ln -s ../../AGENTS.md "$home/link" ;;
-  *) echo synthesis > "$home/wiki/lesson.md" ;;
 esac
-case ${mode} in
-  mismatch) decision=unchanged ;;
-  incomplete) decision=incomplete ;;
-  empty) echo '{"decision":"publish","reflection":"  "}' > "$2"; exit 0 ;;
-  partial) exit 1 ;;
-esac
+echo synthesis > "$home/wiki/lesson.md"
+if [[ ${mode} == incomplete ]]; then exit 0; fi
+echo 'Connect two observations' > COMMIT_EDITMSG
+if [[ ${mode} == failed ]]; then exit 1; fi
 echo '{"type":"turn.completed","usage":{"input_tokens":1,"output_tokens":1}}'
 echo "private transcript" >&2
-jq -n --arg decision "$decision" '{decision:$decision,reflection:"Checked. https://example.org at 01:24\\u202e\\n::error:: ##[warning]"}' > "$2"
-jq -e --arg decision "$decision" '.decision == $decision and (.reflection | contains("\\n"))' "$2" >/dev/null
 `, { mode: 0o700 })
       const session = step('bash "$LAUNCH"', {
-        LAUNCH: launch, DENO_DIR: join(root, 'deno-cache'), AGENTFS_POLICY_FILE: policy, GH_TOKEN: 'fake', GITHUB_PERSONAL_ACCESS_TOKEN: 'fake',
+        LAUNCH: launch, AGENTFS_POLICY_FILE: policy, GH_TOKEN: 'fake', GITHUB_PERSONAL_ACCESS_TOKEN: 'fake',
         CODEX_PACKAGE_DIR: join(root, 'packages'),
         CODEX_ACCESS_JSON: JSON.stringify({ run: '42', attempt: '1', expires: Date.now() + 3600000, access: 'fixture-bearer' }),
       })
-      assert.doesNotMatch(session.stdout + session.stderr, /fixture-bearer|private transcript|::error:: ##\[warning\]/)
+      assert.ifError(session.error)
+      assert.doesNotMatch(session.stdout + session.stderr, /fixture-bearer|private transcript/)
       assert.ok(!readdirSync(temp).some(f => f.startsWith('silicon.')))
-      if (mode === 'denied') {
-        assert.equal(session.status, 1)
-        assert.match(session.stderr, /Dream sandbox check failed/)
-        assert.doesNotMatch(session.stdout, /Codex process exit/)
-        assert.equal(readFileSync(output, 'utf8'), '')
-        verify(env)
-        return
-      }
-      if (['incomplete', 'empty', 'partial'].includes(mode)) {
-        assert.equal(session.status, 1)
-        assert.match(session.stdout, mode === 'partial' ? /Codex process exit 1/ : /Codex process exit 0/)
-        assert.equal(readFileSync(output, 'utf8'), '')
-        const reason = mode === 'partial' ? /execution failed/ : mode === 'empty' ? /Invalid dream reflection/ : /Incomplete dream/
-        assert.match(session.stderr, reason)
-        assert.equal(tip(), base)
-        return
-      }
-      assert.equal(session.status, 0, session.stdout + session.stderr)
-      assert.ok(session.stdout.includes('Wechaty reflection | Checked. https://example.org at 01:24'))
-      assert.doesNotMatch(session.stdout, /::error::|##\[warning\]|\u202e/)
-      const decision = readFileSync(output, 'utf8').trim().split('=')[1]
-      const staged = step(stage, { BASE: base, DECISION: decision })
       assert.equal(tip(), base)
-      if (['outside', 'ignored', 'link', 'missing', 'mismatch'].includes(mode)) {
-        assert.notEqual(staged.status, 0)
+      if (!['edit', 'unchanged', 'race'].includes(mode)) {
+        assert.notEqual(session.status, 0)
+        if (mode === 'denied') {
+          assert.match(session.stderr, /Dream sandbox check failed/)
+          assert.doesNotMatch(session.stdout, /Codex process exit/)
+        } else assert.match(session.stdout, mode === 'failed' ? /Codex process exit 1/ : /Codex process exit 0/)
+        assert.equal(readFileSync(output, 'utf8'), '')
         assert.equal(git(memory, 'rev-parse', 'HEAD'), base)
         return
       }
-      assert.equal(staged.status, 0, staged.stderr)
+      assert.equal(session.status, 0, session.stdout + session.stderr)
       const commit = readFileSync(output, 'utf8').match(/^commit=([a-f0-9]+)$/m)?.[1]
       if (mode === 'unchanged') {
         assert.equal(commit, undefined)
@@ -143,6 +118,7 @@ jq -e --arg decision "$decision" '.decision == $decision and (.reflection | cont
         return
       }
       assert.ok(commit)
+      assert.equal(git(memory, 'show', '-s', '--format=%s', commit), 'Connect two observations')
       assert.equal(git(memory, 'diff', '--name-only', base, commit), 'agents/wechaty/wiki/lesson.md')
       assert.throws(() => verify(env), /not verified/)
       if (mode === 'race') {

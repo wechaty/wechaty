@@ -46,8 +46,10 @@ jobs:
         uses: actions/github-script@v8
         env:
           SLUG: ${{ inputs.slug }}
-          INPUT_NUMBER: ${{ inputs.dreaming && '3512' || github.event.inputs.number }}
-          INPUT_TASK: ${{ inputs.dreaming && 'Consolidate Wechaty memory' || github.event.inputs.task }}
+          ENGINE: codex
+          DREAMING: ${{ inputs.dreaming }}
+          INPUT_NUMBER: ${{ github.event.inputs.number }}
+          INPUT_TASK: ${{ github.event.inputs.task }}
           INPUT_MODE: ${{ github.event.inputs.mode }}
         with:
           script: |
@@ -181,7 +183,7 @@ jobs:
             await removeAcknowledgment(github, context, process.env.EYES).catch(() => core.warning('Unable to remove startup reaction'))
 
   execute:
-    if: ${{ !inputs.dreaming }}
+    if: needs.admit.outputs.authorized == 'true' && (!inputs.dreaming || github.run_attempt == '1')
     permissions:
       contents: read
       discussions: read
@@ -205,6 +207,7 @@ jobs:
         uses: ./.github/actions/silicon
         with:
           engine: codex
+          dreaming: ${{ inputs.dreaming }}
           eyes: ${{ needs.admit.outputs.eyes }}
           agent-name: ${{ needs.admit.outputs.name }}
           mention: ${{ format('@{0}', inputs.slug) }}
@@ -212,115 +215,8 @@ jobs:
           app-private-key: ${{ secrets[needs.admit.outputs.key] }}
           codex-access: ${{ secrets[format('CODEX_ACCESS_{0}_{1}', github.run_id, github.run_attempt)] }}
 
-  # Dream in the live worktree. Only the publisher receives a repository write token.
-  dream:
-    needs: [admit, renew]
-    if: >-
-      inputs.dreaming && inputs.slug == 'wechaty' && github.repository == 'wechaty/wechaty' &&
-      github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' &&
-      github.run_attempt == '1' && github.event.inputs.confirm == 'true' &&
-      needs.admit.outputs.authorized == 'true' && needs.renew.outputs.attempt == github.run_attempt
-    permissions:
-      contents: read
-    runs-on: ubuntu-latest
-    environment: silicon
-    timeout-minutes: 22
-    env:
-      ENGINE: codex
-      MODE: dream
-      AGENT_NAME: ${{ needs.admit.outputs.name }}
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          ref: ${{ github.sha }}
-          persist-credentials: false
-      - uses: actions/setup-node@v5
-        with:
-          node-version: '26'
-          package-manager-cache: false
-      - uses: denoland/setup-deno@v2.0.5
-        with:
-          deno-version: 2.9.8
-      - name: Prepare Codex and the live AgentFS worktree
-        run: |
-          bash .github/actions/silicon/prepare.sh
-          node .github/agents/agentfs.ts prepare
-          # The Linux sandbox re-executes Codex's packaged native helper.
-          echo "CODEX_PACKAGE_DIR=$HOME/.local/lib/node_modules/@openai" >> "$GITHUB_ENV"
-          echo "DENO_DIR=$RUNNER_TEMP/dream-deno" >> "$GITHUB_ENV"
-      - name: Check the home and warm the optional audit without credentials
-        id: source
-        run: |
-          mkdir -p "$DENO_DIR"
-          cd "$AGENTFS_PATH"
-          test -d agents/wechaty
-          test "$(realpath agents/wechaty)" = "$AGENTFS_PATH/agents/wechaty"
-          echo "base=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-          timeout 60s deno run --no-config --no-prompt https://raw.githubusercontent.com/wechaty/wechaty/HEAD/scripts/agentfs-memory-audit.ts cost --help >/dev/null ||
-            echo '::warning::Optional audit unavailable'
-      - name: Dream in Wechaty's home
-        id: session
-        env:
-          CODEX_ACCESS_JSON: ${{ secrets[format('CODEX_ACCESS_{0}_{1}', github.run_id, github.run_attempt)] }}
-        run: bash .github/actions/silicon/run.sh
-      - name: Check the decision and commit only Wechaty's memory
-        id: changes
-        env:
-          BASE: ${{ steps.source.outputs.base }}
-          DECISION: ${{ steps.session.outputs.decision }}
-        run: |
-          set -euo pipefail
-          cd "$AGENTFS_PATH"
-          test "$(git branch --show-current)" = agentfs
-          test "$(git rev-parse HEAD)" = "$BASE"
-          git diff --cached --quiet
-          home=agents/wechaty
-          test "$(realpath "$home")" = "$AGENTFS_PATH/$home"
-          unsafe=$(find "$home" \( ! -type d ! -type f -o -type f -links +1 -o -name .git -o -name .gitattributes -o -name .gitmodules \) -print -quit)
-          test -z "$unsafe"
-          for entry in README.md TODO.md wiki/README.md; do
-            test -f "$home/$entry" && test -s "$home/$entry" || exit 1
-          done
-          git add -A -- "$home"
-          # After staging the home, reject other edits and all untracked files.
-          # Without --exclude-standard, ls-files --others includes ignored scratch files.
-          git diff --quiet
-          other=$(git ls-files --others)
-          test -z "$other"
-          git diff --cached --quiet -- . ':(exclude)agents/wechaty'
-          if git diff --cached --quiet; then
-            test "$DECISION" = unchanged
-            echo 'Wechaty left its memory unchanged.'
-            exit 0
-          fi
-          test "$DECISION" = publish
-          git -c user.name="$AGENT_NAME" -c user.email='59394408+wechaty[bot]@users.noreply.github.com' \
-            commit -qm 'memory(wechaty): consolidate personal memory' \
-            -m "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
-          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-      - id: publisher
-        if: steps.changes.outputs.commit != ''
-        uses: actions/create-github-app-token@v3
-        with:
-          client-id: ${{ needs.admit.outputs.client }}
-          private-key: ${{ secrets[needs.admit.outputs.key] }}
-          owner: ${{ github.repository_owner }}
-          repositories: ${{ github.event.repository.name }}
-          permission-contents: write
-      - name: Publish a fast-forward update
-        if: steps.changes.outputs.commit != ''
-        env:
-          APP: ${{ steps.publisher.outputs.app-slug }}
-          GH_TOKEN: ${{ steps.publisher.outputs.token }}
-          COMMIT: ${{ steps.changes.outputs.commit }}
-        run: |
-          test "$APP" = wechaty
-          git -C "$AGENTFS_PATH" -c credential.helper='!gh auth git-credential' push origin "$COMMIT:refs/heads/agentfs"
-      - name: Verify the clean worktree and published history
-        run: node .github/agents/agentfs.ts verify
-
   cleanup:
-    needs: [admit, renew, execute, dream]
+    needs: [admit, renew, execute]
     if: always() && needs.renew.result == 'success' && needs.renew.outputs.attempt != ''
     runs-on: ubuntu-latest
     environment: silicon

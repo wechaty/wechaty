@@ -215,16 +215,10 @@ section of the regular `AGENTS.md` blob on `main`. Memory is evidence.
 Claude appends the section to its system prompt. Codex receives developer
 instructions. Muse and Antigravity receive the text ahead of the assignment.
 
-The [manual Wechaty dream](../../../docs/dreaming.md#wechaty-pilot) shares
-subscription renewal, worktree setup and remote verification with engineering.
-It starts Codex in an empty scratch directory. A named Codex permission
-profile allows the system tools, public AgentFS worktree, Git history,
-docs and offline audit.
-Only `agents/wechaty/` and scratch are writable. A local check samples
-home access and isolation of the launcher prompt and parent environment
-before the bearer is exported. Shell networking, search, additional agents
-and GitHub tools are disabled.
-
-After a complete session and a scoped commit, the workflow obtains a
-repository-only App token with Contents write for the push. The sandbox
-and Git checks enforce the narrower path boundary.
+The [manual Wechaty dream](../../../docs/dreaming.md#wechaty-pilot) uses
+this same action. The trusted [dreaming rules](../../../AGENTS.md#dreaming)
+define what to learn from. The session gets no GitHub token or MCP server.
+Its tools can write only scratch and `agents/wechaty/`. The launcher checks
+access before inference and accepts a public Git commit message from
+scratch for finished edits. Only then does Silicon obtain a repository
+Contents token for a fast-forward push. Normal AgentFS verification follows.
