@@ -1,67 +1,59 @@
 /**
- * Temporary C2 comparison. Authenticate one real writer event per job using
- * the provider's normal OIDC audience. Issued tokens are only ever revoked.
+ * Disposable issuance check for the manual and relay routes in #3550/#3551.
+ * Only verified writers on trusted main may run it. Any App token goes
+ * directly to GitHub for revocation without being exported or used for work.
  */
-const title = 'Silicon OIDC comparison'
-const marker = 'Compare Claude OIDC'
 
-/** Keep both event sources on trusted main and recheck the exact live request. */
+/** Bind the unprivileged relay to its original actor and a fresh test comment.
+ * Manual dispatch accepts no parameters and shares the same writer check.
+ */
 export async function admit(github, context) {
-  const { sender, discussion, comment, issue } = context.payload
   const { owner, repo } = context.repo
-  const control = context.eventName === 'issue_comment'
-  if ((!control && context.eventName !== 'discussion_comment') || context.payload.action !== 'created' ||
-      owner !== 'wechaty' || repo !== 'wechaty' || context.ref !== 'refs/heads/main' ||
-      sender.type !== 'User' || sender.login !== context.actor || sender.id !== comment.user.id ||
-      !sender.id || !comment.node_id || comment.body !== marker ||
-      (control ? issue?.number !== 3559 : !discussion?.node_id)) {
-    throw Error('Unexpected probe event')
+  const { workflow_run: run, sender } = context.payload
+  const manual = context.eventName === 'workflow_dispatch'
+  const actor = manual ? sender : run?.actor
+  if (owner !== 'wechaty' || repo !== 'wechaty' || context.ref !== 'refs/heads/main' ||
+      !context.sha || !actor?.id || actor.type !== 'User' || actor.login !== context.actor) {
+    throw Error('Unexpected repository, ref or actor')
   }
-  const { data } = await github.rest.repos.getCollaboratorPermissionLevel({ owner, repo, username: sender.login })
+  if (!manual && (context.eventName !== 'workflow_run' || context.payload.action !== 'completed' ||
+      run.path !== '.github/workflows/claude-probe-source.yml' || run.event !== 'discussion_comment' ||
+      run.conclusion !== 'success' || run.run_attempt !== 1 || run.head_branch !== 'main' ||
+      run.head_sha !== context.sha || run.head_repository?.full_name !== owner + '/' + repo ||
+      run.triggering_actor?.id !== actor.id || run.triggering_actor.login !== actor.login ||
+      !/^DC_[\w-]+$/.test(run.display_title ?? ''))) throw Error('Unexpected upstream run')
+  const { data } = await github.rest.repos.getCollaboratorPermissionLevel({ owner, repo, username: actor.login })
   if (!['admin', 'maintain', 'write'].includes(data.permission)) throw Error('Writer required')
-  if (control) {
-    const { data: live } = await github.rest.issues.getComment({ owner, repo, comment_id: comment.id })
-    if (live.node_id !== comment.node_id || live.user?.id !== sender.id || live.body !== marker ||
-        live.issue_url !== 'https://api.github.com/repos/wechaty/wechaty/issues/3559' ||
-        !live.created_at || live.created_at !== live.updated_at) throw Error('Stale control request')
-    return
-  }
-  const result = await github.graphql(`
-    query($owner:String!, $repo:String!, $number:Int!) {
-      repository(owner:$owner, name:$repo) {
-        discussion(number:$number) {
-          id title closed locked
-          comments(first:1) {
-            totalCount
-            nodes { id body lastEditedAt author { ... on User { databaseId } } replies(first:1) { totalCount } }
-          }
+  if (manual) return
+  const { node } = await github.graphql(`
+    query($id:ID!) {
+      node(id:$id) {
+        ... on DiscussionComment {
+          id body lastEditedAt replyTo { id } author { ... on User { databaseId } }
+          discussion { title closed locked repository { nameWithOwner } }
         }
       }
-    }`, { owner, repo, number: discussion.number })
-  const live = result.repository?.discussion
-  const source = live?.comments.nodes[0]
-  if (live?.id !== discussion.node_id || live.title !== title || live.closed !== false || live.locked !== false ||
-      live.comments.totalCount !== 1 || source?.id !== comment.node_id || source.body !== marker ||
-      source.lastEditedAt !== null || source.author?.databaseId !== sender.id || source.replies.totalCount !== 0) {
-    throw Error('Expected a fresh, unedited request in the dedicated Discussion')
-  }
+    }`, { id: run.display_title })
+  const thread = node?.discussion
+  if (node?.id !== run.display_title || node.author?.databaseId !== actor.id ||
+      node.body !== 'Verify Claude relay' || node.lastEditedAt !== null || node.replyTo !== null ||
+      thread?.repository?.nameWithOwner !== owner + '/' + repo || thread.title !== 'Silicon relay verification' ||
+      thread.closed !== false || thread.locked !== false) throw Error('Stale or mismatched relay source')
 }
 
 /**
- * Compare a single authenticated request with #3559. The bodyless control
- * omits both JSON and its content type as in the official action. After
- * issuance, only attempt revocation. Fail distinctly if cleanup is uncertain.
+ * Compare one real event using the exact acknowledgment grants. Anthropic
+ * requires contents access for workflow validation (#3562). A failed DELETE
+ * after issuance requires inspection before another run.
  */
-export async function compare(github, context, core, profile, request = fetch) {
-  if (profile !== 'discussions' && profile !== 'bodyless') throw Error('Unknown comparison case')
+export async function compare(github, context, core, request = fetch) {
   await admit(github, context)
-  core.info('C2 ' + context.eventName + ' / ' + profile + ' / ' + context.sha + ' / ' + context.actor)
+  core.info('C2 ' + context.eventName + ' / ' + context.sha + ' / ' + context.actor)
   const oidc = await core.getIDToken('claude-code-github-action')
-  const explicit = profile === 'discussions'
   const exchange = await request('https://api.anthropic.com/api/github/github-app-token-exchange', {
     method: 'POST', redirect: 'error', signal: AbortSignal.timeout(20000),
-    headers: { Authorization: 'Bearer ' + oidc, ...(explicit && { 'Content-Type': 'application/json' }) },
-    ...(explicit && { body: JSON.stringify({ permissions: { discussions: 'write' } }) }),
+    headers: { Authorization: 'Bearer ' + oidc, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ permissions: { contents: 'read', discussions: 'write' } }),
   })
   if (!exchange.ok) {
     const failure = await exchange.json().catch(() => null)
