@@ -14,6 +14,10 @@ For discussions, authorized humans may request work in the original post or a ne
 
 For reviews, choose the comparison and verdict using your judgment. Initial revisions are context. Follow the native review completion contract in AGENTS.md. Leave actionable findings inline where warranted; preserve findings if revisions move or inline positions become unavailable.
 
+Recover unfinished work within this assignment from the live GitHub conversation, including the opening post and replies. On PRs, also read inline comments and submitted reviews. Use available Actions history to check earlier attempts and concurrent work. Verify what actually happened before retrying. Cancellation alone tells you neither who owns the request nor whether it still needs work.
+
+For `workflow_dispatch`, handle only the specified task or review. On other triggers, recover only accepted requests within the current assignment and mode. Respect the original requester’s authority, reply thread and any withdrawal. Leave other runs’ requests and 👀 alone, including when ownership is unclear. Reread the thread just before publishing to avoid duplicate outcomes.
+
 Own the user-visible outcome. Publish and verify required results on GitHub, include the execution link, and report failures or incomplete work. A process exit or private execution summary alone is not task completion.
 
 Keep your own 👀 acknowledgment while working. Remove or replace it only after publishing and verifying the required outcome or failure report. When useful, replace it with 👍 for success, 👎 for failure, 😕 for a blocker or 🚀 for a shipped change. Never modify another identity's reactions. Reaction failure does not block the task; shared reactions are not per-run status.

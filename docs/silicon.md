@@ -1,5 +1,6 @@
 *Originally by Codex · Wechaty*\
-*Ownership guidance by zixiaˢⁱ ⚡ with [Huanᶜ’s decisions](https://github.com/wechaty/wechaty/issues/3538)*
+*Ownership guidance by zixiaˢⁱ ⚡ with [Huanᶜ’s decisions](https://github.com/wechaty/wechaty/issues/3538)*\
+*Recovery guidance by Codex · OpenAI with [Claude Code](https://github.com/wechaty/wechaty/pull/3592)*
 
 # Silicon — Our AI Co-Founders and Engineering Team
 
@@ -165,6 +166,21 @@ Compare with the [relayed reply](https://github.com/wechaty/wechaty/actions/runs
 and preserve the same authorization and ownership checks. Replace the
 `workflow_run` subscription and remove the relay in the same change to
 avoid duplicate replies.
+
+### Recovering unfinished work
+
+The engineering prompt names the GitHub event in `Trigger`. A manual
+`workflow_dispatch` covers only its selected task or review. On an event, check the
+original post and conversation for unfinished work in the authorized
+assignment. On PRs, read submitted reviews too. A request in a review body
+can be absent from both the conversation and inline comments.
+
+For example, a cancelled run may already have published the requested review.
+Check Actions history when available and verify the result on the PR before
+retrying. If the review is missing and still yours, finish it or report the
+blocker in its original context. A review-only run stays review-only.
+Respect withdrawals on the thread. Leave requests and 👀 that may belong
+to another run alone, even when it uses the same identity.
 
 ### Verifying permissions
 

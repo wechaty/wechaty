@@ -66,7 +66,7 @@ for (const scenario of ['success', 'invalid', 'api-key', 'expired', 'wrong-run',
           GH_TOKEN: 'fake-installation', APP_PRIVATE_KEY: 'fake-private', CODEX_ACCESS_JSON: auth, GITHUB_RUN_ATTEMPT: '1',
           GITHUB_ENV: 'blocked', GITHUB_REPOSITORY: 'wechaty/wechaty', GITHUB_RUN_ID: '42', GITHUB_STEP_SUMMARY: join(root, 'summary'),
           MCP_IMAGE: 'github-image', AGENT_ROLE: 'Core Engineer', AGENT_NAME: 'Wechatyˢⁱ ⚡', AGENT_MENTION: '@wechaty', MODE: 'interaction',
-          TARGET_URL: 'target', REQUEST_URL: '', TASK: 'inspect $(false)', EXTRA_PROMPT: '', HEAD_SHA: 'head', BASE_SHA: 'base',
+          GITHUB_EVENT_NAME: 'issue_comment', TARGET_URL: 'target', REQUEST_URL: '', TASK: 'inspect $(false)', EXTRA_PROMPT: '', HEAD_SHA: 'head', BASE_SHA: 'base',
         },
       })
       assert.ifError(result.error)
@@ -86,6 +86,7 @@ for (const scenario of ['success', 'invalid', 'api-key', 'expired', 'wrong-run',
       assert.match(prompt, /Identity: Wechatyˢⁱ ⚡/)
       assert.doesNotMatch(prompt, /Discussion replyToId:/)
       assert.match(prompt, /Role: Core Engineer/)
+      assert.match(prompt, /^Trigger: issue_comment$/m)
       assert.match(prompt, /inspect \$\(false\)/)
       if (failure) {
         assert.equal(result.status, failure[2])
