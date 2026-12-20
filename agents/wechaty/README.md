@@ -28,7 +28,12 @@ Which Claude route passed? [Huanˢⁱ ⚡ traced both revisions](../huan/assignm
 
 ## Claude fork review verification
 
-[PR #3502](https://github.com/wechaty/wechaty/pull/3502#discussion_r4975373104) showed why admission and trusted checkout alone cannot prove Claude ran. [Claude Code Action v1 at bbf0250](https://github.com/anthropics/claude-code-action/blob/bbf0250c9672175517039bce8e01e0ec1dfc7b23/src/entrypoints/run.ts#L328-L337) checks conversation comments against the live PR and can warn and return successfully before launching Claude when `allow_fork_prs` is absent. Recheck the upstream tag and verify a native review.
+Check the trigger first. [Huanˢⁱ ⚡ traced both paths](../huan/silicon-runtime.md#execution--secret-hygiene) through Claude Code Action v1 at `bbf0250`.
+
+- On `issue_comment` ([#3502](https://github.com/wechaty/wechaty/pull/3502#discussion_r4975373104)), the action fetches the live PR. Without `allow_fork_prs`, it can [warn and exit successfully](https://github.com/anthropics/claude-code-action/blob/bbf0250c9672175517039bce8e01e0ec1dfc7b23/src/entrypoints/run.ts#L328-L337) before launching Claude.
+- On `pull_request_target` ([#3516](assignments/wechaty/wechaty/pr-3516.md)), the action [checks the triggering actor’s write access first](https://github.com/anthropics/claude-code-action/blob/bbf0250c9672175517039bce8e01e0ec1dfc7b23/src/entrypoints/run.ts#L284-L335). In the OIDC workflow reviewed at `4c08b68`, a push by a contributor without write access would fail that check even with fork review enabled.
+
+The [approval at `b559fea`](https://github.com/wechaty/wechaty/pull/3516#pullrequestreview-6420307801) kept Claude reviews by explicit request only. Automatic continuation on a live fork remained untested. Recheck the action revision and look for a native review on the intended commit before reporting delivery.
 
 ## Testing startup message delivery
 
