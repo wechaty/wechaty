@@ -278,12 +278,32 @@ test('Claude and Codex workflow changes select Silicon tests while docs alone do
     ${scope.run}
     cat "$GITHUB_OUTPUT"
   `
-  for (const [path, silicon] of [['.github/workflows/claude.yml', 'true'], ['.github/workflows/zixia.yml', 'true'], ['.github/workflows/silicon-codex.yml', 'true'], ['docs/silicon.md', 'false']]) {
+  for (const [path, silicon] of [['.github/workflows/claude.yml', 'true'], ['.github/workflows/claude-discussion.yml', 'true'], ['.github/workflows/zixia.yml', 'true'], ['.github/workflows/silicon-codex.yml', 'true'], ['docs/silicon.md', 'false']]) {
     const result = execFileSync('bash', ['-c', script], { encoding: 'utf8', env: {
       PATH: process.env.PATH, EVENT_NAME: 'pull_request', GITHUB_REPOSITORY: 'owner/repo', PR_NUMBER: '1', CHANGED_PATH: path,
     } })
     assert.equal(result, 'full=false\nsilicon=' + silicon + '\n')
   }
+})
+
+test('Claude receives Discussion source IDs only through the unprivileged relay', () => {
+  const relay = load(read('../../workflows/claude-discussion.yml'))
+  const provider = load(read('../../workflows/claude.yml'))
+  assert.deepEqual(relay.on, { discussion: { types: ['created'] }, discussion_comment: { types: ['created'] } })
+  assert.deepEqual(relay.permissions, {})
+  assert.equal(relay['run-name'], '${{ github.event.comment.node_id || github.event.discussion.node_id }}')
+  const [job] = Object.values<any>(relay.jobs)
+  assert.equal(job.permissions, undefined)
+  assert.equal(job.environment, undefined)
+  assert.match(job.if, /github.run_attempt == '1' && github.event.sender.login != 'claude\[bot\]'/)
+  assert.match(job.if, /github.event_name == 'discussion_comment' \|\| contains\(github.event.discussion.body, '@claude'\)/)
+  assert.equal(provider.on.discussion, undefined)
+  assert.equal(provider.on.discussion_comment, undefined)
+  assert.deepEqual(provider.on.workflow_run, { workflows: [relay.name], types: ['completed'] })
+  const { steps, if: gate } = provider.jobs.claude
+  assert.match(gate, /github.event.workflow_run.conclusion == 'success' &&\s+github.event.workflow_run.path == '\.github\/workflows\/claude-discussion.yml'/)
+  assert.match(steps.find(step => step.env?.DISCUSSION_SUBJECT).if, /owned_discussion != 'true'/)
+  assert.equal(steps.find(step => step.env?.DISCUSSION_ROUTE).env.DISCUSSION_ROUTE, '${{ steps.context.outputs.discussion_route }}')
 })
 
 test('Claude routes reviews and interactions through one authorized launch', () => {

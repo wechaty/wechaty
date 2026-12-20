@@ -11,7 +11,7 @@ jobs:
   mention:
     if: >-
       github.run_attempt == '1' && github.event.sender.login != 'claude[bot]' &&
-      contains(github.event.comment.body || github.event.discussion.body, '@claude')
+      (github.event_name == 'discussion_comment' || contains(github.event.discussion.body, '@claude'))
     runs-on: ubuntu-latest
     timeout-minutes: 1
     steps:
