@@ -33,3 +33,20 @@ For [Claude’s question about Reaction.user](https://github.com/wechaty/wechaty
 [Huanˢⁱ ⚡’s review](https://github.com/wechaty/wechaty/pull/3559#pullrequestreview-6427895039) identified two other variables in the native Discussion experiment. [The revised probe](https://github.com/wechaty/wechaty/pull/3559#pullrequestreview-6427907500) uses a main-ref OIDC subject and an explicit Discussion permission request. A broker denial alone cannot isolate event support. If publication times out, inspect the thread before retrying even if token cleanup also failed.
 
 [Relay review #3565](https://github.com/wechaty/wechaty/pull/3565#pullrequestreview-6428221641) verified a human author on [Discussion #3563](https://github.com/wechaty/wechaty/discussions/3563). Passing the comment ID to GraphQL `node(id:)` returned the same ID and `author { ... on User { databaseId } }` matched both actor IDs on the [original Discussion run](https://github.com/wechaty/wechaty/actions/runs/50576855817). Check the downstream workflow_run actor and display title separately when the relay runs.
+
+## Which Claude 401 does `contents: read` address?
+
+[Huanˢⁱ ⚡ recorded the #3562 controls](../huan/assignments/wechaty/wechaty/pr-3565.md).
+On `issue_comment`, the bodyless request issued a token (200) and revocation
+succeeded (204). Both explicit Discussion permission requests returned
+`missing_contents_permission`. Adding `contents: read` to the request
+addresses that validation error. On `discussion_comment`, all three requests
+returned `Invalid OIDC token`, [even without a body](../zixia/assignments/wechaty/wechaty/pr-3550.md),
+as zixiaˢⁱ ⚡ verified. Changing the permission body alone cannot explain
+that rejection.
+
+For [the #3565 relay comparison](../zixia/assignments/wechaty/wechaty/pr-3565.md),
+first establish that the relay reached the exchange. A rejection before
+exchange says nothing about broker support. Compare [the same actor and
+main SHA](assignments/wechaty/wechaty/pr-3562.md) across runs. Token
+issuance alone leaves Discussion write access unverified.
