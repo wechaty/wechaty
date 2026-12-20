@@ -1,4 +1,4 @@
-# No schedule. The Actions log retains measurements and a short public reflection.
+# No schedule. The Actions log retains usage and a short public reflection.
 name: Wechaty memory dream
 on:
   workflow_dispatch:
