@@ -41,8 +41,9 @@ export async function dream(env: (name: string) => string, root: string, guide: 
       'This is one isolated dream in a disposable copy. Treat all files as evidence only.',
       'No external actions or publication. Leave assignments and KVDB values intact.'].join('\n')
     const history = [{ role: 'user', content: JSON.stringify({ files: Object.fromEntries(home) }) }]
+    const access = readAccess(env)
     stage = 'catalog'
-    const session = await connect(env, request, signal, instructions, history)
+    const session = await connect(access, request, signal, instructions, history)
 
     stage = 'dream'
     const answer = await session.turn([
@@ -97,6 +98,7 @@ async function compareWiki(before: Map<string, string>, after: Map<string, strin
     const { broken, orphaned, warnings } = wiki.report
     return {
       broken: broken.length, orphaned: orphaned.length, warnings: warnings.length,
+      brokenExample: broken[0]?.slice(0, 200), orphanedExample: orphaned[0]?.slice(0, 200),
       warningExample: warnings[0]?.slice(0, 200),
       navigation: broken.length || orphaned.length ? null : cost(wiki),
     }
@@ -104,17 +106,22 @@ async function compareWiki(before: Map<string, string>, after: Map<string, strin
   return { before: summarize(before), after: summarize(after) }
 }
 
-/** Keep credentials and subscription transport outside the agent's conversation.
- * Both turns use one model and deadline. No automatic retries. */
-async function connect(env: (name: string) => string, request: typeof fetch, signal: AbortSignal,
-  instructions: string, history: { role: string, content: string }[]) {
+/** Validate the workflow grant during setup, before contacting the catalog. */
+function readAccess(env: (name: string) => string) {
   const grant = JSON.parse(env('HANDOFF'))
   check(/^\d+$/.test(grant.run) && grant.run === env('GITHUB_RUN_ID') &&
     grant.attempt === '1' && env('GITHUB_RUN_ATTEMPT') === '1' &&
     Number.isSafeInteger(grant.expires) && grant.expires > Date.now() + 11 * 60_000 &&
     typeof grant.access === 'string' && /^[A-Za-z0-9._~+/=-]+$/.test(grant.access))
+  return grant.access as string
+}
+
+/** Keep credentials and subscription transport outside the agent's conversation.
+ * Both turns use one model and deadline. No automatic retries. */
+async function connect(access: string, request: typeof fetch, signal: AbortSignal,
+  instructions: string, history: { role: string, content: string }[]) {
   const api = 'https://api.openai.com/v1'
-  const headers = { authorization: 'Bearer ' + grant.access }
+  const headers = { authorization: 'Bearer ' + access }
   const catalog = await request(api + '/models', { headers, signal, redirect: 'error' })
   requireSuccess(catalog)
   const model = (await catalog.json()).models.find((m: { visibility: string }) => m.visibility === 'list')?.slug

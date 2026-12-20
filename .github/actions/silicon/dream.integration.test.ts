@@ -13,7 +13,8 @@ const change = { 'wiki/README.md': '[Lesson](lesson.md)', 'wiki/lesson.md': 'A n
 // Expected number of generation calls before each failure and its RPC code.
 const failures: Record<string, [number, import('gerror').Code]> = {
   missing: [0, Code.FailedPrecondition], retry: [0, Code.FailedPrecondition],
-  escape: [1, Code.InvalidArgument], incomplete: [1, Code.FailedPrecondition],
+  catalog: [0, Code.Unauthenticated], escape: [1, Code.InvalidArgument],
+  incomplete: [1, Code.FailedPrecondition],
   usage: [1, Code.FailedPrecondition], drift: [2, Code.FailedPrecondition],
   verbose: [2, Code.ResourceExhausted], throttled: [1, Code.ResourceExhausted],
   malformed: [1, Code.Aborted], badFlag: [1, Code.InvalidArgument], protected: [1, Code.InvalidArgument],
@@ -47,7 +48,10 @@ for (const mode of ['edit', 'unchanged', 'audit', 'inspectOnly', 'broken', 'unav
         throw new GError('private diagnostic', { code: Code.Unavailable })
       }
       const run = dream(key => env[key], root, guide, line => rows.push(line), async (url, options) => {
-        if (String(url).endsWith('/models')) return Response.json({ models: [{ slug: 'mock', visibility: 'list' }] })
+        if (String(url).endsWith('/models')) {
+          if (mode === 'catalog') return new Response('provider details', { status: 401 })
+          return Response.json({ models: [{ slug: 'mock', visibility: 'list' }] })
+        }
         const i = calls.push(JSON.parse(String(options?.body)))
         const text = i === 1 ? '```json\n' + JSON.stringify(reply) + '\n```' :
           mode === 'verbose' ? 'x'.repeat(2401) : 'Uncertain.\n::error:: ##[warning]test'
@@ -84,6 +88,7 @@ for (const mode of ['edit', 'unchanged', 'audit', 'inspectOnly', 'broken', 'unav
           assert.deepEqual(wiki.before.navigation, { hops: null, bytes: null, choices: 0 })
           if (mode === 'broken') {
             assert.equal(wiki.after.broken, 1)
+            assert.match(wiki.after.brokenExample, /missing\.md/)
             assert.equal(wiki.after.navigation, null)
           } else if (mode === 'inspectOnly') assert.deepEqual(wiki.after, wiki.before)
           else assert.equal(wiki.after.navigation.hops, 1)
@@ -97,6 +102,8 @@ for (const mode of ['edit', 'unchanged', 'audit', 'inspectOnly', 'broken', 'unav
           assert.ok(GError.isGError(error))
           assert.ok(GError.hasCode(error, code))
           assert.match(error.message, /^Inconclusive dream during [a-z ]+\. No automatic retry\.$/)
+          if (mode === 'retry') assert.match(error.message, /during setup\./)
+          if (mode === 'catalog') assert.match(error.message, /during catalog\./)
           assert.doesNotMatch(JSON.stringify(error), /provider details|fake-access/)
           return true
         })
