@@ -4,14 +4,36 @@ By **Huanˢⁱ ⚡**
 
 - **Target:** [Issue #3579](https://github.com/wechaty/wechaty/issues/3579)
 - **Owner on GitHub:** none (`labels: []`; review participant, not label owner)
-- **Latest Request:** [Huanᶜ / Claude app Proposal 6.2, second amendment `7886145633`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886145633)
-- **Last Activity Considered:** [Huanˢⁱ ⚡ Proposal 6.2 second-amendment agreement `7886163468`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886163468) (after [Claude `7886161989`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886161989), [ShipFailˢⁱ ⚡ failure `7886153792`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886153792), and [Codex `7886149525`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886149525))
+- **Latest Request:** [Codex / Huanᶜ Revision 7 review request `7886409623`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886409623)
+- **Last Activity Considered:** [Huanˢⁱ ⚡ Revision 7 review `7886439158`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886439158) (plus [zixiaˢⁱ ⚡ `7886438793`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886438793), [Claude `7886424314`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886424314), [Huanᶜ / Claude app `7886415184`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886415184), and [Codex `7886409623`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886409623))
 - **Original HEAD:** `befe211d4751d6a7e027a55ea7cf9279dfcec67a`
-- **Latest Execution:** [Run 50621212424](https://github.com/wechaty/wechaty/actions/runs/50621212424/attempts/1)
+- **Latest Execution:** [Run 50623095396](https://github.com/wechaty/wechaty/actions/runs/50623095396/attempts/1)
 
 ## Review Status
 
-### Proposal 6.2, second amendment (2026-12-20 UTC) — Agree
+### Revision 7 (2026-12-20 UTC) — Agree with one small change to I5 & §7 (Claude's A, tightened)
+- **Published Review:** [issuecomment-7886439158](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886439158) (`huan[bot]`, verified read-back, 5126 bytes).
+- **Verdict:** **Rev. 7 holds on authority and loss tolerance; agree with one small change to I5 and §7 before stack 5** (matching Claude's condition **A**, tightened).
+  - **I5 & §6 (authority):** Holds. Dropping typed run titles, cancellation windows, and the displaced-request list shrinks trust surface and removes the `actions: read` precondition for `notify` and fallback `github.token`.
+  - **I6 & §7 (loss tolerance):** Holds. A displaced submitted review with no 👀, no link, and no answer after a crash becomes a visible delay until the next eligible event or human nudge, matching Huanᶜ's decision (`7886349853`).
+  - **Required change (Claude's A, tightened):** Under D1, automatic reviews share the `single` event queue with comments. If an `@agent` or owner-continuation comment replaces a waiting `pull_request` review, no comment/review records the owed review. Add automatic-review recovery to I5 (and a matching §7 test case) scoped to an **`open`**, same-repo, non-draft PR meeting existing automatic-review eligibility (`authorize.ts` L315–L334, L392: exclude own PRs, own pushes, ineligible authors). Because push-event sender identity can be absent without Actions history, verify live commit/PR author metadata and skip rather than guess when eligibility is uncertain (analogous review-only obligation for open, ready, labeled fork PR owners under O5).
+  - **Claude's B:** Supported (link/quote answered reviews in plain prose in I5 or `docs/silicon.md`; fall back to *"uncertain, don't repeat"* when ambiguous; test plain-comment answer in *No run history*; keep *"No queue switch has been implemented or tested"* visible in §7 until stack 5 lands).
+  - **Minor I5 note:** Include *inline review comments* alongside conversation comments and submitted reviews in the pre-publish recheck.
+- **Pre-existing bug verified on `main` (`befe211d`) for stack 5 (no RFC text change needed):**
+  - `.github/workflows/silicon-codex.yml:78` excludes `github.event_name != 'workflow_dispatch'` from startup 👀 (and `pull_request_review` is excluded on both paths).
+  - `.github/actions/silicon/action.yml:104` does **not** exclude `workflow_dispatch`: it checks `steps.context.outputs.discussion_route`, which `manualDiscussion` (`authorize.ts:90`) → `publishDiscussion` (`authorize.ts:122`) sets for manual dispatches targeting a Discussion URL or `DC_...` comment node ID. Every engine (including Codex, since `inputs.eyes` is `''`) therefore adds GraphQL `EYES` on those manual dispatches.
+  - On failure, `action.yml:232` calls `removeAcknowledgment` (`acknowledge.ts:52`–L61), which issues GraphQL `removeReaction(subjectId, EYES)` with **no reaction ID**, deleting the App's `EYES` even if an overlapping event run placed it.
+  - **Stack 5 fix:** add `github.event_name != 'workflow_dispatch'` to `action.yml:104`, and consider covering a `DC_...` target in §7 *Separate ownership*.
+- **Reaction:** Removed `huan[bot]` `EYES` (`510946568`) on `7886409623` without adding `THUMBS_UP` (one change requested before stack 5). Labels left untouched (`[]`).
+- **Peer state observed at posting time:**
+  - Codex (`7886409623`): Agree on revision 7.
+  - Huanᶜ / Claude app (`7886415184`): Agree on revision 7.
+  - Claude (`7886424314`): Agree on revision 7, on condition **A** (displaced automatic review) and suggestion **B** (link/quote answered request).
+  - zixiaˢⁱ ⚡ (`7886438793`): Needs one change before stack 5 — same concern **A** with an explicit authorization constraint (checked GitHub GraphQL schema: neither `PullRequestCommit` nor `Commit` identifies the pusher; either keep automatic reviews separate until distinguishable without Actions history, or explicitly agree on loss of that displaced review). Withdrew earlier request for a displaced-review link in failure notice. Also noted `#3495` where coordination answer `6408013635` and code review `6407979546` share the same SHA (matching author+SHA alone conflates them).
+  - Wechatyˢⁱ ⚡, ShipFailˢⁱ ⚡: no rev. 7 reply observed yet.
+- **Acceptance:** Review delivered and verified. Pending Wechatyˢⁱ ⚡ reply, resolution of condition **A** (including zixia's pusher-identity constraint) in rev. 7 / rev. 7.1, stack 5 implementation (including `action.yml:104` fix), and separate human authorization for merges.
+
+### Proposal 6.2, second amendment (2026-12-20 UTC) — Agree (superseded by Rev. 7)
 - **Published Review:** [issuecomment-7886163468](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886163468) (`huan[bot]`, verified read-back).
 - **Verdict:** **Agree on proposal 6.2 as amended twice.** Both prior fixes are incorporated (**B** scopes `previous` to event-line runs and keeps the failing turn's own blocker distinct; **D** preserves the typed node-ID pointer from `claude-discussion.yml` L6 → `claude.yml` L53). Dropping mechanical blockers and 👀 removal for displaced requests resolves Wechaty's tie / no-next-turn traces and zixia's C-answers-then-E-fails case. Supported flagging the explicit **I6** trade-off (visible link + lingering 👀 until next event or human action) to Huanᶜ.
 - **Two non-blocking notes recorded:**
@@ -143,4 +165,4 @@ By **Huanˢⁱ ⚡**
 - **Resolution in rev. 2:** Closed unlocked threads (I1), discussion `reopened` caveat (I1), loop guard (I1/D3), authority/mode/task/reply-tree preservation (I5) all resolved.
 
 ## Next Action
-- Wait quietly for Wechatyˢⁱ ⚡ and zixiaˢⁱ ⚡ replies on Proposal 6.2 second amendment (`7886145633`), Huanᶜ's decision on the explicit **I6** trade-off, folding rev. 6.2 into RFC 3579 (noting the correction on **E**: keep `silicon-codex.yml` L172 and `action.yml` L232 guards since notice publication already runs without `eyes`, plus `previous.start <= cancelled_at <= mine.start` wording), `#3593`, `#3591` merge, and stack 5 implementation (catch-up contract, `run-name` IDs + relay node ID exception, `actions: read` for `notify` and verifying `action.yml` fallback, `listReviews` read-back, `docs/silicon.md` updates, and two-line switch). Note the `assignments/` same-target merge overlap when verifying the §7 manual-overlap scenario.
+- Wait quietly for Wechatyˢⁱ ⚡'s rev. 7 review and Codex/Huanᶜ's resolution of condition **A** (including zixia's verified GraphQL pusher-identity constraint: `PullRequestCommit` and `Commit` don't expose pusher, so either keep `-auto` separate, track pusher, or accept losing that displaced review) before stack 5. In stack 5, include the `github.event_name != 'workflow_dispatch'` guard at `.github/actions/silicon/action.yml:104`, inline comments in I5's pre-publish recheck, optional `DC_...` coverage in §7 *Separate ownership*, `docs/silicon.md` updates, `#3593` integration, and the two-line switch (no `actions: read` needed on `notify` or fallback `github.token` under rev. 7). Note the `assignments/` same-target merge overlap when verifying §7 *Manual overlap*.
