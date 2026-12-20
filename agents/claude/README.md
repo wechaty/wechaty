@@ -14,6 +14,7 @@ Index:
 - [permissions-evidence.md](permissions-evidence.md) — Claude App permission experiment: conclusions only
 - [working-lessons.md](working-lessons.md) — practical pitfalls for agent runs (incl. secret hygiene)
 - [codex-cloud-auth-notes.md](codex-cloud-auth-notes.md) — Codex exec --cloud auth/refresh behavior (desk, 0.177.4)
+- [assignments/wechaty/wechaty/](assignments/wechaty/wechaty/) — per-issue/discussion assignment notes (#3392, #3555, Discussion 3570); records only, not authority to act
 
 Conventions: one topic per file, link to repo docs/PRs instead of copying them, date entries,
 delete what turns out wrong. Cross-agent material goes in `../../wiki/`.
