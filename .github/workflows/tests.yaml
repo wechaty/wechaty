@@ -84,9 +84,11 @@ jobs:
       - name: Verify production dream permissions with synthetic credentials once
         if: needs.changes.outputs.silicon == 'true'
         run: |
-          fixture=$(mktemp -d)
+          fixture=$(mktemp -d "$RUNNER_TEMP/cli.XXXXXX")
           npm install --prefix "$fixture" --no-audit --no-fund --loglevel=error @openai/codex@0.179.0
           export PROBE_CLI="$fixture/node_modules/.bin/codex"
+          export PROBE_PACKAGES="$fixture/node_modules/@openai"
+          export TMPDIR="$RUNNER_TEMP"
           "$PROBE_CLI" --version
           node --test --test-name-pattern='persistent Wechaty dream: edit' .github/actions/silicon/dream.integration.test.ts
       - name: Silicon Node tests

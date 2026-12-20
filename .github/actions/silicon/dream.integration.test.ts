@@ -117,6 +117,7 @@ jq -e --arg decision "$decision" '.decision == $decision and (.reflection | cont
 `, { mode: 0o700 })
       const session = step('bash "$LAUNCH"', {
         PROBE_CLI: process.env.PROBE_CLI ?? '', LAUNCH: launch, DENO_DIR: join(root, 'deno-cache'), AGENTFS_POLICY_FILE: policy, GH_TOKEN: 'fake', GITHUB_PERSONAL_ACCESS_TOKEN: 'fake',
+        CODEX_PACKAGE_DIR: process.env.PROBE_PACKAGES ?? join(root, 'packages'),
         CODEX_ACCESS_JSON: JSON.stringify({ run: '42', attempt: '1', expires: Date.now() + 3600000, access: 'fixture-bearer' }),
       })
       assert.doesNotMatch(session.stdout + session.stderr, /fixture-bearer|private transcript|::error:: ##\[warning\]/)

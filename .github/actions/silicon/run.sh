@@ -156,6 +156,7 @@ multi_agent = false
 "$GITHUB_WORKSPACE/.git" = "read"
 "$GITHUB_WORKSPACE/docs" = "read"
 "$DENO_DIR" = "read"
+"$CODEX_PACKAGE_DIR" = "read"
 "$(command -v deno)" = "read"
 "$AGENTFS_PATH" = "read"
 "$AGENTFS_PATH/agents/wechaty" = "write"

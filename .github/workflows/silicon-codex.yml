@@ -245,6 +245,8 @@ jobs:
         run: |
           bash .github/actions/silicon/prepare.sh
           node .github/agents/agentfs.ts prepare
+          # The Linux sandbox re-executes Codex's packaged native helper.
+          echo "CODEX_PACKAGE_DIR=$HOME/.local/lib/node_modules/@openai" >> "$GITHUB_ENV"
           echo "DENO_DIR=$RUNNER_TEMP/dream-deno" >> "$GITHUB_ENV"
       - name: Check the home and warm the optional audit without credentials
         id: source
