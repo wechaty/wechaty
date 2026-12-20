@@ -746,5 +746,7 @@ test('admission rejection feedback posts with the workflow token through the onl
   assert.equal(requests.length, 1)
   assert.equal(requests[0].url, 'https://api.github.com/repos/org/repo/issues/7/comments')
   assert.equal(requests[0].init.headers.authorization, 'Bearer workflow-token')
+  assert.equal(requests[0].init.method, 'POST')
+  assert.equal(requests[0].init.headers['content-type'], 'application/json')
   assert.match(JSON.parse(requests[0].init.body).body, /could not start/)
 })

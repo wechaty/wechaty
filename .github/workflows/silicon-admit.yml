@@ -88,7 +88,7 @@ jobs:
             const feedback = { rest: { issues: { createComment: async ({ owner, repo, issue_number, body }) => {
               const response = await fetch(`${process.env.GITHUB_API_URL}/repos/${owner}/${repo}/issues/${issue_number}/comments`, {
                 method: 'POST', body: JSON.stringify({ body }),
-                headers: { authorization: 'Bearer ' + process.env.WORKFLOW_TOKEN, accept: 'application/vnd.github+json' },
+                headers: { authorization: 'Bearer ' + process.env.WORKFLOW_TOKEN, accept: 'application/vnd.github+json', 'content-type': 'application/json' },
               })
               if (!response.ok) throw new Error('Feedback failed with HTTP ' + response.status)
             } } } }
