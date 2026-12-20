@@ -9,11 +9,43 @@ function runGit(env: NodeJS.ProcessEnv, cwd: string, ...args: string[]): string 
 }
 
 /**
- * Prepare the sibling worktree without resetting memory. Require the trusted policyBlob
- * as a regular AGENTS.md and capture it under RUNNER_TEMP. Missing or different rules
- * abort before publishing AGENTFS_PATH and AGENTFS_POLICY_FILE to subsequent steps.
+ * Read the single AgentFS section at the tip of main, even when the runner
+ * checked out a PR. Read the committed regular file by object ID so neither
+ * a worktree edit nor a later push can change this run's instructions.
+ * Git failures propagate. Missing, empty or ambiguous policy returns undefined.
  */
-export function prepare(env = process.env, policyBlob = 'c66bd2fa89344076b754629b5b059181f6edc493'): void {
+export function readMainPolicy(env = process.env): string | undefined {
+  const workspace = env.GITHUB_WORKSPACE
+  if (!workspace) return
+  const git = (...args: string[]) => runGit(env, workspace, '--no-replace-objects', ...args)
+  git('fetch', '--no-tags', 'origin', 'refs/heads/main:refs/remotes/origin/main')
+  const commit = git('show-ref', '--verify', '--hash', 'refs/remotes/origin/main')
+  const entry = git('ls-tree', commit, '--', 'AGENTS.md')
+  const blob = /^100644 blob ([a-f0-9]+)\tAGENTS\.md$/.exec(entry)?.[1]
+  if (!blob) return
+  // Headings in fenced examples are data. Only a matching fence of at
+  // least the opening length can resume heading detection.
+  const lines: string[] = []
+  let inside = false, fence = ''
+  for (const line of git('cat-file', 'blob', blob).split(/\r?\n/)) {
+    const marker = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(line)
+    if (marker) {
+      if (!fence) fence = marker[1]!
+      else if (marker[1]!.startsWith(fence) && !marker[2]!.trim()) fence = ''
+    } else if (!fence && /^ {0,3}#{1,2}(?:[ \t]|$)/.test(line)) {
+      inside = /^ {0,3}##[ \t]+AgentFS(?:[ \t]+#+)?[ \t]*$/.test(line)
+      if (inside && lines.length) return
+    }
+    if (inside) lines.push(line)
+  }
+  if ((inside && fence) || !lines.slice(1).join('\n').trim()) return
+  console.log('AgentFS instructions from main', commit)
+  return lines.join('\n').trimEnd() + '\n'
+}
+
+/** Capture main's policy separately from the sibling memory worktree.
+ * Publish both paths only after synchronization and validation succeed. */
+export function prepare(env = process.env): void {
   const git = (cwd: string, ...args: string[]) => runGit(env, cwd, ...args)
   const workspace = env.GITHUB_WORKSPACE
   const envFile = env.GITHUB_ENV
@@ -39,15 +71,10 @@ export function prepare(env = process.env, policyBlob = 'c66bd2fa89344076b754629
       git(workspace, 'worktree', 'add', '-b', 'agentfs', path, 'origin/agentfs')
     }
   }
-  // Read the approved object by ID once. A checkout path could be a link or change after validation.
-  const entry = git(path, '--no-replace-objects', 'ls-tree', 'HEAD', '--', 'AGENTS.md')
-  if (entry !== '100644 blob ' + policyBlob + '\tAGENTS.md') throw new Error('Missing or unapproved AgentFS instructions')
-  const policy = execFileSync('git', ['--no-replace-objects', 'cat-file', 'blob', policyBlob], {
-    cwd: path, stdio: ['ignore', 'pipe', 'inherit'], env: { ...env, GIT_TERMINAL_PROMPT: '0' },
-  })
+  const policy = readMainPolicy(env)
+  if (!policy) throw new Error('Missing or unapproved AgentFS instructions')
   const file = resolve(mkdtempSync(resolve(env.RUNNER_TEMP, 'agentfs-')), 'policy.md')
   writeFileSync(file, policy, { flag: 'wx', mode: 0o600 })
-  console.log('Approved AgentFS instructions', policyBlob)
   appendFileSync(envFile, 'AGENTFS_PATH=' + path + '\nAGENTFS_POLICY_FILE=' + file + '\n')
 }
 

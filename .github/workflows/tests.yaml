@@ -49,6 +49,7 @@ jobs:
             f === '.github/workflows/huan.yml' || f === '.github/workflows/shipfail.yml' ||
             f === '.github/workflows/claude-discussion.yml' ||
             f === '.github/workflows/claude.yml' || f === '.github/workflows/wechaty.yml' ||
+            f === '.github/workflows/wechaty-memory.yml' ||
             f === '.github/workflows/zixia.yml' || f === '.github/workflows/silicon-codex.yml'
           )
           fs.appendFileSync(
@@ -184,6 +185,12 @@ jobs:
       - name: Silicon Deno tests
         if: needs.changes.outputs.silicon == 'true'
         run: env -i PATH="$PATH" HOME="$HOME" CI="${CI:-}" deno test --no-check --ignore=.github/agents/agentfs.test.ts .github/agents
+      - name: Check the disposable Wechaty dream offline
+        if: needs.changes.outputs.silicon == 'true'
+        run: |
+          export DENO_DIR="$RUNNER_TEMP/dream-deps"
+          env -i PATH="$PATH" HOME="$HOME" DENO_DIR="$DENO_DIR" deno run --no-config --no-prompt .github/agents/dream.ts --prepare
+          env -i PATH="$PATH" HOME="$HOME" DENO_DIR="$DENO_DIR" deno test --no-config --cached-only --no-check --allow-read=docs/dreaming.md,/tmp --allow-write=/tmp --allow-env=TMPDIR,TMP,TEMP .github/actions/silicon/dream.integration.test.ts
       - name: Deno workspace tests with native coverage
         if: needs.changes.outputs.full == 'true'
         run: npm run coverage:deno

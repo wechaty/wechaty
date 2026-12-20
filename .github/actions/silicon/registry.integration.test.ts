@@ -230,7 +230,7 @@ test('Codex serializes authorized writers and passes only attempt-specific acces
   assert.equal(launch.with.eyes, '${{ needs.admit.outputs.eyes }}')
   assert.match(launch.with['codex-access'], /CODEX_ACCESS_\{0\}_\{1\}.*github.run_id, github.run_attempt/)
   assert.doesNotMatch(JSON.stringify(execute), /SUBSCRIPTION_JSON|permission-environments|upload-artifact/)
-  assert.deepEqual(cleanup.needs, ['admit', 'renew', 'execute'])
+  assert.deepEqual(cleanup.needs, ['admit', 'renew', 'execute', 'dream'])
 })
 
 // Run the exact github-script step with a simulated partial rerun and API.
@@ -262,7 +262,8 @@ test('team jobs share silicon and trusted checkouts even for PR refs', () => {
       if (name === 'cleanup') continue
       // Claude loads trusted policy first, then checks out the same-repository review target.
       assert.equal(checkouts.length, file === 'claude' ? 2 : 1)
-      assert.equal(checkouts[0].with.ref, '${{ github.event.repository.default_branch }}')
+      const experiment = file === 'silicon-codex' && name === 'dream'
+      assert.equal(checkouts[0].with.ref, experiment ? '${{ github.sha }}' : '${{ github.event.repository.default_branch }}')
       for (const step of checkouts) assert.equal(step.with['persist-credentials'], false)
     }
   }
@@ -278,7 +279,7 @@ test('Claude and Codex workflow changes select Silicon tests while docs alone do
     ${scope.run}
     cat "$GITHUB_OUTPUT"
   `
-  for (const [path, silicon] of [['.github/workflows/claude.yml', 'true'], ['.github/workflows/claude-discussion.yml', 'true'], ['.github/workflows/zixia.yml', 'true'], ['.github/workflows/silicon-codex.yml', 'true'], ['docs/silicon.md', 'false']]) {
+  for (const [path, silicon] of [['.github/workflows/claude.yml', 'true'], ['.github/workflows/zixia.yml', 'true'], ['.github/workflows/silicon-codex.yml', 'true'], ['.github/workflows/wechaty-memory.yml', 'true'], ['.github/workflows/claude-discussion.yml', 'true'], ['docs/silicon.md', 'false']]) {
     const result = execFileSync('bash', ['-c', script], { encoding: 'utf8', env: {
       PATH: process.env.PATH, EVENT_NAME: 'pull_request', GITHUB_REPOSITORY: 'owner/repo', PR_NUMBER: '1', CHANGED_PATH: path,
     } })
@@ -418,4 +419,89 @@ test('Claude automatic rerun checks out the live comparison and leaves requested
   assert.equal(output.mode, 'review')
   assert.equal(output.sha, 'B')
   assert.ok(steps.find(step => step.id === 'claude').with.prompt.includes('Original HEAD: ' + checkout.with.ref))
+})
+
+test('all local dispatchers preserve numeric and Discussion inputs', () => {
+  for (const slug of ['claude', ...registry.map(app => app.slug)]) {
+    const { number } = load(read('../../workflows/' + slug + '.yml')).on.workflow_dispatch.inputs
+    assert.equal(number.type, 'string')
+    assert.equal(number.required, true)
+    assert.match(number.description, /Issue or PR number.*Discussion URL.*comment GraphQL ID/)
+  }
+})
+
+test('manual Discussion acknowledgment and failures stay on the authorized thread', async () => {
+  const ack = action.runs.steps.find(step => step.id === 'ack')
+  const failure = action.runs.steps.find(step => step.env?.FAILURE_STAGE)
+  const notice = codex.jobs.notify.steps.find(step => step.id === 'notice')
+  assert.match(ack.if, /owned_discussion != 'true' && \(steps.context.outputs.discussion_route/)
+  assert.equal(ack.env.DISCUSSION_ROUTE, '${{ steps.context.outputs.discussion_route }}')
+  assert.equal(failure.env.DISCUSSION_ROUTE, ack.env.DISCUSSION_ROUTE)
+  assert.equal(codex.jobs.admit.outputs.discussion_route, ack.env.DISCUSSION_ROUTE)
+  assert.equal(notice.env.DISCUSSION_ROUTE, '${{ needs.admit.outputs.discussion_route }}')
+  const context = { eventName: 'workflow_dispatch', repo: { owner: 'org', repo: 'repo' },
+    runId: 1, payload: { repository: { default_branch: 'main' } } }
+  const env = { ACTION_PATH: resolve('.github/actions/silicon'), APP_SLUG: 'zixia', AGENT_NAME: 'Zixia',
+    GITHUB_REPOSITORY: 'org/repo', GITHUB_RUN_ATTEMPT: '1', FAILURE_STAGE: 'execution', EYES: 'DC_source',
+    TARGET_URL: 'https://github.com/org/repo/discussions/42',
+    DISCUSSION_ROUTE: JSON.stringify({ eventName: 'discussion_comment', payload: {
+      discussion: { number: 42, node_id: 'D_target' }, comment: { node_id: 'DC_source' },
+    } }) }
+  const events = []
+  for (const step of [ack, failure, notice]) {
+    const github = {
+      rest: { repos: { getContent: ({ path }) => ({ data: { type: 'file', encoding: 'base64',
+        content: readFileSync(path, 'base64') } }) } },
+      graphql(query, { subjectId, id, input }) {
+        if (query.includes('addReaction')) {
+          events.push(['eyes', subjectId])
+          return { addReaction: { reaction: { content: 'EYES' } } }
+        }
+        if (query.includes('removeReaction')) return events.push(['remove', subjectId])
+        if (id === 'DC_source') return { node: { id, discussion: { id: 'D_target' }, replyTo: { id: 'DC_parent' } } }
+        events.push(['reply', input.discussionId, input.replyToId])
+        const author = { __typename: 'Bot', login: step === notice ? 'github-actions' : 'zixia' }
+        return { addDiscussionComment: { comment: { body: input.body, author } } }
+      },
+    }
+    await runInNewContext('(async () => {\n' + step.with.script + '\n})()', {
+      github, context, Buffer, core: { setOutput() {} }, process: { env },
+    }, { importModuleDynamically: constants.USE_MAIN_CONTEXT_DEFAULT_LOADER })
+  }
+  const reply = ['reply', 'D_target', 'DC_parent']
+  assert.deepEqual(events, [['eyes', 'DC_source'], reply, ['remove', 'DC_source'], reply])
+})
+
+test('only a new confirmed Wechaty dispatch can dream on disposable memory', () => {
+  const file = load(read('../../workflows/wechaty-memory.yml'))
+  assert.deepEqual(Object.keys(file.on), ['workflow_dispatch'])
+  assert.equal(file.on.workflow_dispatch.inputs.confirm.default, false)
+  assert.deepEqual(file.jobs.dream.with, { slug: 'wechaty', dreaming: true })
+  assert.match(file.jobs.dream.if, /inputs.confirm/)
+  assert.equal(codex.on.workflow_call.inputs.dreaming.default, false)
+  const { admit, renew, execute, notify, dream } = codex.jobs
+  for (const job of [admit, dream]) {
+    assert.match(job.if, /inputs.slug == 'wechaty'/)
+    assert.match(job.if, /github.event.inputs.confirm == 'true'/)
+    assert.match(job.if, /github.event_name == 'workflow_dispatch'/)
+    assert.match(job.if, /github.ref == 'refs\/heads\/main'/)
+    assert.match(job.if, /github.run_attempt == '1'/)
+  }
+  assert.match(renew.if, /!inputs.dreaming .* github.run_attempt == '1'/)
+  for (const job of [execute, notify]) assert.match(job.if, /!inputs.dreaming/)
+  assert.deepEqual(dream.permissions, { contents: 'read' })
+  assert.doesNotMatch(JSON.stringify(dream), /APP_PRIVATE_KEY|CODEX_SUBSCRIPTION_JSON|actions\/silicon|GH_TOKEN|allow-run|upload-artifact/)
+  assert.doesNotMatch(JSON.stringify(file), /upload-artifact|actions\/cache/)
+  const policy = dream.steps.find(step => step.id === 'policy')
+  assert.match(policy.with.script, /readMainPolicy\(\)/)
+  const run = dream.steps.find(step => step.env?.HANDOFF)
+  const prepare = dream.steps.find(step => step.run?.includes('dream.ts --prepare'))
+  assert.ok(prepare && dream.steps.indexOf(prepare) < dream.steps.indexOf(run))
+  assert.ok(!prepare.env?.HANDOFF)
+  assert.equal(run.env.RULES, '${{ steps.policy.outputs.rules }}')
+  assert.doesNotMatch(run.run, /--allow-write|--allow-run/)
+  assert.match(run.run, /--cached-only/)
+  assert.match(run.run, /--allow-read="docs\/dreaming\.md,\$WORK"/)
+  assert.match(run.run, /--allow-net=api.openai.com:443/)
+  assert.match(dream.steps.at(-1).if, /always\(\)/)
 })
