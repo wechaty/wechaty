@@ -217,9 +217,13 @@ instructions. Muse and Antigravity receive the text ahead of the assignment.
 
 The [manual Wechaty dream](../../../docs/dreaming.md#wechaty-pilot) shares
 subscription renewal, worktree setup and remote verification with engineering.
-It starts Codex in an empty scratch directory. Only `agents/wechaty/` is
-added as a writable memory root. Shell networking, search, additional agents
-and GitHub tools are disabled. After a complete session and a scoped commit,
+It starts Codex in an empty scratch directory. A named Codex permission
+profile gives its tools minimal system reads,
+the public AgentFS worktree and Git history, docs and the offline audit.
+Only `agents/wechaty/` and scratch are writable. A local check confirms
+home access and rejects visibility of the launcher prompt or parent
+environment before the subscription bearer is exported. Shell networking,
+search, additional agents and GitHub tools are disabled. After a complete session and a scoped commit,
 the workflow obtains a repository-only App token with Contents write for
 the push. GitHub scopes the token to a repository. The sandbox and Git
 checks enforce the narrower path boundary.

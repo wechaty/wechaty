@@ -249,6 +249,7 @@ jobs:
       - name: Check the home and warm the optional audit without credentials
         id: source
         run: |
+          mkdir -p "$DENO_DIR"
           cd "$AGENTFS_PATH"
           test -d agents/wechaty
           test "$(realpath agents/wechaty)" = "$AGENTFS_PATH/agents/wechaty"

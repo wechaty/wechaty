@@ -67,7 +67,7 @@ mapfile -t inherited < <(compgen -e)
 export -n "${inherited[@]}"
 export HOME PATH LANG=C.UTF-8 CI=true AGENTFS_PATH GITHUB_WORKSPACE GITHUB_REPOSITORY
 if [[ $dream == true ]]; then
-  export DENO_DIR
+  export DENO_DIR PROBE_CLI
 else
   export GH_TOKEN GITHUB_PERSONAL_ACCESS_TOKEN="${GH_TOKEN:?Missing GitHub App token}"
 fi
@@ -143,23 +143,40 @@ wire_api = "responses"
 requires_openai_auth = false
 env_key = "CODEX_SUBSCRIPTION_ACCESS_TOKEN"
 TOML
-    export CODEX_SUBSCRIPTION_ACCESS_TOKEN CODEX_HOME="$codex_home"
+    export CODEX_HOME="$codex_home"
     mkdir -p "$HOME"
     if [[ $dream == true ]]; then
-      cat >> "$codex_home/config.toml" <<'TOML'
+      # Grant the CLI's tools only public inputs, scratch space and Wechaty's home.
+      cat >> "$codex_home/config.toml" <<TOML
 [features]
 apps = false
 multi_agent = false
-[sandbox_workspace_write]
-exclude_slash_tmp = true
-exclude_tmpdir_env_var = true
-network_access = false
+[permissions.dream.filesystem]
+":minimal" = "read"
+"$GITHUB_WORKSPACE/.git" = "read"
+"$GITHUB_WORKSPACE/docs" = "read"
+"$DENO_DIR" = "read"
+"$(command -v deno)" = "read"
+"$AGENTFS_PATH" = "read"
+"$AGENTFS_PATH/agents/wechaty" = "write"
+"$private_dir/work" = "write"
+[permissions.dream.network]
+enabled = false
 TOML
+      # Probe the installed sandbox before exporting the bearer. Never read a secret.
+      timeout 30s codex sandbox --permission-profile dream -- sh -ec '
+        test ! -r "$1/prompt.md"
+        test ! -r "/proc/$2/environ"
+        test -r "$3/agents/wechaty/README.md"
+        git -C "$3" rev-parse --verify HEAD >/dev/null
+        test -w "$3/agents/wechaty"
+        test ! -w "$3"
+      ' probe "$private_dir" "$$" "$AGENTFS_PATH"
       cat > "$private_dir/result.schema.json" <<'JSON'
 {"type":"object","additionalProperties":false,"required":["decision","reflection"],
  "properties":{"decision":{"type":"string","enum":["publish","unchanged","incomplete"]},"reflection":{"type":"string"}}}
 JSON
-      flags=(--sandbox workspace-write --skip-git-repo-check --add-dir "$AGENTFS_PATH/agents/wechaty"
+      flags=(--strict-config --skip-git-repo-check -c 'default_permissions="dream"'
         -c 'approval_policy="never"' -c project_doc_max_bytes=0
         --output-schema "$private_dir/result.schema.json" --output-last-message "$private_dir/result")
     else
@@ -176,6 +193,7 @@ TOML
       timeout 45s gh api "repos/$GITHUB_REPOSITORY" --jq .full_name >/dev/null
       timeout 45s gh auth setup-git >/dev/null
     fi
+    export CODEX_SUBSCRIPTION_ACCESS_TOKEN
     rc=0
     SECONDS=0
     duration=$((expires / 1000 - $(date +%s) - 30))
@@ -206,10 +224,10 @@ TOML
     if [[ $dream == true ]]; then
       # Only the explicit disposition and a bounded public reflection leave the private directory.
       decision="$(jq -ser 'select(length == 1) | .[0].decision | select(. == "publish" or . == "unchanged")' \
-        "$private_dir/result" 2>/dev/null)" || { echo '::error::Incomplete dream'; exit 1; }
-      jq -er '.reflection | select(type == "string" and test("\\S")) | .[:2400] |
-        gsub("[[:cntrl:]]"; " ") | gsub(":"; ": ") | gsub("##\\["; "# #[") | "Wechaty reflection | " + .' \
-        "$private_dir/result" 2>/dev/null
+        "$private_dir/result" 2>/dev/null)" || { echo '::error::Incomplete dream' >&2; exit 1; }
+      jq -er '.reflection | strings | .[:2400] | gsub("[\\p{Cc}\\p{Cf}\\p{Zl}\\p{Zp}]"; " ") |
+        select(test("\\S")) | gsub(":(?=:)"; ": ") | gsub("##\\["; "# #[") | "Wechaty reflection | " + .' \
+        "$private_dir/result" 2>/dev/null || { echo '::error::Invalid dream reflection' >&2; exit 1; }
       echo "decision=$decision" >> "$GITHUB_OUTPUT"
       exit 0
     fi

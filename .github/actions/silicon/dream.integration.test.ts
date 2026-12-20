@@ -16,7 +16,7 @@ const launch = fileURLToPath(new URL('run.sh', import.meta.url))
 const stage = steps.find(s => s.id === 'changes').run
 const publish = steps.find(s => s.env?.GH_TOKEN).run
 
-for (const mode of ['edit', 'unchanged', 'incomplete', 'partial', 'outside', 'ignored', 'link', 'missing', 'mismatch', 'race']) {
+for (const mode of ['edit', 'unchanged', 'incomplete', 'empty', 'partial', 'outside', 'ignored', 'link', 'missing', 'mismatch', 'race']) {
   test('persistent Wechaty dream: ' + mode, { skip: process.platform !== 'linux' }, () => {
     const root = mkdtempSync(join(tmpdir(), 'dream-'))
     try {
@@ -31,6 +31,8 @@ for (const mode of ['edit', 'unchanged', 'incomplete', 'partial', 'outside', 'ig
       const step = (script: string, extra: Record<string, string> = {}) =>
         spawnSync('bash', ['-e', '-c', script], { cwd: workspace, timeout: 15000, encoding: 'utf8', env: { ...env, ...extra } })
       mkdirSync(temp)
+      mkdirSync(join(root, 'deno-cache'))
+      writeFileSync(join(root, 'deno'), '#!/bin/sh\nexit 1\n', { mode: 0o700 })
       writeFileSync(output, '')
       git(root, 'init', '--bare', remote)
       git(root, 'init', '-b', 'main', workspace)
@@ -60,13 +62,35 @@ for (const mode of ['edit', 'unchanged', 'incomplete', 'partial', 'outside', 'ig
       writeFileSync(join(root, 'codex'), `#!/bin/bash
 set -eu
 test -z "\${GH_TOKEN-}\${GITHUB_PERSONAL_ACCESS_TOKEN-}\${GITHUB_OUTPUT-}\${CODEX_ACCESS_JSON-}"
+if [[ $1 == sandbox ]]; then
+  test -z "\${CODEX_SUBSCRIPTION_ACCESS_TOKEN-}"
+  [[ "$*" == *"--permission-profile dream"* ]]
+  if [[ -n "\${PROBE_CLI-}" ]]; then
+    "$PROBE_CLI" "$@"
+    # Check a second ancestor carrying a synthetic bearer and a second private marker.
+    CODEX_SUBSCRIPTION_ACCESS_TOKEN=synthetic-marker sh -ec '
+      unset CODEX_SUBSCRIPTION_ACCESS_TOKEN
+      "$PROBE_CLI" sandbox --permission-profile dream -- sh -ec "$1" check "$$" "$CODEX_HOME" "$AGENTFS_PATH"
+      :
+    ' ancestor '
+      test -z "\${CODEX_SUBSCRIPTION_ACCESS_TOKEN-}\${CODEX_ACCESS_JSON-}"
+      test ! -r "/proc/$1/environ"
+      test ! -r "$2/config.toml"
+      touch "$3/agents/wechaty/probe"
+      rm "$3/agents/wechaty/probe"
+      if touch "$3/outside" 2>/dev/null; then exit 1; fi
+    '
+  fi
+  exit 0
+fi
 test "$CODEX_SUBSCRIPTION_ACCESS_TOKEN" = fixture-bearer
 grep -q 'Trusted instructions' "$CODEX_HOME/config.toml"
 ! grep -Eq 'Untrusted instructions|mcp_servers' "$CODEX_HOME/config.toml" || exit 10
 grep -q 'web_search = "disabled"' "$CODEX_HOME/config.toml"
-grep -q 'network_access = false' "$CODEX_HOME/config.toml"
-[[ "$*" == *"--sandbox workspace-write"* && "$*" != *dangerously* ]]
-[[ "$*" == *"--add-dir $AGENTFS_PATH/agents/wechaty"* && "$PWD" != "$AGENTFS_PATH"* ]]
+grep -A1 -Fx '[permissions.dream.network]' "$CODEX_HOME/config.toml" | grep -Fxq 'enabled = false'
+grep -Fxq "\\"$AGENTFS_PATH/agents/wechaty\\" = \\"write\\"" "$CODEX_HOME/config.toml"
+[[ "$*" == *'default_permissions="dream"'* && "$*" != *dangerously* ]]
+[[ "$PWD" != "$AGENTFS_PATH"* ]]
 prompt=$(cat)
 [[ "$prompt" == *"Choose your evidence"* && "$prompt" != *"Hidden trial"* ]]
 while [[ $1 != --output-last-message ]]; do shift; done
@@ -83,30 +107,32 @@ esac
 case ${mode} in
   mismatch) decision=unchanged ;;
   incomplete) decision=incomplete ;;
+  empty) echo '{"decision":"publish","reflection":"  "}' > "$2"; exit 0 ;;
   partial) exit 1 ;;
 esac
 echo '{"type":"turn.completed","usage":{"input_tokens":1,"output_tokens":1}}'
 echo "private transcript" >&2
-jq -n --arg decision "$decision" '{decision:$decision,reflection:"Checked.\\n::error:: ##[warning]"}' > "$2"
+jq -n --arg decision "$decision" '{decision:$decision,reflection:"Checked. https://example.org at 01:24\\u202e\\n::error:: ##[warning]"}' > "$2"
 jq -e --arg decision "$decision" '.decision == $decision and (.reflection | contains("\\n"))' "$2" >/dev/null
 `, { mode: 0o700 })
       const session = step('bash "$LAUNCH"', {
-        LAUNCH: launch, AGENTFS_POLICY_FILE: policy, GH_TOKEN: 'fake', GITHUB_PERSONAL_ACCESS_TOKEN: 'fake',
+        PROBE_CLI: process.env.PROBE_CLI ?? '', LAUNCH: launch, DENO_DIR: join(root, 'deno-cache'), AGENTFS_POLICY_FILE: policy, GH_TOKEN: 'fake', GITHUB_PERSONAL_ACCESS_TOKEN: 'fake',
         CODEX_ACCESS_JSON: JSON.stringify({ run: '42', attempt: '1', expires: Date.now() + 3600000, access: 'fixture-bearer' }),
       })
       assert.doesNotMatch(session.stdout + session.stderr, /fixture-bearer|private transcript|::error:: ##\[warning\]/)
       assert.ok(!readdirSync(temp).some(f => f.startsWith('silicon.')))
-      if (mode === 'incomplete' || mode === 'partial') {
+      if (['incomplete', 'empty', 'partial'].includes(mode)) {
         assert.equal(session.status, 1)
         assert.match(session.stdout, mode === 'partial' ? /Codex process exit 1/ : /Codex process exit 0/)
         assert.equal(readFileSync(output, 'utf8'), '')
-        assert.match(session.stdout + session.stderr, mode === 'partial' ? /execution failed/ : /Incomplete dream/)
+        const reason = mode === 'partial' ? /execution failed/ : mode === 'empty' ? /Invalid dream reflection/ : /Incomplete dream/
+        assert.match(session.stderr, reason)
         assert.equal(tip(), base)
         return
       }
       assert.equal(session.status, 0, session.stdout + session.stderr)
-      assert.match(session.stdout, /Wechaty reflection \| Checked/)
-      assert.doesNotMatch(session.stdout, /::error::|##\[warning\]/)
+      assert.ok(session.stdout.includes('Wechaty reflection | Checked. https://example.org at 01:24'))
+      assert.doesNotMatch(session.stdout, /::error::|##\[warning\]|\u202e/)
       const decision = readFileSync(output, 'utf8').trim().split('=')[1]
       const staged = step(stage, { BASE: base, DECISION: decision })
       assert.equal(tip(), base)
