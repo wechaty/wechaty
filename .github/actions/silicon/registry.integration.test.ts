@@ -276,7 +276,7 @@ test('Claude and Codex workflow changes select Silicon tests while docs alone do
     ${scope.run}
     cat "$GITHUB_OUTPUT"
   `
-  for (const [path, silicon] of [['.github/workflows/claude.yml', 'true'], ['.github/workflows/zixia.yml', 'true'], ['.github/workflows/silicon-codex.yml', 'true'], ['.github/workflows/wechaty-memory.yml', 'true'], ['.github/workflows/claude-discussion.yml', 'true'], ['docs/silicon.md', 'false']]) {
+  for (const [path, silicon] of [['.github/workflows/claude.yml', 'true'], ['.github/workflows/zixia.yml', 'true'], ['.github/workflows/silicon-codex.yml', 'true'], ['.github/workflows/wechaty-memory.yml', 'true'], ['.github/workflows/silicon-dream.yml', 'true'], ['.github/workflows/claude-discussion.yml', 'true'], ['docs/silicon.md', 'false']]) {
     const result = execFileSync('bash', ['-c', script], { encoding: 'utf8', env: {
       PATH: process.env.PATH, EVENT_NAME: 'pull_request', GITHUB_REPOSITORY: 'owner/repo', PR_NUMBER: '1', CHANGED_PATH: path,
     } })
@@ -476,52 +476,89 @@ test('manual Discussion acknowledgment and failures stay on the authorized threa
   assert.deepEqual(events, [['eyes', 'DC_source'], reply, ['remove', 'DC_source'], reply])
 })
 
-test('one hourly or confirmed run gives each agent a separate turn, including after failure', () => {
-  const file = load(read('../../workflows/wechaty-memory.yml'))
-  assert.equal(file.concurrency, 'wechaty-memory-dream')
-  const order = ['wechaty', 'zixia', 'huan', 'claude', 'shipfail']
-  assert.deepEqual(Object.keys(file.jobs).sort(), team.map(a => a.slug).sort())
-  for (const [index, slug] of order.entries()) {
-    const job = file.jobs[slug]
-    const app = team.find(a => a.slug === slug)!
-    assert.equal(job.needs, order[index - 1])
-    const eligible = (event_name, confirm = false, cancelled = false, attempt = '1') =>
-      runInNewContext(job.if, { github: { event_name, repository: 'wechaty/wechaty', ref: 'refs/heads/main',
-        run_attempt: attempt }, inputs: { confirm }, cancelled: () => cancelled })
-    // An explicit status function overrides GitHub's implicit success() dependency.
-    assert.match(job.if, /!cancelled\(\)/)
-    assert.equal(eligible('schedule'), true)
-    assert.equal(eligible('workflow_dispatch', true), true)
-    assert.equal(eligible('workflow_dispatch'), false)
-    assert.equal(eligible('schedule', false, true), false)
-    assert.equal(eligible('schedule', false, false, '2'), false)
-    assert.equal(eligible('pull_request', true), false)
+const dreams = load(read('../../workflows/wechaty-memory.yml'))
+const turn = load(read('../../workflows/silicon-dream.yml'))
+
+test('one scheduled or confirmed run serializes complete turns and keeps failures visible', () => {
+  const { roster, dream } = dreams.jobs
+  assert.equal(dreams.concurrency, 'wechaty-memory-dream')
+  assert.deepEqual(dreams.permissions, { contents: 'read' })
+  const eligible = (event_name, confirm = false, run_attempt = '1') =>
+    runInNewContext(roster.if, { github: { event_name, repository: 'wechaty/wechaty', ref: 'refs/heads/main',
+      run_attempt }, inputs: { confirm } })
+  assert.equal(eligible('schedule'), true)
+  assert.equal(eligible('workflow_dispatch', true), true)
+  assert.equal(eligible('workflow_dispatch'), false)
+  assert.equal(eligible('schedule', false, '2'), false)
+  assert.equal(eligible('pull_request', true), false)
+  assert.equal(roster.steps[0].with.ref, '${{ github.event.repository.default_branch }}')
+  assert.equal(roster.steps[0].with['persist-credentials'], false)
+  assert.equal(roster.outputs.matrix, '${{ steps.agents.outputs.result }}')
+  assert.equal(dream.needs, 'roster')
+  assert.equal(dream.if, "github.run_attempt == '1'")
+  assert.equal(dream.uses, './.github/workflows/silicon-dream.yml')
+  assert.equal(dream.secrets, 'inherit')
+  assert.deepEqual(dream.strategy, { 'max-parallel': 1, 'fail-fast': false,
+    matrix: '${{ fromJSON(needs.roster.outputs.matrix) }}' })
+})
+
+test('the shipped matrix routes each registered identity to one launcher with its own credentials', async () => {
+  const { roster, dream } = dreams.jobs
+  const script = roster.steps.find(s => s.id === 'agents').with.script
+  const result = await runInNewContext('(async () => {\n' + script + '\n})()', {}, {
+    importModuleDynamically: constants.USE_MAIN_CONTEXT_DEFAULT_LOADER,
+  })
+  const entries = JSON.parse(JSON.stringify(result)).include
+  assert.deepEqual(entries.map(a => a.slug).sort(), team.map(a => a.slug).sort())
+  assert.deepEqual(Object.keys(dream.with).sort(), Object.keys(turn.on.workflow_call.inputs).sort())
+  for (const matrix of entries) {
+    const app = identity(team.find(a => a.slug === matrix.slug)!)
+    const inputs = Object.fromEntries(Object.entries<string>(dream.with).map(([k, expr]) =>
+      [k, runInNewContext(expr.slice(3, -2), { matrix })]))
+    const routes = Object.values<any>(turn.jobs).filter(job => runInNewContext(job.if, { inputs }))
+    assert.equal(routes.length, 1, app.slug)
+    const [job] = routes
     if (app.engine === 'codex') {
       assert.equal(job.uses, './.github/workflows/silicon-codex.yml')
-      assert.deepEqual(job.with, { slug, dreaming: true })
+      assert.deepEqual(job.with, { slug: '${{ inputs.slug }}', dreaming: true })
+      assert.equal(inputs.slug, app.slug)
       assert.equal(job.secrets, 'inherit')
-    } else {
-      assert.equal(job.environment, 'silicon')
-      assert.equal(job.steps.length, 2)
-      const [checkout, launch] = job.steps
-      const awake = Object.values<any>(load(read('../../workflows/' + slug + '.yml')).jobs)[0].steps
-      assert.deepEqual(checkout.with, awake[0].with)
-      assert.equal(launch.uses, './.github/actions/silicon')
-      assert.deepEqual(launch.with, { ...awake.at(-1).with, dreaming: true })
-      assert.deepEqual(job.permissions ?? file.permissions, { contents: slug === 'claude' ? 'write' : 'read' })
+      continue
+    }
+    assert.equal(job.environment, 'silicon')
+    assert.deepEqual(job.permissions ?? turn.permissions, { contents: app.engine === 'claude' ? 'write' : 'read' })
+    const [checkout, launch] = job.steps
+    const awake = Object.values<any>(load(read('../../workflows/' + app.workflow)).jobs)[0].steps
+    assert.deepEqual(checkout.with, awake[0].with)
+    assert.equal(launch.uses, './.github/actions/silicon')
+    // Compare secret names, never values. GitHub looks them up case-insensitively.
+    const secrets = new Proxy({}, { get: (_, key) => String(key).toUpperCase() })
+    const format = (template, arg) => template.replace('{0}', arg)
+    const value = key => {
+      const expr = launch.with[key]
+      return expr ? runInNewContext(expr.slice(3, -2), { inputs, secrets, format }) : ''
+    }
+    assert.equal(launch.with.dreaming, true)
+    assert.equal(value('engine'), app.engine)
+    assert.equal(value('agent-name'), app.name)
+    assert.equal(value('mention'), app.mention)
+    assert.equal(value('app-client-id'), app.client_id)
+    for (const key of ['app-private-key', 'antigravity-auth', 'muse-auth', 'claude-auth']) {
+      const expected = awake.at(-1).with[key]
+      assert.equal(value(key), expected ? runInNewContext(expected.slice(3, -2), { secrets }) : '')
     }
   }
 })
 
 test('scheduled and confirmed dreams require the right engine, event, writer and repository', async () => {
-  const file = load(read('../../workflows/wechaty-memory.yml'))
+  const file = dreams
   assert.deepEqual(Object.keys(file.on).sort(), ['schedule', 'workflow_dispatch'])
   assert.deepEqual(file.on.schedule, [{ cron: '17 * * * *' }])
   assert.equal(file.on.workflow_dispatch.inputs.confirm.default, false)
   assert.equal(codex.on.workflow_call.inputs.dreaming.default, false)
   const { admit, renew, execute, notify } = codex.jobs
   assert.match(admit.if, /github.event_name == 'schedule'/)
-  assert.match(admit.if, /inputs.slug == 'wechaty' \|\| inputs.slug == 'zixia'/)
+  assert.doesNotMatch(admit.if, /inputs\.slug/)
   assert.match(admit.if, /github.event.inputs.confirm == 'true'/)
   for (const job of [admit, renew, execute]) assert.match(job.if, /github.run_attempt == '1'/)
   assert.match(notify.if, /!inputs.dreaming/)
@@ -564,7 +601,7 @@ test('scheduled and confirmed dreams require the right engine, event, writer and
     await assert.rejects(launch({ confirm: 'false' }), /Invalid dream/)
     await assert.rejects(launch({ eventName: 'issue_comment' }), /Invalid dream/)
   }
-  assert.doesNotMatch(JSON.stringify([file, codex, action]), /upload-artifact|actions\/cache/)
+  assert.doesNotMatch(JSON.stringify([file, turn, codex, action]), /upload-artifact|actions\/cache/)
   const memory = step('memory-token')
   assert.equal(memory.if, "steps.context.outputs.authorized == 'true' && steps.context.outputs.mode == 'dream' && inputs.engine != 'claude'")
   assert.equal(memory.with.repositories, '${{ github.event.repository.name }}')

@@ -564,10 +564,11 @@ Both triggers share one concurrency group. GitHub can delay or skip a
 scheduled run. A newer pending run can replace an older pending run.
 There is no catch-up or automatic retry.
 
-**Wechaty → zixia → Huan → Claude → ShipFail.** Each agent gets a fresh
-checkout and its usual runtime, with up to 40 minutes for a session. The
-next agent waits for cleanup. A failure stays visible and the next agent
-still gets a turn. Cancellation stops the sequence. Remove the workflow's
+Each run takes its roster from the [Silicon registry](../.github/agents/registry.ts).
+GitHub runs one agent at a time through cleanup. Order can vary. Each
+agent gets a fresh checkout and its usual runtime, with up to 40 minutes
+for a session. A failure stays visible and the other agents still get
+their turns. Cancellation stops the sequence. Remove the workflow's
 `schedule` entry to pause future runs while keeping manual dispatch.
 
 Follow the [AgentFS rules](../AGENTS.md#dreaming). Read across AgentFS,

@@ -1,0 +1,54 @@
+# One matrix turn. Silicon rechecks the event, registered identity and engine on main.
+name: Silicon dream
+on:
+  workflow_call:
+    inputs:
+      slug: { type: string, required: true }
+      engine: { type: string, required: true }
+      name: { type: string, required: true }
+      client: { type: string, required: true }
+
+permissions:
+  contents: read
+
+jobs:
+  codex:
+    if: inputs.engine == 'codex'
+    permissions: { contents: read, issues: write, discussions: write, pull-requests: write }
+    uses: ./.github/workflows/silicon-codex.yml
+    with:
+      slug: ${{ inputs.slug }}
+      dreaming: true
+    secrets: inherit
+
+  managed:
+    if: inputs.engine != 'codex' && inputs.engine != 'claude'
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    environment: silicon
+    steps: &native
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - uses: ./.github/actions/silicon
+        with:
+          dreaming: true
+          engine: ${{ inputs.engine }}
+          agent-name: ${{ inputs.name }}
+          mention: ${{ format('@{0}', inputs.slug) }}
+          app-client-id: ${{ inputs.client }}
+          app-private-key: ${{ inputs.engine != 'claude' && secrets[format('APP_PRIVATE_KEY_{0}', inputs.slug)] || '' }}
+          claude-auth: ${{ inputs.engine == 'claude' && secrets.CLAUDE_CODE_OAUTH_TOKEN || '' }}
+          antigravity-auth: ${{ inputs.engine == 'antigravity' && secrets.ANTIGRAVITY_AUTH_JSON || '' }}
+          muse-auth: ${{ inputs.engine == 'muse' && secrets.MUSE_AUTH_JSON || '' }}
+
+  # Only native Claude uses the job token to push memory.
+  claude:
+    if: inputs.engine == 'claude'
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    environment: silicon
+    steps: *native
