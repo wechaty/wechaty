@@ -15,8 +15,9 @@ test('every agent round-trips a record exactly, whatever the task contains', () 
   for (const { slug } of team) {
     for (const task of ['plain', '', '@huan @zixia quoted mentions', '~~~~~ long fence', '```js\ncode\n```', 'ends with ~']) {
       const mode = task ? 'interaction' : 'review'
-      const body = admissionRecord({ ...request, agent: slug, task, mode })
-      assert.deepEqual(parseAdmissionRecord(body), { ...request, agent: slug, task, mode })
+      const reply = task ? target : 'https://github.com/owner/repo/pull/7#pullrequestreview-9'
+      const body = admissionRecord({ ...request, agent: slug, task, mode, reply })
+      assert.deepEqual(parseAdmissionRecord(body), { ...request, agent: slug, task, mode, reply })
       assert.ok(body.startsWith('**' + app(slug).name + ' — Request recorded**'))
     }
   }
@@ -29,6 +30,8 @@ test('the format rejects fields it could not parse back', () => {
     assert.throws(() => admissionRecord({ ...request, ...change } as any), undefined, JSON.stringify(change))
   }
   assert.doesNotThrow(() => admissionRecord({ ...request, mode: 'review', task: '', reply: 'https://github.com/owner/repo/pull/7#pullrequestreview-9' }))
+  assert.throws(() => admissionRecord({ ...request, mode: 'review', task: '' }), /pull request/, 'review needs a PR target')
+  assert.throws(() => admissionRecord({ ...request, reply: 'https://github.com/owner/repo/issues/7#pullrequestreview-9' }), /reply/)
   assert.doesNotThrow(() => admissionRecord({ ...request, reply: 'https://github.com/orgs/owner/discussions/7#discussioncomment-3' }))
 })
 
@@ -99,10 +102,27 @@ test('edited, foreign, misdirected or unverifiable records are evidence only', a
   assert.ok('request' in await verify(api({ permission: 'maintain' }).github), 'maintain works for Silicon agents')
 })
 
-test('review records bind to a submitted review run, and Claude keeps its writer rule', async () => {
-  const review = { ...request, mode: 'review' as const, task: '', reply: 'https://github.com/owner/repo/issues/7#pullrequestreview-9' }
-  assert.ok('request' in await verify(api({ runData: { event: 'pull_request_review' } }).github, comment(admissionRecord(review))))
-  assert.ok('evidence' in await verify(api().github, comment(admissionRecord(review))), 'a manual run cannot back a review record')
+/** Origin decides the event and mode stays as admitted (zixia, Wechaty and Codex review of #3590). */
+test('manual reviews and review-comment interactions both survive replacement', async () => {
+  const pr = 'https://github.com/owner/repo/pull/7'
+  const verifyPR = (github, record) => verifyAdmissionRecord({ github, repo: { owner: 'owner', repo: 'repo' },
+    comment: comment(admissionRecord(record)), slug: 'zixia', target: pr })
+  const manualReview = { ...request, mode: 'review' as const, task: 'focus on races', reply: pr }
+  const manualTask = { ...request, reply: pr }
+  const reviewMention = { ...request, mode: 'interaction' as const, task: '@zixia fix the flaky test', reply: pr + '#pullrequestreview-9' }
+  const reviewOnly = { ...reviewMention, mode: 'review' as const, task: '' }
+  for (const [name, record, event] of [['manual review', manualReview, 'workflow_dispatch'], ['manual task', manualTask, 'workflow_dispatch'],
+    ['mention in a submitted review', reviewMention, 'pull_request_review'], ['submitted review', reviewOnly, 'pull_request_review']] as const) {
+    assert.deepEqual(await verifyPR(api({ runData: { event } }).github, record), { request: record }, name)
+  }
+  for (const [name, record, event] of [['dispatch behind a review permalink', reviewMention, 'workflow_dispatch'],
+    ['review event behind a manual target', manualReview, 'pull_request_review'],
+    ['review event behind a manual task', manualTask, 'pull_request_review']] as const) {
+    assert.ok('evidence' in await verifyPR(api({ runData: { event } }).github, record), name)
+  }
+})
+
+test('Claude keeps its writer rule on records', async () => {
   const claude = { ...request, agent: 'claude' }
   const claudeComment = comment(admissionRecord(claude), { user: bot('claude') })
   const runData = { path: '.github/workflows/claude.yml' }

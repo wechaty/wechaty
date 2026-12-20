@@ -22,7 +22,11 @@ type Mode = 'interaction' | 'review'
 export type AdmissionRequest = { agent: string, requester: string, mode: Mode, reply: string, run: string, task: string }
 
 const runPattern = /^https:\/\/github\.com\/([\w.-]+\/[\w.-]+)\/actions\/runs\/([1-9]\d*)\/attempts\/([1-9]\d*)$/
-const replyPattern = /^https:\/\/github\.com\/(?:[\w.-]+\/[\w.-]+\/(?:issues|pull)\/[1-9]\d*(?:#(?:issuecomment|pullrequestreview)-[1-9]\d*)?|(?:orgs\/[\w.-]+|[\w.-]+\/[\w.-]+)\/discussions\/[1-9]\d*(?:#discussioncomment-[1-9]\d*)?)$/
+// Reply destinations: an issue or PR conversation, a submitted PR review, or a Discussion.
+const replyPattern = /^https:\/\/github\.com\/(?:[\w.-]+\/[\w.-]+\/(?:issues|pull)\/[1-9]\d*(?:#issuecomment-[1-9]\d*)?|[\w.-]+\/[\w.-]+\/pull\/[1-9]\d*#pullrequestreview-[1-9]\d*|(?:orgs\/[\w.-]+|[\w.-]+\/[\w.-]+)\/discussions\/[1-9]\d*(?:#discussioncomment-[1-9]\d*)?)$/
+// A submitted review is the only reaction-less request with its own permalink. Every other record
+// comes from a manual run. Origin decides the expected event; mode is kept exactly as admitted.
+const reviewOrigin = (reply: string) => /#pullrequestreview-[1-9]\d*$/.test(reply)
 const loginPattern = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})(?:\[bot\])?$/
 // Header, one metadata line, then the task in a tilde fence longer than any tilde run inside it.
 const recordPattern = /^\*\*(.+) — Request recorded\*\*\n\nRequester: `([^`\n]+)` · Mode: (interaction|review) · \[Run\]\(([^)\s]+)\) · \[Reply\]\(([^)\s]+)\)\n\n(~{4,})text\n([\s\S]*)\n\6$/
@@ -40,6 +44,7 @@ export function admissionRecord(request: AdmissionRequest): string {
   if (!replyPattern.test(request.reply)) throw new Error('Invalid reply link')
   if (typeof request.task !== 'string' || request.task.includes('\r')) throw new Error('Invalid task')
   if (request.mode === 'interaction' && !request.task.trim()) throw new Error('Interaction records need a task')
+  if (request.mode === 'review' && !/\/pull\/[1-9]\d*(?:#|$)/.test(request.reply)) throw new Error('Review records need a pull request')
   const longest = Math.max(3, ...(request.task.match(/~+/g) ?? []).map(run => run.length))
   const fence = '~'.repeat(longest + 1)
   return `**${app.name} — Request recorded**\n\nRequester: \`${request.requester}\` · Mode: ${request.mode} · ` +
@@ -75,8 +80,11 @@ type RecordComment = {
  * reason it is evidence only. A record is accepted only if all of these hold:
  * - the recording agent's own App authored it, and it was never edited;
  * - its reply points into `target` (the live thread);
- * - its run attempt is this repository's workflow for that agent, attempt 1, triggered by a manual run
- *   or a submitted PR review, with the requester as both actor and triggering actor;
+ * - its run attempt is this repository's workflow for that agent, attempt 1, with the requester as both
+ *   actor and triggering actor, and an event that matches the request's origin: `pull_request_review`
+ *   for a submitted review permalink, `workflow_dispatch` otherwise. Mode is never inferred from the
+ *   event: a manual run can request a review, and a writer's mention in a submitted review is an
+ *   interaction (resolveTarget);
  * - the requester still holds write access (admin or write, or maintain except for Claude).
  * Callers dedupe by `run`, so a reused record cannot yield a second request.
  * API errors propagate, so a lookup failure is never mistaken for a verdict.
@@ -93,7 +101,7 @@ export async function verifyAdmissionRecord(
   const [, fullName, runId, attempt] = runPattern.exec(record.run)
   if (fullName !== repo.owner + '/' + repo.repo || attempt !== '1') return { evidence: 'Record run is outside this repository or not a first attempt.' }
   const { data: run } = await github.rest.actions.getWorkflowRunAttempt({ ...repo, run_id: Number(runId), attempt_number: 1 })
-  const expectedEvent = record.mode === 'review' ? 'pull_request_review' : 'workflow_dispatch'
+  const expectedEvent = reviewOrigin(record.reply) ? 'pull_request_review' : 'workflow_dispatch'
   if (run?.repository?.full_name !== fullName || run.path !== '.github/workflows/' + slug + '.yml' ||
       run.id !== Number(runId) || run.run_attempt !== 1 || run.event !== expectedEvent ||
       run.actor?.login !== record.requester || run.triggering_actor?.login !== record.requester) {
