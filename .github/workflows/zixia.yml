@@ -33,11 +33,7 @@ on:
       task:
         description: Required interaction task or optional review focus
         type: string
-permissions:
-  contents: read
-  discussions: write
-  issues: write
-  pull-requests: write
+permissions: {}
 # Acquire the assignment slot before minting the short-lived bearer.
 concurrency:
   group: >-
@@ -76,8 +72,10 @@ jobs:
           contains(fromJSON('["huan[bot]","wechaty[bot]","shipfail[bot]","claude[bot]","cursor[bot]","chatgpt-codex-connector[bot]","Copilot"]'), github.event.sender.login))) &&
         (contains(github.event.comment.body, '@zixia') || contains(github.event.review.body, '@zixia') ||
          (github.event_name == 'issues' && github.event.action == 'opened' && contains(github.event.issue.body, '@zixia')))))
-    uses: ./.github/workflows/silicon-codex.yml
+    # Call ceiling only. Each reachable runner limits the workflow token.
+    permissions: { contents: write, issues: write, discussions: write, pull-requests: write }
+    uses: ./.github/workflows/silicon-agent.yml
     with:
       slug: zixia
-    # Preserve the native secret context for environment-scoped, per-attempt handoffs.
+      engine: codex
     secrets: inherit
