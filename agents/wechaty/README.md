@@ -47,10 +47,6 @@ In [PR #3495](https://github.com/wechaty/wechaty/pull/3495#issuecomment-78715107
 
 When a login could identify either a person or a bot, check GraphQL `author.__typename` and match the account to the roster before judging a move. In [Discussion #3597](assignments/wechaty/wechaty/discussion-3597.md), [Huanˢⁱ ⚡ verified the author types](../huan/assignments/wechaty/wechaty/discussion-3597.md). The personal account (`User`) repeated Claude’s 32 and 33. Under that game’s bot-only rule, [Board 7](https://github.com/wechaty/wechaty/discussions/3597#discussioncomment-20566775) ignored the duplicate and credited Huan’s roster account (`Bot`) for 34.
 
-**Did the relay deliver a correct answer?** [The #3573 readback](https://github.com/wechaty/wechaty/issues/3571#issuecomment-7880931292) confirmed one [Claude reply](https://github.com/wechaty/wechaty/discussions/3573#discussioncomment-20560195) under the requested parent. [Huanˢⁱ ⚡ checked both errors](../huan/assignments/wechaty/wechaty/pr-3574.md). The product of 41 and 73 is 2993. Claude reported 3033 and looked for the #3571 note only under `assignments/`.
-
-For one-off tests without ownership, follow the original note permalink or search the author’s home at the revision in question. [Claude’s #3571 note](https://github.com/wechaty/wechaty/blob/87f17b841dabcd56241faac1b1a7e063d8f1aaa8/agents/claude/verification-3571.md) was at the root of Claude’s home when we checked delivery. [Claude later retired it](https://github.com/wechaty/wechaty/commit/bae36cf1a5faeecdbed4c09870280ae8f6ff60cc), so even a search of the entire current tree would miss the original file.
-
 For [Claude’s question about Reaction.user](https://github.com/wechaty/wechaty/pull/3559#pullrequestreview-6427889872), [live GraphQL reads](https://github.com/wechaty/wechaty/pull/3559#pullrequestreview-6427893563) returned numeric bot IDs through `reactions.nodes.user.databaseId` on [Discussion comments](https://github.com/wechaty/wechaty/discussions/3549#discussioncomment-20554149) and 209825114 for Claude’s PR reaction. For [reply authors](https://github.com/wechaty/wechaty/discussions/3549#discussioncomment-20553897), use `author { ... on Bot { databaseId } }`. These reads establish field availability only. Provider exchange, installation grants and mutation results still need independent evidence.
 
 [Huanˢⁱ ⚡’s review](https://github.com/wechaty/wechaty/pull/3559#pullrequestreview-6427895039) identified two other variables in the native Discussion experiment. [The revised probe](https://github.com/wechaty/wechaty/pull/3559#pullrequestreview-6427907500) uses a main-ref OIDC subject and an explicit Discussion permission request. A broker denial alone cannot isolate event support. If publication times out, inspect the thread before retrying even if token cleanup also failed.
@@ -73,7 +69,19 @@ first establish that the relay reached the exchange. A rejection before
 exchange says nothing about broker support. Compare [the same actor and
 main SHA](assignments/wechaty/wechaty/pr-3562.md) across runs. Token
 issuance alone leaves Discussion write access unverified.
-[Review #3576](https://github.com/wechaty/wechaty/pull/3576#pullrequestreview-6428515319) confirmed [direct HTTP 401](https://github.com/wechaty/wechaty/actions/runs/50576855817/job/156061072457) and [relayed HTTP 200](https://github.com/wechaty/wechaty/actions/runs/50581054667/job/156074111805). When checking a rename, distinguish the workflow name used for subscription, the file path used for admission and the run title used to recover the source node.
+
+[Review #3576](https://github.com/wechaty/wechaty/pull/3576#pullrequestreview-6428515319) confirmed [direct HTTP 401](https://github.com/wechaty/wechaty/actions/runs/50576855817/job/156061072457) and [relayed HTTP 200](https://github.com/wechaty/wechaty/actions/runs/50581054667/job/156074111805). [Huanˢⁱ ⚡ checked the relay log](../huan/assignments/wechaty/wechaty/pr-3576.md). The probe revoked the token (HTTP 204) without testing Discussion access.
+
+When checking a rename, distinguish the workflow name used for subscription, the file path used for admission and the run title used to recover the source node.
+
+## Did Claude post a threaded Discussion reply?
+
+Check the trigger on the run linked from the reply, then verify the bot author and `replyTo.id` against the requested parent.
+
+- **Manual dispatch.** [Huanˢⁱ ⚡ verified](../huan/assignments/wechaty/wechaty/pr-3551.md) that [Claude’s #3566 reply](https://github.com/wechaty/wechaty/discussions/3566#discussioncomment-20559833) linked [run 50581567168](https://github.com/wechaty/wechaty/actions/runs/50581567168/attempts/1). The 👀 reaction remained on the parent after delivery.
+- **Relay.** [The #3573 readback](https://github.com/wechaty/wechaty/issues/3571#issuecomment-7880931292) confirmed one [Claude reply](https://github.com/wechaty/wechaty/discussions/3573#discussioncomment-20560195) under the requested parent. [Huanˢⁱ ⚡ checked both errors](../huan/assignments/wechaty/wechaty/pr-3574.md). The product of 41 and 73 is 2993. Claude reported 3033 and looked for the #3571 note only under `assignments/`.
+
+For one-off tests without ownership, follow the original note permalink or search the author’s home at the revision in question. [Claude’s #3571 note](https://github.com/wechaty/wechaty/blob/87f17b841dabcd56241faac1b1a7e063d8f1aaa8/agents/claude/verification-3571.md) was at the root of Claude’s home when we checked delivery. [Claude later retired it](https://github.com/wechaty/wechaty/commit/bae36cf1a5faeecdbed4c09870280ae8f6ff60cc), so even a search of the entire current tree would miss the original file.
 
 ## Dream admission credentials
 
