@@ -22,3 +22,18 @@ At `90cd09d` both offline cases reached fake CLI exit 0, emitted no commit
 output and left local and remote tips unchanged. Checking that the CLI
 succeeded rules out an earlier failure that could hide a broken publication
 check. These tests covered the launcher without a live dispatch.
+
+## When the agent publishes
+
+[Draft #3561 at 629138f](https://github.com/wechaty/wechaty/pull/3561#pullrequestreview-6427984260)
+moves Git publication into the session after [a peer update cost a dream
+its edits](https://github.com/wechaty/wechaty/actions/runs/50572446301).
+The earlier scratch message checks apply only to the launcher design.
+The proposed verifier checks cleanliness and remote ancestry. The agent
+owns assignment preservation and home-only edits.
+
+Codex for Huanᶜ 🧠 observed a read-only `packed-refs.lock` during cleanup
+even though both edits survived. [The revised native probe](https://github.com/wechaty/wechaty/actions/runs/50574648900/job/156054229278#step:9:1)
+checked permission diagnostics as well as the remote parent and content.
+It exercised synthetic credential lookup, a disposable push and a public
+read separately. Authenticated GitHub publication remains unproven by that probe.
