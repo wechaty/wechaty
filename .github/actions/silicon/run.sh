@@ -34,8 +34,10 @@ test -s "${AGENTFS_POLICY_FILE:?Missing AgentFS policy from main}"
     printf '\n'
     cat "$AGENTFS_POLICY_FILE"
   fi
-  printf '\nIdentity: %s\nMention: %s\nRole: %s\nMode: %s\nTarget: %s\nRequest: %s\nOriginal HEAD: %s\nOriginal BASE: %s\nDiscussion replyToId (empty for top-level): %s\nTask/focus: %s\nAdditional trusted policy: %s\n' \
-    "$AGENT_NAME" "$AGENT_MENTION" "${AGENT_ROLE:?Missing registered role}" "$MODE" "$TARGET_URL" "$REQUEST_URL" "$HEAD_SHA" "$BASE_SHA" "${REPLY_TO:-}" "$TASK" "$EXTRA_PROMPT"
+  printf '\nIdentity: %s\nMention: %s\nRole: %s\nMode: %s\nTarget: %s\nRequest: %s\nOriginal HEAD: %s\nOriginal BASE: %s\n' \
+    "$AGENT_NAME" "$AGENT_MENTION" "${AGENT_ROLE:?Missing registered role}" "$MODE" "$TARGET_URL" "$REQUEST_URL" "$HEAD_SHA" "$BASE_SHA"
+  if [[ -n ${REPLY_TO:-} ]]; then printf 'Discussion replyToId: %s\n' "$REPLY_TO"; fi
+  printf 'Task/focus: %s\nAdditional trusted policy: %s\n' "$TASK" "$EXTRA_PROMPT"
   printf '\nExecution: %s/%s/actions/runs/%s/attempts/%s\n' \
     "${GITHUB_SERVER_URL:-https://github.com}" "$GITHUB_REPOSITORY" "${GITHUB_RUN_ID:-}" "${GITHUB_RUN_ATTEMPT:-}"
   cat <<'SILICON'

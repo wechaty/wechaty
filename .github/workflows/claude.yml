@@ -182,7 +182,7 @@ jobs:
             Original BASE: ${{ steps.context.outputs.base }}
             Execution: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}/attempts/${{ github.run_attempt }}
 
-            Discussion replyToId (empty for top-level): ${{ steps.context.outputs.reply_to }}
+            ${{ steps.context.outputs.reply_to && format('Discussion replyToId: {0}', steps.context.outputs.reply_to) || '' }}
             Task/focus: ${{ steps.context.outputs.task }}
 
 
@@ -210,19 +210,18 @@ jobs:
         env:
           FAILURE_STAGE: ${{ steps.agentfs-verify.outcome == 'failure' && 'persistence' || (steps.claude.outcome == 'failure' || (steps.claude.outcome == 'success' && steps.claude.outputs.conclusion != 'success')) && 'execution' || 'setup' }}
           DISCUSSION_ROUTE: ${{ steps.context.outputs.discussion_route }}
-          TARGET_NUMBER: ${{ steps.context.outputs.number }}
+          TARGET_URL: ${{ steps.context.outputs.target_url }}
         with:
           script: |
             const source = await github.rest.repos.getContent({ ...context.repo, path: '.github/agents/failure.ts', ref: context.payload.repository.default_branch })
             if (source.data.type !== 'file' || source.data.encoding !== 'base64') throw new Error('Trusted failure formatter unavailable')
             const { stripTypeScriptTypes } = await import('node:module')
             const js = stripTypeScriptTypes(Buffer.from(source.data.content, 'base64').toString('utf8'))
-            const { failureNotice, publishFailure } = await import('data:text/javascript;base64,' + Buffer.from(js).toString('base64'))
-            const number = Number(process.env.TARGET_NUMBER)
-            if (!Number.isSafeInteger(number) || number <= 0) throw new Error('Invalid failure target')
+            const { failureNotice, failureTarget, publishFailure } = await import('data:text/javascript;base64,' + Buffer.from(js).toString('base64'))
             const execution = `https://github.com/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}/attempts/${process.env.GITHUB_RUN_ATTEMPT}`
             const body = failureNotice('Claude', process.env.FAILURE_STAGE, execution, 'workflow')
-            const route = process.env.DISCUSSION_ROUTE ? JSON.parse(process.env.DISCUSSION_ROUTE) : context
+            const route = process.env.DISCUSSION_ROUTE ? { ...JSON.parse(process.env.DISCUSSION_ROUTE), repo: context.repo } : context
+            const number = failureTarget(route, process.env.TARGET_URL)
             if (!await publishFailure(github, route, number, body, 'github-actions[bot]')) core.setFailed('Failure notice unconfirmed')
       - name: Report workflow validation restriction
         if: success() && github.event_name == 'pull_request' && steps.claude.outcome == 'success' && steps.claude.outputs.conclusion != 'success'
