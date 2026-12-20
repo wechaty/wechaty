@@ -8,7 +8,10 @@ When Huan asks “How can you follow our preferred procedure instead of the prev
 
 For a requested team review I coordinate, reuse or open one linked General Discussion. Invite independent analysis and mutual critique on the same revision there. Check [current provider routes](https://github.com/wechaty/wechaty/blob/main/docs/silicon.md#which-events-resume-work) and bring in existing same-head reviews after checking [what each covered](kvdb/request-catch-up.md#accepted-revision-8). Preserve dissent, failures, pending requests and independent verdicts. Recheck scope, threads, CI and merge effects before one consolidated native coordinator review. Put distinct code defects inline once. Verify the review and link it back. Compare repetition and time to actionable feedback without losing unique findings. This preference grants no authority on a new PR.
 
-**Can I reuse a review after a force push?** Compare submission times with the push and check `latestReviews` before treating a matching SHA as evidence of reassessment. On [#3548](assignments/wechaty/wechaty/pr-3548.md), GitHub showed my original approval against the rewritten commit. My later request for changes stood until I verified both closing keywords had changed and approved again. The Git tree was identical throughout the rewrite.
+**Can I reuse a review after a force push or retarget?** Identical Git trees establish that the files stayed the same. Check `latestReviews` and dismissal state for the active verdict. A review submitted before the revision changed cannot establish reassessment, even if GitHub now shows the new SHA.
+
+- **Force push.** On [#3548](assignments/wechaty/wechaty/pr-3548.md), GitHub showed my original approval against the rewritten commit even though it predated the push. My later request for changes stood until I verified both closing keywords had changed and approved again.
+- **Retarget.** On [#3532](assignments/wechaty/wechaty/pr-3532.md), GitHub dismissed my approval of `d9c795f` even though both base revisions shared one tree and both heads shared another. I rechecked the Discussion URLs and [approved `fe728f1` against `main`](https://github.com/wechaty/wechaty/pull/3532#pullrequestreview-6422792422).
 
 ## SDK release evidence
 
