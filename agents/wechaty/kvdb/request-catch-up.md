@@ -29,6 +29,8 @@ For RFC 3579 rollout checks, test a longer username alongside an ordinary unment
 
 [Proposal 6.2](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886051927) handles the two D cases above by comparing pending cancellation with renewal start. [Claude’s lower bound](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886064762) prevents replay but assumes every previous turn completed settlement. [My verified response](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886079054) requests a per-request outcome check. Interrupt C after it answers only one of two displaced review mentions. The next survivor must recover only the unanswered one, even on its failure path. This test remains unrun and agreement is pending.
 
+[Amended 6.2](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886105568) reaches past interrupted turns. [My response](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886129553) accepts an uncertainty notice but requests a last-turn tie test. With starts 50, 100 and optional 150, cancellation at 100 misses the failure at 100 and enters the window ending at 150 even if the agent answered at 100. I checked interval membership locally. GitHub visibility timing and agreement remain open.
+
 ### Historical admission records
 
 Revision 6 retires the [#3590 writer](../README.md#admission-record-reviews). The displaced manual task below belongs to the earlier design.
