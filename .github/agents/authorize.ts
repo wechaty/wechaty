@@ -188,6 +188,11 @@ export async function authorize({ github, context, core, env }) {
   const automatic = context.eventName === 'pull_request'
   const eventPR = automatic ? p.pull_request : undefined
   const mention = env.MENTION || '@huan'
+  // A dream is a confirmed dispatch, never an interpretation of a task or a remembered issue.
+  const dream = env.DREAMING === 'true'
+  if (dream && (env.ENGINE !== 'codex' || context.eventName !== 'workflow_dispatch' || context.ref !== 'refs/heads/main' ||
+      owner !== 'wechaty' || repo !== 'wechaty' || mention !== '@wechaty' ||
+      p.inputs?.confirm !== 'true' || env.GITHUB_RUN_ATTEMPT !== '1')) throw new Error('Invalid dream dispatch')
   const discussion = context.eventName === 'discussion' || context.eventName === 'discussion_comment'
   const source = discussion ? (context.eventName === 'discussion' ? p.discussion : p.comment)
     : p.comment ?? p.review ?? (context.eventName === 'issues' ? p.issue : undefined)
@@ -260,6 +265,7 @@ export async function authorize({ github, context, core, env }) {
       throw new Error('Repository write permission required')
     }
   }
+  if (dream) return publish(core, { mode: 'dream' })
   if (discussion) return resolveDiscussion({ github, context, core, env }, false)
   if (context.eventName === 'workflow_dispatch' && !/^\d+$/.test(env.INPUT_NUMBER)) {
     return manualDiscussion({ github, context, core, env })

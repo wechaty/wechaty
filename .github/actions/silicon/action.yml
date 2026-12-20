@@ -22,6 +22,9 @@ inputs:
   mention:
     description: Request mention (consumer event prefilters must agree)
     default: '@huan'
+  dreaming:
+    description: Confirmed Wechaty memory session
+    default: 'false'
   eyes:
     description: Reaction ID already verified by admission before renewal
   prompt:
@@ -33,6 +36,7 @@ runs:
       uses: actions/github-script@v8
       env:
         ENGINE: ${{ inputs.engine }}
+        DREAMING: ${{ inputs.dreaming }}
         INPUT_NUMBER: ${{ github.event.inputs.number }}
         INPUT_TASK: ${{ github.event.inputs.task }}
         INPUT_MODE: ${{ github.event.inputs.mode }}
@@ -46,7 +50,7 @@ runs:
           await authorize({ github, context, core, env: process.env })
     # Acknowledge authorized requests before potentially slow runtime and tool setup.
     - id: app-token
-      if: steps.context.outputs.authorized == 'true'
+      if: steps.context.outputs.authorized == 'true' && steps.context.outputs.mode != 'dream'
       uses: actions/create-github-app-token@v3
       with:
         client-id: ${{ inputs.app-client-id }}
@@ -56,7 +60,7 @@ runs:
     - name: Verify the issuing App before handing off its token
       # Like authorize.ts, the trusted registry uses native TypeScript stripping in github-script v8 (Node 24).
       id: identity
-      if: steps.context.outputs.authorized == 'true'
+      if: steps.context.outputs.authorized == 'true' && steps.context.outputs.mode != 'dream'
       uses: actions/github-script@v8
       env:
         ACTION_PATH: ${{ github.action_path }}
@@ -104,6 +108,7 @@ runs:
       env:
         ACTION_PATH: ${{ github.action_path }}
         ENGINE: ${{ inputs.engine }}
+        MODE: ${{ steps.context.outputs.mode }}
       run: bash "$ACTION_PATH/prepare.sh"
     - name: Prepare mandatory AgentFS worktree
       if: steps.context.outputs.authorized == 'true'
@@ -116,7 +121,7 @@ runs:
         node "$ACTION_PATH/../../agents/agentfs.ts" prepare
     - name: Prepare other App installations
       id: installations
-      if: steps.context.outputs.authorized == 'true'
+      if: steps.context.outputs.authorized == 'true' && steps.context.outputs.mode != 'dream'
       uses: actions/github-script@v8
       env:
         ACTION_PATH: ${{ github.action_path }}
@@ -140,7 +145,7 @@ runs:
         MUSE_AUTH_JSON: ${{ inputs.muse-auth }}
         ANTIGRAVITY_AUTH_JSON: ${{ inputs.antigravity-auth }}
         CODEX_ACCESS_JSON: ${{ inputs.codex-access }}
-        AGENT_NAME: ${{ steps.identity.outputs.name }}
+        AGENT_NAME: ${{ steps.identity.outputs.name || inputs.agent-name }}
         AGENT_ROLE: ${{ steps.identity.outputs.role }}
         AGENT_MENTION: ${{ inputs.mention }}
         EXTRA_PROMPT: ${{ inputs.prompt }}
@@ -161,6 +166,25 @@ runs:
       run: |
         git --no-replace-objects -C "$GITHUB_WORKSPACE" show "$AGENTFS_TRUSTED_SHA:.github/actions/silicon/installations.ts" > "$RUNNER_TEMP/revoke.ts"
         node --input-type=module -e 'import { pathToFileURL } from "node:url"; const { revoke } = await import(pathToFileURL(process.argv[1]).href); await revoke(process.env.TOKEN_DIR)' "$RUNNER_TEMP/revoke.ts"
+    - id: publisher
+      if: steps.context.outputs.mode == 'dream' && steps.agent.outputs.commit != ''
+      uses: actions/create-github-app-token@v3
+      with:
+        client-id: ${{ inputs.app-client-id }}
+        private-key: ${{ inputs.app-private-key }}
+        owner: ${{ github.repository_owner }}
+        repositories: ${{ github.event.repository.name }}
+        permission-contents: write
+    - name: Publish a fast-forward update
+      if: steps.context.outputs.mode == 'dream' && steps.agent.outputs.commit != ''
+      env:
+        APP: ${{ steps.publisher.outputs.app-slug }}
+        GH_TOKEN: ${{ steps.publisher.outputs.token }}
+        COMMIT: ${{ steps.agent.outputs.commit }}
+      shell: bash
+      run: |
+        test "$APP" = wechaty
+        git -C "$AGENTFS_PATH" -c credential.helper='!gh auth git-credential' push origin "$COMMIT:refs/heads/agentfs"
     - name: Verify AgentFS persistence
       if: ${{ !cancelled() && steps.agentfs.outcome == 'success' }}
       id: agentfs-verify
