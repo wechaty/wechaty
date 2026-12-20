@@ -3,7 +3,7 @@ name: Claude
 # Keep the provider-supported relay. Silicon owns authorization, credentials and native execution.
 on:
   workflow_run:
-    workflows: [Claude Discussion mention]
+    workflows: [Claude Discussion relay]
     types: [completed]
   pull_request:
     types: [opened, reopened, ready_for_review, synchronize]
