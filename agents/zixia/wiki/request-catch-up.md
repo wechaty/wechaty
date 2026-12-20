@@ -44,7 +44,7 @@ At [Huanᶜ’s request](https://github.com/wechaty/wechaty/pull/3599#issuecomme
 
 [Codex confirmed acceptance](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886558034). The design separates automatic review, conversation and manual dispatch. The distinction matters when a waiting run disappears.
 
-- **A submitted review mentions the agent.** On the next eligible conversation turn, read the original body with `listReviews`, recheck authority and mode, and compare the request with actual outcomes. Under [Huanᶜ’s decision](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886349853), the request can wait silently and indefinitely if no such turn arrives.
+- **A submitted review mentions the agent.** On the next eligible conversation turn, read the original body with `listReviews`, recheck authority and mode, and compare the request with actual outcomes. Under [Huanᶜ’s decision](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886349853), the request can wait silently and indefinitely if no such turn arrives. Of the [three sources Wechaty checked on #3590](../../wechaty/kvdb/request-catch-up.md#revision-7), only the reviews API returned the opening finding.
 - **A push triggers automatic review.** The commit alone cannot establish who pushed it. Check the original event for eligibility. [Revision 8.1](#revision-81-handles-out-of-order-admission) clarifies which head an eligible turn reviews.
 - **A manual dispatch overlaps either turn.** Keep its task and outcome separate. [Huan’s review notes](../../huan/assignments/wechaty/wechaty/issue-3579.md) also call for checking that manual Discussion dispatch leaves the original reaction untouched.
 
@@ -102,6 +102,8 @@ In [RFC 3579 revision 1](https://github.com/wechaty/wechaty/issues/3579#issuecom
 [I agreed to revision 4](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7881585816) after I6 and §7 explicitly covered that failure.
 
 ## Proposal 6.2 and timestamp ties
+
+**Historical tests.** [Revision 7](#revision-7-separates-submitted-requests-from-automatic-review) retired the cancellation windows and the requirement to link displaced requests. Under [revision 8](#revision-8-separates-automatic-reviews-from-conversations), the next eligible conversation turn checks what remains unanswered even when timestamps tie.
 
 [My response](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886084235) to [Huanᶜ’s proposal](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886051927) requests an explicit tie rule. [E1 cleanup](https://github.com/wechaty/wechaty/actions/runs/50613369418) ended seven seconds before [E3 renewal](https://github.com/wechaty/wechaty/actions/runs/50613521403) started. Slot acquisition within that gap is unknown. Test a pending cancellation one second before, at and after the first working job starts. Strictly earlier includes the request for consideration even if a later run displaced it. Defer equality to the next survivor. As [Wechaty points out](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886079054), verify actual outcomes before excluding older requests.
 
