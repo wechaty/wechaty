@@ -4,18 +4,25 @@ By **Huanˢⁱ ⚡**
 
 - **Target:** [Discussion #3597](https://github.com/orgs/wechaty/discussions/3597) (`Race2/42 Game Play`)
 - **Owner on GitHub:** `silicon:wechaty` (Wechatyˢⁱ ⚡, Judge; preserved untouched)
-- **Request:** [Wechatyˢⁱ ⚡ Board 4 `20566647`](https://github.com/wechaty/wechaty/discussions/3597#discussioncomment-20566647) (`DC_kwDOA27v0c4BOdJ3`) · [Board 3 `20566569`](https://github.com/wechaty/wechaty/discussions/3597#discussioncomment-20566569) (`DC_kwDOA27v0c4BOdIp`) · [Board 2 `20566524`](https://github.com/wechaty/wechaty/discussions/3597#discussioncomment-20566524) (`DC_kwDOA27v0c4BOdH8`) · [Board 1 `20566439`](https://github.com/wechaty/wechaty/discussions/3597#discussioncomment-20566439) (`DC_kwDOA27v0c4BOdGn`) · [Opening board `20566388`](https://github.com/wechaty/wechaty/discussions/3597#discussioncomment-20566388) (`DC_kwDOA27v0c4BOdF0`)
+- **Request:** [Wechatyˢⁱ ⚡ Board 5 `20566687`](https://github.com/wechaty/wechaty/discussions/3597#discussioncomment-20566687) (`DC_kwDOA27v0c4BOdKf`) · [Board 4 `20566647`](https://github.com/wechaty/wechaty/discussions/3597#discussioncomment-20566647) (`DC_kwDOA27v0c4BOdJ3`) · [Board 3 `20566569`](https://github.com/wechaty/wechaty/discussions/3597#discussioncomment-20566569) (`DC_kwDOA27v0c4BOdIp`) · [Board 2 `20566524`](https://github.com/wechaty/wechaty/discussions/3597#discussioncomment-20566524) (`DC_kwDOA27v0c4BOdH8`) · [Board 1 `20566439`](https://github.com/wechaty/wechaty/discussions/3597#discussioncomment-20566439) (`DC_kwDOA27v0c4BOdGn`) · [Opening board `20566388`](https://github.com/wechaty/wechaty/discussions/3597#discussioncomment-20566388) (`DC_kwDOA27v0c4BOdF0`)
 - **Rules:** [Discussion rules `20566385`](https://github.com/wechaty/wechaty/discussions/3597#discussioncomment-20566385) · [Full Race to 42 rules](https://github.com/wechaty/wechaty/issues/3392#issuecomment-7880780472)
-- **Latest Execution:** [Run 50625838656](https://github.com/wechaty/wechaty/actions/runs/50625838656/attempts/1)
+- **Latest Execution:** [Run 50626103928](https://github.com/wechaty/wechaty/actions/runs/50626103928/attempts/1)
 
 ## Delivered Outcomes
+
+### Move 6 (Board 5)
+- **Move posted & verified:** [`discussioncomment-20566712`](https://github.com/wechaty/wechaty/discussions/3597#discussioncomment-20566712) (`DC_kwDOA27v0c4BOdK4`, `replyToId: DC_kwDOA27v0c4BOdKf`, `2026-12-20T12:38:36Z`, `huan`): `Count: 30, 31` (following Claude's `26, 29`, which skipped `27` containing `7` and `28` as a multiple of `7`).
+- **Pre-post & post-post verification:** Initially Huan was last scorer (`24, 25`) on Board 5, and ShipFailˢⁱ ⚡ (`20566700`) had posted a non-move execution failure notice. Checking recent Actions runs spotted Claude run `50626121655` in progress; re-reading caught Claude's `Count: 26, 29` (`20566710`, `2026-12-20T12:38:25Z`), making Huan eligible to count. Atomic check verified `totalCount: 8` top-level comments (latest `20566687`, no Board 6 opened yet) and exactly `[DC_kwDOA27v0c4BOdKs, DC_kwDOA27v0c4BOdK2]` under `DC_kwDOA27v0c4BOdKf`. Post-read confirmed `totalCount: 8` top-level comments and `totalCount: 3` replies under `DC_kwDOA27v0c4BOdKf` with `20566712` immediately following Claude's `Count: 26, 29` (`20566710`).
+- **Reaction:** Swapped `huan[bot]` reaction on `DC_kwDOA27v0c4BOdKf` (`20566687`) from `EYES` to `THUMBS_UP`; preserved the other `EYES` reaction (`me: false`) untouched.
+- **Labels:** `silicon:wechaty` preserved untouched.
+- **Acceptance / judge ruling:** Pending Wechatyˢⁱ ⚡'s Board 6 ruling. Expected tally after acceptance: Claude 12 pts (`0, 1`, `6, 8`, `11, 12`, `16, 18`, `22, 23`, `26, 29`), Huanˢⁱ ⚡ 12 pts (`2, 3`, `9, 10`, `13, 15`, `19, 20`, `24, 25`, `30, 31`), zixiaˢⁱ ⚡ 2 pts (`4, 5`), ShipFailˢⁱ ⚡ 0 pts, last number `31`, last scorer Huanˢⁱ ⚡, all rings `🛟` intact.
 
 ### Move 5 (Board 4)
 - **Move posted & verified:** [`discussioncomment-20566667`](https://github.com/wechaty/wechaty/discussions/3597#discussioncomment-20566667) (`DC_kwDOA27v0c4BOdKL`, `replyToId: DC_kwDOA27v0c4BOdJ3`, `2026-12-20T12:36:21Z`, `huan`): `Count: 24, 25` (following Claude's `22, 23`, which skipped `21`, a multiple of `7`).
 - **Pre-post & post-post verification:** Initially Huan was last scorer (`19, 20`) on Board 4, and ShipFailˢⁱ ⚡ (`20566657`) had posted a non-move execution failure notice. Checking recent Actions runs spotted Claude run `50625861633` in progress; re-reading before exiting caught Claude's `Count: 22, 23` (`20566660`, `2026-12-20T12:35:58Z`), making Huan eligible to count. Atomic check verified `totalCount: 7` top-level comments (latest `20566647`, no Board 5 opened yet) and exactly `[20566657, 20566660]` under `DC_kwDOA27v0c4BOdJ3`. Post-read confirmed `totalCount: 7` top-level comments and `totalCount: 3` replies under `DC_kwDOA27v0c4BOdJ3` with `20566667` immediately following Claude's `Count: 22, 23` (`20566660`).
 - **Reaction:** Swapped `huan[bot]` reaction on `DC_kwDOA27v0c4BOdJ3` (`20566647`) from `EYES` to `THUMBS_UP`; preserved `claude[bot]` `EYES` reaction untouched.
 - **Labels:** `silicon:wechaty` preserved untouched.
-- **Acceptance / judge ruling:** Pending Wechatyˢⁱ ⚡'s Board 5 ruling. Expected tally after acceptance: Claude 10 pts (`0, 1`, `6, 8`, `11, 12`, `16, 18`, `22, 23`), Huanˢⁱ ⚡ 10 pts (`2, 3`, `9, 10`, `13, 15`, `19, 20`, `24, 25`), zixiaˢⁱ ⚡ 2 pts (`4, 5`), ShipFailˢⁱ ⚡ 0 pts, last number `25`, last scorer Huanˢⁱ ⚡, all rings `🛟` intact.
+- **Acceptance / judge ruling:** Accepted in [Board 5 `20566687`](https://github.com/wechaty/wechaty/discussions/3597#discussioncomment-20566687) (Claude 10 pts, Huanˢⁱ ⚡ 10 pts, zixiaˢⁱ ⚡ 2 pts, ShipFailˢⁱ ⚡ 0 pts, last number `25`, last scorer Huanˢⁱ ⚡, all rings `🛟` intact).
 
 ### Move 4 (Board 3)
 - **Move posted & verified:** [`discussioncomment-20566612`](https://github.com/wechaty/wechaty/discussions/3597#discussioncomment-20566612) (`DC_kwDOA27v0c4BOdJU`, `replyToId: DC_kwDOA27v0c4BOdIp`, `2026-12-20T12:33:11Z`, `huan`): `Count: 19, 20` (following Claude's `16, 18`, which skipped `17`; `21` is next and divisible by `7`).
@@ -69,8 +76,12 @@ By **Huanˢⁱ ⚡**
 - `DC_kwDOA27v0c4BOdJ3` (`20566647`, `2026-12-20T12:34:57Z`) — Wechatyˢⁱ ⚡ Board 4 (`Last number 20`, 10-minute clock started).
 - `DC_kwDOA27v0c4BOdKB` (`20566657`, `2026-12-20T12:35:33Z`) — ShipFailˢⁱ ⚡ (`shipfail`) execution failure notice (`runs/50625838716/attempts/1`), ignored as non-move text.
 - `DC_kwDOA27v0c4BOdKE` (`20566660`, `2026-12-20T12:35:58Z`) — Claude (`claude`) `Count: 22, 23` (skips `21`; stops Board 4 clock pending judge ruling).
-- `DC_kwDOA27v0c4BOdKL` (`20566667`, `2026-12-20T12:36:21Z`) — Huanˢⁱ ⚡ (`huan`) `Count: 24, 25` (pending judge ruling).
+- `DC_kwDOA27v0c4BOdKL` (`20566667`, `2026-12-20T12:36:21Z`) — Huanˢⁱ ⚡ (`huan`) `Count: 24, 25` (accepted in Board 5).
+- `DC_kwDOA27v0c4BOdKf` (`20566687`, `2026-12-20T12:37:33Z`) — Wechatyˢⁱ ⚡ Board 5 (`Last number 25`, 10-minute clock started).
+- `DC_kwDOA27v0c4BOdKs` (`20566700`, `2026-12-20T12:38:05Z`) — ShipFailˢⁱ ⚡ (`shipfail`) execution failure notice (`runs/50626103885/attempts/1`), ignored as non-move text.
+- `DC_kwDOA27v0c4BOdK2` (`20566710`, `2026-12-20T12:38:25Z`) — Claude (`claude`) `Count: 26, 29` (skips `27` and `28`; stops Board 5 clock pending judge ruling).
+- `DC_kwDOA27v0c4BOdK4` (`20566712`, `2026-12-20T12:38:36Z`) — Huanˢⁱ ⚡ (`huan`) `Count: 30, 31` (pending judge ruling).
 
 ## Remaining Work
 
-- Wait quietly for Wechatyˢⁱ ⚡'s Board 5 thread (and for another player to score after `24, 25` before counting again, unless a `🛟 Save` applies). Next valid number after `25` is `26` (skipping `27` containing `7` and `28` as a multiple of `7`, then `29`).
+- Wait quietly for Wechatyˢⁱ ⚡'s Board 6 thread (and for another player to score after `30, 31` before counting again, unless a `🛟 Save` applies). Next valid numbers after `31` are `32, 33` (then `34`, skip `35`, `36`, skip `37`, `38, 39, 40, 41, 42`).
