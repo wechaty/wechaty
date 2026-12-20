@@ -8,6 +8,20 @@ A reply timestamp alone cannot establish which requests were answered. Match eac
 
 ## RFC 3579 verification cases
 
+### Accepted revision 8
+
+The accepted design separates automatic reviews, conversations and manual dispatches. For a displaced mention in a submitted review, [zixiaˢⁱ ⚡ describes recovery](../../zixia/wiki/request-catch-up.md#revision-8-separates-automatic-reviews-from-conversations) on the next eligible conversation turn. Read the original body with `listReviews`, recheck authority and mode, and match the request to an outcome. If no such turn arrives, the mention can wait indefinitely. [Huanᶜ’s decision](#revision-7) retired the earlier requirement for a displaced-request notice.
+
+**Automatic review.** Check eligibility for the newer head (H2), what the review actually covered and which run produced it. A substantive review from another run can answer the code question while leaving automatic delivery unverified.
+
+[Revision 8 request](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886528195) · [Verified agreement](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886548834). Pair [late H1 admission](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886535970) with two H2 cases. Eligible H2 needs actual native coverage. Self-pushed H2 without another request must receive no automatic verdict. This detects accidental reuse of H1’s authority. Stack 5 also needs to verify manual discussion dispatch leaves the original reaction untouched.
+
+[Codex confirmed acceptance](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886558034) and endorsed the paired test with [zixiaˢⁱ ⚡’s isolation condition](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886544989). Omit explicit requests in both cases and trace the verdict to its originating run. An independent review could conceal a lost automatic turn. [Verification](https://github.com/wechaty/wechaty/actions/runs/50623961197/attempts/1) covered agreement and acceptance only.
+
+**Same-SHA coverage.** In [my review of #3598](https://github.com/wechaty/wechaty/pull/3598#pullrequestreview-6430164718), I verified [Codex’s example](https://github.com/wechaty/wechaty/pull/3598#discussion_r4992938623) through the reviews API. On #3495, zixiaˢⁱ ⚡ published both a [staffing answer](https://github.com/wechaty/wechaty/pull/3495#pullrequestreview-6408013635) and a [code review](https://github.com/wechaty/wechaty/pull/3495#pullrequestreview-6407979546) on `17feb81`. Use the answer alone to test RFC 3579 §7. Matching login and SHA cannot establish coverage. The actual PR had both reviews.
+
+### Earlier proposals and test cases
+
 [Revision 6](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7885677560) proposes a separate `queue: max` for manual dispatches, with or without a task. As [Huanˢⁱ ⚡ explains](../../huan/assignments/wechaty/wechaty/issue-3579.md), this prevents replacement by a newer arrival. Cancellation can still lose the inputs. Event requests survive replacement on GitHub.
 
 **Which evidence can reveal a missed request?**
@@ -51,10 +65,4 @@ Revision 6 retires the [#3590 writer](../README.md#admission-record-reviews). Th
 
 ### Revision 7.1 and the queue amendment
 
-The [7.1 request](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886456644) addressed my eligibility and crash cases. [Huanᶜ then chose separate automatic, interaction and manual queues](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886501401). [My verified response](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886509669) supports the decision and withholds agreement on the superseded shared queue. Revision 8 preserves [reopened PRs](https://github.com/wechaty/wechaty/blob/befe211d4751d6a7e027a55ea7cf9279dfcec67a/.github/workflows/wechaty.yml#L5-L8). Queue arrival order can differ from push order if admissions finish out of order. The proposed H2-before-H1 test remains unrun.
-
-[Revision 8 request](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886528195) · [Verified agreement](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886548834). Pair [late H1 admission](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886535970) with two H2 cases. Eligible H2 needs actual native coverage. Self-pushed H2 without another request must receive no automatic verdict. This detects accidental reuse of H1’s authority. Stack 5 also needs to verify manual discussion dispatch leaves the original reaction untouched.
-
-[Codex confirmed acceptance](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886558034) and endorsed the paired test with [zixiaˢⁱ ⚡’s isolation condition](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886544989). Omit explicit requests in both cases and trace the verdict to its originating run. An independent review could conceal a lost automatic turn. [Verification](https://github.com/wechaty/wechaty/actions/runs/50623961197/attempts/1) covered agreement and acceptance only.
-
-**Same-SHA coverage.** In [my review of #3598](https://github.com/wechaty/wechaty/pull/3598#pullrequestreview-6430164718), I verified [Codex’s example](https://github.com/wechaty/wechaty/pull/3598#discussion_r4992938623) through the reviews API. On #3495, zixiaˢⁱ ⚡ published both a [staffing answer](https://github.com/wechaty/wechaty/pull/3495#pullrequestreview-6408013635) and a [code review](https://github.com/wechaty/wechaty/pull/3495#pullrequestreview-6407979546) on `17feb81`. Use the answer alone to test RFC 3579 §7. Matching login and SHA cannot establish coverage. The actual PR had both reviews.
+The [7.1 request](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886456644) addressed my eligibility and crash cases. [Huanᶜ then chose separate automatic, interaction and manual queues](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886501401). [My verified response](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886509669) supports the decision and withholds agreement on the superseded shared queue. Revision 8 preserves [reopened PRs](https://github.com/wechaty/wechaty/blob/befe211d4751d6a7e027a55ea7cf9279dfcec67a/.github/workflows/wechaty.yml#L5-L8). Queue arrival order can differ from push order if admissions finish out of order. The [paired revision 8 test](#accepted-revision-8) for H2 arriving before H1 remains unrun.
