@@ -413,7 +413,12 @@ test('all local dispatchers preserve numeric and Discussion inputs', () => {
 
 test('manual Discussion acknowledgment and failures stay on the authorized thread', async () => {
   const ack = action.runs.steps.find(step => step.id === 'ack')
+  const claude = load(read('../../workflows/claude.yml')).jobs.claude.steps
+  const report = claude.find(step => step.env?.FAILURE_STAGE)
+  assert.match(claude.find(step => step.id === 'claude').with.prompt, /reply_to && format\('Discussion replyToId/)
   const failure = action.runs.steps.find(step => step.env?.FAILURE_STAGE)
+  assert.equal(report.env.TARGET_URL, '${{ steps.context.outputs.target_url }}')
+  assert.equal(report.env.DISCUSSION_ROUTE, ack.env.DISCUSSION_ROUTE)
   const notice = codex.jobs.notify.steps.find(step => step.id === 'notice')
   assert.match(ack.if, /owned_discussion != 'true' && \(steps.context.outputs.discussion_route/)
   assert.equal(ack.env.DISCUSSION_ROUTE, '${{ steps.context.outputs.discussion_route }}')
@@ -429,7 +434,7 @@ test('manual Discussion acknowledgment and failures stay on the authorized threa
       discussion: { number: 42, node_id: 'D_target' }, comment: { node_id: 'DC_source' },
     } }) }
   const events = []
-  for (const step of [ack, failure, notice]) {
+  for (const step of [ack, failure, notice, report]) {
     const github = {
       rest: { repos: { getContent: ({ path }) => ({ data: { type: 'file', encoding: 'base64',
         content: readFileSync(path, 'base64') } }) } },
@@ -441,16 +446,18 @@ test('manual Discussion acknowledgment and failures stay on the authorized threa
         if (query.includes('removeReaction')) return events.push(['remove', subjectId])
         if (id === 'DC_source') return { node: { id, discussion: { id: 'D_target' }, replyTo: { id: 'DC_parent' } } }
         events.push(['reply', input.discussionId, input.replyToId])
-        const author = { __typename: 'Bot', login: step === notice ? 'github-actions' : 'zixia' }
+        const author = { __typename: 'Bot', login: step === failure ? 'zixia' : 'github-actions' }
         return { addDiscussionComment: { comment: { body: input.body, author } } }
       },
     }
-    await runInNewContext('(async () => {\n' + step.with.script + '\n})()', {
+    const run = (env) => runInNewContext('(async () => {\n' + step.with.script + '\n})()', {
       github, context, Buffer, core: { setOutput() {} }, process: { env },
     }, { importModuleDynamically: constants.USE_MAIN_CONTEXT_DEFAULT_LOADER })
+    await run(env)
+    if (step !== ack) await assert.rejects(run({ ...env, DISCUSSION_ROUTE: '' }), /Invalid failure target/)
   }
   const reply = ['reply', 'D_target', 'DC_parent']
-  assert.deepEqual(events, [['eyes', 'DC_source'], reply, ['remove', 'DC_source'], reply])
+  assert.deepEqual(events, [['eyes', 'DC_source'], reply, ['remove', 'DC_source'], reply, reply])
 })
 
 test('confirmed dreams share the Silicon launch without engineering credentials', async () => {
