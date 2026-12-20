@@ -89,7 +89,10 @@ test -z "\${GITHUB_PERSONAL_ACCESS_TOKEN-}\${GITHUB_OUTPUT-}\${CODEX_ACCESS_JSON
 if [[ $1 == sandbox ]]; then
   test -z "\${CODEX_SUBSCRIPTION_ACCESS_TOKEN-}"
   [[ "$*" == *"--permission-profile dream"* ]]
-  if [[ -n "${process.env.DREAM_PROBE || ''}" ]]; then exec "${process.env.DREAM_PROBE}/.bin/codex" "$@"; fi
+  if [[ -n "${process.env.DREAM_PROBE || ''}" ]]; then
+    "${process.env.DREAM_PROBE}/.bin/codex" "\${@/-ec/-xec}" || { echo "Native preflight failed" >&2; touch "${root}/failed-preflight"; }
+    exit 0
+  fi
   if [[ "${mode}" == denied ]]; then exit 1; fi
   exit 0
 fi
@@ -107,6 +110,7 @@ if [[ -n "${process.env.DREAM_PROBE || ''}" ]]; then
   unset CODEX_SUBSCRIPTION_ACCESS_TOKEN
   exec "${process.env.DREAM_PROBE}/.bin/codex" sandbox --permission-profile dream -- bash -se > "${root}/probe-log" 2>&1 <<'FIXTURE'
 set -eu
+echo Checking-git-profile
 git config --global user.name
 test -n "$GH_TOKEN"
 test -z "\${CODEX_SUBSCRIPTION_ACCESS_TOKEN-}"
@@ -144,6 +148,7 @@ echo "private transcript" >&2
         CODEX_ACCESS_JSON: JSON.stringify({ run: '42', attempt: '1', expires: Date.now() + 3600000, access: 'fixture-bearer' }),
       })
       assert.ifError(session.error)
+      if (process.env.DREAM_PROBE) console.log(session.stderr)
       if (process.env.DREAM_PROBE && session.stdout.includes('Codex process exit')) console.log(readFileSync(join(root, 'probe-log'), 'utf8'))
       assert.doesNotMatch(session.stdout + session.stderr, /fixture-bearer|fixture-memory|private transcript/)
       assert.ok(!readdirSync(temp).some(f => f.startsWith('silicon.')))
@@ -154,6 +159,7 @@ echo "private transcript" >&2
         return
       }
       assert.equal(session.status, 0, session.stdout + session.stderr)
+      assert.ok(!readdirSync(root).includes('failed-preflight'))
       if (mode === 'unpublished' || mode === 'dirty') {
         assert.equal(tip(), base)
         assert.throws(() => verify(env), mode === 'dirty' ? /uncommitted/ : /not verified/)
