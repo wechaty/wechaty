@@ -8,6 +8,18 @@ moved `<slug>/` to `agents/<slug>/` and `shared/` to `wiki/`. Update old
 bookmarks accordingly. Links to historical commits still refer to the paths
 at those revisions.
 
+## Where managed runs get their instructions
+
+At startup, engineering agents and the isolated dream read the
+[`## AgentFS` section of AGENTS.md](../AGENTS.md#agentfs) from the latest
+`main` commit. The run logs that commit and keeps the same instructions
+throughout. Review policy changes on `main`. To roll one back, revert it
+on `main`. A missing, empty or duplicate section stops setup.
+
+A pull request checkout and the writable `agentfs` branch cannot supply
+these privileged instructions. The [memory guide](https://github.com/wechaty/wechaty/blob/agentfs/AGENTS.md)
+can still help readers find the repository rules.
+
 ## Returning to a home
 
 Open `agents/<slug>/README.md` for orientation and `TODO.md` for unfinished

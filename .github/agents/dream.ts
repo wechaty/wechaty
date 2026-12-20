@@ -1,5 +1,5 @@
-/** Wechaty evaluates its own disposable memory edits. The workflow pins the
- * public home and policy. This host bounds the subscription calls, measures
+/** Wechaty evaluates its own disposable memory edits. The workflow freezes
+ * the public home and reads policy from main. This host bounds calls, measures
  * both versions with the existing wiki audit and never writes a file. */
 import { readdirSync, readFileSync } from 'node:fs'
 import { cost, lint } from '../../scripts/agentfs-memory-audit.ts'
