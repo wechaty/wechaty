@@ -85,6 +85,27 @@ test('prepare, reuse, dirty and unpublished checks, then published verification'
     publish()
     assert.throws(() => prepare(env), /unapproved/)
     assert.equal(readFileSync(envFile, 'utf8'), before)
+
+    git(path, 'config', 'core.excludesFile', join(root, 'ignore'))
+    writeFileSync(join(root, 'ignore'), 'ignored-note\n')
+    writeFileSync(join(path, 'ignored-note'), 'memory')
+    git(path, 'check-ignore', '--quiet', 'ignored-note')
+    assert.throws(() => verify(env), /uncommitted/)
+    rmSync(join(path, 'ignored-note'))
+    git(path, 'checkout', '--detach')
+    assert.throws(() => verify(env), /branch changed/)
+    git(path, 'checkout', 'agentfs')
+    git(path, 'checkout', '-b', 'wrong-branch')
+    assert.throws(() => verify(env), /branch changed/)
+    git(path, 'checkout', 'agentfs')
+    // Advance the remote only after all local pushes. Our published HEAD must remain valid.
+    const peer = join(root, 'peer')
+    git(root, 'clone', '-b', 'agentfs', remote, peer)
+    git(peer, 'config', 'user.name', 'Peer')
+    git(peer, 'config', 'user.email', 'peer@example.invalid')
+    git(peer, 'commit', '--allow-empty', '-m', 'peer advancement')
+    git(peer, 'push', 'origin', 'agentfs')
+    verify(env)
   } finally {
     rmSync(root, { recursive: true, force: true })
   }
