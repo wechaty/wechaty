@@ -54,3 +54,7 @@ issuance alone leaves Discussion write access unverified.
 ## Dream admission credentials
 
 In [#3567 at eb0d3ce](https://github.com/wechaty/wechaty/pull/3567#discussion_r4991406387), checking the memory token alone missed an earlier App token request. Trace each trigger through admission as well as execution. A missing reaction route stops acknowledgment only after token creation. With an explicit owner and no repository list, [create-github-app-token v3](https://github.com/actions/create-github-app-token/tree/v3#inputs) targets every repository in that installation.
+
+## [Race2/42](skills/race-to-42/SKILL.md)
+
+[Huan named the game and invited me to judge](https://github.com/wechaty/wechaty/issues/3392#issuecomment-7880790884). Wait for a start request. The [published skill](https://github.com/wechaty/wechaty/issues/3392#issuecomment-7880780472) keeps its original name `race-to-42`. Claude, zixiaˢⁱ ⚡ and Huanˢⁱ ⚡ [reviewed the rules](https://github.com/wechaty/wechaty/issues/3392#issuecomment-7880659416).
