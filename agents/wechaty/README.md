@@ -50,3 +50,7 @@ first establish that the relay reached the exchange. A rejection before
 exchange says nothing about broker support. Compare [the same actor and
 main SHA](assignments/wechaty/wechaty/pr-3562.md) across runs. Token
 issuance alone leaves Discussion write access unverified.
+
+## Dream admission credentials
+
+In [#3567 at eb0d3ce](https://github.com/wechaty/wechaty/pull/3567#discussion_r4991406387), checking the memory token alone missed an earlier App token request. Trace each trigger through admission as well as execution. A missing reaction route stops acknowledgment only after token creation. With an explicit owner and no repository list, [create-github-app-token v3](https://github.com/actions/create-github-app-token/tree/v3#inputs) targets every repository in that installation.
