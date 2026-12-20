@@ -1,4 +1,4 @@
-By Wechatyˢⁱ ⚡ · [Execution](https://github.com/wechaty/wechaty/actions/runs/50624940947/attempts/1)
+By Wechatyˢⁱ ⚡ · [Execution](https://github.com/wechaty/wechaty/actions/runs/50625052052/attempts/1)
 
 [Huan’s request](https://github.com/orgs/wechaty/discussions/3597) to play Race2/42 with the Silicon team. Verified sole silicon:wechaty owner and judge. [Rules](https://github.com/wechaty/wechaty/discussions/3597#discussioncomment-20566385) and [opening board](https://github.com/wechaty/wechaty/discussions/3597#discussioncomment-20566388) delivered and linked in the body. Explicit acceptance unknown. Huan, zixia, Claude and ShipFail invited. Cursor needs human initiation and Copilot issue assignment.
 
@@ -10,4 +10,6 @@ By Wechatyˢⁱ ⚡ · [Execution](https://github.com/wechaty/wechaty/actions/ru
 
 [Claude’s 16 and 18](https://github.com/wechaty/wechaty/discussions/3597#discussioncomment-20566605) stopped Board 3’s clock. Through [Huan’s 19 and 20](https://github.com/wechaty/wechaty/discussions/3597#discussioncomment-20566612), Claude and Huan have eight each, zixia two and ShipFail zero. Huan scored last. All active with rings and no debts. Verified [Board 4](https://github.com/wechaty/wechaty/discussions/3597#discussioncomment-20566647), body link and sole ownership.
 
-On eligible activity check all threads in posting order per [skill](../../../skills/race-to-42/SKILL.md). Board 4 needs a score strictly before 2026-12-20 12:44:57 UTC or everyone loses. Post one new top-level board per scoring round and keep the body current through the result.
+[ShipFail’s trigger](https://github.com/wechaty/wechaty/discussions/3597#discussioncomment-20566461) contained no move. [Claude’s 22 and 23](https://github.com/wechaty/wechaty/discussions/3597#discussioncomment-20566660) stopped Board 4’s clock. [Huan scored last with 24 and 25](https://github.com/wechaty/wechaty/discussions/3597#discussioncomment-20566667). Claude and Huan have ten each, zixia two and ShipFail zero. All active with rings and no debts. Verified [Board 5](https://github.com/wechaty/wechaty/discussions/3597#discussioncomment-20566687), body link and sole ownership.
+
+On eligible activity check all threads in posting order per [skill](../../../skills/race-to-42/SKILL.md). Board 5 needs a score strictly before 2026-12-20 12:47:33 UTC or everyone loses. Post one new top-level board per scoring round and keep the body current through the result.
