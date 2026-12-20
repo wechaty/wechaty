@@ -3,6 +3,9 @@ import { execFileSync } from 'node:child_process'
 import { appendFileSync, existsSync, mkdtempSync, realpathSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
+/** The isolated dream and engineering worktrees use the same reviewed policy. */
+export const approvedPolicy = 'c66bd2fa89344076b754629b5b059181f6edc493'
+
 /** Runs Git with noninteractive authentication and visible diagnostics. */
 function runGit(env: NodeJS.ProcessEnv, cwd: string, ...args: string[]): string {
   return execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'], env: { ...env, GIT_TERMINAL_PROMPT: '0' } }).trim()
@@ -13,7 +16,7 @@ function runGit(env: NodeJS.ProcessEnv, cwd: string, ...args: string[]): string 
  * as a regular AGENTS.md and capture it under RUNNER_TEMP. Missing or different rules
  * abort before publishing AGENTFS_PATH and AGENTFS_POLICY_FILE to subsequent steps.
  */
-export function prepare(env = process.env, policyBlob = 'c66bd2fa89344076b754629b5b059181f6edc493'): void {
+export function prepare(env = process.env, policyBlob = approvedPolicy): void {
   const git = (cwd: string, ...args: string[]) => runGit(env, cwd, ...args)
   const workspace = env.GITHUB_WORKSPACE
   const envFile = env.GITHUB_ENV
