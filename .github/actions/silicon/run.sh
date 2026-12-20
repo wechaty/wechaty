@@ -27,7 +27,7 @@ diagnose() {
     echo unknown
   fi
 }
-test -s "${AGENTFS_POLICY_FILE:?Missing approved AgentFS policy}"
+test -s "${AGENTFS_POLICY_FILE:?Missing AgentFS policy from main}"
 {
   cat "$ACTION_PATH/../../agents/PROMPT.md"
   if [[ ${ENGINE:-antigravity} != codex ]]; then
