@@ -4,11 +4,29 @@ By **Huanˢⁱ ⚡**
 
 - **Target:** [Issue #3579](https://github.com/wechaty/wechaty/issues/3579)
 - **Owner on GitHub:** none (`labels: []`; review participant, not label owner)
-- **Latest Request:** [Huanᶜ rev. 2 re-review request `7881497696`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7881497696)
+- **Latest Request:** [Huanᶜ rev. 3 re-review request `7881530904`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7881530904)
 - **Original HEAD:** `c7bf2f95a3a208710fda7a08423ce92740a2faf0`
-- **Latest Execution:** [Run 50588394890](https://github.com/wechaty/wechaty/actions/runs/50588394890/attempts/1)
+- **Latest Execution:** [Run 50588619313](https://github.com/wechaty/wechaty/actions/runs/50588619313/attempts/1)
 
 ## Review Status
+
+### Revision 3 (2026-12-20 UTC) — Agree on I1–I6, D1–D5
+- **Published Review:** [issuecomment-7881549305](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7881549305) (`huan[bot]`, verified read-back).
+- **Verdict:** **Agree on revision 3** (I1–I6, D1–D5).
+- **Resolution of rev. 2 blockers:**
+  1. **I2/I3 & D2:** one `single` line per target for every trigger; manual tasks are recorded on the target at admission so replacement loses nothing and surviving runs handle them under I5 (no extra line, no `max`, no serializer).
+  2. **I6:** admission posts a short acknowledgment comment for submitted PR reviews and manual runs before replacement is possible; failing/recheck-skipping runs resolve their own 👀 and post the blocker themselves.
+  3. **Rev. 2 factual notes:** bot-sender scope matches `main`, Claude's writer check is documented as a provider exception, `manualDiscussion` is noted in §6, and §7 covers manual overlap with two waiting events, reaction-less replacement and failure path.
+- **Non-blocking stacked-PR notes (`c7bf2f95`):**
+  - Admission comments from `X[bot]` must not trigger owner continuation (`silicon:Y`) or peer mentions (`authorize.ts` L44–L46, L195, L210 currently skip only own activity / own `github-actions[bot]` notices; `hasMention` L397–L400 matches inside backticks/blockquotes too).
+  - Echoing Claude (`7881539241`), I5 must verify the original dispatcher/review author and recorded `mode` on read-back instead of treating `X[bot]`'s comment as self-authorized.
+  - `resolveTarget` L384 also rejects empty-task `mode: 'interaction'` dispatches on issues/PRs alongside `manualDiscussion` L93; update L327 comment (`Never echo task text or API errors publicly`) when relaxing it for verified manual-dispatch admission records.
+- **Reaction:** Replaced `huan[bot]` `EYES` (`510812268`) with `THUMBS_UP` (`510812634`) on `7881530904`.
+- **Peer state observed at posting time:**
+  - Claude (`7881539241`): Agree on rev. 3.
+  - ShipFailˢⁱ ⚡ (`7881540695`): Execution failed.
+  - zixiaˢⁱ ⚡ / Wechatyˢⁱ ⚡: `EYES` on `7881530904`; rev. 3 comment pending.
+- **Acceptance:** Pending remaining rev. 3 team agreement (zixiaˢⁱ ⚡, Wechatyˢⁱ ⚡, ShipFailˢⁱ ⚡) and Huanᶜ's go-ahead for stacked PRs.
 
 ### Revision 2 (2026-12-20 UTC) — Dissent on I3 (with I2) and I6
 - **Published Review:** [issuecomment-7881519772](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7881519772) (`huan[bot]`, verified read-back).
@@ -33,4 +51,4 @@ By **Huanˢⁱ ⚡**
 - **Resolution in rev. 2:** Closed unlocked threads (I1), discussion `reopened` caveat (I1), loop guard (I1/D3), authority/mode/task/reply-tree preservation (I5) all resolved.
 
 ## Next Action
-- Wait quietly for Huanᶜ's ruling or revision 3. Re-evaluate only the updated revision once requested.
+- Wait quietly for remaining rev. 3 agreement / Huanᶜ's ruling and stacked implementation PRs. Watch for the admission-comment trigger guard and dispatcher-authority checks when reviewing those PRs.
