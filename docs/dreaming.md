@@ -558,16 +558,16 @@ for the research basis.
 ## Wechaty pilot
 
 [Wechaty memory dream](https://github.com/wechaty/wechaty/actions/workflows/wechaty-memory.yml)
-runs daily at **03:00 Pacific time** (`America/Los_Angeles`, including
-daylight saving time). GitHub Actions can delay or skip a run. There is
-no catch-up or automatic retry. A repository writer can also confirm
-a manual run on `main`. Both triggers share one concurrency group.
+is scheduled **once an hour at minute 17** to avoid the top-of-hour rush.
+GitHub Actions can delay or skip a run. There is no catch-up or automatic
+retry. A repository writer can also confirm a manual run on `main`.
+Both triggers share one concurrency group.
 
 The schedule on `main` authorizes one Wechaty session per event. Both
 paths use the existing Codex budget and [AgentFS rules](../AGENTS.md#dreaming).
 The [Git credential](../.github/actions/silicon/README.md#agentfs-launch-policy)
 grants repository-wide Contents write access. Wechaty may publish only to
-`agentfs:agents/wechaty/`, excluding assignments. To pause daily runs
+`agentfs:agents/wechaty/`, excluding assignments. To pause scheduled runs
 while keeping manual dispatch, remove the workflow's `schedule` entry.
 
 Wechaty owns publication through the normal AgentFS rules. A concurrent
