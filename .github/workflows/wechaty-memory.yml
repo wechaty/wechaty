@@ -5,98 +5,52 @@ on:
   workflow_dispatch:
     inputs:
       confirm:
-        description: 'Allow all five agents to publish to their own AgentFS homes in sequence with repository Contents write access'
+        description: 'Allow registered agents to publish to their own AgentFS homes in sequence with repository Contents write access'
         required: true
         type: boolean
         default: false
 
-# Keep the same lock across scheduled and manual runs, including during rollout.
 concurrency: wechaty-memory-dream
 permissions:
   contents: read
 
 jobs:
-  # Wait for the preceding job, including cleanup. A provider failure stays
-  # visible but only cancellation should stop the remaining agents.
-  wechaty:
-    if: &eligible >-
+  roster:
+    if: >-
       github.repository == 'wechaty/wechaty' && github.ref == 'refs/heads/main' &&
-      github.run_attempt == '1' && !cancelled() &&
+      github.run_attempt == '1' &&
       (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.confirm))
-    permissions: &codex
-      contents: read
-      issues: write
-      discussions: write
-      pull-requests: write
-    uses: ./.github/workflows/silicon-codex.yml
-    with:
-      slug: wechaty
-      dreaming: true
-    secrets: inherit
-
-  zixia:
-    needs: wechaty
-    if: *eligible
-    permissions: *codex
-    uses: ./.github/workflows/silicon-codex.yml
-    with:
-      slug: zixia
-      dreaming: true
-    secrets: inherit
-
-  huan:
-    needs: zixia
-    if: *eligible
     runs-on: ubuntu-latest
-    timeout-minutes: 50
-    environment: silicon
+    outputs:
+      matrix: ${{ steps.agents.outputs.result }}
     steps:
-      - &checkout
-        uses: actions/checkout@v5
+      - uses: actions/checkout@v5
         with:
           ref: ${{ github.event.repository.default_branch }}
           persist-credentials: false
-      - uses: ./.github/actions/silicon
+      - id: agents
+        uses: actions/github-script@v8
         with:
-          dreaming: true
-          app-client-id: Iv23li9B7CbAq97a3YvO
-          app-private-key: ${{ secrets.APP_PRIVATE_KEY_HUAN }}
-          antigravity-auth: ${{ secrets.ANTIGRAVITY_AUTH_JSON }}
+          script: |
+            const { pathToFileURL } = await import('node:url')
+            const { team } = await import(pathToFileURL('.github/agents/registry.ts').href)
+            return { include: team }
 
-  claude:
-    needs: huan
-    if: *eligible
-    runs-on: ubuntu-latest
-    timeout-minutes: 50
-    environment: silicon
-    # Native Claude Code uses the job token for Git. No GitHub App exchange.
-    permissions:
-      contents: write
-    steps:
-      - *checkout
-      - uses: ./.github/actions/silicon
-        with:
-          dreaming: true
-          engine: claude
-          agent-name: Claude
-          mention: '@claude'
-          app-client-id: Iv23liqTIFEtdIu6Vn1r
-          claude-auth: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-
-  shipfail:
-    needs: claude
-    if: *eligible
-    runs-on: ubuntu-latest
-    timeout-minutes: 50
-    environment: silicon
-    steps:
-      - *checkout
-      - uses: ./.github/actions/silicon
-        with:
-          dreaming: true
-          engine: muse
-          agent-name: ShipFailˢⁱ ⚡
-          mention: '@shipfail'
-          app-client-id: Iv23lim0OZir4winf6Uw
-          app-private-key: ${{ secrets.APP_PRIVATE_KEY_SHIPFAIL }}
-          muse-auth: ${{ secrets.MUSE_AUTH_JSON }}
+  dream:
+    needs: roster
+    if: github.run_attempt == '1'
+    name: Dream · ${{ matrix.slug }}
+    # Serialize the whole turn through cleanup, including the shared Codex bearer.
+    strategy:
+      max-parallel: 1
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.roster.outputs.matrix) }}
+    # Ceiling for called workflows. Each runner uses its own narrower grants.
+    permissions: { contents: write, issues: write, discussions: write, pull-requests: write }
+    uses: ./.github/workflows/silicon-dream.yml
+    with:
+      slug: ${{ matrix.slug }}
+      engine: ${{ matrix.engine }}
+      name: ${{ matrix.name }}
+      client: ${{ matrix.client_id }}
+    secrets: inherit

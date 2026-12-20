@@ -221,9 +221,12 @@ instructions. Muse and Antigravity receive the text ahead of the assignment.
 
 [Hourly dreams](../../../docs/dreaming.md#hourly-dreams) use the same
 preparation and independent persistence check. Each agent commits,
-synchronizes and verifies its own updates. The five jobs run in order.
-The second Codex call waits for the first call's cleanup because both
-use the same run and attempt when naming the temporary bearer.
+synchronizes and verifies its own updates. The [hourly workflow](../../workflows/wechaty-memory.yml)
+reads the public `team` from the [registry](../../agents/registry.ts) on
+`main`. Each matrix entry calls [one turn](../../workflows/silicon-dream.yml)
+with its registered identity and engine. Keep `max-parallel: 1` through
+cleanup because Codex agents share a temporary bearer name for a run
+and attempt. The order of turns is unspecified.
 
 The four managed Apps request Contents write for this repository.
 Claude Code uses its normal subscription login and the job's built-in

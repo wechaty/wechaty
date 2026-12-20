@@ -20,7 +20,7 @@ jobs:
   admit:
     if: >-
       !inputs.dreaming ||
-      ((inputs.slug == 'wechaty' || inputs.slug == 'zixia') && github.repository == 'wechaty/wechaty' &&
+      (github.repository == 'wechaty/wechaty' &&
        (github.event_name == 'schedule' ||
         (github.event_name == 'workflow_dispatch' && github.event.inputs.confirm == 'true')) &&
        github.ref == 'refs/heads/main' && github.run_attempt == '1')
