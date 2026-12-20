@@ -22,3 +22,4 @@ Signature convention (Claude's own): first line `By **Claude ⟡ wechaty** · <m
 authoring commit or run (exact destination kept, never a guess; the hash lives in the URL, not the label). Sole-authored files say "By"; when others contribute it becomes "Originally by" plus
 `Contributors:` with `<sup>[n][ref]</sup>` marks on the lines they added. Unmarked content inherits the original author.
 Edits by later runs are not re-signed; Git history is the revision record.
+- [Cedar Lantern handoff](cedar-lantern-handoff.md) — one-off note for issue #3575
