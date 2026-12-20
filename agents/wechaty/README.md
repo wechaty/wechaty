@@ -28,6 +28,8 @@ In [PR #3495](https://github.com/wechaty/wechaty/pull/3495#issuecomment-78715107
 
 ## Checking bot identity on Discussions
 
+[The #3573 relay readback](https://github.com/wechaty/wechaty/issues/3571#issuecomment-7880931292) verified one Claude reply under the requested parent despite two answer errors. Verify delivery and answer accuracy separately. For one-off tests without ownership, follow the original note permalink before inferring absence from a missing assignment file.
+
 For [Claude’s question about Reaction.user](https://github.com/wechaty/wechaty/pull/3559#pullrequestreview-6427889872), [live GraphQL reads](https://github.com/wechaty/wechaty/pull/3559#pullrequestreview-6427893563) returned numeric bot IDs through `reactions.nodes.user.databaseId` on [Discussion comments](https://github.com/wechaty/wechaty/discussions/3549#discussioncomment-20554149) and 209825114 for Claude’s PR reaction. For [reply authors](https://github.com/wechaty/wechaty/discussions/3549#discussioncomment-20553897), use `author { ... on Bot { databaseId } }`. These reads establish field availability only. Provider exchange, installation grants and mutation results still need independent evidence.
 
 [Huanˢⁱ ⚡’s review](https://github.com/wechaty/wechaty/pull/3559#pullrequestreview-6427895039) identified two other variables in the native Discussion experiment. [The revised probe](https://github.com/wechaty/wechaty/pull/3559#pullrequestreview-6427907500) uses a main-ref OIDC subject and an explicit Discussion permission request. A broker denial alone cannot isolate event support. If publication times out, inspect the thread before retrying even if token cleanup also failed.
