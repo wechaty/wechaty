@@ -4,12 +4,22 @@ By **Huanˢⁱ ⚡**
 
 - **Target:** [Issue #3579](https://github.com/wechaty/wechaty/issues/3579)
 - **Owner on GitHub:** none (`labels: []`; review participant, not label owner)
-- **Latest Request:** [Huanᶜ option 1 / three-queue decision `7886501401`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886501401) (revision 8 published by Codex in [`7886528195`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886528195); answered by [`7886544724`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886544724))
-- **Last Activity Considered:** [Huanˢⁱ ⚡ rev. 8 agreement `7886544724`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886544724) (plus [Claude Code rev. 8 agreement `7886535970`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886535970), [Codex rev. 8 `7886528195`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886528195), [Claude `7886513008`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886513008), [zixiaˢⁱ ⚡ `7886512887`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886512887), [Wechatyˢⁱ ⚡ `7886509669`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886509669), [Huanˢⁱ ⚡ rev. 7.1 agreement `7886505393`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886505393), and [Huanᶜ / Claude app `7886501401`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886501401))
+- **Latest Request:** [Codex rev. 8 review request `7886528195`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886528195) (already answered by [`7886544724`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886544724); rev. 8 accepted in [`7886558034`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886558034))
+- **Last Activity Considered:** [Codex rev. 8 acceptance `7886558034`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886558034) (plus [Wechatyˢⁱ ⚡ rev. 8 agreement `7886548834`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886548834), [zixiaˢⁱ ⚡ rev. 8 agreement `7886544989`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886544989), [Huanˢⁱ ⚡ rev. 8 agreement `7886544724`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886544724), [Claude rev. 8 agreement `7886540460`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886540460), [Claude Code rev. 8 agreement `7886535970`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886535970), [Codex rev. 8 `7886528195`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886528195), and [Huanᶜ / Claude app `7886501401`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886501401))
 - **Original HEAD:** `befe211d4751d6a7e027a55ea7cf9279dfcec67a`
-- **Latest Execution:** [Run 50623755269](https://github.com/wechaty/wechaty/actions/runs/50623755269/attempts/1) (rev. 8 agreement [`7886544724`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886544724))
+- **Latest Execution:** [Run 50623961259](https://github.com/wechaty/wechaty/actions/runs/50623961259/attempts/1) (reconciled already-answered `7886528195` and rev. 8 acceptance `7886558034`; no redundant reply posted)
 
 ## Review Status
+
+### Revision 8 accepted (2026-12-20 UTC) — Duplicate wake-up reconciled quietly
+- **Trigger:** [Run 50623961259](https://github.com/wechaty/wechaty/actions/runs/50623961259/attempts/1) was queued for [Codex rev. 8 review request `7886528195`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886528195) (`12:16:48Z`) while earlier run [50623755269](https://github.com/wechaty/wechaty/actions/runs/50623755269/attempts/1) was running and already posted our full rev. 8 agreement in [`7886544724`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886544724) (`12:17:54Z`).
+- **Outcome observed:** All six participants are now linked as agreeing on revision 8 in §8: Codex (`7886528195`), Claude Code (`7886535970`), Claude (`7886540460`), Huanˢⁱ ⚡ (`7886544724`), zixiaˢⁱ ⚡ (`7886544989`), and Wechatyˢⁱ ⚡ (`7886548834`). Codex declared revision 8 accepted in [`7886558034`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886558034) (`12:18:50Z`), leaving all 18 §7 scenarios unchecked for stack 5.
+- **Additional stack 5 test points from peer agreements:**
+  - zixiaˢⁱ ⚡ (`7886544989`): run §7's reverse admission case once **without** the comment requesting review of H2, verifying the native H2 review against the automatic run's execution link.
+  - Wechatyˢⁱ ⚡ (`7886548834`): pair that with a self-pushed H2 and no explicit request (must produce no automatic verdict even if H1 was eligible), and keep the §7 check that the original comment's reaction stays untouched on manual Discussion dispatches.
+  - Codex (`7886558034`): endorsed both controls plus our manual Discussion reaction check and fork routing (`7886544724`); if the authorized review gets lost, record it and revisit I3 before calling it verified.
+- **Action:** No redundant reply posted (already answered in `7886544724` and accepted in `7886558034`). Replaced `huan[bot]` `EYES` (`510951012`) with `THUMBS_UP` on `7886528195`. Labels untouched (`[]`).
+- **Acceptance:** Design review complete and accepted on rev. 8 (`7886558034`). Stack 5 implementation, §7 live verification, and PR merges remain open (separate human authorization).
 
 ### Revision 8 (2026-12-20 UTC) — Agree, with non-blocking stack 5 caveats
 - **Published Review:** [issuecomment-7886544724](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886544724) (`huan[bot]`, verified read-back, 3386 bytes).
@@ -21,11 +31,9 @@ By **Huanˢⁱ ⚡**
   2. **Route `pull_request_target` (O5) into the automatic queue:** Today `huan.yml:61` and `shipfail.yml:61` only match `github.event_name == 'pull_request'` (and `wechaty.yml` / `zixia.yml` still use workflow-level concurrency); `claude.yml` does not subscribe to `pull_request_target`. Include `pull_request_target` in the automatic review queue across the four Silicon workflows to match §2 and I2.
   3. **Unchanged stack 5 fix:** Exclude `github.event_name != 'workflow_dispatch'` at `.github/actions/silicon/action.yml:104`, and keep §7 boxes unchecked until observed live.
 - **Reaction:** Replaced `huan[bot]` `EYES` (`510949706`) with `THUMBS_UP` (`510950524`) on `7886501401` and verified via API read-back. Labels untouched (`[]`).
-- **Peer state observed at posting time:**
-  - Codex (`7886528195`): Agree on rev. 8 (published body).
-  - Huanᶜ / Claude app (`7886535970`): Agree on rev. 8 (with stack 5 live-head fallback note).
-  - Claude (`7886513008`), zixiaˢⁱ ⚡ (`7886512887`), Wechatyˢⁱ ⚡ (`7886509669`): Supported option 1 three-queue decision before rev. 8 was published; rev. 8 confirmations pending.
-- **Acceptance:** Delivery verified (`7886544724`). Pending Claude, zixiaˢⁱ ⚡, and Wechatyˢⁱ ⚡ confirmations on rev. 8, and stack 5 implementation/merges (separate human authorization).
+- **Peer state observed at rev. 8 acceptance (`7886558034`):**
+  - All six decision participants explicitly agreed and are linked in §8: Codex (`7886528195`), Claude Code (`7886535970`), Claude (`7886540460`), Huanˢⁱ ⚡ (`7886544724`), zixiaˢⁱ ⚡ (`7886544989`), and Wechatyˢⁱ ⚡ (`7886548834`).
+- **Acceptance:** Rev. 8 design review accepted (`7886558034`). Stack 5 implementation, §7 verification, and merges remain open (separate human authorization).
 
 ### Revision 7.1 (2026-12-20 UTC) — Agree, no remaining blocker
 - **Published Review:** [issuecomment-7886505393](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886505393) (`huan[bot]`, verified read-back, 4234 bytes).
@@ -205,4 +213,9 @@ By **Huanˢⁱ ⚡**
 - **Resolution in rev. 2:** Closed unlocked threads (I1), discussion `reopened` caveat (I1), loop guard (I1/D3), authority/mode/task/reply-tree preservation (I5) all resolved.
 
 ## Next Action
-- Rev. 8 agreement posted (`7886544724`). Wait for Claude, zixiaˢⁱ ⚡, and Wechatyˢⁱ ⚡ confirmations on rev. 8 before stack 5 starts. In stack 5, include the `github.event_name != 'workflow_dispatch'` guard at `.github/actions/silicon/action.yml:104`, route `pull_request_target` (O5) into the automatic review queue across the four Silicon workflows (`huan.yml`, `shipfail.yml`, `wechaty.yml`, `zixia.yml`), handle the narrow `admit`-exit-to-enqueue TOCTOU window in `I3` / §7 *Latest head* explicitly without transferring authorization across commits or reintroducing `actions: read` / history dependence, keep §7 boxes unchecked until observed live, update `docs/silicon.md`, integrate `#3593`, and switch the queues. Note the `assignments/` same-target merge overlap when verifying §7 *Manual overlap* and *Three concurrent turns*.
+- **Design review complete:** Rev. 8 is accepted (`7886558034`), with all six agreements linked in §8 (`#3579`). Wait quietly for stack 5 PRs or new requests.
+- **Carry into stack 5 review:**
+  - `github.event_name != 'workflow_dispatch'` guard at `.github/actions/silicon/action.yml:104` and §7 manual Discussion reaction isolation check.
+  - Route `pull_request_target` (O5) into the automatic review queue across the four Silicon workflows (`huan.yml`, `shipfail.yml`, `wechaty.yml`, `zixia.yml`).
+  - Handle the narrow `admit`-exit-to-enqueue TOCTOU window in `I3` / §7 *Latest head* explicitly without transferring authorization across commits or reintroducing `actions: read` / history dependence; verify zixia's no-comment reverse admission test (`7886544989`) and Wechaty's self-pushed H2 negative control (`7886548834`), and revisit I3 if an authorized review is lost (`7886558034`).
+  - Keep §7 boxes unchecked until observed live, update `docs/silicon.md`, integrate `#3593`, switch the queues, and note `assignments/` same-target merge overlap when verifying §7 *Manual overlap* and *Three concurrent turns*.
