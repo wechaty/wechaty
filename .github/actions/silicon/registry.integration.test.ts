@@ -286,6 +286,33 @@ test('Claude and Codex workflow changes select Silicon tests while docs alone do
   }
 })
 
+test('Claude acknowledgment requests workflow validation access only in the explicit Discussion payload', { skip: process.platform === 'win32' }, () => {
+  // Capture the real shell arguments before any HTTP request. Stop at the exchange.
+  const script = `
+    exec 3>&1
+    jq() { echo dummy; }
+    curl() {
+      if [[ "$*" == *github-app-token-exchange* ]]; then
+        printf '%s\\n' "$@" >&3
+        return 1
+      fi
+    }
+    ${read('../../scripts/claude-review-eyes.sh')}
+  `
+  for (const subject of ['', 'DC_test']) {
+    const args = execFileSync('bash', ['-c', script], { encoding: 'utf8', env: {
+      GITHUB_REPOSITORY: 'owner/repo', GITHUB_EVENT_NAME: 'workflow_dispatch',
+      ACTIONS_ID_TOKEN_REQUEST_TOKEN: 'dummy', ACTIONS_ID_TOKEN_REQUEST_URL: 'dummy',
+      DISCUSSION_SUBJECT: subject, REACTION_ROUTE: subject ? '' : '/issues/1/reactions',
+    } }).split('\n')
+    assert.ok(args.includes('https://api.anthropic.com/api/github/github-app-token-exchange'))
+    assert.equal(args.includes('-d'), Boolean(subject))
+    if (subject) assert.deepEqual(JSON.parse(args[args.indexOf('-d') + 1]), {
+      permissions: { contents: 'read', discussions: 'write' },
+    })
+  }
+})
+
 test('Claude routes reviews and interactions through one authorized launch', () => {
   const jobs = load(read('../../workflows/claude.yml')).jobs
   const launches = Object.values<any>(jobs).flatMap(job => job.steps.filter(step => step.id === 'claude'))
@@ -399,6 +426,64 @@ test('Claude automatic rerun checks out the live comparison and leaves requested
   assert.equal(output.mode, 'review')
   assert.equal(output.sha, 'B')
   assert.ok(steps.find(step => step.id === 'claude').with.prompt.includes('Original HEAD: ' + checkout.with.ref))
+})
+
+test('all local dispatchers preserve numeric and Discussion inputs', () => {
+  for (const slug of ['claude', ...registry.map(app => app.slug)]) {
+    const { number } = load(read('../../workflows/' + slug + '.yml')).on.workflow_dispatch.inputs
+    assert.equal(number.type, 'string')
+    assert.equal(number.required, true)
+    assert.match(number.description, /Issue or PR number.*Discussion URL.*comment GraphQL ID/)
+  }
+})
+
+test('manual Discussion acknowledgment and failures stay on the authorized thread', async () => {
+  const ack = action.runs.steps.find(step => step.id === 'ack')
+  const claude = load(read('../../workflows/claude.yml')).jobs.claude.steps
+  const report = claude.find(step => step.env?.FAILURE_STAGE)
+  assert.match(claude.find(step => step.id === 'claude').with.prompt, /reply_to && format\('Discussion replyToId/)
+  const failure = action.runs.steps.find(step => step.env?.FAILURE_STAGE)
+  assert.equal(report.env.TARGET_URL, '${{ steps.context.outputs.target_url }}')
+  assert.equal(report.env.DISCUSSION_ROUTE, ack.env.DISCUSSION_ROUTE)
+  const notice = codex.jobs.notify.steps.find(step => step.id === 'notice')
+  assert.match(ack.if, /owned_discussion != 'true' && \(steps.context.outputs.discussion_route/)
+  assert.equal(ack.env.DISCUSSION_ROUTE, '${{ steps.context.outputs.discussion_route }}')
+  assert.equal(failure.env.DISCUSSION_ROUTE, ack.env.DISCUSSION_ROUTE)
+  assert.equal(codex.jobs.admit.outputs.discussion_route, ack.env.DISCUSSION_ROUTE)
+  assert.equal(notice.env.DISCUSSION_ROUTE, '${{ needs.admit.outputs.discussion_route }}')
+  const context = { eventName: 'workflow_dispatch', repo: { owner: 'org', repo: 'repo' },
+    runId: 1, payload: { repository: { default_branch: 'main' } } }
+  const env = { ACTION_PATH: resolve('.github/actions/silicon'), APP_SLUG: 'zixia', AGENT_NAME: 'Zixia',
+    GITHUB_REPOSITORY: 'org/repo', GITHUB_RUN_ATTEMPT: '1', FAILURE_STAGE: 'execution', EYES: 'DC_source',
+    TARGET_URL: 'https://github.com/org/repo/discussions/42',
+    DISCUSSION_ROUTE: JSON.stringify({ eventName: 'discussion_comment', payload: {
+      discussion: { number: 42, node_id: 'D_target' }, comment: { node_id: 'DC_source' },
+    } }) }
+  const events = []
+  for (const step of [ack, failure, notice, report]) {
+    const github = {
+      rest: { repos: { getContent: ({ path }) => ({ data: { type: 'file', encoding: 'base64',
+        content: readFileSync(path, 'base64') } }) } },
+      graphql(query, { subjectId, id, input }) {
+        if (query.includes('addReaction')) {
+          events.push(['eyes', subjectId])
+          return { addReaction: { reaction: { content: 'EYES' } } }
+        }
+        if (query.includes('removeReaction')) return events.push(['remove', subjectId])
+        if (id === 'DC_source') return { node: { id, discussion: { id: 'D_target' }, replyTo: { id: 'DC_parent' } } }
+        events.push(['reply', input.discussionId, input.replyToId])
+        const author = { __typename: 'Bot', login: step === failure ? 'zixia' : 'github-actions' }
+        return { addDiscussionComment: { comment: { body: input.body, author } } }
+      },
+    }
+    const run = (env) => runInNewContext('(async () => {\n' + step.with.script + '\n})()', {
+      github, context, Buffer, core: { setOutput() {} }, process: { env },
+    }, { importModuleDynamically: constants.USE_MAIN_CONTEXT_DEFAULT_LOADER })
+    await run(env)
+    if (step !== ack) await assert.rejects(run({ ...env, DISCUSSION_ROUTE: '' }), /Invalid failure target/)
+  }
+  const reply = ['reply', 'D_target', 'DC_parent']
+  assert.deepEqual(events, [['eyes', 'DC_source'], reply, ['remove', 'DC_source'], reply, reply])
 })
 
 test('confirmed dreams share the Silicon launch without engineering credentials', async () => {

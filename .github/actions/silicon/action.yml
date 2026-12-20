@@ -87,18 +87,20 @@ runs:
           core.setOutput('role', agent.role)
     - name: Acknowledge authorized request 👀
       id: ack
-      if: steps.context.outputs.authorized == 'true' && inputs.eyes == '' && (github.event_name == 'discussion' || github.event_name == 'discussion_comment' || github.event_name == 'issue_comment' || github.event_name == 'pull_request_review_comment' || github.event_name == 'issues' || github.event_name == 'pull_request' || github.event_name == 'pull_request_target')
+      if: steps.context.outputs.authorized == 'true' && inputs.eyes == '' && steps.context.outputs.owned_discussion != 'true' && (steps.context.outputs.discussion_route || github.event_name == 'discussion' || github.event_name == 'discussion_comment' || github.event_name == 'issue_comment' || github.event_name == 'pull_request_review_comment' || github.event_name == 'issues' || github.event_name == 'pull_request' || github.event_name == 'pull_request_target')
       continue-on-error: true
       uses: actions/github-script@v8
       env:
         ACTION_PATH: ${{ github.action_path }}
+        DISCUSSION_ROUTE: ${{ steps.context.outputs.discussion_route }}
         APP_SLUG: ${{ steps.app-token.outputs.app-slug }}
       with:
         github-token: ${{ steps.app-token.outputs.token }}
         script: |
           const { pathToFileURL } = await import('node:url')
           const { acknowledge } = await import(pathToFileURL(`${process.env.ACTION_PATH}/../../agents/acknowledge.ts`).href)
-          const id = await acknowledge(github, context, process.env.APP_SLUG)
+          const route = process.env.DISCUSSION_ROUTE ? JSON.parse(process.env.DISCUSSION_ROUTE) : context
+          const id = await acknowledge(github, route, process.env.APP_SLUG)
           if (id) core.setOutput('eyes', String(id))
     - uses: actions/setup-node@v5
       if: steps.context.outputs.authorized == 'true'
@@ -157,6 +159,7 @@ runs:
         AGENT_MENTION: ${{ inputs.mention }}
         EXTRA_PROMPT: ${{ inputs.prompt }}
         TARGET_URL: ${{ steps.context.outputs.target_url }}
+        REPLY_TO: ${{ steps.context.outputs.reply_to }}
         REQUEST_URL: ${{ steps.context.outputs.request_url }}
         TASK: ${{ steps.context.outputs.task }}
         MODE: ${{ steps.context.outputs.mode }}
@@ -189,6 +192,7 @@ runs:
         AGENT_NAME: ${{ steps.identity.outputs.name }}
         EYES: ${{ inputs.eyes || steps.ack.outputs.eyes }}
         APP_SLUG: ${{ steps.app-token.outputs.app-slug }}
+        DISCUSSION_ROUTE: ${{ steps.context.outputs.discussion_route }}
         FAILURE_STAGE: ${{ steps.agentfs-verify.outcome == 'failure' && 'persistence' || steps.agent.outcome == 'failure' && 'execution' || 'setup' }}
         TARGET_URL: ${{ steps.context.outputs.target_url }}
       with:
@@ -202,10 +206,11 @@ runs:
             return import('data:text/javascript;base64,' + Buffer.from(js).toString('base64'))
           }
           const { failureNotice, failureTarget, publishFailure } = await loadTrusted('.github/agents/failure.ts')
-          const number = failureTarget(context, process.env.TARGET_URL)
+          const route = process.env.DISCUSSION_ROUTE ? { ...JSON.parse(process.env.DISCUSSION_ROUTE), repo: context.repo } : context
+          const number = failureTarget(route, process.env.TARGET_URL)
           const execution = `https://github.com/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}/attempts/${process.env.GITHUB_RUN_ATTEMPT}`
           const body = failureNotice(process.env.AGENT_NAME, process.env.FAILURE_STAGE, execution)
-          const published = await publishFailure(github, context, number, body, process.env.APP_SLUG + '[bot]')
+          const published = await publishFailure(github, route, number, body, process.env.APP_SLUG + '[bot]')
           if (!process.env.EYES || !published) return
           const { removeAcknowledgment } = await loadTrusted('.github/agents/acknowledge.ts')
-          await removeAcknowledgment(github, context, process.env.EYES).catch(() => core.warning('Unable to remove startup reaction'))
+          await removeAcknowledgment(github, route, process.env.EYES).catch(() => core.warning('Unable to remove startup reaction'))

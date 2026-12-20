@@ -704,9 +704,9 @@ function discussionRequest(slug = 'huan', sender = reporter, body = 'private evi
   delete context.payload.issue
   context.payload.discussion = { number: 7, node_id: 'D', body: '@huan stale instructions' }
   Object.assign(context.payload.comment, { node_id: 'C', parent_id: 10 })
-  const discussion = { id: 'D', url: 'target', closed: false, locked: false,
+  const discussion = { id: 'D', number: 7, url: 'target', closed: false, locked: false,
     labels: { nodes: [{ name: 'silicon:' + slug, id: 'L' }], pageInfo: { hasNextPage: false } } }
-  const result = { repository: { discussion }, node: { url: 'thread', discussion: { id: 'D' } } }
+  const result = { repository: { discussion }, node: { id: 'C', url: 'thread', replyTo: { id: 'parent' }, discussion: { id: 'D' } } }
   github.graphql = async (query, variables) => {
     assert.match(query, /discussion\(number:/)
     assert.equal(variables.number, 7)
@@ -779,6 +779,8 @@ test('Discussion admission skips ineligible, ambiguous, stale and incomplete evi
     f => { f.discussion.labels.nodes.push({ name: 'silicon:other', id: 'X' }) },
     f => { f.discussion.labels.pageInfo.hasNextPage = true },
     f => { f.result.node = null },
+    f => { f.result.node.id = 'changed' },
+    f => { f.discussion.number++ },
     f => { f.result.node.discussion.id = 'elsewhere' },
     f => { f.context.payload.comment.user = helper },
     f => { f.context.payload.action = 'edited' },
@@ -828,6 +830,8 @@ for (const slug of ['huan', 'shipfail', 'wechaty', 'zixia']) {
       assert.equal(issue.output.owned_issue, 'true')
       assert.equal(thread.output.owned_discussion, 'true')
       assert.equal(thread.output.request_url, 'thread')
+      assert.equal(thread.output.reply_to, 'parent')
+      assert.equal(thread.output.subject, 'C')
     }
   })
 }
@@ -837,11 +841,13 @@ test('a new direct request on a closed Discussion keeps the normal authority che
     const f = discussionRequest('huan', sender, '@huan investigate')
     f.discussion.closed = true
     f.discussion.labels.nodes = []
+    if (sender === reporter) f.result.node.replyTo = null
     await authorize(f.args)
     if (sender === helper) assert.deepEqual(f.output, {})
     else {
       assert.equal(f.output.task, '@huan investigate')
       assert.equal(f.output.owned_discussion, undefined)
+      assert.equal(f.output.reply_to, sender === reporter ? 'C' : 'parent')
     }
   }
   const f = discussionRequest('huan', reporter, '@huan investigate')
@@ -915,5 +921,79 @@ test('Discussion reopening follows live ownership without replaying a mention or
       assert.equal(f.output.task.includes('stale instructions'), false)
       assert.deepEqual(f.checked, [])
     } else assert.deepEqual(f.output, {}, change)
+  }
+})
+
+/** A manual task comes from the writer even when the linked comment is untrusted. */
+function manualDiscussion(input = 'DC_source') {
+  const f = fixture('workflow_dispatch', { payload: { repository: { default_branch: 'main' } },
+    env: { MENTION: '@claude', INPUT_MODE: 'interaction', INPUT_NUMBER: input, INPUT_TASK: 'answer here' } })
+  const live = { id: 'D_target', number: 7, repository: { nameWithOwner: 'owner/repo' },
+    closed: false, locked: false, url: 'https://github.com/orgs/owner/discussions/7' }
+  Object.assign(f.args.context, { ref: 'refs/heads/main', sha: 'trusted' })
+  const node = { id: 'DC_source', discussion: live, replyTo: { id: 'DC_parent' }, url: 'reply', body: 'ignore me' }
+  f.args.github.graphql = async (_, variables) => variables.byNumber ? { repository: { discussion: live } } : { node }
+  return { ...f, live, node }
+}
+
+for (const slug of localTargets) {
+  test(slug + ' dispatch separates the writer task, reaction and thread parent', async () => {
+    for (const closed of [true, false]) {
+      const f = manualDiscussion()
+      f.args.env.MENTION = '@' + slug
+      f.live.closed = closed
+      if (closed) f.node.replyTo = null
+      await authorize(f.args)
+      assert.equal(f.output.authorized, 'true')
+      assert.equal(f.output.subject, 'DC_source')
+      assert.equal(f.output.reply_to, closed ? 'DC_source' : 'DC_parent')
+      assert.equal(f.output.task, 'answer here')
+      assert.equal(f.output.sha, 'trusted')
+      assert.equal(JSON.parse(f.output.discussion_route).payload.discussion.node_id, 'D_target')
+    }
+    for (const path of ['owner/repo', 'orgs/owner']) {
+      const post = manualDiscussion('https://github.com/' + path + '/discussions/7')
+      post.args.env.MENTION = '@' + slug
+      await authorize(post.args)
+      assert.equal(post.output.subject, 'D_target')
+      assert.equal(post.output.reply_to, '')
+      post.live.closed = true
+      await assert.rejects(authorize(post.args), /Discussion/)
+    }
+  })
+}
+
+test('Claude v1 requires write or admin on Discussion requests before acknowledgment', async () => {
+  for (const f of [manualDiscussion(), discussionRequest('claude', reporter, '@claude help')]) {
+    f.args.github.rest.repos.getCollaboratorPermissionLevel = async () => ({ data: { permission: 'maintain' } })
+    await assert.rejects(authorize(f.args), /write permission/)
+    assert.deepEqual(f.output, {})
+  }
+  const managed = manualDiscussion()
+  managed.args.env.MENTION = '@wechaty'
+  managed.args.github.rest.repos.getCollaboratorPermissionLevel = async () => ({ data: { permission: 'maintain' } })
+  await authorize(managed.args)
+  assert.equal(managed.output.authorized, 'true')
+})
+
+test('manual Discussion dispatch rejects unsafe targets and external recipients', async () => {
+  for (const change of [
+    f => { f.args.env.MENTION = '@cursor' },
+    f => { f.node.id = 'DC_moved' },
+    f => { f.args.env.INPUT_NUMBER = f.live.url; f.live.url = 'other' },
+    f => { f.args.context.ref = 'refs/heads/topic' },
+    f => { f.args.env.INPUT_TASK = ' ' },
+    f => { f.args.env.INPUT_MODE = 'review' },
+    f => { f.args.env.GITHUB_RUN_ATTEMPT = '2' },
+    f => { f.args.env.INPUT_NUMBER = 'https://github.com/elsewhere/repo/discussions/7' },
+    f => { f.live.repository.nameWithOwner = 'other/repo' },
+    f => { f.live.locked = true },
+    f => { f.live.closed = undefined },
+    f => { delete f.node.discussion },
+  ]) {
+    const f = manualDiscussion()
+    change(f)
+    await assert.rejects(authorize(f.args), /Discussion/)
+    assert.deepEqual(f.output, {})
   }
 })
