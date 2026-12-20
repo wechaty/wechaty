@@ -47,8 +47,11 @@ export async function admit(github, context) {
   }
 }
 
-// As in the official Claude action, omit both JSON and its content type for
-// the default exchange. The explicit case reproduces #3559's exact request.
+/**
+ * Compare a single authenticated request with #3559. The bodyless control
+ * omits both JSON and its content type as in the official action. After
+ * issuance, only attempt revocation. Fail distinctly if cleanup is uncertain.
+ */
 export async function compare(github, context, core, profile, request = fetch) {
   if (profile !== 'discussions' && profile !== 'bodyless') throw Error('Unknown comparison case')
   await admit(github, context)
@@ -71,10 +74,11 @@ export async function compare(github, context, core, profile, request = fetch) {
   const token = result.token ?? result.app_token
   if (!token || typeof token !== 'string') throw Error('Missing App token')
   core.setSecret(token)
+  core.info('App token issued: HTTP ' + exchange.status)
   const revoked = await request('https://api.github.com/installation/token', {
     method: 'DELETE', redirect: 'error', signal: AbortSignal.timeout(15000),
     headers: { Authorization: 'Bearer ' + token, 'User-Agent': 'wechaty-claude-probe' },
-  })
+  }).catch(() => { throw Error('App token issued but revocation unconfirmed after transport failure') })
   if (!revoked.ok) throw Error('App token issued but revocation failed: HTTP ' + revoked.status)
-  core.info('App token issued and revoked. No resource access tested.')
+  core.info('App token revoked: HTTP ' + revoked.status + '. No resource access tested.')
 }

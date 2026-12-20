@@ -132,3 +132,14 @@ test('revocation failure is distinct from exchange rejection', async () => {
     options.method === 'POST' ? Response.json({ token: 'app' }) : new Response(null, { status: 403 })),
   /issued but revocation failed/)
 })
+
+test('a cleanup timeout preserves the successful issuance result without retrying', async () => {
+  const { github, context } = control()
+  const methods = []
+  await assert.rejects(compare(github, context, core, 'bodyless', async (_, options) => {
+    methods.push(options.method)
+    if (options.method === 'POST') return Response.json({ token: 'app' })
+    throw Error('timeout')
+  }), /App token issued but revocation unconfirmed/)
+  assert.deepEqual(methods, ['POST', 'DELETE'])
+})
