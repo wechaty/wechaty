@@ -21,7 +21,7 @@ if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
     exit 0
   fi
 fi
-# Authenticate like Anthropic's default action: OIDC audience, POST without a body.
+# Authenticate like Anthropic's default action: default bodyless request except for Discussions.
 TOKEN=''
 revoke() {
   if [[ -n "$TOKEN" ]]; then
@@ -44,7 +44,8 @@ react() {
     "$ACTIONS_ID_TOKEN_REQUEST_URL" | jq -er '.value')" || return 1
   local args=()
   if [[ -n "${DISCUSSION_SUBJECT:-}" ]]; then
-    args=(-H 'Content-Type: application/json' -d '{"permissions":{"discussions":"write"}}')
+    # The broker requires contents access to validate the workflow (#3562).
+    args=(-H 'Content-Type: application/json' -d '{"permissions":{"contents":"read","discussions":"write"}}')
   fi
   response="$(curl "${args[@]}" -fsS -X POST -H "Authorization: Bearer $oidc" \
     https://api.anthropic.com/api/github/github-app-token-exchange)" || return 1
