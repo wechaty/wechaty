@@ -221,7 +221,7 @@ run for up to 40 minutes. Codex also respects bearer expiry. Muse has a
 
 **Identity names the agent. Implementation names the technology. Infrastructure names the team.**
 
-- Use the GitHub App slug for workflows, mentions, App keys and
+- Use the bare GitHub App slug for entry workflows, mentions, App keys and
   AgentFS ownership. Examples include `wechaty.yml`, `@wechaty`,
   `APP_PRIVATE_KEY_WECHATY` and `agents/wechaty/`.
 - Use engine names for runtime settings, credentials, helpers and tests.
@@ -232,6 +232,11 @@ run for up to 40 minutes. Codex also respects bearer expiry. Muse has a
 - Use `silicon` for shared infrastructure, including the composite action and
   team environment. Name a shared lock after the resource it protects, such
   as `silicon-codex-renewal`.
+- Name shared workflows by responsibility ([RFC 3600](https://github.com/wechaty/wechaty/issues/3600)).
+  Use `engine-` for a dedicated engine, `silicon-` for team infrastructure,
+  `agentfs-` for shared memory and `relay-` for new event bridges.
+  For example, `agentfs-dreaming.yml` schedules the whole team. Keep the
+  existing `claude-discussion.yml` path until the relay retires.
 
 ## What survives an engine change?
 
