@@ -1090,7 +1090,7 @@ test('closed relay comments retain direct authority and implicit ownership stays
         assert.equal(f.output.authorized, 'true')
         assert.equal(f.output.reply_to, 'parent')
         assert.match(f.output.task, /evidence only/)
-        assert.doesNotMatch(f.output.task, /untrusted/)
+        assert.equal(f.output.task.includes('untrusted'), false)
       }
     }
   }
