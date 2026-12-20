@@ -126,7 +126,11 @@ For fork reviews, request Claude explicitly in the PR conversation. Its
 [provider checks](https://github.com/anthropics/claude-code-action/blob/v1/src/github/validation/permissions.ts)
 require write access from a contributor triggering a push. The
 [native event parser](https://github.com/anthropics/claude-code-action/blob/v1/src/github/context.ts)
-does not support Discussions. Assign those and continuing fork reviews to
+does not accept Discussion webhooks. For a manual Claude interaction on the
+default branch, enter the repository or organization Discussion URL in
+`number`, or use a Discussion comment's GraphQL node ID to target its thread.
+Provide an explicit task. A linked comment supplies context only. Use an
+open, unlocked Discussion. Assign ongoing Discussions and fork reviews to
 one of the four Wechaty-managed Apps.
 
 ### Verifying permissions

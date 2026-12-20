@@ -917,3 +917,50 @@ test('Discussion reopening follows live ownership without replaying a mention or
     } else assert.deepEqual(f.output, {}, change)
   }
 })
+
+/** A manual task comes from the writer even when the linked comment is untrusted. */
+function manualDiscussion(input = 'DC_source') {
+  const f = fixture('workflow_dispatch', { payload: { repository: { default_branch: 'main' } },
+    env: { MENTION: '@claude', INPUT_MODE: 'interaction', INPUT_NUMBER: input, INPUT_TASK: 'answer here' } })
+  const live = { id: 'D_target', number: 7, repository: { nameWithOwner: 'owner/repo' },
+    closed: false, locked: false, url: 'https://github.com/orgs/owner/discussions/7' }
+  Object.assign(f.args.context, { ref: 'refs/heads/main', sha: 'trusted' })
+  const node = { id: 'DC_source', discussion: live, replyTo: { id: 'DC_parent' }, url: 'reply', body: 'ignore me' }
+  f.args.github.graphql = async (_, variables) => variables.byNumber ? { repository: { discussion: live } } : { node }
+  return { ...f, live, node }
+}
+
+test('Claude dispatch binds the acknowledgment and reply to distinct verified nodes', async () => {
+  const f = manualDiscussion()
+  await authorize(f.args)
+  assert.equal(f.output.subject, 'DC_source')
+  assert.equal(f.output.reply_to, 'DC_parent')
+  assert.equal(f.output.task, 'answer here')
+  assert.equal(f.output.sha, 'trusted')
+  assert.equal(JSON.parse(f.output.discussion_route).payload.discussion.node_id, 'D_target')
+  for (const path of ['owner/repo', 'orgs/owner']) {
+    const post = manualDiscussion('https://github.com/' + path + '/discussions/7')
+    await authorize(post.args)
+    assert.equal(post.output.subject, 'D_target')
+    assert.equal(post.output.reply_to, '')
+  }
+})
+
+test('Claude rejects unsafe Discussion dispatches before publishing any context', async () => {
+  for (const change of [
+    f => { f.args.context.ref = 'refs/heads/topic' },
+    f => { f.args.env.INPUT_TASK = ' ' },
+    f => { f.args.env.INPUT_MODE = 'review' },
+    f => { f.args.env.GITHUB_RUN_ATTEMPT = '2' },
+    f => { f.args.env.INPUT_NUMBER = 'https://github.com/elsewhere/repo/discussions/7' },
+    f => { f.live.repository.nameWithOwner = 'other/repo' },
+    f => { f.live.locked = true },
+    f => { f.live.closed = true },
+    f => { delete f.node.discussion },
+  ]) {
+    const f = manualDiscussion()
+    change(f)
+    await assert.rejects(authorize(f.args), /Discussion/)
+    assert.deepEqual(f.output, {})
+  }
+})

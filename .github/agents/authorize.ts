@@ -69,6 +69,45 @@ async function resolveDiscussion({ github, context, core, env }, implicit: boole
     task, target_url: live.url, request_url: comment ? result.node.url : live.url })
 }
 
+/** Claude v1 accepts manual dispatch. Resolve a Discussion URL or a comment node
+ * against this repository without treating quoted content as the dispatch task. */
+async function claudeDiscussion({ github, context, core, env }) {
+  const { owner, repo } = context.repo
+  const input = env.INPUT_NUMBER
+  const link = /^https:\/\/github\.com\/([^/]+\/[^/]+)\/discussions\/([1-9]\d*)$/.exec(input)
+  const task = env.INPUT_TASK?.trim()
+  if (context.ref !== 'refs/heads/' + context.payload.repository.default_branch ||
+      env.GITHUB_RUN_ATTEMPT !== '1' || env.INPUT_MODE !== 'interaction' || !task ||
+      (link ? ![owner + '/' + repo, 'orgs/' + owner].includes(link[1]) : !/^DC_[\w-]+$/.test(input))) {
+    throw new RequestError('Use a default-branch interaction with a Discussion URL or comment node ID and an explicit task.')
+  }
+  const result = await github.graphql(`
+    fragment Target on Discussion { id number url closed locked repository { nameWithOwner } }
+    query($owner: String!, $repo: String!, $number: Int!, $source: ID!, $byNumber: Boolean!) {
+      repository(owner: $owner, name: $repo) @include(if: $byNumber) {
+        discussion(number: $number) { ...Target }
+      }
+      node(id: $source) @skip(if: $byNumber) {
+        ... on DiscussionComment { id url replyTo { id } discussion { ...Target } }
+      }
+    }`, { owner, repo, number: Number(link?.[2] ?? 0), source: input, byNumber: Boolean(link) })
+  const comment = result.node
+  const live = link ? result.repository?.discussion : comment?.discussion
+  if (!live?.id || live.repository.nameWithOwner !== owner + '/' + repo ||
+      live.locked !== false || live.closed !== false ||
+      (link ? live.number !== Number(link[2]) || (link[1] === 'orgs/' + owner && live.url !== input) : comment.id !== input)) {
+    throw new RequestError('Discussion source unavailable, locked, closed or moved.')
+  }
+  const route = { eventName: comment ? 'discussion_comment' : 'discussion', payload: {
+    discussion: { number: live.number, node_id: live.id },
+    comment: comment && { node_id: comment.id },
+  } }
+  publish(core, { number: live.number, sha: context.sha, base: '', mode: 'interaction',
+    task, target_url: live.url, request_url: comment?.url ?? live.url,
+    discussion_route: JSON.stringify(route), subject: comment?.id ?? live.id,
+    reply_to: comment?.replyTo?.id ?? comment?.id ?? '' })
+}
+
 /** One ownership boundary for issue activity and fork revisions. Never use event text as the task. */
 async function authorizeOwnership({ github, context, core, env }) {
   const { owner, repo } = context.repo
@@ -215,6 +254,9 @@ export async function authorize({ github, context, core, env }) {
     }
   }
   if (discussion) return resolveDiscussion({ github, context, core, env }, false)
+  if (mention === '@claude' && context.eventName === 'workflow_dispatch' && !/^\d+$/.test(env.INPUT_NUMBER)) {
+    return claudeDiscussion({ github, context, core, env })
+  }
   const number = Number(p.issue?.number ?? p.pull_request?.number ?? env.INPUT_NUMBER)
   if (!Number.isSafeInteger(number) || number <= 0) throw new Error('Invalid issue/PR number')
   // Only verified requests reach target resolution. Never echo task text or API errors publicly.
