@@ -1,15 +1,15 @@
 # Silicon action
 
-[Huan](../../workflows/huan.yml), [ShipFail](../../workflows/shipfail.yml), [Zixia](../../workflows/zixia.yml),
+[Huan](../../workflows/huan.yml), [ShipFail](../../workflows/shipfail.yml), [zixia](../../workflows/zixia.yml),
 [Wechaty](../../workflows/wechaty.yml) and [Claude](../../workflows/claude.yml) use this launcher. Each identity owns its events and per-target queue.
 The action authorizes requests, prepares credentials and runs the selected engine.
 See [Silicon](../../../docs/silicon.md) for identities and roles.
 
-The four managed workflows select events and queues, then pass the App slug and engine
-to [Silicon agent](../../workflows/silicon-agent.yml). The engine selects a job before
-checkout. Trusted registry data supplies the public name and client ID. The reusable
-call must permit every route, including skipped jobs. Each selected runner narrows
-its workflow token independently of the installation token issued by this action.
+Each workflow passes its App slug and engine to [Silicon agent](../../workflows/silicon-agent.yml).
+The engine selects a job before checkout. The trusted registry supplies the name
+and client ID. The caller must permit every explicitly requested route, even if
+skipped. Managed and dream jobs narrow their own grants. Only Claude engineering
+inherits its caller’s full workflow grant for OIDC. App tokens have separate grants.
 
 ## Setup
 

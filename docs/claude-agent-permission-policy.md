@@ -2,6 +2,8 @@
 
 Claude is the Core Engineer identified by the official `claude[bot]` account.
 The [workflow](../.github/workflows/claude.yml) owns event selection and queuing.
+The [shared launcher](../.github/workflows/silicon-agent.yml) selects the Claude
+runner using the caller's engine and the trusted registry.
 [Silicon](../.github/actions/silicon/action.yml) owns admission, acknowledgment,
 execution, failure reporting and AgentFS verification.
 
@@ -15,7 +17,8 @@ Dreams skip the App exchange, GitHub MCP, acknowledgments and notices.
 
 ## Engineering credentials and limits
 
-- The job keeps `permissions: write-all`, including GitHub Actions OIDC.
+- The Claude engineering job inherits `permissions: write-all` from its
+  caller, including GitHub Actions OIDC. The dream job sets its own grant.
   After [authorization](../.github/agents/authorize.ts), the [adapter](../.github/agents/claude.ts)
   uses Anthropic’s exchange for the repository installation. It requests the
   [tested grants](research/claude-agent-permission-experiment.md) from the former

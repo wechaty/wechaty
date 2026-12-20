@@ -7,9 +7,6 @@ on:
       engine: { type: string, required: true }
       dreaming: { type: boolean, default: false }
 
-permissions:
-  contents: read
-
 jobs:
   codex:
     if: inputs.engine == 'codex'
@@ -22,6 +19,7 @@ jobs:
 
   managed:
     if: inputs.dreaming && inputs.engine != 'codex' && inputs.engine != 'claude'
+    permissions: { contents: read }
     runs-on: ubuntu-latest
     timeout-minutes: 50
     environment: silicon
@@ -68,6 +66,15 @@ jobs:
   engineering:
     if: inputs.dreaming == false && inputs.engine != 'codex' && inputs.engine != 'claude'
     permissions: { contents: read, discussions: read, issues: write, pull-requests: write }
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    environment: silicon
+    steps: *native
+
+  # Inherit Claude's engineering grant including OIDC. Explicit write-all here
+  # would require every caller, including the dream scheduler, to grant it.
+  claude_engineering:
+    if: inputs.dreaming == false && inputs.engine == 'claude'
     runs-on: ubuntu-latest
     timeout-minutes: 50
     environment: silicon

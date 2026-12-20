@@ -53,23 +53,11 @@ jobs:
       group: silicon-claude-${{ github.event_name == 'pull_request' && 'review' || 'interactive' }}-${{ github.repository }}-${{ github.event.issue.number || github.event.pull_request.number || inputs.number || github.event.workflow_run.display_title }}
       queue: ${{ github.event_name == 'pull_request' && 'single' || 'max' }}
       cancel-in-progress: false
-    runs-on: ubuntu-latest
-    environment: silicon
-    timeout-minutes: 50
-    # Maximum workflow token grants; includes OIDC id-token: write.
-    # The separately issued Claude App token has its own permission ceiling.
+    # Only the Claude engineering runner inherits this grant, including OIDC.
+    # The Claude App token is issued separately after admission.
     permissions: write-all
-    steps:
-      - name: Checkout trusted authorization code
-        uses: actions/checkout@v5
-        with:
-          ref: ${{ github.event.repository.default_branch }}
-          persist-credentials: false
-
-      - uses: ./.github/actions/silicon
-        with:
-          app-client-id: Iv23liqTIFEtdIu6Vn1r
-          engine: claude
-          mention: '@claude'
-          agent-name: Claude
-          claude-auth: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+    uses: ./.github/workflows/silicon-agent.yml
+    with:
+      slug: claude
+      engine: claude
+    secrets: inherit
