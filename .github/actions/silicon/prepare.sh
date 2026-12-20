@@ -4,8 +4,11 @@ set -euo pipefail
 installer="$(mktemp "$RUNNER_TEMP/silicon-installer.XXXXXX")"
 mcp_image='ghcr.io/github/github-mcp-server:latest'
 # Pull alongside CLI installation. Reap the bounded pull even if installation fails.
-timeout --kill-after=5s 3m docker pull "$mcp_image" >/dev/null &
-pull_pid=$!
+pull_pid=
+if [[ ${MODE:-} != dream ]]; then
+  timeout --kill-after=5s 3m docker pull "$mcp_image" >/dev/null &
+  pull_pid=$!
+fi
 cleanup() {
   if [[ -n "$pull_pid" ]]; then
     kill "$pull_pid" 2>/dev/null || true
@@ -35,11 +38,11 @@ case "${ENGINE:-antigravity}" in
     ;;
   *) exit 1 ;;
 esac
-wait "$pull_pid"
-pull_pid=''
+if [[ -n "$pull_pid" ]]; then wait "$pull_pid"; pull_pid=; fi
 printf '%s\n' "$HOME/.local/bin" >> "$GITHUB_PATH"
 node --version
 deno --version
 timeout 15s "$HOME/.local/bin/$cli" --version
+if [[ ${MODE:-} == dream ]]; then exit 0; fi
 docker image inspect "$mcp_image" --format '{{.Id}}'
 printf 'mcp-image=%s\n' "$mcp_image" >> "$GITHUB_OUTPUT"

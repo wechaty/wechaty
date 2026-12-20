@@ -1,16 +1,16 @@
-# No schedule. The Actions log retains usage and a short public reflection.
+# One confirmed run. Only a verified home update persists on AgentFS.
 name: Wechaty memory dream
 on:
   workflow_dispatch:
     inputs:
       confirm:
-        description: 'Allow one dream on the public snapshot (two turns, up to 160k tokens each) and log a short self-assessment'
+        description: 'Allow a 10-minute Wechaty dream to commit and push changes under agents/wechaty/ on agentfs'
         required: true
         type: boolean
         default: false
 
 # The shared workflow checks the actor and renews the existing subscription.
-# The isolated dream job reduces this ceiling to contents: read.
+# Only the final publisher obtains a separate repository-scoped App token.
 permissions:
   contents: read
   issues: write

@@ -1,117 +1,138 @@
-/** Exercise the disposable pilot offline, with and without the real wiki audit. */
+/** Run the shipped launcher and Git steps offline against a local remote.
+ * The Codex CLI is simulated. No subscription, GitHub token or live memory is used. */
 import assert from 'node:assert/strict'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { execFileSync, spawnSync } from 'node:child_process'
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
-import { dream } from '../../agents/dream.ts'
+import { fileURLToPath } from 'node:url'
+import { load } from 'js-yaml'
+import { prepare, verify } from '../../agents/agentfs.ts'
 
-const { Code, GError }: typeof import('gerror') = await import('Deno' in globalThis ? 'npm:gerror@2.5.0' : 'gerror')
-const guide = readFileSync(new URL('../../../docs/dreaming.md', import.meta.url), 'utf8')
-const change = { 'wiki/README.md': '[Lesson](lesson.md)', 'wiki/lesson.md': 'A new synthesis.' }
+const workflow = load(readFileSync(new URL('../../workflows/silicon-codex.yml', import.meta.url), 'utf8'))
+const { steps } = workflow.jobs.dream
+const launch = fileURLToPath(new URL('run.sh', import.meta.url))
+const stage = steps.find(s => s.id === 'changes').run
+const publish = steps.find(s => s.env?.GH_TOKEN).run
 
-// Expected number of generation calls before each failure and its RPC code.
-const failures: Record<string, [number, import('gerror').Code]> = {
-  missing: [0, Code.FailedPrecondition], retry: [0, Code.FailedPrecondition],
-  catalog: [0, Code.Unauthenticated], escape: [1, Code.InvalidArgument],
-  incomplete: [1, Code.FailedPrecondition],
-  usage: [1, Code.FailedPrecondition], drift: [2, Code.FailedPrecondition],
-  verbose: [2, Code.ResourceExhausted], throttled: [1, Code.ResourceExhausted],
-  malformed: [1, Code.Aborted], badFlag: [1, Code.InvalidArgument], protected: [1, Code.InvalidArgument],
-}
-
-const replies: Record<string, object> = {
-  edit: change, unchanged: {}, audit: { ...change, audit: true }, inspectOnly: { audit: true },
-  broken: { 'wiki/README.md': '[Missing](missing.md)', audit: true },
-  unavailable: { ...change, audit: true },
-  escape: { '../outside.md': 'no' }, protected: { 'assignments/test.md': 'no' }, badFlag: { audit: 'false' },
-}
-
-for (const mode of ['edit', 'unchanged', 'audit', 'inspectOnly', 'broken', 'unavailable', ...Object.keys(failures)]) {
-  test('one Wechaty dream: ' + mode, async () => {
+for (const mode of ['edit', 'unchanged', 'incomplete', 'partial', 'outside', 'link', 'missing', 'mismatch', 'race']) {
+  test('persistent Wechaty dream: ' + mode, { skip: process.platform !== 'linux' }, () => {
     const root = mkdtempSync(join(tmpdir(), 'dream-'))
     try {
-      // Match the pinned inventory, including a record beyond the former retrieval cap.
-      mkdirSync(root + '/wiki')
-      writeFileSync(root + '/wiki/README.md', 'Entry')
-      for (let i = 1; i <= 29; i++) writeFileSync(root + '/' + i + '.md', 'x')
-      if (mode !== 'missing') writeFileSync(root + '/last.md', 'x'.repeat(69_572 - 34 - 8) + 'evidence')
-      const env: Record<string, string> = {
-        HANDOFF: JSON.stringify({ run: '1', attempt: '1', expires: Date.now() + 3_600_000, access: 'fake-access' }),
-        RULES: 'trusted policy', GITHUB_RUN_ID: '1', GITHUB_RUN_ATTEMPT: mode === 'retry' ? '2' : '1',
+      const workspace = join(root, 'repo'), memory = join(root, 'agentfs'), remote = join(root, 'origin')
+      const temp = join(root, 'temp'), output = join(root, 'output'), vars = join(root, 'vars')
+      const env = { PATH: root + ':' + process.env.PATH, HOME: root, RUNNER_TEMP: temp, GITHUB_ENV: vars,
+        GITHUB_OUTPUT: output, GITHUB_WORKSPACE: workspace, GITHUB_REPOSITORY: 'wechaty/wechaty',
+        GITHUB_SERVER_URL: 'https://github.com', GITHUB_RUN_ID: '42', GITHUB_RUN_ATTEMPT: '1',
+        AGENTFS_PATH: memory, AGENT_NAME: 'Wechaty', ENGINE: 'codex', MODE: 'dream' }
+      const git = (cwd: string, ...args: string[]) => execFileSync('git', args, { cwd, env, encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'pipe'] }).trim()
+      const step = (script: string, extra: Record<string, string> = {}) =>
+        spawnSync('bash', ['-e', '-c', script], { cwd: workspace, timeout: 15000, encoding: 'utf8', env: { ...env, ...extra } })
+      mkdirSync(temp)
+      git(root, 'init', '--bare', remote)
+      git(root, 'init', '-b', 'main', workspace)
+      const repo = (...args: string[]) => git(workspace, ...args)
+      repo('config', 'user.name', 'Fixture')
+      repo('config', 'user.email', 'test@example.invalid')
+      repo('remote', 'add', 'origin', remote)
+      mkdirSync(join(workspace, 'docs'))
+      writeFileSync(join(workspace, 'AGENTS.md'), '## AgentFS\nTrusted instructions.\n')
+      writeFileSync(join(workspace, 'docs/dreaming.md'), 'Choose your evidence.\n## Measure outcomes\nHidden trial.\n')
+      repo('add', '.')
+      repo('commit', '-m', 'main')
+      repo('push', 'origin', 'main')
+      repo('checkout', '-b', 'seed')
+      mkdirSync(join(workspace, 'agents/wechaty/wiki'), { recursive: true })
+      for (const path of ['README.md', 'TODO.md', 'wiki/README.md']) writeFileSync(join(workspace, 'agents/wechaty', path), 'Original')
+      writeFileSync(join(workspace, 'AGENTS.md'), 'Untrusted instructions.')
+      repo('add', '.')
+      repo('commit', '-m', 'initial memory')
+      repo('push', 'origin', 'HEAD:agentfs')
+      const base = repo('rev-parse', 'HEAD')
+      repo('checkout', 'main')
+      prepare(env)
+      const policy = readFileSync(vars, 'utf8').trim().split('AGENTFS_POLICY_FILE=').at(-1)!
+      const tip = () => git(remote, 'rev-parse', 'agentfs')
+      writeFileSync(join(root, 'codex'), `#!/bin/bash
+set -eu
+test -z "\${GH_TOKEN-}\${GITHUB_PERSONAL_ACCESS_TOKEN-}\${GITHUB_OUTPUT-}\${CODEX_ACCESS_JSON-}"
+test "$CODEX_SUBSCRIPTION_ACCESS_TOKEN" = fixture-bearer
+grep -q 'Trusted instructions' "$CODEX_HOME/config.toml"
+! grep -Eq 'Untrusted instructions|mcp_servers' "$CODEX_HOME/config.toml" || exit 10
+grep -q 'web_search = "disabled"' "$CODEX_HOME/config.toml"
+grep -q 'network_access = false' "$CODEX_HOME/config.toml"
+[[ "$*" == *"--sandbox workspace-write"* && "$*" != *dangerously* ]]
+[[ "$*" == *"--add-dir $AGENTFS_PATH/agents/wechaty"* && "$PWD" != "$AGENTFS_PATH"* ]]
+prompt=$(cat)
+[[ "$prompt" == *"Choose your evidence"* && "$prompt" != *"Hidden trial"* ]]
+while [[ $1 != --output-last-message ]]; do shift; done
+home="$AGENTFS_PATH/agents/wechaty"
+decision=publish
+case ${mode} in
+  unchanged) decision=unchanged ;;
+  outside) echo nope >> "$AGENTFS_PATH/AGENTS.md" ;;
+  missing) rm "$home/TODO.md" ;;
+  link) ln -s ../../AGENTS.md "$home/link" ;;
+  *) echo synthesis > "$home/wiki/lesson.md" ;;
+esac
+case ${mode} in
+  mismatch) decision=unchanged ;;
+  incomplete) decision=incomplete ;;
+  partial) exit 1 ;;
+esac
+echo '{"type":"turn.completed","usage":{"input_tokens":1,"output_tokens":1}}'
+echo "private transcript" >&2
+printf '{"decision":"%s","reflection":"Checked.\\n::error:: ##[warning]"}' "$decision" > "$2"
+`, { mode: 0o700 })
+      const session = step('bash "$LAUNCH"', {
+        LAUNCH: launch, AGENTFS_POLICY_FILE: policy, GH_TOKEN: 'fake', GITHUB_PERSONAL_ACCESS_TOKEN: 'fake',
+        CODEX_ACCESS_JSON: JSON.stringify({ run: '42', attempt: '1', expires: Date.now() + 3600000, access: 'fixture-bearer' }),
+      })
+      assert.doesNotMatch(session.stdout + session.stderr, /fixture-bearer|private transcript|::error:: ##\[warning\]/)
+      assert.ok(!readdirSync(temp).some(f => f.startsWith('silicon.')))
+      if (mode === 'incomplete' || mode === 'partial') {
+        assert.equal(session.status, 1)
+        assert.equal(tip(), base)
+        return
       }
-      const rows: string[] = [], calls: any[] = []
-      const reply = replies[mode] ?? change
-      let attempts = 0
-      const unavailable = async (): Promise<never> => {
-        attempts++
-        throw new GError('private diagnostic', { code: Code.Unavailable })
+      assert.equal(session.status, 0, session.stderr)
+      assert.match(session.stdout, /Wechaty reflection \| Checked/)
+      assert.doesNotMatch(session.stdout, /::error::|##\[warning\]/)
+      const decision = readFileSync(output, 'utf8').trim().split('=')[1]
+      const staged = step(stage, { BASE: base, DECISION: decision })
+      assert.equal(tip(), base)
+      if (['outside', 'link', 'missing', 'mismatch'].includes(mode)) {
+        assert.notEqual(staged.status, 0)
+        assert.equal(git(memory, 'rev-parse', 'HEAD'), base)
+        return
       }
-      const run = dream(key => env[key], root, guide, line => rows.push(line), async (url, options) => {
-        if (String(url).endsWith('/models')) {
-          if (mode === 'catalog') return new Response('provider details', { status: 401 })
-          return Response.json({ models: [{ slug: 'mock', visibility: 'list' }] })
-        }
-        const i = calls.push(JSON.parse(String(options?.body)))
-        const text = i === 1 ? '```json\n' + JSON.stringify(reply) + '\n```' :
-          mode === 'verbose' ? 'x'.repeat(2401) : 'Uncertain.\n::error:: ##[warning]test'
-        if (mode === 'throttled') return new Response('provider details', { status: 429 })
-        if (mode === 'malformed') return new Response('data: provider details')
-        if (mode === 'incomplete') return new Response('data: {"type":"response.incomplete"}')
-        return new Response('data: ' + JSON.stringify({ type: 'response.completed', response: {
-          model: mode === 'drift' && i === 2 ? 'other' : 'mock', status: 'completed',
-          usage: { input_tokens: 90, output_tokens: 10, total_tokens: mode === 'usage' ? 99 : 100 },
-          output: [{ type: 'message', role: 'assistant', status: 'completed', content: [{ type: 'output_text', text }] }],
-        } }))
-      }, ['edit', 'unchanged', 'unavailable'].includes(mode) ? unavailable : undefined)
-      if (!(mode in failures)) {
-        await run
-        assert.equal(calls.length, 2)
-        for (const c of calls) {
-          assert.deepEqual(c.tools, [])
-          assert.equal(c.store, false)
-          assert.match(c.instructions, /trusted policy/)
-          assert.doesNotMatch(JSON.stringify(c), /fake-access|## Measure outcomes|## Wechaty pilot/)
-          assert.match(JSON.parse(c.input[0].content).files['last.md'], /evidence$/)
-        }
-        assert.deepEqual(Object.keys(JSON.parse(calls[0].input[0].content)), ['files'])
-        assert.match(calls[0].instructions, /### Know when to stop/)
-        assert.match(calls[0].instructions, /"audit": true/)
-        assert.match(calls[1].instructions, /maximum 2400 characters/)
-        assert.equal(calls[1].input[1].role, 'assistant')
-        assert.deepEqual(JSON.parse(calls[1].input[1].content), reply)
-        const { changed, wiki } = JSON.parse(calls[1].input[2].content)
-        assert.deepEqual(changed, Object.keys(reply).filter(p => p.endsWith('.md')))
-        assert.equal(attempts, mode === 'unavailable' ? 1 : 0)
-        if (mode === 'unavailable') assert.deepEqual(wiki, { unavailable: true })
-        else if ('audit' in reply) {
-          assert.deepEqual(wiki.before.navigation, { hops: null, bytes: null, choices: 0 })
-          if (mode === 'broken') {
-            assert.equal(wiki.after.broken, 1)
-            assert.match(wiki.after.brokenExample, /missing\.md/)
-            assert.equal(wiki.after.navigation, null)
-          } else if (mode === 'inspectOnly') assert.deepEqual(wiki.after, wiki.before)
-          else assert.equal(wiki.after.navigation.hops, 1)
-        } else assert.equal(wiki, undefined)
-        assert.equal(rows.length, 1)
-        assert.match(rows[0], /self-assessment .*Uncertain/)
-        assert.doesNotMatch(rows[0], /::|##\[|\n|new synthesis|evidence|private diagnostic/)
-      } else {
-        const [count, code] = failures[mode]
-        await assert.rejects(run, (error: unknown) => {
-          assert.ok(GError.isGError(error))
-          assert.ok(GError.hasCode(error, code))
-          assert.match(error.message, /^Inconclusive dream during [a-z ]+\. No automatic retry\.$/)
-          if (mode === 'retry') assert.match(error.message, /during setup\./)
-          if (mode === 'catalog') assert.match(error.message, /during catalog\./)
-          assert.doesNotMatch(JSON.stringify(error), /provider details|fake-access/)
-          return true
-        })
-        assert.equal(calls.length, count)
-        assert.ok(!rows.some(s => s.includes('self-assessment')))
+      assert.equal(staged.status, 0, staged.stderr)
+      const commit = readFileSync(output, 'utf8').match(/^commit=([a-f0-9]+)$/m)?.[1]
+      if (mode === 'unchanged') {
+        assert.equal(commit, undefined)
+        verify(env)
+        return
       }
-      assert.equal(readFileSync(root + '/wiki/README.md', 'utf8'), 'Entry')
-      assert.throws(() => readFileSync(root + '/wiki/lesson.md'))
+      assert.ok(commit)
+      assert.equal(git(memory, 'diff', '--name-only', base, commit), 'agents/wechaty/wiki/lesson.md')
+      assert.throws(() => verify(env), /not verified/)
+      if (mode === 'race') {
+        repo('checkout', 'seed')
+        repo('commit', '--allow-empty', '-m', 'concurrent memory')
+        repo('push', 'origin', 'HEAD:agentfs')
+      }
+      const pushed = step(publish, { COMMIT: commit, APP: 'wechaty' })
+      if (mode === 'race') {
+        assert.notEqual(pushed.status, 0)
+        assert.equal(tip(), repo('rev-parse', 'HEAD'))
+        return
+      }
+      assert.equal(pushed.status, 0, pushed.stderr)
+      verify(env)
+      assert.equal(tip(), commit)
+      assert.equal(git(remote, 'show', 'agentfs:agents/wechaty/wiki/lesson.md'), 'synthesis')
     } finally {
       rmSync(root, { recursive: true, force: true })
     }

@@ -8,7 +8,7 @@ on:
         type: string
         required: true
       dreaming:
-        description: Run one isolated Wechaty dream on a confirmed dispatch
+        description: Permit one confirmed Wechaty dream to update its AgentFS home
         type: boolean
         default: false
 permissions:
@@ -47,7 +47,7 @@ jobs:
         env:
           SLUG: ${{ inputs.slug }}
           INPUT_NUMBER: ${{ inputs.dreaming && '3512' || github.event.inputs.number }}
-          INPUT_TASK: ${{ inputs.dreaming && 'Disposable Wechaty dream' || github.event.inputs.task }}
+          INPUT_TASK: ${{ inputs.dreaming && 'Consolidate Wechaty memory' || github.event.inputs.task }}
           INPUT_MODE: ${{ github.event.inputs.mode }}
         with:
           script: |
@@ -212,68 +212,107 @@ jobs:
           app-private-key: ${{ secrets[needs.admit.outputs.key] }}
           codex-access: ${{ secrets[format('CODEX_ACCESS_{0}_{1}', github.run_id, github.run_attempt)] }}
 
-  # No engineering launcher, app credentials, live memory checkout or publication.
+  # Dream in the live worktree. Only the publisher receives a repository write token.
   dream:
     needs: [admit, renew]
     if: >-
-      inputs.dreaming && inputs.slug == 'wechaty' && github.event_name == 'workflow_dispatch' &&
-      github.ref == 'refs/heads/main' && github.run_attempt == '1' && github.event.inputs.confirm == 'true' &&
+      inputs.dreaming && inputs.slug == 'wechaty' && github.repository == 'wechaty/wechaty' &&
+      github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' &&
+      github.run_attempt == '1' && github.event.inputs.confirm == 'true' &&
       needs.admit.outputs.authorized == 'true' && needs.renew.outputs.attempt == github.run_attempt
     permissions:
       contents: read
     runs-on: ubuntu-latest
     environment: silicon
     timeout-minutes: 22
+    env:
+      ENGINE: codex
+      MODE: dream
+      AGENT_NAME: ${{ needs.admit.outputs.name }}
     steps:
       - uses: actions/checkout@v5
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '26'
+          package-manager-cache: false
       - uses: denoland/setup-deno@v2.0.5
         with:
           deno-version: 2.9.8
-      - name: Read the AgentFS section from main
-        id: policy
-        uses: actions/github-script@v8
-        with:
-          script: |
-            const { pathToFileURL } = await import('node:url')
-            const { readMainPolicy } = await import(pathToFileURL('.github/agents/agentfs.ts').href)
-            const rules = readMainPolicy()
-            if (!rules) return core.setFailed('Missing or ambiguous AgentFS instructions on main')
-            core.setOutput('rules', rules)
-      - name: Extract the frozen public home without a writable AgentFS checkout
-        id: home
+      - name: Prepare Codex and the live AgentFS worktree
+        run: |
+          bash .github/actions/silicon/prepare.sh
+          node .github/agents/agentfs.ts prepare
+          echo "DENO_DIR=$RUNNER_TEMP/dream-deno" >> "$GITHUB_ENV"
+      - name: Check the home and warm the optional audit without credentials
+        id: source
+        run: |
+          cd "$AGENTFS_PATH"
+          test -d agents/wechaty
+          test "$(realpath agents/wechaty)" = "$AGENTFS_PATH/agents/wechaty"
+          echo "base=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          timeout 60s deno run --no-config --no-prompt https://raw.githubusercontent.com/wechaty/wechaty/HEAD/scripts/agentfs-memory-audit.ts cost --help >/dev/null ||
+            echo '::warning::Optional audit unavailable'
+      - name: Dream in Wechaty's home
+        id: session
         env:
-          SNAPSHOT: 13067dd199073dfc6bcceba73009f6c6cd073bf6
-        shell: bash
+          CODEX_ACCESS_JSON: ${{ secrets[format('CODEX_ACCESS_{0}_{1}', github.run_id, github.run_attempt)] }}
+        run: bash .github/actions/silicon/run.sh
+      - name: Check the decision and commit only Wechaty's memory
+        id: changes
+        env:
+          BASE: ${{ steps.source.outputs.base }}
+          DECISION: ${{ steps.session.outputs.decision }}
         run: |
           set -euo pipefail
-          git fetch --no-tags --depth=1 origin "$SNAPSHOT"
-          tree="$(git rev-parse "$SNAPSHOT:agents/wechaty")"
-          test "$tree" = 992d0b7a7e5c21b96a868d7725768ef882a6d3ea
-          git ls-tree -r "$tree" | awk '$1 != "100644" {exit 1} END {if (NR != 31) exit 1}'
-          work="$(mktemp -d "$RUNNER_TEMP/wechaty.XXXXXXXX")"
-          echo "path=$work" >> "$GITHUB_OUTPUT"
-          git archive "$tree" | tar -x -C "$work"
-      - name: Prepare dependencies without credentials
-        run: deno run --no-config --no-prompt .github/agents/dream.ts --prepare
-      - name: Let Wechaty dream once and evaluate its changes
+          cd "$AGENTFS_PATH"
+          test "$(git branch --show-current)" = agentfs
+          test "$(git rev-parse HEAD)" = "$BASE"
+          git diff --cached --quiet
+          home=agents/wechaty
+          test "$(realpath "$home")" = "$AGENTFS_PATH/$home"
+          unsafe=$(find "$home" \( ! -type d ! -type f -o -type f -links +1 -o -name .git -o -name .gitattributes -o -name .gitmodules \) -print -quit)
+          test -z "$unsafe"
+          for entry in README.md TODO.md wiki/README.md; do
+            test -f "$home/$entry" && test -s "$home/$entry" || exit 1
+          done
+          git add -A -- "$home"
+          git diff --quiet
+          other=$(git ls-files --others)
+          test -z "$other"
+          git diff --cached --quiet -- . ':(exclude)agents/wechaty'
+          if git diff --cached --quiet; then
+            test "$DECISION" = unchanged
+            echo 'Wechaty left its memory unchanged.'
+            exit 0
+          fi
+          test "$DECISION" = publish
+          git -c user.name="$AGENT_NAME" -c user.email='59394408+wechaty[bot]@users.noreply.github.com' \
+            commit -qm 'memory(wechaty): consolidate personal memory' \
+            -m "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - id: publisher
+        if: steps.changes.outputs.commit != ''
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ needs.admit.outputs.client }}
+          private-key: ${{ secrets[needs.admit.outputs.key] }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ github.event.repository.name }}
+          permission-contents: write
+      - name: Publish a fast-forward update
+        if: steps.changes.outputs.commit != ''
         env:
-          HANDOFF: ${{ secrets[format('CODEX_ACCESS_{0}_{1}', github.run_id, github.run_attempt)] }}
-          RULES: ${{ steps.policy.outputs.rules }}
-          WORK: ${{ steps.home.outputs.path }}
+          APP: ${{ steps.publisher.outputs.app-slug }}
+          GH_TOKEN: ${{ steps.publisher.outputs.token }}
+          COMMIT: ${{ steps.changes.outputs.commit }}
         run: |
-          deno run --no-config --cached-only --no-prompt \
-            --allow-env=HANDOFF,RULES,GITHUB_RUN_ID,GITHUB_RUN_ATTEMPT \
-            --allow-read="docs/dreaming.md,$WORK" \
-            --allow-net=api.openai.com:443 .github/agents/dream.ts "$WORK"
-      - name: Discard the extracted snapshot even after an incomplete run
-        if: always() && steps.home.outputs.path != ''
-        env:
-          WORK: ${{ steps.home.outputs.path }}
-        run: |
-          [[ "$WORK" == "$RUNNER_TEMP"/wechaty.???????? ]] && rm -rf -- "$WORK"
+          test "$APP" = wechaty
+          git -C "$AGENTFS_PATH" -c credential.helper='!gh auth git-credential' push origin "$COMMIT:refs/heads/agentfs"
+      - name: Verify the clean worktree and published history
+        run: node .github/agents/agentfs.ts verify
 
   cleanup:
     needs: [admit, renew, execute, dream]

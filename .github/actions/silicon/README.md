@@ -210,14 +210,16 @@ See [Huan rollout](https://github.com/wechaty/wechaty/issues/3281),
 
 ## AgentFS launch policy
 
-After authorization, preparation requires the reviewed regular Git blob for
-`agentfs:AGENTS.md`. It captures those bytes under runner temp and records
-the object ID. Claude appends the file to its system prompt. Codex receives
-developer instructions. Muse and Antigravity receive the text ahead of the
-assignment in their prompt, with no claim of system precedence. Permissions
-remain independent of model behavior.
+Preparation checks out the current `agentfs` worktree and reads the AgentFS
+section of the regular `AGENTS.md` blob on `main`. Memory is evidence.
+Claude appends the section to its system prompt. Codex receives developer
+instructions. Muse and Antigravity receive the text ahead of the assignment.
 
-Land the matching memory document before enabling the pin. To rotate it,
-drain launches, review the memory revision and its blob ID together, update
-both branches and smoke-test each engine before resuming. During a mismatch
-setup fails closed. Restore the prior matching pair to roll back.
+The [manual Wechaty dream](../../../docs/dreaming.md#wechaty-pilot) shares
+subscription renewal, worktree setup and remote verification with engineering.
+It starts Codex in an empty scratch directory. Only `agents/wechaty/` is
+added as a writable memory root. Shell networking, search, additional agents
+and GitHub tools are disabled. After a complete session and a scoped commit,
+the workflow obtains a repository-only App token with Contents write for
+the push. GitHub scopes the token to a repository. The sandbox and Git
+checks enforce the narrower path boundary.
