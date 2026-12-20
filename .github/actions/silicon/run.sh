@@ -170,6 +170,7 @@ TOML
         test ! -r "/proc/$2/environ"
         test -r "$3/agents/wechaty/README.md"
         git -C "$3" rev-parse --verify HEAD >/dev/null
+        test -w "$3"
         test -w "$3/agents/wechaty"
         test -w "$(git -C "$3" rev-parse --absolute-git-dir)"
         test -w "$GITHUB_WORKSPACE/.git"
