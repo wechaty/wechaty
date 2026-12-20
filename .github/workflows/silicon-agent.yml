@@ -14,7 +14,7 @@ jobs:
   codex:
     if: inputs.engine == 'codex'
     permissions: { contents: read, issues: write, discussions: write, pull-requests: write }
-    uses: ./.github/workflows/silicon-codex.yml
+    uses: ./.github/workflows/engine-codex.yml
     with:
       slug: ${{ inputs.slug }}
       dreaming: ${{ inputs.dreaming }}
