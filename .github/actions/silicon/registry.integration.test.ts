@@ -513,10 +513,10 @@ test('manual Discussion acknowledgment and failures stay on the authorized threa
   assert.deepEqual(events, [['eyes', 'DC_source'], reply, ['remove', 'DC_source'], reply, reply])
 })
 
-test('daily and confirmed manual dreams share the Silicon launch without engineering credentials', async () => {
+test('scheduled and confirmed manual dreams share the Silicon launch without engineering credentials', async () => {
   const file = load(read('../../workflows/wechaty-memory.yml'))
   assert.deepEqual(Object.keys(file.on).sort(), ['schedule', 'workflow_dispatch'])
-  assert.deepEqual(file.on.schedule, [{ cron: '0 3 * * *', timezone: 'America/Los_Angeles' }])
+  assert.deepEqual(file.on.schedule, [{ cron: '17 * * * *' }])
   assert.equal(file.on.workflow_dispatch.inputs.confirm.default, false)
   assert.deepEqual(file.jobs.dream.with, { slug: 'wechaty', dreaming: true })
   assert.match(file.jobs.dream.if, /inputs.confirm/)

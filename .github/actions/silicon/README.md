@@ -224,5 +224,5 @@ The Codex profile permits GitHub access and writes to the worktree,
 Git metadata and scratch. A concurrent update can touch any part of
 the tree. GitHub tokens cannot restrict paths or branches. The
 [home and assignment rules](../../../AGENTS.md#dreaming) govern what
-Wechaty may publish. The daily schedule trusts the reviewed caller on
+Wechaty may publish. The schedule trusts the reviewed caller on
 `main`. Manual runs require a repository writer's confirmation.

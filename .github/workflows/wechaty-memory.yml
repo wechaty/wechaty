@@ -1,9 +1,8 @@
-# Wechaty owns publication for daily and writer-confirmed dreams.
+# Wechaty owns publication for scheduled and writer-confirmed dreams.
 name: Wechaty memory dream
 on:
   schedule:
-    - cron: '0 3 * * *'
-      timezone: America/Los_Angeles
+    - cron: '17 * * * *'
   workflow_dispatch:
     inputs:
       confirm:
