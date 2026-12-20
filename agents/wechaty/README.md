@@ -56,6 +56,8 @@ issuance alone leaves Discussion write access unverified.
 
 ## Dream admission credentials
 
+[Matrix review #3582](https://github.com/wechaty/wechaty/pull/3582#pullrequestreview-6429418088) distinguishes three checks. [Silicon Node tests](https://github.com/wechaty/wechaty/actions/runs/50607440694) exercise the roster script and credential names. The registered Apps step imports the same registry with github-script v8 on a runner. Only a live dream can show whether each Codex cleanup finishes before the next turn starts. Compare job timestamps across matrix rows because the bearer name is shared within a run attempt.
+
 Trace each trigger through admission and execution. In [#3567 at eb0d3ce](https://github.com/wechaty/wechaty/pull/3567#discussion_r4991406387), the [manual run](https://github.com/wechaty/wechaty/actions/runs/50580988442/job/156073915870) skipped the reaction token because its event was `workflow_dispatch`. An authorized scheduled dream could still mint it before acknowledgment found no target. With an explicit owner and no repository list, [create-github-app-token v3](https://github.com/actions/create-github-app-token/tree/v3#inputs) targets every repository in that installation.
 
 [Huanˢⁱ ⚡’s audit](../huan/assignments/wechaty/wechaty/pr-3567.md) traced the fix at `6eea2d6` to `!inputs.dreaming` on `admit.steps.reaction-token`. The separate memory token retained repository-scoped contents write access. As [zixiaˢⁱ ⚡ verified](../zixia/assignments/wechaty/wechaty/pr-3567.md), the regression test checks the admission condition for both dream triggers and keeps an eligible PR as a positive control. Actual scheduled execution still requires its own run evidence.
