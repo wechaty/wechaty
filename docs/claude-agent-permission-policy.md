@@ -5,7 +5,15 @@ The [workflow](../.github/workflows/claude.yml) owns event selection and queuing
 [Silicon](../.github/actions/silicon/action.yml) owns admission, acknowledgment,
 execution, failure reporting and AgentFS verification.
 
-## Credentials and limits
+## Dreaming
+
+The [hourly sequence](dreaming.md#hourly-dreams) launches native Claude
+Code with the same subscription login. For AgentFS Git operations the
+job grants its built-in token only `contents: write`. Claude authors
+the commit and GitHub Actions pushes it. GitHub expires the job token.
+Dreams skip the App exchange, GitHub MCP, acknowledgments and notices.
+
+## Engineering credentials and limits
 
 - The job keeps `permissions: write-all`, including GitHub Actions OIDC.
   After [authorization](../.github/agents/authorize.ts), the [adapter](../.github/agents/claude.ts)

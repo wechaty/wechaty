@@ -9,11 +9,7 @@ import { team } from './registry.ts'
 const localPeers = new Map(team
   .map(({ slug, name }) => ['@' + slug, { slug, name }] as const))
 const peerSenders = [
-  { mention: '@huan', login: 'huan[bot]', id: 360579530 },
-  { mention: '@zixia', login: 'zixia[bot]', id: 370614204 },
-  { mention: '@shipfail', login: 'shipfail[bot]', id: 360028649 },
-  { mention: '@wechaty', login: 'wechaty[bot]', id: 59394408 },
-  { mention: '@claude', login: 'claude[bot]', id: 209825114 },
+  ...team.map(({ slug, botId }) => ({ mention: '@' + slug, login: slug + '[bot]', id: botId })),
   { mention: '@cursor', login: 'cursor[bot]', id: 206951365 },
   { mention: '@codex', login: 'chatgpt-codex-connector[bot]', id: 199175422 },
   { mention: '@copilot', login: 'Copilot', id: 198982749 },
@@ -229,19 +225,20 @@ async function authorizeOwnership({ github, context, core, env }) {
 /** Publish execution context only after authorization. GitHub API failures propagate to the workflow. */
 export async function authorize({ github, context, core, env }) {
   const { owner, repo } = context.repo
-  if (context.eventName === 'workflow_run') return normalizeDiscussionRelay({ github, context, core, env })
   const p = context.payload
   const automatic = context.eventName === 'pull_request'
   const eventPR = automatic ? p.pull_request : undefined
   const mention = env.MENTION || '@huan'
   const dream = env.DREAMING === 'true'
   if (dream) {
-    if (env.ENGINE !== 'codex' || mention !== '@wechaty' || owner !== 'wechaty' || repo !== 'wechaty' ||
+    if (!team.some(app => '@' + app.slug === env.MENTION && app.engine === env.ENGINE) ||
+        owner !== 'wechaty' || repo !== 'wechaty' ||
         context.ref !== 'refs/heads/main' || env.GITHUB_RUN_ATTEMPT !== '1') throw new Error('Invalid dream context')
     // The schedule on main authorizes the dream. Manual dispatches still need a writer below.
     if (context.eventName === 'schedule') return publish(core, { mode: 'dream' })
     if (context.eventName !== 'workflow_dispatch' || p.inputs?.confirm !== 'true') throw new Error('Invalid dream dispatch')
   }
+  if (context.eventName === 'workflow_run') return normalizeDiscussionRelay({ github, context, core, env })
   const dispatchDiscussion = !dream && context.eventName === 'workflow_dispatch' && !/^\d+$/.test(env.INPUT_NUMBER)
   const discussion = context.eventName === 'discussion' || context.eventName === 'discussion_comment'
   const source = discussion ? (context.eventName === 'discussion' ? p.discussion : p.comment)

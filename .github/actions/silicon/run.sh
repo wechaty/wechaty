@@ -29,12 +29,16 @@ diagnose() {
 }
 test -s "${AGENTFS_POLICY_FILE:?Missing AgentFS policy from main}"
 dream=false
-if [[ ${ENGINE:-} == codex && ${MODE:-} == dream ]]; then
+if [[ ${MODE:-} == dream ]]; then
   dream=true
-  home="$AGENTFS_PATH/agents/wechaty"
+  home="$AGENTFS_PATH/agents/${AGENT_SLUG:?Missing registered slug}"
   test -d "$home" && test "$(realpath "$home")" = "$home" || exit 1
   mkdir "$private_dir/work"
   cd "$private_dir/work"
+  if [[ $ENGINE == antigravity || $ENGINE == muse ]]; then
+    cat "$AGENTFS_POLICY_FILE"
+    printf '\n'
+  fi
   printf 'You are %s. Dream about your AgentFS home at %s. See %s/docs/dreaming.md for guidance.\n' \
     "$AGENT_NAME" "$home" "$GITHUB_WORKSPACE"
   printf 'Include this run in any memory commit: %s/%s/actions/runs/%s\n' "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID"
@@ -64,21 +68,32 @@ mapfile -t inherited < <(compgen -e)
 export -n "${inherited[@]}"
 export HOME PATH LANG=C.UTF-8 CI=true AGENTFS_PATH GITHUB_WORKSPACE GITHUB_REPOSITORY
 export GH_TOKEN="${GH_TOKEN:?Missing GitHub App token}"
-if [[ $dream == false ]]; then export GITHUB_PERSONAL_ACCESS_TOKEN="$GH_TOKEN"; fi
+if [[ $dream == true ]]; then
+  mkdir -p "$HOME"
+  git config --global user.name "$AGENT_NAME"
+  git config --global user.email "${AGENT_EMAIL:?Missing registered email}"
+  git config --global credential.https://github.com.helper '!gh auth git-credential'
+else
+  export GITHUB_PERSONAL_ACCESS_TOKEN="$GH_TOKEN"
+fi
 
 case "${ENGINE:-antigravity}" in
   claude)
     : "${CLAUDE_CODE_OAUTH_TOKEN:?Missing Claude subscription login}"
     mkdir -p "$HOME"
-    timeout 45s gh api "repos/$GITHUB_REPOSITORY" --jq .full_name >/dev/null
-    timeout 45s gh auth setup-git >/dev/null
-    git config --global user.name "$AGENT_NAME"
-    git config --global user.email '209825114+claude[bot]@users.noreply.github.com'
-    # Docker inherits the App credential by name. Never embed credentials in JSON or argv.
-    jq -n --arg image "${MCP_IMAGE:?Missing MCP image}" '{
-      mcpServers: {github: {command: "docker", args: ["run","-i","--rm",
-        "-e","GITHUB_PERSONAL_ACCESS_TOKEN","-e","GITHUB_TOOLSETS=all","-e","GITHUB_INSIDERS=true",$image]}}
-    }' > "$private_dir/mcp.json"
+    if [[ $dream == true ]]; then
+      printf '%s\n' '{"mcpServers":{}}' > "$private_dir/mcp.json"
+    else
+      timeout 45s gh api "repos/$GITHUB_REPOSITORY" --jq .full_name >/dev/null
+      timeout 45s gh auth setup-git >/dev/null
+      git config --global user.name "$AGENT_NAME"
+      git config --global user.email '209825114+claude[bot]@users.noreply.github.com'
+      # Docker inherits the App credential by name. Never embed credentials in JSON or argv.
+      jq -n --arg image "${MCP_IMAGE:?Missing MCP image}" '{
+        mcpServers: {github: {command: "docker", args: ["run","-i","--rm",
+          "-e","GITHUB_PERSONAL_ACCESS_TOKEN","-e","GITHUB_TOOLSETS=all","-e","GITHUB_INSIDERS=true",$image]}}
+      }' > "$private_dir/mcp.json"
+    fi
     rc=0
     SECONDS=0
     export CLAUDE_CODE_OAUTH_TOKEN CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1
@@ -100,6 +115,7 @@ case "${ENGINE:-antigravity}" in
       echo "::error::Claude execution failed (exit $rc) diagnostic hint: $(diagnose "$rc" "$private_dir/claude.err" "$private_dir/claude.errors")" >&2
       exit "$rc"
     fi
+    if [[ $dream == true ]]; then exit 0; fi
     echo 'Claude process completed. Verify native GitHub publication separately.' >> "$GITHUB_STEP_SUMMARY"
     exit 0
     ;;
@@ -114,18 +130,20 @@ case "${ENGINE:-antigravity}" in
       echo '::error::Invalid Muse login JSON or provider origin' >&2
       exit 1
     fi
-    timeout 45s gh api "repos/$GITHUB_REPOSITORY" --jq .full_name >/dev/null 2>&1
-    timeout 45s gh auth setup-git >/dev/null 2>&1
-    # Pass the literal reference for expansion at MCP startup.
-    # shellcheck disable=SC2016
-    timeout --kill-after=15s 45s muse mcp add github --user \
-      -e 'GITHUB_PERSONAL_ACCESS_TOKEN=${GITHUB_PERSONAL_ACCESS_TOKEN}' -- docker run -i --rm \
-      -e GITHUB_PERSONAL_ACCESS_TOKEN -e GITHUB_TOOLSETS=all -e GITHUB_INSIDERS=true \
-      "$MCP_IMAGE" >/dev/null 2>&1 || {
-        rc=$?
-        echo "::error::Muse MCP setup failed (exit $rc)" >&2
-        exit "$rc"
-      }
+    if [[ $dream == false ]]; then
+      timeout 45s gh api "repos/$GITHUB_REPOSITORY" --jq .full_name >/dev/null 2>&1
+      timeout 45s gh auth setup-git >/dev/null 2>&1
+      # Pass the literal reference for expansion at MCP startup.
+      # shellcheck disable=SC2016
+      timeout --kill-after=15s 45s muse mcp add github --user \
+        -e 'GITHUB_PERSONAL_ACCESS_TOKEN=${GITHUB_PERSONAL_ACCESS_TOKEN}' -- docker run -i --rm \
+        -e GITHUB_PERSONAL_ACCESS_TOKEN -e GITHUB_TOOLSETS=all -e GITHUB_INSIDERS=true \
+        "$MCP_IMAGE" >/dev/null 2>&1 || {
+          rc=$?
+          echo "::error::Muse MCP setup failed (exit $rc)" >&2
+          exit "$rc"
+        }
+    fi
     rc=0
     SECONDS=0
     timeout --kill-after=15s 40m muse exec --provider meta --contributor-mode off \
@@ -137,6 +155,7 @@ case "${ENGINE:-antigravity}" in
       echo "::error::Muse execution failed (exit $rc) diagnostic hint: $(diagnose "$rc" "$private_dir/muse.err")" >&2
       exit "$rc"
     fi
+    if [[ $dream == true ]]; then exit 0; fi
     echo 'Muse process completed. Verify native GitHub publication separately.' >> "$GITHUB_STEP_SUMMARY"
     exit 0
     ;;
@@ -176,10 +195,6 @@ TOML
     export CODEX_HOME="$codex_home"
     mkdir -p "$HOME"
     if [[ $dream == true ]]; then
-      # Reconciliation can bring in peer changes anywhere in the linked worktree.
-      git config --global user.name "$AGENT_NAME"
-      git config --global user.email '59394408+wechaty[bot]@users.noreply.github.com'
-      git config --global credential.https://github.com.helper '!gh auth git-credential'
       # Git locks packed-refs in the common directory. Keep configuration and hooks read-only.
       cat >> "$codex_home/config.toml" <<TOML
 [features]
@@ -210,15 +225,15 @@ TOML
       timeout 30s codex sandbox --permission-profile dream -- sh -ec '
         test ! -r "$1/prompt.md"
         test ! -r "/proc/$2/environ"
-        test -r "$3/agents/wechaty/README.md"
+        test -r "$4/README.md"
         git -C "$3" rev-parse --verify HEAD >/dev/null
         test -w "$3"
-        test -w "$3/agents/wechaty"
+        test -w "$4"
         test -w "$(git -C "$3" rev-parse --absolute-git-dir)"
         test -w "$GITHUB_WORKSPACE/.git"
         test ! -w "$GITHUB_WORKSPACE/.git/config"
         test ! -w "$GITHUB_WORKSPACE/.git/hooks"
-      ' probe "$private_dir" "$$" "$AGENTFS_PATH" || { echo '::error::Dream sandbox check failed' >&2; exit 1; }
+      ' probe "$private_dir" "$$" "$AGENTFS_PATH" "$home" || { echo '::error::Dream sandbox check failed' >&2; exit 1; }
       flags=(--strict-config --skip-git-repo-check -c 'default_permissions="dream"'
         -c 'approval_policy="never"' -c project_doc_max_bytes=0)
     else
@@ -275,12 +290,14 @@ mkdir -p "$session_dir"
 jq -e '(.token.refresh_token|type=="string") and (.auth_method|type=="string")' <<<"$ANTIGRAVITY_AUTH_JSON" >/dev/null
 printf '%s' "$ANTIGRAVITY_AUTH_JSON" > "$session_dir/antigravity-oauth-token"
 unset ANTIGRAVITY_AUTH_JSON
-timeout 30s agy mcp add github -- docker run -i --rm \
-  -e GITHUB_PERSONAL_ACCESS_TOKEN -e GITHUB_TOOLSETS=all -e GITHUB_INSIDERS=true \
-  "$MCP_IMAGE" > "$private_dir/mcp.log" 2>&1
-timeout 30s gh api "repos/$GITHUB_REPOSITORY" --jq .full_name >/dev/null
-# Keep gh git configuration inside the isolated HOME.
-timeout 30s gh auth setup-git
+if [[ $dream == false ]]; then
+  timeout 30s agy mcp add github -- docker run -i --rm \
+    -e GITHUB_PERSONAL_ACCESS_TOKEN -e GITHUB_TOOLSETS=all -e GITHUB_INSIDERS=true \
+    "$MCP_IMAGE" > "$private_dir/mcp.log" 2>&1
+  timeout 30s gh api "repos/$GITHUB_REPOSITORY" --jq .full_name >/dev/null
+  # Keep gh git configuration inside the isolated HOME.
+  timeout 30s gh auth setup-git
+fi
 echo 'Starting Antigravity task.'
 rc=0
 SECONDS=0
@@ -293,6 +310,7 @@ jq -Rrc 'fromjson? | select(.event=="init" or .event=="result") | if .event=="in
 jq -Rnrc '[inputs | fromjson? | .event | select(type=="string")] | {native_events:length,init_events:map(select(.=="init"))|length,result_events:map(select(.=="result"))|length,other_events:map(select(.!="init" and .!="result"))|length}' < "$private_dir/agent.out" || echo '::warning::Native event counts unavailable.'
 echo "Antigravity process exit: $rc"
 if [[ "$rc" == 0 ]]; then
+  if [[ $dream == true ]]; then exit 0; fi
   echo 'Agent process completed. Inspect native GitHub activity for engineering results.' >> "$GITHUB_STEP_SUMMARY"
 else
   # Never classify text in normal agent messages, which can quote unrelated errors.

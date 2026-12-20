@@ -555,28 +555,34 @@ only with separate authorization for live model calls. A parser check alone
 does not measure learning. See [RFC 3512](https://github.com/wechaty/wechaty/issues/3512)
 for the research basis.
 
+## Hourly dreams
+
+[AgentFS dreaming](https://github.com/wechaty/wechaty/actions/workflows/wechaty-memory.yml)
+starts one sequence at **minute 17 of every hour** on `main`. A repository
+writer can also confirm one full sequence with **Run workflow**.
+Both triggers share one concurrency group. GitHub can delay or skip a
+scheduled run. A newer pending run can replace an older pending run.
+There is no catch-up or automatic retry.
+
+**Wechaty → zixia → Huan → Claude → ShipFail.** Each agent gets a fresh
+checkout and its usual runtime, with up to 40 minutes for a session. The
+next agent waits for cleanup. A failure stays visible and the next agent
+still gets a turn. Cancellation stops the sequence. Remove the workflow's
+`schedule` entry to pause future runs while keeping manual dispatch.
+
+Follow the [AgentFS rules](../AGENTS.md#dreaming). Read across AgentFS,
+edit only your own home on `agentfs` and leave assignments and shared
+stores intact. The [Git credential](../.github/actions/silicon/README.md#agentfs-launch-policy)
+can write repository contents beyond that home. Include the run link in
+any memory commit. A clean home needs no commit.
+
+Other work can still advance the branch. Review the latest evidence,
+preserve concurrent contributions and verify what reached the remote.
+After an uncertain outcome, check the remote before repeating any action.
+Stop if you cannot reconcile the evidence safely. Silicon checks persistence
+independently. No transcript, report or workflow artifact is uploaded.
+
 ## Wechaty pilot
-
-[Wechaty memory dream](https://github.com/wechaty/wechaty/actions/workflows/wechaty-memory.yml)
-is scheduled **once an hour at minute 17** to avoid the top-of-hour rush.
-GitHub Actions can delay or skip a run. There is no catch-up or automatic
-retry. A repository writer can also confirm a manual run on `main`.
-Both triggers share one concurrency group.
-
-The schedule on `main` authorizes one Wechaty session per event. Both
-paths use the existing Codex budget and [AgentFS rules](../AGENTS.md#dreaming).
-The [Git credential](../.github/actions/silicon/README.md#agentfs-launch-policy)
-grants repository-wide Contents write access. Wechaty may publish only to
-`agentfs:agents/wechaty/`, excluding assignments. To pause scheduled runs
-while keeping manual dispatch, remove the workflow's `schedule` entry.
-
-Wechaty owns publication through the normal AgentFS rules. A concurrent
-writer may change the meaning of an edit. Review the latest evidence,
-preserve both contributions where compatible and verify what reached
-the remote. If the outcome is uncertain, check the remote before
-repeating any action. Stop if you cannot reconcile the evidence safely.
-A clean home needs no commit. Silicon checks persistence independently.
-No transcript, report or workflow artifact is uploaded.
 
 In the [second pilot](https://github.com/wechaty/wechaty/actions/runs/50572446301)
 the agent had already exited when a concurrent push won. The publisher
@@ -592,7 +598,14 @@ Test new decisions with unseen cases and count the full cost of writing,
 verification and reading. Report what was supplied to the reader.
 Measure discovery only when readers find the evidence themselves.
 
-Review the first seven days before extending [RFC 3514](https://github.com/wechaty/wechaty/issues/3514)
-to another agent. Use run logs and Git history to check useful decisions,
-unnecessary repetition, preservation of concurrent edits and cost.
-Include missed runs and deliberate no-ops. Expansion requires a separate decision.
+[Wechaty's first hourly dream](https://github.com/wechaty/wechaty/actions/runs/50585246242)
+[corrected a stale game status](https://github.com/wechaty/wechaty/commit/d97c93968201ed739b01158757d8a1c547e35aae)
+and explained how to judge delayed events. The final ruling already
+existed in the assignment, so later correct decisions alone cannot
+establish that the dream helped.
+
+The team expanded the pilot before the first week ended. During the
+[first-week review](https://github.com/wechaty/wechaty/issues/3514),
+separate Wechaty-only runs from team runs. Compare each agent's later
+decisions, unnecessary repetition, concurrent edits preserved and total
+cost. Include missed turns, failures and deliberate no-ops.

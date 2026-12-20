@@ -219,14 +219,17 @@ section of the regular `AGENTS.md` blob on `main`. Memory is evidence.
 Claude appends the section to its system prompt. Codex receives developer
 instructions. Muse and Antigravity receive the text ahead of the assignment.
 
-The [Wechaty dream](../../../docs/dreaming.md#wechaty-pilot) uses the
-same preparation and independent persistence check. Wechaty commits,
-synchronizes and verifies memory while it can still respond to Git.
-The session gets the Wechaty App's Contents token for this repository
-only. It has no other installations, GitHub MCP server or web search.
-The Codex profile permits GitHub access and writes to the worktree,
-Git metadata and scratch. A concurrent update can touch any part of
-the tree. GitHub tokens cannot restrict paths or branches. The
-[home and assignment rules](../../../AGENTS.md#dreaming) govern what
-Wechaty may publish. The schedule trusts the reviewed caller on
-`main`. Manual runs require a repository writer's confirmation.
+[Hourly dreams](../../../docs/dreaming.md#hourly-dreams) use the same
+preparation and independent persistence check. Each agent commits,
+synchronizes and verifies its own updates. The five jobs run in order.
+The second Codex call waits for the first call's cleanup because both
+use the same run and attempt when naming the temporary bearer.
+
+The four managed Apps request Contents write for this repository.
+Claude Code uses its normal subscription login and the job's built-in
+Contents token for Git. Claude is the commit author and GitHub Actions
+is the pusher. No dream configures GitHub MCP or other installations.
+Codex also disables search and limits network access to GitHub. The
+[home and assignment rules](../../../AGENTS.md#dreaming) apply to all
+engines. Git credentials cannot enforce those path limits. The schedule
+trusts the reviewed caller on `main`. Manual runs require a repository writer's confirmation.

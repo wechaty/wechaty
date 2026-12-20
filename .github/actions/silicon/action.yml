@@ -25,7 +25,7 @@ inputs:
     description: Request mention (consumer event prefilters must agree)
     default: '@huan'
   dreaming:
-    description: Wechaty memory session
+    description: Memory session for the selected agent
     default: 'false'
   eyes:
     description: Reaction ID already verified by admission before renewal
@@ -60,7 +60,7 @@ runs:
         owner: ${{ github.repository_owner }}
         # Owner alone selects the full source installation for engineering tasks.
     - id: claude-token
-      if: steps.context.outputs.authorized == 'true' && inputs.engine == 'claude'
+      if: steps.context.outputs.authorized == 'true' && inputs.engine == 'claude' && steps.context.outputs.mode != 'dream'
       uses: actions/github-script@v8
       env:
         ACTION_PATH: ${{ github.action_path }}
@@ -69,9 +69,8 @@ runs:
           const { pathToFileURL } = await import('node:url')
           const { issueClaudeToken } = await import(pathToFileURL(process.env.ACTION_PATH + '/../../agents/claude.ts').href)
           await issueClaudeToken(core)
-          core.setOutput('app-slug', 'claude')
     - id: memory-token
-      if: steps.context.outputs.authorized == 'true' && steps.context.outputs.mode == 'dream'
+      if: steps.context.outputs.authorized == 'true' && steps.context.outputs.mode == 'dream' && inputs.engine != 'claude'
       uses: actions/create-github-app-token@v3
       with:
         client-id: ${{ inputs.app-client-id }}
@@ -79,7 +78,7 @@ runs:
         owner: ${{ github.repository_owner }}
         repositories: ${{ github.event.repository.name }}
         permission-contents: write
-    - name: Verify the issuing App before handing off its token
+    - name: Verify the registered identity before launch
       # Like authorize.ts, the trusted registry uses native TypeScript stripping in github-script v8 (Node 24).
       id: identity
       if: steps.context.outputs.authorized == 'true'
@@ -88,7 +87,7 @@ runs:
         ACTION_PATH: ${{ github.action_path }}
         CLIENT_ID: ${{ inputs.app-client-id }}
         ENGINE: ${{ inputs.engine }}
-        SLUG: ${{ steps.app-token.outputs.app-slug || steps.memory-token.outputs.app-slug || steps.claude-token.outputs.app-slug }}
+        SLUG: ${{ inputs.engine == 'claude' && 'claude' || steps.app-token.outputs.app-slug || steps.memory-token.outputs.app-slug }}
         MENTION: ${{ inputs.mention }}
         AGENT_NAME: ${{ inputs.agent-name }}
       with:
@@ -99,6 +98,7 @@ runs:
           core.setOutput('name', agent.name)
           core.setOutput('role', agent.role)
           core.setOutput('slug', agent.slug)
+          core.setOutput('email', agent.botId + '+' + agent.bot + '@users.noreply.github.com')
     - name: Acknowledge authorized request 👀
       id: ack
       if: steps.context.outputs.authorized == 'true' && inputs.eyes == '' && (inputs.engine != 'claude' || steps.context.outputs.owned_issue != 'true') && steps.context.outputs.owned_discussion != 'true' && (steps.context.outputs.discussion_route || github.event_name == 'discussion' || github.event_name == 'discussion_comment' || github.event_name == 'issue_comment' || github.event_name == 'pull_request_review_comment' || github.event_name == 'issues' || github.event_name == 'pull_request' || github.event_name == 'pull_request_target')
@@ -162,7 +162,7 @@ runs:
       shell: bash
       env:
         ACTION_PATH: ${{ github.action_path }}
-        GH_TOKEN: ${{ steps.app-token.outputs.token || steps.memory-token.outputs.token || steps.claude-token.outputs.token }}
+        GH_TOKEN: ${{ inputs.engine == 'claude' && steps.context.outputs.mode == 'dream' && github.token || steps.app-token.outputs.token || steps.memory-token.outputs.token || steps.claude-token.outputs.token }}
         GITHUB_PERSONAL_ACCESS_TOKEN: ${{ steps.app-token.outputs.token || steps.claude-token.outputs.token }}
         ENGINE: ${{ inputs.engine }}
         CLAUDE_CODE_OAUTH_TOKEN: ${{ inputs.claude-auth }}
@@ -171,6 +171,8 @@ runs:
         CODEX_ACCESS_JSON: ${{ inputs.codex-access }}
         AGENT_NAME: ${{ steps.identity.outputs.name }}
         AGENT_ROLE: ${{ steps.identity.outputs.role }}
+        AGENT_SLUG: ${{ steps.identity.outputs.slug }}
+        AGENT_EMAIL: ${{ steps.identity.outputs.email }}
         AGENT_MENTION: ${{ inputs.mention }}
         EXTRA_PROMPT: ${{ inputs.prompt }}
         TARGET_URL: ${{ steps.context.outputs.target_url }}
@@ -200,7 +202,7 @@ runs:
         git --no-replace-objects -C "$GITHUB_WORKSPACE" show "$AGENTFS_TRUSTED_SHA:.github/agents/agentfs.ts" > "$RUNNER_TEMP/agentfs-verify.ts"
         node "$RUNNER_TEMP/agentfs-verify.ts" verify
     - name: Report unsuccessful agent execution
-      if: failure() && steps.context.outputs.authorized == 'true' && ((steps.app-token.outcome == 'success' && steps.identity.outcome == 'success') || inputs.engine == 'claude')
+      if: failure() && steps.context.outputs.authorized == 'true' && steps.context.outputs.mode != 'dream' && ((steps.app-token.outcome == 'success' && steps.identity.outcome == 'success') || inputs.engine == 'claude')
       continue-on-error: true
       uses: actions/github-script@v8
       env:

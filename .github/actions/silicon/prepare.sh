@@ -49,7 +49,9 @@ deno --version
 timeout 15s "$HOME/.local/bin/$cli" --version
 if [[ ${MODE:-} == dream ]]; then
   # Codex re-executes its native sandbox helper after the launcher changes HOME.
-  echo "CODEX_PACKAGE_DIR=$HOME/.local/lib/node_modules/@openai" >> "$GITHUB_ENV"
+  if [[ $ENGINE == codex ]]; then
+    echo "CODEX_PACKAGE_DIR=$HOME/.local/lib/node_modules/@openai" >> "$GITHUB_ENV"
+  fi
   exit 0
 fi
 docker image inspect "$mcp_image" --format '{{.Id}}'
