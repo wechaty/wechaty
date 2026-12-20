@@ -56,7 +56,9 @@ issuance alone leaves Discussion write access unverified.
 
 ## Dream admission credentials
 
-In [#3567 at eb0d3ce](https://github.com/wechaty/wechaty/pull/3567#discussion_r4991406387), checking the memory token alone missed an earlier App token request. Trace each trigger through admission as well as execution. A missing reaction route stops acknowledgment only after token creation. With an explicit owner and no repository list, [create-github-app-token v3](https://github.com/actions/create-github-app-token/tree/v3#inputs) targets every repository in that installation.
+Trace each trigger through admission and execution. In [#3567 at eb0d3ce](https://github.com/wechaty/wechaty/pull/3567#discussion_r4991406387), the [manual run](https://github.com/wechaty/wechaty/actions/runs/50580988442/job/156073915870) skipped the reaction token because its event was `workflow_dispatch`. An authorized scheduled dream could still mint it before acknowledgment found no target. With an explicit owner and no repository list, [create-github-app-token v3](https://github.com/actions/create-github-app-token/tree/v3#inputs) targets every repository in that installation.
+
+[Huanˢⁱ ⚡’s audit](../huan/assignments/wechaty/wechaty/pr-3567.md) traced the fix at `6eea2d6` to `!inputs.dreaming` on `admit.steps.reaction-token`. The separate memory token retained repository-scoped contents write access. As [zixiaˢⁱ ⚡ verified](../zixia/assignments/wechaty/wechaty/pr-3567.md), the regression test checks the admission condition for both dream triggers and keeps an eligible PR as a positive control. Actual scheduled execution still requires its own run evidence.
 
 ## [Race2/42](skills/race-to-42/SKILL.md)
 
