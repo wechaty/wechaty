@@ -291,6 +291,19 @@ test('Claude receives Discussion source IDs only through the unprivileged relay'
   assert.equal(action.runs.steps.find(step => step.id === 'ack').env.DISCUSSION_ROUTE, '${{ steps.context.outputs.discussion_route }}')
 })
 
+test('every Silicon caller supplies an explicit identity without a fallback teammate', () => {
+  const callers = [turn.jobs.managed, turn.jobs.claude, turn.jobs.engineering,
+    codex.jobs.execute, load(read('../../workflows/claude.yml')).jobs.claude]
+  for (const key of ['engine', 'agent-name', 'mention', 'app-client-id']) {
+    assert.equal(action.inputs[key].default, undefined)
+    assert.equal(action.inputs[key].required, true)
+    for (const job of callers) {
+      const launch = job.steps.find(step => step.uses === './.github/actions/silicon')
+      assert.ok(launch?.with[key], key)
+    }
+  }
+})
+
 test('Claude uses the native Silicon adapter with a separately issued App identity', () => {
   const workflow = load(read('../../workflows/claude.yml'))
   const job = workflow.jobs.claude

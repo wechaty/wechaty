@@ -9,7 +9,7 @@ inputs:
     required: false
   engine:
     description: antigravity, muse, codex or claude
-    default: antigravity
+    required: true
   antigravity-auth:
     description: Subscription login for Antigravity only
   muse-auth:
@@ -20,10 +20,10 @@ inputs:
     description: Short-lived subscription bearer for this Codex run only
   agent-name:
     description: Agent identity
-    default: Huanˢⁱ ⚡
+    required: true
   mention:
     description: Request mention (consumer event prefilters must agree)
-    default: '@huan'
+    required: true
   dreaming:
     description: Memory session for the selected agent
     default: 'false'

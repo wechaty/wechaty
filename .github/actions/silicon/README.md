@@ -1,6 +1,6 @@
 # Silicon action
 
-[Huan](../../workflows/huan.yml), [ShipFail](../../workflows/shipfail.yml), [Zixia](../../workflows/zixia.yml),
+[Huan](../../workflows/huan.yml), [ShipFail](../../workflows/shipfail.yml), [zixia](../../workflows/zixia.yml),
 [Wechaty](../../workflows/wechaty.yml) and [Claude](../../workflows/claude.yml) use this launcher. Each identity owns its events and per-target queue.
 The action authorizes requests, prepares credentials and runs the selected engine.
 See [Silicon](../../../docs/silicon.md) for identities and roles.
@@ -10,6 +10,12 @@ to [Silicon agent](../../workflows/silicon-agent.yml). The engine selects a job 
 checkout. Trusted registry data supplies the public name and client ID. The reusable
 call must permit every route, including skipped jobs. Each selected runner narrows
 its workflow token independently of the installation token issued by this action.
+
+Claude dreams use the same reusable workflow. [Claude engineering](../../workflows/claude.yml)
+calls this action directly. Anthropic [rejected the changed PR workflow](https://github.com/wechaty/wechaty/actions/runs/50612162367/job/156170746448)
+before it could review the change. See the [provider constraint](../../../docs/claude-agent-permission-policy.md#engineering-credentials-and-limits).
+Every current caller supplies its own engine, mention and name. When rolling back
+to the former implicit Huan inputs, restore compatible action defaults before the caller.
 
 ## Setup
 
