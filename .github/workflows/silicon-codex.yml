@@ -73,7 +73,7 @@ jobs:
 
       # A queued continuation can become obsolete during renewal. Acknowledge after the composite recheck.
       - id: reaction-token
-        if: steps.context.outputs.authorized == 'true' && steps.context.outputs.owned_issue != 'true' && steps.context.outputs.owned_discussion != 'true' && github.event_name != 'pull_request_target' && github.event_name != 'workflow_dispatch' && github.event_name != 'pull_request_review'
+        if: steps.context.outputs.authorized == 'true' && !inputs.dreaming && steps.context.outputs.owned_issue != 'true' && steps.context.outputs.owned_discussion != 'true' && github.event_name != 'pull_request_target' && github.event_name != 'workflow_dispatch' && github.event_name != 'pull_request_review'
         continue-on-error: true
         uses: actions/create-github-app-token@v3
         with:

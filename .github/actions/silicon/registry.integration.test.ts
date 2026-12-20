@@ -204,6 +204,13 @@ test('Codex serializes authorized writers and passes only attempt-specific acces
   }
   const token = admit.steps.find(step => step.id === 'reaction-token')
   assert.match(token.if, /outputs.authorized == 'true'/)
+  // Exercise the shipped condition with the event and inputs seen by the reusable workflow.
+  const reacts = (event_name: string, dreaming: boolean) => runInNewContext(token.if, {
+    github: { event_name }, inputs: { dreaming }, steps: { context: { outputs: { authorized: 'true' } } },
+  })
+  assert.equal(reacts('schedule', true), false)
+  assert.equal(reacts('workflow_dispatch', true), false)
+  assert.equal(reacts('pull_request', false), true)
   assert.ok(token.if.includes("github.event_name != 'pull_request_target'"))
   assert.ok(token.if.includes("steps.context.outputs.owned_issue != 'true'"))
   assert.match(admit.steps.find(step => step.id === 'ack').if, /app-slug == inputs\.slug/)
