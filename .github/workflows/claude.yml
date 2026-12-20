@@ -2,6 +2,9 @@ name: Claude Agent
 
 # Use the native Claude App. The shared authorizer resolves every supported event.
 on:
+  workflow_run:
+    workflows: [Claude Discussion mention]
+    types: [completed]
   pull_request:
     types: [opened, reopened, ready_for_review, synchronize]
   issues:
@@ -30,6 +33,8 @@ on:
 jobs:
   claude:
     if: >-
+      (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.path == '.github/workflows/claude-discussion.yml') ||
       github.event_name == 'workflow_dispatch' ||
       (github.event_name == 'pull_request' &&
        github.event.pull_request.head.repo.full_name == github.repository &&
@@ -45,7 +50,7 @@ jobs:
        (contains(github.event.comment.body, '@claude') || contains(github.event.review.body, '@claude') ||
         (github.event_name == 'issues' && github.event.action == 'opened' && contains(github.event.issue.body, '@claude'))))
     concurrency:
-      group: claude-${{ github.event_name == 'pull_request' && 'review' || 'interactive' }}-${{ github.repository }}-${{ github.event.issue.number || github.event.pull_request.number || inputs.number }}
+      group: claude-${{ github.event_name == 'pull_request' && 'review' || 'interactive' }}-${{ github.repository }}-${{ github.event.issue.number || github.event.pull_request.number || inputs.number || github.event.workflow_run.display_title }}
       queue: ${{ github.event_name == 'pull_request' && 'single' || 'max' }}
       cancel-in-progress: false
     runs-on: ubuntu-latest
