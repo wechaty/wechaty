@@ -683,7 +683,7 @@ test('admission classifies the queue by trigger and publishes the canonical targ
     assert.equal(runInNewContext(queue, { github: { event_name } }), expected, event_name)
   }
   // D9: each agent's admission spends its own App budget; Claude falls back to the workflow token.
-  assert.equal(admit.environment, 'silicon')
+  assert.deepEqual(admit.environment, { name: 'silicon', deployment: false })
   const token = admit.steps.find(step => step.id === 'token')
   assert.equal(token.uses, 'actions/create-github-app-token@v3')
   assert.equal(token['with']['private-key'], "${{ secrets[format('APP_PRIVATE_KEY_{0}', inputs.slug)] }}")
