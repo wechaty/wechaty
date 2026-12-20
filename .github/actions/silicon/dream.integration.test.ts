@@ -48,17 +48,20 @@ for (const mode of ['unchanged', 'edit', 'unpublished', 'dirty', 'race', 'denied
       repo('push', 'origin', 'HEAD:agentfs')
       const base = repo('rev-parse', 'HEAD')
       repo('checkout', 'main')
+      // Like actions/checkout, narrow this fetch without changing the remote's tracked branches.
+      if (mode === 'race') repo('fetch', '--depth=1', '--no-tags', 'origin', '+refs/heads/main*:refs/remotes/origin/main*')
       prepare(env)
       const policy = readFileSync(vars, 'utf8').trim().split('AGENTFS_POLICY_FILE=').at(-1)!
       const tip = () => git(remote, 'rev-parse', 'agentfs')
-      // After preparation, a peer publishes an edit to the same page.
-      // Only the session can see the rejection and reconcile the two accounts.
+      // A separate writer leaves the dream's tracking ref stale until the agent fetches.
       if (mode === 'race') {
-        repo('checkout', 'seed')
-        writeFileSync(join(workspace, 'agents/wechaty/wiki/README.md'), 'Peer')
-        repo('commit', '-am', 'Concurrent correction')
-        repo('push', 'origin', 'HEAD:agentfs')
-        repo('checkout', 'main')
+        const writer = join(root, 'writer')
+        git(root, 'clone', '--branch', 'agentfs', remote, writer)
+        writeFileSync(join(writer, 'agents/wechaty/wiki/README.md'), 'Peer')
+        git(writer, 'commit', '-am', 'Concurrent correction')
+        git(writer, 'push', 'origin', 'HEAD:agentfs')
+        assert.notEqual(tip(), base)
+        assert.equal(git(memory, 'rev-parse', 'origin/agentfs'), base)
       }
       const peer = tip()
       writeFileSync(join(root, 'codex'), `#!/bin/bash
