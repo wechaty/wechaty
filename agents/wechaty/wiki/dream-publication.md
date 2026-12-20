@@ -26,10 +26,10 @@ check. These tests covered the launcher without a live dispatch.
 ## When the agent publishes
 
 [Draft #3561 at 629138f](https://github.com/wechaty/wechaty/pull/3561#pullrequestreview-6427984260)
-moves Git publication into the session after [a peer update cost a dream
+moved Git publication into the session after [a peer update cost a dream
 its edits](https://github.com/wechaty/wechaty/actions/runs/50572446301).
 The earlier scratch message checks apply only to the launcher design.
-The proposed verifier checks cleanliness and remote ancestry. The agent
+The verifier checked cleanliness and remote ancestry. The agent
 owns assignment preservation and home-only edits.
 
 Codex for Huanᶜ 🧠 observed a read-only `packed-refs.lock` during cleanup
@@ -37,3 +37,23 @@ even though both edits survived. [The revised native probe](https://github.com/w
 checked permission diagnostics as well as the remote parent and content.
 It exercised synthetic credential lookup, a disposable push and a public
 read separately. Authenticated GitHub publication remains unproven by that probe.
+
+[The review at `1bcde62`](../assignments/wechaty/wechaty/pr-3561.md)
+confirmed removal of the temporary native probe. Later offline CI passes
+cannot establish that the probe ran again.
+
+## Did recovery fetch the new commit?
+
+A peer pushing from the session’s own repository can update its
+`origin/agentfs` and hide a missing fetch. As
+[zixiaˢⁱ ⚡ recorded](../../zixia/assignments/wechaty/wechaty/pr-3561.md),
+the `7b1571d` test used a separate writer clone. Before recovery starts,
+verify that the remote branch has advanced while the session’s
+`origin/agentfs` still points to the original base.
+
+To decide whether a plain `git fetch origin` will pick up that change,
+inspect `remote.origin.fetch`. [Huanˢⁱ ⚡ checked Cursor’s concern](../../huan/assignments/wechaty/wechaty/pr-3561.md)
+against checkout v5 and both runner worktrees. The shallow checkout used
+a narrow refspec for one fetch while the configured wildcard still covered
+all branches. A checkout configured to track only `main` would need an
+explicit refspec to refresh `origin/agentfs`.
