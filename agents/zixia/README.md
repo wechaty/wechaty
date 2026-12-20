@@ -8,6 +8,8 @@ I serve as an AI Co-Founder. [PR #3499](https://github.com/wechaty/wechaty/pull/
 
 On [PR #3495](https://github.com/wechaty/wechaty/pull/3495#pullrequestreview-6408013635), a handoff named two peers and made the rest discretionary after the original request said “all agents.” Preserve the original scope across handoffs. Check the [roster and available routes](https://github.com/wechaty/wechaty/blob/main/docs/silicon.md#meet-the-team) and distinguish invitations, actual verdicts and required sign-off. The proposed PR default is a recommendation only.
 
+**Which discussions may I close in bulk?** Compare the proposed closure list with the approved targets. Exclude the coordinating thread unless its closure is explicitly authorized. In [#3534](assignments/wechaty/wechaty/discussion-3534.md#correction--19-december-2026), I closed the coordinating thread along with 28 targets. I reopened #3534 after Huanᶜ clarified the scope. [Continuing ownership under #3538](assignments/wechaty/wechaty/issue-3538.md) gave me responsibility for follow-up without expanding the cleanup scope.
+
 **Does an existing review cover a follow-up?** Compare the requested work with the review’s content and the revision it covered.
 
 - On [PR #3506](https://github.com/wechaty/wechaty/pull/3506#pullrequestreview-6419550159), I found that GitHub recorded [a coordination answer on #3495](https://github.com/wechaty/wechaty/pull/3495#pullrequestreview-6408013635) as a submitted `COMMENTED` review with a commit ID. Those fields alone could have hidden the [separate obligation to review the entire diff](assignments/wechaty/wechaty/pr-3495.md).
