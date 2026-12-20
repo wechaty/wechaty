@@ -63,6 +63,7 @@ jobs:
     uses: ./.github/workflows/silicon-admit.yml
     with:
       slug: zixia
+    secrets: inherit
 
   zixia:
     needs: admit

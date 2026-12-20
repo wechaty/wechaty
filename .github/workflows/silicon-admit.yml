@@ -1,5 +1,7 @@
 # RFC 3579 I4: decide, before any queue, whether this event asks this agent to act.
 # Runs the same trusted authorizer as the turn. The turn re-authorizes live, so admission grants nothing.
+# D9: admission spends the agent's own App budget, so a burst cannot exhaust the shared GITHUB_TOKEN.
+# The token stays in this job: no agent code, no acknowledgment.
 name: Silicon admission
 on:
   workflow_call:
@@ -22,7 +24,8 @@ jobs:
   admit:
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    # Read the target. Write only the fixed request feedback that the authorizer posts on a rejected request.
+    environment: silicon
+    # Claude's App token comes from the OIDC exchange inside its turn, so its admission uses this token.
     permissions: { contents: read, discussions: read, issues: write, pull-requests: read }
     outputs:
       authorized: ${{ steps.context.outputs.authorized }}
@@ -33,6 +36,28 @@ jobs:
         with:
           ref: ${{ github.event.repository.default_branch }}
           persist-credentials: false
+      - id: app
+        uses: actions/github-script@v8
+        env:
+          SLUG: ${{ inputs.slug }}
+        with:
+          script: |
+            const { pathToFileURL } = await import('node:url')
+            const { registry } = await import(pathToFileURL('.github/agents/registry.ts').href)
+            const entry = registry.find(app => app.slug === process.env.SLUG)
+            if (entry) core.setOutput('client', entry.client_id)
+      - id: token
+        if: steps.app.outputs.client != ''
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ steps.app.outputs.client }}
+          private-key: ${{ secrets[format('APP_PRIVATE_KEY_{0}', inputs.slug)] }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ github.event.repository.name }}
+          permission-contents: read
+          permission-discussions: read
+          permission-issues: write
+          permission-pull-requests: read
       - id: context
         uses: actions/github-script@v8
         env:
@@ -41,6 +66,7 @@ jobs:
           INPUT_TASK: ${{ github.event.inputs.task }}
           INPUT_MODE: ${{ github.event.inputs.mode }}
         with:
+          github-token: ${{ steps.token.outputs.token || github.token }}
           script: |
             const { pathToFileURL } = await import('node:url')
             const { authorize } = await import(pathToFileURL('.github/agents/authorize.ts').href)

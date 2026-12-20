@@ -78,6 +78,7 @@ for (const entry of registry) {
 function assertAdmission(gate, launcher, slug) {
   assert.equal(gate.uses, './.github/workflows/silicon-admit.yml')
   assert.deepEqual(gate.with, { slug })
+  assert.equal(gate.secrets, 'inherit')
   assert.deepEqual(gate.permissions, { contents: 'read', discussions: 'read', issues: 'write', 'pull-requests': 'read' })
   assert.equal(gate.concurrency, undefined)
   assert.equal(launcher.needs, 'admit')
@@ -680,6 +681,21 @@ test('admission classifies the queue by trigger and publishes the canonical targ
     ['issue_comment', 'conversation'], ['pull_request_review', 'conversation'], ['pull_request_review_comment', 'conversation'],
     ['discussion_comment', 'conversation'], ['issues', 'conversation'], ['workflow_run', 'conversation']]) {
     assert.equal(runInNewContext(queue, { github: { event_name } }), expected, event_name)
+  }
+  // D9: each agent's admission spends its own App budget; Claude falls back to the workflow token.
+  assert.equal(admit.environment, 'silicon')
+  const token = admit.steps.find(step => step.id === 'token')
+  assert.equal(token.uses, 'actions/create-github-app-token@v3')
+  assert.equal(token['with']['private-key'], "${{ secrets[format('APP_PRIVATE_KEY_{0}', inputs.slug)] }}")
+  assert.equal(token['with']['permission-issues'], 'write')
+  for (const scope of ['contents', 'discussions', 'pull-requests']) assert.equal(token['with']['permission-' + scope], 'read')
+  assert.equal(admit.steps.find(step => step.id === 'context').with['github-token'], '${{ steps.token.outputs.token || github.token }}')
+  const lookup = admit.steps.find(step => step.id === 'app').with.script
+  for (const app of team.map(identity)) {
+    const output = {}
+    await runInNewContext('(async () => {\n' + lookup + '\n})()', { core: { setOutput(key, value) { output[key] = value } }, process: { env: { SLUG: app.slug } } },
+      { importModuleDynamically: constants.USE_MAIN_CONTEXT_DEFAULT_LOADER })
+    assert.equal(output.client, app.engine === 'claude' ? undefined : app.client_id, app.slug)
   }
   const script = admit.steps.find(step => step.id === 'context').with.script
   const user = { login: 'writer', type: 'User' }

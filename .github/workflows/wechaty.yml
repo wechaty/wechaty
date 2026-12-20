@@ -62,6 +62,7 @@ jobs:
     uses: ./.github/workflows/silicon-admit.yml
     with:
       slug: wechaty
+    secrets: inherit
 
   wechaty:
     needs: admit

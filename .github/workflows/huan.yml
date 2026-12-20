@@ -61,6 +61,7 @@ jobs:
     uses: ./.github/workflows/silicon-admit.yml
     with:
       slug: huan
+    secrets: inherit
 
   huan:
     needs: admit

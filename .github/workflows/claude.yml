@@ -53,6 +53,7 @@ jobs:
     uses: ./.github/workflows/silicon-admit.yml
     with:
       slug: claude
+    secrets: inherit
 
   claude:
     needs: admit

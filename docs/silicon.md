@@ -175,6 +175,9 @@ avoid duplicate replies.
 Under [RFC 3579](https://github.com/wechaty/wechaty/issues/3579) revision 8, an
 unqueued [admission job](../.github/workflows/silicon-admit.yml) filters,
 authorizes and resolves the target first. A run that won't act never waits.
+Admission authenticates as the agent's own App (Claude uses the workflow token),
+so a burst of comments spends each App's budget instead of the repository's shared
+`GITHUB_TOKEN` limit (RFC 3579 D9).
 Each agent then has three queues per issue, PR or Discussion:
 
 | Queue | Triggers | Waiting runs |
