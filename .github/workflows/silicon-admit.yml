@@ -1,7 +1,8 @@
 # RFC 3579 I4: decide, before any queue, whether this event asks this agent to act.
 # Runs the same trusted authorizer as the turn. The turn re-authorizes live, so admission grants nothing.
-# D9: admission reads with the agent's own App budget, so a burst cannot exhaust the shared GITHUB_TOKEN.
-# Claude, and runs without secrets such as Dependabot's, read with the workflow token.
+# D9: managed Apps read with their own App budget instead of the shared GITHUB_TOKEN.
+# Only Claude (no private key here) and Dependabot runs (no secrets) read with the workflow token.
+# A managed App whose token cannot be minted fails visibly instead of falling back.
 # The App token stays in this job: no agent code, no acknowledgment, no comments.
 name: Silicon admission
 on:
@@ -51,9 +52,8 @@ jobs:
             const entry = registry.find(app => app.slug === process.env.SLUG)
             if (entry) core.setOutput('client', entry.client_id)
       - id: token
-        if: steps.app.outputs.client != ''
         # Dependabot runs receive no secrets; authorize() then skips them with the workflow token.
-        continue-on-error: true
+        if: steps.app.outputs.client != '' && github.actor != 'dependabot[bot]'
         uses: actions/create-github-app-token@v3
         with:
           client-id: ${{ steps.app.outputs.client }}
@@ -84,5 +84,12 @@ jobs:
             if (!entry && context.eventName === 'pull_request') return core.notice('Skipping until the App is registered on the default branch.')
             if (!entry) throw new Error('Unknown Silicon App')
             const app = identity(entry)
-            await authorize({ github, context, core, env: { ...process.env, MENTION: app.mention, ENGINE: app.engine },
-              feedback: getOctokit(process.env.WORKFLOW_TOKEN) })
+            // github-script exposes only the github-token client, so feedback posts through a minimal adapter.
+            const feedback = { rest: { issues: { createComment: async ({ owner, repo, issue_number, body }) => {
+              const response = await fetch(`${process.env.GITHUB_API_URL}/repos/${owner}/${repo}/issues/${issue_number}/comments`, {
+                method: 'POST', body: JSON.stringify({ body }),
+                headers: { authorization: 'Bearer ' + process.env.WORKFLOW_TOKEN, accept: 'application/vnd.github+json' },
+              })
+              if (!response.ok) throw new Error('Feedback failed with HTTP ' + response.status)
+            } } } }
+            await authorize({ github, context, core, env: { ...process.env, MENTION: app.mention, ENGINE: app.engine }, feedback })

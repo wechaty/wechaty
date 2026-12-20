@@ -687,7 +687,8 @@ test('admission classifies the queue by trigger and publishes the canonical targ
   const token = admit.steps.find(step => step.id === 'token')
   assert.equal(token.uses, 'actions/create-github-app-token@v3')
   assert.equal(token['with']['private-key'], "${{ secrets[format('APP_PRIVATE_KEY_{0}', inputs.slug)] }}")
-  assert.equal(token['continue-on-error'], true, 'a run without secrets falls back to the workflow token')
+  assert.equal(token['continue-on-error'], undefined, 'a managed mint failure fails visibly instead of spending the shared budget')
+  assert.equal(token.if, "steps.app.outputs.client != '' && github.actor != 'dependabot[bot]'")
   for (const scope of ['contents', 'discussions', 'issues', 'pull-requests']) assert.equal(token['with']['permission-' + scope], 'read')
   assert.equal(admit.steps.find(step => step.id === 'context').env.WORKFLOW_TOKEN, '${{ github.token }}')
   assert.equal(admit.steps.find(step => step.id === 'context').with['github-token'], '${{ steps.token.outputs.token || github.token }}')
@@ -712,10 +713,38 @@ test('admission classifies the queue by trigger and publishes the canonical targ
         head: { sha: 'head', repo: { full_name: 'org/repo' } }, base: { sha: 'base' } } }) },
     } }
     await runInNewContext('(async () => {\n' + script + '\n})()', {
-      github, context, core: { notice() {}, setOutput(key, value) { output[key] = value } }, getOctokit: () => github,
+      github, context, core: { notice() {}, setOutput(key, value) { output[key] = value } },
+      fetch: () => { throw new Error('a valid admission posts no feedback') },
       process: { env: { SLUG: app.slug, GITHUB_TRIGGERING_ACTOR: user.login, GITHUB_RUN_ATTEMPT: '1', WORKFLOW_TOKEN: 'workflow' } },
     }, { importModuleDynamically: constants.USE_MAIN_CONTEXT_DEFAULT_LOADER })
     assert.equal(output.authorized, 'true', app.slug)
     assert.equal(output.number, '7', app.slug)
   }
+})
+
+test('admission rejection feedback posts with the workflow token through the only available bindings', async () => {
+  const { admit } = load(read('../../workflows/silicon-admit.yml')).jobs
+  const script = admit.steps.find(step => step.id === 'context').with.script
+  const user = { login: 'writer', type: 'User' }
+  const context = { eventName: 'issue_comment', actor: user.login, runId: 1, repo: { owner: 'org', repo: 'repo' },
+    payload: { sender: user, issue: { number: 7, pull_request: {} }, comment: { user, body: '@zixia please check', html_url: 'request' } } }
+  const appComments = []
+  const github = { rest: {
+    repos: { getCollaboratorPermissionLevel: () => ({ data: { permission: 'write' } }) },
+    issues: { get: () => ({ data: { number: 7, html_url: 'target', pull_request: {} } }), createComment: c => appComments.push(c) },
+    pulls: { get: () => ({ data: { number: 7, state: 'open', html_url: 'target', user, head: { sha: 'head', repo: null }, base: { sha: 'base' } } }) },
+  } }
+  const requests = []
+  const fetch = async (url, init) => { requests.push({ url, init }); return { ok: true, status: 201 } }
+  // Only github-script v8's real bindings: no getOctokit.
+  await assert.rejects(runInNewContext('(async () => {\n' + script + '\n})()', {
+    github, context, core: { notice() {}, warning() {}, setOutput() {} }, fetch,
+    process: { env: { SLUG: 'zixia', GITHUB_TRIGGERING_ACTOR: user.login, GITHUB_RUN_ATTEMPT: '1',
+      WORKFLOW_TOKEN: 'workflow-token', GITHUB_API_URL: 'https://api.github.com' } },
+  }, { importModuleDynamically: constants.USE_MAIN_CONTEXT_DEFAULT_LOADER }), /head repository/)
+  assert.deepEqual(appComments, [], 'the App token never posts feedback')
+  assert.equal(requests.length, 1)
+  assert.equal(requests[0].url, 'https://api.github.com/repos/org/repo/issues/7/comments')
+  assert.equal(requests[0].init.headers.authorization, 'Bearer workflow-token')
+  assert.match(JSON.parse(requests[0].init.body).body, /could not start/)
 })

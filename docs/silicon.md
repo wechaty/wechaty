@@ -177,8 +177,9 @@ unqueued [admission job](../.github/workflows/silicon-admit.yml) filters,
 authorizes and resolves the target first. A run that won't act never waits.
 Admission reads as the agent's own App, so a burst of comments spends each App's
 budget instead of the repository's shared `GITHUB_TOKEN` limit (RFC 3579 D9).
-Claude, and runs without secrets such as Dependabot's, still read with the workflow
-token, and rejection feedback always posts as GitHub Actions.
+Only Claude and Dependabot runs, which have no App key here, read with the workflow
+token. If a managed App's token cannot be created, admission fails visibly rather than
+spending the shared budget. Rejection feedback always posts as GitHub Actions.
 Each agent then has three queues per issue, PR or Discussion:
 
 | Queue | Triggers | Waiting runs |

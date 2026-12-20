@@ -661,7 +661,7 @@ test('rejection feedback posts through the separate feedback client', async () =
   const posted = []
   f.args.feedback = { rest: { issues: { createComment: async comment => posted.push(comment) } } }
   await assert.rejects(authorize(f.args))
-  assert.equal(posted.length, 1); assert.deepEqual(f.notices, [])
+  assert.equal(posted.length, 1); assert.deepEqual(f.notices, [], 'the main client never posts feedback')
 })
 
 test('ownership lookup errors fail closed', async () => {
