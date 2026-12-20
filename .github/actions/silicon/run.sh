@@ -222,8 +222,10 @@ TOML
       other=$(git ls-files --others)
       test -z "$other"
       git diff --cached --quiet -- . ':(exclude)agents/wechaty'
+      git diff --cached --quiet -- agents/wechaty/assignments
       if git diff --cached --quiet; then exit 0; fi
-      test -f "$message" && test -s "$message" && test ! -L "$message" || exit 1
+      # The Run trailer alone would let Git accept a blank message.
+      test -f "$message" && test ! -L "$message" && grep -q '[^[:space:]]' "$message" || exit 1
       for page in README.md TODO.md wiki/README.md; do
         test -f "$home/$page" && test -s "$home/$page" || exit 1
       done

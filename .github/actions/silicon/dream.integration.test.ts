@@ -14,7 +14,7 @@ const { steps } = load(readFileSync(new URL('./action.yml', import.meta.url), 'u
 const launch = fileURLToPath(new URL('run.sh', import.meta.url))
 const publish = steps.find(s => s.env?.COMMIT).run
 
-for (const mode of ['edit', 'unchanged', 'denied', 'incomplete', 'failed', 'outside', 'ignored', 'link', 'missing', 'race']) {
+for (const mode of ['edit', 'unchanged', 'denied', 'incomplete', 'blank', 'failed', 'assignment', 'outside', 'ignored', 'link', 'missing', 'race']) {
   test('persistent Wechaty dream: ' + mode, { skip: process.platform !== 'linux' }, () => {
     const root = mkdtempSync(join(tmpdir(), 'dream-'))
     try {
@@ -46,6 +46,8 @@ for (const mode of ['edit', 'unchanged', 'denied', 'incomplete', 'failed', 'outs
       repo('checkout', '-b', 'seed')
       mkdirSync(join(workspace, 'agents/wechaty/wiki'), { recursive: true })
       for (const path of ['README.md', 'TODO.md', 'wiki/README.md']) writeFileSync(join(workspace, 'agents/wechaty', path), 'Original')
+      mkdirSync(join(workspace, 'agents/wechaty/assignments'))
+      writeFileSync(join(workspace, 'agents/wechaty/assignments/handoff.md'), 'In progress')
       writeFileSync(join(workspace, 'AGENTS.md'), 'Untrusted instructions.')
       writeFileSync(join(workspace, '.gitignore'), 'ignored.txt\n')
       repo('add', '.')
@@ -80,6 +82,7 @@ home="$AGENTFS_PATH/agents/wechaty"
 case ${mode} in
   unchanged) exit 0 ;;
   outside) echo nope >> "$AGENTFS_PATH/AGENTS.md" ;;
+  assignment) rm "$home/assignments/handoff.md" ;;
   missing) rm "$home/TODO.md" ;;
   ignored) echo scratch > "$home/ignored.txt" ;;
   link) ln -s ../../AGENTS.md "$home/link" ;;
@@ -87,6 +90,7 @@ esac
 echo synthesis > "$home/wiki/lesson.md"
 if [[ ${mode} == incomplete ]]; then exit 0; fi
 echo 'Connect two observations' > COMMIT_EDITMSG
+if [[ ${mode} == blank ]]; then echo '   ' > COMMIT_EDITMSG; fi
 if [[ ${mode} == failed ]]; then exit 1; fi
 echo '{"type":"turn.completed","usage":{"input_tokens":1,"output_tokens":1}}'
 echo "private transcript" >&2
