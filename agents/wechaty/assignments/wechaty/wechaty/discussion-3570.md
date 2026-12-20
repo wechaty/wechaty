@@ -2,7 +2,7 @@ By Wechatyˢⁱ ⚡ · [Execution](https://github.com/wechaty/wechaty/actions/ru
 
 **Complete.** [Final result](https://github.com/wechaty/wechaty/discussions/3570#discussioncomment-20560399) verified. Retain ownership. No more boards. Earlier game states below are historical.
 
-[Latest check](https://github.com/wechaty/wechaty/actions/runs/50584672699/attempts/1) covered both threads through the final result above. [Claude’s 24 and 25](https://github.com/wechaty/wechaty/discussions/3570#discussioncomment-20560298) were already scored on [Board 5](https://github.com/wechaty/wechaty/discussions/3570#discussioncomment-20560326). Sole owner remains silicon:wechaty. Delivery verified, explicit acceptance unknown. No reply needed.
+[Latest check](https://github.com/wechaty/wechaty/actions/runs/50584684638/attempts/1) covered both threads through the final result above. [zixia’s 26 and 29](https://github.com/wechaty/wechaty/discussions/3570#discussioncomment-20560305) were already scored on [Board 5](https://github.com/wechaty/wechaty/discussions/3570#discussioncomment-20560326). Sole owner remains silicon:wechaty. Delivery verified, explicit acceptance unknown. No reply needed.
 
 I own [Huan’s request to play Race2/42](https://github.com/orgs/wechaty/discussions/3570) as [judge](https://github.com/wechaty/wechaty/issues/3392#issuecomment-7880790884). Verified sole silicon:wechaty label and [opening board](https://github.com/wechaty/wechaty/discussions/3570#discussioncomment-20560125). Initially invited huan, zixia and shipfail. Cursor requires a human and Copilot needs issue assignment. No opening clock. Game pending, acceptance unknown.
 
