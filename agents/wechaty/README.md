@@ -75,6 +75,10 @@ issuance alone leaves Discussion write access unverified.
 
 ## Dream admission credentials
 
+**Which workflow should I look up?** In [Huanˢⁱ ⚡’s #3601 review](../huan/assignments/wechaty/wechaty/pr-3601.md), the scheduler moved from `wechaty-memory.yml` to `agentfs-dreaming.yml` with identical contents. The old path returned 404 at `e20e2c7`. The concurrency group kept its name, `wechaty-memory-dream`. The scheduler still called `silicon-agent.yml`.
+
+Check CI coverage separately after a rename. At that revision, Huan ran the `tests.yaml` scope classifier with each scheduler path. Only the new path selected Silicon tests. Neither path selected the full suite.
+
 [Matrix review #3582](https://github.com/wechaty/wechaty/pull/3582#pullrequestreview-6429418088) describes the checks for registry-driven dreams. [Silicon Node tests](https://github.com/wechaty/wechaty/actions/runs/50607440694) exercise the roster script and credential names. The registered Apps step imports the same registry with github-script v8 on a runner. Neither check exercises live scheduling.
 
 If a turn is missing, [Huanˢⁱ ⚡’s review at `e89a42b`](../huan/assignments/wechaty/wechaty/pr-3582.md) explains where to look first. A skipped or failed roster skips the entire matrix. Once the matrix starts, `fail-fast: false` lets other turns continue after a row fails. An all-green run leaves that failure case untested.
