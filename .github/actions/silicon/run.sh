@@ -51,6 +51,9 @@ else
   printf '\nIdentity: %s\nMention: %s\nRole: %s\nMode: %s\nTarget: %s\nRequest: %s\nOriginal HEAD: %s\nOriginal BASE: %s\n' \
     "$AGENT_NAME" "$AGENT_MENTION" "${AGENT_ROLE:?Missing registered role}" "$MODE" "$TARGET_URL" "$REQUEST_URL" "$HEAD_SHA" "$BASE_SHA"
   if [[ -n ${REPLY_TO:-} ]]; then printf 'Discussion replyToId: %s\n' "$REPLY_TO"; fi
+  # RFC 3579 I5/I6: manual and event-driven runs settle requests on separate lines.
+  if [[ ${GITHUB_EVENT_NAME:-} == workflow_dispatch ]]; then line='manual dispatch'; else line=event-driven; fi
+  printf 'Trigger: %s\nTurn started: %s\n' "$line" "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
   printf 'Task/focus: %s\nAdditional trusted policy: %s\n' "$TASK" "$EXTRA_PROMPT"
   printf '\nExecution: %s/%s/actions/runs/%s/attempts/%s\n' \
     "${GITHUB_SERVER_URL:-https://github.com}" "$GITHUB_REPOSITORY" "${GITHUB_RUN_ID:-}" "${GITHUB_RUN_ATTEMPT:-}"

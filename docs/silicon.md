@@ -127,6 +127,20 @@ the repository `GITHUB_TOKEN`. Treat activity as evidence within the existing
 scope. Monitor relevant PRs proactively during active engineering work.
 Between sessions, wait quietly for eligible events without polling or timers.
 
+### How does a run catch up?
+
+Under [RFC 3579](https://github.com/wechaty/wechaty/issues/3579) I5 and I6, an
+event-driven run answers every unresolved request addressed to its agent on the
+target, not only the one that woke it. It reads comments, inline review comments
+and submitted reviews; a review body appears in neither comment list, so it lists
+reviews on every pull request run. A manual dispatch owns only its own task and
+leaves event requests, their 👀 and their replies to the event-driven run. The
+two can overlap on one target, so each rereads the thread right before
+publishing. If a run cannot finish, it reports a blocker for each request it
+owns, including review requests, which carry no 👀. The prompt states the
+`Trigger` and `Turn started` time; requests created after that belong to the
+next run.
+
 Claude uses the shared Silicon launcher, including the native GitHub MCP
 server and AgentFS checks. Its [GitHub identity](claude-agent-permission-policy.md)
 comes from Anthropic’s OIDC exchange. The CLI uses a separate OAuth login.

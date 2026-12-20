@@ -87,6 +87,7 @@ for (const scenario of ['success', 'invalid', 'api-key', 'expired', 'wrong-run',
       assert.doesNotMatch(prompt, /Discussion replyToId:/)
       assert.match(prompt, /Role: Core Engineer/)
       assert.match(prompt, /inspect \$\(false\)/)
+      assert.match(prompt, /^Trigger: event-driven$/m)
       if (failure) {
         assert.equal(result.status, failure[2])
         assert.match(result.stderr, new RegExp('diagnostic hint: ' + failure[1] + '$', 'm'))
