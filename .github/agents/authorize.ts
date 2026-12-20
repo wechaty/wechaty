@@ -383,6 +383,10 @@ async function resolveTarget({ github, context, core, env, number, automatic, ev
   publish(core, { number, sha, base, task, mode, target_url, request_url })
 }
 
+/** Publish the authorized context as step outputs.
+ * `number` is the canonical target key (RFC 3579 I2): issues, PRs and Discussions share one number
+ * sequence per repository, and URL or node-ID dispatches resolve to the live number first.
+ * Anything that serializes one agent per target must key on this output, not on raw event input. */
 function publish(core, target) {
   for (const [key, value] of Object.entries({ ...target, authorized: 'true' })) {
     core.setOutput(key, String(value))
