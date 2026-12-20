@@ -1,0 +1,31 @@
+# RFC 3579 PoC (e), disposable: a multi-job turn shaped like silicon-codex.yml.
+name: RFC 3579 PoC turn
+on:
+  workflow_call:
+    inputs:
+      hold: { type: string, required: true }
+      label: { type: string, required: true }
+permissions:
+  contents: read
+jobs:
+  renew:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: echo "renew ${{ inputs.label }} $(date -u +%T)"
+  execute:
+    needs: renew
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - run: |
+          echo "execute ${{ inputs.label }} start $(date -u +%T)"
+          sleep ${{ inputs.hold }}
+          echo "execute ${{ inputs.label }} end $(date -u +%T)"
+  cleanup:
+    needs: [renew, execute]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: echo "cleanup ${{ inputs.label }} execute=${{ needs.execute.result }} $(date -u +%T)"

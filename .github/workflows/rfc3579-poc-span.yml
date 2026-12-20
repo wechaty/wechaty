@@ -1,0 +1,39 @@
+# RFC 3579 PoC (e), disposable: can a caller job that uses a whole reusable turn take its
+# concurrency key from a sibling admit job, so one line spans renew, execute and cleanup?
+name: RFC 3579 PoC span
+run-name: Span ${{ github.event.head_commit.message }}
+on:
+  push:
+    branches: [rfc3579/poc-concurrency]
+    paths: [.github/rfc3579-poc/span.json]
+permissions:
+  contents: read
+jobs:
+  admit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      target: ${{ steps.read.outputs.target }}
+      hold: ${{ steps.read.outputs.hold }}
+      label: ${{ steps.read.outputs.label }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: .github/rfc3579-poc
+      - id: read
+        run: |
+          node --input-type=module -e "
+            import { readFileSync, appendFileSync } from 'node:fs'
+            const run = JSON.parse(readFileSync('.github/rfc3579-poc/span.json', 'utf8'))
+            for (const key of ['target', 'hold', 'label']) appendFileSync(process.env.GITHUB_OUTPUT, key + '=' + run[key] + '\n')
+            console.log('admitted', JSON.stringify(run), new Date().toISOString())"
+  turn:
+    needs: admit
+    concurrency:
+      group: rfc3579-span-${{ github.repository }}-${{ needs.admit.outputs.target }}
+      cancel-in-progress: false
+      queue: single
+    uses: ./.github/workflows/rfc3579-poc-turn.yml
+    with:
+      hold: ${{ needs.admit.outputs.hold }}
+      label: ${{ needs.admit.outputs.label }}
