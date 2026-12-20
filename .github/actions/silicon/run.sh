@@ -40,7 +40,7 @@ if [[ ${ENGINE:-} == codex && ${MODE:-} == dream ]]; then
   printf 'Include this run in any memory commit: %s/%s/actions/runs/%s\n' "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID"
 else
   cat "$ACTION_PATH/../../agents/PROMPT.md"
-  if [[ ${ENGINE:-antigravity} != codex ]]; then
+  if [[ ${ENGINE:-antigravity} != codex && ${ENGINE:-} != claude ]]; then
     printf '\n'
     cat "$AGENTFS_POLICY_FILE"
   fi
@@ -50,9 +50,13 @@ else
   printf 'Task/focus: %s\nAdditional trusted policy: %s\n' "$TASK" "$EXTRA_PROMPT"
   printf '\nExecution: %s/%s/actions/runs/%s/attempts/%s\n' \
     "${GITHUB_SERVER_URL:-https://github.com}" "$GITHUB_REPOSITORY" "${GITHUB_RUN_ID:-}" "${GITHUB_RUN_ATTEMPT:-}"
-  cat <<'SILICON'
+  if [[ ${ENGINE:-} == claude ]]; then
+    echo 'Use the source repository App token. Inspect PR revisions through GitHub from the trusted default branch.'
+  else
+    cat <<'SILICON'
 Follow the assignment across repositories and organizations. GitHub CLI and MCP default to the originating owner's installation. For another owner, run `silicon-owner OWNER gh ...` or `silicon-owner OWNER git ...` with the target repository specified.
 SILICON
+  fi
 fi > "$private_dir/prompt.md"
 
 # Retain shell-local inputs for setup. Export only the common tool environment.
@@ -63,6 +67,42 @@ export GH_TOKEN="${GH_TOKEN:?Missing GitHub App token}"
 if [[ $dream == false ]]; then export GITHUB_PERSONAL_ACCESS_TOKEN="$GH_TOKEN"; fi
 
 case "${ENGINE:-antigravity}" in
+  claude)
+    : "${CLAUDE_CODE_OAUTH_TOKEN:?Missing Claude subscription login}"
+    mkdir -p "$HOME"
+    timeout 45s gh api "repos/$GITHUB_REPOSITORY" --jq .full_name >/dev/null
+    timeout 45s gh auth setup-git >/dev/null
+    git config --global user.name "$AGENT_NAME"
+    git config --global user.email '209825114+claude[bot]@users.noreply.github.com'
+    # Docker inherits the App credential by name. Never embed credentials in JSON or argv.
+    jq -n --arg image "${MCP_IMAGE:?Missing MCP image}" '{
+      mcpServers: {github: {command: "docker", args: ["run","-i","--rm",
+        "-e","GITHUB_PERSONAL_ACCESS_TOKEN","-e","GITHUB_TOOLSETS=all","-e","GITHUB_INSIDERS=true",$image]}}
+    }' > "$private_dir/mcp.json"
+    rc=0
+    SECONDS=0
+    export CLAUDE_CODE_OAUTH_TOKEN CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1
+    timeout --kill-after=15s 40m claude -p --output-format json --no-session-persistence \
+      --dangerously-skip-permissions --strict-mcp-config --mcp-config "$private_dir/mcp.json" \
+      --append-system-prompt-file "$AGENTFS_POLICY_FILE" \
+      < "$private_dir/prompt.md" > "$private_dir/claude.out" 2> "$private_dir/claude.err" || rc=$?
+    unset CLAUDE_CODE_OAUTH_TOKEN
+    echo "Claude execution duration (seconds) $SECONDS"
+    echo "Claude process exit $rc"
+    # A zero exit without a successful terminal result is inconclusive.
+    if (( rc == 0 )) && ! jq -se 'length == 1 and .[0].type == "result" and
+      .[0].subtype == "success" and .[0].is_error == false' "$private_dir/claude.out" >/dev/null 2>&1; then
+      rc=1
+    fi
+    if (( rc != 0 )); then
+      jq -r 'select(.type == "result" and .is_error == true) | (.subtype, .error, .errors[]?) // empty' \
+        "$private_dir/claude.out" > "$private_dir/claude.errors" 2>/dev/null || true
+      echo "::error::Claude execution failed (exit $rc) diagnostic hint: $(diagnose "$rc" "$private_dir/claude.err" "$private_dir/claude.errors")" >&2
+      exit "$rc"
+    fi
+    echo 'Claude process completed. Verify native GitHub publication separately.' >> "$GITHUB_STEP_SUMMARY"
+    exit 0
+    ;;
   muse)
     session_dir="$HOME/.config/muse"
     mkdir -p "$session_dir"

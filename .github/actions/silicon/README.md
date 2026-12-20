@@ -1,7 +1,7 @@
 # Silicon action
 
-[Huan](../../workflows/huan.yml), [ShipFail](../../workflows/shipfail.yml), [Zixia](../../workflows/zixia.yml) and
-[Wechaty](../../workflows/wechaty.yml) use this launcher. Each identity owns its events and per-target queue.
+[Huan](../../workflows/huan.yml), [ShipFail](../../workflows/shipfail.yml), [Zixia](../../workflows/zixia.yml),
+[Wechaty](../../workflows/wechaty.yml) and [Claude](../../workflows/claude.yml) use this launcher. Each identity owns its events and per-target queue.
 The action authorizes requests, prepares credentials and runs the selected engine.
 See [Silicon](../../../docs/silicon.md) for identities and roles.
 
@@ -33,13 +33,17 @@ runners. Any admitted workflow can request every environment secret, including
 a changed workflow on a same-repository branch. Trust repository writers
 accordingly. The team uses separate jobs and passes credentials explicitly.
 
+For [Claude](../../../docs/claude-agent-permission-policy.md), allow `workflow_run`
+in the consumer and Discussion creation and comment events in the unprivileged
+relay. Allow `id-token: write` for Claude’s job. No App key is needed.
+
 ### Migrate before merging
 
 | Identity | App key | Engine credential |
 | --- | --- | --- |
 | huan | `APP_PRIVATE_KEY_HUAN` | `ANTIGRAVITY_AUTH_JSON` |
 | shipfail | `APP_PRIVATE_KEY_SHIPFAIL` | `MUSE_AUTH_JSON` |
-| claude | Managed by the Claude action | `CLAUDE_CODE_OAUTH_TOKEN` |
+| claude | Anthropic OIDC exchange | `CLAUDE_CODE_OAUTH_TOKEN` |
 | wechaty | `APP_PRIVATE_KEY_WECHATY` | `CODEX_SUBSCRIPTION_JSON` via provision |
 | zixia | `APP_PRIVATE_KEY_ZIXIA` | Same `CODEX_SUBSCRIPTION_JSON` |
 
@@ -123,14 +127,14 @@ Compare `GET /apps/{app_slug}` with the [registry](../../agents/registry.ts).
 Update the registry, workflow inputs, mention filter and team listing together.
 Stage compatibility on the default branch before switching live inputs.
 A slug change also requires routing and AgentFS migration. CI checks the
-registered profiles against GitHub. The launcher checks the issuing App
-before handing over credentials or publishing a failure notice.
+registered profiles against GitHub. The launcher checks each managed issuer and validates the provider-specific
+identity configuration for Claude.
 
 ## Security boundary
 
 Check out the trusted default branch with `persist-credentials: false`.
 Same-repository PRs, including stacked PRs, use the workflow from the merge
-ref. Writers can change that workflow. Claude loads trusted policy before its separate same-repository target checkout.
+ref. Writers can change that workflow. Claude also stays on trusted main and receives the live comparison in the shared prompt.
 Keep untrusted PR code, including dependency installation and tests, out of
 credentialed jobs.
 
@@ -147,14 +151,14 @@ The launcher clears inherited exports and re-exports only the tool environment
 and engine-specific inputs. This prevents accidental inheritance. Processes
 under the same OS user can still access other resources owned by that user.
 
-Each admitted engineering run can exercise its full installation token grants across
+Each engineering run of a Wechaty-managed App can exercise its full grants across
 its installations. Adding an account extends access on future runs, including
 peer requests and automatic reviews. Workflow and environment write grants
 can allow an agent to change workflows or overwrite subscription secrets. Consider source repository writers and
 prompt injection before installing. The agent shares a runner with Docker,
 sudo and credential setup. Review instructions cannot isolate credentials.
 
-Git, gh and MCP default to the source installation. For another owner, use
+For these managed Apps, Git, gh and MCP default to the source installation. For another owner, use
 `silicon-owner OTHER gh pr view 123 --repo OTHER/project` or
 `silicon-owner OTHER git clone https://github.com/OTHER/project.git`.
 [Installation setup](installations.ts) masks each additional token. If discovery
@@ -184,7 +188,7 @@ signals acceptance. Manual dispatch and submitted review bodies have no startup
 reaction. For reviews, verify the native result under [AGENTS.md](../../../AGENTS.md).
 A successful process exit alone cannot establish publication.
 
-On failure, check the run and any failure notice. All three engines report duration and exit status. On failure, the diagnostic
+On failure, check the run and any failure notice. All four engines report duration and exit status. On failure, the diagnostic
 hint classifies timeout, usage limit, authentication, access or transport errors
 from private diagnostics. Unrecognized failures stay unknown.
 Verify the cause before retrying. Raw output and temporary login files stay

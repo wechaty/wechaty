@@ -92,7 +92,7 @@ jobs:
           retries: 2
           script: |
             const { pathToFileURL } = await import('node:url')
-            const { registry, verifyMetadata } = await import(pathToFileURL('.github/agents/registry.ts').href)
+            const { team: registry, verifyMetadata } = await import(pathToFileURL('.github/agents/registry.ts').href)
             const registrations = []
             for (const app of registry) {
               const { data } = await github.request('GET /apps/{app_slug}', { app_slug: app.slug })

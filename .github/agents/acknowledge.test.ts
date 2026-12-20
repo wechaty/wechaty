@@ -74,7 +74,7 @@ test('Discussion reactions bind to the original GraphQL subject', async () => {
       graphql: async (query, params) => {
         assert.deepEqual(params, { subjectId })
         calls.push(query)
-        return { addReaction: { reaction: { content: 'EYES' } } }
+        return { addReaction: { reaction: { content: 'EYES', user: { login: 'huan[bot]' } } } }
       },
     }
     assert.equal(await acknowledge(github, context, 'huan'), subjectId)
@@ -83,5 +83,6 @@ test('Discussion reactions bind to the original GraphQL subject', async () => {
     assert.equal(calls.length, 2)
     assert.match(calls[0], /addReaction/)
     assert.match(calls[1], /removeReaction/)
+    assert.equal(await acknowledge(github, context, 'claude'), undefined)
   }
 })

@@ -2,18 +2,20 @@ name: Silicon
 description: Authorize, prepare and launch an autonomous repository engineering teammate
 inputs:
   app-client-id:
-    description: Repository GitHub App client ID
+    description: Registered GitHub App client ID
     required: true
   app-private-key:
     description: App key used only during token setup
-    required: true
+    required: false
   engine:
-    description: antigravity, muse or codex
+    description: antigravity, muse, codex or claude
     default: antigravity
   antigravity-auth:
     description: Subscription login for Antigravity only
   muse-auth:
     description: Subscription device login for Muse only
+  claude-auth:
+    description: Claude Code subscription OAuth token for the native CLI only
   codex-access:
     description: Short-lived subscription bearer for this Codex run only
   agent-name:
@@ -44,19 +46,30 @@ runs:
         ACTION_PATH: ${{ github.action_path }}
       with:
         script: |
-          if (!['antigravity', 'muse', 'codex'].includes(process.env.ENGINE)) throw new Error('Unsupported engine')
+          if (!['antigravity', 'muse', 'codex', 'claude'].includes(process.env.ENGINE)) throw new Error('Unsupported engine')
           const { pathToFileURL } = await import('node:url')
           const { authorize } = await import(pathToFileURL(`${process.env.ACTION_PATH}/../../agents/authorize.ts`).href)
           await authorize({ github, context, core, env: process.env })
     # Acknowledge authorized requests before potentially slow runtime and tool setup.
     - id: app-token
-      if: steps.context.outputs.authorized == 'true' && steps.context.outputs.mode != 'dream'
+      if: steps.context.outputs.authorized == 'true' && steps.context.outputs.mode != 'dream' && inputs.engine != 'claude'
       uses: actions/create-github-app-token@v3
       with:
         client-id: ${{ inputs.app-client-id }}
         private-key: ${{ inputs.app-private-key }}
         owner: ${{ github.repository_owner }}
         # Owner alone selects the full source installation for engineering tasks.
+    - id: claude-token
+      if: steps.context.outputs.authorized == 'true' && inputs.engine == 'claude'
+      uses: actions/github-script@v8
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+      with:
+        script: |
+          const { pathToFileURL } = await import('node:url')
+          const { issueClaudeToken } = await import(pathToFileURL(process.env.ACTION_PATH + '/../../agents/claude.ts').href)
+          await issueClaudeToken(core)
+          core.setOutput('app-slug', 'claude')
     - id: memory-token
       if: steps.context.outputs.authorized == 'true' && steps.context.outputs.mode == 'dream'
       uses: actions/create-github-app-token@v3
@@ -75,7 +88,7 @@ runs:
         ACTION_PATH: ${{ github.action_path }}
         CLIENT_ID: ${{ inputs.app-client-id }}
         ENGINE: ${{ inputs.engine }}
-        SLUG: ${{ steps.app-token.outputs.app-slug || steps.memory-token.outputs.app-slug }}
+        SLUG: ${{ steps.app-token.outputs.app-slug || steps.memory-token.outputs.app-slug || steps.claude-token.outputs.app-slug }}
         MENTION: ${{ inputs.mention }}
         AGENT_NAME: ${{ inputs.agent-name }}
       with:
@@ -85,17 +98,18 @@ runs:
           const agent = resolveAgent(process.env)
           core.setOutput('name', agent.name)
           core.setOutput('role', agent.role)
+          core.setOutput('slug', agent.slug)
     - name: Acknowledge authorized request 👀
       id: ack
-      if: steps.context.outputs.authorized == 'true' && inputs.eyes == '' && steps.context.outputs.owned_discussion != 'true' && (steps.context.outputs.discussion_route || github.event_name == 'discussion' || github.event_name == 'discussion_comment' || github.event_name == 'issue_comment' || github.event_name == 'pull_request_review_comment' || github.event_name == 'issues' || github.event_name == 'pull_request' || github.event_name == 'pull_request_target')
+      if: steps.context.outputs.authorized == 'true' && inputs.eyes == '' && (inputs.engine != 'claude' || steps.context.outputs.owned_issue != 'true') && steps.context.outputs.owned_discussion != 'true' && (steps.context.outputs.discussion_route || github.event_name == 'discussion' || github.event_name == 'discussion_comment' || github.event_name == 'issue_comment' || github.event_name == 'pull_request_review_comment' || github.event_name == 'issues' || github.event_name == 'pull_request' || github.event_name == 'pull_request_target')
       continue-on-error: true
       uses: actions/github-script@v8
       env:
         ACTION_PATH: ${{ github.action_path }}
         DISCUSSION_ROUTE: ${{ steps.context.outputs.discussion_route }}
-        APP_SLUG: ${{ steps.app-token.outputs.app-slug }}
+        APP_SLUG: ${{ steps.identity.outputs.slug }}
       with:
-        github-token: ${{ steps.app-token.outputs.token }}
+        github-token: ${{ steps.app-token.outputs.token || steps.claude-token.outputs.token }}
         script: |
           const { pathToFileURL } = await import('node:url')
           const { acknowledge } = await import(pathToFileURL(`${process.env.ACTION_PATH}/../../agents/acknowledge.ts`).href)
@@ -130,7 +144,7 @@ runs:
         node "$ACTION_PATH/../../agents/agentfs.ts" prepare
     - name: Prepare other App installations
       id: installations
-      if: steps.context.outputs.authorized == 'true' && steps.context.outputs.mode != 'dream'
+      if: steps.context.outputs.authorized == 'true' && steps.context.outputs.mode != 'dream' && inputs.engine != 'claude'
       uses: actions/github-script@v8
       env:
         ACTION_PATH: ${{ github.action_path }}
@@ -148,9 +162,10 @@ runs:
       shell: bash
       env:
         ACTION_PATH: ${{ github.action_path }}
-        GH_TOKEN: ${{ steps.app-token.outputs.token || steps.memory-token.outputs.token }}
-        GITHUB_PERSONAL_ACCESS_TOKEN: ${{ steps.app-token.outputs.token }}
+        GH_TOKEN: ${{ steps.app-token.outputs.token || steps.memory-token.outputs.token || steps.claude-token.outputs.token }}
+        GITHUB_PERSONAL_ACCESS_TOKEN: ${{ steps.app-token.outputs.token || steps.claude-token.outputs.token }}
         ENGINE: ${{ inputs.engine }}
+        CLAUDE_CODE_OAUTH_TOKEN: ${{ inputs.claude-auth }}
         MUSE_AUTH_JSON: ${{ inputs.muse-auth }}
         ANTIGRAVITY_AUTH_JSON: ${{ inputs.antigravity-auth }}
         CODEX_ACCESS_JSON: ${{ inputs.codex-access }}
@@ -185,18 +200,18 @@ runs:
         git --no-replace-objects -C "$GITHUB_WORKSPACE" show "$AGENTFS_TRUSTED_SHA:.github/agents/agentfs.ts" > "$RUNNER_TEMP/agentfs-verify.ts"
         node "$RUNNER_TEMP/agentfs-verify.ts" verify
     - name: Report unsuccessful agent execution
-      if: failure() && steps.context.outputs.authorized == 'true' && steps.app-token.outcome == 'success' && steps.identity.outcome == 'success'
+      if: failure() && steps.context.outputs.authorized == 'true' && ((steps.app-token.outcome == 'success' && steps.identity.outcome == 'success') || inputs.engine == 'claude')
       continue-on-error: true
       uses: actions/github-script@v8
       env:
-        AGENT_NAME: ${{ steps.identity.outputs.name }}
+        AGENT_NAME: ${{ steps.identity.outputs.name || inputs.agent-name }}
         EYES: ${{ inputs.eyes || steps.ack.outputs.eyes }}
-        APP_SLUG: ${{ steps.app-token.outputs.app-slug }}
+        APP_SLUG: ${{ steps.identity.outcome == 'success' && steps.identity.outputs.slug || 'github-actions' }}
         DISCUSSION_ROUTE: ${{ steps.context.outputs.discussion_route }}
         FAILURE_STAGE: ${{ steps.agentfs-verify.outcome == 'failure' && 'persistence' || steps.agent.outcome == 'failure' && 'execution' || 'setup' }}
         TARGET_URL: ${{ steps.context.outputs.target_url }}
       with:
-        github-token: ${{ steps.app-token.outputs.token }}
+        github-token: ${{ steps.identity.outcome == 'success' && (steps.app-token.outputs.token || steps.claude-token.outputs.token) || github.token }}
         script: |
           const { stripTypeScriptTypes } = await import('node:module')
           const loadTrusted = async (path) => {
@@ -209,8 +224,22 @@ runs:
           const route = process.env.DISCUSSION_ROUTE ? { ...JSON.parse(process.env.DISCUSSION_ROUTE), repo: context.repo } : context
           const number = failureTarget(route, process.env.TARGET_URL)
           const execution = `https://github.com/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}/attempts/${process.env.GITHUB_RUN_ATTEMPT}`
-          const body = failureNotice(process.env.AGENT_NAME, process.env.FAILURE_STAGE, execution)
+          const publisher = process.env.APP_SLUG === 'github-actions' ? 'workflow' : 'agent'
+          const body = failureNotice(process.env.AGENT_NAME, process.env.FAILURE_STAGE, execution, publisher)
           const published = await publishFailure(github, route, number, body, process.env.APP_SLUG + '[bot]')
           if (!process.env.EYES || !published) return
           const { removeAcknowledgment } = await loadTrusted('.github/agents/acknowledge.ts')
           await removeAcknowledgment(github, route, process.env.EYES).catch(() => core.warning('Unable to remove startup reaction'))
+    - name: Revoke Claude installation token
+      if: always() && steps.claude-token.outputs.token != ''
+      uses: actions/github-script@v8
+      env:
+        APP_TOKEN: ${{ steps.claude-token.outputs.token }}
+      with:
+        script: |
+          const response = await fetch('https://api.github.com/installation/token', {
+            method: 'DELETE', redirect: 'error', signal: AbortSignal.timeout(15000),
+            headers: { Authorization: 'Bearer ' + process.env.APP_TOKEN, 'User-Agent': 'wechaty-silicon' },
+          }).catch(() => { throw Error('Claude token revocation unconfirmed after transport failure') })
+          if (!response.ok) throw Error('Claude token revocation failed: HTTP ' + response.status)
+          core.info('Claude token revoked: HTTP ' + response.status)

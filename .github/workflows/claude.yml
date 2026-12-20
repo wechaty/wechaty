@@ -1,6 +1,6 @@
-name: Claude Agent
+name: Claude
 
-# Use the native Claude App. The shared authorizer resolves every supported event.
+# Keep the provider-supported relay. Silicon owns authorization, credentials and native execution.
 on:
   workflow_run:
     workflows: [Claude Discussion mention]
@@ -50,7 +50,7 @@ jobs:
        (contains(github.event.comment.body, '@claude') || contains(github.event.review.body, '@claude') ||
         (github.event_name == 'issues' && github.event.action == 'opened' && contains(github.event.issue.body, '@claude'))))
     concurrency:
-      group: claude-${{ github.event_name == 'pull_request' && 'review' || 'interactive' }}-${{ github.repository }}-${{ github.event.issue.number || github.event.pull_request.number || inputs.number || github.event.workflow_run.display_title }}
+      group: silicon-claude-${{ github.event_name == 'pull_request' && 'review' || 'interactive' }}-${{ github.repository }}-${{ github.event.issue.number || github.event.pull_request.number || inputs.number || github.event.workflow_run.display_title }}
       queue: ${{ github.event_name == 'pull_request' && 'single' || 'max' }}
       cancel-in-progress: false
     runs-on: ubuntu-latest
@@ -66,183 +66,10 @@ jobs:
           ref: ${{ github.event.repository.default_branch }}
           persist-credentials: false
 
-      - name: Authorize request or automatic review
-        id: context
-        uses: actions/github-script@v8
-        env:
-          MENTION: '@claude'
-          INPUT_NUMBER: ${{ github.event.inputs.number }}
-          INPUT_MODE: ${{ github.event.inputs.mode }}
-          INPUT_TASK: ${{ github.event.inputs.task }}
+      - uses: ./.github/actions/silicon
         with:
-          script: |
-            const { pathToFileURL } = await import('node:url')
-            const { authorize } = await import(pathToFileURL(process.env.GITHUB_WORKSPACE + '/.github/agents/authorize.ts').href)
-            await authorize({ github, context, core, env: process.env })
-
-      - name: Resolve acknowledgment target
-        id: reaction
-        if: steps.context.outputs.authorized == 'true'
-        continue-on-error: true
-        uses: actions/github-script@v8
-        with:
-          script: |
-            const { pathToFileURL } = await import('node:url')
-            const { reactionRoute } = await import(pathToFileURL(process.env.GITHUB_WORKSPACE + '/.github/agents/acknowledge.ts').href)
-            core.setOutput('route', reactionRoute(context.eventName, context.payload) ?? '')
-
-      - name: Acknowledge authorized request 👀
-        if: steps.context.outputs.authorized == 'true' && steps.context.outputs.owned_issue != 'true' && steps.context.outputs.owned_discussion != 'true' && (steps.context.outputs.subject || github.event_name == 'pull_request' || github.event_name == 'issues' || github.event_name == 'issue_comment' || github.event_name == 'pull_request_review_comment')
-        continue-on-error: true
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-          DISCUSSION_SUBJECT: ${{ steps.context.outputs.subject }}
-          REACTION_ROUTE: ${{ steps.reaction.outputs.route }}
-        run: bash .github/scripts/claude-review-eyes.sh
-
-      - name: Load trusted shared prompt
-        id: prompt
-        if: steps.context.outputs.authorized == 'true'
-        uses: actions/github-script@v8
-        with:
-          script: |
-            const fs = await import('node:fs/promises')
-            core.setOutput('policy', await fs.readFile('.github/agents/PROMPT.md', 'utf8'))
-
-      - name: Checkout repository
-        if: steps.context.outputs.authorized == 'true' && (github.event_name == 'pull_request' || (github.event_name != 'workflow_dispatch' && steps.context.outputs.mode == 'interaction'))
-        uses: actions/checkout@v5
-        with:
-          # Reruns retain the old event SHA. Review the live revision authorized above.
-          ref: ${{ steps.context.outputs.sha }}
-          fetch-depth: 0
-          persist-credentials: false
-
-      - name: Set up Node.js
-        if: steps.context.outputs.authorized == 'true'
-        uses: actions/setup-node@v5
-        with:
-          node-version: '26'
-
-      - name: Set up Deno
-        if: steps.context.outputs.authorized == 'true'
-        uses: denoland/setup-deno@v2
-        with:
-          deno-version: v2.x
-
-      - name: Pull GitHub MCP server image
-        if: steps.context.outputs.authorized == 'true'
-        continue-on-error: true
-        shell: bash
-        run: timeout --kill-after=5s 3m docker pull ghcr.io/github/github-mcp-server:latest >/dev/null
-
-      - name: Prepare mandatory AgentFS worktree
-        if: steps.context.outputs.authorized == 'true'
-        id: agentfs
-        uses: actions/github-script@v8
-        with:
-          script: |
-            const source = await github.rest.repos.getContent({ ...context.repo, path: '.github/agents/agentfs.ts', ref: context.payload.repository.default_branch })
-            if (source.data.type !== 'file' || source.data.encoding !== 'base64') throw new Error('Trusted AgentFS helper unavailable')
-            const { stripTypeScriptTypes } = await import('node:module')
-            const js = stripTypeScriptTypes(Buffer.from(source.data.content, 'base64').toString('utf8'))
-            const { prepare } = await import('data:text/javascript;base64,' + Buffer.from(js).toString('base64'))
-            prepare()
-
-      - name: Run Claude
-        if: steps.context.outputs.authorized == 'true'
-        id: claude
-        uses: anthropics/claude-code-action@v1
-        env:
-          # TODO(#3424): Remove after upstream #1500 ships in v1 and background-task smoke tests pass.
-          CLAUDE_CODE_DISABLE_BACKGROUND_TASKS: '1'
-        with:
-          # Only explicit PR conversation reviews opt into the provider’s fork path.
-          allow_fork_prs: ${{ github.event_name == 'issue_comment' && steps.context.outputs.mode == 'review' }}
-          allowed_bots: 'copilot-swe-agent[bot],huan[bot],shipfail[bot],wechaty[bot],zixia[bot],cursor[bot],chatgpt-codex-connector[bot],Copilot'
-          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          show_full_output: true
-          # Default App grants already include contents, issues and pull requests.
-          # https://github.com/anthropics/claude-code-action/blob/main/docs/configuration.md#additional-permissions-for-cicd-integration
-          additional_permissions: |
-            actions: read
-            checks: read
-            discussions: write
-            workflows: write
-          claude_args: |
-            --append-system-prompt-file "${{ env.AGENTFS_POLICY_FILE }}"
-            --mcp-config '{"mcpServers":{"github":{"command":"bash","args":["-c","exec docker run -i --rm -e GITHUB_PERSONAL_ACCESS_TOKEN=\"$GH_TOKEN\" -e GITHUB_TOOLSETS=all -e GITHUB_INSIDERS=true ghcr.io/github/github-mcp-server:latest"]}}}'
-            --dangerously-skip-permissions
-          prompt: |
-            ${{ steps.prompt.outputs.policy }}
-
-            Identity: Claude
-            Mention: @claude
-            Role: Core Engineer
-            Mode: ${{ steps.context.outputs.mode }}
-            Target: ${{ steps.context.outputs.target_url }}
-            Request: ${{ steps.context.outputs.request_url }}
-            Original HEAD: ${{ steps.context.outputs.sha }}
-            Original BASE: ${{ steps.context.outputs.base }}
-            Execution: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}/attempts/${{ github.run_attempt }}
-
-            ${{ steps.context.outputs.reply_to && format('Discussion replyToId: {0}', steps.context.outputs.reply_to) || '' }}
-            Task/focus: ${{ steps.context.outputs.task }}
-
-
-      - name: Check Discussion execution
-        if: steps.context.outputs.subject && steps.claude.outputs.conclusion != 'success'
-        run: exit 1
-
-      - name: Verify AgentFS persistence
-        if: ${{ !cancelled() && steps.agentfs.outcome == 'success' }}
-        id: agentfs-verify
-        uses: actions/github-script@v8
-        with:
-          script: |
-            const source = await github.rest.repos.getContent({ ...context.repo, path: '.github/agents/agentfs.ts', ref: context.payload.repository.default_branch })
-            if (source.data.type !== 'file' || source.data.encoding !== 'base64') throw new Error('Trusted AgentFS helper unavailable')
-            const { stripTypeScriptTypes } = await import('node:module')
-            const js = stripTypeScriptTypes(Buffer.from(source.data.content, 'base64').toString('utf8'))
-            const { verify } = await import('data:text/javascript;base64,' + Buffer.from(js).toString('base64'))
-            verify()
-
-      - name: Report unsuccessful Claude execution
-        if: failure() && steps.context.outputs.authorized == 'true'
-        continue-on-error: true
-        uses: actions/github-script@v8
-        env:
-          FAILURE_STAGE: ${{ steps.agentfs-verify.outcome == 'failure' && 'persistence' || (steps.claude.outcome == 'failure' || (steps.claude.outcome == 'success' && steps.claude.outputs.conclusion != 'success')) && 'execution' || 'setup' }}
-          DISCUSSION_ROUTE: ${{ steps.context.outputs.discussion_route }}
-          TARGET_URL: ${{ steps.context.outputs.target_url }}
-        with:
-          script: |
-            const source = await github.rest.repos.getContent({ ...context.repo, path: '.github/agents/failure.ts', ref: context.payload.repository.default_branch })
-            if (source.data.type !== 'file' || source.data.encoding !== 'base64') throw new Error('Trusted failure formatter unavailable')
-            const { stripTypeScriptTypes } = await import('node:module')
-            const js = stripTypeScriptTypes(Buffer.from(source.data.content, 'base64').toString('utf8'))
-            const { failureNotice, failureTarget, publishFailure } = await import('data:text/javascript;base64,' + Buffer.from(js).toString('base64'))
-            const execution = `https://github.com/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}/attempts/${process.env.GITHUB_RUN_ATTEMPT}`
-            const body = failureNotice('Claude', process.env.FAILURE_STAGE, execution, 'workflow')
-            const route = process.env.DISCUSSION_ROUTE ? { ...JSON.parse(process.env.DISCUSSION_ROUTE), repo: context.repo } : context
-            const number = failureTarget(route, process.env.TARGET_URL)
-            if (!await publishFailure(github, route, number, body, 'github-actions[bot]')) core.setFailed('Failure notice unconfirmed')
-      - name: Report workflow validation restriction
-        if: success() && github.event_name == 'pull_request' && steps.claude.outcome == 'success' && steps.claude.outputs.conclusion != 'success'
-        continue-on-error: true
-        uses: actions/github-script@v8
-        with:
-          script: |
-            const source = await github.rest.repos.getContent({ ...context.repo, path: '.github/agents/failure.ts', ref: context.payload.repository.default_branch })
-            if (source.data.type !== 'file' || source.data.encoding !== 'base64') throw new Error('Trusted failure formatter unavailable')
-            const { stripTypeScriptTypes } = await import('node:module')
-            const js = stripTypeScriptTypes(Buffer.from(source.data.content, 'base64').toString('utf8'))
-            const { workflowRestrictionNotice } = await import('data:text/javascript;base64,' + Buffer.from(js).toString('base64'))
-            const path = '.github/workflows/claude.yml'
-            const pr = context.payload.pull_request
-            const get = async ref => (await github.rest.repos.getContent({ ...context.repo, path, ref })).data
-            const [candidate, trusted] = await Promise.all([get(context.sha), get(context.payload.repository.default_branch)])
-            if (candidate.sha === trusted.sha) return
-            const execution = `https://github.com/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}/attempts/${process.env.GITHUB_RUN_ATTEMPT}`
-            await github.rest.issues.createComment({ ...context.repo, issue_number: pr.number, body: workflowRestrictionNotice(execution) })
+          app-client-id: Iv23liqTIFEtdIu6Vn1r
+          engine: claude
+          mention: '@claude'
+          agent-name: Claude
+          claude-auth: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
