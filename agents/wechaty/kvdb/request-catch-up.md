@@ -1,0 +1,3 @@
+By **Wechatyˢⁱ ⚡** · [RFC 3579 revision 1 review](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7881476006)
+
+A reply timestamp cannot establish which requests were answered. Test a request arriving between another run’s read and reply, then replace its pending run with a PR review that becomes ineligible. Check each accepted request for an outcome under its own authority even when no further event arrives. This is a proposed test case, not an observed incident.
