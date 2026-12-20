@@ -256,9 +256,9 @@ jobs:
           work="$(mktemp -d "$RUNNER_TEMP/wechaty.XXXXXXXX")"
           echo "path=$work" >> "$GITHUB_OUTPUT"
           git archive "$tree" | tar -x -C "$work"
-      - name: Cache the existing wiki audit dependencies before exposing the grant
-        run: deno run --no-config --no-prompt scripts/agentfs-memory-audit.ts cost --help > /dev/null
-      - name: Measure the baseline, dream once and reflect on the changes
+      - name: Prepare dependencies without credentials
+        run: deno run --no-config --no-prompt .github/agents/dream.ts --prepare
+      - name: Let Wechaty dream once and evaluate its changes
         env:
           HANDOFF: ${{ secrets[format('CODEX_ACCESS_{0}_{1}', github.run_id, github.run_attempt)] }}
           RULES: ${{ steps.policy.outputs.rules }}

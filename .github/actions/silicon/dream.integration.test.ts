@@ -1,4 +1,4 @@
-/** Run the real audit and dream offline. Only the subscription is simulated. */
+/** Exercise the disposable pilot offline, with and without the real wiki audit. */
 import assert from 'node:assert/strict'
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -16,10 +16,17 @@ const failures: Record<string, [number, import('gerror').Code]> = {
   escape: [1, Code.InvalidArgument], incomplete: [1, Code.FailedPrecondition],
   usage: [1, Code.FailedPrecondition], drift: [2, Code.FailedPrecondition],
   verbose: [2, Code.ResourceExhausted], throttled: [1, Code.ResourceExhausted],
-  malformed: [1, Code.Aborted],
+  malformed: [1, Code.Aborted], badFlag: [1, Code.InvalidArgument], protected: [1, Code.InvalidArgument],
 }
 
-for (const mode of ['edit', 'unchanged', ...Object.keys(failures)]) {
+const replies: Record<string, object> = {
+  edit: change, unchanged: {}, audit: { ...change, audit: true }, inspectOnly: { audit: true },
+  broken: { 'wiki/README.md': '[Missing](missing.md)', audit: true },
+  unavailable: { ...change, audit: true },
+  escape: { '../outside.md': 'no' }, protected: { 'assignments/test.md': 'no' }, badFlag: { audit: 'false' },
+}
+
+for (const mode of ['edit', 'unchanged', 'audit', 'inspectOnly', 'broken', 'unavailable', ...Object.keys(failures)]) {
   test('one Wechaty dream: ' + mode, async () => {
     const root = mkdtempSync(join(tmpdir(), 'dream-'))
     try {
@@ -33,12 +40,16 @@ for (const mode of ['edit', 'unchanged', ...Object.keys(failures)]) {
         RULES: 'trusted policy', GITHUB_RUN_ID: '1', GITHUB_RUN_ATTEMPT: mode === 'retry' ? '2' : '1',
       }
       const rows: string[] = [], calls: any[] = []
+      const reply = replies[mode] ?? change
+      let attempts = 0
+      const unavailable = async (): Promise<never> => {
+        attempts++
+        throw new GError('private diagnostic', { code: Code.Unavailable })
+      }
       const run = dream(key => env[key], root, guide, line => rows.push(line), async (url, options) => {
-        assert.match(rows[0], /^Baseline /)
         if (String(url).endsWith('/models')) return Response.json({ models: [{ slug: 'mock', visibility: 'list' }] })
         const i = calls.push(JSON.parse(String(options?.body)))
-        const edits = mode === 'unchanged' ? {} : mode === 'escape' ? { '../outside.md': 'no' } : change
-        const text = i === 1 ? '```json\n' + JSON.stringify(edits) + '\n```' :
+        const text = i === 1 ? '```json\n' + JSON.stringify(reply) + '\n```' :
           mode === 'verbose' ? 'x'.repeat(2401) : 'Uncertain.\n::error:: ##[warning]test'
         if (mode === 'throttled') return new Response('provider details', { status: 429 })
         if (mode === 'malformed') return new Response('data: provider details')
@@ -48,8 +59,8 @@ for (const mode of ['edit', 'unchanged', ...Object.keys(failures)]) {
           usage: { input_tokens: 90, output_tokens: 10, total_tokens: mode === 'usage' ? 99 : 100 },
           output: [{ type: 'message', role: 'assistant', status: 'completed', content: [{ type: 'output_text', text }] }],
         } }))
-      })
-      if (mode === 'edit' || mode === 'unchanged') {
+      }, ['edit', 'unchanged', 'unavailable'].includes(mode) ? unavailable : undefined)
+      if (!(mode in failures)) {
         await run
         assert.equal(calls.length, 2)
         for (const c of calls) {
@@ -59,16 +70,27 @@ for (const mode of ['edit', 'unchanged', ...Object.keys(failures)]) {
           assert.doesNotMatch(JSON.stringify(c), /fake-access|## Measure outcomes|## Wechaty pilot/)
           assert.match(JSON.parse(c.input[0].content).files['last.md'], /evidence$/)
         }
-        const { baseline } = JSON.parse(calls[0].input[0].content)
-        assert.deepEqual(baseline.wiki, { hops: null, bytes: null, choices: 0 })
+        assert.deepEqual(Object.keys(JSON.parse(calls[0].input[0].content)), ['files'])
+        assert.match(calls[0].instructions, /### Know when to stop/)
+        assert.match(calls[0].instructions, /"audit": true/)
         assert.match(calls[1].instructions, /maximum 2400 characters/)
         assert.equal(calls[1].input[1].role, 'assistant')
-        assert.deepEqual(JSON.parse(calls[1].input[1].content), mode === 'edit' ? change : {})
-        const { after, changed } = JSON.parse(calls[1].input[2].content)
-        assert.equal(after.wiki.hops, mode === 'edit' ? 1 : null)
-        assert.deepEqual(changed, mode === 'edit' ? Object.keys(change) : [])
-        assert.match(rows[2], /self-assessment .*Uncertain/)
-        assert.doesNotMatch(rows.join(''), /::|##\[|\n|new synthesis|evidence/)
+        assert.deepEqual(JSON.parse(calls[1].input[1].content), reply)
+        const { changed, wiki } = JSON.parse(calls[1].input[2].content)
+        assert.deepEqual(changed, Object.keys(reply).filter(p => p.endsWith('.md')))
+        assert.equal(attempts, mode === 'unavailable' ? 1 : 0)
+        if (mode === 'unavailable') assert.deepEqual(wiki, { unavailable: true })
+        else if ('audit' in reply) {
+          assert.deepEqual(wiki.before.navigation, { hops: null, bytes: null, choices: 0 })
+          if (mode === 'broken') {
+            assert.equal(wiki.after.broken, 1)
+            assert.equal(wiki.after.navigation, null)
+          } else if (mode === 'inspectOnly') assert.deepEqual(wiki.after, wiki.before)
+          else assert.equal(wiki.after.navigation.hops, 1)
+        } else assert.equal(wiki, undefined)
+        assert.equal(rows.length, 1)
+        assert.match(rows[0], /self-assessment .*Uncertain/)
+        assert.doesNotMatch(rows[0], /::|##\[|\n|new synthesis|evidence|private diagnostic/)
       } else {
         const [count, code] = failures[mode]
         await assert.rejects(run, (error: unknown) => {
