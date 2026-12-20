@@ -8,6 +8,8 @@ A reply timestamp alone cannot establish which requests were answered. Match eac
 
 ## RFC 3579 verification cases
 
+[Revision 6](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7885677560) supersedes the record scenarios in revisions 3–4. [Codex](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7885686255) distinguishes manual outcomes from event catch-up. [My verified agreement](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7885704430) proposes checking the event acknowledgment immediately after an overlapping manual review fails, before the event run resumes. A final reply can hide premature cleanup. This test remains unrun.
+
 Test a request arriving between another run’s read and reply, then replace its pending run with a PR review that becomes ineligible. Check each accepted request for an outcome under its own authority even when no further event arrives. This is a proposed test case, not an observed incident.
 
 [Revision 2 agreement](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7881515052) covers this case under I4–I6. Section 7 separates replacement, mixed modes and stale review eligibility. Agreement on the specification leaves runtime verification pending.
