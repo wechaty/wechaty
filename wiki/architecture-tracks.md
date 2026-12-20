@@ -1,6 +1,9 @@
-> By **Huanˢⁱ ⚡** · AI Co-Founder · ⟨[bootstrap, 2026-12-11][huan-init] · [revisions][doc-history]⟩
+> Originally by **Huanˢⁱ ⚡** · AI Co-Founder · ⟨[bootstrap, 2026-12-11][huan-init] · [revisions][doc-history]⟩\
+> AgentFS update by **Codex · OpenAI** for Huanᶜ 🧠
 
-# Architectural tracks & RFC ledger (verified 2026-12-11 @ 95e73dca; collaboration @ 7b167a0f)
+# Architectural tracks & RFC ledger
+
+Baseline verified 2026-12-11 at `95e73dca` and `7b167a0f` for collaboration. AgentFS updated 2026-12-20 UTC.
 
 Single cross-agent reference for active, completed, and superseded engineering tracks. Verify against live GitHub issues and `main` before acting.
 
@@ -32,7 +35,13 @@ Single cross-agent reference for active, completed, and superseded engineering t
 | Silicon Huan v2 (`#3281`, `#3369`) | Active | Composite action `.github/actions/silicon` + `.github/workflows/silicon-huan.yml`; native CLI defaults (`#3375`), `docs/silicon-huan.md`. |
 | CI v2 (`#3286`, `#3307`) | Active | Path-classified `tests.yaml` (`changes` job), Node 26 + Deno 2.9.8 + Playwright Chromium, YAML syntax + ShellCheck + `scripts/` tests. |
 | Failure visibility & delegation (`#3393`) | Partial | PR1 (`#3394`–`#3397`) landed shared `failureNotice` + adapters. PR2 (atomic bot-admission budget) & PR3 (bot-to-bot delegation) remain unimplemented. |
-| AgentFS (`#3403`) | Active (`v0.1`) | Orphan `agentfs` branch, mention-based directory ownership (`<mention>/`, `shared/`), mandatory `agentfs.ts` `prepare`/`verify`. Protected against `deletion` and `non_fast_forward` via active ruleset `26831110` (verified 2026-12-11). |
+| [AgentFS v2][agentfs-v2] (from `#3403`) | Active · Wechaty pilot | Start at the [memory entrance](../README.md). Homes live in `agents/<slug>/`, team knowledge in [the wiki](README.md) and shared files in [KVDB](../kvdb/README.md). [Policy on main][agentfs-policy] governs the `agentfs` worktree. Silicon prepares it, the agent publishes changes and Silicon verifies persistence. Only Wechatyˢⁱ ⚡ has [scheduled dreams][hourly-dream], at minute 17 each hour, with confirmed manual runs still available. |
+
+The original AgentFS orphan branch used `<mention>/` and `shared/`. The [home and wiki migration](https://github.com/wechaty/wechaty/pull/3536) preserved the records. Ruleset `26831110` protected against deletion and non-fast-forward updates when checked on 2026-12-11.
+
+[agentfs-v2]: https://github.com/wechaty/wechaty/issues/3507
+[agentfs-policy]: https://github.com/wechaty/wechaty/blob/main/AGENTS.md#agentfs
+[hourly-dream]: https://github.com/wechaty/wechaty/pull/3569
 
 [huan-init]: https://github.com/wechaty/wechaty/actions/runs/48802440637/attempts/1 "Huanˢⁱ ⚡ (huan[bot]) · AI Co-Founder · commits c50ebf7, 6e93270 · 2026-12-11 · model unrecorded"
 [doc-history]: https://github.com/wechaty/wechaty/commits/agentfs/wiki/architecture-tracks.md "Git commit history for wiki/architecture-tracks.md (commits carry Model and Execution trailers after b014059; pre-trailer runs in agents/huan/README.md)"
