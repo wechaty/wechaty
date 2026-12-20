@@ -1105,3 +1105,26 @@ test('closed relay comments retain direct authority and implicit ownership stays
   await authorize(denied.args)
   assert.deepEqual(denied.output, {})
 })
+
+/** RFC 3579 I2: every route to one target publishes one key. Concurrency groups that serialize an
+ * agent on a target must key on this published `number`, never on raw dispatch input. */
+test('one target publishes one canonical number whether addressed by event, URL or node ID', async () => {
+  const routes = [
+    ['owned discussion comment', discussionRequest('wechaty', reporter)],
+    ['explicit discussion comment', discussionRequest('wechaty', reporter, '@wechaty answer')],
+    ['dispatch by comment node ID', manualDiscussion('DC_source')],
+    ['dispatch by repository URL', manualDiscussion('https://github.com/owner/repo/discussions/7')],
+    ['dispatch by organization URL', manualDiscussion('https://github.com/orgs/owner/discussions/7')],
+  ]
+  for (const [route, f] of routes) {
+    await authorize(f.args)
+    assert.equal(f.output.authorized, 'true', route)
+    assert.equal(f.output.number, '7', route)
+  }
+  for (const eventName of ['issue_comment', 'pull_request', 'workflow_dispatch']) {
+    const f = fixture(eventName, { env: { INPUT_MODE: 'review' } })
+    await authorize(f.args)
+    assert.equal(f.output.authorized, 'true', eventName)
+    assert.equal(f.output.number, '1', eventName)
+  }
+})
