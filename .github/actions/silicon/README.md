@@ -147,7 +147,7 @@ The launcher clears inherited exports and re-exports only the tool environment
 and engine-specific inputs. This prevents accidental inheritance. Processes
 under the same OS user can still access other resources owned by that user.
 
-Each admitted run can exercise its full installation token grants across
+Each admitted engineering run can exercise its full installation token grants across
 its installations. Adding an account extends access on future runs, including
 peer requests and automatic reviews. Workflow and environment write grants
 can allow an agent to change workflows or overwrite subscription secrets. Consider source repository writers and
@@ -215,10 +215,13 @@ section of the regular `AGENTS.md` blob on `main`. Memory is evidence.
 Claude appends the section to its system prompt. Codex receives developer
 instructions. Muse and Antigravity receive the text ahead of the assignment.
 
-The [manual Wechaty dream](../../../docs/dreaming.md#wechaty-pilot) uses
-this same action. The trusted [dreaming rules](../../../AGENTS.md#dreaming)
-define what to learn from. The session gets no GitHub token or MCP server.
-Its tools can write only scratch and `agents/wechaty/`. The launcher checks
-access before inference and accepts a public Git commit message from
-scratch for finished edits. Only then does Silicon obtain a repository
-Contents token for a fast-forward push. Normal AgentFS verification follows.
+The [manual Wechaty dream](../../../docs/dreaming.md#wechaty-pilot) uses the
+same preparation and independent persistence check. Wechaty commits,
+synchronizes and verifies memory while it can still respond to Git.
+The session gets the Wechaty App's Contents token for this repository
+only. It has no other installations, GitHub MCP server or web search.
+The Codex profile permits GitHub access and writes to the worktree,
+Git metadata and scratch. A concurrent update can touch any part of
+the tree. GitHub tokens cannot restrict paths or branches. The
+[home and assignment rules](../../../AGENTS.md#dreaming) govern what
+Wechaty may publish. Only dispatch with that trust in the agent.

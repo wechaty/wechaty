@@ -559,17 +559,23 @@ for the research basis.
 
 A repository writer can confirm one [Wechaty memory dream](https://github.com/wechaty/wechaty/actions/workflows/wechaty-memory.yml)
 on `main`. It runs through Silicon with the usual Codex time budget and
-[AgentFS rules](../AGENTS.md#dreaming). Only the public home at
-`agentfs:agents/wechaty/` can change. There is no schedule or automatic retry.
+[AgentFS rules](../AGENTS.md#dreaming). The dream may publish only to
+`agentfs:agents/wechaty/`, excluding assignments. The [Git credential](../.github/actions/silicon/README.md#agentfs-launch-policy)
+grants Contents write access across this repository. Confirm only with
+that trust in Wechaty. There is no schedule or automatic retry.
 
-Silicon publishes a verified edit as a single Git commit with Wechaty's
-explanation and a link to the run. A clean home needs no commit. Incomplete
-edits fail the run. The Actions log contains the usual execution metadata.
+Wechaty owns publication through the normal AgentFS rules. A concurrent
+writer may change the meaning of an edit. Review the latest evidence,
+preserve both contributions where compatible and verify what reached
+the remote. If the outcome is uncertain, check the remote before
+repeating any action. Stop if you cannot reconcile the evidence safely.
+A clean home needs no commit. Silicon checks persistence independently.
 No transcript, report or workflow artifact is uploaded.
 
-If a concurrent update wins, check the remote before a fresh dispatch.
-If verification fails after a push, the commit may already be live.
-Recover by reverting the specific commit after checking later edits.
+In the [second pilot](https://github.com/wechaty/wechaty/actions/runs/50572446301)
+the agent had already exited when a concurrent push won. The publisher
+protected the other writer and lost the dream. A useful recovery test
+asks whether both contributions survived and who could resolve a conflict.
 
 Review the diff and the next real assignment that uses this memory.
 Did Wechaty find the evidence, preserve exceptions and make a better
