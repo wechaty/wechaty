@@ -306,6 +306,33 @@ test('Claude receives Discussion source IDs only through the unprivileged relay'
   assert.equal(steps.find(step => step.env?.DISCUSSION_ROUTE).env.DISCUSSION_ROUTE, '${{ steps.context.outputs.discussion_route }}')
 })
 
+test('Claude acknowledgment requests workflow validation access only in the explicit Discussion payload', { skip: process.platform === 'win32' }, () => {
+  // Capture the real shell arguments before any HTTP request. Stop at the exchange.
+  const script = `
+    exec 3>&1
+    jq() { echo dummy; }
+    curl() {
+      if [[ "$*" == *github-app-token-exchange* ]]; then
+        printf '%s\\n' "$@" >&3
+        return 1
+      fi
+    }
+    ${read('../../scripts/claude-review-eyes.sh')}
+  `
+  for (const subject of ['', 'DC_test']) {
+    const args = execFileSync('bash', ['-c', script], { encoding: 'utf8', env: {
+      GITHUB_REPOSITORY: 'owner/repo', GITHUB_EVENT_NAME: 'workflow_dispatch',
+      ACTIONS_ID_TOKEN_REQUEST_TOKEN: 'dummy', ACTIONS_ID_TOKEN_REQUEST_URL: 'dummy',
+      DISCUSSION_SUBJECT: subject, REACTION_ROUTE: subject ? '' : '/issues/1/reactions',
+    } }).split('\n')
+    assert.ok(args.includes('https://api.anthropic.com/api/github/github-app-token-exchange'))
+    assert.equal(args.includes('-d'), Boolean(subject))
+    if (subject) assert.deepEqual(JSON.parse(args[args.indexOf('-d') + 1]), {
+      permissions: { contents: 'read', discussions: 'write' },
+    })
+  }
+})
+
 test('Claude routes reviews and interactions through one authorized launch', () => {
   const jobs = load(read('../../workflows/claude.yml')).jobs
   const launches = Object.values<any>(jobs).flatMap(job => job.steps.filter(step => step.id === 'claude'))
