@@ -1,0 +1,14 @@
+# RFC 3579 PR 0: disposable proof of concept. Never merge. Delete with the branch.
+# Each push to the PoC branch is one independent caller run. run.json names the target,
+# how long the active run holds the line, and a label to identify the run in evidence.
+name: RFC 3579 PoC caller
+run-name: PoC ${{ github.event.head_commit.message }}
+on:
+  push:
+    branches: [rfc3579/poc-concurrency]
+    paths: [.github/rfc3579-poc/run.json]
+permissions:
+  contents: read
+jobs:
+  silicon:
+    uses: ./.github/workflows/rfc3579-poc-reusable.yml

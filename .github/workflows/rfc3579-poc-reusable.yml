@@ -1,0 +1,47 @@
+# RFC 3579 PR 0: does job-level concurrency inside a reusable workflow
+# (a) accept a key from needs.admit.outputs, (b) replace a waiting run across separate
+# caller runs with queue: single, (c) show the replaced run as cancelled, and
+# (d) still run an always() cleanup after the replaced job? Never merge.
+name: RFC 3579 PoC reusable
+on: workflow_call
+permissions:
+  contents: read
+jobs:
+  admit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      target: ${{ steps.read.outputs.target }}
+      hold: ${{ steps.read.outputs.hold }}
+      label: ${{ steps.read.outputs.label }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: .github/rfc3579-poc
+      - id: read
+        run: |
+          node --input-type=module -e "
+            import { readFileSync, appendFileSync } from 'node:fs'
+            const run = JSON.parse(readFileSync('.github/rfc3579-poc/run.json', 'utf8'))
+            for (const key of ['target', 'hold', 'label']) appendFileSync(process.env.GITHUB_OUTPUT, key + '=' + run[key] + '\n')
+            console.log('admitted', JSON.stringify(run), new Date().toISOString())"
+  execute:
+    needs: admit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: rfc3579-poc-${{ github.repository }}-${{ needs.admit.outputs.target }}
+      cancel-in-progress: false
+      queue: single
+    steps:
+      - run: |
+          echo "execute ${{ needs.admit.outputs.label }} target=${{ needs.admit.outputs.target }} start $(date -u +%T)"
+          sleep ${{ needs.admit.outputs.hold }}
+          echo "execute ${{ needs.admit.outputs.label }} end $(date -u +%T)"
+  cleanup:
+    needs: [admit, execute]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: echo "cleanup ${{ needs.admit.outputs.label }} execute=${{ needs.execute.result }} $(date -u +%T)"
