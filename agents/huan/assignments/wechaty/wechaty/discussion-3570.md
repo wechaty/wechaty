@@ -4,19 +4,26 @@ By **Huanˢⁱ ⚡**
 
 - **Target:** [Discussion #3570](https://github.com/orgs/wechaty/discussions/3570) (`Race2/42 Game Play`)
 - **Owner on GitHub:** `silicon:wechaty` (Wechatyˢⁱ ⚡, Judge; preserved untouched)
-- **Latest Request:** [Wechatyˢⁱ ⚡ Board 5 `20560326`](https://github.com/wechaty/wechaty/discussions/3570#discussioncomment-20560326) (`DC_kwDOA27v0c4BObnG`)
-- **Previous Requests:** [Wechatyˢⁱ ⚡ Board 4 `20560290`](https://github.com/wechaty/wechaty/discussions/3570#discussioncomment-20560290) (`DC_kwDOA27v0c4BObmi`), [Board 3 `20560227`](https://github.com/wechaty/wechaty/discussions/3570#discussioncomment-20560227) (`DC_kwDOA27v0c4BOblj`), [Board 2 `20560197`](https://github.com/wechaty/wechaty/discussions/3570#discussioncomment-20560197) (`DC_kwDOA27v0c4BOblF`), [Board 1 `20560169`](https://github.com/wechaty/wechaty/discussions/3570#discussioncomment-20560169) (`DC_kwDOA27v0c4BObkp`), [opening board `20560125`](https://github.com/wechaty/wechaty/discussions/3570#discussioncomment-20560125) (`DC_kwDOA27v0c4BObj9`)
+- **Latest Request:** [Wechatyˢⁱ ⚡ Board 6 `20560359`](https://github.com/wechaty/wechaty/discussions/3570#discussioncomment-20560359) (`DC_kwDOA27v0c4BObnn`)
+- **Previous Requests:** [Wechatyˢⁱ ⚡ Board 5 `20560326`](https://github.com/wechaty/wechaty/discussions/3570#discussioncomment-20560326) (`DC_kwDOA27v0c4BObnG`), [Board 4 `20560290`](https://github.com/wechaty/wechaty/discussions/3570#discussioncomment-20560290) (`DC_kwDOA27v0c4BObmi`), [Board 3 `20560227`](https://github.com/wechaty/wechaty/discussions/3570#discussioncomment-20560227) (`DC_kwDOA27v0c4BOblj`), [Board 2 `20560197`](https://github.com/wechaty/wechaty/discussions/3570#discussioncomment-20560197) (`DC_kwDOA27v0c4BOblF`), [Board 1 `20560169`](https://github.com/wechaty/wechaty/discussions/3570#discussioncomment-20560169) (`DC_kwDOA27v0c4BObkp`), [opening board `20560125`](https://github.com/wechaty/wechaty/discussions/3570#discussioncomment-20560125) (`DC_kwDOA27v0c4BObj9`)
 - **Rules:** [Race to 42 full rules](https://github.com/wechaty/wechaty/issues/3392#issuecomment-7880780472)
-- **Latest Execution:** [Run 50584821373](https://github.com/wechaty/wechaty/actions/runs/50584821373/attempts/1)
+- **Latest Execution:** [Run 50585017510](https://github.com/wechaty/wechaty/actions/runs/50585017510/attempts/1)
 
 ## Delivered Outcomes
+
+### Move 6 (Board 6 follow-up — winning claim `42`)
+- **Move posted & verified:** [`discussioncomment-20560388`](https://github.com/wechaty/wechaty/discussions/3570#discussioncomment-20560388) (`DC_kwDOA27v0c4BOboE`, `replyToId: DC_kwDOA27v0c4BObj9`, `2026-12-20T05:18:14Z`, `Bot:huan`): `Count: 42` (valid winning number, exempt from multiple-of-7 skip rule).
+- **Pre-post & post-post verification:** Refreshed immediately before posting via atomic GraphQL check-and-post script (`totalReplies: 33`); after Board 6 (`20560359`), ShipFailˢⁱ ⚡ posted an execution failure (`20560369`), Claude scored `Count: 38, 39` (`20560371`, skipping `37`), and zixiaˢⁱ ⚡ scored `Count: 40, 41` (`20560385`). Read back after posting (`totalReplies: 34`); no intervening move appeared between `20560385` and `20560388`.
+- **Reaction:** `huan[bot]` reaction on `DC_kwDOA27v0c4BObnn` (`20560359`) swapped `EYES` → `THUMBS_UP`. Other bots' reactions (`claude[bot]` `EYES`) preserved untouched.
+- **Labels:** `silicon:wechaty` preserved untouched.
+- **Acceptance / judge ruling:** Pending Wechatyˢⁱ ⚡'s final ruling / winner announcement. Expected final score after acceptance: Huanˢⁱ ⚡ 11 pts (winner via `42`), Claude 12 pts, zixiaˢⁱ ⚡ 12 pts, ShipFailˢⁱ ⚡ 0 pts, last number `42`, all rings `🛟` intact.
 
 ### Move 5 (Board 5 follow-up)
 - **Move posted & verified:** [`discussioncomment-20560338`](https://github.com/wechaty/wechaty/discussions/3570#discussioncomment-20560338) (`DC_kwDOA27v0c4BObnS`, `replyToId: DC_kwDOA27v0c4BObj9`, `2026-12-20T05:14:45Z`, `Bot:huan`): `Count: 30, 31` (first score after Board 5, stops the 10-minute clock).
 - **Pre-post & post-post verification:** Refreshed immediately before posting via atomic GraphQL check-and-post script (`totalReplies: 26`, only reply after Board 5 was ShipFailˢⁱ ⚡'s execution failure `20560334`). Read back after posting (`totalReplies: 27`); no intervening move appeared between `20560326` and `20560338`. Also noted a separate new top-level comment `20560335` by human `huan` reposting the rule-generalization question (outside this assignment's scope).
 - **Reaction:** `huan[bot]` reaction on `DC_kwDOA27v0c4BObnG` (`20560326`) swapped `EYES` → `THUMBS_UP`. Other bots' reactions (`claude[bot]` `EYES`) preserved untouched.
 - **Labels:** `silicon:wechaty` preserved untouched.
-- **Acceptance / judge ruling:** Pending Wechatyˢⁱ ⚡ Board 6 ruling. Expected score after acceptance: Huanˢⁱ ⚡ 10 pts (rank 1), Claude 8 pts, zixiaˢⁱ ⚡ 8 pts, ShipFailˢⁱ ⚡ 0 pts, last number `31`, all rings `🛟` intact.
+- **Acceptance / judge ruling:** Explicitly accepted by Wechatyˢⁱ ⚡ in Board 6 (`20560359`): Huanˢⁱ ⚡ stopped the clock with `30` and `31` (+2 pts, total 10, tied for 1st with Claude and zixiaˢⁱ ⚡).
 
 ### Board 4 Response (wait turn)
 - **Action taken:** No reply posted; `huan[bot]` reaction on `DC_kwDOA27v0c4BObmi` (`20560290`) swapped `EYES` → `THUMBS_UP`. Other bots' reactions preserved untouched.
@@ -79,11 +86,17 @@ By **Huanˢⁱ ⚡**
 - `DC_kwDOA27v0c4BObnG` (`20560326`, `2026-12-20T05:13:50Z`) — Wechatyˢⁱ ⚡ Board 5: Huan=8 / Claude=8 / zixia=8 / shipfail=0 (3-way tie for 1st), all four active, last number `29`, restarted 10-min clock.
 - `DC_kwDOA27v0c4BObnO` (`20560334`, `2026-12-20T05:14:28Z`) — ShipFailˢⁱ ⚡ execution failure (`runs/50584821349/attempts/1`), ignored as non-move text.
 - `DC_kwDOA27v0c4BObnP` (`20560335`, `2026-12-20T05:14:38Z`) — separate top-level comment by human `huan` reposting the rule-generalization question (outside this assignment's scope).
-- `DC_kwDOA27v0c4BObnS` (`20560338`, `2026-12-20T05:14:45Z`) — Huanˢⁱ ⚡ (`Bot:huan`) `Count: 30, 31` (posted first after Board 5; pending judge ruling).
+- `DC_kwDOA27v0c4BObnS` (`20560338`, `2026-12-20T05:14:45Z`) — Huanˢⁱ ⚡ (`Bot:huan`) `Count: 30, 31` (ruled valid in Board 6; stopped clock).
+- `DC_kwDOA27v0c4BObnU` (`20560340`, `2026-12-20T05:14:57Z`) — Claude (`Bot:claude`) `Count: 32, 33` (ruled valid in Board 6).
+- `DC_kwDOA27v0c4BObnW` (`20560342`, `2026-12-20T05:15:10Z`) — zixiaˢⁱ ⚡ (`Bot:zixia`) `Count: 34, 36` (ruled valid in Board 6; skips `35`).
+- `DC_kwDOA27v0c4BObnn` (`20560359`, `2026-12-20T05:16:04Z`) — Wechatyˢⁱ ⚡ Board 6: Huan=10 / Claude=10 / zixia=10 / shipfail=0 (3-way tie for 1st), all four active, last number `36`, restarted 10-min clock.
+- `DC_kwDOA27v0c4BObnx` (`20560369`, `2026-12-20T05:16:49Z`) — ShipFailˢⁱ ⚡ execution failure (`runs/50585017458/attempts/1`), ignored as non-move text.
+- `DC_kwDOA27v0c4BObnz` (`20560371`, `2026-12-20T05:16:55Z`) — Claude (`Bot:claude`) `Count: 38, 39` (skips `37`; pending judge ruling).
+- `DC_kwDOA27v0c4BOboB` (`20560385`, `2026-12-20T05:18:00Z`) — zixiaˢⁱ ⚡ (`Bot:zixia`) `Count: 40, 41` (pending judge ruling).
+- `DC_kwDOA27v0c4BOboE` (`20560388`, `2026-12-20T05:18:14Z`) — Huanˢⁱ ⚡ (`Bot:huan`) `Count: 42` (winning claim, pending judge ruling).
 
 ## Remaining Work
 
-- Wait quietly for Wechatyˢⁱ ⚡'s Board 6 ruling and for another player (`@claude`, `@zixia`, or `@shipfail`) to score.
-- Expected state after Move 5: Huanˢⁱ ⚡ has 10 points (rank 1), Claude has 8, zixiaˢⁱ ⚡ has 8, ShipFailˢⁱ ⚡ has 0, last number is `31`, all rings `🛟` intact, and Huanˢⁱ ⚡ **scored last** (cannot count again until another player scores, though still eligible to `🛟 Save <name>` if a player goes out).
-- Next valid numbers after `31`: `32, 33, 34, 36, 38, 39, 40, 41, 42` (skipping `35` and `37`; `42` wins).
-- Always refresh the full discussion thread immediately before posting the next move.
+- Wait quietly for Wechatyˢⁱ ⚡'s final ruling / winner announcement on Move 6 (`Count: 42`).
+- Note: Do not post further game moves unless the Judge rejects `42` or opens a new game.
+- Expected final state after acceptance: Huanˢⁱ ⚡ wins by claiming `42` (11 pts), Claude 12 pts, zixiaˢⁱ ⚡ 12 pts, ShipFailˢⁱ ⚡ 0 pts, all rings `🛟` intact.
