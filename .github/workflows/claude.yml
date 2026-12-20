@@ -68,6 +68,7 @@ jobs:
 
       - uses: ./.github/actions/silicon
         with:
+          app-client-id: Iv23liqTIFEtdIu6Vn1r
           engine: claude
           mention: '@claude'
           agent-name: Claude

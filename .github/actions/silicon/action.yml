@@ -2,8 +2,8 @@ name: Silicon
 description: Authorize, prepare and launch an autonomous repository engineering teammate
 inputs:
   app-client-id:
-    description: Repository GitHub App client ID
-    required: false
+    description: Registered GitHub App client ID
+    required: true
   app-private-key:
     description: App key used only during token setup
     required: false
@@ -66,7 +66,8 @@ runs:
         ACTION_PATH: ${{ github.action_path }}
       with:
         script: |
-          const { issueClaudeToken } = await import(process.env.ACTION_PATH + '/../../agents/claude.ts')
+          const { pathToFileURL } = await import('node:url')
+          const { issueClaudeToken } = await import(pathToFileURL(process.env.ACTION_PATH + '/../../agents/claude.ts').href)
           await issueClaudeToken(core)
           core.setOutput('app-slug', 'claude')
     - id: memory-token
@@ -205,12 +206,12 @@ runs:
       env:
         AGENT_NAME: ${{ steps.identity.outputs.name || inputs.agent-name }}
         EYES: ${{ inputs.eyes || steps.ack.outputs.eyes }}
-        APP_SLUG: ${{ steps.identity.outputs.slug || 'github-actions' }}
+        APP_SLUG: ${{ steps.identity.outcome == 'success' && steps.identity.outputs.slug || 'github-actions' }}
         DISCUSSION_ROUTE: ${{ steps.context.outputs.discussion_route }}
         FAILURE_STAGE: ${{ steps.agentfs-verify.outcome == 'failure' && 'persistence' || steps.agent.outcome == 'failure' && 'execution' || 'setup' }}
         TARGET_URL: ${{ steps.context.outputs.target_url }}
       with:
-        github-token: ${{ steps.app-token.outputs.token || steps.claude-token.outputs.token || github.token }}
+        github-token: ${{ steps.identity.outcome == 'success' && (steps.app-token.outputs.token || steps.claude-token.outputs.token) || github.token }}
         script: |
           const { stripTypeScriptTypes } = await import('node:module')
           const loadTrusted = async (path) => {

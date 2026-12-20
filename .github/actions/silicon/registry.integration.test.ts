@@ -310,14 +310,15 @@ test('Claude uses the native Silicon adapter with a separately issued App identi
   const launch = job.steps.at(-1)
   assert.equal(workflow.name, claude.name)
   assert.equal(job.steps.length, 2)
-  assert.deepEqual(launch.with, { engine: 'claude', mention: '@claude', 'agent-name': 'Claude',
+  assert.deepEqual(launch.with, { 'app-client-id': claude.client_id, engine: 'claude', mention: '@claude', 'agent-name': 'Claude',
     'claude-auth': '${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}' })
   assert.ok(!job.if.includes('github.event.issue.state'))
   assert.equal(job.permissions, 'write-all')
-  const env = { SLUG: 'claude', CLIENT_ID: '', ENGINE: 'claude', MENTION: '@claude', AGENT_NAME: 'Claude' }
+  const env = { SLUG: 'claude', CLIENT_ID: claude.client_id, ENGINE: 'claude', MENTION: '@claude', AGENT_NAME: 'Claude' }
   assert.deepEqual(resolveAgent(env), identity(claude))
   for (const key of Object.keys(env)) assert.throws(() => resolveAgent({ ...env, [key]: 'other' }), /identity mismatch/)
-  verifyMetadata(claude, { id: claude.id, slug: claude.slug, name: claude.name })
+  verifyMetadata(claude, claude)
+  assert.throws(() => verifyMetadata(claude, { ...claude, client_id: '' }), /drift/)
   assert.throws(() => verifyMetadata(claude, { ...claude, id: 1 }), /drift/)
   const steps = action.runs.steps
   const token = steps.find(step => step.id === 'claude-token')

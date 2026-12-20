@@ -95,7 +95,9 @@ case "${ENGINE:-antigravity}" in
       rc=1
     fi
     if (( rc != 0 )); then
-      echo "::error::Claude execution failed (exit $rc) diagnostic hint: $(diagnose "$rc" "$private_dir/claude.err" "$private_dir/claude.out")" >&2
+      jq -r 'select(.type == "result" and .is_error == true) | (.subtype, .error, .errors[]?) // empty' \
+        "$private_dir/claude.out" > "$private_dir/claude.errors" 2>/dev/null || true
+      echo "::error::Claude execution failed (exit $rc) diagnostic hint: $(diagnose "$rc" "$private_dir/claude.err" "$private_dir/claude.errors")" >&2
       exit "$rc"
     fi
     echo 'Claude process completed. Verify native GitHub publication separately.' >> "$GITHUB_STEP_SUMMARY"

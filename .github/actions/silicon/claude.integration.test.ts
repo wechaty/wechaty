@@ -30,6 +30,20 @@ test('revoke the provider token after all agent and failure steps, including can
   await assert.rejects(run(async () => { throw Error('timeout') }), /revocation unconfirmed/)
 })
 
+test('failure notices use the same verified identity for credentials and attribution', () => {
+  const notice = steps.find(step => step.env?.FAILURE_STAGE)
+  const evaluate = (expression, outcome) => runInNewContext(expression.slice(3, -2).replaceAll('claude-token', 'external').replaceAll('app-token', 'local'), {
+    github: { token: 'workflow' }, steps: {
+      identity: { outcome, outputs: { slug: 'claude' } },
+      local: { outputs: {} }, external: { outputs: outcome === 'skipped' ? {} : { token: 'app' } },
+    },
+  })
+  for (const outcome of ['success', 'failure', 'skipped']) {
+    assert.equal(evaluate(notice.with['github-token'], outcome), outcome === 'success' ? 'app' : 'workflow')
+    assert.equal(evaluate(notice.env.APP_SLUG, outcome), outcome === 'success' ? 'claude' : 'github-actions')
+  }
+})
+
 for (const scenario of ['ok', 'missing', 'denied', 'incomplete', 'empty']) {
   test('Claude CLI ' + scenario, { skip: process.platform === 'win32' }, () => {
     const root = mkdtempSync(join(tmpdir(), 'silicon-claude-'))
@@ -55,7 +69,7 @@ done
 cat > "$root/prompt"
 case "$(cat "$root/scenario")" in
   denied) echo 'HTTP 401 private-error' >&2; exit 7 ;;
-  incomplete) echo '{"type":"result","subtype":"error","is_error":true}' ;;
+  incomplete) echo '{"type":"result","subtype":"error","is_error":true,"result":"private-text rate limit HTTP 429"}' ;;
   empty) exit 0 ;;
   ok) echo '{"type":"result","subtype":"success","is_error":false,"result":"private-text"}' ;;
 esac
@@ -75,6 +89,7 @@ esac
       assert.deepEqual(readdirSync(temp), [])
       assert.doesNotMatch(result.stdout + result.stderr, /private-/)
       if (scenario === 'denied') assert.match(result.stderr, /authentication/)
+      if (scenario === 'incomplete') assert.match(result.stderr, /diagnostic hint: unknown/)
       if (scenario !== 'ok') return
       const args = readFileSync(join(root, 'args'), 'utf8')
       assert.match(args, /--append-system-prompt-file\n/)
