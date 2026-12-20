@@ -1,46 +1,59 @@
-# Claude Agent Permission Policy v2 — autonomy-first
+# Claude on Silicon
 
-## Intent
+Claude is the Core Engineer identified by the official `claude[bot]` account.
+The [workflow](../.github/workflows/claude.yml) owns event selection and queuing.
+[Silicon](../.github/actions/silicon/action.yml) owns admission, acknowledgment,
+execution, failure reporting and AgentFS verification.
 
-Favor productive autonomous development over command-by-command approval. Claude Code tool approval, Bash sandboxing, GitHub token permissions, and branch rules are distinct controls. Broad tool access is not the same as broad GitHub authorization.
+## Credentials and limits
 
-## Trusted interactive agent
+- The job keeps `permissions: write-all`, including GitHub Actions OIDC.
+  After [authorization](../.github/agents/authorize.ts), the [adapter](../.github/agents/claude.ts)
+  uses Anthropic’s exchange for the repository installation. It requests the
+  [tested grants](research/claude-agent-permission-experiment.md) from the former
+  action, including its implicit defaults. Contents, issues, pull requests,
+  discussions and workflows use write access. Actions and checks use read access.
+  The provider and repository rules decide effective access.
+- One masked token serves acknowledgment, Git, gh, GitHub MCP and publication.
+  The launcher attempts revocation after failure reporting, including on cancellation.
+  Inspect failed cleanup before retrying. Runner loss can prevent cleanup.
+  No Claude private key or cross-installation selector is provisioned.
+- Only the native CLI step receives `CLAUDE_CODE_OAUTH_TOKEN`. The launcher
+  installs the latest Claude Code, uses a disposable home, suppresses session
+  persistence and loads only the supplied GitHub MCP configuration. It passes
+  the trusted AgentFS policy as a system prompt addition and the task on stdin.
+  Model and effort follow the vendor defaults. Background tasks remain disabled
+  pending [#3424](https://github.com/wechaty/wechaty/issues/3424).
+- The launcher filters inherited variables and uses `--dangerously-skip-permissions`.
+  Claude and its tools can access credentials and modify repository resources.
+  A disposable runner and filtered environment do not isolate same-user processes.
+  Do not execute untrusted code. Keep human authorization requirements for
+  merges, releases and protection changes.
 
-- Use [shared authorization](../.github/agents/authorize.ts) for human requests, verified peer mentions, owned issues and manual dispatch. Retain the provider's own actor checks. See [Silicon](silicon.md#which-events-resume-work) for event limits.
-- Use Claude Code's `--dangerously-skip-permissions` in the trusted interactive job so Bash, Node.js, Python, Git, npm, Deno, edits, tests and debugging do not require per-tool approval. This is intentionally more permissive than an allowlist.
-- Disable the Claude Bash sandbox for interactive work on disposable GitHub-hosted runners. Do not force subprocess environment scrubbing, and set `restrict_untrusted_prs: false` for authorized maintainer commands on outside-authored PRs. Retain action-level collaborator checks, guarded tag-mode branch behavior, and checkout with `persist-credentials: false`. These protections do not make arbitrary code safe.
-- Retain `id-token: write` for both modes because Claude Code Action exchanges the Actions OIDC identity for its GitHub App token. Use job-level `permissions: write-all` for the shared Claude job and request `actions: read`, `checks: read`, `discussions: write`, and `workflows: write` in the action's `additional_permissions`. The three default App write grants are merged automatically. See [empirical permission report](research/claude-agent-permission-experiment.md). Protected-branch rules, required checks and human merge decisions remain in force.
-- Do not grant repository administration, secrets management, ruleset modification or an intentional direct-to-main merge workflow.
+## Event and review contract
 
-## Automatic PR reviewer
+Keep the [Discussion relay](../.github/workflows/claude-discussion.yml).
+Native Discussion events [failed OIDC validation](https://github.com/wechaty/wechaty/actions/runs/50576855817).
+Review the original actor, live source and ownership through the shared authorizer.
+See [event coverage](silicon.md#which-events-resume-work) for differences from the four managed Apps.
 
-- Review only current, open, same-repository non-draft PRs admitted by the shared authorizer. Exclude Claude's own activity. Keep review and interaction queues independent.
-- Grant broad Bash, Read, Glob, Grep, Edit and Write tools. The reviewer has explicit repository source-write capability, even though automatic review events should normally report findings without silently modifying the revision under review.
-- Grant `contents: write`, `pull-requests: write`, and `issues: write` at both job and Claude App token levels. Keep the dedicated inline-comment tool. Normal automatic reviews should report findings; separate human-directed tasks can request code changes.
-- Do not interpret a green job as proof that comments were published. A review with no findings still requires a fresh native review for the reviewed commit under the current review contract.
+The privileged checkout stays on the trusted default branch. Review the live
+PR through GitHub using the authorized head and base. Automatic reviews exclude
+drafts, forks and self activity. Writer and trusted peer requests on forks
+remain review-only. Use a native review, including inline findings where useful.
+A successful CLI result alone cannot establish delivery.
 
-## Security tradeoffs and limitations
+## Verification and recovery
 
-- **Important:** unrestricted Bash can write workspace files, run arbitrary scripts, read available environment variables, and potentially communicate with external systems subject to sandbox/network policy. A tool allowlist is not a credential boundary.
-- `persist-credentials: false` prevents checkout from persisting its token in Git configuration; it does **not** guarantee that OAuth tokens or action-provided credentials are inaccessible to a compromised Claude subprocess.
-- This PR does not implement a separately brokered GitHub credential or prove strong secret isolation. Achieving that requires an architecture where untrusted execution has no credential access and privileged GitHub operations happen through a separate validated broker/job.
-- Interactive work intentionally disables Claude permission prompts and Bash sandbox restrictions. It can run untrusted code and may expose action-injected credentials; treat this as a high-risk experiment. Automatic review also has explicit contents-write authority via both its Actions job and GitHub App token. This is an intentional trust-first tradeoff; automatic review instructions still ask for findings rather than silent code changes.
-- Broad Bash in automatic review can execute repository-supplied code and, with explicit write credentials, alter the repository. This is a deliberate autonomy-first tradeoff. Prompt text does not prevent misuse or accidental writes.
+The exchange is a provider dependency. The provider can reject workflow
+changes before deployment. Inspect token issuance separately from CLI login.
+A setup failure before an App token is available uses the workflow identity
+for best-effort reporting. Never include raw tokens or transcripts in reports.
 
-## Verification before merge
-
-1. Verify that the installed Claude Code Action accepts `--dangerously-skip-permissions` in trusted tag mode and that it does not silently override the action's PR trust checks. If it rejects the flag, do not bypass upstream safety checks without reviewing the failure.
-2. On PR #2917, run Bash, Node.js, Python, remote verification, and a branch-only edit/push; verify no unexpected files changed.
-3. Re-trigger automatic review on the seeded permission-policy issue. Inspect the job logs for denied operations and verify a concrete inline comment by `claude[bot]` (not Codex).
-4. Report permission denials separately from review success; investigate whether the denied operation was essential. Verify both GitHub App token and Actions job permissions permit intended writes. Do not infer review quality from exit status.
-5. Check fork/bot exclusions, HEAD/BASE deduplication, protected-branch enforcement, and credential redaction in logs.
-
-This v2 policy supersedes v1 after merge. PR #2917 remains an unmerged test fixture until its deliberate incorrect statement is removed.
-
-## Review-driven fixes (PR #2922)
-
-- Use `pull_requests` (underscore) in Claude GitHub App `additional_permissions`; use `pull-requests` (hyphen) only for Actions job permissions.
-- Do not force `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB=1` in the interactive job, since it can override bypass permissions.
-- Set `restrict_untrusted_prs: false` for maintainer-triggered interactive work on outside-authored PRs. This explicitly increases trust in external PR content.
-- Require a Claude-authored review completion comment with a HEAD/BASE-specific marker and a substantive review summary (or explicit no-findings result) before recording the dedup success status. A successful action exit alone is insufficient.
-- Verify these behaviors in real workflow runs; a configured permission is not proof of runtime capability.
+After an authorized deployment, check an issue interaction, a same-repository
+PR review, a manual Discussion reply and a relayed mention. Verify the App
+author, target, execution link, AgentFS and revocation on each run. Inspect
+existing effects before retrying an uncertain publication. The previous
+[manual](https://github.com/wechaty/wechaty/actions/runs/50581567168) and
+[relayed](https://github.com/wechaty/wechaty/actions/runs/50582078960) replies
+used the official action. They establish a baseline for the native migration.

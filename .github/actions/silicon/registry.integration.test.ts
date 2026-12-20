@@ -6,7 +6,7 @@ import { resolve } from 'node:path'
 import { constants, runInNewContext } from 'node:vm'
 import { test } from 'node:test'
 import { load } from 'js-yaml'
-import { identity, registry, resolveAgent, verifyMetadata } from '../../agents/registry.ts'
+import { claude, identity, registry, team, resolveAgent, verifyMetadata } from '../../agents/registry.ts'
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8')
 const action = load(read('action.yml'))
@@ -116,22 +116,14 @@ test('only the matching owner can resume a fork in its requested queue', () => {
 })
 
 test('local callers admit peer conversation comments and exclude automatic fork reviews', () => {
-  const peers = [...registry.map(app => app.slug), 'claude']
+  const peers = team.map(app => app.slug)
   for (const slug of peers) {
     const { jobs } = load(read('../../workflows/' + slug + '.yml'))
     const gate = Object.values<any>(jobs).find(job => job.if?.includes('github.event.issue.body'))
     // The issue-only guard belongs to implicit continuation. Explicit peer comments also work on PRs.
     assert.match(gate.if, /github\.event_name == 'issue_comment' &&\s+contains\(fromJSON\(/)
     assert.ok((jobs.review ?? gate).if.includes('github.event.pull_request.head.repo.full_name == github.repository'))
-    if (slug === 'claude') {
-      const checkout = gate.steps.find(step => step.name === 'Checkout repository')
-      assert.ok(checkout.if.includes("steps.context.outputs.mode == 'interaction'"))
-      const claude = gate.steps.find(step => step.id === 'claude')
-      assert.ok(claude.if.includes("steps.context.outputs.authorized == 'true'"))
-      assert.equal(claude.with.allow_fork_prs, "${{ github.event_name == 'issue_comment' && steps.context.outputs.mode == 'review' }}")
-      assert.ok(claude.with.prompt.includes('Mode: ${{ steps.context.outputs.mode }}'))
-      assert.ok(gate.if.includes("contains(github.event.issue.labels.*.name, 'silicon:claude')"))
-    }
+    assert.ok(gate.if.includes("contains(github.event.issue.labels.*.name, 'silicon:" + slug + "')"))
     for (const peer of peers) {
       assert.equal(gate.if.includes('"' + peer + '[bot]"'), peer !== slug, peer + ' to ' + slug)
     }
@@ -260,8 +252,7 @@ test('team jobs share silicon and trusted checkouts even for PR refs', () => {
       assert.equal(job.environment, 'silicon')
       const checkouts = job.steps.filter(item => item.uses?.startsWith('actions/checkout@'))
       if (name === 'cleanup') continue
-      // Claude loads trusted policy first, then checks out the same-repository review target.
-      assert.equal(checkouts.length, file === 'claude' ? 2 : 1)
+      assert.equal(checkouts.length, 1)
       assert.equal(checkouts[0].with.ref, '${{ github.event.repository.default_branch }}')
       for (const step of checkouts) assert.equal(step.with['persist-credentials'], false)
     }
@@ -302,64 +293,35 @@ test('Claude receives Discussion source IDs only through the unprivileged relay'
   assert.deepEqual(provider.on.workflow_run, { workflows: [relay.name], types: ['completed'] })
   const { steps, if: gate } = provider.jobs.claude
   assert.match(gate, /github.event.workflow_run.conclusion == 'success' &&\s+github.event.workflow_run.path == '\.github\/workflows\/claude-discussion.yml'/)
-  assert.match(steps.find(step => step.env?.DISCUSSION_SUBJECT).if, /owned_discussion != 'true'/)
-  assert.equal(steps.find(step => step.env?.DISCUSSION_ROUTE).env.DISCUSSION_ROUTE, '${{ steps.context.outputs.discussion_route }}')
+  assert.equal(steps.at(-1).uses, './.github/actions/silicon')
+  assert.equal(action.runs.steps.find(step => step.id === 'ack').env.DISCUSSION_ROUTE, '${{ steps.context.outputs.discussion_route }}')
 })
 
-test('Claude acknowledgment requests workflow validation access only in the explicit Discussion payload', { skip: process.platform === 'win32' }, () => {
-  // Capture the real shell arguments before any HTTP request. Stop at the exchange.
-  const script = `
-    exec 3>&1
-    jq() { echo dummy; }
-    curl() {
-      if [[ "$*" == *github-app-token-exchange* ]]; then
-        printf '%s\\n' "$@" >&3
-        return 1
-      fi
-    }
-    ${read('../../scripts/claude-review-eyes.sh')}
-  `
-  for (const subject of ['', 'DC_test']) {
-    const args = execFileSync('bash', ['-c', script], { encoding: 'utf8', env: {
-      GITHUB_REPOSITORY: 'owner/repo', GITHUB_EVENT_NAME: 'workflow_dispatch',
-      ACTIONS_ID_TOKEN_REQUEST_TOKEN: 'dummy', ACTIONS_ID_TOKEN_REQUEST_URL: 'dummy',
-      DISCUSSION_SUBJECT: subject, REACTION_ROUTE: subject ? '' : '/issues/1/reactions',
-    } }).split('\n')
-    assert.ok(args.includes('https://api.anthropic.com/api/github/github-app-token-exchange'))
-    assert.equal(args.includes('-d'), Boolean(subject))
-    if (subject) assert.deepEqual(JSON.parse(args[args.indexOf('-d') + 1]), {
-      permissions: { contents: 'read', discussions: 'write' },
-    })
-  }
-})
-
-test('Claude routes reviews and interactions through one authorized launch', () => {
-  const jobs = load(read('../../workflows/claude.yml')).jobs
-  const launches = Object.values<any>(jobs).flatMap(job => job.steps.filter(step => step.id === 'claude'))
-  assert.equal(launches.length, 1)
-  const { steps } = jobs.claude
-  const auth = steps.find(step => step.id === 'context')
-  assert.ok(auth.with.script.includes('await authorize('))
-  assert.equal(auth.env.MENTION, '@claude')
-  for (const key of ['number', 'mode', 'task']) {
-    assert.equal(auth.env['INPUT_' + key.toUpperCase()], '${{ github.event.inputs.' + key + ' }}')
-  }
-  // The native provider must accept every local App, inbound peer and automatic review bot.
-  assert.deepEqual(launches[0].with.allowed_bots.split(',').sort(), [
-    ...registry.map(app => identity(app).bot), 'cursor[bot]', 'chatgpt-codex-connector[bot]',
-    'Copilot', 'copilot-swe-agent[bot]',
-  ].sort())
-  assert.ok(steps.indexOf(auth) < steps.indexOf(launches[0]))
-  assert.ok(jobs.claude.if.includes("github.event_name == 'pull_request'"))
-  assert.ok(jobs.claude.if.includes("github.event_name == 'workflow_dispatch'"))
-  assert.ok(!jobs.claude.if.includes('github.event.issue.state'))
-  for (const step of launches) {
-    assert.ok(step.with.claude_args.includes('--append-system-prompt-file "${{ env.AGENTFS_POLICY_FILE }}"'))
-  }
+test('Claude uses the native Silicon adapter with a separately issued App identity', () => {
+  const workflow = load(read('../../workflows/claude.yml'))
+  const job = workflow.jobs.claude
+  const launch = job.steps.at(-1)
+  assert.equal(workflow.name, claude.name)
+  assert.equal(job.steps.length, 2)
+  assert.deepEqual(launch.with, { engine: 'claude', mention: '@claude', 'agent-name': 'Claude',
+    'claude-auth': '${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}' })
+  assert.ok(!job.if.includes('github.event.issue.state'))
+  assert.equal(job.permissions, 'write-all')
+  const env = { SLUG: 'claude', CLIENT_ID: '', ENGINE: 'claude', MENTION: '@claude', AGENT_NAME: 'Claude' }
+  assert.deepEqual(resolveAgent(env), identity(claude))
+  for (const key of Object.keys(env)) assert.throws(() => resolveAgent({ ...env, [key]: 'other' }), /identity mismatch/)
+  assert.throws(() => verifyMetadata(claude, { ...claude, id: 1 }), /drift/)
+  const steps = action.runs.steps
+  const token = steps.find(step => step.id === 'claude-token')
+  assert.equal(token.if, "steps.context.outputs.authorized == 'true' && inputs.engine == 'claude'")
+  assert.ok(steps.indexOf(token) < steps.findIndex(step => step.id === 'ack'))
+  assert.equal(steps.find(step => step.id === 'agent').env.CLAUDE_CODE_OAUTH_TOKEN, '${{ inputs.claude-auth }}')
+  assert.deepEqual(steps.filter(step => JSON.stringify(step).includes('inputs.claude-auth')).map(s => s.id), ['agent'])
+  assert.equal(steps.at(-1).if, "always() && steps.claude-token.outputs.token != ''")
 })
 
 /** Execute the shipped github-script admission step with GitHub REST at the boundary. */
-for (const app of registry.map(identity)) {
+for (const app of team.map(identity)) {
   test(app.slug + ' connects dispatch and automatic reviews to the authorized engineering token', async () => {
     const workflow = load(read('../../workflows/' + app.workflow))
     const [gate] = Object.values<any>(workflow.jobs)
@@ -369,10 +331,15 @@ for (const app of registry.map(identity)) {
     const permissions = job.permissions ?? workflow.permissions
     assert.equal(job.environment, 'silicon')
     assert.equal(job['timeout-minutes'], 50)
-    assert.deepEqual(permissions, { contents: 'read', discussions: 'read', issues: 'write', 'pull-requests': 'write' })
-    assert.equal(launch.with['app-private-key'], shared
-      ? '${{ secrets[needs.admit.outputs.key] }}'
-      : '${{ secrets.APP_PRIVATE_KEY_' + app.slug.toUpperCase() + ' }}')
+    if (app.engine === 'claude') {
+      assert.equal(permissions, 'write-all')
+      assert.equal(launch.with['app-private-key'], undefined)
+    } else {
+      assert.deepEqual(permissions, { contents: 'read', discussions: 'read', issues: 'write', 'pull-requests': 'write' })
+      assert.equal(launch.with['app-private-key'], shared
+        ? '${{ secrets[needs.admit.outputs.key] }}'
+        : '${{ secrets.APP_PRIVATE_KEY_' + app.slug.toUpperCase() + ' }}')
+    }
     assert.deepEqual(workflow.on.pull_request_review.types, ['submitted'])
     assert.deepEqual(workflow.on.pull_request_review_comment.types, ['created'])
     const { number, mode, task } = workflow.on.workflow_dispatch.inputs
@@ -391,10 +358,10 @@ for (const app of registry.map(identity)) {
       assert.ok(steps.indexOf(step) > steps.indexOf(auth))
       const credential = ['app-token', 'installations'].includes(id)
       assert.equal(step.if, "steps.context.outputs.authorized == 'true'" +
-        (credential ? " && steps.context.outputs.mode != 'dream'" : ''))
+        (credential ? " && steps.context.outputs.mode != 'dream' && inputs.engine != 'claude'" : ''))
     }
     const agent = steps.find(step => step.id === 'agent')
-    assert.equal(agent.env.GITHUB_PERSONAL_ACCESS_TOKEN, '${{ steps.app-token.outputs.token }}')
+    assert.equal(agent.env.GITHUB_PERSONAL_ACCESS_TOKEN, '${{ steps.app-token.outputs.token || steps.claude-token.outputs.token }}')
 
     const user = { login: 'writer', type: 'User' }
     const pr = { number: 42, state: 'open', user, html_url: 'target', head: { repo: { full_name: 'org/repo' }, sha: 'head' }, base: { sha: 'base' } }
@@ -423,12 +390,10 @@ for (const app of registry.map(identity)) {
   })
 }
 
-test('Claude automatic rerun checks out the live comparison and leaves requested fork reviews on trusted code', async () => {
-  const { steps } = load(read('../../workflows/claude.yml')).jobs.claude
+test('Claude reruns receive the live comparison from a trusted main checkout', async () => {
+  const steps = action.runs.steps
   const auth = steps.find(step => step.id === 'context')
-  const checkout = steps.find(step => step.name === 'Checkout repository')
-  assert.equal(checkout.if, "steps.context.outputs.authorized == 'true' && (github.event_name == 'pull_request' || (github.event_name != 'workflow_dispatch' && steps.context.outputs.mode == 'interaction'))")
-  assert.equal(checkout.with.ref, '${{ steps.context.outputs.sha }}')
+  assert.equal(steps.find(step => step.id === 'agent').env.HEAD_SHA, '${{ steps.context.outputs.sha }}')
   const user = { login: 'writer', type: 'User' }
   const pr = { number: 42, state: 'open', user, head: { repo: { full_name: 'org/repo' }, sha: 'A' }, base: { sha: 'base' } }
   const context = { eventName: 'pull_request', actor: user.login, repo: { owner: 'org', repo: 'repo' },
@@ -438,14 +403,13 @@ test('Claude automatic rerun checks out the live comparison and leaves requested
     pulls: { get: () => ({ data: { ...pr, head: { ...pr.head, sha: 'B' } } }) },
   } }
   const output = {}
-  const env = { MENTION: auth.env.MENTION, GITHUB_WORKSPACE: resolve('.'), GITHUB_TRIGGERING_ACTOR: user.login, GITHUB_RUN_ATTEMPT: '2' }
+  const env = { ENGINE: 'claude', MENTION: '@claude', ACTION_PATH: resolve('.github/actions/silicon'), GITHUB_TRIGGERING_ACTOR: user.login, GITHUB_RUN_ATTEMPT: '2' }
   await runInNewContext('(async () => {\n' + auth.with.script + '\n})()', {
     github, context, core: { setOutput(key, value) { output[key] = value } }, process: { env },
   }, { importModuleDynamically: constants.USE_MAIN_CONTEXT_DEFAULT_LOADER })
   assert.equal(output.authorized, 'true')
   assert.equal(output.mode, 'review')
   assert.equal(output.sha, 'B')
-  assert.ok(steps.find(step => step.id === 'claude').with.prompt.includes('Original HEAD: ' + checkout.with.ref))
 })
 
 test('all local dispatchers preserve numeric and Discussion inputs', () => {
@@ -459,12 +423,9 @@ test('all local dispatchers preserve numeric and Discussion inputs', () => {
 
 test('manual Discussion acknowledgment and failures stay on the authorized thread', async () => {
   const ack = action.runs.steps.find(step => step.id === 'ack')
-  const claude = load(read('../../workflows/claude.yml')).jobs.claude.steps
-  const report = claude.find(step => step.env?.FAILURE_STAGE)
-  assert.match(claude.find(step => step.id === 'claude').with.prompt, /reply_to && format\('Discussion replyToId/)
+  assert.equal(action.runs.steps.find(step => step.id === 'agent').env.REPLY_TO, '${{ steps.context.outputs.reply_to }}')
   const failure = action.runs.steps.find(step => step.env?.FAILURE_STAGE)
-  assert.equal(report.env.TARGET_URL, '${{ steps.context.outputs.target_url }}')
-  assert.equal(report.env.DISCUSSION_ROUTE, ack.env.DISCUSSION_ROUTE)
+  assert.equal(failure.env.TARGET_URL, '${{ steps.context.outputs.target_url }}')
   const notice = codex.jobs.notify.steps.find(step => step.id === 'notice')
   assert.match(ack.if, /owned_discussion != 'true' && \(steps.context.outputs.discussion_route/)
   assert.equal(ack.env.DISCUSSION_ROUTE, '${{ steps.context.outputs.discussion_route }}')
@@ -480,14 +441,14 @@ test('manual Discussion acknowledgment and failures stay on the authorized threa
       discussion: { number: 42, node_id: 'D_target' }, comment: { node_id: 'DC_source' },
     } }) }
   const events = []
-  for (const step of [ack, failure, notice, report]) {
+  for (const step of [ack, failure, notice]) {
     const github = {
       rest: { repos: { getContent: ({ path }) => ({ data: { type: 'file', encoding: 'base64',
         content: readFileSync(path, 'base64') } }) } },
       graphql(query, { subjectId, id, input }) {
         if (query.includes('addReaction')) {
           events.push(['eyes', subjectId])
-          return { addReaction: { reaction: { content: 'EYES' } } }
+          return { addReaction: { reaction: { content: 'EYES', user: { login: 'zixia[bot]' } } } }
         }
         if (query.includes('removeReaction')) return events.push(['remove', subjectId])
         if (id === 'DC_source') return { node: { id, discussion: { id: 'D_target' }, replyTo: { id: 'DC_parent' } } }
@@ -503,7 +464,7 @@ test('manual Discussion acknowledgment and failures stay on the authorized threa
     if (step !== ack) await assert.rejects(run({ ...env, DISCUSSION_ROUTE: '' }), /Invalid failure target/)
   }
   const reply = ['reply', 'D_target', 'DC_parent']
-  assert.deepEqual(events, [['eyes', 'DC_source'], reply, ['remove', 'DC_source'], reply, reply])
+  assert.deepEqual(events, [['eyes', 'DC_source'], reply, ['remove', 'DC_source'], reply])
 })
 
 test('confirmed dreams share the Silicon launch without engineering credentials', async () => {
@@ -551,8 +512,8 @@ test('confirmed dreams share the Silicon launch without engineering credentials'
   assert.equal(memory.with.repositories, '${{ github.event.repository.name }}')
   assert.equal(memory.with['permission-contents'], 'write')
   assert.ok(steps.indexOf(memory) < steps.indexOf(step('identity')))
-  assert.equal(step('identity').env.SLUG, '${{ steps.app-token.outputs.app-slug || steps.memory-token.outputs.app-slug }}')
-  assert.equal(step('agent').env.GH_TOKEN, '${{ steps.app-token.outputs.token || steps.memory-token.outputs.token }}')
+  assert.equal(step('identity').env.SLUG, '${{ steps.app-token.outputs.app-slug || steps.memory-token.outputs.app-slug || steps.claude-token.outputs.app-slug }}')
+  assert.equal(step('agent').env.GH_TOKEN, '${{ steps.app-token.outputs.token || steps.memory-token.outputs.token || steps.claude-token.outputs.token }}')
   const lifecycle = ['agentfs', 'agent', 'agentfs-verify']
   assert.deepEqual(steps.map(s => s.id).filter(id => lifecycle.includes(id)), lifecycle)
 })

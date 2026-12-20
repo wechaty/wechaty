@@ -32,6 +32,10 @@ case "${ENGINE:-antigravity}" in
     timeout 5m bash "$installer" </dev/null >/dev/null
     cli=muse
     ;;
+  claude)
+    timeout 5m npm install --global --prefix "$HOME/.local" --no-audit --no-fund --loglevel=error @anthropic-ai/claude-code@latest >/dev/null
+    cli=claude
+    ;;
   codex)
     timeout 5m npm install --global --prefix "$HOME/.local" --no-audit --no-fund --loglevel=error @openai/codex@latest >/dev/null
     cli=codex

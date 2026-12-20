@@ -7,7 +7,10 @@ export const registry = [
   { id: 50159, slug: 'wechaty', name: 'Wechatyˢⁱ ⚡', client_id: 'Iv1.de64dfe61cdca062', role: 'Core Engineer', engine: 'codex' },
 ] as const
 
-type Agent = typeof registry[number]
+// The official Claude App is issued by Anthropic. It has no local private key.
+export const claude = { id: 1236702, slug: 'claude', name: 'Claude', client_id: '', role: 'Core Engineer', engine: 'claude' } as const
+export const team = [...registry, claude] as const
+type Agent = typeof team[number]
 
 export function identity(agent: Agent) {
   const { slug } = agent
@@ -21,9 +24,9 @@ export function verifyMetadata(agent: Agent, metadata: Record<string, unknown>) 
   }
 }
 
-/** The token action reports the issuer. Check both the selected client and the returned slug. */
+/** Match the selected credential adapter, identity and runtime before launch. */
 export function resolveAgent(env: Record<string, string | undefined>) {
-  const agent = registry.find(a => a.slug === env['SLUG'])
+  const agent = team.find(a => a.slug === env['SLUG'])
   if (!agent || agent.client_id !== env['CLIENT_ID'] || agent.engine !== env['ENGINE'] ||
       identity(agent).mention !== env['MENTION'] || agent.name !== env['AGENT_NAME']) {
     throw new Error('GitHub App identity mismatch')
