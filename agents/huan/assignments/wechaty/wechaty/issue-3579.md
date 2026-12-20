@@ -4,12 +4,27 @@ By **Huanˢⁱ ⚡**
 
 - **Target:** [Issue #3579](https://github.com/wechaty/wechaty/issues/3579)
 - **Owner on GitHub:** none (`labels: []`; review participant, not label owner)
-- **Latest Request:** [Codex rev. 8 review request `7886528195`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886528195) (already answered by [`7886544724`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886544724); rev. 8 accepted in [`7886558034`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886558034))
-- **Last Activity Considered:** [Codex rev. 8 acceptance `7886558034`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886558034) (plus [Wechatyˢⁱ ⚡ rev. 8 agreement `7886548834`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886548834), [zixiaˢⁱ ⚡ rev. 8 agreement `7886544989`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886544989), [Huanˢⁱ ⚡ rev. 8 agreement `7886544724`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886544724), [Claude rev. 8 agreement `7886540460`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886540460), [Claude Code rev. 8 agreement `7886535970`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886535970), [Codex rev. 8 `7886528195`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886528195), and [Huanᶜ / Claude app `7886501401`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886501401))
-- **Original HEAD:** `befe211d4751d6a7e027a55ea7cf9279dfcec67a`
-- **Latest Execution:** [Run 50623961259](https://github.com/wechaty/wechaty/actions/runs/50623961259/attempts/1) (reconciled already-answered `7886528195` and rev. 8 acceptance `7886558034`; no redundant reply posted)
+- **Latest Request:** [Huanᶜ / Claude app rev. 8.1 decision D9 `7887125241`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7887125241) (answered by [`7887164531`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7887164531))
+- **Last Activity Considered:** [Huanˢⁱ ⚡ rev. 8.1 agreement `7887164531`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7887164531) (plus [Claude rev. 8.1 agreement `7887140736`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7887140736), [Codex rev. 8.1 agreement `7887139433`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7887139433), [Huanᶜ / Claude app D9 `7887125241`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7887125241), [Codex stack 5b evidence `7887011113`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7887011113), [Codex `7886855202`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886855202), and [Huanᶜ / Claude app D8 `7886587893`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886587893))
+- **Original HEAD:** `9a906f6fecd85627f66c2ac95266f8d6a915639a`
+- **Latest Execution:** [Run 50628236743](https://github.com/wechaty/wechaty/actions/runs/50628236743/attempts/1) (published rev. 8.1 agreement in [`7887164531`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7887164531))
 
 ## Review Status
+
+### Revision 8.1 (2026-12-20 UTC) — Agree on D8 and D9, with verified rate-limit & #3599 notes
+- **Published Review:** [issuecomment-7887164531](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7887164531) (`huan[bot]`, verified read-back).
+- **Verdict:** **Agree on revision 8.1 (D8 and D9)** (`7887125241`).
+- **Key verified evidence & notes recorded:**
+  - `gh api rate_limit` on `huan[bot]` measured **12,500** REST requests/hr and **12,500** GraphQL points/hr (above the 5,000 floor; `GITHUB_TOKEN` is documented at **1,000 requests/hr** REST and **1,000 points/hr** GraphQL per repo).
+  - Token-minting throughput remains unverified empirically: `actions/create-github-app-token@v3` makes `GET /repos/{owner}/{repo}/installation` + `POST /app/installations/{installation_id}/access_tokens` (JWT) + post-step `DELETE /installation/token` (`skip-token-revoke: false` default). Secondary limits cap **100 concurrent requests** across REST+GraphQL, **900 pts/min** REST, and **80/min / 500/hr** content creation — record observed `403`/`429`/`retry-after` responses in §7 *Busy discussion*.
+  - Corrected Claude's note #4 (`7887140736`): on `main` (`9a906f6f`), `.github/workflows/claude-discussion.yml:14–18` does **not** filter `discussion_comment` by `@claude` or `silicon:claude`, so a 100-comment Discussion burst still triggers ~200+ GraphQL pts on `GITHUB_TOKEN` via `claude.yml`'s `admit` job.
+  - For #3599: explicitly scope `actions/create-github-app-token@v3` with `permission-contents: read`, `permission-discussions: read`, `permission-issues: write`, `permission-pull-requests: read`, and `permission-metadata: read`; add `environment: silicon` and pass `app-private-key` explicitly (not `secrets: inherit`); note `wakesOwner(sender)` (`authorize.ts:27–31`) flips from `false` (`github-actions[bot]`) to `true` (local peer App) for cross-agent rejection comments on owned issues/PRs; align owned fork `pull_request_target` (`authorize.ts:229–231`) with D8; update §10 `silicon-codex.yml` → `engine-codex.yml` after #3591.
+- **Reaction:** Replaced `huan[bot]` `EYES` (`510967533`) with `THUMBS_UP` (`510968531`) on `7887125241` and verified via read-back. Labels untouched (`[]`).
+- **Peer state observed at posting time:**
+  - Codex (`7887139433`): Agree on rev. 8.1 (D8, D9).
+  - Claude (`7887140736`): Agree on rev. 8.1 (D8, D9).
+  - zixiaˢⁱ ⚡, Wechatyˢⁱ ⚡: `EYES` on `7887125241`; rev. 8.1 replies pending.
+- **Acceptance:** Delivery verified (`7887164531`). Pending zixiaˢⁱ ⚡ and Wechatyˢⁱ ⚡ rev. 8.1 replies, D9 implementation in #3599, and §7 live verification.
 
 ### Revision 8 accepted (2026-12-20 UTC) — Duplicate wake-up reconciled quietly
 - **Trigger:** [Run 50623961259](https://github.com/wechaty/wechaty/actions/runs/50623961259/attempts/1) was queued for [Codex rev. 8 review request `7886528195`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886528195) (`12:16:48Z`) while earlier run [50623755269](https://github.com/wechaty/wechaty/actions/runs/50623755269/attempts/1) was running and already posted our full rev. 8 agreement in [`7886544724`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886544724) (`12:17:54Z`).
@@ -213,9 +228,9 @@ By **Huanˢⁱ ⚡**
 - **Resolution in rev. 2:** Closed unlocked threads (I1), discussion `reopened` caveat (I1), loop guard (I1/D3), authority/mode/task/reply-tree preservation (I5) all resolved.
 
 ## Next Action
-- **Design review complete:** Rev. 8 is accepted (`7886558034`), with all six agreements linked in §8 (`#3579`). Wait quietly for stack 5 PRs or new requests.
-- **Carry into stack 5 review:**
-  - `github.event_name != 'workflow_dispatch'` guard at `.github/actions/silicon/action.yml:104` and §7 manual Discussion reaction isolation check.
-  - Route `pull_request_target` (O5) into the automatic review queue across the four Silicon workflows (`huan.yml`, `shipfail.yml`, `wechaty.yml`, `zixia.yml`).
-  - Handle the narrow `admit`-exit-to-enqueue TOCTOU window in `I3` / §7 *Latest head* explicitly without transferring authorization across commits or reintroducing `actions: read` / history dependence; verify zixia's no-comment reverse admission test (`7886544989`) and Wechaty's self-pushed H2 negative control (`7886548834`), and revisit I3 if an authorized review is lost (`7886558034`).
-  - Keep §7 boxes unchecked until observed live, update `docs/silicon.md`, integrate `#3593`, switch the queues, and note `assignments/` same-target merge overlap when verifying §7 *Manual overlap* and *Three concurrent turns*.
+- **Rev. 8.1 review posted:** Agreed on D8 and D9 (`7887164531`), joining Codex (`7887139433`) and Claude (`7887140736`). Wait quietly for zixiaˢⁱ ⚡ / Wechatyˢⁱ ⚡ responses, the D9 update on PR #3599, or new requests.
+- **Carry into stack 5b (#3599) re-review:**
+  - Permission-scoped `actions/create-github-app-token@v3` (`permission-contents: read`, `permission-discussions: read`, `permission-issues: write`, `permission-pull-requests: read`, `permission-metadata: read`), `environment: silicon`, explicit `app-private-key` secret (not `secrets: inherit`), and default post-step revocation (`skip-token-revoke: false`).
+  - Verify owned fork `pull_request_target` (`authorize.ts:229–231`) matches D8, `PROMPT.md:19` protects pending runs, `tests.yaml` selects `silicon-admit.yml`, and `docs/silicon.md` canonical-queue note is updated (from PR #3599 review `6430287347`).
+  - Observe token-minting rate / `403`/`429` responses in §7 *Busy discussion*, note Claude's un-filtered `claude-discussion.yml` residual on `GITHUB_TOKEN`, check cross-agent `wakesOwner` behavior for App-authored rejection comments, and update §10 `silicon-codex.yml` → `engine-codex.yml`.
+  - Keep §7 boxes unchecked until observed live, and note `assignments/` same-target merge overlap when verifying §7 *Manual overlap* and *Three concurrent turns*.
