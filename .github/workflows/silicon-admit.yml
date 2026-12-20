@@ -24,7 +24,10 @@ jobs:
   admit:
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    environment: silicon
+    # Secrets only: no deployment record per admission, so a burst leaves no deployment history.
+    environment:
+      name: silicon
+      deployment: false
     # Claude's App token comes from the OIDC exchange inside its turn, so its admission uses this token.
     permissions: { contents: read, discussions: read, issues: write, pull-requests: read }
     outputs:
