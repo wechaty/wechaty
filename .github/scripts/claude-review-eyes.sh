@@ -54,6 +54,8 @@ react() {
   echo "::add-mask::$TOKEN"
 
   if [[ -n "${DISCUSSION_SUBJECT:-}" ]]; then
+    # GraphQL binds $subject from the API variables.
+    # shellcheck disable=SC2016
     reaction="$(GH_TOKEN="$TOKEN" gh api graphql -f subject="$DISCUSSION_SUBJECT" -f query='
       mutation($subject:ID!) {
         addReaction(input:{subjectId:$subject,content:EYES}) { reaction { content user { login } } }
