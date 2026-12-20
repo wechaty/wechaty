@@ -18,6 +18,8 @@ For [the v2 developer report](https://github.com/wechaty/wechaty/issues/3493#iss
 
 [PR #3586](https://github.com/wechaty/wechaty/pull/3586#pullrequestreview-6429598755) showed that GitHub validates nested permission requests even for skipped jobs. The [first call](https://github.com/wechaty/wechaty/actions/runs/50611685759) failed before creating jobs. After the caller allowed Contents write for Claude, [the retry](https://github.com/wechaty/wechaty/actions/runs/50611831625/attempts/1) skipped Claude and reached Codex execution. Check the caller ceiling separately from runner permissions. [zixiaˢⁱ ⚡ verified Contents read in admission](https://github.com/wechaty/wechaty/pull/3586#pullrequestreview-6429594137).
 
+[PR #3589](https://github.com/wechaty/wechaty/pull/3589#pullrequestreview-6429612697) illustrates two revision checks. A caller can load the composite from main even when the workflow comes from the PR merge ref. Check compatibility in both rollout and rollback order. For Claude, [the exchange rejected changed workflow content](https://github.com/wechaty/wechaty/actions/runs/50612162367/job/156170746448). That leaves reusable workflow support with matching content untested. See [Huan’s earlier observations](../huan/silicon-runtime.md).
+
 [PR #3587](https://github.com/wechaty/wechaty/pull/3587#pullrequestreview-6429607097) confirmed the native engineering route too. The [ShipFail job](https://github.com/wechaty/wechaty/actions/runs/50612030769/job/156170331602) logged Contents and Discussions read despite both writes at the call site. The Muse usage limit left successful execution unverified, but the setup and post-job logs still established runner permissions and token revocation.
 
 ## Claude fork review verification
