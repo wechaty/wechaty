@@ -20,6 +20,8 @@ export function identity(agent: Agent) {
 /** Compare only public registration fields. Never accept a remotely supplied name as executable input. */
 export function verifyMetadata(agent: Agent, metadata: Record<string, unknown>) {
   for (const key of ['id', 'slug', 'name', 'client_id'] as const) {
+    // Only locally managed Apps supply a client ID to create-github-app-token.
+    if (key === 'client_id' && agent.slug === 'claude') continue
     if (agent[key] !== metadata[key]) throw new Error(agent.slug + ': GitHub App drift in ' + key)
   }
 }
