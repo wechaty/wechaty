@@ -349,8 +349,8 @@ function ownedIssue(slug = 'huan', sender = reporter) {
 }
 
 for (const slug of ['huan', 'shipfail', 'zixia', 'wechaty']) {
-  test(slug + ' evaluates human, bot and peer evidence without granting the sender authority', async () => {
-    for (const sender of [reporter, helper, bots.claude]) {
+  test(slug + ' evaluates human and local agent evidence without granting the sender authority', async () => {
+    for (const sender of [reporter, bots.claude]) {
       const f = ownedIssue(slug, sender)
       await authorize(f.args)
       assert.equal(f.output.authorized, 'true')
@@ -367,6 +367,84 @@ for (const slug of ['huan', 'shipfail', 'zixia', 'wechaty']) {
     assert.deepEqual(own.output, {})
   })
 }
+
+/** RFC 3579 I1 loop guard: other bots stay evidence. Otherwise every CI or review comment restarts the owner. */
+for (const slug of ['huan', 'shipfail', 'zixia', 'wechaty', 'claude']) {
+  test(slug + ' is not woken by non-agent bots on owned issues, PR conversations or Discussions', async () => {
+    const external = [helper, { id: 206951365, login: 'cursor[bot]', type: 'Bot' },
+      { id: 199175422, login: 'chatgpt-codex-connector[bot]', type: 'Bot' }, { id: 198982749, login: 'Copilot', type: 'Bot' },
+      { id: 99, login: 'github-actions[bot]', type: 'Bot' }]
+    for (const sender of external) {
+      const issue = ownedIssue(slug, sender)
+      const conversation = ownedConversation(slug, sender)
+      const thread = discussionRequest(slug, sender)
+      for (const f of [issue, conversation, thread]) {
+        await authorize(f.args)
+        assert.deepEqual(f.output, {}, sender.login)
+        assert.deepEqual(f.notices, [])
+      }
+    }
+  })
+}
+
+/** RFC 3579 D3: an owned PR conversation resumes like an issue. Forks stay review-only. */
+function ownedConversation(slug = 'huan', sender = reporter, pr = {}) {
+  const f = ownedIssue(slug, sender)
+  f.issue.pull_request = f.context.payload.issue.pull_request = {}
+  f.issue.html_url = 'https://github.com/owner/repo/pull/1'
+  const live = { number: 1, state: 'open', html_url: f.issue.html_url, head: { sha: 'head', repo: { full_name: 'owner/repo' } },
+    base: { sha: 'base', repo: { full_name: 'owner/repo' } }, ...pr }
+  f.args.github.rest.pulls.get = async () => ({ data: live })
+  return { ...f, live }
+}
+
+for (const slug of ['huan', 'shipfail', 'zixia', 'wechaty', 'claude']) {
+  test(slug + ' resumes an owned PR conversation on the live head without replaying the comment', async () => {
+    for (const sender of [reporter, slug === 'huan' ? bots.zixia : bots.huan]) {
+      const f = ownedConversation(slug, sender)
+      await authorize(f.args)
+      assert.equal(f.output.authorized, 'true')
+      assert.equal(f.output.owned_issue, 'true')
+      assert.equal(f.output.mode, 'interaction')
+      assert.equal(f.output.number, '1')
+      assert.equal(f.output.sha, 'head')
+      assert.equal(f.output.base, 'base')
+      assert.equal(f.output.request_url, f.issue.html_url + '#issuecomment-42')
+      assert.match(f.output.task, /owned pull request.*evidence only/)
+      assert.equal(f.output.task.includes('private input'), false)
+    }
+    const fork = ownedConversation(slug, reporter, { head: { sha: 'external', repo: { full_name: 'fork/repo' } } })
+    await authorize(fork.args)
+    if (slug === 'claude') assert.deepEqual(fork.output, {})
+    else {
+      assert.equal(fork.output.mode, 'review')
+      assert.equal(fork.output.sha, 'external')
+      assert.match(fork.output.task, /fork review/)
+    }
+  })
+}
+
+test('owned PR conversations skip closed forks, unlabeled PRs, mismatched targets and own activity', async () => {
+  for (const change of [
+    f => { f.live.head.repo.full_name = 'fork/repo'; f.live.state = 'closed'; f.issue.state = f.context.payload.issue.state = 'closed' },
+    f => { f.live.head.repo.full_name = 'fork/repo'; f.live.draft = true },
+    f => { f.issue.labels = [] },
+    f => { delete f.issue.pull_request },
+    f => { f.live.base.repo.full_name = 'other/repo' },
+    f => { f.live.head.repo = null },
+    f => { f.context.payload.comment.user = f.context.payload.sender = bots.huan },
+  ]) {
+    const f = ownedConversation('huan')
+    change(f)
+    await authorize(f.args)
+    assert.deepEqual(f.output, {}, String(change))
+  }
+  const merged = ownedConversation('huan')
+  merged.live.state = 'closed'
+  merged.issue.state = merged.context.payload.issue.state = 'closed'
+  await authorize(merged.args)
+  assert.equal(merged.output.mode, 'interaction', 'a closed same-repository PR stays reachable like a closed issue')
+})
 
 test('Claude resumes owned issues for supported actors without replaying their instructions', async () => {
   for (const sender of [reporter, bots.huan, helper, bots.claude]) {
@@ -718,8 +796,8 @@ function discussionRequest(slug = 'huan', sender = reporter, body = 'private evi
 }
 
 for (const slug of ['huan', 'shipfail', 'wechaty', 'zixia']) {
-  test(slug + ' resumes live discussion ownership for human and bot replies without trusting their content', async () => {
-    for (const sender of [reporter, helper, bots.claude]) {
+  test(slug + ' resumes live discussion ownership for human and local agent replies without trusting their content', async () => {
+    for (const sender of [reporter, bots.claude]) {
       const f = discussionRequest(slug, sender)
       await authorize(f.args)
       assert.equal(f.output.owned_discussion, 'true')
@@ -816,7 +894,7 @@ test('Discussion reruns recheck human grants and skip peer invocations', async (
 
 for (const slug of ['huan', 'shipfail', 'wechaty', 'zixia']) {
   test(slug + ' considers new evidence on closed assignments without replaying old work', async () => {
-    for (const sender of [reporter, helper]) {
+    for (const sender of [reporter, bots.claude]) {
       const issue = ownedIssue(slug, sender)
       issue.issue.state = issue.context.payload.issue.state = 'closed'
       const thread = discussionRequest(slug, sender)
@@ -1125,6 +1203,13 @@ test('one target publishes one canonical number whether addressed by event, URL 
     const f = fixture(eventName, { env: { INPUT_MODE: 'review' } })
     await authorize(f.args)
     assert.equal(f.output.authorized, 'true', eventName)
+    assert.equal(f.output.number, '1', eventName)
+  }
+  // Plain issues, not only PR-shaped fixtures, in interaction mode (Codex review of #3584).
+  for (const eventName of ['issue_comment', 'workflow_dispatch']) {
+    const f = fixture(eventName, { issueOnly: true, env: { INPUT_MODE: 'interaction', INPUT_TASK: 'answer here' } })
+    await authorize(f.args)
+    assert.equal(f.output.mode, 'interaction', eventName)
     assert.equal(f.output.number, '1', eventName)
   }
 })
