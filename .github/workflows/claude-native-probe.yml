@@ -1,10 +1,13 @@
-# Disposable Option C experiment. No production listener changes or PR credentials.
+# Temporary matched comparisons on the same workflow path as the failed C2 run.
+# Each real event gets the same three cases. No inference or publication.
 name: Claude native probe
 on:
   pull_request:
     paths:
       - .github/workflows/claude-native-probe.yml
       - .github/agents/claude-probe*.ts
+  issue_comment:
+    types: [created]
   discussion_comment:
     types: [created]
 
@@ -23,60 +26,44 @@ jobs:
             if (data.id !== 1236702) throw Error('Unexpected Claude App')
             core.info('Public registration only: ' + JSON.stringify(data.permissions ?? {}))
 
-  inference:
-    if: >-
-      github.event_name == 'discussion_comment' && github.repository == 'wechaty/wechaty' &&
-      github.ref == 'refs/heads/main' && github.run_attempt == '1' &&
-      github.event.sender.type == 'User' && github.actor == github.triggering_actor &&
-      github.event.discussion.title == 'Silicon C1–C3 verification' &&
-      github.event.comment.body == 'Run Claude C1–C3' && !github.event.comment.parent_id
+  ref:
+    name: ${{ github.event_name }} / main ref / discussions
+    if: &probe >-
+      github.repository == 'wechaty/wechaty' && github.ref == 'refs/heads/main' &&
+      github.run_attempt == '1' && github.event.sender.type == 'User' &&
+      github.actor == github.triggering_actor && github.event.comment.body == 'Compare Claude OIDC' &&
+      ((github.event_name == 'issue_comment' && github.event.issue.number == 3559) ||
+       (github.event_name == 'discussion_comment' && github.event.discussion.title == 'Silicon OIDC comparison'))
     runs-on: ubuntu-latest
-    timeout-minutes: 8
-    environment: silicon
-    permissions:
+    timeout-minutes: 3
+    permissions: &probe-permissions
       contents: read
+      issues: read
       discussions: read
-    outputs:
-      answer: ${{ steps.cli.outputs.answer }}
-    steps:
+      id-token: write
+    env:
+      PROFILE: discussions
+    steps: &probe-steps
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
       - uses: actions/github-script@v8
         with:
           script: |
-            const { admit } = await import(process.env.GITHUB_WORKSPACE + '/.github/agents/claude-probe.ts')
-            await admit(github, context)
-      - run: npm install --global --prefix "$HOME/.local" --no-audit --no-fund @anthropic-ai/claude-code@latest
-      - name: C1 — Run native Claude Code with a fixed task
-        id: cli
-        working-directory: ${{ runner.temp }}
-        env:
-          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-        run: |
-          test -n "$CLAUDE_CODE_OAUTH_TOKEN"
-          answer="$(timeout 180 "$HOME/.local/bin/claude" -p 'Multiply 123 by 456. Return only digits.' --tools '' --no-session-persistence)"
-          test "$answer" = 56088
-          echo "answer=$answer" >> "$GITHUB_OUTPUT"
+            const { compare } = await import(process.env.GITHUB_WORKSPACE + '/.github/agents/claude-probe.ts')
+            await compare(github, context, core, process.env.PROFILE)
 
-  publish:
-    needs: inference
-    if: github.run_attempt == '1' && needs.inference.outputs.answer == '56088'
+  silicon:
+    name: ${{ github.event_name }} / silicon / ${{ matrix.profile }}
+    if: *probe
     runs-on: ubuntu-latest
-    timeout-minutes: 4
-    permissions:
-      contents: read
-      discussions: read
-      id-token: write
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          persist-credentials: false
-      - name: C2 and C3 — Verify Claude identity and one threaded reply
-        uses: actions/github-script@v8
-        env:
-          ANSWER: ${{ needs.inference.outputs.answer }}
-        with:
-          script: |
-            const { publish } = await import(process.env.GITHUB_WORKSPACE + '/.github/agents/claude-probe.ts')
-            await publish(github, context, core, process.env.ANSWER)
+    timeout-minutes: 3
+    environment: silicon
+    permissions: *probe-permissions
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [discussions, bodyless]
+    env:
+      PROFILE: ${{ matrix.profile }}
+    steps: *probe-steps
