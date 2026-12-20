@@ -23,12 +23,24 @@ export function readMainPolicy(env = process.env): string | undefined {
   const entry = git('ls-tree', commit, '--', 'AGENTS.md')
   const blob = /^100644 blob ([a-f0-9]+)\tAGENTS\.md$/.exec(entry)?.[1]
   if (!blob) return
-  const sections = git('cat-file', 'blob', blob).split(/^## AgentFS[ \t]*\r?$/m)
-  if (sections.length !== 2) return
-  const body = sections[1]!.split(/^ {0,3}#{1,2}(?:[ \t]|$)/m, 1)[0]!.trim()
-  if (!body) return
+  // Headings in fenced examples are data. Only a matching fence of at
+  // least the opening length can resume heading detection.
+  const lines: string[] = []
+  let inside = false, fence = ''
+  for (const line of git('cat-file', 'blob', blob).split(/\r?\n/)) {
+    const marker = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(line)
+    if (marker) {
+      if (!fence) fence = marker[1]!
+      else if (marker[1]!.startsWith(fence) && !marker[2]!.trim()) fence = ''
+    } else if (!fence && /^ {0,3}#{1,2}(?:[ \t]|$)/.test(line)) {
+      inside = /^ {0,3}##[ \t]+AgentFS(?:[ \t]+#+)?[ \t]*$/.test(line)
+      if (inside && lines.length) return
+    }
+    if (inside) lines.push(line)
+  }
+  if ((inside && fence) || !lines.slice(1).join('\n').trim()) return
   console.log('AgentFS instructions from main', commit)
-  return '## AgentFS\n\n' + body + '\n'
+  return lines.join('\n').trimEnd() + '\n'
 }
 
 /** Capture main's policy separately from the sibling memory worktree.

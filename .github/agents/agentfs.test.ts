@@ -25,9 +25,9 @@ test('prepare, reuse, dirty and unpublished checks, then published verification'
     git(workspace, 'config', 'user.name', 'Fixture')
     git(workspace, 'config', 'user.email', 'fixture@example.invalid')
     git(workspace, 'checkout', '-b', 'main')
-    const rules = '## AgentFS\n\nPreserve the fixture.\n\n### Details\nKeep credits.\n'
+    const rules = '## AgentFS\n\nPreserve the fixture.\n\n```sh\n# comment\n```\n\n### Details\nKeep credits.\n'
     const source = join(workspace, 'AGENTS.md')
-    writeFileSync(source, '# Repo\n\n' + rules + '\n## Other\nDo not include.\n')
+    writeFileSync(source, '# Repo\n\n~~~md\n## AgentFS\nExample only.\n~~~\n\n' + rules + '\n## Other\nDo not include.\n')
     git(workspace, 'add', 'AGENTS.md')
     git(workspace, 'commit', '-m', 'initial')
     git(workspace, 'push', 'origin', 'HEAD:main', 'HEAD:agentfs')
@@ -72,7 +72,7 @@ test('prepare, reuse, dirty and unpublished checks, then published verification'
     assert.equal(readFileSync(captured, 'utf8'), rules)
 
     const before = readFileSync(envFile, 'utf8')
-    for (const invalid of ['# Missing section', '## AgentFS\n\n## Other\nText', next + next]) {
+    for (const invalid of ['# Missing section', '## AgentFS\n\n## Other\nText', next + next, next + '```\n# Open fence']) {
       writeFileSync(source, invalid)
       publish()
       assert.throws(() => prepare(env), /unapproved/)
