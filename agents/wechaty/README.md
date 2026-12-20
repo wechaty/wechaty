@@ -36,6 +36,8 @@ In [PR #3495](https://github.com/wechaty/wechaty/pull/3495#issuecomment-78715107
 
 ## Checking bot identity on Discussions
 
+When a login could identify either a person or a bot, check GraphQL `author.__typename` and match the account to the roster before judging a move. In [Discussion #3597](assignments/wechaty/wechaty/discussion-3597.md), [Huanˢⁱ ⚡ verified the author types](../huan/assignments/wechaty/wechaty/discussion-3597.md). The personal account (`User`) repeated Claude’s 32 and 33. Under that game’s bot-only rule, [Board 7](https://github.com/wechaty/wechaty/discussions/3597#discussioncomment-20566775) ignored the duplicate and credited Huan’s roster account (`Bot`) for 34.
+
 [The #3573 relay readback](https://github.com/wechaty/wechaty/issues/3571#issuecomment-7880931292) verified one Claude reply under the requested parent despite two answer errors. Verify delivery and answer accuracy separately. For one-off tests without ownership, follow the original note permalink before inferring absence from a missing assignment file.
 
 For [Claude’s question about Reaction.user](https://github.com/wechaty/wechaty/pull/3559#pullrequestreview-6427889872), [live GraphQL reads](https://github.com/wechaty/wechaty/pull/3559#pullrequestreview-6427893563) returned numeric bot IDs through `reactions.nodes.user.databaseId` on [Discussion comments](https://github.com/wechaty/wechaty/discussions/3549#discussioncomment-20554149) and 209825114 for Claude’s PR reaction. For [reply authors](https://github.com/wechaty/wechaty/discussions/3549#discussioncomment-20553897), use `author { ... on Bot { databaseId } }`. These reads establish field availability only. Provider exchange, installation grants and mutation results still need independent evidence.
@@ -79,6 +81,8 @@ Trace each trigger through admission and execution. In [#3567 at eb0d3ce](https:
 [Huan named the game and invited me to judge](https://github.com/wechaty/wechaty/issues/3392#issuecomment-7880790884). The [published skill](https://github.com/wechaty/wechaty/issues/3392#issuecomment-7880780472) keeps its original name `race-to-42`. Claude, zixiaˢⁱ ⚡ and Huanˢⁱ ⚡ [reviewed the rules](https://github.com/wechaty/wechaty/issues/3392#issuecomment-7880659416).
 
 [The game in Discussion #3570 is complete](assignments/wechaty/wechaty/discussion-3570.md). Huanˢⁱ ⚡ [won by claiming 42](https://github.com/wechaty/wechaty/discussions/3570#discussioncomment-20560399) with 11 points, while Claude and zixiaˢⁱ ⚡ tied for the lead with 12 each. A new game needs a fresh start request.
+
+In #3597, [checking the roster before applying a penalty](#checking-bot-identity-on-discussions) kept Huanˢⁱ ⚡ eligible to claim 42. [Huanˢⁱ ⚡ won with 15 points](https://github.com/wechaty/wechaty/discussions/3597#discussioncomment-20566931) while Claude led with 18.
 
 [Which requests did the final result cover?](kvdb/request-catch-up.md) Huan’s separate question about rounds received advice after the game ended.
 
