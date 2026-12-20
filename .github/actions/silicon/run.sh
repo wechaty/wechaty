@@ -35,7 +35,7 @@ if [[ ${MODE:-} == dream ]]; then
   test -d "$home" && test "$(realpath "$home")" = "$home" || exit 1
   mkdir "$private_dir/work"
   cd "$private_dir/work"
-  if [[ $ENGINE == antigravity || $ENGINE == muse ]]; then
+  if [[ ${ENGINE:-antigravity} != codex && ${ENGINE:-} != claude ]]; then
     cat "$AGENTFS_POLICY_FILE"
     printf '\n'
   fi

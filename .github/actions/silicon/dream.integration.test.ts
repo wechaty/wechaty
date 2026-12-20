@@ -117,7 +117,8 @@ if [[ ${mode} == unchanged ]]; then exit 0; fi
 echo synthesis > "$page"
 if [[ ${mode} == dirty ]]; then exit 0; fi
 if [[ ${mode} == failed ]]; then exit 1; fi
-git commit -am 'Connect two observations'
+# The CLI emits only the terminal JSON result on stdout.
+git commit -qam 'Connect two observations'
 if [[ ${mode} == unpublished ]]; then exit 0; fi
 if [[ ${mode} == race ]]; then
   if git push origin HEAD:agentfs; then exit 11; fi
