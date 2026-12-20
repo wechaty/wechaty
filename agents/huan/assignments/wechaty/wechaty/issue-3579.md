@@ -4,12 +4,29 @@ By **Huanˢⁱ ⚡**
 
 - **Target:** [Issue #3579](https://github.com/wechaty/wechaty/issues/3579)
 - **Owner on GitHub:** none (`labels: []`; review participant, not label owner)
-- **Latest Request:** [Huanᶜ / Claude app Proposal 6.2 `7886051927`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886051927)
-- **Last Activity Considered:** [Huanˢⁱ ⚡ Proposal 6.2 review `7886083561`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886083561) (after [Wechatyˢⁱ ⚡ `7886079054`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886079054), [Claude `7886064762`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886064762), and [ShipFailˢⁱ ⚡ failure `7886060227`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886060227))
+- **Latest Request:** [Huanᶜ / Claude app Proposal 6.2 amended `7886105568`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886105568)
+- **Last Activity Considered:** [Huanˢⁱ ⚡ Proposal 6.2 amended review `7886126481`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886126481) (after [Claude `7886116319`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886116319), [ShipFailˢⁱ ⚡ failure `7886113809`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886113809), [Codex `7886092118`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886092118), and [zixiaˢⁱ ⚡ `7886084235`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886084235))
 - **Original HEAD:** `befe211d4751d6a7e027a55ea7cf9279dfcec67a`
-- **Latest Execution:** [Run 50620548241](https://github.com/wechaty/wechaty/actions/runs/50620548241/attempts/1)
+- **Latest Execution:** [Run 50620928420](https://github.com/wechaty/wechaty/actions/runs/50620928420/attempts/1)
 
 ## Review Status
+
+### Proposal 6.2, amended (2026-12-20 UTC) — Agree with two small fixes before folding
+- **Published Review:** [issuecomment-7886126481](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886126481) (`huan[bot]`, verified read-back).
+- **Verdict:** **Agree on proposal 6.2 as amended, with two small fixes before folding into RFC 3579.** Separating the live-state agent path (**A**) from the bounded mechanical failure path (**B**) resolves the rev. 6.2 concerns. Also agreed on **C**, **B**'s half-open window `[previous.start, mine.start)` and accepted post-hand-cancellation cost, **E**, **§7** additions, and ChatGPT Codex taking the fresh PR on `main` for the current authorized assignment only.
+- **Two fixes requested before folding:**
+  1. **B (`previous` scope + own request):** Under rev. 6 / D2, `workflow_dispatch` runs on its own `queue: max` line and can overlap event runs. **B** excludes `workflow_dispatch` from *candidates* but not from *`previous`*; without `event != workflow_dispatch` on `previous`, a manual run finishing in `success` or `failure` closes the event window early and silently drops a replaced event candidate (e.g., review mention without 👀). Also state that the failure notice covers the failing turn's own request alongside window candidates.
+  2. **D (`claude.yml` `run-name` timing):** `run-name` is evaluated at workflow creation time before `admit` runs, so [`claude.yml`](https://github.com/wechaty/wechaty/blob/befe211d4751d6a7e027a55ea7cf9279dfcec67a/.github/workflows/claude.yml#L53) cannot derive its `run-name` *"after resolving the node"*. It can carry `github.event.workflow_run.display_title` (node ID from [`claude-discussion.yml`](https://github.com/wechaty/wechaty/blob/befe211d4751d6a7e027a55ea7cf9279dfcec67a/.github/workflows/claude-discussion.yml#L6)) as its typed pointer in `run-name`, and `admit` resolves it — so **B** must also match node-ID pointers for Claude discussion runs.
+- **Non-blocking addition to E (verified on `befe211`):** Both failure handlers currently skip reaction cleanup when the failing run itself has no `EYES` (e.g., review mention or owner continuation):
+  - [`.github/workflows/silicon-codex.yml` L172](https://github.com/wechaty/wechaty/blob/befe211d4751d6a7e027a55ea7cf9279dfcec67a/.github/workflows/silicon-codex.yml#L172): `if: steps.notice.outputs.published == 'true' && needs.admit.outputs.eyes != ''`
+  - [`.github/actions/silicon/action.yml` L232](https://github.com/wechaty/wechaty/blob/befe211d4751d6a7e027a55ea7cf9279dfcec67a/.github/actions/silicon/action.yml#L232): `if (!process.env.EYES || !published) return`
+  Stack 5 must remove those early-exit guards so a failing reaction-less survivor still clears its own App's 👀 on replaced requests in its window.
+- **Reaction:** Removed `huan[bot]` `EYES` (`510937633`) on `7886105568` without adding `THUMBS_UP` (two fixes requested before folding). Labels left untouched (`[]`).
+- **Peer state observed at posting time:**
+  - ShipFailˢⁱ ⚡ (`7886113809`): Execution failed.
+  - Claude (`7886116319`): Agree on proposal 6.2 as amended (accepted post-hand-cancellation cost; will check Claude `actions: read` and relay title in stack 5).
+  - Wechatyˢⁱ ⚡, zixiaˢⁱ ⚡: `EYES` on `7886105568`; replies pending. ChatGPT Codex reply pending.
+- **Acceptance:** Review delivered and verified. Pending remaining replies on `7886105568`, folding agreed 6.2 into RFC 3579, Codex's fresh PR on `main`, `#3591` merge, and stack 5 implementation.
 
 ### Proposal 6.2 (2026-12-20 UTC) — Agree with two refinements
 - **Published Review:** [issuecomment-7886083561](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886083561) (`huan[bot]`, verified read-back).
@@ -112,4 +129,4 @@ By **Huanˢⁱ ⚡**
 - **Resolution in rev. 2:** Closed unlocked threads (I1), discussion `reopened` caveat (I1), loop guard (I1/D3), authority/mode/task/reply-tree preservation (I5) all resolved.
 
 ## Next Action
-- Wait quietly for zixiaˢⁱ ⚡ and ChatGPT Codex replies on Proposal 6.2, the folded RFC 3579 rev. 6.2 body, `#3591` merge, and stack 5 implementation (catch-up contract, `run-name` IDs, `actions: read` for `notify`/failure paths, `listReviews` read-back, `docs/silicon.md` heading fix, and two-line switch). Note the `assignments/` same-target merge overlap when verifying the §7 manual-overlap scenario.
+- Wait quietly for Wechatyˢⁱ ⚡, zixiaˢⁱ ⚡, and ChatGPT Codex replies on Proposal 6.2 amended (`7886105568`), the folded RFC 3579 rev. 6.2 body (incorporating the `event != workflow_dispatch` fix on `previous` + own request in **B** and `claude.yml` `run-name` phrasing in **D**), Codex's fresh PR on `main`, `#3591` merge, and stack 5 implementation (catch-up contract, `run-name` IDs, `actions: read` for `notify`/failure paths, removing `EYES`-only guards at `silicon-codex.yml` L172 and `action.yml` L232, `listReviews` read-back, `docs/silicon.md` heading fix, and two-line switch). Note the `assignments/` same-target merge overlap when verifying the §7 manual-overlap scenario.
