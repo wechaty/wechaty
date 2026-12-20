@@ -352,7 +352,7 @@ export async function authorize({ github, context, core, env }) {
   if (!Number.isSafeInteger(number) || number <= 0) throw new Error('Invalid issue/PR number')
   // Only verified requests reach target resolution. Never echo task text or API errors publicly.
   try {
-    await resolveTarget({ github, context, core, env, number, automatic, eventPR, source, peer, mention })
+    await resolveTarget({ github, context, core, env, number, automatic, eventPR, source, peer })
   } catch (error) {
     if (source) {
       const run = `https://github.com/${owner}/${repo}/actions/runs/${context.runId}/attempts/${env.GITHUB_RUN_ATTEMPT}`
@@ -370,22 +370,14 @@ export async function authorize({ github, context, core, env }) {
 class RequestError extends Error {}
 
 /** RFC 3579 I3 (Huanᶜ's decision): an automatic review whose event head is stale reviews the live head
- * instead of skipping, so a late, older event can never leave the latest head unreviewed. A base-only
- * move keeps the event's verified sender. GitHub does not record who pushed a new head, so the agent's
- * own commits are excluded on a best-effort basis. Whether a head is already covered by a review is
- * left to the agent, which verifies effects before publishing. An explicit rerun reviews the live head. */
-async function reviewsLiveHead({ github, core, owner, repo, pr, eventPR, self, firstAttempt }) {
-  if (!firstAttempt || pr.head.sha === eventPR.head.sha) return true
-  const { data: commit } = await github.rest.repos.getCommit({ owner, repo, ref: pr.head.sha })
-  if ([commit.author?.login, commit.committer?.login].includes(self)) {
-    core.notice('Automatic review skipped because the live head is this agent\'s own commit.')
-    return false
-  }
-  core.notice('Reviewing the live head because the event head is stale.')
-  return true
+ * instead of skipping, so a late, older event can never leave the latest head unreviewed. GitHub does not
+ * record who pushed the new head; Huanᶜ ruled that an agent reviewing its own push is acceptable. Whether
+ * a head is already covered by a review is left to the agent, which verifies effects before publishing. */
+function noteLiveHead(core, pr, eventPR) {
+  if (pr.head.sha !== eventPR.head.sha) core.notice('Reviewing the live head because the event head is stale.')
 }
 
-async function resolveTarget({ github, context, core, env, number, automatic, eventPR, source, peer, mention }) {
+async function resolveTarget({ github, context, core, env, number, automatic, eventPR, source, peer }) {
   const { owner, repo } = context.repo
   const issue = automatic ? undefined : (await github.rest.issues.get({ owner, repo, issue_number: number })).data
   if (peer && (issue.number !== number || Boolean(issue.pull_request) !== Boolean(context.payload.issue.pull_request))) return
@@ -406,7 +398,7 @@ async function resolveTarget({ github, context, core, env, number, automatic, ev
       throw new RequestError('Request fork review in a top-level PR conversation comment.')
     }
     if (automatic && (pr.state !== 'open' || pr.draft || isForkPR)) return
-    if (eventPR && !(await reviewsLiveHead({ github, core, owner, repo, pr, eventPR, self: mention.slice(1) + '[bot]', firstAttempt: env.GITHUB_RUN_ATTEMPT === '1' }))) return
+    if (eventPR) noteLiveHead(core, pr, eventPR)
     target_url = pr.html_url
     sha = pr.head.sha
     base = pr.base.sha

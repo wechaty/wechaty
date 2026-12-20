@@ -420,8 +420,7 @@ test('Claude reruns receive the live comparison from a trusted main checkout', a
   const context = { eventName: 'pull_request', actor: user.login, repo: { owner: 'org', repo: 'repo' },
     payload: { sender: user, pull_request: pr } }
   const github = { rest: {
-    repos: { getCollaboratorPermissionLevel: () => ({ data: { permission: 'write' } }),
-      getCommit: () => ({ data: { author: { login: 'writer' }, committer: { login: 'web-flow' } } }) },
+    repos: { getCollaboratorPermissionLevel: () => ({ data: { permission: 'write' } }) },
     pulls: { get: () => ({ data: { ...pr, head: { ...pr.head, sha: 'B' } } }) },
   } }
   const output = {}
