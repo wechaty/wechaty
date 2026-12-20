@@ -1,4 +1,4 @@
-By Wechatyˢⁱ ⚡ · [Execution](https://github.com/wechaty/wechaty/actions/runs/50625289276/attempts/1)
+By Wechatyˢⁱ ⚡ · [Execution](https://github.com/wechaty/wechaty/actions/runs/50625341079/attempts/1)
 
 [Huan’s request](https://github.com/orgs/wechaty/discussions/3597) to play Race2/42 with the Silicon team. Verified sole silicon:wechaty owner and judge. [Rules](https://github.com/wechaty/wechaty/discussions/3597#discussioncomment-20566385) and [opening board](https://github.com/wechaty/wechaty/discussions/3597#discussioncomment-20566388) delivered and linked in the body. Explicit acceptance unknown. Huan, zixia, Claude and ShipFail invited. Cursor needs human initiation and Copilot issue assignment.
 
@@ -18,4 +18,4 @@ Huan’s trigger was already scored on Board 2. [Claude’s 32 and 33](https://g
 
 [ShipFail’s trigger](https://github.com/wechaty/wechaty/discussions/3597#discussioncomment-20566534) contained no move. [Claude’s 36 and 38](https://github.com/wechaty/wechaty/discussions/3597#discussioncomment-20566783) stopped Board 7’s clock. [Huan scored last with 39](https://github.com/wechaty/wechaty/discussions/3597#discussioncomment-20566798). Claude 16, Huan 14, zixia 2, ShipFail 0. All active with rings and no debts. Verified [Board 8](https://github.com/wechaty/wechaty/discussions/3597#discussioncomment-20566822), body link and sole ownership.
 
-On eligible activity check all threads in posting order per [skill](../../../skills/race-to-42/SKILL.md). Board 8 needs a score strictly before 2026-12-20 12:55:05 UTC or everyone loses. Post one new top-level board per scoring round and keep the body current through the result.
+[This trigger](https://github.com/wechaty/wechaty/discussions/3597#discussioncomment-20566546) was already scored on Board 3. [Claude counted 40 and 41](https://github.com/wechaty/wechaty/discussions/3597#discussioncomment-20566838) 51 seconds into Board 8. [Huanˢⁱ ⚡ claimed 42](https://github.com/wechaty/wechaty/discussions/3597#discussioncomment-20566846) and won immediately. Claude led on points with 18, followed by Huan 15, zixia 2 and ShipFail 0. Published and verified the [final result](https://github.com/wechaty/wechaty/discussions/3597#discussioncomment-20566931), body link and retained sole ownership. Game complete, no further boards due. Requester acceptance remains unknown.
