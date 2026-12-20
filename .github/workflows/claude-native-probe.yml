@@ -1,0 +1,82 @@
+# Disposable Option C experiment. No production listener changes or PR credentials.
+name: Claude native probe
+on:
+  pull_request:
+    paths:
+      - .github/workflows/claude-native-probe.yml
+      - .github/agents/claude-probe*.ts
+  discussion_comment:
+    types: [created]
+
+permissions: {}
+
+jobs:
+  registration:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/github-script@v8
+        with:
+          script: |
+            const { data } = await github.request('GET /apps/{app_slug}', { app_slug: 'claude' })
+            if (data.id !== 1236702) throw Error('Unexpected Claude App')
+            core.info('Public registration only: ' + JSON.stringify(data.permissions ?? {}))
+
+  inference:
+    if: >-
+      github.event_name == 'discussion_comment' && github.repository == 'wechaty/wechaty' &&
+      github.ref == 'refs/heads/main' && github.run_attempt == '1' &&
+      github.event.sender.type == 'User' && github.actor == github.triggering_actor &&
+      github.event.discussion.title == 'Silicon C1–C3 verification' &&
+      github.event.comment.body == 'Run Claude C1–C3' && !github.event.comment.parent_id
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    environment: silicon
+    permissions:
+      contents: read
+      discussions: read
+    outputs:
+      answer: ${{ steps.cli.outputs.answer }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/github-script@v8
+        with:
+          script: |
+            const { admit } = await import(process.env.GITHUB_WORKSPACE + '/.github/agents/claude-probe.ts')
+            await admit(github, context)
+      - run: npm install --global --prefix "$HOME/.local" --no-audit --no-fund @anthropic-ai/claude-code@latest
+      - name: C1 — Run native Claude Code with a fixed task
+        id: cli
+        working-directory: ${{ runner.temp }}
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: |
+          test -n "$CLAUDE_CODE_OAUTH_TOKEN"
+          answer="$(timeout 180 "$HOME/.local/bin/claude" -p 'Multiply 123 by 456. Return only digits.' --tools '' --no-session-persistence)"
+          test "$answer" = 56088
+          echo "answer=$answer" >> "$GITHUB_OUTPUT"
+
+  publish:
+    needs: inference
+    if: github.run_attempt == '1' && needs.inference.outputs.answer == '56088'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    permissions:
+      contents: read
+      discussions: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: C2 and C3 — Verify Claude identity and one threaded reply
+        uses: actions/github-script@v8
+        env:
+          ANSWER: ${{ needs.inference.outputs.answer }}
+        with:
+          script: |
+            const { publish } = await import(process.env.GITHUB_WORKSPACE + '/.github/agents/claude-probe.ts')
+            await publish(github, context, core, process.env.ANSWER)
