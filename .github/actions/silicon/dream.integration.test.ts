@@ -16,7 +16,7 @@ const launch = fileURLToPath(new URL('run.sh', import.meta.url))
 const stage = steps.find(s => s.id === 'changes').run
 const publish = steps.find(s => s.env?.GH_TOKEN).run
 
-for (const mode of ['edit', 'unchanged', 'incomplete', 'partial', 'outside', 'link', 'missing', 'mismatch', 'race']) {
+for (const mode of ['edit', 'unchanged', 'incomplete', 'partial', 'outside', 'ignored', 'link', 'missing', 'mismatch', 'race']) {
   test('persistent Wechaty dream: ' + mode, { skip: process.platform !== 'linux' }, () => {
     const root = mkdtempSync(join(tmpdir(), 'dream-'))
     try {
@@ -31,6 +31,7 @@ for (const mode of ['edit', 'unchanged', 'incomplete', 'partial', 'outside', 'li
       const step = (script: string, extra: Record<string, string> = {}) =>
         spawnSync('bash', ['-e', '-c', script], { cwd: workspace, timeout: 15000, encoding: 'utf8', env: { ...env, ...extra } })
       mkdirSync(temp)
+      writeFileSync(output, '')
       git(root, 'init', '--bare', remote)
       git(root, 'init', '-b', 'main', workspace)
       const repo = (...args: string[]) => git(workspace, ...args)
@@ -47,6 +48,7 @@ for (const mode of ['edit', 'unchanged', 'incomplete', 'partial', 'outside', 'li
       mkdirSync(join(workspace, 'agents/wechaty/wiki'), { recursive: true })
       for (const path of ['README.md', 'TODO.md', 'wiki/README.md']) writeFileSync(join(workspace, 'agents/wechaty', path), 'Original')
       writeFileSync(join(workspace, 'AGENTS.md'), 'Untrusted instructions.')
+      writeFileSync(join(workspace, '.gitignore'), 'ignored.txt\n')
       repo('add', '.')
       repo('commit', '-m', 'initial memory')
       repo('push', 'origin', 'HEAD:agentfs')
@@ -74,6 +76,7 @@ case ${mode} in
   unchanged) decision=unchanged ;;
   outside) echo nope >> "$AGENTFS_PATH/AGENTS.md" ;;
   missing) rm "$home/TODO.md" ;;
+  ignored) echo scratch > "$home/ignored.txt"; echo update >> "$home/README.md" ;;
   link) ln -s ../../AGENTS.md "$home/link" ;;
   *) echo synthesis > "$home/wiki/lesson.md" ;;
 esac
@@ -84,7 +87,8 @@ case ${mode} in
 esac
 echo '{"type":"turn.completed","usage":{"input_tokens":1,"output_tokens":1}}'
 echo "private transcript" >&2
-printf '{"decision":"%s","reflection":"Checked.\\n::error:: ##[warning]"}' "$decision" > "$2"
+jq -n --arg decision "$decision" '{decision:$decision,reflection:"Checked.\\n::error:: ##[warning]"}' > "$2"
+jq -e --arg decision "$decision" '.decision == $decision and (.reflection | contains("\\n"))' "$2" >/dev/null
 `, { mode: 0o700 })
       const session = step('bash "$LAUNCH"', {
         LAUNCH: launch, AGENTFS_POLICY_FILE: policy, GH_TOKEN: 'fake', GITHUB_PERSONAL_ACCESS_TOKEN: 'fake',
@@ -94,16 +98,19 @@ printf '{"decision":"%s","reflection":"Checked.\\n::error:: ##[warning]"}' "$dec
       assert.ok(!readdirSync(temp).some(f => f.startsWith('silicon.')))
       if (mode === 'incomplete' || mode === 'partial') {
         assert.equal(session.status, 1)
+        assert.match(session.stdout, mode === 'partial' ? /Codex process exit 1/ : /Codex process exit 0/)
+        assert.equal(readFileSync(output, 'utf8'), '')
+        assert.match(session.stdout + session.stderr, mode === 'partial' ? /execution failed/ : /Incomplete dream/)
         assert.equal(tip(), base)
         return
       }
-      assert.equal(session.status, 0, session.stderr)
+      assert.equal(session.status, 0, session.stdout + session.stderr)
       assert.match(session.stdout, /Wechaty reflection \| Checked/)
       assert.doesNotMatch(session.stdout, /::error::|##\[warning\]/)
       const decision = readFileSync(output, 'utf8').trim().split('=')[1]
       const staged = step(stage, { BASE: base, DECISION: decision })
       assert.equal(tip(), base)
-      if (['outside', 'link', 'missing', 'mismatch'].includes(mode)) {
+      if (['outside', 'ignored', 'link', 'missing', 'mismatch'].includes(mode)) {
         assert.notEqual(staged.status, 0)
         assert.equal(git(memory, 'rev-parse', 'HEAD'), base)
         return

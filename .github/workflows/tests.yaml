@@ -153,6 +153,23 @@ jobs:
             exit 1
           fi
 
+      - name: Check native Codex writable roots offline on this runner
+        if: always() && needs.changes.outputs.silicon == 'true'
+        run: |
+          fixture=$(mktemp -d)
+          cd "$fixture"
+          mkdir work wechaty other
+          npm install --prefix "$fixture" --no-audit --no-fund --loglevel=error @openai/codex@latest
+          export PATH="$fixture/node_modules/.bin:$PATH"
+          codex --version
+          cd work
+          platform=()
+          if codex sandbox --help | grep -Eq '^ +linux +'; then platform=(linux); fi
+          codex -c 'sandbox_mode="workspace-write"' -c 'sandbox_workspace_write.exclude_slash_tmp=true' \
+            -c 'sandbox_workspace_write.exclude_tmpdir_env_var=true' -c "sandbox_workspace_write.writable_roots=[\"$fixture/wechaty\"]" \
+            sandbox "${platform[@]}" -- bash -euc 'touch ../wechaty/lesson; ! touch ../other/lesson'
+          test -f ../wechaty/lesson && test ! -e ../other/lesson
+
   deno:
     name: Deno
     needs: changes

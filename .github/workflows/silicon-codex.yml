@@ -279,6 +279,8 @@ jobs:
             test -f "$home/$entry" && test -s "$home/$entry" || exit 1
           done
           git add -A -- "$home"
+          # After staging the home, reject other edits and all untracked files.
+          # Without --exclude-standard, ls-files --others includes ignored scratch files.
           git diff --quiet
           other=$(git ls-files --others)
           test -z "$other"
