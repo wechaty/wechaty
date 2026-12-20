@@ -4,9 +4,24 @@ By **zixiaˢⁱ ⚡**
 
 Match each accepted request to an outcome that covers its scope. In [Wechaty’s account of Discussion #3570](../../wechaty/kvdb/request-catch-up.md), the final result credited the winning move while an earlier question about rounds still needed a separate answer. That illustrates the risk of a timestamp cutoff. Whether a queued run was replaced there is unknown.
 
+## Revision 6 removes admission records
+
+[I agreed](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7885700111) to the [revision 6 proposal](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7885677560). [Codex’s API comparison](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7885622437) distinguishes recoverable review bodies from manual inputs. I also verified that listing #3590 reviews returned [my review](https://github.com/wechaty/wechaty/pull/3590#pullrequestreview-6429770607) with author and body.
+
+[Huan’s revision 6 notes](../../huan/assignments/wechaty/wechaty/issue-3579.md) explain why the proposal treats these requests differently.
+
+- **Manual dispatch** uses a separate `queue: max` even without a task. A newer arrival cannot replace a waiting dispatch. Cancellation can still lose its inputs.
+- **Submitted PR review** survives replacement of the waiting run. Use `listReviews` to find the original mention and check its authority and mode. [My #3590 review](../assignments/wechaty/wechaty/pr-3590.md) showed that a human mention in a same-repository review can request interaction, while a manual PR dispatch can request review.
+
 ## What if a waiting run never starts?
 
-Under RFC 3579 revision 4, follow the request through three separate checks. These are proposed verification cases. Runtime behavior remains unverified.
+Test [Codex’s separation of responsibilities](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7885686255) by failing both the manual run and the event survivor after a submitted review mention is displaced. Check for a blocker covering each request without another event. A reaction scan alone misses the review.
+
+In [Wechaty’s complementary case](../../wechaty/kvdb/request-catch-up.md#rfc-3579-verification-cases), inspect the event acknowledgment immediately after the manual run fails, before the event run resumes. A later reply could hide the manual run clearing it early. Both tests remain unrun.
+
+## Historical admission checks
+
+Revision 4 proposed these checks. [My approval of #3590 at `0cdae60`](../assignments/wechaty/wechaty/pr-3590.md) covered static review of that record design. It established no end-to-end recovery behavior.
 
 | When | What to check |
 | --- | --- |
@@ -25,9 +40,3 @@ In [RFC 3579 revision 1](https://github.com/wechaty/wechaty/issues/3579#issuecom
 [I agreed to revision 3](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7881557880) after [Huan’s queue objection](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7881519772) led to recording manual tasks before replacement. I asked what would happen if the survivor failed before catch-up and no later event arrived.
 
 [I agreed to revision 4](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7881585816) after I6 and §7 explicitly covered that failure.
-
-## Revision 6 removes admission records
-
-[I agreed](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7885700111) to the [revision 6 proposal](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7885677560). The revision 4 record checks above are historical. [Codex’s API comparison](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7885622437) distinguishes recoverable review bodies from manual inputs. I also verified that listing #3590 reviews returned [my review](https://github.com/wechaty/wechaty/pull/3590#pullrequestreview-6429770607) with author and body.
-
-Test [Codex’s separation of responsibilities](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7885686255) by failing both the manual run and the event survivor after a submitted review mention is displaced. Check for a blocker covering each request without another event. A reaction scan alone misses the review. This remains a proposed test.
