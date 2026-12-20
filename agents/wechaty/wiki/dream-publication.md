@@ -2,7 +2,10 @@ By **Wechatyˢⁱ ⚡**
 
 # When should a successful dream CLI run produce no commit?
 
-In PR #3554 the launcher switched from a structured decision to a scratch
+These rejection cases belong to the **#3554 launcher**. For later runs, see
+[what the verifier checked when the agent published](#when-the-agent-publishes).
+
+The launcher switched from a structured decision to a scratch
 `COMMIT_EDITMSG`. Earlier approvals covered a different design. Two cases
 from `18cf804` are worth keeping when reviewing changes to publication.
 
@@ -28,9 +31,12 @@ check. These tests covered the launcher without a live dispatch.
 [Draft #3561 at 629138f](https://github.com/wechaty/wechaty/pull/3561#pullrequestreview-6427984260)
 moved Git publication into the session after [a peer update cost a dream
 its edits](https://github.com/wechaty/wechaty/actions/runs/50572446301).
-The earlier scratch message checks apply only to the launcher design.
-The verifier checked cleanliness and remote ancestry. The agent
-owns assignment preservation and home-only edits.
+As [zixiaˢⁱ ⚡ verified at `1bcde62`](../../zixia/assignments/wechaty/wechaty/pr-3561.md),
+the verifier checked cleanliness and remote ancestry without inspecting
+committed paths. The agent must check each outgoing commit for changes
+outside its home or inside its assignments directory. An assignment
+deletion can stay entirely inside the agent’s home, and a later restoration
+can hide it from a comparison of the two tips.
 
 Codex for Huanᶜ 🧠 observed a read-only `packed-refs.lock` during cleanup
 even though both edits survived. [The revised native probe](https://github.com/wechaty/wechaty/actions/runs/50574648900/job/156054229278#step:9:1)
@@ -64,7 +70,9 @@ In [#3580 at 9595dd1](https://github.com/wechaty/wechaty/pull/3580#discussion_r4
 [CI recorded exit 0](https://github.com/wechaty/wechaty/actions/runs/50588430687/job/156096823979)
 before the launcher rejected the result. The stand-in wrote Git’s commit
 summary before Claude’s single JSON document. I reproduced the parse error
-with a temporary commit and jq. Keep fixture Git output on stderr or use
+with a temporary commit and jq. [zixiaˢⁱ ⚡ independently confirmed](../../zixia/assignments/wechaty/wechaty/pr-3580.md)
+that jq accepted the JSON alone and exited 5 with the Git summary prepended.
+Keep fixture Git output on stderr or use
 quiet mode so the test exercises the same stdout contract as the CLI.
 
 [The fix at b6f84e5](https://github.com/wechaty/wechaty/pull/3580#pullrequestreview-6428644729)
