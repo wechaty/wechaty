@@ -51,16 +51,20 @@ export function admissionRecord(request: AdmissionRequest): string {
     `[Run](${request.run}) · [Reply](${request.reply})\n\n${fence}text\n${request.task}\n${fence}`
 }
 
-/** Parse a body in the exact record format. Returns undefined for anything else, including near misses. */
+/** Parse a body in the exact record format. Returns undefined for anything else, including near misses.
+ * A record is accepted only if formatting it again reproduces the body byte for byte, so readback
+ * enforces every rule of `admissionRecord` and the two can never drift apart. */
 export function parseAdmissionRecord(body: string): AdmissionRequest | undefined {
   const match = typeof body === 'string' ? recordPattern.exec(body) : null
-  if (!match) return
-  const [, name, requester, mode, run, reply, fence, task] = match
-  const app = team.find(a => a.name === name)
-  if (!app || !loginPattern.test(requester) || !runPattern.test(run) || !replyPattern.test(reply)) return
-  // A shorter or equal tilde run inside the task would have closed the fence early.
-  if ((task.match(/~+/g) ?? []).some(run => run.length >= fence.length)) return
-  return { agent: app.slug, requester, mode: mode as Mode, reply, run, task }
+  const app = match && team.find(a => a.name === match[1])
+  if (!app) return
+  const [, , requester, mode, run, reply, , task] = match
+  const request = { agent: app.slug, requester, mode: mode as Mode, reply, run, task }
+  try {
+    return admissionRecord(request) === body ? request : undefined
+  } catch {
+    return
+  }
 }
 
 /** True only for a record authored by the recording agent's own App, matched by login and numeric ID. */
@@ -85,7 +89,8 @@ type RecordComment = {
  *   for a submitted review permalink, `workflow_dispatch` otherwise. Mode is never inferred from the
  *   event: a manual run can request a review, and a writer's mention in a submitted review is an
  *   interaction (resolveTarget);
- * - the requester still holds write access (admin or write, or maintain except for Claude).
+ * - the requester is a user who still holds write access: admin, write or maintain, except that Claude
+ *   Discussion records need admin or write, matching the authorizer's Claude Discussion rule.
  * Callers dedupe by `run`, so a reused record cannot yield a second request.
  * API errors propagate, so a lookup failure is never mistaken for a verdict.
  */
@@ -104,11 +109,14 @@ export async function verifyAdmissionRecord(
   const expectedEvent = reviewOrigin(record.reply) ? 'pull_request_review' : 'workflow_dispatch'
   if (run?.repository?.full_name !== fullName || run.path !== '.github/workflows/' + slug + '.yml' ||
       run.id !== Number(runId) || run.run_attempt !== 1 || run.event !== expectedEvent ||
-      run.actor?.login !== record.requester || run.triggering_actor?.login !== record.requester) {
+      run.actor?.login !== record.requester || run.triggering_actor?.login !== record.requester ||
+      run.actor.type !== 'User' || run.triggering_actor.type !== 'User') {
     return { evidence: 'Record run does not match the request.' }
   }
   const { data } = await github.rest.repos.getCollaboratorPermissionLevel({ ...repo, username: record.requester })
-  const writers = slug === 'claude' ? ['admin', 'write'] : ['admin', 'write', 'maintain']
+  // Same rule as admission: Claude Discussion tasks exclude maintain (authorize.ts providerCheck).
+  const discussion = /\/discussions\/[1-9]\d*(?:#|$)/.test(record.reply)
+  const writers = slug === 'claude' && discussion ? ['admin', 'write'] : ['admin', 'write', 'maintain']
   if (!writers.includes(data.permission)) return { evidence: 'Requester no longer has write access.' }
   return { request: record }
 }

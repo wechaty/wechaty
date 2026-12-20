@@ -44,6 +44,21 @@ test('near misses never parse as records', () => {
   }
 })
 
+/** zixia's review of #3590: readback must enforce every formatter rule, not a looser grammar. */
+test('records the formatter would refuse never parse or verify', async () => {
+  const body = admissionRecord(request)
+  const impossible = [
+    body.replace('Mode: interaction', 'Mode: review'),
+    admissionRecord({ ...request, task: 'x' }).replace('~~~~text\nx\n~~~~', '~~~~text\n \n~~~~'),
+    body.replace('~~~~text', '~~~~~text').replace(/~~~~$/, '~~~~~'),
+    body.replace('`writer`', '`a b`'),
+  ]
+  for (const variant of impossible) {
+    assert.equal(parseAdmissionRecord(variant), undefined, variant.slice(0, 120))
+    assert.ok('evidence' in await verify(api().github, comment(variant)), variant.slice(0, 120))
+  }
+})
+
 test('only the recording agent’s own App, by login and numeric ID, makes a record', () => {
   const body = admissionRecord(request)
   assert.equal(isAdmissionRecord(bot('zixia'), body), true)
@@ -62,7 +77,7 @@ function api({ runData = {}, permission = 'write' } = {}) {
     actions: { getWorkflowRunAttempt: async params => {
       calls.push(params)
       return { data: { id: 42, run_attempt: 1, event: 'workflow_dispatch', path: '.github/workflows/zixia.yml',
-        repository: { full_name: 'owner/repo' }, actor: { login: 'writer' }, triggering_actor: { login: 'writer' }, ...runData } }
+        repository: { full_name: 'owner/repo' }, actor: { login: 'writer', type: 'User' }, triggering_actor: { login: 'writer', type: 'User' }, ...runData } }
     } },
     repos: { getCollaboratorPermissionLevel: async () => ({ data: { permission } }) },
   } }
@@ -94,8 +109,9 @@ test('edited, foreign, misdirected or unverifiable records are evidence only', a
   ]
   for (const [name, c] of cases) assert.ok('evidence' in await verify(api().github, c), name)
   assert.ok('evidence' in await verify(api().github, comment(), 'huan'), 'another agent’s record')
-  for (const runData of [{ path: '.github/workflows/huan.yml' }, { event: 'issue_comment' }, { actor: { login: 'other' } },
-    { triggering_actor: { login: 'other' } }, { repository: { full_name: 'other/repo' } }, { run_attempt: 2 }, { id: 43 }]) {
+  for (const runData of [{ path: '.github/workflows/huan.yml' }, { event: 'issue_comment' }, { actor: { login: 'other', type: 'User' } },
+    { triggering_actor: { login: 'other', type: 'User' } }, { actor: { login: 'writer', type: 'Bot' } },
+    { triggering_actor: { login: 'writer', type: 'Bot' } }, { repository: { full_name: 'other/repo' } }, { run_attempt: 2 }, { id: 43 }]) {
     assert.ok('evidence' in await verify(api({ runData }).github), JSON.stringify(runData))
   }
   assert.ok('evidence' in await verify(api({ permission: 'read' }).github), 'revoked access')
@@ -122,12 +138,19 @@ test('manual reviews and review-comment interactions both survive replacement', 
   }
 })
 
-test('Claude keeps its writer rule on records', async () => {
-  const claude = { ...request, agent: 'claude' }
-  const claudeComment = comment(admissionRecord(claude), { user: bot('claude') })
+/** Cursor, Claude, Huan, zixia and Codex on #3590: recovery uses the same Claude rule as admission. */
+test('Claude records keep the authorizer’s rule: maintain is excluded only for Discussions', async () => {
   const runData = { path: '.github/workflows/claude.yml' }
-  assert.ok('request' in await verify(api({ runData }).github, claudeComment, 'claude'))
-  assert.ok('evidence' in await verify(api({ runData, permission: 'maintain' }).github, claudeComment, 'claude'))
+  const discussionTarget = 'https://github.com/orgs/owner/discussions/7'
+  for (const [name, reply, maintainAllowed] of [['issue', target, true], ['pull request', 'https://github.com/owner/repo/pull/7', true],
+    ['Discussion', discussionTarget, false]] as const) {
+    const claudeComment = comment(admissionRecord({ ...request, agent: 'claude', reply }), { user: bot('claude') })
+    const check = permission => verifyAdmissionRecord({ github: api({ runData, permission }).github,
+      repo: { owner: 'owner', repo: 'repo' }, comment: claudeComment, slug: 'claude', target: reply })
+    assert.ok('request' in await check('write'), name + ' write')
+    assert.equal('request' in await check('maintain'), maintainAllowed, name + ' maintain')
+    assert.ok('evidence' in await check('triage'), name + ' triage')
+  }
 })
 
 test('lookup failures propagate instead of becoming a verdict', async () => {
