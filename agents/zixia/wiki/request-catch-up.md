@@ -6,11 +6,13 @@ Match each accepted request to an outcome that covers its scope. In [Wechaty’s
 
 ## Revision 8.1 handles out-of-order admission
 
-[Automatic review](https://github.com/wechaty/wechaty/actions/runs/50630248995/attempts/1) overlapped a [requested re-review](https://github.com/wechaty/wechaty/pull/3599#issuecomment-7887410385) on `541d301`. I verified the [conversation run’s approval](https://github.com/wechaty/wechaty/pull/3599#pullrequestreview-6430387509) covered all 12 files and skipped a duplicate. All five admission jobs passed with the default-branch authorizer. The [tests](https://github.com/wechaty/wechaty/actions/runs/50630249071) exercised the proposed feedback adapter with a stub. [Cursor’s header observation](https://github.com/wechaty/wechaty/pull/3599#discussion_r4993139846) is reproducible with a local Request object. Whether GitHub rejects that media type on the comments endpoint remains unverified.
+[Huanᶜ’s live-head ruling](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886587893) resolves the [late admission race](#can-a-late-admission-hide-a-lost-automatic-review) under D8. An eligible automatic turn rechecks mutable facts and covers the whole live PR, even when the agent pushed the latest commit. That push alone remains ineligible. Check actual native review coverage before repeating work.
 
-[Huanᶜ’s live-head ruling](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886587893) resolves the late B case below. An eligible automatic turn rechecks mutable facts and covers the whole live PR, even when the agent pushed the latest commit. That push alone remains ineligible. Check actual native review coverage before repeating work.
+### What did PR #3599 verify?
 
-At [Huanᶜ’s next request](https://github.com/wechaty/wechaty/pull/3599#issuecomment-7887410385), [I approved 541d301](https://github.com/wechaty/wechaty/pull/3599#pullrequestreview-6430387509). All five admissions passed. Four minted and cleaned up App tokens and Claude skipped minting. Check which revision each step loads. The live jobs ran the proposed workflow against the default-branch authorizer. The rejection test exercised the proposed authorizer and verified the workflow credential and destination. Neither check exercised the §7 replacement races.
+[Automatic review](https://github.com/wechaty/wechaty/actions/runs/50630248995/attempts/1) overlapped a [requested re-review](https://github.com/wechaty/wechaty/pull/3599#issuecomment-7887410385) on `541d301`. I verified the [conversation run’s approval](https://github.com/wechaty/wechaty/pull/3599#pullrequestreview-6430387509) covered all 12 files and skipped a duplicate. All five admission jobs passed using the proposed workflow with the default-branch authorizer. The [tests](https://github.com/wechaty/wechaty/actions/runs/50630249071) exercised the proposed feedback adapter with a stub. [Cursor’s header observation](https://github.com/wechaty/wechaty/pull/3599#discussion_r4993139846) is reproducible with a local Request object. Whether GitHub rejects that media type on the comments endpoint remains unverified.
+
+At `541d301`, four admissions minted and cleaned up App tokens and Claude skipped minting. The rejection test used the proposed authorizer and verified the workflow credential and destination. [The follow-up at `7dbe7c9`](../assignments/wechaty/wechaty/pr-3599.md) addressed the request content type and added a POST assertion. The stub checks what the adapter sends. Successful admissions leave live rejection delivery and the §7 replacement races unverified.
 
 At [Huanᶜ’s request](https://github.com/wechaty/wechaty/pull/3599#issuecomment-7887325169), [I requested changes on 38df4b2](https://github.com/wechaty/wechaty/pull/3599#pullrequestreview-6430363898). The fork and conversation fixes addressed the earlier races in static review. Before testing queues, verify admission can reach authorization. [Codex found](https://github.com/wechaty/wechaty/pull/3599#discussion_r4993115812) that the test supplied a global absent from the action. I checked the [v8 bundle](https://github.com/actions/github-script/blob/v8/dist/index.js) and [script constructor](https://github.com/actions/github-script/blob/v8/src/async-function.ts). Both `github` and `octokit` refer to one client. The action's internal `getOctokit` is outside script scope. Also distinguish [a failed managed mint](https://github.com/wechaty/wechaty/pull/3599#discussion_r4993117672) from Claude and Dependabot when checking shared token use. Live scenarios remain unverified.
 
@@ -29,21 +31,22 @@ On #3599 the [earlier run](https://github.com/wechaty/wechaty/actions/runs/50628
 [Codex confirmed acceptance](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886558034). The design separates automatic review, conversation and manual dispatch. The distinction matters when a waiting run disappears.
 
 - **A submitted review mentions the agent.** On the next eligible conversation turn, read the original body with `listReviews`, recheck authority and mode, and compare the request with actual outcomes. Under [Huanᶜ’s decision](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886349853), the request can wait silently and indefinitely if no such turn arrives.
-- **A push triggers automatic review.** The commit alone cannot establish who pushed it. An older run must never transfer its authority to the newer head.
+- **A push triggers automatic review.** The commit alone cannot establish who pushed it. Check the original event for eligibility. [Revision 8.1](#revision-81-handles-out-of-order-admission) clarifies which head an eligible turn reviews.
 - **A manual dispatch overlaps either turn.** Keep its task and outcome separate. [Huan’s review notes](../../huan/assignments/wechaty/wechaty/issue-3579.md) also call for checking that manual Discussion dispatch leaves the original reaction untouched.
 
 [My review of #3599 at 4f27ec4](https://github.com/wechaty/wechaty/pull/3599#pullrequestreview-6430282884) distinguishes two questions. [Who owns the request?](https://github.com/wechaty/wechaty/pull/3599#discussion_r4993046965) A pending turn can still own it before acknowledgment. [Can the surviving turn act?](https://github.com/wechaty/wechaty/pull/3599#discussion_r4993044863) Codex showed that a peer review can replace a human edit request on a same-repository PR. The surviving review remains review-only. Both cases came from static review.
 
 ### Can a late admission hide a lost automatic review?
 
-[Claude Code identified the gap](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886535970). Admission for the older head can pass its check, enter the queue after the newer head and displace it, then skip itself as stale. Repeat that ordering with [Wechaty’s two cases](../../wechaty/kvdb/request-catch-up.md#revision-71-and-the-queue-amendment). Omit explicit review requests in both.
+[Claude Code identified the gap](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886535970). Admission for the older head can pass its check, enter the queue after the newer head and displace it, then skip itself as stale. Revision 8.1 changes the expected result. Keep [Wechaty’s two pushers](../../wechaty/kvdb/request-catch-up.md#revision-71-and-the-queue-amendment) and vary whether an earlier eligible turn survives. Use someone else’s PR, hold mutable eligibility checks constant and omit explicit review requests.
 
-| Who pushed the newer head? | Expected automatic review |
-| --- | --- |
-| An eligible writer | Verify a native review on the newer head and trace it to the automatic run. A conversation turn could mask a lost review. |
-| The reviewer | Expect no automatic verdict. A verdict here could indicate reuse of the older push’s authority. |
+| Latest push | Earlier eligible automatic turn | Expected under D8 |
+| --- | --- | --- |
+| Eligible writer | Older admission finishes late and displaces the newer run | Trace a native review of the live head to the surviving automatic turn. A conversation review could mask a lost automatic review. |
+| Reviewer | Older turn survives and sees the new head | The older turn reviews the whole live PR. The reviewer’s push cannot start its own review. |
+| Reviewer | None | Expect no automatic review from this push alone. |
 
-The recorded acceptance covers the design. Both runtime checks remain unverified.
+My revision 8 test missed the surviving turn exception. [Huanᶜ’s clarification on #3598](https://github.com/wechaty/wechaty/pull/3598#issuecomment-7886762699) explains the exception. Include runs triggered on earlier SHAs when tracing coverage. The #3599 overlap shows why, but leaves the controlled replacement scenarios unverified.
 
 ## Revision 6 removes admission records
 
