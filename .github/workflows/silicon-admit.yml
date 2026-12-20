@@ -1,7 +1,8 @@
 # RFC 3579 I4: decide, before any queue, whether this event asks this agent to act.
 # Runs the same trusted authorizer as the turn. The turn re-authorizes live, so admission grants nothing.
-# D9: admission spends the agent's own App budget, so a burst cannot exhaust the shared GITHUB_TOKEN.
-# The token stays in this job: no agent code, no acknowledgment.
+# D9: admission reads with the agent's own App budget, so a burst cannot exhaust the shared GITHUB_TOKEN.
+# Claude, and runs without secrets such as Dependabot's, read with the workflow token.
+# The App token stays in this job: no agent code, no acknowledgment, no comments.
 name: Silicon admission
 on:
   workflow_call:
@@ -51,6 +52,8 @@ jobs:
             if (entry) core.setOutput('client', entry.client_id)
       - id: token
         if: steps.app.outputs.client != ''
+        # Dependabot runs receive no secrets; authorize() then skips them with the workflow token.
+        continue-on-error: true
         uses: actions/create-github-app-token@v3
         with:
           client-id: ${{ steps.app.outputs.client }}
@@ -59,12 +62,14 @@ jobs:
           repositories: ${{ github.event.repository.name }}
           permission-contents: read
           permission-discussions: read
-          permission-issues: write
+          permission-issues: read
           permission-pull-requests: read
       - id: context
         uses: actions/github-script@v8
         env:
           SLUG: ${{ inputs.slug }}
+          # Rejection feedback posts as GitHub Actions, never as an agent, so it cannot wake another owner.
+          WORKFLOW_TOKEN: ${{ github.token }}
           INPUT_NUMBER: ${{ github.event.inputs.number }}
           INPUT_TASK: ${{ github.event.inputs.task }}
           INPUT_MODE: ${{ github.event.inputs.mode }}
@@ -79,4 +84,5 @@ jobs:
             if (!entry && context.eventName === 'pull_request') return core.notice('Skipping until the App is registered on the default branch.')
             if (!entry) throw new Error('Unknown Silicon App')
             const app = identity(entry)
-            await authorize({ github, context, core, env: { ...process.env, MENTION: app.mention, ENGINE: app.engine } })
+            await authorize({ github, context, core, env: { ...process.env, MENTION: app.mention, ENGINE: app.engine },
+              feedback: getOctokit(process.env.WORKFLOW_TOKEN) })

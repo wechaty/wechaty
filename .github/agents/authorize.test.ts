@@ -631,7 +631,6 @@ test('continuation rejects unowned, transferred, stale or ineligible fork events
     f => { f.pr.labels = [f.label, { name: 'silicon:huan' }] },
     f => { f.pr.state = 'closed' },
     f => { f.pr.draft = true },
-    f => { f.pr.head = { ...f.pr.head, sha: 'newer' } },
     f => { f.pr.base = { ...f.pr.base, ref: 'release' } },
     f => { f.pr.base = { ...f.pr.base, repo: { full_name: 'other/repo' } } },
     f => { f.pr.head = { repo: null } },
@@ -644,6 +643,25 @@ test('continuation rejects unowned, transferred, stale or ineligible fork events
     assert.deepEqual(f.output, {}, String(change))
     assert.deepEqual(f.notices, [])
   }
+})
+
+test('a stale owned fork event reviews the live head; ownership, draft and target are rechecked (RFC 3579 D8)', async () => {
+  const f = ownedFork(); f.pr.head = { ...f.pr.head, sha: 'newer' }
+  await authorize(f.args)
+  assert.equal(f.output.mode, 'review'); assert.equal(f.output.sha, 'newer')
+  for (const change of [g => { g.pr.labels = [] }, g => { g.pr.draft = true }, g => { g.pr.base = { ...g.pr.base, ref: 'release' } },
+    g => { g.pr.head = { ...g.pr.head, repo: { full_name: 'other/fork' } } }]) {
+    const g = ownedFork(); g.pr.head = { ...g.pr.head, sha: 'newer' }; change(g)
+    await authorize(g.args); assert.deepEqual(g.output, {}, String(change))
+  }
+})
+
+test('rejection feedback posts through the separate feedback client', async () => {
+  const f = fixture('issue_comment', { pr: { head: { sha: 'head', repo: null } } })
+  const posted = []
+  f.args.feedback = { rest: { issues: { createComment: async comment => posted.push(comment) } } }
+  await assert.rejects(authorize(f.args))
+  assert.equal(posted.length, 1); assert.deepEqual(f.notices, [])
 })
 
 test('ownership lookup errors fail closed', async () => {

@@ -107,7 +107,7 @@ without a mention, subject to [live checks](../.github/agents/authorize.ts).
   Fork PRs stay review-only and need an open, ready PR. An explicit mention can still request a draft fork review.
 - A new comment or nested reply in an unlocked owned Discussion, open or closed.
 - A push to an open, ready fork PR or a draft fork PR becoming ready.
-  Only the current owner resumes. Skip superseded revisions and check existing verdicts.
+  Only the current owner resumes. A stale fork event reviews the live head (RFC 3579 D8); check existing verdicts first.
 
 Conflicting `silicon:*` labels suspend implicit continuation. Only humans and
 local agents wake an owner. Other bots, including CI, GitHub Actions notices and
@@ -143,8 +143,8 @@ default branch, enter the repository or organization Discussion URL in
 `number`, or use a Discussion comment's GraphQL node ID to target its thread.
 Provide an explicit task. A linked comment supplies context only. All targets must be
 unlocked. A comment ID also works on a closed Discussion. A post URL requires
-an open Discussion. Manual URLs, manual comment IDs and relayed comment IDs
-can queue independently, even within the same Discussion.
+an open Discussion. Admission resolves manual URLs, comment IDs and relayed
+comment IDs to the Discussion number, so they share that Discussion's queues.
 
 The [Claude relay](../.github/workflows/claude-discussion.yml) passes a source
 node ID through the run title. Only a successful first run from this repository’s
@@ -175,16 +175,17 @@ avoid duplicate replies.
 Under [RFC 3579](https://github.com/wechaty/wechaty/issues/3579) revision 8, an
 unqueued [admission job](../.github/workflows/silicon-admit.yml) filters,
 authorizes and resolves the target first. A run that won't act never waits.
-Admission authenticates as the agent's own App (Claude uses the workflow token),
-so a burst of comments spends each App's budget instead of the repository's shared
-`GITHUB_TOKEN` limit (RFC 3579 D9).
+Admission reads as the agent's own App, so a burst of comments spends each App's
+budget instead of the repository's shared `GITHUB_TOKEN` limit (RFC 3579 D9).
+Claude, and runs without secrets such as Dependabot's, still read with the workflow
+token, and rejection feedback always posts as GitHub Actions.
 Each agent then has three queues per issue, PR or Discussion:
 
 | Queue | Triggers | Waiting runs |
 | --- | --- | --- |
 | Conversation | Mentions, comments, submitted reviews, inline comments, owner continuation | Newest only |
 | Automatic review | PR opened, reopened, ready or pushed; owned fork updates | Newest only |
-| Manual | `workflow_dispatch` | All, in order |
+| Manual | `workflow_dispatch` | All, in admission order, up to GitHub's 100 pending |
 
 A queue holds one active turn for its whole duration, including Codex
 renewal and cleanup. A newer conversation event replaces the waiting one, so

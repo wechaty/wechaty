@@ -687,8 +687,9 @@ test('admission classifies the queue by trigger and publishes the canonical targ
   const token = admit.steps.find(step => step.id === 'token')
   assert.equal(token.uses, 'actions/create-github-app-token@v3')
   assert.equal(token['with']['private-key'], "${{ secrets[format('APP_PRIVATE_KEY_{0}', inputs.slug)] }}")
-  assert.equal(token['with']['permission-issues'], 'write')
-  for (const scope of ['contents', 'discussions', 'pull-requests']) assert.equal(token['with']['permission-' + scope], 'read')
+  assert.equal(token['continue-on-error'], true, 'a run without secrets falls back to the workflow token')
+  for (const scope of ['contents', 'discussions', 'issues', 'pull-requests']) assert.equal(token['with']['permission-' + scope], 'read')
+  assert.equal(admit.steps.find(step => step.id === 'context').env.WORKFLOW_TOKEN, '${{ github.token }}')
   assert.equal(admit.steps.find(step => step.id === 'context').with['github-token'], '${{ steps.token.outputs.token || github.token }}')
   const lookup = admit.steps.find(step => step.id === 'app').with.script
   for (const app of team.map(identity)) {
@@ -711,8 +712,8 @@ test('admission classifies the queue by trigger and publishes the canonical targ
         head: { sha: 'head', repo: { full_name: 'org/repo' } }, base: { sha: 'base' } } }) },
     } }
     await runInNewContext('(async () => {\n' + script + '\n})()', {
-      github, context, core: { notice() {}, setOutput(key, value) { output[key] = value } },
-      process: { env: { SLUG: app.slug, GITHUB_TRIGGERING_ACTOR: user.login, GITHUB_RUN_ATTEMPT: '1' } },
+      github, context, core: { notice() {}, setOutput(key, value) { output[key] = value } }, getOctokit: () => github,
+      process: { env: { SLUG: app.slug, GITHUB_TRIGGERING_ACTOR: user.login, GITHUB_RUN_ATTEMPT: '1', WORKFLOW_TOKEN: 'workflow' } },
     }, { importModuleDynamically: constants.USE_MAIN_CONTEXT_DEFAULT_LOADER })
     assert.equal(output.authorized, 'true', app.slug)
     assert.equal(output.number, '7', app.slug)
