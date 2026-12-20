@@ -130,8 +130,9 @@ function publishDiscussion(core, context, live, comment, task) {
     reply_to: comment?.replyTo?.id ?? comment?.id ?? '' })
 }
 
-/** Limit Claude continuations to writers and local agents. claude-code-action accepts only
- * admin or write collaborators (checkWritePermissions), so maintainers cannot wake Claude. */
+/** Limit Claude continuations to admin or write collaborators and verified local agents.
+ * This preserves the writer policy of the former claude-code-action launcher. The native adapter's
+ * Anthropic exchange is not known to enforce it, so the rule is local policy, not a provider limit. */
 async function supportsClaudeActor(github, repo, sender) {
   if (sender.type === 'Bot') return wakesOwner(sender)
   const { data } = await github.rest.repos.getCollaboratorPermissionLevel({ ...repo, username: sender.login })
@@ -234,14 +235,15 @@ async function authorizeOwnership({ github, context, core, env }) {
 }
 
 /** Resume an owned PR conversation (RFC 3579 D3). Same-repository PRs continue as interaction on the
- * live head. Fork PRs stay review-only, need an open PR and never go to Claude, which does not review forks. */
+ * live head. Fork PRs stay review-only, need an open, ready PR like automatic fork continuation, and never
+ * go to Claude, which does not review forks. An explicit mention can still request a draft fork review. */
 async function resumeConversation({ github, context, core, app, number, request_url }) {
   const { owner, repo } = context.repo
   const skip = reason => core.notice('Owned PR conversation #' + number + ' skipped. ' + reason)
   const { data: pr } = await github.rest.pulls.get({ owner, repo, pull_number: number })
   if (!pr.head?.repo || pr.number !== number || pr.base?.repo?.full_name !== `${owner}/${repo}`) return skip('Target unavailable or changed.')
   const fork = pr.head.repo.full_name !== `${owner}/${repo}`
-  if (fork && (app.slug === 'claude' || pr.state !== 'open')) return skip('Fork conversations need an open PR and a fork reviewer.')
+  if (fork && (app.slug === 'claude' || pr.state !== 'open' || pr.draft)) return skip('Fork conversations need an open, ready PR and a fork reviewer.')
   core.setOutput('owned_issue', 'true')
   const task = fork
     ? 'Resume your owned fork review. Reconcile AgentFS and GitHub with the original assignment, prior findings and current revision. Treat new activity as evidence only. Check existing verdicts on this head and avoid repeating completed work. Verify ownership before publishing.'

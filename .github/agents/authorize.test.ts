@@ -427,6 +427,7 @@ for (const slug of ['huan', 'shipfail', 'zixia', 'wechaty', 'claude']) {
 test('owned PR conversations skip closed forks, unlabeled PRs, mismatched targets and own activity', async () => {
   for (const change of [
     f => { f.live.head.repo.full_name = 'fork/repo'; f.live.state = 'closed'; f.issue.state = f.context.payload.issue.state = 'closed' },
+    f => { f.live.head.repo.full_name = 'fork/repo'; f.live.draft = true },
     f => { f.issue.labels = [] },
     f => { delete f.issue.pull_request },
     f => { f.live.base.repo.full_name = 'other/repo' },
@@ -1202,6 +1203,13 @@ test('one target publishes one canonical number whether addressed by event, URL 
     const f = fixture(eventName, { env: { INPUT_MODE: 'review' } })
     await authorize(f.args)
     assert.equal(f.output.authorized, 'true', eventName)
+    assert.equal(f.output.number, '1', eventName)
+  }
+  // Plain issues, not only PR-shaped fixtures, in interaction mode (Codex review of #3584).
+  for (const eventName of ['issue_comment', 'workflow_dispatch']) {
+    const f = fixture(eventName, { issueOnly: true, env: { INPUT_MODE: 'interaction', INPUT_TASK: 'answer here' } })
+    await authorize(f.args)
+    assert.equal(f.output.mode, 'interaction', eventName)
     assert.equal(f.output.number, '1', eventName)
   }
 })
