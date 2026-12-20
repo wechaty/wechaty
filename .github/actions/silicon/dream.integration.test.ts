@@ -15,7 +15,7 @@ for (const mode of ['unchanged', 'edit', 'unpublished', 'dirty', 'race', 'denied
   test('persistent Wechaty dream: ' + mode, { skip: process.platform !== 'linux' }, () => {
     const root = mkdtempSync(join(process.env.DREAM_PROBE ? process.env.RUNNER_TEMP! : tmpdir(), 'dream-'))
     try {
-      const workspace = join(root, 'repo'), memory = join(root, 'agentfs'), remote = process.env.DREAM_PROBE ? join(workspace, '.git', 'fixture-remote') : join(root, 'origin')
+      const workspace = join(root, 'repo'), memory = join(root, 'agentfs'), remote = process.env.DREAM_PROBE ? join(workspace, '.git', 'objects', 'fixture-remote') : join(root, 'origin')
       const temp = join(root, 'temp'), vars = join(root, 'vars')
       const env = { PATH: root + ':' + process.env.PATH, HOME: root, RUNNER_TEMP: temp, GITHUB_ENV: vars,
         GITHUB_WORKSPACE: workspace, GITHUB_REPOSITORY: 'wechaty/wechaty',
@@ -113,10 +113,11 @@ set -eu
 echo Checking-git-profile
 git config --global user.name
 test -n "$GH_TOKEN"
+if [[ -n "\${HTTPS_PROXY-}\${https_proxy-}" ]]; then echo "Sandbox proxy present"; fi
 test -z "\${CODEX_SUBSCRIPTION_ACCESS_TOKEN-}"
 git -C "$AGENTFS_PATH" status
-GIT_CONFIG_GLOBAL=/dev/null GIT_TERMINAL_PROMPT=0 timeout 25s git ls-remote https://github.com/wechaty/wechaty.git HEAD
 ${readFileSync(join(root,'body.sh'),'utf8')}
+GIT_CONFIG_GLOBAL=/dev/null GIT_TERMINAL_PROMPT=0 timeout 25s git ls-remote https://github.com/wechaty/wechaty.git HEAD
 FIXTURE
 fi
 cd "$AGENTFS_PATH"

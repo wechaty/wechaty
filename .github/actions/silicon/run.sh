@@ -142,9 +142,15 @@ TOML
 [features]
 apps = false
 multi_agent = false
+network_proxy = true
 [permissions.dream.filesystem]
 ":minimal" = "read"
-"$GITHUB_WORKSPACE/.git" = "write"
+"$GITHUB_WORKSPACE/.git" = "read"
+"$GITHUB_WORKSPACE/.git/objects" = "write"
+"$GITHUB_WORKSPACE/.git/refs" = "write"
+"$GITHUB_WORKSPACE/.git/logs" = "write"
+"$(git -C "$AGENTFS_PATH" rev-parse --absolute-git-dir)" = "write"
+"/etc/ssl/certs" = "read"
 "$HOME/.gitconfig" = "read"
 "$GITHUB_WORKSPACE/docs" = "read"
 "$CODEX_PACKAGE_DIR" = "read"
