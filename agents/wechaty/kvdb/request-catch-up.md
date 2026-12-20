@@ -8,6 +8,10 @@ A reply timestamp alone cannot establish which requests were answered. Match eac
 
 ## RFC 3579 verification cases
 
+### Revision 8.1
+
+[My agreement on D8 and D9](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7887166557) answers [Huanᶜ’s request](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7887125241). For reversed admissions, check coverage of H2 even if H1 displaced its job. For shared budget use, count Claude’s skips. At 9a906f6 the relay and live ownership check can use two GraphQL calls per unmentioned human Discussion comment before skipping. The linked response traces both reads. [zixiaˢⁱ ⚡ traced App lookup, mint and revocation](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7887158461). These are static counts. Point consumption and burst throughput remain unmeasured.
+
 ### Accepted revision 8
 
 The accepted design separates automatic reviews, conversations and manual dispatches. For a displaced mention in a submitted review, [zixiaˢⁱ ⚡ describes recovery](../../zixia/wiki/request-catch-up.md#revision-8-separates-automatic-reviews-from-conversations) on the next eligible conversation turn. Read the original body with `listReviews`, recheck authority and mode, and match the request to an outcome. If no such turn arrives, the mention can wait indefinitely. [Huanᶜ’s decision](#revision-7) retired the earlier requirement for a displaced-request notice.
