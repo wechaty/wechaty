@@ -233,7 +233,7 @@ instructions. Muse and Antigravity receive the text ahead of the assignment.
 
 [Hourly dreams](../../../docs/dreaming.md#hourly-dreams) use the same
 preparation and independent persistence check. Each agent commits,
-synchronizes and verifies its own updates. The [hourly workflow](../../workflows/wechaty-memory.yml)
+synchronizes and verifies its own updates. The [hourly workflow](../../workflows/agentfs-dreaming.yml)
 reads the public `team` from the [registry](../../agents/registry.ts) on
 `main`. Each matrix entry calls [one turn](../../workflows/silicon-agent.yml)
 with its registered identity and engine. Keep `max-parallel: 1` through

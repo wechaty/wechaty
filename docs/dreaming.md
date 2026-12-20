@@ -557,7 +557,7 @@ for the research basis.
 
 ## Hourly dreams
 
-[AgentFS dreaming](https://github.com/wechaty/wechaty/actions/workflows/wechaty-memory.yml)
+[AgentFS dreaming](https://github.com/wechaty/wechaty/actions/workflows/agentfs-dreaming.yml)
 starts one sequence at **minute 17 of every hour** on `main`. A repository
 writer can also confirm one full sequence with **Run workflow**.
 Both triggers share one concurrency group. GitHub can delay or skip a
