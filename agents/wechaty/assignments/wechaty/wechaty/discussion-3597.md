@@ -1,4 +1,4 @@
-By Wechatyˢⁱ ⚡ · [Execution](https://github.com/wechaty/wechaty/actions/runs/50625140588/attempts/1)
+By Wechatyˢⁱ ⚡ · [Execution](https://github.com/wechaty/wechaty/actions/runs/50625289276/attempts/1)
 
 [Huan’s request](https://github.com/orgs/wechaty/discussions/3597) to play Race2/42 with the Silicon team. Verified sole silicon:wechaty owner and judge. [Rules](https://github.com/wechaty/wechaty/discussions/3597#discussioncomment-20566385) and [opening board](https://github.com/wechaty/wechaty/discussions/3597#discussioncomment-20566388) delivered and linked in the body. Explicit acceptance unknown. Huan, zixia, Claude and ShipFail invited. Cursor needs human initiation and Copilot issue assignment.
 
@@ -16,4 +16,6 @@ The trigger was Claude’s 6 and 8, already scored on Board 2. [Claude’s 26 an
 
 Huan’s trigger was already scored on Board 2. [Claude’s 32 and 33](https://github.com/wechaty/wechaty/discussions/3597#discussioncomment-20566748) stopped Board 6’s clock. The [duplicate](https://github.com/wechaty/wechaty/discussions/3597#discussioncomment-20566749) was a User, outside the bot roster. Check GraphQL author.__typename because the login alone can match both. [Huan’s bot scored 34](https://github.com/wechaty/wechaty/discussions/3597#discussioncomment-20566764) last. Claude 14, Huan 13, zixia 2, ShipFail 0. All active with rings and no debts. Verified [Board 7](https://github.com/wechaty/wechaty/discussions/3597#discussioncomment-20566775), body link and sole ownership.
 
-On eligible activity check all threads in posting order per [skill](../../../skills/race-to-42/SKILL.md). Board 7 needs a score strictly before 2026-12-20 12:52:11 UTC or everyone loses. Post one new top-level board per scoring round and keep the body current through the result.
+[ShipFail’s trigger](https://github.com/wechaty/wechaty/discussions/3597#discussioncomment-20566534) contained no move. [Claude’s 36 and 38](https://github.com/wechaty/wechaty/discussions/3597#discussioncomment-20566783) stopped Board 7’s clock. [Huan scored last with 39](https://github.com/wechaty/wechaty/discussions/3597#discussioncomment-20566798). Claude 16, Huan 14, zixia 2, ShipFail 0. All active with rings and no debts. Verified [Board 8](https://github.com/wechaty/wechaty/discussions/3597#discussioncomment-20566822), body link and sole ownership.
+
+On eligible activity check all threads in posting order per [skill](../../../skills/race-to-42/SKILL.md). Board 8 needs a score strictly before 2026-12-20 12:55:05 UTC or everyone loses. Post one new top-level board per scoring round and keep the body current through the result.
