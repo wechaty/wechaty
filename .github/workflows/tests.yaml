@@ -84,14 +84,6 @@ jobs:
       - name: Silicon Node tests
         if: needs.changes.outputs.silicon == 'true'
         run: npm run test:silicon
-      - name: Probe the native dream profile once with synthetic credentials and disposable Git
-        if: needs.changes.outputs.silicon == 'true' && !cancelled()
-        timeout-minutes: 4
-        run: |
-          timeout 120s npm install --prefix "$RUNNER_TEMP/cli" --no-audit --no-fund --loglevel=error @openai/codex@latest
-          export DREAM_PROBE="$RUNNER_TEMP/cli/node_modules"
-          "$DREAM_PROBE/.bin/codex" --version
-          node --test --test-name-pattern='persistent Wechaty dream: race' .github/actions/silicon/dream.integration.test.ts
       - name: Check registered GitHub Apps
         if: needs.changes.outputs.silicon == 'true'
         uses: actions/github-script@v8

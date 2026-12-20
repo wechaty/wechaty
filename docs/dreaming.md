@@ -560,7 +560,9 @@ for the research basis.
 A repository writer can confirm one [Wechaty memory dream](https://github.com/wechaty/wechaty/actions/workflows/wechaty-memory.yml)
 on `main`. It runs through Silicon with the usual Codex time budget and
 [AgentFS rules](../AGENTS.md#dreaming). The dream may publish only to
-`agentfs:agents/wechaty/`, excluding assignments. There is no schedule or automatic retry.
+`agentfs:agents/wechaty/`, excluding assignments. The [Git credential](../.github/actions/silicon/README.md#agentfs-launch-policy)
+grants Contents write access across this repository. Confirm only with
+that trust in Wechaty. There is no schedule or automatic retry.
 
 Wechaty owns publication through the normal AgentFS rules. A concurrent
 writer may change the meaning of an edit. Review the latest evidence,

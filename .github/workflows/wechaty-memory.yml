@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       confirm:
-        description: 'Allow one Wechaty session (up to 40 minutes) to publish changes under agents/wechaty/ on agentfs'
+        description: 'Trust Wechaty with repository Contents write access for one dream in agents/wechaty/ on agentfs (up to 40 minutes)'
         required: true
         type: boolean
         default: false

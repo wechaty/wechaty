@@ -56,7 +56,7 @@ runs:
         client-id: ${{ inputs.app-client-id }}
         private-key: ${{ inputs.app-private-key }}
         owner: ${{ github.repository_owner }}
-        # Owner alone selects the complete source installation for every trigger.
+        # Owner alone selects the full source installation for engineering tasks.
     - id: memory-token
       if: steps.context.outputs.authorized == 'true' && steps.context.outputs.mode == 'dream'
       uses: actions/create-github-app-token@v3
@@ -152,7 +152,7 @@ runs:
         MUSE_AUTH_JSON: ${{ inputs.muse-auth }}
         ANTIGRAVITY_AUTH_JSON: ${{ inputs.antigravity-auth }}
         CODEX_ACCESS_JSON: ${{ inputs.codex-access }}
-        AGENT_NAME: ${{ steps.identity.outputs.name || inputs.agent-name }}
+        AGENT_NAME: ${{ steps.identity.outputs.name }}
         AGENT_ROLE: ${{ steps.identity.outputs.role }}
         AGENT_MENTION: ${{ inputs.mention }}
         EXTRA_PROMPT: ${{ inputs.prompt }}

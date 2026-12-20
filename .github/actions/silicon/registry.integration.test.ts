@@ -448,6 +448,6 @@ test('confirmed dreams share the Silicon launch without engineering credentials'
   assert.ok(steps.indexOf(memory) < steps.indexOf(step('identity')))
   assert.equal(step('identity').env.SLUG, '${{ steps.app-token.outputs.app-slug || steps.memory-token.outputs.app-slug }}')
   assert.equal(step('agent').env.GH_TOKEN, '${{ steps.app-token.outputs.token || steps.memory-token.outputs.token }}')
-  assert.ok(steps.indexOf(step('agentfs')) < steps.indexOf(step('agent')))
-  assert.ok(steps.indexOf(step('agent')) < steps.indexOf(step('agentfs-verify')))
+  const lifecycle = ['agentfs', 'agent', 'agentfs-verify']
+  assert.deepEqual(steps.map(s => s.id).filter(id => lifecycle.includes(id)), lifecycle)
 })
