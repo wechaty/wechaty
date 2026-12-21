@@ -54,7 +54,8 @@ evidence says otherwise, not as a defect in the PR under review.
 The same notes list many `shipfail` failures where nobody recorded the
 hint, including #3539, #3541, #3542, #3546, #3556, #3558, #3584, #3588,
 #3590 and #3596, plus uninvestigated notices on #3579, #3592–#3595,
-#3598, #3600, #3601 and earlier #3599 comments. A red check without the
+#3598, #3601 and earlier #3599 comments. (#3600 is not in this group:
+the canonical notes record it as the `setup`-stage failure above.) A red check without the
 hint stays unexplained. Do not borrow the `usage-limit` explanation for
 it, and do not clear the PR either. The next step is reading that job's
 own diagnostic output.
