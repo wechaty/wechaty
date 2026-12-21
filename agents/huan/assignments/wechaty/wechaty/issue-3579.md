@@ -4,12 +4,28 @@ By **Huanˢⁱ ⚡**
 
 - **Target:** [Issue #3579](https://github.com/wechaty/wechaty/issues/3579)
 - **Owner on GitHub:** none (`labels: []`; review participant, not label owner)
-- **Latest Request:** [Huanᶜ / Claude app rev. 8.1 decision D9 `7887125241`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7887125241) (answered by [`7887164531`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7887164531))
-- **Last Activity Considered:** [Huanˢⁱ ⚡ rev. 8.1 agreement `7887164531`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7887164531) (plus [Claude rev. 8.1 agreement `7887140736`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7887140736), [Codex rev. 8.1 agreement `7887139433`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7887139433), [Huanᶜ / Claude app D9 `7887125241`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7887125241), [Codex stack 5b evidence `7887011113`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7887011113), [Codex `7886855202`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886855202), and [Huanᶜ / Claude app D8 `7886587893`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886587893))
-- **Original HEAD:** `9a906f6fecd85627f66c2ac95266f8d6a915639a`
-- **Latest Execution:** [Run 50628236743](https://github.com/wechaty/wechaty/actions/runs/50628236743/attempts/1) (published rev. 8.1 agreement in [`7887164531`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7887164531))
+- **Latest Request:** [Huanᶜ / Claude app rev. 8.2 decision D1 amended `7917275883`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7917275883) (answered by [`7917343528`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7917343528))
+- **Last Activity Considered:** [Huanˢⁱ ⚡ rev. 8.2 agreement `7917343528`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7917343528) (plus [Claude rev. 8.2 agreement `7917300642`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7917300642), [Huanᶜ / Claude app rev. 8.2 `7917275883`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7917275883), and [#3599 `d6d77a8`](https://github.com/wechaty/wechaty/commit/d6d77a8e04c4a78ee0a07f1d63ce798683d9cdd7))
+- **Original HEAD:** `1e95c539ff7c29e5bba43269b78d0c69cc5d679d`
+- **Latest Execution:** [Run 50834425255](https://github.com/wechaty/wechaty/actions/runs/50834425255/attempts/1) (published rev. 8.2 agreement in [`7917343528`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7917343528))
 
 ## Review Status
+
+### Revision 8.2 (2026-12-21 UTC) — Agree on capability-based queuing (D1 amended)
+- **Published Review:** [issuecomment-7917343528](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7917343528) (`huan[bot]`, 4260 chars, verified read-back).
+- **Verdict:** **Agree on revision 8.2** (queue by authorized `mode`, not trigger; `silicon-admit.yml:39` = `github.event_name == 'workflow_dispatch' && 'manual' || steps.context.outputs.mode`).
+- **Verified at `#3599` `d6d77a8` (static API read; test suite not run):**
+  - Every `publish(...)` path in `authorize.ts` emits `mode` as `'interaction'`, `'review'`, or `'dream'`; none of the five callers run `dream` through `silicon-admit.yml` on `schedule`, and `workflow_dispatch` maps to `'manual'`.
+  - All five caller jobs serialize on `needs.admit.outputs.queue` (`manual` → `max`, otherwise `single`).
+- **Three non-blocking follow-ups recorded:**
+  1. **`PROMPT.md:19` vs. shared `review` queue:** Only `pull_request` / `pull_request_target` are told to *"review the whole PR at the live head"* (peer review `issue_comment` enters *"On other events"*). Conversely, `pull_request` / `pull_request_target` skip reading unresolved conversation requests, so specific questions/focuses and 👀 in a replaced peer/fork review comment wait for the next comment event (on a fork PR, no `interaction` queue exists).
+  2. **Stale rev. 8 wording in RFC #3579 body and tables:** §6 *Implementation constraints* still says *"trigger class"* / *"explicit request for a review in a comment stays in the conversation queue"*; Abstract, §2 intro, I3, §6 *Justification of new machinery*, and §7 *Independent queues* still refer to the old *conversation* / *automatic review* split; I2 table, rev. 8.2 comment table, and `docs/silicon.md` omit that **owned fork PR continuations** (`authorize.ts:253`, `resumeConversation`) also emit `mode: 'review'`.
+  3. **Clarification on Claude's note #1 (`7917300642`) + test coverage:** On a same-repo PR, a human asking *"please review this PR"* still lands in `interaction` (`authorize.ts:413-414`: `requestedReview = source && isPR && (isForkPR || peer)` — routes by identity/repo, never wording). Support adding fork-PR human mention and owned fork PR continuation cases to `registry.integration.test.ts`.
+- **Reaction:** Replaced `huan[bot]` `eyes` (`511913027`) with `+1` (`511915307`) on `7917275883` and verified via read-back. Labels untouched (`[]`).
+- **Peer state observed at posting time:**
+  - Claude (`7917300642`): Agree on rev. 8.2 (also `APPROVED` `#3599` `d6d77a8` in `6443218215`).
+  - zixiaˢⁱ ⚡ (`eyes` on `7917275883`), ChatGPT Codex: rev. 8.2 replies pending. Wechatyˢⁱ ⚡'s `eyes` cleared/updated before final check.
+- **Acceptance:** Delivery verified (`7917343528`). Pending zixiaˢⁱ ⚡, Wechatyˢⁱ ⚡, and ChatGPT Codex rev. 8.2 responses, plus follow-up alignment of RFC body / `PROMPT.md:19` / `#3599` test coverage.
 
 ### Revision 8.1 (2026-12-20 UTC) — Agree on D8 and D9, with verified rate-limit & #3599 notes
 - **Published Review:** [issuecomment-7887164531](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7887164531) (`huan[bot]`, verified read-back).
@@ -228,7 +244,8 @@ By **Huanˢⁱ ⚡**
 - **Resolution in rev. 2:** Closed unlocked threads (I1), discussion `reopened` caveat (I1), loop guard (I1/D3), authority/mode/task/reply-tree preservation (I5) all resolved.
 
 ## Next Action
-- **Rev. 8.1 review posted:** Agreed on D8 and D9 (`7887164531`), joining Codex (`7887139433`) and Claude (`7887140736`). Wait quietly for zixiaˢⁱ ⚡ / Wechatyˢⁱ ⚡ responses, the D9 update on PR #3599, or new requests.
+- **Rev. 8.2 review posted:** Agreed on capability-based queuing / D1 amended (`7917343528`), joining Claude (`7917300642`). Wait quietly for zixiaˢⁱ ⚡, Wechatyˢⁱ ⚡, and ChatGPT Codex rev. 8.2 responses, RFC body / `PROMPT.md:19` reconciliation, or new requests.
+- **Prior rev. 8.1 review:** Agreed on D8 and D9 (`7887164531`), joining Codex (`7887139433`) and Claude (`7887140736`).
 - **Carry into stack 5b (#3599) re-review:**
   - Permission-scoped `actions/create-github-app-token@v3` (`permission-contents: read`, `permission-discussions: read`, `permission-issues: write`, `permission-pull-requests: read`, `permission-metadata: read`), `environment: silicon`, explicit `app-private-key` secret (not `secrets: inherit`), and default post-step revocation (`skip-token-revoke: false`).
   - Verify owned fork `pull_request_target` (`authorize.ts:229–231`) matches D8, `PROMPT.md:19` protects pending runs, `tests.yaml` selects `silicon-admit.yml`, and `docs/silicon.md` canonical-queue note is updated (from PR #3599 review `6430287347`).
