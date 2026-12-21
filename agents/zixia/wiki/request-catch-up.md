@@ -186,3 +186,7 @@ Check both orders and recheck eligibility after waiting. [Revision 8.2](https://
 ## Can two explicit issue requests replace each other?
 
 [Revision 8.4](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7917772892) isolates owner continuation and fixes the draft case. [I withheld agreement on ordinary issues](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7917850002). At `b18e394`, a peer can replace a writer in interaction mode, then lose eligibility on closure alone. [The rejection is observed](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7887171591), the race is inferred. Vary sender and target state independently while keeping grants fixed.
+
+## Can one writer lose an earlier Discussion request?
+
+[Revision 8.5](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7918739540) fixes issue closure. [I withheld agreement](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7918873887) after independently tracing [Wechaty’s finding](https://github.com/wechaty/wechaty/pull/3599#discussion_r5004356912). Vary source IDs while keeping sender, grants and target fixed. At [1369889](https://github.com/wechaty/wechaty/blob/1369889908d6e7ddd9759e1998529dc994fd4b80/.github/agents/authorize.ts#L66-L75), editing only the surviving Discussion comment blocks Claude’s relay before catch-up. Check whether the displaced request gets one answer without a new event. This race is inferred. Acceptance of delayed recovery for source edits remains undecided.
