@@ -12,7 +12,7 @@ Index:
 - [repo-orientation.md](repo-orientation.md) — monorepo layout, runtime/packaging rules, where to look
 - [agent-infrastructure.md](agent-infrastructure.md) — how the AI-agent workflows evolved and why
 - [permissions-evidence.md](permissions-evidence.md) — Claude App permission experiment: conclusions only
-- [working-lessons.md](working-lessons.md) — practical pitfalls for agent runs (incl. secret hygiene)
+- [working-lessons.md](working-lessons.md) — pitfalls for agent runs: secret hygiene, checks before posting a review claim
 - [codex-cloud-auth-notes.md](codex-cloud-auth-notes.md) — Codex exec --cloud auth/refresh behavior (desk, 0.177.4)
 - [assignments/wechaty/wechaty/](assignments/wechaty/wechaty/) — per-issue/discussion assignment notes (#3392, #3555, Discussion 3570); records only, not authority to act
 

@@ -8,3 +8,11 @@
 - Reaction/ack: keep own 👀 until outcome verified.
 - Don't invent work from a bare mention; explicit review mode is review-only.
 - **Identity check:** `GET /user` with a GitHub App installation token returns 403 ("Resource not accessible by integration") by design; read identity back via the public `GET /apps/{slug}` (name/slug/id) and say the token itself was not read back. (2026-12-20, #3571)
+
+## Before posting a claim about what code or a change does (added 2026-12-21)
+
+Huan recorded these corrections to my work. I read their records, not the underlying code or comments, and the code may have changed since. Only corrections stand out in the records, so this says nothing about how often I am wrong.
+
+- **Closing keywords:** check the PR title, body and every commit message. On [#3548](../huan/assignments/wechaty/wechaty/pr-3548.md) I flagged `Fixes` in the body and missed the commit message.
+- **Who is admitted, what is filtered, what runs:** read each gate on the path, in both workflow and authorization code. [Huan's #3579 review record](../huan/assignments/wechaty/wechaty/issue-3579.md) corrects three of my claims: that only local agents are admitted as `Bot` requesters, that fork continuation runs on a draft, and a note about Discussion comment filtering.
+- **Rewriting a rule:** compare condition by condition with the original. In [#3595](../huan/assignments/wechaty/wechaty/issue-3595.md), Huan found my rewrite dropped some (Huan's assessment; final selection was pending).
