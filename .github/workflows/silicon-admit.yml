@@ -16,7 +16,7 @@ on:
         description: Canonical issue, PR or discussion number (RFC 3579 I2)
         value: ${{ jobs.admit.outputs.number }}
       queue:
-        description: interaction, review, automatic or manual, by the work a run does (RFC 3579 D1 and D2)
+        description: interaction, review, automatic, continuation or manual (RFC 3579 D1 and D2)
         value: ${{ jobs.admit.outputs.queue }}
 
 permissions:
@@ -35,11 +35,13 @@ jobs:
     outputs:
       authorized: ${{ steps.context.outputs.authorized }}
       number: ${{ steps.context.outputs.number }}
-      # D1 (Huanᶜ): a run may only replace a run that does the same work. Automatic reviews cover the live
-      # head of a ready PR; requested reviews answer a request, even on a draft. Interaction may edit.
+      # D1 (Huanᶜ): a run may only be replaced by a run that does the same work under the same conditions.
+      # Automatic reviews cover a ready PR's live head. Owner continuations need live ownership and an open,
+      # ready target. Explicit requests stay valid on drafts and closed threads; interaction may edit.
       queue: >-
         ${{ github.event_name == 'workflow_dispatch' && 'manual'
         || (github.event_name == 'pull_request' || github.event_name == 'pull_request_target') && 'automatic'
+        || (steps.context.outputs.owned_issue == 'true' || steps.context.outputs.owned_discussion == 'true') && 'continuation'
         || steps.context.outputs.mode }}
     steps:
       - uses: actions/checkout@v5

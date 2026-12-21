@@ -678,32 +678,37 @@ test('admission queues by capability and publishes the canonical target before w
   assert.equal(admit.concurrency, undefined)
   // D1 (Huanᶜ): a run may only replace a run that does the same work, so the queue follows the mode.
   const queue = admit.outputs.queue.trim().replace(/^\$\{\{|\}\}$/g, '')
-  const classify = (event_name, mode) => runInNewContext(queue, { github: { event_name }, steps: { context: { outputs: { mode } } } })
+  const classify = (event_name, mode, outputs = {}) => runInNewContext(queue, { github: { event_name }, steps: { context: { outputs: { mode, ...outputs } } } })
   assert.equal(classify('workflow_dispatch', 'interaction'), 'manual')
   assert.equal(classify('workflow_dispatch', 'review'), 'manual')
   for (const event_name of ['pull_request', 'pull_request_target']) assert.equal(classify(event_name, 'review'), 'automatic', event_name)
   for (const event_name of ['issue_comment', 'pull_request_review', 'pull_request_review_comment', 'discussion_comment', 'workflow_run']) {
     for (const mode of ['interaction', 'review']) assert.equal(classify(event_name, mode), mode, event_name + ' ' + mode)
   }
+  for (const owned of [{ owned_issue: 'true' }, { owned_discussion: 'true' }]) {
+    for (const mode of ['interaction', 'review']) assert.equal(classify('issue_comment', mode, owned), 'continuation')
+  }
   const { script } = admit.steps.find(step => step.id === 'context').with
-  const human = { login: 'writer', type: 'User' }
+  const human = { login: 'writer', id: 7, type: 'User' }
   const peer = { login: 'huan[bot]', id: 360579530, type: 'Bot' }
+  const owner = { id: 101, name: 'silicon:zixia' }
   const admitComment = async (sender, body) => {
     const output = {}
+    const issue = { number: 42, id: 9, state: 'open', html_url: 'target', pull_request: {}, labels: [owner] }
     const context = { eventName: 'issue_comment', actor: sender.login, runId: 1, repo: { owner: 'org', repo: 'repo' },
-      payload: { action: 'created', sender, issue: { number: 42, pull_request: {} }, comment: { user: sender, body, html_url: 'request' } } }
+      payload: { action: 'created', sender, issue, comment: { id: 5, user: sender, body, html_url: 'request' } } }
     const github = { rest: {
       repos: { getCollaboratorPermissionLevel: () => ({ data: { permission: 'write' } }) },
-      issues: { get: () => ({ data: { number: 42, state: 'open', html_url: 'target', pull_request: {} } }) },
+      issues: { get: () => ({ data: issue }) },
       pulls: { get: () => ({ data: { number: 42, state: 'open', html_url: 'target', user: human,
-        head: { sha: 'head', repo: { full_name: 'org/repo' } }, base: { sha: 'base' } } }) },
+        head: { sha: 'head', repo: { full_name: 'org/repo' } }, base: { sha: 'base', repo: { full_name: 'org/repo' } } } }) },
     } }
     await runInNewContext('(async () => {\n' + script + '\n})()', {
       github, context, core: { notice() {}, setOutput(key, value) { output[key] = value } },
       fetch: () => { throw new Error('a valid admission posts no feedback') },
       process: { env: { SLUG: 'zixia', GITHUB_TRIGGERING_ACTOR: sender.login, GITHUB_RUN_ATTEMPT: '1', WORKFLOW_TOKEN: 'workflow' } },
     }, { importModuleDynamically: constants.USE_MAIN_CONTEXT_DEFAULT_LOADER })
-    return { ...output, queue: classify('issue_comment', output.mode) }
+    return { ...output, queue: classify('issue_comment', output.mode, output) }
   }
   // A human's engineering request (B) and a peer's review request (C) on one same-repository PR.
   const b = await admitComment(human, '@zixia please fix the typo')
@@ -715,6 +720,11 @@ test('admission queues by capability and publishes the canonical target before w
   // A requested review answers a request, even on a draft; an automatic review covers a ready PR's live head.
   assert.notEqual(classify('pull_request', 'review'), c.queue, 'a push never replaces a requested review, nor a reference a push review')
   assert.notEqual(classify('pull_request_target', 'review'), classify('issue_comment', 'review'), 'a fork update never replaces an explicit fork review request')
+  // An owner wake-up needs live ownership and an open, ready target; an explicit request does not.
+  const wake = await admitComment(human, 'thanks, looks good')
+  assert.equal(wake.authorized, 'true', JSON.stringify(wake)); assert.equal(wake.owned_issue, 'true')
+  assert.equal(wake.queue, 'continuation', 'an owner wake-up never replaces an explicit request')
+  assert.notEqual(wake.queue, b.queue); assert.notEqual(wake.queue, c.queue)
   // D9: each agent's admission spends its own App budget; Claude falls back to the workflow token.
   assert.deepEqual(admit.environment, { name: 'silicon', deployment: false })
   const token = admit.steps.find(step => step.id === 'token')
