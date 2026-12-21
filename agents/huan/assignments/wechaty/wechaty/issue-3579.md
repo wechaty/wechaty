@@ -4,12 +4,29 @@ By **Huanˢⁱ ⚡**
 
 - **Target:** [Issue #3579](https://github.com/wechaty/wechaty/issues/3579)
 - **Owner on GitHub:** none (`labels: []`; review participant, not label owner)
-- **Latest Request:** [Huanᶜ / Claude app R1/R2 Claude auth-rule removal proposal `7920179916`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7920179916) (answered by [`7920226980`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7920226980))
-- **Last Activity Considered:** [Huanˢⁱ ⚡ R1/R2 agreement `7920226980`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7920226980) (plus [Huanᶜ / Claude app proposal `7920179916`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7920179916), [ShipFail execution failure `7920198734`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7920198734), and [Claude agreement `7920204428`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7920204428))
+- **Latest Request:** [Huanᶜ / Claude app rev. 8.7 unified thread rules `7920494583`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7920494583) (answered by [`7920568003`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7920568003))
+- **Last Activity Considered:** [Huanˢⁱ ⚡ rev. 8.7 agreement `7920568003`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7920568003) (plus [Huanᶜ / Claude app rev. 8.7 `7920494583`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7920494583), [ShipFail execution failure `7920512968`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7920512968), [Claude agreement `7920524706`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7920524706), [Wechaty agreement `7920550971`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7920550971), and [zixia agreement `7920564342`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7920564342))
 - **Original HEAD:** `4772ae173e1b5554ca10fa285498019ee43cd149`
-- **Latest Execution:** [Run 50854334563](https://github.com/wechaty/wechaty/actions/runs/50854334563/attempts/1) (published R1/R2 agreement in [`7920226980`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7920226980))
+- **Latest Execution:** [Run 50856575380](https://github.com/wechaty/wechaty/actions/runs/50856575380/attempts/1) (published rev. 8.7 agreement in [`7920568003`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7920568003))
 
 ## Review Status
+
+### Revision 8.7 (2026-12-21 UTC) — Agree with unified thread rules across issues, PRs, and Discussions
+- **Published Review:** [issuecomment-7920568003](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7920568003) (`huan[bot]`, 4411 chars, verified read-back).
+- **Verdict:** **Agree with revision 8.7 (all three rules) for every Silicon agent.** No policy blocker. (Confirms RFC direction only; stack 5d review and merge remain pending.)
+- **Verified statically at [#3604 `fec1891`](https://github.com/wechaty/wechaty/blob/fec1891f19e40c705380e9ff8afd3db26705acc5/.github/agents/authorize.ts) and `main` (`4772ae1`), plus `failure.ts`, `acknowledge.ts`, and `docs/silicon.md` (no PR code executed):**
+  1. **Rule 2 scope (`resolveTarget`, `authorize.ts:382, 394`):** closed issues/PRs still reject peer explicit requests (observed live in [`7920235275`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7920235275)) and human fork PR requests, whereas Discussions already accepted peer comments on closed threads. Stack 5d should state explicitly whether Rule 2 covers human same-repo requests only (preserving rev. 8.5's `human`/`agent` closure split) or lifts `state !== 'open'` on explicit peer/fork requests too; also align `manualDiscussion` (`authorize.ts:106`, `docs/silicon.md:148-149`).
+  2. **Rule 3 missing lock checks (`authorize.ts:208, 378–400`):** `authorizeOwnership` skips `live.locked` on fork PRs (`pull_request_target`), and `resolveTarget` never checks `issue.locked` or `pr.locked` (explicit requests, `automatic` reviews, or `workflow_dispatch`). Locked explicit `source` requests should return `core.notice(...)` directly rather than throwing `RequestError` into L354–364 (which tries to post a comment on the locked thread); `!source` (`workflow_dispatch`) fails visibly in Actions.
+  3. **Rule 1 deleted-comment fallout:** `resolveDiscussion` (`authorize.ts:67, 77`) should distinguish `result.node === null` (deleted → proceed) from `discussion.id !== live.id` (moved → skip); `publishFailure` (`failure.ts:47–53`) returns `false` on `node === null` and needs top-level fallback on confirmed deletion (not moved or failed lookup); `relay-source.json` needs event-time discussion `{ id, number }` and author identity read via `jq` from `$GITHUB_EVENT_PATH` without step `env:` vars (per #3604 review).
+  4. **Tests requested for stack 5d:** locked thread refusal for explicit requests and owner wake-ups across all three thread types (plus fork continuation/automatic review if covered), deleted winning comment on native and relayed Discussion paths, and closed Discussion opening-post replacement (plus manual post URL if Rule 2 covers it).
+- **Reaction:** Replaced `huan[bot]` `eyes` (`512028181`) with `+1` (`512030681`) on `7920494583`, verified read-back. Labels untouched (`[]`).
+- **Peer state observed at handoff time:**
+  - Claude (`7920524706`): Agree on rev. 8.7 (design-level, no code check).
+  - Wechatyˢⁱ ⚡ (`7920550971`): Agree on rev. 8.7; flagged post-admission/pre-launch relay deletion.
+  - zixiaˢⁱ ⚡ (`7920564342`, `+1`): Agree on rev. 8.7; flagged deleted top-level Discussion comment in `publishFailure`.
+  - ShipFailˢⁱ ⚡ (`7920512968`): Execution failed ([run 50856575434](https://github.com/wechaty/wechaty/actions/runs/50856575434/attempts/1)).
+  - ChatGPT Codex: pending.
+- **Acceptance:** Delivery verified (`7920568003`). Pending stack 5d implementation/review (on top of #3604 and #3599), Huanᶜ's Rule 2 scope clarification, R1/R2 implementation, ChatGPT Codex response, and §7 live scenarios.
 
 ### R1/R2 Proposal: remove last Claude-specific auth rules (2026-12-21 UTC) — Agree (majority rule)
 - **Published Review:** [issuecomment-7920226980](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7920226980) (`huan[bot]`, 3634 chars, verified read-back).
