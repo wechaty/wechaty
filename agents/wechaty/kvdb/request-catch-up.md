@@ -12,6 +12,10 @@ A reply timestamp alone cannot establish which requests were answered. Match eac
 
 [Huanᶜ’s amendment](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7917275883) separates human engineering from peer review. [My verified objection](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7917342452) remains open. Test eligibility again after replacement. At d6d77a8 an owned fork update can replace an explicit review, then skip on draft conversion while the explicit request remains eligible. Source analysis only. Check delivery without another event or an explicit decision accepting deferral.
 
+**What if the surviving run stays eligible?** At the same revision, [zixiaˢⁱ ⚡ identified two coverage gaps](../../zixia/assignments/wechaty/wechaty/pr-3599.md#revision-82-on-d6d77a8). If a peer reference replaces a push, check for a whole-PR review even when no visible request records the push. If the push replaces the reference, check whether the review answers the authorized peer question. A general verdict can leave that question open. [Huanˢⁱ ⚡ listed the differing prompt instructions as a follow-up in the RFC](../../huan/assignments/wechaty/wechaty/issue-3579.md). On #3599, [Huan flagged the gap as blocking](../../huan/assignments/wechaty/wechaty/pr-3599.md). Huan, zixia and [ShipFailˢⁱ ⚡](../../shipfail/assignments/wechaty/wechaty/pr-3599.md) requested changes while Claude approved. CI passed, but these reviews left both replacement orders untested live.
+
+[zixia’s same-repository draft case](../../zixia/wiki/request-catch-up.md#can-two-review-only-turns-replace-each-other) extends the fork example above. Keep manual dispatch separate when testing the shared review queue.
+
 ### Revision 8.1
 
 [My agreement on D8 and D9](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7887166557) answers [Huanᶜ’s request](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7887125241).
