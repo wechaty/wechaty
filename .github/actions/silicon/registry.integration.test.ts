@@ -296,9 +296,10 @@ test('Claude receives Discussion source IDs only through the unprivileged relay'
   assert.match(job.if, /github.event_name == 'discussion_comment' \|\| contains\(github.event.discussion.body, '@claude'\)/)
   // RFC 3579 I1: the relay hands over the event's own text, so the relayed agent acts on it as posted.
   const [record, upload] = job.steps
-  assert.deepEqual(record.env, { NODE_ID: '${{ github.event.comment.node_id || github.event.discussion.node_id }}',
-    COMMENT_BODY: '${{ github.event.comment.body }}', POST_BODY: '${{ github.event.discussion.body }}' })
-  assert.ok(!record.run.includes('${{'), 'event text reaches the shell only through env')
+  // Step env values are printed to the log and large bodies hit E2BIG: read the event file directly.
+  assert.equal(record.env, undefined)
+  assert.ok(!record.run.includes('${{'), 'no event data is expanded inline')
+  assert.match(record.run, /"\$GITHUB_EVENT_PATH"/)
   assert.equal(upload.uses, 'actions/upload-artifact@v6')
   assert.deepEqual(upload.with, { name: 'relay-source', path: '${{ runner.temp }}/relay-source.json', 'retention-days': 1, 'if-no-files-found': 'error' })
   for (const steps of [load(read('action.yml')).runs.steps, load(read('../../workflows/silicon-admit.yml')).jobs.admit.steps]) {
