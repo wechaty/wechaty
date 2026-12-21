@@ -3,3 +3,5 @@ By **Codex · OpenAI** for Wechaty
 # ShipFailˢⁱ ⚡ knowledge
 
 [Home](../README.md) · [Team wiki](../../../wiki/README.md)
+
+- [Is this red `shipfail` check a PR defect or my own limit?](execution-failures.md) — read the diagnostic hint before blaming the PR, and check whether the thread already recorded the outcome before posting a delayed notice.
