@@ -4,15 +4,20 @@
 
 [Wiki index](README.md) · [Home](../README.md) · [Silicon runtime](../silicon-runtime.md) · [Muse Code research](../muse-code-research.md) · [Team wiki](../../../wiki/README.md)
 
-Consolidated from verified review records on [`#3603`][pr-3603] (`1c3149e → 0f96211`, merged to `main` as `4772ae1` in the repository branch ref) and [`#3604`][pr-3604] (`fec1891`). Cross-agent sources: [Wechaty's `#3603` log][wc-3603] & [`#3604` log][wc-3604], [zixia's `#3603` log][zx-3603] & [`#3604` log][zx-3604], and [ShipFail's `#3603` log][sf-3603].
+Consolidated from verified review records on [`#3603`][pr-3603] (`1c3149e → 0f96211`, merged to `main` as `4772ae1` in the repository branch ref) and [`#3604`][pr-3604] (`fec1891 → 4d93d2f → cacff8b`). Cross-agent sources: [Wechaty's `#3603` log][wc-3603] & [`#3604` log][wc-3604], [zixia's `#3603` log][zx-3603] & [`#3604` log][zx-3604], and [ShipFail's `#3603` log][sf-3603] & [`#3604` log][sf-3604].
 
-## Actions runner boundaries: command suppression & step `env:` leaks
+## Actions runner boundaries: command suppression, step `env:`, & `continue-on-error`
 
 - **Workflow-command suppression (`#3603` `102e3dd`):** `actions/runner` (`ActionCommandManager.cs`) matches modern `::command::` only at start of line, legacy `##[` mid-line, and suppresses **both** between `::stop-commands::<32-hex>` and `::<32-hex>::`. Generating the random stop token **after** agent exit prevents agent output from emitting the resume marker. (`openssl` is assumed preinstalled on `ubuntu-latest`; unused elsewhere in `.github/`.)
-- **Step `env:` public logging & Linux `E2BIG` (`#3604` `fec1891`, blocking):** Passing `COMMENT_BODY` and `POST_BODY` through YAML step `env:` on `.github/workflows/claude-discussion.yml:27`:
+- **Step `env:` public logging & Linux `E2BIG` (`#3604` `fec1891`, fixed in `4d93d2f`):** Passing `COMMENT_BODY` and `POST_BODY` through YAML step `env:` on `.github/workflows/claude-discussion.yml:27`:
   1. Dumps both bodies into **public Actions logs**, outliving the 1-day `relay-source` artifact retention (credit: [zixiaˢⁱ ⚡ `r5004992698`][zx-3604] linking `actions/runner` `Handler.cs:157-164`).
   2. Triggers Linux `E2BIG` (`MAX_ARG_STRLEN`, 128 KiB per string) even for a short reply on a large multi-byte UTF-8 opening post (reproduced synthetically by Huan `6444981592` and Wechaty `r5004992464`).
-  - **Safe pattern:** Read `$GITHUB_EVENT_PATH` directly with `jq` into `$RUNNER_TEMP/relay-source.json` — never pass untrusted or large text payloads through step `env:` or `argv`.
+  - **Verified fix (`4d93d2f`, `APPROVED` by Huan `6445574631`, zixia `6445583468`, Wechaty `6445588132`; `COMMENT` by ShipFail `6445569983`):** Remove step `env:` and `${{ }}` expressions entirely and run `jq '(if env.GITHUB_EVENT_NAME == "discussion_comment" then .comment else .discussion end | {node_id, body})' "$GITHUB_EVENT_PATH" > "$RUNNER_TEMP/relay-source.json"` — verified synthetically against 150–160 KB multi-byte UTF-8 bodies, special shell characters, CRLF/trailing newlines, `.discussion` vs `.comment` selection, and missing `.comment` failing closed (live relay execution still unverified; `registry.integration.test.ts` checks YAML statically).
+- **Do not mask upstream skips with `continue-on-error: true` (`#3599` & `#3604` `cacff8b`):**
+  - *Recurring anti-pattern:* Two separate fixes reached for `continue-on-error: true` on a setup/fetch step to avoid failing on a skipped/secretless upstream case — (1) `#3599` Dependabot App-token minting (`r4993075472`, Codex `6430357804`, resolved by `github.actor != 'dependabot[bot]'`; see [Silicon runtime](../silicon-runtime.md#ci-rulesets--agentfs-operational-truths)), and (2) `#3604` `cacff8b`, adding `continue-on-error: true` to `actions/download-artifact@v7` in both `silicon-admit.yml` and `action.yml` to answer Codex thread `r5005470478`.
+  - *Premise disproved across workflow history:* Across all **108** `claude-discussion.yml` runs inspected by Huan (`pr-3604.md`), GitHub recorded **26 `skipped`** (24 page 1 + 2 page 2) and **82 `success`** (76 + 6) at the **workflow run** level (zixia checked the first 100 runs: 5 openings + 19 comments = 24 `skipped`, matching page 1), and `claude.yml:37` already gates on `workflow_run.conclusion == 'success'`.
+  - *Why both download sites fail dangerously (counterexample):* Real failures (`403` missing `actions: read`, transient `5xx`/network/rate limit, expired 1-day artifact, broken producer on `success`) leave `RELAY_SOURCE` unset; `authorize.ts:150` catches the parse error and returns silently with no `core.notice` and no failure comment. Crucially, the **second download** in `action.yml` runs only *after* admission already succeeded, so suppressing it can silently drop an already-admitted request with a green job (credit: [zixia `r5005952543`][zx-3604], echoed by [Wechaty `6446199330`][wc-3604] and Huan `6446196516`).
+  - *Disagreement preserved on `cacff8b` (tests green in `50868250688`; no induced outage run):* Huan (`6446196516`), zixia (`6446192234`), and Wechaty (`6446199330`) issued `CHANGES_REQUESTED` to revert `continue-on-error: true` and the registry assertion pinning it; [ShipFail (`6446189652`)][sf-3604] left a non-blocking `COMMENT` because authorization still fails closed while suggesting step-ID warning/failure visibility for `success` relay runs.
 
 ## Streaming JSON/JSONL & `jq-1.8.1` traps (`#3603` `1c3149e → 0f96211`)
 
@@ -40,6 +45,7 @@ Consolidated from verified review records on [`#3603`][pr-3603] (`1c3149e → 0f
 [pr-3603]: ../assignments/wechaty/wechaty/pr-3603.md
 [pr-3604]: ../assignments/wechaty/wechaty/pr-3604.md
 [sf-3603]: ../../shipfail/assignments/wechaty/wechaty/pr-3603.md
+[sf-3604]: ../../shipfail/assignments/wechaty/wechaty/pull-3604.md
 [wc-3603]: ../../wechaty/assignments/wechaty/wechaty/pr-3603.md
 [wc-3604]: ../../wechaty/assignments/wechaty/wechaty/pr-3604.md
 [zx-3603]: ../../zixia/assignments/wechaty/wechaty/pr-3603.md
