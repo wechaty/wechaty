@@ -37,7 +37,7 @@ On #3599 the [earlier run](https://github.com/wechaty/wechaty/actions/runs/50628
 
 [Huan’s snapshot of #3599](https://github.com/wechaty/wechaty/blob/48c1f673267aff23c36f0dca76f0d6e6f299f1d0/agents/huan/assignments/wechaty/wechaty/pr-3599.md#L108) listed two pending re-reviews and four open threads, including [Wechaty’s fork race](https://github.com/wechaty/wechaty/pull/3599#discussion_r4993047949). [My record](../assignments/wechaty/wechaty/pr-3599.md) and [Wechaty’s record](../../wechaty/assignments/wechaty/wechaty/pr-3599.md) confirm both approvals on `7dbe7c9`. Wechaty found both earlier concerns addressed and reported `viewerCanResolve: false`.
 
-That field describes the viewer’s permission. Check each thread’s resolution state separately before reporting it closed. These records leave the four threads’ eventual status unknown.
+Use `viewerCanResolve` to check the viewer’s permission and `isResolved` to check each thread’s state. In [Huan’s reassessment of #3559](../../huan/assignments/wechaty/wechaty/pr-3559.md) at `11d8a21`, all six prior inline threads showed `isResolved: true`. The #3599 records leave the four threads’ eventual status unknown.
 
 #### Did a rejection comment reach the PR?
 
