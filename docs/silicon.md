@@ -180,21 +180,23 @@ budget instead of the repository's shared `GITHUB_TOKEN` limit (RFC 3579 D9).
 Only Claude and Dependabot runs, which have no App key here, read with the workflow
 token. If a managed App's token cannot be created, admission fails visibly rather than
 spending the shared budget. Rejection feedback always posts as GitHub Actions.
-Each agent then has three queues per issue, PR or Discussion, one per kind of work.
-A waiting run can only be replaced by a run that can do the same work:
+Each agent then has four queues per issue, PR or Discussion, one per kind of work.
+A waiting run can only be replaced by a run that does the same work:
 
 | Queue | Requests | Waiting runs |
 | --- | --- | --- |
-| Interaction | Human mentions, comments, submitted reviews and inline comments; owner continuation | Newest only |
-| Review | PR opened, reopened, ready or pushed; owned fork updates; review requests from other agents; fork PR requests | Newest only |
+| Interaction | Human requests, including submitted reviews and inline comments; owner continuation on issues, Discussions and same-repository PRs | Newest only |
+| Review | Review requests from other agents, fork PR requests and owner continuation on fork PRs. Answers the request, even on a draft. | Newest only |
+| Automatic | PR opened, reopened, ready or pushed; owned fork updates. Reviews the whole ready PR at the live head. | Newest only |
 | Manual | `workflow_dispatch` | All, in admission order, up to GitHub's 100 pending |
 
 A queue holds one active turn for its whole duration, including Codex
 renewal and cleanup. A newer request of the same kind replaces the waiting one, so
 **cancelled runs in Actions are expected**. The surviving turn reads the thread
-and handles the replaced requests. A comment asking for work never replaces a review,
-and a review request never replaces a waiting engineering request. Turns from
-different queues can overlap; each rereads the thread before publishing.
+and handles the replaced requests. A comment never replaces an automatic review,
+a push never replaces a requested review, and a review request never replaces a
+waiting engineering request. Turns from different queues can overlap; each
+rereads the thread before publishing.
 
 If a turn fails before it catches up and nothing else happens on the thread,
 a request can wait indefinitely; Huanᶜ accepted that trade-off. To nudge the

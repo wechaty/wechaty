@@ -677,11 +677,12 @@ test('admission queues by capability and publishes the canonical target before w
   const { admit } = admission.jobs
   assert.equal(admit.concurrency, undefined)
   // D1 (Huanᶜ): a run may only replace a run that does the same work, so the queue follows the mode.
-  const queue = admit.outputs.queue.replace(/^\$\{\{|\}\}$/g, '')
+  const queue = admit.outputs.queue.trim().replace(/^\$\{\{|\}\}$/g, '')
   const classify = (event_name, mode) => runInNewContext(queue, { github: { event_name }, steps: { context: { outputs: { mode } } } })
   assert.equal(classify('workflow_dispatch', 'interaction'), 'manual')
   assert.equal(classify('workflow_dispatch', 'review'), 'manual')
-  for (const event_name of ['issue_comment', 'pull_request', 'pull_request_target', 'pull_request_review', 'discussion_comment', 'workflow_run']) {
+  for (const event_name of ['pull_request', 'pull_request_target']) assert.equal(classify(event_name, 'review'), 'automatic', event_name)
+  for (const event_name of ['issue_comment', 'pull_request_review', 'pull_request_review_comment', 'discussion_comment', 'workflow_run']) {
     for (const mode of ['interaction', 'review']) assert.equal(classify(event_name, mode), mode, event_name + ' ' + mode)
   }
   const { script } = admit.steps.find(step => step.id === 'context').with
@@ -711,7 +712,9 @@ test('admission queues by capability and publishes the canonical target before w
   assert.equal(b.number, '42'); assert.equal(c.number, '42')
   assert.equal(b.queue, 'interaction')
   assert.equal(c.queue, 'review', 'a review-only run can never replace a waiting engineering request')
-  assert.equal(classify('pull_request', 'review'), c.queue, 'a peer review request and an automatic review do the same work')
+  // A requested review answers a request, even on a draft; an automatic review covers a ready PR's live head.
+  assert.notEqual(classify('pull_request', 'review'), c.queue, 'a push never replaces a requested review, nor a reference a push review')
+  assert.notEqual(classify('pull_request_target', 'review'), classify('issue_comment', 'review'), 'a fork update never replaces an explicit fork review request')
   // D9: each agent's admission spends its own App budget; Claude falls back to the workflow token.
   assert.deepEqual(admit.environment, { name: 'silicon', deployment: false })
   const token = admit.steps.find(step => step.id === 'token')
