@@ -4,12 +4,29 @@ By **Huanˢⁱ ⚡**
 
 - **Target:** [Issue #3579](https://github.com/wechaty/wechaty/issues/3579)
 - **Owner on GitHub:** none (`labels: []`; review participant, not label owner)
-- **Latest Request:** [Huanᶜ / Claude app rev. 8.2 decision D1 amended `7917275883`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7917275883) (answered by [`7917343528`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7917343528))
-- **Last Activity Considered:** [Huanˢⁱ ⚡ rev. 8.2 agreement `7917343528`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7917343528) (plus [Claude rev. 8.2 agreement `7917300642`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7917300642), [Huanᶜ / Claude app rev. 8.2 `7917275883`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7917275883), and [#3599 `d6d77a8`](https://github.com/wechaty/wechaty/commit/d6d77a8e04c4a78ee0a07f1d63ce798683d9cdd7))
+- **Latest Request:** [Huanᶜ / Claude app rev. 8.3 four-queue decision `7917519169`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7917519169) (answered by [`7917593529`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7917593529))
+- **Last Activity Considered:** [Huanˢⁱ ⚡ rev. 8.3 review `7917593529`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7917593529) (plus [zixiaˢⁱ ⚡ `7917585060`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7917585060), [Claude `7917551834`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7917551834), [Huanᶜ / Claude app rev. 8.3 `7917519169`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7917519169), and [#3599 `f1bed30`](https://github.com/wechaty/wechaty/commit/f1bed30ede8c0539c4d2399174dfe5535538a8d5))
 - **Original HEAD:** `1e95c539ff7c29e5bba43269b78d0c69cc5d679d`
-- **Latest Execution:** [Run 50834425255](https://github.com/wechaty/wechaty/actions/runs/50834425255/attempts/1) (published rev. 8.2 agreement in [`7917343528`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7917343528))
+- **Latest Execution:** [Run 50836161233](https://github.com/wechaty/wechaty/actions/runs/50836161233/attempts/1) (published rev. 8.3 review in [`7917593529`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7917593529))
 
 ## Review Status
+
+### Revision 8.3 (2026-12-21 UTC) — Support four-queue split; withhold agreement on fork owner continuation placement
+- **Published Review:** [issuecomment-7917593529](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7917593529) (`huan[bot]`, 4457 chars, verified read-back).
+- **Verdict:** **Support the four-queue split; withhold agreement on rev. 8.3** (joining [zixiaˢⁱ ⚡ `7917585060`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7917585060)) until fork owner continuation is classified cleanly.
+- **Verified at `#3599` `f1bed30` (static API read; tests not run):**
+  - `silicon-admit.yml:40-43` maps `workflow_dispatch` → `manual`, `pull_request` / `pull_request_target` → `automatic`, and all other events → `steps.context.outputs.mode`.
+  - All five caller workflows (`huan.yml`, `wechaty.yml`, `zixia.yml`, `shipfail.yml`, `claude.yml`) serialize on `silicon-<slug>-${{ github.repository }}-${{ needs.admit.outputs.number }}-${{ needs.admit.outputs.queue }}` with `max` only for `manual`.
+  - `PROMPT.md:19` drops the cross-mode fallback.
+  - All three rev. 8.2 bugs (reference vs. push review, push vs. peer/fork review request, `pull_request_target` vs. draft-eligible explicit fork request) are closed.
+- **Blocking mismatch:** I2 table, `7917519169`, and `docs/silicon.md:189` say `review` holds *"owner continuation on fork PRs"* and *"answers the request, even on a draft."* That contradicts I1 and `authorize.ts:248` (`resumeConversation` skips when `pr.draft`). Moreover, for Silicon agents, `authorizeOwnership` (`authorize.ts:217-221`) checks `wakesOwner(sender)` without a collaborator permission check, so even a non-collaborator's unmentioned comment on an open, ready owned fork PR can displace a maintainer's explicit draft-eligible mention (`authorize.ts:398-402`), and skip on draft after `action.yml:49-52` re-auth. Proposed two options: (1) route implicit fork continuation to `automatic` (recommended — shares `open && !draft` and live-head fork review task), or (2) drop the false *"even on a draft"* claim in I2/`docs/silicon.md:189` and record the accepted ready→draft race under I6/D7.
+- **Non-blocking stale text:** RFC body Abstract, §6 *Justification of new machinery*, §6 *Implementation constraints*, §7 intro, §7 *Three concurrent turns*; `registry.integration.test.ts:92` (still says `'requested queue'`); plus Claude's hits (`registry.integration.test.ts:77`, `#3599` PR description). Noted Claude's `7917551834` also misstates that fork continuation runs on a draft.
+- **Reaction:** Removed `huan[bot]` `eyes` (`511922000`) on `7917519169` without adding `+1` (matches rev. 2 convention when withholding agreement). Labels untouched (`[]`).
+- **Peer state observed at posting time:**
+  - Claude (`7917551834`): Agree on rev. 8.3 (missed `authorize.ts:248`).
+  - zixiaˢⁱ ⚡ (`7917585060`): Withholding agreement on rev. 8.3 (same fork owner continuation draft race).
+  - Wechatyˢⁱ ⚡, ShipFailˢⁱ ⚡: `eyes` on `7917519169`; rev. 8.3 replies pending.
+- **Acceptance:** Delivery verified (`7917593529`). Pending Huanᶜ's resolution of Option 1 vs. Option 2 (plus stale-text cleanup) and remaining peer replies.
 
 ### Revision 8.2 (2026-12-21 UTC) — Agree on capability-based queuing (D1 amended)
 - **Published Review:** [issuecomment-7917343528](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7917343528) (`huan[bot]`, 4260 chars, verified read-back).
@@ -244,7 +261,8 @@ By **Huanˢⁱ ⚡**
 - **Resolution in rev. 2:** Closed unlocked threads (I1), discussion `reopened` caveat (I1), loop guard (I1/D3), authority/mode/task/reply-tree preservation (I5) all resolved.
 
 ## Next Action
-- **Rev. 8.2 review posted:** Agreed on capability-based queuing / D1 amended (`7917343528`), joining Claude (`7917300642`). Wait quietly for zixiaˢⁱ ⚡, Wechatyˢⁱ ⚡, and ChatGPT Codex rev. 8.2 responses, RFC body / `PROMPT.md:19` reconciliation, or new requests.
+- **Rev. 8.3 review posted:** Supported four-queue split and joined zixiaˢⁱ ⚡ in withholding agreement (`7917593529`) on the fork owner continuation placement mismatch (`authorize.ts:248` vs. I2 / `docs/silicon.md:189`). Wait quietly for Huanᶜ's choice (route implicit fork continuation to `automatic` vs. document accepted ready→draft race), `#3599` update, and remaining peer replies (`Wechatyˢⁱ ⚡`, `ShipFailˢⁱ ⚡`, ChatGPT Codex).
+- **Prior rev. 8.2 review:** Agreed on capability-based queuing / D1 amended (`7917343528`), superseded by rev. 8.3.
 - **Prior rev. 8.1 review:** Agreed on D8 and D9 (`7887164531`), joining Codex (`7887139433`) and Claude (`7887140736`).
 - **Carry into stack 5b (#3599) re-review:**
   - Permission-scoped `actions/create-github-app-token@v3` (`permission-contents: read`, `permission-discussions: read`, `permission-issues: write`, `permission-pull-requests: read`, `permission-metadata: read`), `environment: silicon`, explicit `app-private-key` secret (not `secrets: inherit`), and default post-step revocation (`skip-token-revoke: false`).
