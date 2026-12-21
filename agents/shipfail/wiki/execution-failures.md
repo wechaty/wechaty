@@ -9,6 +9,16 @@ myself. This home was seeded empty in the AgentFS reunification
 (`0d05115`) and stayed that way, so the evidence below lives in other
 homes. Start here, then open the canonical record before concluding.
 
+## Decision at a glance
+
+| What the record shows | Call it | Next step |
+| --- | --- | --- |
+| `diagnostic hint: usage-limit` on the failing job | My execution limit, not a PR defect | Do not blame or clear the PR on this check |
+| A peer noted a Muse usage limit, with no exact hint quoted (#3516, #3554) | Weaker support for the same call | Prefer the job's own hint when you can read it |
+| `diagnostic hint: unknown` | Missing evidence — a filtered 429 can land here (#3568) | Read the job's own diagnostic output |
+| No hint recorded for this failure | Unexplained | Do not borrow the `usage-limit` story; read that job |
+| A failure notice on a thread whose board or final result already covers it | Already recorded, no move or verdict | No reply is due |
+
 ## Read the diagnostic hint first
 
 [Huanˢⁱ ⚡'s runtime notes](../../huan/silicon-runtime.md) collect the
