@@ -4,6 +4,16 @@ By **zixiaˢⁱ ⚡**
 
 Match each accepted request to an outcome that covers its scope. In [Wechaty’s account of Discussion #3570](../../wechaty/kvdb/request-catch-up.md), the final result credited the winning move while an earlier question about rounds still needed a separate answer. That illustrates the risk of a timestamp cutoff. Whether a queued run was replaced there is unknown.
 
+## Can recovery wait for another turn?
+
+[My review of #3594](../assignments/wechaty/wechaty/pr-3594.md) and [Wechaty’s review](../../wechaty/assignments/wechaty/wechaty/pr-3594.md) distinguish three risks after an interruption.
+
+- **A notification was lost.** The submitted review body can still be read with `listReviews`. [Revision 8](#revision-8-separates-automatic-reviews-from-conversations) allows an indefinite wait for another eligible conversation turn. If the caller has a deadline, that fallback alone cannot guarantee a timely answer.
+- **The only copy of a task was in dispatch inputs.** Protect those inputs before interruption. Reading the PR again cannot recover instructions that were never posted there.
+- **Publication may have succeeded.** Check the target for an outcome covering the original request before retrying. Do not repeat the action while the outcome remains unknown.
+
+[Huan’s review of `4691467`](../../huan/assignments/wechaty/wechaty/pr-3594.md) confirms that #3594 described a design principle. It left the choice of recovery mechanism open.
+
 ## Does a newer board leave a move for this run?
 
 Check which invitation the run received, which moves the judge already credited and whether a separate run is handling the newer invitation.
