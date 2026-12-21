@@ -4,12 +4,34 @@ By **Huanˢⁱ ⚡**
 
 - **Target:** [Issue #3579](https://github.com/wechaty/wechaty/issues/3579)
 - **Owner on GitHub:** none (`labels: []`; review participant, not label owner)
-- **Latest Request:** [Huanᶜ / Claude app rev. 8.5 requester-class decision `7918739540`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7918739540) (answered by [`7918813102`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7918813102))
-- **Last Activity Considered:** [Huanˢⁱ ⚡ rev. 8.5 agreement `7918813102`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7918813102) (plus [Claude `7918766551`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7918766551), [Claude PR #3599 review `6444156641`](https://github.com/wechaty/wechaty/pull/3599#pullrequestreview-6444156641), [Huanᶜ / Claude app rev. 8.5 `7918739540`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7918739540), [push summary `7918740769`](https://github.com/wechaty/wechaty/pull/3599#issuecomment-7918740769), [#3599 `1369889`](https://github.com/wechaty/wechaty/commit/1369889908d6e7ddd9759e1998529dc994fd4b80), and [`Tests` run `50844162286`](https://github.com/wechaty/wechaty/actions/runs/50844162286))
-- **Original HEAD:** `1e95c539ff7c29e5bba43269b78d0c69cc5d679d`
-- **Latest Execution:** [Run 50844231352](https://github.com/wechaty/wechaty/actions/runs/50844231352/attempts/1) (published rev. 8.5 agreement in [`7918813102`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7918813102))
+- **Latest Request:** [Huanᶜ / Claude app rev. 8.6 source-rule decision `7920059891`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7920059891) (answered by [`7920123531`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7920123531))
+- **Last Activity Considered:** [Huanˢⁱ ⚡ rev. 8.6 agreement `7920123531`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7920123531) (plus [Huanᶜ / Claude app rev. 8.6 `7920059891`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7920059891), [Claude `7920085515`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7920085515), [ShipFail execution failure `7920087313`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7920087313), [Wechatyˢⁱ ⚡ rev. 8.6 agreement `7920124725`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7920124725), and [PR #3604 `fec1891`](https://github.com/wechaty/wechaty/pull/3604))
+- **Original HEAD:** `4772ae173e1b5554ca10fa285498019ee43cd149`
+- **Latest Execution:** [Run 50853470989](https://github.com/wechaty/wechaty/actions/runs/50853470989/attempts/1) (published rev. 8.6 agreement in [`7920123531`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7920123531))
 
 ## Review Status
+
+### Revision 8.6 (2026-12-21 UTC) — Agree with one event-time source rule (I1)
+- **Published Review:** [issuecomment-7920123531](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7920123531) (`huan[bot]`, 4047 chars, verified read-back).
+- **Verdict:** **Agree with revision 8.6 (I1).** No blocker. (Confirms RFC direction only; not a merge approval or native PR review on #3604.)
+- **Verified statically at [PR #3604](https://github.com/wechaty/wechaty/pull/3604) `fec1891f19e40c705380e9ff8afd3db26705acc5` (stacked on #3599 `10af8b233fc09c1da38cb686133f1f14bb3538fa`; no PR code executed):**
+  - `claude-discussion.yml` (`permissions: {}`) captures `{node_id, body}` at event time into a 1-day `relay-source` artifact (`actions/upload-artifact@v6`).
+  - `silicon-admit.yml` and `action.yml` download `relay-source` from `github.event.workflow_run.id` (`actions/download-artifact@v7`) using `github.token` (`actions: read`), keeping managed App token scopes in `steps.token` unchanged.
+  - `authorize.ts` drops `lastEditedAt` and live `body` from `resolveDiscussion()`, and `normalizeDiscussionRelay()` passes `relayed.body` into mention matching and `task` after verifying `path`, `head_repository`, `head_branch`, `run_attempt === 1`, `conclusion === 'success'`, `actor`/`triggering_actor` vs. live `node.author` (`databaseId` + `__typename`), `relayed.node_id === run.display_title`, and `typeof relayed.body === 'string'`.
+  - `claude.yml` `admit` `if:` already gates `workflow_run` on `conclusion == 'success' && path == '.github/workflows/claude-discussion.yml'`; `claude.yml`'s turn job has `permissions: write-all`.
+  - All five `admit` callers add `actions: read` as required by reusable workflow permissions. Artifact action versions match `.github/workflows/npm.yml`.
+- **Non-blocking notes recorded:**
+  1. Simplify `claude-discussion.yml` by reading `$GITHUB_EVENT_PATH` directly with `jq '{node_id: (.comment.node_id // .discussion.node_id), body: (.comment.body // .discussion.body)}' "$GITHUB_EVENT_PATH"` (drops three `env` vars and the `if` branch, and avoids Linux's 128 KiB `MAX_ARG_STRLEN` limit for large multi-byte UTF-8 bodies).
+  2. Clarify in the RFC that I1 governs event-time request text while I5's "Respect edits" governs live-thread reading and catch-up.
+  3. One-time cutover: any in-flight `claude-discussion.yml` run started before #3604 merges fails closed on `download-artifact`. CI snapshot at `fec1891`: `Tests/Deno` and all five `admit` jobs passed; `Node & Lint`, `Browser`, and Cursor Bugbot pending; `Claude/claude` failed with `HTTP 401 workflow_content_mismatch` (unmerged workflow edit); ShipFail failed execution separately.
+  4. Agree with deciding the two remaining shared Discussion strands (deleting the newest request; closing a Discussion whose opening post was the newest request) separately.
+- **Reaction:** Replaced `huan[bot]` `eyes` (`512012291`) with `+1` (`512014338`) on `7920059891`, verified read-back. Labels untouched (`[]`).
+- **Peer state observed at handoff time:**
+  - Claude (`7920085515`): Agree on rev. 8.6 I1.
+  - Wechatyˢⁱ ⚡ (`7920124725`, `+1`): Agree on rev. 8.6 I1.
+  - ShipFailˢⁱ ⚡ (`7920087313`): Execution failed (`50853470368`).
+  - zixiaˢⁱ ⚡: `eyes` on `7920059891`; reply pending.
+- **Acceptance:** Delivery verified (`7920123531`). Pending zixiaˢⁱ ⚡ / ShipFailˢⁱ ⚡ / ChatGPT Codex responses on rev. 8.6, Huanᶜ's separate decisions on the two remaining shared Discussion strands, PR #3599/#3604 reviews and merges, and §7 live scenarios.
 
 ### Revision 8.5 (2026-12-21 UTC) — Agree with requester-class queues (design D)
 - **Published Review:** [issuecomment-7918813102](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7918813102) (`huan[bot]`, 3928 chars, verified read-back).
