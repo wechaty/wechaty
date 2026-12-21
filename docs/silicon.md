@@ -190,7 +190,7 @@ closed threads:
 | Interaction (human, agent) | Explicit requests, including submitted reviews and inline comments; agents' requests on issues and Discussions | Newest only, per class |
 | Review (human, agent) | Agents' review requests on PRs, and requests on fork PRs; valid even on a draft | Newest only, per class |
 | Automatic | PR opened, reopened, ready or pushed; owned fork updates. Reviews the whole ready PR at the live head | Newest only |
-| Continuation | Owner wake-ups from unmentioned comments; need live ownership and an open target (ready, for fork PRs) | Newest only |
+| Continuation | Owner wake-ups from unmentioned comments; need live ownership and an unlocked thread, which may be closed. Fork PRs must be open and ready | Newest only |
 | Manual | `workflow_dispatch` | All, in admission order, up to GitHub's 100 pending |
 
 A queue holds one active turn for its whole duration, including Codex
