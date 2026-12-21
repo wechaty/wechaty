@@ -63,15 +63,17 @@ Follow the assignment across repositories and organizations. GitHub CLI and MCP 
 SILICON
   fi
 fi > "$private_dir/prompt.md"
-printf '\nYour final answer is public in GitHub Actions. Keep sensitive information private.\n' >> "$private_dir/prompt.md"
+printf '\nYour progress messages and final answer are public in GitHub Actions. Keep sensitive information private.\n' >> "$private_dir/prompt.md"
 
-# Treat even literal workflow commands in an answer as text.
-show_answer() {
-  local marker
-  marker=$(openssl rand -hex 16)
+# Print native public activity as it arrives. Keep the original stream for exit checks.
+# Suspend Actions commands so quoted commands are plain text, even across deltas.
+stream_events() {
+  local marker rc=0
+  marker=$(openssl rand -hex 16) || return 1
   echo "::stop-commands::$marker"
-  "$@" 2>/dev/null || echo 'Final answer unavailable.'
+  tee "$1" | jq --unbuffered -Rjc "fromjson? | objects | try ($2) catch empty" 2>/dev/null || rc=$?
   printf '\n::%s::\n' "$marker"
+  return "$rc"
 }
 
 # Retain shell-local inputs for setup. Export only the common tool environment.
@@ -108,16 +110,27 @@ case "${ENGINE:-antigravity}" in
     rc=0
     SECONDS=0
     export CLAUDE_CODE_OAUTH_TOKEN CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1
-    timeout --kill-after=15s 40m claude -p --output-format json --no-session-persistence \
+    timeout --kill-after=15s 40m claude -p --verbose --output-format stream-json --no-session-persistence \
       --dangerously-skip-permissions --strict-mcp-config --mcp-config "$private_dir/mcp.json" \
       --append-system-prompt-file "$AGENTFS_POLICY_FILE" \
-      < "$private_dir/prompt.md" > "$private_dir/claude.out" 2> "$private_dir/claude.err" || rc=$?
+      < "$private_dir/prompt.md" 2> "$private_dir/claude.err" |
+      stream_events "$private_dir/claude.out" '
+        if .type == "assistant" and (.is_api_error_message != true) and (.error == null) then
+          .message.content[] | if .type == "text" then (.text | strings), "\n"
+          elif .type == "tool_use" then {type, name:(.name | strings)}, "\n" else empty end
+        elif .type == "user" then
+          .message.content[] | select(.type == "tool_result") | {type, is_error:(.is_error == true)}, "\n"
+        elif .type == "result" then
+          (if .subtype == "success" and .is_error == false then (.result | strings), "\n" else empty end),
+          ({num_turns, duration_ms, total_cost_usd} | with_entries(select(.value | type == "number"))), "\n",
+          (.usage | objects | with_entries(select(.value | type == "number"))), "\n"
+        else empty end' || rc=$?
     unset CLAUDE_CODE_OAUTH_TOKEN
     echo "Claude execution duration (seconds) $SECONDS"
     echo "Claude process exit $rc"
     # A zero exit without a successful terminal result is inconclusive.
-    if (( rc == 0 )) && ! jq -se 'length == 1 and .[0].type == "result" and
-      .[0].subtype == "success" and .[0].is_error == false' "$private_dir/claude.out" >/dev/null 2>&1; then
+    if (( rc == 0 )) && ! jq -ne '[inputs | select(.type == "result")] |
+      length == 1 and .[0].subtype == "success" and .[0].is_error == false' "$private_dir/claude.out" >/dev/null 2>&1; then
       rc=1
     fi
     if (( rc != 0 )); then
@@ -126,7 +139,6 @@ case "${ENGINE:-antigravity}" in
       echo "::error::Claude execution failed (exit $rc) diagnostic hint: $(diagnose "$rc" "$private_dir/claude.err" "$private_dir/claude.errors")" >&2
       exit "$rc"
     fi
-    show_answer jq -j '.result | strings' "$private_dir/claude.out"
     if [[ $dream == true ]]; then exit 0; fi
     echo 'Claude process completed. Verify native GitHub publication separately.' >> "$GITHUB_STEP_SUMMARY"
     exit 0
@@ -158,16 +170,24 @@ case "${ENGINE:-antigravity}" in
     fi
     rc=0
     SECONDS=0
-    timeout --kill-after=15s 40m muse exec --provider meta --contributor-mode off \
+    timeout --kill-after=15s 40m muse exec --json --provider meta --contributor-mode off \
       --yolo --no-session-log --no-foreign-personal-context --max-model-steps 100 \
-      --prompt-file "$private_dir/prompt.md" </dev/null >"$private_dir/muse.out" 2>"$private_dir/muse.err" || rc=$?
+      --prompt-file "$private_dir/prompt.md" </dev/null 2>"$private_dir/muse.err" |
+      stream_events /dev/null '
+        if .payload_type == "run.output.delta" then .payload.text | strings
+        elif .payload_type == "run.terminal.completed" then "\n", (.payload.text | strings)
+        elif .payload_type == "tool.result" or .payload_type == "task.lifecycle.failed"
+          or .payload_type == "task.lifecycle.started" or .payload_type == "task.lifecycle.completed"
+          then {payload_type}, "\n"
+        elif .payload_type == "run.usage" then
+          {payload_type, payload:(.payload | with_entries(select(.value | type == "number")))}, "\n"
+        else empty end' || rc=$?
     echo "Muse execution duration (seconds) $SECONDS"
     echo "Muse process exit $rc"
     if (( rc != 0 )); then
       echo "::error::Muse execution failed (exit $rc) diagnostic hint: $(diagnose "$rc" "$private_dir/muse.err")" >&2
       exit "$rc"
     fi
-    show_answer cat "$private_dir/muse.out"
     if [[ $dream == true ]]; then exit 0; fi
     echo 'Muse process completed. Verify native GitHub publication separately.' >> "$GITHUB_STEP_SUMMARY"
     exit 0
@@ -269,9 +289,14 @@ TOML
     duration=$((expires / 1000 - $(date +%s) - 30))
     if (( duration < 30 )); then echo '::error::Codex bearer expired during setup' >&2; exit 1; fi
     if (( duration > 2400 )); then duration=2400; fi
-    timeout --kill-after=15s "${duration}s" codex exec "${flags[@]}" --ephemeral --json --color never \
-      --output-last-message "$private_dir/answer" - \
-      < "$private_dir/prompt.md" > "$private_dir/codex.out" 2> "$private_dir/codex.err" || rc=$?
+    timeout --kill-after=15s "${duration}s" codex exec "${flags[@]}" --ephemeral --json --color never - \
+      < "$private_dir/prompt.md" 2> "$private_dir/codex.err" |
+      stream_events "$private_dir/codex.out" '
+        if .type == "item.completed" and .item.type == "agent_message" then (.item.text | strings), "\n"
+        elif (.type == "item.started" or .type == "item.completed") and
+          (.item.type | IN("command_execution","mcp_tool_call","file_change","web_search","collab_tool_call"))
+        then {type, item:(.item | {type, status, exit_code} | with_entries(select(.value | type == "string" or type == "number")))}, "\n"
+        else empty end' || rc=$?
     echo "Codex execution duration (seconds) $SECONDS"
     echo "Codex process exit $rc"
     # Keep usage even if the final turn failed.
@@ -291,7 +316,6 @@ TOML
       echo "::error::Codex execution failed (exit $rc) diagnostic hint: $(diagnose "$rc" "$private_dir/codex.err" "$private_dir/codex.errors")" >&2
       exit "$rc"
     fi
-    show_answer cat "$private_dir/answer"
     if [[ $dream == true ]]; then exit 0; fi
     echo 'Codex process completed. Verify native GitHub publication separately.' >> "$GITHUB_STEP_SUMMARY"
     exit 0
@@ -317,7 +341,17 @@ echo 'Starting Antigravity task.'
 rc=0
 SECONDS=0
 timeout --kill-after=15s 40m agy --dangerously-skip-permissions --output-format stream-json \
-  -p "$(cat "$private_dir/prompt.md")" > "$private_dir/agent.out" 2> "$private_dir/agent.err" || rc=$?
+  -p "$(cat "$private_dir/prompt.md")" 2> "$private_dir/agent.err" |
+  stream_events "$private_dir/agent.out" '
+    if .event == "step_update" then .step_update |
+      if .step_type == "agent_response" then .text_delta | strings
+      elif .step_type == "tool" then
+        {step_type, tool_name, state, duration_seconds} | with_entries(select(.value | type == "string" or type == "number")), "\n"
+      else empty end
+    elif .event == "result" then .result | objects |
+      {denied_actions: ((.denied_actions // []) | length), usage: ((.usage // {}) | with_entries(select(.value | type == "number")))}, "\n",
+      (select(.status == "SUCCESS") | .response | strings)
+    else empty end' || rc=$?
 echo "Antigravity execution duration (seconds) $SECONDS"
 # Keep native diagnostics separate from the final response.
 jq -Rrc 'fromjson? | objects | select((.event=="init" and (.init|type)=="object") or (.event=="result" and (.result|type)=="object")) | if .event=="init" then {event,tool_count:(.init.tools|length),permission_mode:(.init.permission_mode|if .=="always-proceed" or .=="request-review" then . else "other" end)} else {event,status:(.result.status|if .=="SUCCESS" or .=="ERROR" then . else "other" end),duration_seconds:(.result.duration_seconds|numbers),num_turns:(.result.num_turns|numbers)} end' "$private_dir/agent.out" || echo '::warning::Native diagnostic metadata unavailable.'
@@ -325,8 +359,6 @@ jq -Rrc 'fromjson? | objects | select((.event=="init" and (.init|type)=="object"
 jq -Rnrc '[inputs | fromjson? | objects | .event | select(type=="string")] | {native_events:length,init_events:map(select(.=="init"))|length,result_events:map(select(.=="result"))|length,other_events:map(select(.!="init" and .!="result"))|length}' < "$private_dir/agent.out" || echo '::warning::Native event counts unavailable.'
 echo "Antigravity process exit: $rc"
 if [[ "$rc" == 0 ]]; then
-  show_answer jq -Rnj 'last(inputs | fromjson? | objects | select(.event == "result")
-    | .result | objects) | select(.status == "SUCCESS") | .response | strings' "$private_dir/agent.out"
   if [[ $dream == true ]]; then exit 0; fi
   echo 'Agent process completed. Inspect native GitHub activity for engineering results.' >> "$GITHUB_STEP_SUMMARY"
 else

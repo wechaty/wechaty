@@ -43,12 +43,15 @@ for (const scenario of ['success', 'invalid', 'api-key', 'expired', 'wrong-run',
           test "$GITHUB_PERSONAL_ACCESS_TOKEN" = fake-installation
           echo "$*" > args
           cat > prompt
-          while [[ "$1" != --output-last-message ]]; do shift; done
-          printf '## Review\\n\\n- Done' > "$2"
-          echo '{"type":"item.completed","item":{"type":"agent_message","text":"private-response"}}'
           echo '{"type":"thread.started","thread_id":"private-thread"}'
           echo '{"type":"item.completed","item":{"text":"private-response"}}'
           echo '{"type":"item.completed","item":{"text":"issue says HTTP 429 quota private-response"}}'
+          echo '{"type":"item.completed","item":{"type":"agent_message","text":"Starting"}}'
+          echo '{"type":"item.completed","item":{"type":"command_execution","command":"private-response","status":"failed","exit_code":1}}'
+          echo '{"type":"item.completed","item":{"type":"reasoning","text":"private-response"}}'
+          echo '{"type":"item.completed","item":{"type":"agent_message","text":"Retrying"}}'
+          echo '{"type":"item.completed","item":{"type":"command_execution","aggregated_output":"private-response","status":"completed","exit_code":0}}'
+          echo '{"type":"item.completed","item":{"type":"agent_message","text":"## Review\\n\\n- Done"}}'
           echo '{"type":"turn.completed","usage":{"input_tokens":10,"cached_input_tokens":4,"output_tokens":3}}'
           echo private-diagnostics >&2
           if [[ "${Boolean(failure)}" = true ]]; then echo "${failure?.[0]}" >&2; exit ${failure?.[2]}; fi`,
@@ -81,11 +84,11 @@ for (const scenario of ['success', 'invalid', 'api-key', 'expired', 'wrong-run',
         assert.match(output, /Invalid or expired/)
         return
       }
-      assert.equal(result.stdout.includes('## Review\n\n- Done'), !failure)
+      assert.match(result.stdout, /Starting[\s\S]*"exit_code":1[\s\S]*Retrying[\s\S]*"exit_code":0[\s\S]*## Review\n\n- Done/)
       assert.match(result.stdout, /"turns_completed":1/)
       assert.match(result.stdout, /"input_tokens":10,"cached_input_tokens":4,"output_tokens":3/)
       const args = readFileSync(join(root, 'args'), 'utf8')
-      assert.match(args, /^exec --dangerously-bypass-approvals-and-sandbox --ephemeral --json --color never --output-last-message .+ -$/m)
+      assert.match(args, /^exec --dangerously-bypass-approvals-and-sandbox --ephemeral --json --color never -$/m)
       const prompt = readFileSync(join(root, 'prompt'), 'utf8')
       assert.match(prompt, /Identity: Wechatyˢⁱ ⚡/)
       assert.doesNotMatch(prompt, /Discussion replyToId:/)
