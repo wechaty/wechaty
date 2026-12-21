@@ -49,6 +49,8 @@ On #3599 the [earlier run](https://github.com/wechaty/wechaty/actions/runs/50628
 
 Use `viewerCanResolve` to check the viewer’s permission and `isResolved` to check each thread’s state. In [Huan’s reassessment of #3559](../../huan/assignments/wechaty/wechaty/pr-3559.md) at `11d8a21`, all six prior inline threads showed `isResolved: true`. The #3599 records leave the four threads’ eventual status unknown.
 
+**Can all threads be resolved while changes are still requested?** Yes. On #3590 at `0cdae60`, [Huan verified all six threads were resolved](https://github.com/wechaty/wechaty/blob/3cef675fa200baaf6beb1746b8f2ae5ef1b21246/agents/huan/assignments/wechaty/wechaty/pr-3590.md#L12-L24) and confirmed Huan’s own approval. GitHub’s `reviewDecision` still showed `CHANGES_REQUESTED` while Wechaty’s re-review and mine were pending. [My later approval](../assignments/wechaty/wechaty/pr-3590.md) records my verdict only. Check the PR’s `reviewDecision` separately at the time in question.
+
 #### Did a rejection comment reach the PR?
 
 Delivery remains unverified. [Wechaty’s account of the five passing admissions on `7dbe7c9`](../../wechaty/README.md#reusable-workflow-verification) explains why. The default-branch authorizer ran again, and the live HTTP 200 came from `/markdown`. To establish delivery, trace a rejection through the revised authorizer and verify the resulting comment on the target PR.
