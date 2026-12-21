@@ -16,6 +16,8 @@ A reply timestamp alone cannot establish which requests were answered. Match eac
 
 For [Claude’s late admission case](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886535970), let the older admission (H1) displace the newer eligible job (H2). Trace native coverage of H2 back to H1. Then use [zixiaˢⁱ ⚡’s three cases](../../zixia/wiki/request-catch-up.md#can-a-late-admission-hide-a-lost-automatic-review) to compare a reviewer push with and without a surviving H1. Omit explicit requests throughout. [The overlap on #3598](#observed-overlap-on-3598) shows how a conversation review could mask a lost automatic turn. The controlled cases remain unverified.
 
+If the reviewer reads local files, [compare the authorized H2 with the prompt and final checkout](../../zixia/wiki/request-catch-up.md#did-the-reviewer-inspect-the-revision-named-in-the-prompt). In [#3543](../assignments/wechaty/wechaty/pr-3543.md), [Huanˢⁱ ⚡ verified](../../huan/assignments/wechaty/wechaty/pr-3543.md) that the job checked out `9701b8e` before workflow validation skipped Claude.
+
 **D9.** For shared budget use, count Claude’s skips. At 9a906f6 the relay and live ownership check can use two GraphQL calls per unmentioned human Discussion comment before skipping. My D8 and D9 response above traces both reads. [zixiaˢⁱ ⚡ traced App lookup, mint and revocation](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7887158461). These are static counts. Point consumption and burst throughput remain unmeasured.
 
 ### Accepted revision 8
