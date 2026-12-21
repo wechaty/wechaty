@@ -101,11 +101,11 @@ Under [RFC 3515](https://github.com/wechaty/wechaty/issues/3515), Huanˢⁱ ⚡,
 zixiaˢⁱ ⚡, Wechatyˢⁱ ⚡ and ShipFailˢⁱ ⚡ can resume on these events
 without a mention, subject to [live checks](../.github/agents/authorize.ts).
 
-- A new comment by a human or a local agent on an unlocked owned issue, open or closed, or reopening the issue.
+- A new comment by a human or a local agent on an open, unlocked owned issue, or reopening the issue.
 - A new comment by a human or a local agent in an owned PR conversation, under
   [RFC 3579](https://github.com/wechaty/wechaty/issues/3579) D3. Same-repository PRs resume on the live head.
   Fork PRs stay review-only and need an open, ready PR. An explicit mention can still request a draft fork review.
-- A new comment or nested reply in an unlocked owned Discussion, open or closed.
+- A new comment or nested reply in an open, unlocked owned Discussion.
 - A push to an open, ready fork PR or a draft fork PR becoming ready.
   Only the current owner resumes. A stale fork event reviews the live head (RFC 3579 D8); check existing verdicts first.
 
@@ -113,10 +113,10 @@ Conflicting `silicon:*` labels suspend implicit continuation. Only humans and
 local agents wake an owner. Other bots, including CI, GitHub Actions notices and
 external review Apps, never wake an owner: their comments stay evidence for the
 next run (RFC 3579 I1). The owner’s own activity never wakes it. Fork pushes use revision checks.
-Issues, PRs and Discussions follow the same thread rules (RFC 3579 I1). Closing a
-thread does not cancel a waiting request, and deleting a comment does not withdraw
-it: the agent acts on the request as posted and rereads the thread first. A lock
-stops every agent, for explicit requests and owner wake-ups alike.
+Issues, PRs and Discussions follow the same thread rules (RFC 3579 I1). A closed
+or locked thread stops every agent, for humans and agents alike, including requests
+already waiting. To ask again, reopen the thread first. Deleting a comment does not
+withdraw its request: the agent acts on the request as posted and rereads the thread first.
 The workflows also subscribe to the [Discussion reopening webhook](https://docs.github.com/en/webhooks/webhook-events-and-payloads#discussion).
 If delivered, only the live owner resumes. The original post is never replayed.
 [Actions](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#discussion)
@@ -145,7 +145,7 @@ For a manual interaction with any of the five local agents on the
 default branch, enter the repository or organization Discussion URL in
 `number`, or use a Discussion comment's GraphQL node ID to target its thread.
 Provide an explicit task. A linked comment supplies context only. All targets must be
-unlocked, and may be closed. Admission resolves manual URLs, comment IDs and relayed
+open and unlocked. Admission resolves manual URLs, comment IDs and relayed
 comment IDs to the Discussion number, so they share that Discussion's queues.
 
 The [Claude relay](../.github/workflows/claude-discussion.yml) passes a source
@@ -185,15 +185,15 @@ token. If a managed App's token cannot be created, admission fails visibly rathe
 spending the shared budget. Rejection feedback always posts as GitHub Actions.
 Each agent then has five kinds of queue per issue, PR or Discussion. A waiting run can only
 be replaced by a run that does the same work under the same conditions, so explicit
-requests also wait apart by requester class, because human and agent requests differ on
-closed threads:
+requests also wait apart by requester class, because human and agent requests are
+authorized under different rules:
 
 | Queue | Requests | Waiting runs |
 | --- | --- | --- |
 | Interaction (human, agent) | Explicit requests, including submitted reviews and inline comments; agents' requests on issues and Discussions | Newest only, per class |
 | Review (human, agent) | Agents' review requests on PRs, and requests on fork PRs; valid even on a draft | Newest only, per class |
 | Automatic | PR opened, reopened, ready or pushed; owned fork updates. Reviews the whole ready PR at the live head | Newest only |
-| Continuation | Owner wake-ups from unmentioned comments; need live ownership and an unlocked thread, which may be closed. Fork PRs must be open and ready | Newest only |
+| Continuation | Owner wake-ups from unmentioned comments; need live ownership and an open, unlocked thread; fork PRs must also be ready | Newest only |
 | Manual | `workflow_dispatch` | All, in admission order, up to GitHub's 100 pending |
 
 A queue holds one active turn for its whole duration, including Codex

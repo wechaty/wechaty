@@ -145,7 +145,7 @@ test('Codex admission resolves the registered App before authorizing the origina
     const context = { eventName, actor: user.login, repo: { owner: 'org', repo: 'repo' },
       payload: { sender: user, issue: { number: 42 }, comment: { body, user, html_url: 'request' } } }
     const github = { rest: {
-      issues: { get: () => ({ data: { html_url: 'target' } }) },
+      issues: { get: () => ({ data: { state: 'open', html_url: 'target' } }) },
       repos: {
         getCollaboratorPermissionLevel: () => ({ data: { permission: 'write' } }),
         get: () => ({ data: { default_branch: 'main' } }),
@@ -422,7 +422,7 @@ for (const app of team.map(identity)) {
           payload: { sender: user, ...(eventName === 'pull_request' ? { pull_request: pr } : {}) } }
         const github = { rest: {
           repos: { getCollaboratorPermissionLevel: () => ({ data: { permission } }) },
-          issues: { get: () => ({ data: { pull_request: {} } }) },
+          issues: { get: () => ({ data: { state: 'open', pull_request: {} } }) },
           pulls: { get: () => ({ data: pr }) },
         } }
         const env = { ACTION_PATH: resolve('.github/actions/silicon'), ENGINE: app.engine, MENTION: app.mention,
@@ -776,7 +776,7 @@ test('admission queues by capability and publishes the canonical target before w
         comment: { user, body: app.mention + ' please check', html_url: 'request' } } }
     const github = { rest: {
       repos: { getCollaboratorPermissionLevel: () => ({ data: { permission: 'write' } }) },
-      issues: { get: () => ({ data: { number: 7, html_url: 'target', pull_request: {} } }) },
+      issues: { get: () => ({ data: { number: 7, state: 'open', html_url: 'target', pull_request: {} } }) },
       pulls: { get: () => ({ data: { number: 7, state: 'open', html_url: 'target', user,
         head: { sha: 'head', repo: { full_name: 'org/repo' } }, base: { sha: 'base' } } }) },
     } }
@@ -799,7 +799,7 @@ test('admission rejection feedback posts with the workflow token through the onl
   const appComments = []
   const github = { rest: {
     repos: { getCollaboratorPermissionLevel: () => ({ data: { permission: 'write' } }) },
-    issues: { get: () => ({ data: { number: 7, html_url: 'target', pull_request: {} } }), createComment: c => appComments.push(c) },
+    issues: { get: () => ({ data: { number: 7, state: 'open', html_url: 'target', pull_request: {} } }), createComment: c => appComments.push(c) },
     pulls: { get: () => ({ data: { number: 7, state: 'open', html_url: 'target', user, head: { sha: 'head', repo: null }, base: { sha: 'base' } } }) },
   } }
   const requests = []

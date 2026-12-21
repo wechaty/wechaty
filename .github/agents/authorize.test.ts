@@ -11,7 +11,7 @@ function fixture(eventName = 'issue_comment', options = {}) {
     head: { sha: 'head', repo: { full_name: 'owner/repo' } }, base: { sha: 'base' }, ...options.pr }
   const user = { login: 'human', type: 'User' }
   const source = { user, body: '@huan review focus', html_url: 'request', ...options.source }
-  const issue = { number: 1, html_url: 'target', ...(options.issueOnly ? {} : { pull_request: {} }) }
+  const issue = { number: 1, state: 'open', html_url: 'target', ...(options.issueOnly ? {} : { pull_request: {} }) }
   const payload = { sender: user, ...(eventName === 'pull_request' ? { pull_request: { number: 1, ...pr } }
     : eventName === 'workflow_dispatch' ? {} : { issue, [eventName === 'issues' ? 'issue' : eventName === 'pull_request_review' ? 'review' : 'comment']: eventName === 'issues' ? { ...issue, ...source } : source }), ...options.payload }
   const api = async () => ({ data: pr })
@@ -465,7 +465,7 @@ test('owned PR conversations skip closed forks, unlabeled PRs, mismatched target
   merged.live.state = 'closed'
   merged.issue.state = merged.context.payload.issue.state = 'closed'
   await authorize(merged.args)
-  assert.equal(merged.output.mode, 'interaction', 'a closed same-repository PR stays reachable like a closed issue')
+  assert.deepEqual(merged.output, {}, 'a closed thread stops every agent (RFC 3579 I1, rev. 8.8)')
 })
 
 test('Claude resumes owned issues for supported actors without replaying their instructions', async () => {
@@ -482,8 +482,7 @@ test('Claude resumes owned issues for supported actors without replaying their i
     closed.context.payload.issue.state = closed.issue.state = 'closed'
     closed.issue.locked = locked
     await authorize(closed.args)
-    if (locked) assert.deepEqual(closed.output, {})
-    else assert.equal(closed.output.owned_issue, 'true')
+    assert.deepEqual(closed.output, {}, 'a closed or locked thread stops every agent (rev. 8.8)')
   }
   const denied = ownedIssue('claude', reporter)
   denied.args.github.rest.repos.getCollaboratorPermissionLevel = async () => ({ data: { permission: 'read' } })
@@ -726,11 +725,16 @@ test('verified requests get actionable feedback without echoing input or API fai
   assert.match(notice.body, /retry.*actions\/runs\/42\/attempts\/1/)
   assert.equal(/private|@/.test(notice.body), false)
 
-  const peer = peerRequest('huan', publication(1, bots.zixia, '@huan review'))
-  peer.args.context.payload.issue.state = 'closed'
-  await assert.rejects(authorize(peer.args), /open issue or PR/)
-  assert.equal(peer.notices.length, 1)
-  assert.deepEqual(peer.output, {})
+  // A closed thread stops every agent without a reply (RFC 3579 I1, rev. 8.8); reopen it first.
+  for (const sender of [bots.zixia, undefined]) {
+    const closed = sender ? peerRequest('huan', publication(1, sender, '@huan review')) : fixture('issue_comment')
+    closed.args.context.payload.issue.state = 'closed'; closed.issue.state = 'closed'
+    await authorize(closed.args)
+    assert.equal(closed.notices.length, 0); assert.deepEqual(closed.output, {})
+  }
+  const manual = fixture('workflow_dispatch', { env: { INPUT_NUMBER: '1', INPUT_TASK: 'task', INPUT_MODE: 'interaction' } })
+  manual.issue.state = 'closed'
+  await assert.rejects(authorize(manual.args), /Reopen/)
 
   for (const event of ['pull_request_review', 'pull_request_review_comment']) {
     const inline = fixture(event, { pr: forkPR })
@@ -932,7 +936,7 @@ test('Discussion reruns recheck human grants and skip peer invocations', async (
 })
 
 for (const slug of ['huan', 'shipfail', 'wechaty', 'zixia']) {
-  test(slug + ' considers new evidence on closed assignments without replaying old work', async () => {
+  test(slug + ' stops on closed assignments, for humans and agents alike (RFC 3579 I1, rev. 8.8)', async () => {
     for (const sender of [reporter, bots.claude]) {
       const issue = ownedIssue(slug, sender)
       issue.issue.state = issue.context.payload.issue.state = 'closed'
@@ -940,38 +944,19 @@ for (const slug of ['huan', 'shipfail', 'wechaty', 'zixia']) {
       thread.discussion.closed = true
       for (const f of [issue, thread]) {
         await authorize(f.args)
-        assert.equal(f.output.authorized, 'true')
-        assert.match(f.output.task, /evidence only/)
-        assert.equal(/private|stale|old instructions/.test(f.output.task), false)
+        assert.deepEqual(f.output, {})
       }
-      assert.equal(issue.output.owned_issue, 'true')
-      assert.equal(thread.output.owned_discussion, 'true')
-      assert.equal(thread.output.request_url, 'thread')
-      assert.equal(thread.output.reply_to, 'parent')
-      assert.equal(thread.output.subject, 'C')
     }
   })
 }
 
-test('a new direct request on a closed Discussion keeps the normal authority checks', async () => {
+test('a closed Discussion stops every agent, for humans and agents alike (RFC 3579 I1, rev. 8.8)', async () => {
   for (const sender of [reporter, bots.wechaty, helper]) {
     const f = discussionRequest('huan', sender, '@huan investigate')
     f.discussion.closed = true
-    f.discussion.labels.nodes = []
-    if (sender === reporter) f.result.node.replyTo = null
     await authorize(f.args)
-    if (sender === helper) assert.deepEqual(f.output, {})
-    else {
-      assert.equal(f.output.task, '@huan investigate')
-      assert.equal(f.output.owned_discussion, undefined)
-      assert.equal(f.output.reply_to, sender === reporter ? 'C' : 'parent')
-    }
+    assert.deepEqual(f.output, {})
   }
-  const f = discussionRequest('huan', reporter, '@huan investigate')
-  f.discussion.closed = true
-  f.args.github.rest.repos.getCollaboratorPermissionLevel = async () => ({ data: { permission: 'read' } })
-  await assert.rejects(authorize(f.args), /write permission/)
-  assert.deepEqual(f.output, {})
 })
 
 test('closed assignments still reject withdrawn ownership, locks, self activity and implicit retries', async () => {
@@ -1003,21 +988,19 @@ test('closed assignments still reject withdrawn ownership, locks, self activity 
   }
 })
 
-test('Discussions follow the issue thread rules: closing keeps a request, a lock stops it, deletion does not withdraw it (RFC 3579 I1)', async () => {
+test('Discussions follow the issue thread rules: closing or locking stops every agent, deletion does not withdraw (RFC 3579 I1)', async () => {
   for (const created of [true, false]) {
-    const closed = discussionRequest('huan', reporter, '@huan investigate')
-    closed.discussion.closed = true
-    if (created) {
-      closed.context.eventName = 'discussion'
-      closed.context.payload.discussion.user = reporter
-      delete closed.context.payload.comment
+    for (const state of ['closed', 'locked']) {
+      const f = discussionRequest('huan', reporter, '@huan investigate')
+      f.discussion[state] = true
+      if (created) {
+        f.context.eventName = 'discussion'
+        f.context.payload.discussion.user = reporter
+        delete f.context.payload.comment
+      }
+      await authorize(f.args)
+      assert.deepEqual(f.output, {}, state)
     }
-    await authorize(closed.args)
-    assert.equal(closed.output.authorized, 'true', 'closing does not cancel a waiting request')
-    const locked = discussionRequest('huan', reporter, '@huan investigate')
-    locked.discussion.locked = true
-    await authorize(locked.args)
-    assert.deepEqual(locked.output, {}, 'a lock stops every agent')
   }
   const deleted = discussionRequest('huan', reporter, '@huan investigate')
   deleted.result.node = null
@@ -1069,11 +1052,14 @@ for (const slug of localTargets) {
       const f = manualDiscussion()
       f.args.env.MENTION = '@' + slug
       f.live.closed = closed
-      if (closed) f.node.replyTo = null
+      if (closed) {
+        await assert.rejects(authorize(f.args), /Reopen/, 'a closed thread stops every agent (rev. 8.8)')
+        continue
+      }
       await authorize(f.args)
       assert.equal(f.output.authorized, 'true')
       assert.equal(f.output.subject, 'DC_source')
-      assert.equal(f.output.reply_to, closed ? 'DC_source' : 'DC_parent')
+      assert.equal(f.output.reply_to, 'DC_parent')
       assert.equal(f.output.task, 'answer here')
       assert.equal(f.output.sha, 'trusted')
       assert.equal(JSON.parse(f.output.discussion_route).payload.discussion.node_id, 'D_target')
@@ -1085,10 +1071,7 @@ for (const slug of localTargets) {
       assert.equal(post.output.subject, 'D_target')
       assert.equal(post.output.reply_to, '')
       post.live.closed = true
-      await authorize(post.args)
-      assert.equal(post.output.subject, 'D_target', 'closing does not cancel a manual request')
-      post.live.locked = true
-      await assert.rejects(authorize(post.args), /Discussion/)
+      await assert.rejects(authorize(post.args), /Reopen/, 'a closed thread stops every agent')
     }
   })
 }
@@ -1205,25 +1188,24 @@ test('Claude relay rejects stale sources, lost authority, replays and self event
   assert.deepEqual(denied.output, {})
 })
 
-test('closed relay comments retain direct authority and implicit ownership stays evidence-only', async () => {
+test('relayed requests stop on closed threads and implicit ownership stays evidence-only (RFC 3579 I1, rev. 8.8)', async () => {
   for (const sender of [undefined, bots.huan]) {
-    const direct = relayedMention(sender)
-    direct.discussion.closed = true
-    direct.live.replyTo = null
-    await authorize(direct.args)
-    assert.equal(direct.output.reply_to, 'C')
-    assert.equal(direct.output.task, direct.source.body)
-
+    for (const isPost of [false, true]) {
+      const closed = relayedMention(sender, isPost && !sender)
+      closed.discussion.closed = true
+      await authorize(closed.args)
+      assert.deepEqual(closed.output, {}, 'a closed thread stops every agent')
+    }
     for (const change of [
       undefined,
       f => { f.discussion.labels.nodes.push({ id: 'B', name: 'silicon:huan' }) },
       f => { f.discussion.labels.pageInfo.hasNextPage = true },
       f => { f.discussion.labels.nodes = [] },
       f => { f.discussion.locked = true },
+      f => { f.discussion.closed = true },
     ]) {
       const f = relayedMention(sender)
       f.relayed.body = 'untrusted follow-up'
-      f.discussion.closed = true
       f.discussion.labels = { nodes: [{ id: 'A', name: 'silicon:claude' }], pageInfo: { hasNextPage: false } }
       change?.(f)
       await authorize(f.args)
@@ -1237,10 +1219,6 @@ test('closed relay comments retain direct authority and implicit ownership stays
       }
     }
   }
-  const post = relayedMention(undefined, true)
-  post.discussion.closed = true
-  await authorize(post.args)
-  assert.equal(post.output.authorized, 'true', 'closing does not cancel a relayed opening post (I1)')
   // Deleting the relayed source does not withdraw it: the verified relay run names its sender and target.
   for (const isPost of [false, true]) {
     const gone = relayedMention(undefined, isPost)

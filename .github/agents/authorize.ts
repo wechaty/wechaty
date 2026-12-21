@@ -35,10 +35,10 @@ function ownerLabelId(item, name) {
   if (owners?.length === 1 && owners[0].name === name) return owners[0].id
 }
 
-/** RFC 3579 I1 (rev. 8.7): the same thread rules as issues. A lock stops every agent; closing does not
- * cancel a request. Unknown live state fails closed. */
+/** RFC 3579 I1 (Huanᶜ, rev. 8.8): the same thread rules everywhere. A closed or locked thread stops every
+ * agent; to start again, reopen it first. Unknown live state fails closed. */
 function acceptsDiscussion(live) {
-  return live.locked === false && typeof live.closed === 'boolean'
+  return live.locked === false && live.closed === false
 }
 
 // Discussion webhooks need not include labels. Read the live target before
@@ -64,9 +64,7 @@ async function resolveDiscussion({ github, context, core, env }, implicit: boole
       source: comment?.node_id ?? discussion.node_id, hasComment: Boolean(comment) })
   const live = result.repository?.discussion
   if (!live || live.id !== discussion.node_id || live.number !== discussion.number) return skip('Target unavailable or changed.')
-  if (!acceptsDiscussion(live)) return skip('Locked or unknown state.')
-  // Like an issue, a reopening only counts while the thread is still open.
-  if (!comment && implicit && live.closed) return skip('Closed again before the run.')
+  if (!acceptsDiscussion(live)) return skip('Closed, locked or unknown state. Reopen the thread first.')
   // Deleting a comment does not withdraw its request (I1); a deleted source gets a top-level reply.
   if (comment && result.node && (result.node.id !== comment.node_id || result.node.discussion?.id !== live.id)) return skip('Comment moved.')
   if (implicit) {
@@ -109,7 +107,7 @@ async function manualDiscussion({ github, context, core, env }) {
   if (!live?.id || !Number.isSafeInteger(live.number) || live.number < 1 || live.repository?.nameWithOwner !== owner + '/' + repo ||
       !acceptsDiscussion(live) ||
       (link ? live.number !== Number(link[2]) || (link[1] === 'orgs/' + owner && live.url !== input) : comment.id !== input)) {
-    throw new RequestError('Discussion source unavailable, locked or moved.')
+    throw new RequestError('Discussion source unavailable, closed, locked or moved. Reopen a closed thread first.')
   }
   publishDiscussion(core, context, live, comment, task)
 }
@@ -200,7 +198,8 @@ async function authorizeOwnership({ github, context, core, env }) {
         event.head.repo.full_name === `${owner}/${repo}` || event.draft) return skip('Event is ineligible.')
   } else {
     const commenter = context.eventName === 'issue_comment'
-    if ((issue.pull_request && !commenter) || !(issue.state === 'open' || (commenter && issue.state === 'closed')) ||
+    // RFC 3579 I1 (rev. 8.8): a closed thread stops every agent.
+    if ((issue.pull_request && !commenter) || issue.state !== 'open' ||
         env.GITHUB_RUN_ATTEMPT !== '1' ||
         (commenter ? action !== 'created' || !comment?.id || comment.user?.id !== sender?.id : action !== 'reopened') ||
         sender?.login === app.slug + '[bot]' || peerMention(sender) === mention) return skip('Event is ineligible.')
@@ -385,10 +384,12 @@ function noteLiveHead(core, pr, eventPR) {
 async function resolveTarget({ github, context, core, env, number, automatic, eventPR, source, peer }) {
   const { owner, repo } = context.repo
   const issue = automatic ? undefined : (await github.rest.issues.get({ owner, repo, issue_number: number })).data
-  // RFC 3579 I1 (rev. 8.7): a lock stops every agent on every thread type.
-  if (issue?.locked) return core.notice('Request skipped. The thread is locked.')
+  // RFC 3579 I1 (Huanᶜ, rev. 8.8): a closed or locked thread stops every agent. Reopen it first.
+  if (issue?.locked || (issue && issue.state !== 'open')) {
+    if (!source) throw new RequestError('Reopen the issue or PR before dispatching an agent.')
+    return core.notice('Request skipped. The thread is closed or locked.')
+  }
   if (peer && (issue.number !== number || Boolean(issue.pull_request) !== Boolean(context.payload.issue.pull_request))) return
-  if (peer && issue.state !== 'open') throw new RequestError('Peer requests require an open issue or PR.')
   const isPR = automatic || Boolean(issue?.pull_request)
   let target_url = issue?.html_url
   let sha, base = ''
