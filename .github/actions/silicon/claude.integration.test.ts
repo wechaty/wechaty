@@ -44,7 +44,7 @@ test('failure notices use the same verified identity for credentials and attribu
   }
 })
 
-for (const scenario of ['ok', 'missing', 'denied', 'incomplete', 'empty']) {
+for (const scenario of ['ok', 'missing', 'denied', 'incomplete', 'duplicate', 'empty']) {
   test('Claude CLI ' + scenario, { skip: process.platform === 'win32' }, () => {
     const root = mkdtempSync(join(tmpdir(), 'silicon-claude-'))
     try {
@@ -67,11 +67,18 @@ while (( $# )); do
   shift
 done
 cat > "$root/prompt"
+echo 'stray private-warning'
+echo '42'
 case "$(cat "$root/scenario")" in
   denied) echo 'HTTP 401 private-error' >&2; exit 7 ;;
+  duplicate) echo '{"type":"result"}'; echo '{"type":"result","subtype":"success","is_error":false}' ;;
   incomplete) echo '{"type":"result","subtype":"error","is_error":true,"result":"private-text rate limit HTTP 429"}' ;;
   empty) exit 0 ;;
-  ok) echo '{"type":"result","subtype":"success","is_error":false,"result":"private-text"}' ;;
+  ok) echo '{"type":"assistant","parent_tool_use_id":null,"message":{"content":[{"type":"text","text":"Starting"},{"type":"thinking","thinking":"private-text"},{"type":"tool_use","name":"Bash","input":"private-text"}]}}'
+      echo '{"type":"assistant","parent_tool_use_id":"tool-1","message":{"content":[{"type":"text","text":"private-text"}]}}'
+      echo '{"type":"user","message":{"content":[{"type":"tool_result","content":"private-text","is_error":true}]}}'
+      echo '{"type":"assistant","message":{"content":[{"type":"text","text":"Retrying"}]}}'
+      echo '{"type":"result","subtype":"success","is_error":false,"result":"## Review\\n\\n::error::example\\n- Done"}' ;;
 esac
 `, { mode: 0o755 })
       const result = spawnSync('bash', [join(path, 'run.sh')], { timeout: 20000, encoding: 'utf8', env: {
@@ -91,7 +98,9 @@ esac
       if (scenario === 'denied') assert.match(result.stderr, /authentication/)
       if (scenario === 'incomplete') assert.match(result.stderr, /diagnostic hint: unknown/)
       if (scenario !== 'ok') return
+      assert.match(result.stdout, /^::stop-commands::([a-f0-9]+)\nStarting\n.*Bash.*\n.*"is_error":true.*\nRetrying\n## Review\n\n::error::example\n- Done[\s\S]*\n::\1::$/m)
       const args = readFileSync(join(root, 'args'), 'utf8')
+      assert.match(args, /--verbose\n--output-format\nstream-json/)
       assert.match(args, /--append-system-prompt-file\n/)
       assert.ok(args.includes(policy))
       assert.match(args, /--strict-mcp-config/)

@@ -50,7 +50,12 @@ for (const scenario of ['success', 'invalid', 'wrong-host', 'mcp-error', ...Obje
               test "$GH_TOKEN" = fake-installation
               echo "$*" > args
               cp "\${!#}" prompt
-              echo private-response
+              echo '{"payload_type":"turn.input.user","payload":{"prompt":"private-response"}}'
+              echo '{"payload_type":"run.output.delta","payload":{"text":"Starting"}}'
+              echo '{"payload_type":"tool.result","payload":{"text":"private-response"}}'
+              echo '{"payload_type":"run.output.delta","payload":{"text":"## Review\\n"}}'
+              echo '{"payload_type":"run.output.delta","payload":{"text":"\\n- Done"}}'
+              echo '{"payload_type":"run.terminal.completed","payload":{"text":"Final answer"}}'
               if [[ "${Boolean(failure)}" = true ]]; then echo "${failure?.[0]}" >&2; exit ${failureExit}; fi ;;
             *) exit 2 ;;
           esac`,
@@ -82,6 +87,8 @@ for (const scenario of ['success', 'invalid', 'wrong-host', 'mcp-error', ...Obje
         assert.match(result.stderr, /MCP setup.*exit 7/)
         assert.equal(read('calls'), 'mcp\n')
       } else {
+        assert.match(result.stdout, /Starting.*tool\.result[\s\S]*## Review\n\n- Done\nFinal answer/)
+        assert.match(read('args'), /--json/)
         assert.match(result.stdout, /Muse execution duration \(seconds\) \d+/)
         assert.ok(result.stdout.includes('Muse process exit ' + exit))
         assert.equal(read('calls'), 'mcp\nexec\n')

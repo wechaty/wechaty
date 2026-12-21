@@ -28,7 +28,13 @@ for (const failure of ['', 'agent', 'auth', 'quota', 'structured', 'timeout']) {
         if [ "$1" = mcp ]; then exit 0; fi
         printf '%s\\n' "$@" > "$root/arguments"
         mkdir -p "$HOME/.gemini"; printf private > "$HOME/.gemini/private"
-        printf '%s\\n' '{"event":"init","init":{"tools":["test"],"permission_mode":"always-proceed","secret":"sensitive-session-output"}}' '{"event":"result","result":{"status":"SUCCESS","duration_seconds":1,"num_turns":1,"response":"sensitive-session-output"}}'
+        echo '{"event":"step_update","step_update":{"step_type":"agent_response","text_delta":"Starting"}}'
+        echo '{"event":"step_update","step_update":{"step_type":"thinking","text_delta":"sensitive-session-output"}}'
+        echo '{"event":"step_update","step_update":{"step_type":"tool","state":"ERROR","tool_name":"run_command","tool_info":{"parameters":"sensitive-session-output"}}}'
+        echo '{"event":"result","result":{"status":"SUCCESS","usage":"bad","denied_actions":true,"response":"Still visible"}}'
+        echo '42'
+        echo '{"event":"result","result":"malformed"}'
+        printf '%s\\n' '{"event":"init","init":{"tools":["test"],"permission_mode":"always-proceed","secret":"sensitive-session-output"}}' '{"event":"result","result":{"status":"SUCCESS","duration_seconds":1,"num_turns":1,"denied_actions":[{"action":"sensitive-session-output"}],"response":"## Review\\n\\n- Done","extra":"sensitive-session-output"}}'
         case "$(cat "$root/failure")" in
           agent) echo '{"event":"message","text":"HTTP 429"}'; exit 7 ;;
           quota) echo 'HTTP 429 sensitive-session-output' >&2; exit 7 ;;
@@ -65,13 +71,15 @@ for (const failure of ['', 'agent', 'auth', 'quota', 'structured', 'timeout']) {
           const hint = failure === 'structured' ? 'authentication' : failure === 'quota' ? 'usage-limit' : failure === 'timeout' ? 'timeout-or-kill' : 'unknown'
           assert.ok(result.stderr.includes('diagnostic hint: ' + hint))
         }
+        assert.match(result.stdout, /Starting.*run_command.*ERROR[\s\S]*"denied_actions":1[\s\S]*## Review\n\n- Done/)
         assert.match(result.stdout, /Antigravity execution duration/)
         const args = readFileSync(join(root, 'arguments'), 'utf8')
         assert.match(args, /--dangerously-skip-permissions/)
         assert.match(args, /--output-format\nstream-json/)
         assert.doesNotMatch(args, /--print-timeout|--model/)
-        assert.match(result.stdout, failure === 'agent' || failure === 'structured' ? /"native_events":3/ : /"native_events":2/)
-        assert.match(result.stdout, /"result_events":1/)
+        assert.match(result.stdout, failure === 'agent' || failure === 'structured' ? /"native_events":8/ : /"native_events":7/)
+        assert.match(result.stdout, /"result_events":3/)
+        assert.match(result.stdout, /Still visible/)
         assert.match(result.stdout, /"tool_count":1/)
         assert.match(result.stdout, /"duration_seconds":1/)
         assert.match(args, /Keep fixture evidence\.[\s\S]*Identity:/)
