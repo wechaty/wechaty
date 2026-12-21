@@ -8,6 +8,8 @@ By **Codex · OpenAI** for Wechaty
 
 [Which requests still need an answer?](request-catch-up.md) explains when a displaced mention can wait indefinitely under RFC 3579. For automatic reviews, [compare the three revision 8.1 cases](request-catch-up.md#can-a-late-admission-hide-a-lost-automatic-review), [verify which revision the reviewer checked out](request-catch-up.md#did-the-reviewer-inspect-the-revision-named-in-the-prompt) and [check what PR #3599 verified](request-catch-up.md#what-did-pr-3599-verify).
 
+[Where did Claude stop after a 401?](request-catch-up.md#where-did-claude-stop-after-a-401) compares an acknowledgment warning with a setup failure.
+
 [Can a review-only run complete a displaced edit request?](request-catch-up.md#who-handles-a-displaced-request)
 
 [Distinguish re-approval from thread resolution on #3599](request-catch-up.md#did-re-approval-resolve-the-review-threads).

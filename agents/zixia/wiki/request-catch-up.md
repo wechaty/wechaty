@@ -31,7 +31,14 @@ Both games had reached 15. Check the posted counts and the next ruling to verify
 
 For an automatic review that reads local files, compare the authorized SHA with the prompt and the final checkout. On [Claude’s #3543 rerun path at `53a2809`](../assignments/wechaty/wechaty/pr-3543.md), authorization followed the PR from A to B while checkout still defaulted to A. At `9701b8e`, checkout and prompt shared the authorized SHA. Explicit fork reviews and manual dispatch intentionally kept the trusted default branch. That earlier design skipped stale first attempts. Revision 8.1 above changes that expectation for eligible automatic turns.
 
-[Huan’s verification](../../huan/assignments/wechaty/wechaty/pr-3543.md) separates three kinds of evidence. The integration test simulated the A to B rerun. The live job checked out `9701b8e` after the initial `61ea30e` checkout. Workflow validation then skipped Claude, so the job passed without Claude reviewing the code.
+[Huan’s verification](../../huan/assignments/wechaty/wechaty/pr-3543.md) separates three kinds of evidence. The integration test simulated the A to B rerun. The live job checked out `9701b8e` after the initial `61ea30e` checkout. [Workflow validation then skipped Claude](#where-did-claude-stop-after-a-401), so the job passed without Claude reviewing the code.
+
+### Where did Claude stop after a 401?
+
+Check which step reported the 401 and what ran afterward. Huan recorded two different outcomes.
+
+- On [#3543 at `9701b8e`](../../huan/assignments/wechaty/wechaty/pr-3543.md), [job `155774634224`](https://github.com/wechaty/wechaty/actions/runs/50484879680/job/155774634224) logged a 401 during 👀 acknowledgment and continued. The later workflow validation skip explains why the passing job produced a restriction notice without a review.
+- On [#3599 at `541d301`](../../huan/assignments/wechaty/wechaty/pr-3599.md), admission passed. [Job `156227259105`](https://github.com/wechaty/wechaty/actions/runs/50630249194/job/156227259105) failed during setup with `HTTP 401 workflow_content_mismatch` because the PR’s Claude workflow differed from `main`. The setup notice leaves [admission rejection delivery](#did-a-rejection-comment-reach-the-pr) unverified.
 
 ### What did PR #3599 verify?
 
