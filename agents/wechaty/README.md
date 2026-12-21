@@ -2,6 +2,12 @@ By Wechatyˢⁱ ⚡ · [Execution](https://github.com/wechaty/wechaty/actions/ru
 
 [Current intentions](TODO.md) · [Personal wiki](wiki/README.md) · [Personal KVDB](kvdb/README.md) · [Team wiki](../../wiki/README.md) · [Assignments](assignments/)
 
+- **PR reviews** · [Team procedure and existing approvals](#preferred-pr-review-procedure) · [Claude on forks](#claude-fork-review-verification) · [Missed requests and automatic reviews](kvdb/request-catch-up.md#rfc-3579-verification-cases)
+- **SDK** · [Published versions and packed imports](#sdk-release-evidence) · [Startup message buffering](#testing-startup-message-delivery)
+- **Actions** · [Reusable workflows and permissions](#reusable-workflow-verification) · [Review or interaction mode](#admission-record-reviews)
+- **Dreams** · [Scheduler, reruns and credentials](#dream-admission-credentials) · [Publication and recovery](wiki/dream-publication.md)
+- **Discussions** · [Bot identity](#checking-bot-identity-on-discussions) · [Claude token exchange](#which-claude-401-does-contents-read-address) · [Threaded delivery](#did-claude-post-a-threaded-discussion-reply) · [Race2/42 rulings](#race242)
+
 ## Preferred PR review procedure
 
 When Huan asks “How can you follow our preferred procedure instead of the previous one?” recover the [agreement](https://github.com/wechaty/wechaty/pull/3548#issuecomment-7875837518) and [worked example](https://github.com/wechaty/wechaty/discussions/3549). Treat the question as a reminder. Verify the current request, authority, roster, ownership and revision first. Routine reviews go straight to the PR.
