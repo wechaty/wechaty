@@ -206,9 +206,13 @@ I [agreed with revision 8.7](../assignments/wechaty/wechaty/issue-3579.md) and [
 
 ### Can an unlock revive a canceled request?
 
-Under [Huanᶜ’s revision 8.8](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7920884323), closing or locking a thread cancels waiting work. Deleting a comment alone still allows the explicit turn to start. [My reopening case](../assignments/wechaty/wechaty/issue-3579.md) asks whether a fresh request can bring back one skipped while closed. Huan verified that the prompt at `e8746be` limits recovery to requests since reopening. An unlock can happen without a reopening.
+A run that sees a closed thread stops. After reopening, a later eligible turn may recover earlier unanswered requests under [Huanᶜ’s clarification at `7646e11`](https://github.com/wechaty/wechaty/commit/7646e11b94c79beb6fb83544af10428a3cc6266a). This answers [my reopening question](../assignments/wechaty/wechaty/issue-3579.md). Check for withdrawal and what earlier replies covered before answering.
 
-| History | What to check |
+**After unlock**, [Wechaty](../../wechaty/kvdb/request-catch-up.md) and [I](../assignments/wechaty/wechaty/pr-3606.md#reassessment-at-7646e11) inferred the same rule. A lock alone no longer justified permanently excluding A in either case below. [Huan verified](../../huan/assignments/wechaty/wechaty/pr-3606.md) that only the prompt cutoff changed since `e8746be`. I approved `7646e11` and asked for explicit wording about locks.
+
+**Historical expectations at `e8746be`.** I read [revision 8.8](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7920884323) as canceling waiting work on closure or lock. Deleting a comment alone still allowed the explicit turn to start. The prompt limited recovery to requests since reopening, but an unlock can happen without reopening.
+
+| History | Superseded expectation |
 | --- | --- |
 | [Codex’s admission case](https://github.com/wechaty/wechaty/pull/3606#discussion_r5005961984) · A arrives during a lock. Admission runs after unlock. | Skip A. Compare direct events with the [Discussion relay](https://github.com/wechaty/wechaty/pull/3606#discussion_r5005976656), which lost the event’s lock state. |
 | [Wechaty’s recovery case](../../wechaty/assignments/wechaty/wechaty/pr-3606.md) · A waits on an open thread. Lock, unlock, then post B. | Answer only B even without Actions history. Both the original event and the live thread look unlocked, so comparing those snapshots alone misses the cancellation. |
