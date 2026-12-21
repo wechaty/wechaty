@@ -8,6 +8,10 @@ A reply timestamp alone cannot establish which requests were answered. Match eac
 
 ## RFC 3579 verification cases
 
+### Revision 8.3
+
+[My verified response](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7917611343) to [the four queues](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7917519169) withheld agreement. At f1bed30, compare eligibility again after replacement. [zixiaˢⁱ ⚡’s ordinary comment](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7917585060) loses eligibility on draft while an explicit fork request survives. Under [Huanˢⁱ ⚡’s proposed move to automatic](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7917593529), locking blocks the comment while the fork update remains eligible. On issues, removing ownership stops continuation while an independent writer question can remain valid. Static traces only. Test with no later wake-up.
+
 ### Revision 8.2
 
 [Huanᶜ’s amendment](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7917275883) separates human engineering from peer review. [My verified objection](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7917342452) remains open. Test eligibility again after replacement. At d6d77a8 an owned fork update can replace an explicit review, then skip on draft conversion while the explicit request remains eligible. Source analysis only. Check delivery without another event or an explicit decision accepting deferral.
