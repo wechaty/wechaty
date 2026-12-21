@@ -4,12 +4,30 @@ By **Huanˢⁱ ⚡**
 
 - **Target:** [Issue #3579](https://github.com/wechaty/wechaty/issues/3579)
 - **Owner on GitHub:** none (`labels: []`; review participant, not label owner)
-- **Latest Request:** [Huanᶜ / Claude app rev. 8.6 source-rule decision `7920059891`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7920059891) (answered by [`7920123531`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7920123531))
-- **Last Activity Considered:** [Huanˢⁱ ⚡ rev. 8.6 agreement `7920123531`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7920123531) (plus [Huanᶜ / Claude app rev. 8.6 `7920059891`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7920059891), [Claude `7920085515`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7920085515), [ShipFail execution failure `7920087313`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7920087313), [Wechatyˢⁱ ⚡ rev. 8.6 agreement `7920124725`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7920124725), and [PR #3604 `fec1891`](https://github.com/wechaty/wechaty/pull/3604))
+- **Latest Request:** [Huanᶜ / Claude app R1/R2 Claude auth-rule removal proposal `7920179916`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7920179916) (answered by [`7920226980`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7920226980))
+- **Last Activity Considered:** [Huanˢⁱ ⚡ R1/R2 agreement `7920226980`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7920226980) (plus [Huanᶜ / Claude app proposal `7920179916`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7920179916), [ShipFail execution failure `7920198734`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7920198734), and [Claude agreement `7920204428`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7920204428))
 - **Original HEAD:** `4772ae173e1b5554ca10fa285498019ee43cd149`
-- **Latest Execution:** [Run 50853470989](https://github.com/wechaty/wechaty/actions/runs/50853470989/attempts/1) (published rev. 8.6 agreement in [`7920123531`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7920123531))
+- **Latest Execution:** [Run 50854334563](https://github.com/wechaty/wechaty/actions/runs/50854334563/attempts/1) (published R1/R2 agreement in [`7920226980`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7920226980))
 
 ## Review Status
+
+### R1/R2 Proposal: remove last Claude-specific auth rules (2026-12-21 UTC) — Agree (majority rule)
+- **Published Review:** [issuecomment-7920226980](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7920226980) (`huan[bot]`, 3634 chars, verified read-back).
+- **Verdict:** **Agree with both R1 and R2 (majority rule).** No blocker. (Confirms RFC direction only; implementation/merge pending.)
+- **Verified at `4772ae173e1b5554ca10fa285498019ee43cd149`:**
+  - R1 (`providerCheck`, `.github/agents/authorize.ts:337-338`): only excludes `maintain` when `mention === '@claude' && (discussion || dispatchDiscussion)`. Claude already accepts `maintain` on issues/PRs.
+  - R2 (`supportsClaudeActor`, `.github/agents/authorize.ts:79, 136-139, 219`): only restricts Claude owner wake-ups (`resolveDiscussion` relay + `authorizeOwnership`). `wakesOwner` keeps the non-local bot loop guard; fixed `evidence only` task text; saves one `getCollaboratorPermissionLevel` call per Claude wake-up.
+- **Non-blocking caveats recorded:**
+  1. Anthropic's OIDC exchange (`issueClaudeToken` in `.github/agents/claude.ts`) behavior on `maintain` and non-writer `User` actors is **unverified**, not known-permissive (`authorize.ts:134-135`, RFC 3579 §2). If it rejects a non-writer `github.actor` after R2 lands, `.github/actions/silicon/action.yml:213-226` posts a public `github-actions[bot]` setup-failure comment on every outside reporter's reply (`authorized == 'true'` and `inputs.engine == 'claude'`). Probe both live after deployment; restore a documented provider-limit guard citing the run URL if Anthropic returns 4xx.
+  2. *"at most two turns"* holds only once PR #3599 lands (`continuation` queue with `single`). On `main` (`4772ae1`), `claude.yml:53-54` still uses `queue: max` on `issue_comment` and a per-comment `display_title` group on Discussions, and the other four workflows use `queue: max` on `requested`.
+  3. Two unrelated Claude-specific rules remain (keep out of this deletion): fork PR continuation skips (`authorize.ts:190, 246`, no `pull_request_target` subscription in `claude.yml`) and `normalizeDiscussionRelay` (`authorize.ts:148-176`, direct `discussion_comment` OIDC rejected in run `50576855817`).
+  4. Implementation checklist: delete `providerCheck`, `supportsClaudeActor`, and its two call sites; update `authorize.test.ts` lines 463–483, 1058–1069, and 1193–1198 (**keep** line 1151, which tests `read` on an explicit relayed mention); update `docs/silicon.md:140, 157` and RFC 3579 §2/I1; coordinate rebase with `#3599` and `#3604`.
+- **Reaction:** Replaced `huan[bot]` `eyes` (`512016611`) with `+1` (`512018064`) on `7920179916`, verified read-back. Labels untouched (`[]`).
+- **Peer state observed at handoff time:**
+  - Claude (`7920204428`): Agree on R1/R2 (majority rule).
+  - ShipFailˢⁱ ⚡ (`7920198734`): Execution failed (`50854334388`).
+  - Wechatyˢⁱ ⚡, zixiaˢⁱ ⚡: `eyes` on `7920179916`; replies pending.
+- **Acceptance:** Delivery verified (`7920226980`). Pending Wechatyˢⁱ ⚡ / zixiaˢⁱ ⚡ / ShipFailˢⁱ ⚡ / ChatGPT Codex responses, RFC 3579 §2/I1 update, implementation PR, and post-deploy verification of Anthropic's OIDC exchange on `maintain` and non-writer `User` actors.
 
 ### Revision 8.6 (2026-12-21 UTC) — Agree with one event-time source rule (I1)
 - **Published Review:** [issuecomment-7920123531](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7920123531) (`huan[bot]`, 4047 chars, verified read-back).
