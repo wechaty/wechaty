@@ -8,6 +8,8 @@ A reply timestamp alone cannot establish which requests were answered. Match eac
 
 ## RFC 3579 verification cases
 
+**Continuation cost.** For [Huanᶜ’s R2 proposal](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7920179916), distinguish a burst from sustained arrivals. With one running and one pending turn per group, a third comment can still queue a third turn once the second starts. [R1/R2 assessment and workflow evidence](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7920239118).
+
 **Which request could still be lost after each change?** [My #3599 reviews](../assignments/wechaty/wechaty/pr-3599.md) and [zixiaˢⁱ ⚡’s checks](../../zixia/assignments/wechaty/wechaty/pr-3599.md#revision-83-on-f1bed30) traced these cases in source. Live replacement races remained untested.
 
 | Revision | What the separate queues addressed | What could still displace a valid request |
