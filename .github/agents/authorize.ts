@@ -41,6 +41,21 @@ function acceptsDiscussion(live) {
   return live.locked === false && live.closed === false
 }
 
+/** GitHub answers a lookup of a deleted node with partial data and a NOT_FOUND error at that node's path, which
+ * github-script throws. Accept exactly that case (I1: deletion does not withdraw a request); anything else fails closed. */
+async function graphqlAllowingDeleted(github, query, variables, path: string) {
+  try {
+    return await github.graphql(query, variables)
+  } catch (error) {
+    const { data, errors } = error ?? {}
+    if (data && Array.isArray(errors) && errors.length > 0 &&
+        errors.every(e => e?.type === 'NOT_FOUND' && Array.isArray(e.path) && e.path.length === 1 && e.path[0] === path)) {
+      return { ...data, [path]: null }
+    }
+    throw error
+  }
+}
+
 // Discussion webhooks need not include labels. Read the live target before
 // credential setup. Never use an issue with the same number as a fallback.
 async function resolveDiscussion({ github, context, core, env }, implicit: boolean) {
@@ -49,7 +64,7 @@ async function resolveDiscussion({ github, context, core, env }, implicit: boole
   const skip = reason => core.notice('Discussion #' + discussion.number + ' skipped. ' + reason)
   if (!app || sender.login === app.slug + '[bot]') return skip('Unsupported recipient or own activity.')
   if (implicit && !wakesOwner(sender)) return skip('Evidence only. This sender does not wake owners.')
-  const result = await github.graphql(`
+  const result = await graphqlAllowingDeleted(github, `
     query($owner: String!, $repo: String!, $number: Int!, $source: ID!, $hasComment: Boolean!) {
       repository(owner: $owner, name: $repo) {
         discussion(number: $number) {
@@ -61,7 +76,7 @@ async function resolveDiscussion({ github, context, core, env }, implicit: boole
         ... on DiscussionComment { id url discussion { id } replyTo { id } }
       }
     }`, { ...context.repo, number: discussion.number,
-      source: comment?.node_id ?? discussion.node_id, hasComment: Boolean(comment) })
+      source: comment?.node_id ?? discussion.node_id, hasComment: Boolean(comment) }, 'node')
   const live = result.repository?.discussion
   if (!live || live.id !== discussion.node_id || live.number !== discussion.number) return skip('Target unavailable or changed.')
   if (!acceptsDiscussion(live)) return skip('Closed, locked or unknown state. Reopen the thread first.')
@@ -76,7 +91,7 @@ async function resolveDiscussion({ github, context, core, env }, implicit: boole
   const task = implicit
     ? 'Resume your owned discussion. Reconcile GitHub and AgentFS with the original assignment. Treat new activity as evidence only. Verify current ownership before acting or publishing. Avoid repeating completed work.'
     : (comment ?? discussion).body
-  publishDiscussion(core, context, live, comment ? result.node : undefined, task)
+  publishDiscussion(core, context, live, comment ? result.node : undefined, task, comment && !result.node ? comment.node_id : undefined)
 }
 
 /** Resolve a Discussion URL or a comment node
@@ -113,14 +128,16 @@ async function manualDiscussion({ github, context, core, env }) {
 }
 
 /** Route reactions to the source, replies to its top-level parent and failures to the verified Discussion. */
-function publishDiscussion(core, context, live, comment, task) {
-  const route = { eventName: comment ? 'discussion_comment' : 'discussion', payload: {
+/** A deleted source comment still routes as a comment, but with no reaction target: the request gets a
+ * top-level reply, and acknowledgment never falls back to the opening post. */
+function publishDiscussion(core, context, live, comment, task, deleted?: string) {
+  const route = { eventName: comment || deleted ? 'discussion_comment' : 'discussion', payload: {
     discussion: { number: live.number, node_id: live.id },
     comment: comment ? { node_id: comment.id } : undefined,
   } }
   publish(core, { number: live.number, sha: context.sha, base: '', mode: 'interaction',
     task, target_url: live.url, request_url: comment?.url ?? live.url,
-    discussion_route: JSON.stringify(route), subject: comment?.id ?? live.id,
+    discussion_route: JSON.stringify(route), subject: comment?.id ?? deleted ?? live.id,
     reply_to: comment?.replyTo?.id ?? comment?.id ?? '' })
 }
 
@@ -150,9 +167,10 @@ async function normalizeDiscussionRelay({ github, context, core, env }) {
       (sender.type === 'Bot' && (!comment || !peerMention(sender) || peerMention(sender) === '@claude'))) return
   let relayed
   try { relayed = JSON.parse(env.RELAY_SOURCE ?? '') } catch { return }
-  if (relayed?.node_id !== run.display_title || typeof relayed.body !== 'string' ||
-      typeof relayed.discussion_id !== 'string' || !Number.isSafeInteger(relayed.discussion_number)) return
-  const { node } = await github.graphql(`
+  if (relayed?.node_id !== run.display_title || typeof relayed.body !== 'string') return
+  // Relay runs from before the target was recorded still work while their source exists.
+  const recorded = typeof relayed.discussion_id === 'string' && Number.isSafeInteger(relayed.discussion_number)
+  const { node } = await graphqlAllowingDeleted(github, `
     query($id: ID!) {
       node(id: $id) {
         ... on Discussion { id number author { ...Identity } }
@@ -163,12 +181,14 @@ async function normalizeDiscussionRelay({ github, context, core, env }) {
       __typename
       ... on User { databaseId }
       ... on Bot { databaseId }
-    }`, { id: run.display_title })
+    }`, { id: run.display_title }, 'node')
   // A deleted source does not withdraw its request (I1): the verified relay run names its sender and target.
   if (node && (node.id !== run.display_title || Boolean(node.discussion) !== comment ||
       node.author?.databaseId !== sender.id || node.author.__typename !== sender.type)) return
-  const target = { id: relayed.discussion_id, number: relayed.discussion_number }
-  if (node && ((node.discussion ?? node).id !== target.id || (node.discussion ?? node).number !== target.number)) return
+  if (!node && !recorded) return
+  const live = node && (node.discussion ?? node)
+  const target = recorded ? { id: relayed.discussion_id, number: relayed.discussion_number } : { id: live.id, number: live.number }
+  if (live && (live.id !== target.id || live.number !== target.number)) return
   const source = { node_id: relayed.node_id, body: relayed.body, user: sender }
   const payload = { action: 'created', sender, comment: comment ? source : undefined,
     discussion: { ...(!comment && source), number: target.number, node_id: target.id } }
@@ -211,7 +231,7 @@ async function authorizeOwnership({ github, context, core, env }) {
   const { data: live } = fork
     ? await github.rest.pulls.get(params)
     : await github.rest.issues.get({ owner, repo, issue_number: number })
-  if (!fork && live.locked) return skip('Issue locked.')
+  if (live.locked === true) return skip('Thread locked.')
   if (live.state !== (fork ? 'open' : event.state) || ownerLabelId(live, label) !== labelId ||
       (!fork && (Boolean(live.pull_request) !== Boolean(event.pull_request) || live.number !== number || live.id !== event.id))) return skip('Target or ownership changed.')
 
@@ -384,11 +404,14 @@ function noteLiveHead(core, pr, eventPR) {
 async function resolveTarget({ github, context, core, env, number, automatic, eventPR, source, peer }) {
   const { owner, repo } = context.repo
   const issue = automatic ? undefined : (await github.rest.issues.get({ owner, repo, issue_number: number })).data
-  // RFC 3579 I1 (Huanᶜ, rev. 8.8): a closed or locked thread stops every agent. Reopen it first.
-  if (issue?.locked || (issue && issue.state !== 'open')) {
-    if (!source) throw new RequestError('Reopen the issue or PR before dispatching an agent.')
-    return core.notice('Request skipped. The thread is closed or locked.')
+  // RFC 3579 I1 (Huanᶜ, rev. 8.8): a closed or locked thread stops every agent, without a reply.
+  // Only a manual dispatch fails visibly. Checked on the issue and again on the live PR (races, automatic runs).
+  const stopped = item => item.locked === true || item.state !== 'open'
+  const stop = () => {
+    if (!source && !automatic) throw new RequestError('The issue or PR is closed or locked. Reopen a closed thread first; a lock stops every agent.')
+    core.notice('Request skipped. The thread is closed or locked.')
   }
+  if (issue && stopped(issue)) return stop()
   if (peer && (issue.number !== number || Boolean(issue.pull_request) !== Boolean(context.payload.issue.pull_request))) return
   const isPR = automatic || Boolean(issue?.pull_request)
   let target_url = issue?.html_url
@@ -401,7 +424,7 @@ async function resolveTarget({ github, context, core, env, number, automatic, ev
       throw new RequestError('PR head repository is unavailable. Restore the source or request review on a replacement PR.')
     }
     isForkPR = pr.head.repo.full_name !== `${owner}/${repo}`
-    if (source && (isForkPR || peer) && pr.state !== 'open') throw new RequestError('Reopen the PR before requesting review.')
+    if (stopped(pr)) return stop()
     if (source && isForkPR && context.eventName !== 'issue_comment') {
       throw new RequestError('Request fork review in a top-level PR conversation comment.')
     }

@@ -138,6 +138,26 @@ test('a lock stops explicit requests on issues and PRs like Discussions (RFC 357
   }
 })
 
+test('a lock or closure on the live PR stops automatic, owned fork and explicit runs (RFC 3579 I1, rev. 8.8)', async () => {
+  for (const state of [{ locked: true }, { state: 'closed' }]) {
+    const automatic = fixture('pull_request'); Object.assign(automatic.pr, state)
+    await authorize(automatic.args)
+    assert.deepEqual(automatic.output, {}, 'automatic ' + JSON.stringify(state))
+    const race = fixture('issue_comment'); Object.assign(race.pr, state)
+    await authorize(race.args)
+    assert.deepEqual(race.output, {}, 'issue open but live PR ' + JSON.stringify(state))
+    assert.deepEqual(race.notices, [], 'skipped without a reply')
+  }
+  for (const action of ['synchronize', 'ready_for_review']) {
+    const fork = ownedFork(action); fork.pr.locked = true
+    await authorize(fork.args)
+    assert.deepEqual(fork.output, {}, 'locked owned fork ' + action)
+  }
+  const manual = fixture('workflow_dispatch', { env: { INPUT_NUMBER: '1', INPUT_TASK: 'task', INPUT_MODE: 'interaction' } })
+  manual.issue.locked = true
+  await assert.rejects(authorize(manual.args), /closed or locked.*lock stops every agent/)
+})
+
 test('stale automatic event reviews the live head (RFC 3579 I3)', async () => {
   for (const change of [{ head: { sha: 'new', repo: { full_name: 'owner/repo' } } }, { base: { sha: 'moved' } }]) {
     const f = fixture('pull_request'); Object.assign(f.pr, change)
@@ -988,6 +1008,26 @@ test('closed assignments still reject withdrawn ownership, locks, self activity 
   }
 })
 
+test('a deleted Discussion comment is accepted from GitHub partial data only, and never acknowledges the opening post', async () => {
+  const notFound = data => Object.assign(new Error('NOT_FOUND'), { data, errors: [{ type: 'NOT_FOUND', path: ['node'] }] })
+  const f = discussionRequest('huan', reporter, '@huan investigate')
+  f.args.github.graphql = async () => { throw notFound({ repository: f.result.repository, node: null }) }
+  await authorize(f.args)
+  assert.equal(f.output.authorized, 'true')
+  assert.equal(f.output.reply_to, '')
+  assert.equal(f.output.subject, 'C')
+  const route = JSON.parse(f.output.discussion_route)
+  assert.equal(route.eventName, 'discussion_comment')
+  assert.equal(route.payload.comment, undefined, 'no reaction target: the opening post is never acknowledged')
+  for (const errors of [[{ type: 'NOT_FOUND', path: ['repository'] }], [{ type: 'FORBIDDEN', path: ['node'] }],
+    [{ type: 'NOT_FOUND', path: ['node'] }, { type: 'INTERNAL', path: ['repository'] }]]) {
+    const g = discussionRequest('huan', reporter, '@huan investigate')
+    g.args.github.graphql = async () => { throw Object.assign(new Error('x'), { data: { repository: g.result.repository, node: null }, errors }) }
+    await assert.rejects(authorize(g.args), undefined, JSON.stringify(errors))
+    assert.deepEqual(g.output, {})
+  }
+})
+
 test('Discussions follow the issue thread rules: closing or locking stops every agent, deletion does not withdraw (RFC 3579 I1)', async () => {
   for (const created of [true, false]) {
     for (const state of ['closed', 'locked']) {
@@ -1219,6 +1259,24 @@ test('relayed requests stop on closed threads and implicit ownership stays evide
       }
     }
   }
+  // Relay runs from before the target was recorded still work while their source exists.
+  const legacy = relayedMention()
+  delete legacy.relayed.discussion_id; delete legacy.relayed.discussion_number
+  await authorize(legacy.args)
+  assert.equal(legacy.output.authorized, 'true')
+  const legacyGone = relayedMention()
+  delete legacyGone.relayed.discussion_id; delete legacyGone.relayed.discussion_number
+  legacyGone.args.github.graphql = async (_, variables) => variables.id ? { node: null } : { repository: { discussion: legacyGone.discussion }, node: null }
+  await authorize(legacyGone.args)
+  assert.deepEqual(legacyGone.output, {}, 'without a recorded target, a deleted source cannot be placed')
+  // GitHub reports the deleted node as partial data with NOT_FOUND, which github-script throws.
+  const partial = relayedMention()
+  partial.args.github.graphql = async (_, variables) => {
+    throw Object.assign(new Error('NOT_FOUND'), { errors: [{ type: 'NOT_FOUND', path: ['node'] }],
+      data: variables.id ? { node: null } : { repository: { discussion: partial.discussion }, node: null } })
+  }
+  await authorize(partial.args)
+  assert.equal(partial.output.authorized, 'true'); assert.equal(partial.output.task, partial.source.body)
   // Deleting the relayed source does not withdraw it: the verified relay run names its sender and target.
   for (const isPost of [false, true]) {
     const gone = relayedMention(undefined, isPost)
