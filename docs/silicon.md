@@ -147,10 +147,11 @@ an open Discussion. Admission resolves manual URLs, comment IDs and relayed
 comment IDs to the Discussion number, so they share that Discussion's queues.
 
 The [Claude relay](../.github/workflows/claude-discussion.yml) passes a source
-node ID through the run title. Only a successful first run from this repository’s
-default branch can supply an event. The launcher checks the original actor,
-unedited source and live thread before applying the same mention and ownership
-rules. A new comment without a mention can resume a Discussion owned by Claude.
+node ID through the run title and the event's own text as an artifact. Only a
+successful first run from this repository’s default branch can supply an event.
+Like every agent, Claude acts on the request as it was posted; a later edit changes
+nothing (RFC 3579 I1). The launcher checks the original actor and live thread before
+applying the same mention and ownership rules. A new comment without a mention can resume a Discussion owned by Claude.
 The shared authorizer retains the write or admin check for human Claude Discussion requests.
 We limit bot requests to verified peers. Reopening alone cannot establish the
 original author as the actor, so leave a new comment. Fork continuations remain

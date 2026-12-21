@@ -79,7 +79,8 @@ function assertAdmission(gate, launcher, slug) {
   assert.equal(gate.uses, './.github/workflows/silicon-admit.yml')
   assert.deepEqual(gate.with, { slug })
   assert.equal(gate.secrets, 'inherit')
-  assert.deepEqual(gate.permissions, { contents: 'read', discussions: 'read', issues: 'write', 'pull-requests': 'read' })
+  // actions: read downloads a relayed event's own source text (RFC 3579 I1).
+  assert.deepEqual(gate.permissions, { actions: 'read', contents: 'read', discussions: 'read', issues: 'write', 'pull-requests': 'read' })
   assert.equal(gate.concurrency, undefined)
   assert.equal(launcher.needs, 'admit')
   assert.equal(launcher.if, "needs.admit.outputs.authorized == 'true'")
@@ -293,6 +294,20 @@ test('Claude receives Discussion source IDs only through the unprivileged relay'
   assert.equal(job.environment, undefined)
   assert.match(job.if, /github.run_attempt == '1' && github.event.sender.login != 'claude\[bot\]'/)
   assert.match(job.if, /github.event_name == 'discussion_comment' \|\| contains\(github.event.discussion.body, '@claude'\)/)
+  // RFC 3579 I1: the relay hands over the event's own text, so the relayed agent acts on it as posted.
+  const [record, upload] = job.steps
+  assert.deepEqual(record.env, { NODE_ID: '${{ github.event.comment.node_id || github.event.discussion.node_id }}',
+    COMMENT_BODY: '${{ github.event.comment.body }}', POST_BODY: '${{ github.event.discussion.body }}' })
+  assert.ok(!record.run.includes('${{'), 'event text reaches the shell only through env')
+  assert.equal(upload.uses, 'actions/upload-artifact@v6')
+  assert.deepEqual(upload.with, { name: 'relay-source', path: '${{ runner.temp }}/relay-source.json', 'retention-days': 1, 'if-no-files-found': 'error' })
+  for (const steps of [load(read('action.yml')).runs.steps, load(read('../../workflows/silicon-admit.yml')).jobs.admit.steps]) {
+    const download = steps.find(step => step.uses === 'actions/download-artifact@v7')
+    assert.equal(download.if, "github.event_name == 'workflow_run'")
+    assert.deepEqual(download.with, { name: 'relay-source', 'run-id': '${{ github.event.workflow_run.id }}',
+      'github-token': '${{ github.token }}', path: '${{ runner.temp }}/relay-source' })
+    assert.ok(steps.indexOf(download) < steps.findIndex(step => step.id === 'context'))
+  }
   assert.equal(provider.on.discussion, undefined)
   assert.equal(provider.on.discussion_comment, undefined)
   assert.deepEqual(provider.on.workflow_run, { workflows: [relay.name], types: ['completed'] })

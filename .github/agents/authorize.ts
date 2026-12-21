@@ -49,30 +49,22 @@ async function resolveDiscussion({ github, context, core, env }, implicit: boole
   if (!app || sender.login === app.slug + '[bot]') return skip('Unsupported recipient or own activity.')
   if (implicit && !wakesOwner(sender)) return skip('Evidence only. This sender does not wake owners.')
   const result = await github.graphql(`
-    query($owner: String!, $repo: String!, $number: Int!, $source: ID!, $hasComment: Boolean!, $relay: Boolean!) {
+    query($owner: String!, $repo: String!, $number: Int!, $source: ID!, $hasComment: Boolean!) {
       repository(owner: $owner, name: $repo) {
         discussion(number: $number) {
           id number url closed locked
-          body @include(if: $relay) lastEditedAt @include(if: $relay)
           labels(first: 100) { nodes { id name } pageInfo { hasNextPage } }
         }
       }
       node(id: $source) @include(if: $hasComment) {
-        ... on DiscussionComment { id url discussion { id }
-          body @include(if: $relay) lastEditedAt @include(if: $relay) replyTo { id } }
+        ... on DiscussionComment { id url discussion { id } replyTo { id } }
       }
     }`, { ...context.repo, number: discussion.number,
-      source: comment?.node_id ?? discussion.node_id, hasComment: Boolean(comment), relay: Boolean(context.relay) })
+      source: comment?.node_id ?? discussion.node_id, hasComment: Boolean(comment) })
   const live = result.repository?.discussion
   if (!live || live.id !== discussion.node_id || live.number !== discussion.number) return skip('Target unavailable or changed.')
   if (!acceptsDiscussion(live, comment)) return skip('Locked, stale or unknown state.')
   if (comment && (result.node?.id !== comment.node_id || result.node.discussion?.id !== live.id)) return skip('Comment missing or moved.')
-  if (context.relay) {
-    const source = comment ? result.node : live
-    if (source.lastEditedAt !== null || source.body !== (comment ?? discussion).body) {
-      return skip('Stale relay source.')
-    }
-  }
   if (implicit) {
     if (live.labels?.pageInfo?.hasNextPage !== false) return skip('Incomplete ownership labels.')
     if (!ownerLabelId({ labels: live.labels.nodes }, 'silicon:' + app.slug)) return skip('Missing, different or ambiguous owner.')
@@ -139,8 +131,10 @@ async function supportsClaudeActor(github, repo, sender) {
   return ['admin', 'write'].includes(data.permission)
 }
 
-/** v1 supports workflow_run. Bind the upstream actor to the unedited source,
- * then apply the same writer, peer and mention checks as a native webhook. */
+/** v1 supports workflow_run. RFC 3579 I1 (rev. 8.6): every agent acts on a request as it was when the
+ * event fired. The relay therefore hands over the event's own source text, which the launcher downloads
+ * from that exact relay run; a later edit changes nothing. Bind the upstream actor to the live source
+ * author, then apply the same writer, peer and mention checks as a native webhook. */
 async function normalizeDiscussionRelay({ github, context, core, env }) {
   const { workflow_run: run, repository } = context.payload
   const sender = run?.actor
@@ -152,11 +146,14 @@ async function normalizeDiscussionRelay({ github, context, core, env }) {
       (!comment && run.event !== 'discussion') || !sender?.id || run.triggering_actor?.id !== sender.id ||
       run.triggering_actor.login !== sender.login || !sender.login || context.actor !== sender.login || env.GITHUB_TRIGGERING_ACTOR !== sender.login ||
       (sender.type === 'Bot' && (!comment || !peerMention(sender) || peerMention(sender) === '@claude'))) return
+  let relayed
+  try { relayed = JSON.parse(env.RELAY_SOURCE ?? '') } catch { return }
+  if (relayed?.node_id !== run.display_title || typeof relayed.body !== 'string') return
   const { node } = await github.graphql(`
     query($id: ID!) {
       node(id: $id) {
-        ... on Discussion { id number body author { ...Identity } }
-        ... on DiscussionComment { id body author { ...Identity } discussion { id number } }
+        ... on Discussion { id number author { ...Identity } }
+        ... on DiscussionComment { id author { ...Identity } discussion { id number } }
       }
     }
     fragment Identity on Actor {
@@ -165,10 +162,9 @@ async function normalizeDiscussionRelay({ github, context, core, env }) {
       ... on Bot { databaseId }
     }`, { id: run.display_title })
   if (!node || node.id !== run.display_title || Boolean(node.discussion) !== comment ||
-      node.author?.databaseId !== sender.id || node.author.__typename !== sender.type ||
-      typeof node.body !== 'string') return
+      node.author?.databaseId !== sender.id || node.author.__typename !== sender.type) return
   const target = node.discussion ?? node
-  const source = { node_id: node.id, body: node.body, user: sender }
+  const source = { node_id: node.id, body: relayed.body, user: sender }
   const payload = { action: 'created', sender, comment: comment ? source : undefined,
     discussion: { ...(!comment && source), number: target.number, node_id: target.id } }
   return authorize({ github, core, env, context: { repo: context.repo, sha: context.sha,

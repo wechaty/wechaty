@@ -31,7 +31,7 @@ jobs:
       name: silicon
       deployment: false
     # Claude's App token comes from the OIDC exchange inside its turn, so its admission uses this token.
-    permissions: { contents: read, discussions: read, issues: write, pull-requests: read }
+    permissions: { actions: read, contents: read, discussions: read, issues: write, pull-requests: read }
     outputs:
       authorized: ${{ steps.context.outputs.authorized }}
       number: ${{ steps.context.outputs.number }}
@@ -74,6 +74,15 @@ jobs:
           permission-discussions: read
           permission-issues: read
           permission-pull-requests: read
+      # A relayed event's text arrives as an artifact of the exact relay run (RFC 3579 I1).
+      - name: Read the relayed event source
+        if: github.event_name == 'workflow_run'
+        uses: actions/download-artifact@v7
+        with:
+          name: relay-source
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/relay-source
       - id: context
         uses: actions/github-script@v8
         env:
@@ -86,6 +95,9 @@ jobs:
         with:
           github-token: ${{ steps.token.outputs.token || github.token }}
           script: |
+            const { existsSync, readFileSync } = await import('node:fs')
+            const relayed = process.env.RUNNER_TEMP + '/relay-source/relay-source.json'
+            if (existsSync(relayed)) process.env.RELAY_SOURCE = readFileSync(relayed, 'utf8')
             const { pathToFileURL } = await import('node:url')
             const { authorize } = await import(pathToFileURL('.github/agents/authorize.ts').href)
             const { team, identity } = await import(pathToFileURL('.github/agents/registry.ts').href)

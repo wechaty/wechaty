@@ -34,6 +34,15 @@ inputs:
 runs:
   using: composite
   steps:
+    # A relayed event's text arrives as an artifact of the exact relay run (RFC 3579 I1).
+    - name: Read the relayed event source
+      if: github.event_name == 'workflow_run'
+      uses: actions/download-artifact@v7
+      with:
+        name: relay-source
+        run-id: ${{ github.event.workflow_run.id }}
+        github-token: ${{ github.token }}
+        path: ${{ runner.temp }}/relay-source
     - id: context
       uses: actions/github-script@v8
       env:
@@ -47,6 +56,9 @@ runs:
       with:
         script: |
           if (!['antigravity', 'muse', 'codex', 'claude'].includes(process.env.ENGINE)) throw new Error('Unsupported engine')
+          const { existsSync, readFileSync } = await import('node:fs')
+          const relayed = process.env.RUNNER_TEMP + '/relay-source/relay-source.json'
+          if (existsSync(relayed)) process.env.RELAY_SOURCE = readFileSync(relayed, 'utf8')
           const { pathToFileURL } = await import('node:url')
           const { authorize } = await import(pathToFileURL(`${process.env.ACTION_PATH}/../../agents/authorize.ts`).href)
           await authorize({ github, context, core, env: process.env })

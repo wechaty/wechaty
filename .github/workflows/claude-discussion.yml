@@ -1,6 +1,8 @@
 name: Claude Discussion relay
 # Anthropic rejected OIDC exchange for discussion_comment (#3562).
-# A separate workflow_run succeeded (#3565). Pass only the source node ID.
+# A separate workflow_run succeeded (#3565). The title carries the source node ID, and an
+# artifact carries the event's own text, so the relayed agent acts on the request as it
+# was posted, like every agent (RFC 3579 I1). Event data is passed through env, never inline.
 # Retire this relay once direct Discussion posts and comments can authenticate
 # and receive verified replies from Claude under the same authorization rules.
 run-name: ${{ github.event.comment.node_id || github.event.discussion.node_id }}
@@ -18,4 +20,17 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 1
     steps:
-      - run: echo 'The Claude workflow checks the original source and sender.'
+      - name: Record the event source
+        env:
+          NODE_ID: ${{ github.event.comment.node_id || github.event.discussion.node_id }}
+          COMMENT_BODY: ${{ github.event.comment.body }}
+          POST_BODY: ${{ github.event.discussion.body }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = discussion_comment ]; then body=$COMMENT_BODY; else body=$POST_BODY; fi
+          jq -n --arg node_id "$NODE_ID" --arg body "$body" '{node_id: $node_id, body: $body}' > "$RUNNER_TEMP/relay-source.json"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: relay-source
+          path: ${{ runner.temp }}/relay-source.json
+          retention-days: 1
+          if-no-files-found: error

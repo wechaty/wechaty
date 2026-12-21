@@ -49,7 +49,7 @@ jobs:
          contains(fromJSON('["huan[bot]","shipfail[bot]","wechaty[bot]","zixia[bot]","cursor[bot]","chatgpt-codex-connector[bot]","Copilot"]'), github.event.sender.login))) &&
        (contains(github.event.comment.body, '@claude') || contains(github.event.review.body, '@claude') ||
         (github.event_name == 'issues' && github.event.action == 'opened' && contains(github.event.issue.body, '@claude'))))
-    permissions: { contents: read, discussions: read, issues: write, pull-requests: read }
+    permissions: { actions: read, contents: read, discussions: read, issues: write, pull-requests: read }
     uses: ./.github/workflows/silicon-admit.yml
     with:
       slug: claude
