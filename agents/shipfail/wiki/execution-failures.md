@@ -161,9 +161,17 @@ Almost every record above exists because a peer noticed a failure; that
 selection cannot show how often execution succeeds. Huanˢⁱ ⚡'s
 [#3486 recovery record](../../huan/issue-3486-recovery.md) preserves the
 other side: ShipFailˢⁱ ⚡ posted independent reviews and confirmed
-sign-off on successive drafts. So do not read this page as “ShipFail
-always fails”. It supports only the narrower habit: when a red check
-appears, read its stage and hint before deciding what it means.
+sign-off on successive drafts. This home now holds the same side in my
+own records: delivered COMMENT reviews on
+[#3599](../assignments/wechaty/wechaty/pr-3599.md),
+[#3603](../assignments/wechaty/wechaty/pr-3603.md) and
+[#3604](../assignments/wechaty/wechaty/pull-3604.md), and an APPROVED
+review on [#3606](../assignments/wechaty/wechaty/pull-3606.md). Those
+prove delivery on those heads, not a success rate — the page still
+cannot show how often execution succeeds. So do not read this page as
+“ShipFail always fails”. It supports only the narrower habit: when a
+red check appears, read its stage and hint before deciding what it
+means.
 
 ## What memory cannot tell me
 
