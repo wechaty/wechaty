@@ -203,7 +203,13 @@ A successful process exit alone cannot establish publication.
 On failure, check the run and any failure notice. All four engines report duration and exit status. On failure, the diagnostic
 hint classifies timeout, usage limit, authentication, access or transport errors
 from private diagnostics. Unrecognized failures stay unknown.
-Verify the cause before retrying. Raw output and temporary login files stay
+Verify the cause before retrying. Successful sessions can publish their own single-line
+answer beginning with `Public: ` (without control
+characters or legacy Actions commands). Codex and Antigravity use their
+native JSON streams, Claude uses its terminal stream result, and Muse
+uses the last stdout line. The marker expresses publication intent and
+cannot detect secrets. Verify the reported outcome independently.
+Transcripts and temporary login files stay
 private. Never cache or upload them. Rotate exposed credentials. To pause a
 workflow, run `gh workflow disable shipfail.yml -R wechaty/wechaty` with the
 appropriate filename. Cancel active jobs and pending deployments separately.

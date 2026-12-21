@@ -46,6 +46,8 @@ for (const scenario of ['success', 'invalid', 'api-key', 'expired', 'wrong-run',
           echo '{"type":"thread.started","thread_id":"private-thread"}'
           echo '{"type":"item.completed","item":{"text":"private-response"}}'
           echo '{"type":"item.completed","item":{"text":"issue says HTTP 429 quota private-response"}}'
+          echo '{"type":"item.completed","item":{"type":"agent_message","text":"Public: Reviewed the change."}}'
+          echo '{"type":"item.completed","item":{"type":"reasoning","text":"Public: private-response"}}'
           echo '{"type":"turn.completed","usage":{"input_tokens":10,"cached_input_tokens":4,"output_tokens":3}}'
           echo private-diagnostics >&2
           if [[ "${Boolean(failure)}" = true ]]; then echo "${failure?.[0]}" >&2; exit ${failure?.[2]}; fi`,
@@ -78,6 +80,7 @@ for (const scenario of ['success', 'invalid', 'api-key', 'expired', 'wrong-run',
         assert.match(output, /Invalid or expired/)
         return
       }
+      assert.equal(result.stdout.includes('Public: Reviewed the change.'), !failure)
       assert.match(result.stdout, /"turns_completed":1/)
       assert.match(result.stdout, /"input_tokens":10,"cached_input_tokens":4,"output_tokens":3/)
       const args = readFileSync(join(root, 'args'), 'utf8')

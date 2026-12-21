@@ -44,7 +44,7 @@ test('failure notices use the same verified identity for credentials and attribu
   }
 })
 
-for (const scenario of ['ok', 'missing', 'denied', 'incomplete', 'empty']) {
+for (const scenario of ['ok', 'missing', 'denied', 'incomplete', 'empty', 'command', 'multiline', 'duplicate']) {
   test('Claude CLI ' + scenario, { skip: process.platform === 'win32' }, () => {
     const root = mkdtempSync(join(tmpdir(), 'silicon-claude-'))
     try {
@@ -71,7 +71,11 @@ case "$(cat "$root/scenario")" in
   denied) echo 'HTTP 401 private-error' >&2; exit 7 ;;
   incomplete) echo '{"type":"result","subtype":"error","is_error":true,"result":"private-text rate limit HTTP 429"}' ;;
   empty) exit 0 ;;
-  ok) echo '{"type":"result","subtype":"success","is_error":false,"result":"private-text"}' ;;
+  command) echo '{"type":"result","subtype":"success","is_error":false,"result":"Public: ##[warning]private-text"}' ;;
+  multiline) echo '{"type":"result","subtype":"success","is_error":false,"result":"Public: hello\\n::error::private-text"}' ;;
+  duplicate) echo '{"type":"result"}'; echo '{"type":"result","subtype":"success","is_error":false}' ;;
+  ok) echo '{"type":"assistant","message":"Public: private-text"}'
+      echo '{"type":"result","subtype":"success","is_error":false,"num_turns":3,"result":"Public: Reviewed the change."}' ;;
 esac
 `, { mode: 0o755 })
       const result = spawnSync('bash', [join(path, 'run.sh')], { timeout: 20000, encoding: 'utf8', env: {
@@ -85,15 +89,19 @@ esac
         TASK: 'literal $(false)', EXTRA_PROMPT: '', GITHUB_EVENT_NAME: 'workflow_dispatch',
       } })
       assert.ifError(result.error)
-      assert.equal(result.status, scenario === 'ok' ? 0 : scenario === 'denied' ? 7 : 1, result.stderr)
+      assert.equal(result.status, ['ok', 'command', 'multiline'].includes(scenario) ? 0 : scenario === 'denied' ? 7 : 1, result.stderr)
       assert.deepEqual(readdirSync(temp), [])
       assert.doesNotMatch(result.stdout + result.stderr, /private-/)
       if (scenario === 'denied') assert.match(result.stderr, /authentication/)
       if (scenario === 'incomplete') assert.match(result.stderr, /diagnostic hint: unknown/)
+      assert.equal(result.stdout.includes('Public: '), scenario === 'ok')
       if (scenario !== 'ok') return
+      assert.match(result.stdout, /^Public: Reviewed the change\.$/m)
+      assert.match(result.stdout, /"num_turns":3/)
       const args = readFileSync(join(root, 'args'), 'utf8')
       assert.match(args, /--append-system-prompt-file\n/)
       assert.ok(args.includes(policy))
+      assert.match(args, /--verbose\n--output-format\nstream-json/)
       assert.match(args, /--strict-mcp-config/)
       assert.match(args, /--dangerously-skip-permissions/)
       assert.doesNotMatch(args, /private-|--model|--effort|literal/)

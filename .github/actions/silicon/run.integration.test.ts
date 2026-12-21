@@ -28,7 +28,7 @@ for (const failure of ['', 'agent', 'auth', 'quota', 'structured', 'timeout']) {
         if [ "$1" = mcp ]; then exit 0; fi
         printf '%s\\n' "$@" > "$root/arguments"
         mkdir -p "$HOME/.gemini"; printf private > "$HOME/.gemini/private"
-        printf '%s\\n' '{"event":"init","init":{"tools":["test"],"permission_mode":"always-proceed","secret":"sensitive-session-output"}}' '{"event":"result","result":{"status":"SUCCESS","duration_seconds":1,"num_turns":1,"response":"sensitive-session-output"}}'
+        printf '%s\\n' '{"event":"init","init":{"tools":["test"],"permission_mode":"always-proceed","secret":"sensitive-session-output"}}' '{"event":"result","result":{"status":"SUCCESS","duration_seconds":1,"num_turns":1,"response":"Public: Reviewed the change.","extra":"sensitive-session-output"}}'
         case "$(cat "$root/failure")" in
           agent) echo '{"event":"message","text":"HTTP 429"}'; exit 7 ;;
           quota) echo 'HTTP 429 sensitive-session-output' >&2; exit 7 ;;
@@ -65,6 +65,7 @@ for (const failure of ['', 'agent', 'auth', 'quota', 'structured', 'timeout']) {
           const hint = failure === 'structured' ? 'authentication' : failure === 'quota' ? 'usage-limit' : failure === 'timeout' ? 'timeout-or-kill' : 'unknown'
           assert.ok(result.stderr.includes('diagnostic hint: ' + hint))
         }
+        assert.equal(result.stdout.includes('Public: Reviewed the change.'), !failure)
         assert.match(result.stdout, /Antigravity execution duration/)
         const args = readFileSync(join(root, 'arguments'), 'utf8')
         assert.match(args, /--dangerously-skip-permissions/)

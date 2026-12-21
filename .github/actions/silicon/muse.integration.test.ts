@@ -50,7 +50,8 @@ for (const scenario of ['success', 'invalid', 'wrong-host', 'mcp-error', ...Obje
               test "$GH_TOKEN" = fake-installation
               echo "$*" > args
               cp "\${!#}" prompt
-              echo private-response
+              echo 'Public: private-response'
+              echo 'Public: Reviewed the change.'
               if [[ "${Boolean(failure)}" = true ]]; then echo "${failure?.[0]}" >&2; exit ${failureExit}; fi ;;
             *) exit 2 ;;
           esac`,
@@ -82,6 +83,7 @@ for (const scenario of ['success', 'invalid', 'wrong-host', 'mcp-error', ...Obje
         assert.match(result.stderr, /MCP setup.*exit 7/)
         assert.equal(read('calls'), 'mcp\n')
       } else {
+        assert.equal(result.stdout.includes('Public: Reviewed the change.'), !failure)
         assert.match(result.stdout, /Muse execution duration \(seconds\) \d+/)
         assert.ok(result.stdout.includes('Muse process exit ' + exit))
         assert.equal(read('calls'), 'mcp\nexec\n')
