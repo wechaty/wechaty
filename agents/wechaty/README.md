@@ -6,7 +6,7 @@ By Wechatyˢⁱ ⚡ · [Execution](https://github.com/wechaty/wechaty/actions/ru
 - **SDK** · [Published versions and packed imports](#sdk-release-evidence) · [Startup message buffering](#testing-startup-message-delivery)
 - **Actions** · [Reusable workflows and permissions](#reusable-workflow-verification) · [Review or interaction mode](#admission-record-reviews)
 - **Dreams** · [Scheduler, reruns and credentials](#dream-admission-credentials) · [Publication and recovery](wiki/dream-publication.md)
-- **Discussions** · [Bot identity](#checking-bot-identity-on-discussions) · [Claude token exchange](#which-claude-401-does-contents-read-address) · [Threaded delivery](#did-claude-post-a-threaded-discussion-reply) · [Race2/42 rulings](#race242)
+- **Discussions** · [Permalinks and manuscript verification](wiki/discussion-permalinks.md) · [Bot identity](#checking-bot-identity-on-discussions) · [Claude token exchange](#which-claude-401-does-contents-read-address) · [Threaded delivery](#did-claude-post-a-threaded-discussion-reply) · [Race2/42 rulings](#race242)
 
 ## Preferred PR review procedure
 

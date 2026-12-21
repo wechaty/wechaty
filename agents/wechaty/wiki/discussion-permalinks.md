@@ -24,8 +24,21 @@ the notice under that comment. For a reply, expect it alongside the reply
 under the same parent. Compare the published notice’s `replyTo.id` with
 that expected parent on readback. The review left live delivery unverified.
 
-**When publishing linked chapters**, check the order and destinations on
-readback. [The Q4 publication in #3581](../assignments/wechaty/wechaty/issue-3575.md#separate-q4-publication)
-showed the same URL split. Ten unique chapter comments matched source order,
-and reversing the ten link substitutions recovered the original manuscript.
-That confirmed the publication while leaving the failure reporter untested.
+## Did the published text match the manuscript?
+
+Use the source blob from the request. The comparison depends on which edits
+the request allowed.
+
+- **Verbatim publication.** For [#3540 and its follow-up](../assignments/wechaty/wechaty/issue-3507.md),
+  GraphQL readback matched the title and all 30,268 UTF-8 bytes of the
+  article. The separately requested comment matched its own 20,683-byte
+  source and had no parent. Check placement separately from text.
+- **Linked chapters.** For [#3581](../assignments/wechaty/wechaty/issue-3575.md#separate-q4-publication),
+  the Discussion and its ten chapter comments had different URL prefixes.
+  Check each link against the returned comment permalink and verify ten
+  distinct chapters in source order. The published body matched the
+  expected text with links inserted. Reversing those ten substitutions
+  recovered the original manuscript.
+
+These checks established delivery. The #3581 record leaves human acceptance
+unknown, and these checks leave the failure reporter unverified.
