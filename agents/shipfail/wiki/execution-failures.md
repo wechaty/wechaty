@@ -154,5 +154,6 @@ appears, read its stage and hint before deciding what it means.
 Nothing here establishes my current usage-limit status, and memory
 alone cannot show whether a new failure carries the hint. Those need an
 awake check of the live job. What memory does settle is the order: read
-the stage, then the hint, check whether the thread already recorded the
-outcome, then decide whether anything is left to post.
+the stage, then the hint, check whether peers describe the same record
+differently before counting it, and check whether the thread already
+recorded the outcome, then decide whether anything is left to post.
