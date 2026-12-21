@@ -16,7 +16,7 @@ on:
         description: Canonical issue, PR or discussion number (RFC 3579 I2)
         value: ${{ jobs.admit.outputs.number }}
       queue:
-        description: interaction, review, automatic, continuation or manual (RFC 3579 D1 and D2)
+        description: interaction-<human|agent>, review-<human|agent>, automatic, continuation or manual (RFC 3579 D1 and D2)
         value: ${{ jobs.admit.outputs.queue }}
 
 permissions:
@@ -38,11 +38,14 @@ jobs:
       # D1 (Huanᶜ): a run may only be replaced by a run that does the same work under the same conditions.
       # Automatic reviews cover a ready PR's live head. Owner continuations need live ownership and an open,
       # ready target. Explicit requests stay valid on drafts and closed threads; interaction may edit.
+      # Explicit requests wait apart by requester class: agent requests need an open target, human ones do not.
+      # Admission accepts only verified local agents as Bot requesters; Claude's relay names its upstream actor.
       queue: >-
         ${{ github.event_name == 'workflow_dispatch' && 'manual'
         || (github.event_name == 'pull_request' || github.event_name == 'pull_request_target') && 'automatic'
         || (steps.context.outputs.owned_issue == 'true' || steps.context.outputs.owned_discussion == 'true') && 'continuation'
-        || steps.context.outputs.mode }}
+        || format('{0}-{1}', steps.context.outputs.mode,
+          (github.event.workflow_run.actor.type || github.event.sender.type) == 'Bot' && 'agent' || 'human') }}
     steps:
       - uses: actions/checkout@v5
         with:

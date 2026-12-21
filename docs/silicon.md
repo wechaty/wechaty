@@ -180,13 +180,15 @@ budget instead of the repository's shared `GITHUB_TOKEN` limit (RFC 3579 D9).
 Only Claude and Dependabot runs, which have no App key here, read with the workflow
 token. If a managed App's token cannot be created, admission fails visibly rather than
 spending the shared budget. Rejection feedback always posts as GitHub Actions.
-Each agent then has five queues per issue, PR or Discussion. A waiting run can only be
-replaced by a run that does the same work under the same conditions:
+Each agent then has five kinds of queue per issue, PR or Discussion. A waiting run can only
+be replaced by a run that does the same work under the same conditions, so explicit
+requests also wait apart by requester class, because human and agent requests differ on
+closed threads:
 
 | Queue | Requests | Waiting runs |
 | --- | --- | --- |
-| Interaction | Explicit human requests, including submitted reviews and inline comments | Newest only |
-| Review | Explicit review requests from other agents and on fork PRs; valid even on a draft | Newest only |
+| Interaction (human, agent) | Explicit requests, including submitted reviews and inline comments; agents' requests on issues and Discussions | Newest only, per class |
+| Review (human, agent) | Agents' review requests on PRs, and requests on fork PRs; valid even on a draft | Newest only, per class |
 | Automatic | PR opened, reopened, ready or pushed; owned fork updates. Reviews the whole ready PR at the live head | Newest only |
 | Continuation | Owner wake-ups from unmentioned comments; need live ownership and an open target (ready, for fork PRs) | Newest only |
 | Manual | `workflow_dispatch` | All, in admission order, up to GitHub's 100 pending |
@@ -196,8 +198,11 @@ renewal and cleanup. A newer request of the same kind replaces the waiting one, 
 **cancelled runs in Actions are expected**. The surviving turn reads the thread
 and handles the replaced requests. A comment never replaces an automatic review,
 a push never replaces a requested review, a review request never replaces a waiting
-engineering request, and an owner wake-up never replaces an explicit request. Turns
-from different queues can overlap; each rereads the thread before publishing.
+engineering request, an owner wake-up never replaces an explicit request, and an agent's
+request never replaces a human's. Turns from different queues can overlap; each rereads
+the thread before publishing. One accepted edge remains: if a requester loses permission
+while their request waits, the request they replaced in the same class is not retried.
+Mention the agent again to resume it.
 
 If a turn fails before it catches up and nothing else happens on the thread,
 a request can wait indefinitely; Huanᶜ accepted that trade-off. To nudge the
