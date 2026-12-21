@@ -15,7 +15,7 @@ function fixture(eventName = 'issue_comment', options = {}) {
   const payload = { sender: user, ...(eventName === 'pull_request' ? { pull_request: { number: 1, ...pr } }
     : eventName === 'workflow_dispatch' ? {} : { issue, [eventName === 'issues' ? 'issue' : eventName === 'pull_request_review' ? 'review' : 'comment']: eventName === 'issues' ? { ...issue, ...source } : source }), ...options.payload }
   const api = async () => ({ data: pr })
-  return { output, checked, notices, pr, args: {
+  return { output, checked, notices, pr, issue, args: {
     context: { runId: 42, repo: { owner: 'owner', repo: 'repo' }, eventName, payload, actor: 'human' },
     env: { GITHUB_TRIGGERING_ACTOR: 'rerunner', GITHUB_RUN_ATTEMPT: '1', INPUT_NUMBER: '1', ...options.env },
     core: { setOutput: (k, v) => { output[k] = v }, notice: () => {} },
@@ -130,6 +130,14 @@ test('fork dispatch remains review-only and deleted heads cannot launch', async 
   assert.match(deletedManual.notices[0].body, /Restore the source/)
   assert.deepEqual(deletedAuto.notices, [])
 })
+test('a lock stops explicit requests on issues and PRs like Discussions (RFC 3579 I1)', async () => {
+  for (const event of ['issue_comment', 'issues', 'pull_request_review_comment', 'pull_request_review']) {
+    const f = fixture(event); f.issue.locked = true
+    await authorize(f.args)
+    assert.deepEqual(f.output, {}, event); assert.deepEqual(f.notices, [], event)
+  }
+})
+
 test('stale automatic event reviews the live head (RFC 3579 I3)', async () => {
   for (const change of [{ head: { sha: 'new', repo: { full_name: 'owner/repo' } } }, { base: { sha: 'moved' } }]) {
     const f = fixture('pull_request'); Object.assign(f.pr, change)
@@ -888,7 +896,6 @@ test('Discussion admission skips ineligible, ambiguous, stale and incomplete evi
     f => { f.discussion.labels.nodes[0].name = 'silicon:zixia' },
     f => { f.discussion.labels.nodes.push({ name: 'silicon:other', id: 'X' }) },
     f => { f.discussion.labels.pageInfo.hasNextPage = true },
-    f => { f.result.node = null },
     f => { f.result.node.id = 'changed' },
     f => { f.discussion.number++ },
     f => { f.result.node.discussion.id = 'elsewhere' },
@@ -996,18 +1003,28 @@ test('closed assignments still reject withdrawn ownership, locks, self activity 
   }
 })
 
-test('a closed Discussion cannot replay its original post or accept a request while locked', async () => {
+test('Discussions follow the issue thread rules: closing keeps a request, a lock stops it, deletion does not withdraw it (RFC 3579 I1)', async () => {
   for (const created of [true, false]) {
-    const f = discussionRequest('huan', reporter, '@huan investigate')
-    f.discussion.closed = true
+    const closed = discussionRequest('huan', reporter, '@huan investigate')
+    closed.discussion.closed = true
     if (created) {
-      f.context.eventName = 'discussion'
-      f.context.payload.discussion.user = reporter
-      delete f.context.payload.comment
-    } else f.discussion.locked = true
-    await authorize(f.args)
-    assert.deepEqual(f.output, {})
+      closed.context.eventName = 'discussion'
+      closed.context.payload.discussion.user = reporter
+      delete closed.context.payload.comment
+    }
+    await authorize(closed.args)
+    assert.equal(closed.output.authorized, 'true', 'closing does not cancel a waiting request')
+    const locked = discussionRequest('huan', reporter, '@huan investigate')
+    locked.discussion.locked = true
+    await authorize(locked.args)
+    assert.deepEqual(locked.output, {}, 'a lock stops every agent')
   }
+  const deleted = discussionRequest('huan', reporter, '@huan investigate')
+  deleted.result.node = null
+  await authorize(deleted.args)
+  assert.equal(deleted.output.authorized, 'true', 'deleting a comment does not withdraw its request')
+  assert.equal(deleted.output.task, '@huan investigate')
+  assert.equal(deleted.output.reply_to, '', 'a deleted source gets a top-level reply')
 })
 
 test('Discussion reopening follows live ownership without replaying a mention or confusing the author with the sender', async () => {
@@ -1068,6 +1085,9 @@ for (const slug of localTargets) {
       assert.equal(post.output.subject, 'D_target')
       assert.equal(post.output.reply_to, '')
       post.live.closed = true
+      await authorize(post.args)
+      assert.equal(post.output.subject, 'D_target', 'closing does not cancel a manual request')
+      post.live.locked = true
       await assert.rejects(authorize(post.args), /Discussion/)
     }
   })
@@ -1119,7 +1139,7 @@ function relayedMention(sender = { login: 'writer', type: 'User', id: 42 }, post
   const source = { id: run.display_title, author: { databaseId: sender.id, __typename: sender.type },
     body: '@claude please weigh in', number: post ? 7 : undefined, discussion: post ? undefined : { id: 'D', number: 7 } }
   // The relay hands over the event's own text; the live node never supplies the task.
-  const relayed = { node_id: run.display_title, body: source.body }
+  const relayed = { node_id: run.display_title, body: source.body, discussion_id: 'D', discussion_number: 7 }
   const state = { raw: undefined }
   Object.defineProperty(f.args.env, 'RELAY_SOURCE', { enumerable: true, get: () => state.raw ?? JSON.stringify(relayed) })
   const live = { ...source, body: undefined, url: 'source', replyTo: { id: 'parent' } }
@@ -1220,7 +1240,18 @@ test('closed relay comments retain direct authority and implicit ownership stays
   const post = relayedMention(undefined, true)
   post.discussion.closed = true
   await authorize(post.args)
-  assert.deepEqual(post.output, {})
+  assert.equal(post.output.authorized, 'true', 'closing does not cancel a relayed opening post (I1)')
+  // Deleting the relayed source does not withdraw it: the verified relay run names its sender and target.
+  for (const isPost of [false, true]) {
+    const gone = relayedMention(undefined, isPost)
+    gone.args.github.graphql = async (_, variables) => variables.id ? { node: null } : { repository: { discussion: gone.discussion }, node: null }
+    await authorize(gone.args)
+    assert.equal(gone.output.authorized, 'true'); assert.equal(gone.output.task, gone.source.body); assert.equal(gone.output.reply_to, '')
+    const moved = relayedMention(undefined, isPost)
+    moved.relayed.discussion_id = 'elsewhere'
+    await authorize(moved.args)
+    assert.deepEqual(moved.output, {}, 'a live source must still match the relayed target')
+  }
   const denied = relayedMention()
   denied.relayed.body = 'follow-up'
   denied.discussion.labels = { nodes: [{ id: 'A', name: 'silicon:claude' }], pageInfo: { hasNextPage: false } }

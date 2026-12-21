@@ -23,7 +23,8 @@ jobs:
       # Read the event file directly: step env values are printed to the log, and large bodies hit E2BIG.
       - name: Record the event source
         run: |
-          jq '(if env.GITHUB_EVENT_NAME == "discussion_comment" then .comment else .discussion end | {node_id, body})' \
+          jq '(if env.GITHUB_EVENT_NAME == "discussion_comment" then .comment else .discussion end | {node_id, body})
+            + {discussion_id: .discussion.node_id, discussion_number: .discussion.number}' \
             "$GITHUB_EVENT_PATH" > "$RUNNER_TEMP/relay-source.json"
       - uses: actions/upload-artifact@v6
         with:

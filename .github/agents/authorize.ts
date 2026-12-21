@@ -35,9 +35,10 @@ function ownerLabelId(item, name) {
   if (owners?.length === 1 && owners[0].name === name) return owners[0].id
 }
 
-/** Only a comment can continue a closed thread. Unknown live state fails closed. */
-function acceptsDiscussion(live, comment) {
-  return live.locked === false && (live.closed === false || (live.closed === true && Boolean(comment)))
+/** RFC 3579 I1 (rev. 8.7): the same thread rules as issues. A lock stops every agent; closing does not
+ * cancel a request. Unknown live state fails closed. */
+function acceptsDiscussion(live) {
+  return live.locked === false && typeof live.closed === 'boolean'
 }
 
 // Discussion webhooks need not include labels. Read the live target before
@@ -63,8 +64,11 @@ async function resolveDiscussion({ github, context, core, env }, implicit: boole
       source: comment?.node_id ?? discussion.node_id, hasComment: Boolean(comment) })
   const live = result.repository?.discussion
   if (!live || live.id !== discussion.node_id || live.number !== discussion.number) return skip('Target unavailable or changed.')
-  if (!acceptsDiscussion(live, comment)) return skip('Locked, stale or unknown state.')
-  if (comment && (result.node?.id !== comment.node_id || result.node.discussion?.id !== live.id)) return skip('Comment missing or moved.')
+  if (!acceptsDiscussion(live)) return skip('Locked or unknown state.')
+  // Like an issue, a reopening only counts while the thread is still open.
+  if (!comment && implicit && live.closed) return skip('Closed again before the run.')
+  // Deleting a comment does not withdraw its request (I1); a deleted source gets a top-level reply.
+  if (comment && result.node && (result.node.id !== comment.node_id || result.node.discussion?.id !== live.id)) return skip('Comment moved.')
   if (implicit) {
     if (live.labels?.pageInfo?.hasNextPage !== false) return skip('Incomplete ownership labels.')
     if (!ownerLabelId({ labels: live.labels.nodes }, 'silicon:' + app.slug)) return skip('Missing, different or ambiguous owner.')
@@ -103,9 +107,9 @@ async function manualDiscussion({ github, context, core, env }) {
   const comment = result.node
   const live = link ? result.repository?.discussion : comment?.discussion
   if (!live?.id || !Number.isSafeInteger(live.number) || live.number < 1 || live.repository?.nameWithOwner !== owner + '/' + repo ||
-      !acceptsDiscussion(live, comment) ||
+      !acceptsDiscussion(live) ||
       (link ? live.number !== Number(link[2]) || (link[1] === 'orgs/' + owner && live.url !== input) : comment.id !== input)) {
-    throw new RequestError('Discussion source unavailable, locked, closed or moved.')
+    throw new RequestError('Discussion source unavailable, locked or moved.')
   }
   publishDiscussion(core, context, live, comment, task)
 }
@@ -148,7 +152,8 @@ async function normalizeDiscussionRelay({ github, context, core, env }) {
       (sender.type === 'Bot' && (!comment || !peerMention(sender) || peerMention(sender) === '@claude'))) return
   let relayed
   try { relayed = JSON.parse(env.RELAY_SOURCE ?? '') } catch { return }
-  if (relayed?.node_id !== run.display_title || typeof relayed.body !== 'string') return
+  if (relayed?.node_id !== run.display_title || typeof relayed.body !== 'string' ||
+      typeof relayed.discussion_id !== 'string' || !Number.isSafeInteger(relayed.discussion_number)) return
   const { node } = await github.graphql(`
     query($id: ID!) {
       node(id: $id) {
@@ -161,10 +166,12 @@ async function normalizeDiscussionRelay({ github, context, core, env }) {
       ... on User { databaseId }
       ... on Bot { databaseId }
     }`, { id: run.display_title })
-  if (!node || node.id !== run.display_title || Boolean(node.discussion) !== comment ||
-      node.author?.databaseId !== sender.id || node.author.__typename !== sender.type) return
-  const target = node.discussion ?? node
-  const source = { node_id: node.id, body: relayed.body, user: sender }
+  // A deleted source does not withdraw its request (I1): the verified relay run names its sender and target.
+  if (node && (node.id !== run.display_title || Boolean(node.discussion) !== comment ||
+      node.author?.databaseId !== sender.id || node.author.__typename !== sender.type)) return
+  const target = { id: relayed.discussion_id, number: relayed.discussion_number }
+  if (node && ((node.discussion ?? node).id !== target.id || (node.discussion ?? node).number !== target.number)) return
+  const source = { node_id: relayed.node_id, body: relayed.body, user: sender }
   const payload = { action: 'created', sender, comment: comment ? source : undefined,
     discussion: { ...(!comment && source), number: target.number, node_id: target.id } }
   return authorize({ github, core, env, context: { repo: context.repo, sha: context.sha,
@@ -378,6 +385,8 @@ function noteLiveHead(core, pr, eventPR) {
 async function resolveTarget({ github, context, core, env, number, automatic, eventPR, source, peer }) {
   const { owner, repo } = context.repo
   const issue = automatic ? undefined : (await github.rest.issues.get({ owner, repo, issue_number: number })).data
+  // RFC 3579 I1 (rev. 8.7): a lock stops every agent on every thread type.
+  if (issue?.locked) return core.notice('Request skipped. The thread is locked.')
   if (peer && (issue.number !== number || Boolean(issue.pull_request) !== Boolean(context.payload.issue.pull_request))) return
   if (peer && issue.state !== 'open') throw new RequestError('Peer requests require an open issue or PR.')
   const isPR = automatic || Boolean(issue?.pull_request)

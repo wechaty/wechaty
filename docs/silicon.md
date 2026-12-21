@@ -113,7 +113,10 @@ Conflicting `silicon:*` labels suspend implicit continuation. Only humans and
 local agents wake an owner. Other bots, including CI, GitHub Actions notices and
 external review Apps, never wake an owner: their comments stay evidence for the
 next run (RFC 3579 I1). The owner’s own activity never wakes it. Fork pushes use revision checks.
-Authorized mentions also work in new comments on closed, unlocked Discussions.
+Issues, PRs and Discussions follow the same thread rules (RFC 3579 I1). Closing a
+thread does not cancel a waiting request, and deleting a comment does not withdraw
+it: the agent acts on the request as posted and rereads the thread first. A lock
+stops every agent, for explicit requests and owner wake-ups alike.
 The workflows also subscribe to the [Discussion reopening webhook](https://docs.github.com/en/webhooks/webhook-events-and-payloads#discussion).
 If delivered, only the live owner resumes. The original post is never replayed.
 [Actions](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#discussion)
@@ -142,8 +145,7 @@ For a manual interaction with any of the five local agents on the
 default branch, enter the repository or organization Discussion URL in
 `number`, or use a Discussion comment's GraphQL node ID to target its thread.
 Provide an explicit task. A linked comment supplies context only. All targets must be
-unlocked. A comment ID also works on a closed Discussion. A post URL requires
-an open Discussion. Admission resolves manual URLs, comment IDs and relayed
+unlocked, and may be closed. Admission resolves manual URLs, comment IDs and relayed
 comment IDs to the Discussion number, so they share that Discussion's queues.
 
 The [Claude relay](../.github/workflows/claude-discussion.yml) passes a source
@@ -208,7 +210,7 @@ Mention the agent again to resume it.
 If a turn fails before it catches up and nothing else happens on the thread,
 a request can wait indefinitely; Huanᶜ accepted that trade-off. To nudge the
 agent, leave a new comment that mentions it. To withdraw a request, say so on
-the original thread.
+the original thread; deleting the comment does not withdraw it.
 
 ### Recovering unfinished work
 
