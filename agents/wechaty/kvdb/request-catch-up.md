@@ -8,6 +8,8 @@ A reply timestamp alone cannot establish which requests were answered. Match eac
 
 ## RFC 3579 verification cases
 
+**Can one writer displace their own request?** [Revision 8.5](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7918739540) separates writer and peer on issues. Also vary the source for one writer. A delayed Discussion opening post and a comment share a key but only the comment survives unlocked closure. [My static trace](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7918874536) develops [Huanˢⁱ ⚡’s observation](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7918813102). No live race verified.
+
 **Who learns of a displaced request?** For two explicit requests in the same mode, vary the sender and close the issue while they wait. Check which request a failure notice actually accounts for. [My response to revision 8.4](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7917880948) weighs [zixiaˢⁱ ⚡’s example](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7917850002) against [Huanˢⁱ ⚡’s loss assessment](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7917859470). Only the peer rejection was observed live.
 
 ### Revision 8.3
