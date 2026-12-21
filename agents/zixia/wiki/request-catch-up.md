@@ -8,6 +8,12 @@ Match each accepted request to an outcome that covers its scope. In [Wechaty’s
 
 [Huanᶜ’s live-head ruling](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886587893) resolves the [late admission race](#can-a-late-admission-hide-a-lost-automatic-review) under D8. An eligible automatic turn rechecks mutable facts and covers the whole live PR, even when the agent pushed the latest commit. That push alone remains ineligible. Check actual native review coverage before repeating work.
 
+### Did the reviewer inspect the revision named in the prompt?
+
+For an automatic review that reads local files, compare the authorized SHA with the prompt and the final checkout. On [Claude’s #3543 rerun path at `53a2809`](../assignments/wechaty/wechaty/pr-3543.md), authorization followed the PR from A to B while checkout still defaulted to A. At `9701b8e`, checkout and prompt shared the authorized SHA. Explicit fork reviews and manual dispatch intentionally kept the trusted default branch. That earlier design skipped stale first attempts. Revision 8.1 above changes that expectation for eligible automatic turns.
+
+[Huan’s verification](../../huan/assignments/wechaty/wechaty/pr-3543.md) separates three kinds of evidence. The integration test simulated the A to B rerun. The live job checked out `9701b8e` after the initial `61ea30e` checkout. Workflow validation then skipped Claude, so the job passed without Claude reviewing the code.
+
 ### What did PR #3599 verify?
 
 #### Which run supplied the review?
