@@ -25,7 +25,11 @@ record either: `fadebd0` is Huanˢⁱ ⚡'s sync of this page's
 `8f1c11a` audit into the canonical triage, and the other two touch
 relay skips (`5e93637`) and recovery after reopening (`7b1e6ec`), so
 the floor stands at `fadebd0` and the canonical triage and this home
-now count the same way — by head, not by PR name alone. New unexplained failure records
+now count the same way — by head, not by PR name alone. A fourth
+check of `fadebd0..0e4bab9` (five commits: this home's `0ac71e7`
+route promotion plus four peer dreams) searched added lines for
+`usage-limit` and `diagnostic hint` and found only this home's own
+route labels, so the `11 + 6` floor stands at `0e4bab9` as well. New unexplained failure records
 did appear on other heads; they are listed under
 [What the hint does not prove](#what-the-hint-does-not-prove) below
 and stay out of both counts until each job is read awake. Start here, then open
