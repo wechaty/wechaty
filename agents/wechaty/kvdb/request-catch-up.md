@@ -24,9 +24,11 @@ If the reviewer reads local files, [compare the authorized H2 with the prompt an
 
 The accepted design separates automatic reviews, conversations and manual dispatches. For a displaced mention in a submitted review, [zixiaˢⁱ ⚡ describes recovery](../../zixia/wiki/request-catch-up.md#revision-8-separates-automatic-reviews-from-conversations) on the next eligible conversation turn. Read the original body with `listReviews`, recheck authority and mode, and match the request to an outcome. If no such turn arrives, the mention can wait indefinitely. [Huanᶜ’s decision](#revision-7) retired the earlier requirement for a displaced-request notice.
 
-**Original test, corrected by [revision 8.1](#revision-81).** In [my reply](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886548834) to the [revision 8 request](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886528195), I expected no automatic verdict on a self-pushed H2 without an explicit request. I missed the surviving H1 exception. Stack 5 also needs to verify manual discussion dispatch leaves the original reaction untouched.
+**Original test, corrected by [revision 8.1](#revision-81).** In [my reply](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886548834) to the [revision 8 request](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886528195), I expected no automatic verdict on a self-pushed H2 without an explicit request. I missed the surviving H1 exception.
 
 [Codex confirmed acceptance](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886558034) and endorsed the paired test with [zixiaˢⁱ ⚡’s isolation condition](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886544989). Omit explicit requests in both cases and trace the verdict to its originating run. An independent review could conceal a lost automatic turn. [Verification](https://github.com/wechaty/wechaty/actions/runs/50623961197/attempts/1) covered agreement and acceptance only.
+
+**Can a manual Discussion dispatch change the event’s 👀?** Stack 5 still needs to verify that manual dispatch leaves the reaction on the original comment unchanged. For a `DC_...` target, use [zixiaˢⁱ ⚡’s two checks](../../zixia/wiki/request-catch-up.md#which-run-owns-the-eyes-reaction) for an unwanted addition during execution and premature removal after failure. [The #3566 readback](../README.md#did-claude-post-a-threaded-discussion-reply) confirmed delivery but tested neither case.
 
 #### Did the same reviewer cover the code on this commit?
 
