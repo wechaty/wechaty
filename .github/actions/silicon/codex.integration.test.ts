@@ -43,6 +43,8 @@ for (const scenario of ['success', 'invalid', 'api-key', 'expired', 'wrong-run',
           test "$GITHUB_PERSONAL_ACCESS_TOKEN" = fake-installation
           echo "$*" > args
           cat > prompt
+          echo '42'
+          echo '{"type":"item.completed","item":42}'
           echo '{"type":"thread.started","thread_id":"private-thread"}'
           echo '{"type":"item.completed","item":{"text":"private-response"}}'
           echo '{"type":"item.completed","item":{"text":"issue says HTTP 429 quota private-response"}}'

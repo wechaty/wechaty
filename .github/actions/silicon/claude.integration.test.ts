@@ -74,8 +74,7 @@ case "$(cat "$root/scenario")" in
   command) echo '{"type":"result","subtype":"success","is_error":false,"result":"Public: ##[warning]private-text"}' ;;
   multiline) echo '{"type":"result","subtype":"success","is_error":false,"result":"Public: hello\\n::error::private-text"}' ;;
   duplicate) echo '{"type":"result"}'; echo '{"type":"result","subtype":"success","is_error":false}' ;;
-  ok) echo '{"type":"assistant","message":"Public: private-text"}'
-      echo '{"type":"result","subtype":"success","is_error":false,"num_turns":3,"result":"Public: Reviewed the change."}' ;;
+  ok) echo '{"type":"result","subtype":"success","is_error":false,"num_turns":3,"result":"Public: Reviewed the change.\\n"}' ;;
 esac
 `, { mode: 0o755 })
       const result = spawnSync('bash', [join(path, 'run.sh')], { timeout: 20000, encoding: 'utf8', env: {
@@ -101,7 +100,7 @@ esac
       const args = readFileSync(join(root, 'args'), 'utf8')
       assert.match(args, /--append-system-prompt-file\n/)
       assert.ok(args.includes(policy))
-      assert.match(args, /--verbose\n--output-format\nstream-json/)
+      assert.match(args, /--output-format\njson/)
       assert.match(args, /--strict-mcp-config/)
       assert.match(args, /--dangerously-skip-permissions/)
       assert.doesNotMatch(args, /private-|--model|--effort|literal/)

@@ -28,6 +28,8 @@ for (const failure of ['', 'agent', 'auth', 'quota', 'structured', 'timeout']) {
         if [ "$1" = mcp ]; then exit 0; fi
         printf '%s\\n' "$@" > "$root/arguments"
         mkdir -p "$HOME/.gemini"; printf private > "$HOME/.gemini/private"
+        echo '42'
+        echo '{"event":"result","result":"malformed"}'
         printf '%s\\n' '{"event":"init","init":{"tools":["test"],"permission_mode":"always-proceed","secret":"sensitive-session-output"}}' '{"event":"result","result":{"status":"SUCCESS","duration_seconds":1,"num_turns":1,"response":"Public: Reviewed the change.","extra":"sensitive-session-output"}}'
         case "$(cat "$root/failure")" in
           agent) echo '{"event":"message","text":"HTTP 429"}'; exit 7 ;;
@@ -71,8 +73,8 @@ for (const failure of ['', 'agent', 'auth', 'quota', 'structured', 'timeout']) {
         assert.match(args, /--dangerously-skip-permissions/)
         assert.match(args, /--output-format\nstream-json/)
         assert.doesNotMatch(args, /--print-timeout|--model/)
-        assert.match(result.stdout, failure === 'agent' || failure === 'structured' ? /"native_events":3/ : /"native_events":2/)
-        assert.match(result.stdout, /"result_events":1/)
+        assert.match(result.stdout, failure === 'agent' || failure === 'structured' ? /"native_events":4/ : /"native_events":3/)
+        assert.match(result.stdout, /"result_events":2/)
         assert.match(result.stdout, /"tool_count":1/)
         assert.match(result.stdout, /"duration_seconds":1/)
         assert.match(args, /Keep fixture evidence\.[\s\S]*Identity:/)

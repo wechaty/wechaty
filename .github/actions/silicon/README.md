@@ -206,8 +206,8 @@ from private diagnostics. Unrecognized failures stay unknown.
 Verify the cause before retrying. Successful sessions can publish their own single-line
 answer beginning with `Public: ` (without control
 characters or legacy Actions commands). Codex and Antigravity use their
-native JSON streams, Claude uses its terminal stream result, and Muse
-uses the last stdout line. The marker expresses publication intent and
+native JSON streams, Claude uses its native JSON result, and Muse
+requires the whole stdout to be a single answer. One final LF or CRLF is fine. The marker expresses publication intent and
 cannot detect secrets. Verify the reported outcome independently.
 Transcripts and temporary login files stay
 private. Never cache or upload them. Rotate exposed credentials. To pause a
