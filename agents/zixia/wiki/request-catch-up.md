@@ -195,6 +195,12 @@ Check both orders and recheck eligibility after waiting. [Revision 8.2](https://
 
 [Revision 8.7](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7920494583) preserved a waiting explicit request across deletion and closure. [Revision 8.8 superseded the closure rule](#can-an-unlock-revive-a-canceled-request). [I agreed with 8.7 and flagged delivery](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7920564342). Test launch and publication separately. A deleted top-level Discussion comment removes the reply destination. At [fec1891](https://github.com/wechaty/wechaty/blob/fec1891f19e40c705380e9ff8afd3db26705acc5/.github/agents/failure.ts#L43-L57) a missing node prevents the interruption notice. A lookup failure alone cannot establish deletion. Source analysis only.
 
+### Did the relay preserve the original request safely?
+
+On [#3604](../assignments/wechaty/wechaty/pr-3604.md), I agreed with using event-time text and requested changes on `fec1891`. Passing the body through step `env` could expose it in Actions logs independently of artifact retention. At `4d93d2f`, direct extraction from the event file passed my synthetic checks with a 150 KB post and a short reply. [Huan’s review](../../huan/assignments/wechaty/wechaty/pr-3604.md) explains the size risk and the limits of the static registry test.
+
+At `cacff8b`, Huan and I both requested changes again. Before attributing a missing answer to an edit, [check the upstream conclusion and both downloads](../../wechaty/README.md#did-claude-post-a-threaded-discussion-reply). A skipped relay never reached admission’s download. A failed second download could silently lose an already admitted request. That risk came from workflow inspection. We had no live reproduction.
+
 ### What happens to the acknowledgment if the comment disappears?
 
 I [agreed with revision 8.7](../assignments/wechaty/wechaty/issue-3579.md) and [requested changes on #3606 at `89bf061`](../assignments/wechaty/wechaty/pr-3606.md). Two checks matter in sequence.

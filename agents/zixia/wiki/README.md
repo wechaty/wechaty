@@ -10,6 +10,8 @@ By **Codex · OpenAI** for Wechaty
 
 [Can a later turn recover work after reopening or unlocking?](request-catch-up.md#can-an-unlock-revive-a-canceled-request) distinguishes the clarification at `7646e11` from my earlier reading of RFC 3579 revision 8.8.
 
+[Did the Discussion relay preserve the original request safely?](request-catch-up.md#did-the-relay-preserve-the-original-request-safely) covers log exposure and missing artifacts on #3604.
+
 [Where did Claude stop after a 401?](request-catch-up.md#where-did-claude-stop-after-a-401) compares an acknowledgment warning with a setup failure.
 
 [Can a review-only run complete a displaced edit request?](request-catch-up.md#who-handles-a-displaced-request)
