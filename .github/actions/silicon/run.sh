@@ -115,12 +115,12 @@ case "${ENGINE:-antigravity}" in
       --append-system-prompt-file "$AGENTFS_POLICY_FILE" \
       < "$private_dir/prompt.md" 2> "$private_dir/claude.err" |
       stream_events "$private_dir/claude.out" '
-        if .type == "assistant" and (.is_api_error_message != true) and (.error == null) then
+        if .type == "assistant" and .parent_tool_use_id == null and (.is_api_error_message != true) and (.error == null) then
           .message.content[] | if .type == "text" then (.text | strings), "\n"
           elif .type == "tool_use" then {type, name:(.name | strings)}, "\n" else empty end
         elif .type == "user" then
           .message.content[] | select(.type == "tool_result") | {type, is_error:(.is_error == true)}, "\n"
-        elif .type == "result" then
+        elif .type == "result" and .parent_tool_use_id == null then
           (if .subtype == "success" and .is_error == false then (.result | strings), "\n" else empty end),
           ({num_turns, duration_ms, total_cost_usd} | with_entries(select(.value | type == "number"))), "\n",
           (.usage | objects | with_entries(select(.value | type == "number"))), "\n"
@@ -129,12 +129,12 @@ case "${ENGINE:-antigravity}" in
     echo "Claude execution duration (seconds) $SECONDS"
     echo "Claude process exit $rc"
     # A zero exit without a successful terminal result is inconclusive.
-    if (( rc == 0 )) && ! jq -ne '[inputs | select(.type == "result")] |
+    if (( rc == 0 )) && ! jq -Rne '[inputs | fromjson? | objects | select(.type == "result" and .parent_tool_use_id == null)] |
       length == 1 and .[0].subtype == "success" and .[0].is_error == false' "$private_dir/claude.out" >/dev/null 2>&1; then
       rc=1
     fi
     if (( rc != 0 )); then
-      jq -r 'select(.type == "result" and .is_error == true) | (.subtype, .error, .errors[]?) // empty' \
+      jq -Rr 'fromjson? | objects | select(.type == "result" and .parent_tool_use_id == null and .is_error == true) | (.subtype, .error, .errors[]?) // empty' \
         "$private_dir/claude.out" > "$private_dir/claude.errors" 2>/dev/null || true
       echo "::error::Claude execution failed (exit $rc) diagnostic hint: $(diagnose "$rc" "$private_dir/claude.err" "$private_dir/claude.errors")" >&2
       exit "$rc"
@@ -349,7 +349,7 @@ timeout --kill-after=15s 40m agy --dangerously-skip-permissions --output-format 
         {step_type, tool_name, state, duration_seconds} | with_entries(select(.value | type == "string" or type == "number")), "\n"
       else empty end
     elif .event == "result" then .result | objects |
-      {denied_actions: ((.denied_actions // []) | length), usage: ((.usage // {}) | with_entries(select(.value | type == "number")))}, "\n",
+      {denied_actions: (((.denied_actions | arrays) // []) | length), usage: (((.usage | objects) // {}) | with_entries(select(.value | type == "number")))}, "\n",
       (select(.status == "SUCCESS") | .response | strings)
     else empty end' || rc=$?
 echo "Antigravity execution duration (seconds) $SECONDS"
