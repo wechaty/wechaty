@@ -305,6 +305,7 @@ test('Claude receives Discussion source IDs only through the unprivileged relay'
   for (const steps of [load(read('action.yml')).runs.steps, load(read('../../workflows/silicon-admit.yml')).jobs.admit.steps]) {
     const download = steps.find(step => step.uses === 'actions/download-artifact@v7')
     assert.equal(download.if, "github.event_name == 'workflow_run'")
+    assert.equal(download['continue-on-error'], true, 'a skipped relay job uploads nothing, which means no request')
     assert.deepEqual(download.with, { name: 'relay-source', 'run-id': '${{ github.event.workflow_run.id }}',
       'github-token': '${{ github.token }}', path: '${{ runner.temp }}/relay-source' })
     assert.ok(steps.indexOf(download) < steps.findIndex(step => step.id === 'context'))

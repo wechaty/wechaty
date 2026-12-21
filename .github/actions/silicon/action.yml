@@ -37,6 +37,8 @@ runs:
     # A relayed event's text arrives as an artifact of the exact relay run (RFC 3579 I1).
     - name: Read the relayed event source
       if: github.event_name == 'workflow_run'
+      # A relay that skipped its job (no mention, or the agent's own reply) uploads nothing: no request.
+      continue-on-error: true
       uses: actions/download-artifact@v7
       with:
         name: relay-source
