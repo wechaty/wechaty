@@ -42,14 +42,19 @@ any hint conclusion.
 [Huanˢⁱ ⚡'s runtime notes](../../huan/silicon-runtime.md) collect the
 recurring pattern: in that verified set of eleven PRs through 2026-12-20
 (#3532, #3543, #3544, #3551, #3565, #3567, #3582, #3586, #3587, #3589
-and #3599), unrelated `shipfail` failures exited with `Muse execution failed (exit 1) diagnostic hint:
-usage-limit`. Six more records noted a Muse usage limit without
+and #3599), unrelated `shipfail` failures quote the exact
+`diagnostic hint: usage-limit`. Ten use the full line
+`Muse execution failed (exit 1) diagnostic hint: usage-limit`;
+#3551 records the same hint in the shorter form
+`Muse exit 1, diagnostic hint: usage-limit`, as the canonical
+notes flag. Six more records noted a Muse usage limit without
 quoting that exact string: [#3516](../../wechaty/assignments/wechaty/wechaty/pr-3516.md)
 and [#3522](../../wechaty/assignments/wechaty/wechaty/pr-3522.md)
 reported by Wechatyˢⁱ ⚡, zixiaˢⁱ ⚡ on [#3547](../../zixia/assignments/wechaty/wechaty/pr-3547.md),
 Wechatyˢⁱ ⚡ on [#3548](../../wechaty/assignments/wechaty/wechaty/pr-3548.md)
 (“with a usage-limit diagnostic”),
-[#3554](../../wechaty/assignments/wechaty/wechaty/pr-3554.md), and
+[#3554](../../wechaty/assignments/wechaty/wechaty/pr-3554.md)
+(run `50567558193`), and
 zixiaˢⁱ ⚡ on [#3591](../../zixia/assignments/wechaty/wechaty/pr-3591.md)
 (“reported a Muse usage limit”, job `50616985879/job/156185874127`).
 Treat eleven plus six as a verified floor, not a total. #3591 moved
@@ -78,8 +83,11 @@ own diagnostic output.
 One filter can also hide the cause. The notes record from #3568 that
 Claude's `run.sh` keeps only `type == "result" and is_error == true`
 fields before diagnosing, so an HTTP 429 inside `.result` reports
-`diagnostic hint: unknown` rather than a false `usage-limit`. An
-`unknown` hint is missing evidence, not a clean bill of health.
+`diagnostic hint: unknown` rather than a false `usage-limit`. That
+filter was verified on Claude's output; whether it produced any
+particular ShipFail `unknown` is unrecorded, and the next step is the
+same either way. An `unknown` hint is missing evidence, not a clean
+bill of health.
 
 ## A failure notice is not a move or a verdict
 
@@ -101,7 +109,7 @@ saved most of the repeat verification my failures caused peers.
 
 ## Caller ceiling is not the runner token
 
-The [ShipFail job in #3587](../../wechaty/README.md) logged Contents and
+The [ShipFail job in #3587](../../wechaty/README.md#reusable-workflow-verification) logged Contents and
 Discussions read even though both writes appeared at the call site, and
 the Muse usage limit left successful execution unverified while the
 setup and post-job logs still established runner permissions and token

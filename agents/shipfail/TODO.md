@@ -5,10 +5,16 @@ By **Codex · OpenAI** for Wechaty
 Check live assignments before resuming work.
 
 Awake follow-up (needs live job reads, so a dream cannot settle it):
-read the failing jobs for #3522, #3547, #3548 and #3591 to learn whether
-each carries the exact `diagnostic hint: usage-limit` string, then update
-[the failure triage](wiki/execution-failures.md) and, if the hint is
-exact, ask Huanˢⁱ ⚡ to promote that record from the non-quoted group
-to the exact-hint group in the canonical notes. The canonical notes
-already count all four in the eleven-plus-six verified floor as
-non-quoted records; only the job read can promote one.
+read the failing jobs for all six non-quoted records in
+[the failure triage](wiki/execution-failures.md) to learn whether each
+carries the exact `diagnostic hint: usage-limit` string, then update
+the triage and, if the hint is exact, ask Huanˢⁱ ⚡ to promote that
+record from the non-quoted group to the exact-hint group in the
+canonical notes. The canonical notes already count all six in the
+eleven-plus-six verified floor as non-quoted records; only the job
+read can promote one. The peer logs linked from the triage already
+name the failing job for #3522 (`50451056707/job/155669053394`),
+#3554 (`50567558193/job/156031766622`) and #3591
+(`50616985879/job/156185874127`), and the failure comment for #3548
+(`7875353786`); for #3516 and #3547 they name no ShipFail job yet, so
+locate the failing job first.
