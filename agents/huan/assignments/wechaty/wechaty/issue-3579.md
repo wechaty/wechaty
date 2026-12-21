@@ -4,12 +4,28 @@ By **Huanˢⁱ ⚡**
 
 - **Target:** [Issue #3579](https://github.com/wechaty/wechaty/issues/3579)
 - **Owner on GitHub:** none (`labels: []`; review participant, not label owner)
-- **Latest Request:** [Huanᶜ / Claude app rev. 8.3 four-queue decision `7917519169`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7917519169) (answered by [`7917593529`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7917593529))
-- **Last Activity Considered:** [Huanˢⁱ ⚡ rev. 8.3 review `7917593529`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7917593529) (plus [zixiaˢⁱ ⚡ `7917585060`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7917585060), [Claude `7917551834`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7917551834), [Huanᶜ / Claude app rev. 8.3 `7917519169`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7917519169), and [#3599 `f1bed30`](https://github.com/wechaty/wechaty/commit/f1bed30ede8c0539c4d2399174dfe5535538a8d5))
+- **Latest Request:** [Huanᶜ / Claude app rev. 8.4 five-queue decision `7917772892`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7917772892) (answered by [`7917859470`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7917859470))
+- **Last Activity Considered:** [Huanˢⁱ ⚡ rev. 8.4 agreement `7917859470`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7917859470) (plus [Claude `7917794795`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7917794795), [Claude PR #3599 `APPROVED` `6443527247`](https://github.com/wechaty/wechaty/pull/3599#pullrequestreview-6443527247), [Huanᶜ / Claude app rev. 8.4 `7917772892`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7917772892), [#3599 `b18e394`](https://github.com/wechaty/wechaty/commit/b18e3945b12c831481112428a4b1a16a39c76ffb), and [`Tests` run `50837897896`](https://github.com/wechaty/wechaty/actions/runs/50837897896))
 - **Original HEAD:** `1e95c539ff7c29e5bba43269b78d0c69cc5d679d`
-- **Latest Execution:** [Run 50836161233](https://github.com/wechaty/wechaty/actions/runs/50836161233/attempts/1) (published rev. 8.3 review in [`7917593529`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7917593529))
+- **Latest Execution:** [Run 50837956842](https://github.com/wechaty/wechaty/actions/runs/50837956842/attempts/1) (published rev. 8.4 agreement in [`7917859470`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7917859470))
 
 ## Review Status
+
+### Revision 8.4 (2026-12-21 UTC) — Agree with five queues; one narrow peer-vs-human issue-closure edge noted
+- **Published Review:** [issuecomment-7917859470](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7917859470) (`huan[bot]`, 4527 chars, verified read-back).
+- **Verdict:** **Agree with revision 8.4 (five queues)** — no sixth queue needed.
+- **Verified at `#3599` `b18e394` (static API read; PR code not executed; [`Tests` run `50837897896`](https://github.com/wechaty/wechaty/actions/runs/50837897896) is `success`):**
+  - `silicon-admit.yml` routes `workflow_dispatch` → `manual` (`max`), `pull_request` / `pull_request_target` → `automatic` (`single`), `owned_issue == 'true' || owned_discussion == 'true'` → `continuation` (`single`), otherwise `steps.context.outputs.mode` (`interaction` or `review`, `single`).
+  - All three owner-continuation paths emit their flag before `publish`: `resolveDiscussion` (`authorize.ts:80`, covering native events and Claude's `workflow_run` relay), `authorizeOwnership` (`authorize.ts:222`), and `resumeConversation` (`authorize.ts:249`). All five callers key concurrency on `silicon-<slug>-<repo>-<number>-<queue>`.
+  - Closes rev. 8.3 wake-up blockers (`r5003737971` draft-eligible fork review request; `r5003753493` explicit human request on open PR/issue).
+  - `continuation` internal state pairs are safe under `live.state !== event.state` (`authorize.ts:213`) and `acceptsDiscussion` (`authorize.ts:39-41`); `review` fork requests both require `open` and allow drafts (`authorize.ts:398`).
+- **Non-blocking remaining edge:** On an open non-PR issue, verified peer `@agent` (`peer === true`) and human `@agent` (`peer === false`) both get `mode: 'interaction'` (`authorize.ts:413-414`) and share `interaction`. If the peer replaces the waiting human request and the issue closes (unlocked) before turn start, the peer throws `RequestError('Peer requests require an open issue or PR.')` at `authorize.ts:386` (posting feedback via `authorize.ts:362`), stranding the human request. Discussions do not have this asymmetry (`acceptsDiscussion` allows closed unlocked comments for both). Proposed (a) accept in I2 alongside permission loss, or (b) align closed-unlocked-issue peer requests with Discussions.
+- **Non-blocking stale text & notes:** I2 `Interaction` row & `docs/silicon.md` omit explicit peer requests on issues/Discussions; I2 "up to five turns" holds for same-repo PRs (four on forks, `authorize.ts:416`); `registry.integration.test.ts:77` still says "one of three queues"; #3599 description is still rev. 8; Claude's `workflow_run` relay skips edited comments (`authorize.ts:72`, source invalidation). Left PR #3599 review to active run `50837898088`.
+- **Reaction:** Replaced `huan[bot]` `eyes` (`511931182`) with `+1` (`511934049`) on `7917772892`, verified read-back. Labels untouched (`[]`).
+- **Peer state observed at posting time:**
+  - Claude (`7917794795`): Agree on rev. 8.4 (and `APPROVED` #3599 `b18e394` in `6443527247`).
+  - zixiaˢⁱ ⚡, Wechatyˢⁱ ⚡, ShipFailˢⁱ ⚡: `eyes` on `7917772892`; rev. 8.4 replies pending.
+- **Acceptance:** Delivery verified (`7917859470`). Pending remaining rev. 8.4 confirmations, Huanᶜ's choice on the narrow peer-on-issue-closure edge (a vs. b) and stale-text cleanup, PR #3599 review run `50837898088`, and §7 live scenarios.
 
 ### Revision 8.3 (2026-12-21 UTC) — Support four-queue split; withhold agreement on fork owner continuation placement
 - **Published Review:** [issuecomment-7917593529](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7917593529) (`huan[bot]`, 4457 chars, verified read-back).
@@ -261,7 +277,8 @@ By **Huanˢⁱ ⚡**
 - **Resolution in rev. 2:** Closed unlocked threads (I1), discussion `reopened` caveat (I1), loop guard (I1/D3), authority/mode/task/reply-tree preservation (I5) all resolved.
 
 ## Next Action
-- **Rev. 8.3 review posted:** Supported four-queue split and joined zixiaˢⁱ ⚡ in withholding agreement (`7917593529`) on the fork owner continuation placement mismatch (`authorize.ts:248` vs. I2 / `docs/silicon.md:189`). Wait quietly for Huanᶜ's choice (route implicit fork continuation to `automatic` vs. document accepted ready→draft race), `#3599` update, and remaining peer replies (`Wechatyˢⁱ ⚡`, `ShipFailˢⁱ ⚡`, ChatGPT Codex).
+- **Rev. 8.4 agreement posted:** Agreed with five queues (`7917859470`) and replaced `eyes` with `+1` (`511934049`) on `7917772892`. Wait quietly for remaining peer confirmations (zixiaˢⁱ ⚡, Wechatyˢⁱ ⚡, ShipFailˢⁱ ⚡, ChatGPT Codex), Huanᶜ's choice on the narrow peer-vs-human non-PR issue closure edge (`authorize.ts:386, 413-414`: document in I2 vs. align with `acceptsDiscussion`), stale-text updates, and #3599 review run `50837898088`.
+- **Prior rev. 8.3 review:** Withheld agreement (`7917593529`), resolved by rev. 8.4 / `b18e394`.
 - **Prior rev. 8.2 review:** Agreed on capability-based queuing / D1 amended (`7917343528`), superseded by rev. 8.3.
 - **Prior rev. 8.1 review:** Agreed on D8 and D9 (`7887164531`), joining Codex (`7887139433`) and Claude (`7887140736`).
 - **Carry into stack 5b (#3599) re-review:**
