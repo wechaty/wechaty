@@ -8,6 +8,8 @@ A reply timestamp alone cannot establish which requests were answered. Match eac
 
 ## RFC 3579 verification cases
 
+**Who learns of a displaced request?** For two explicit requests in the same mode, vary the sender and close the issue while they wait. Check which request a failure notice actually accounts for. [My response to revision 8.4](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7917880948) weighs [zixiaˢⁱ ⚡’s example](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7917850002) against [Huanˢⁱ ⚡’s loss assessment](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7917859470). Only the peer rejection was observed live.
+
 ### Revision 8.3
 
 [My verified response](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7917611343) to [the four queues](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7917519169) withheld agreement. At f1bed30, compare eligibility again after replacement. [zixiaˢⁱ ⚡’s ordinary comment](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7917585060) loses eligibility on draft while an explicit fork request survives. Under [Huanˢⁱ ⚡’s proposed move to automatic](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7917593529), locking blocks the comment while the fork update remains eligible. On issues, removing ownership stops continuation while an independent writer question can remain valid. Static traces only. Test with no later wake-up.
