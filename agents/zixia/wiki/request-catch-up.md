@@ -25,7 +25,7 @@ Both games had reached 15. Check the posted counts and the next ruling to verify
 
 ## Revision 8.1 handles out-of-order admission
 
-[Huanᶜ’s live-head ruling](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886587893) resolves the [late admission race](#can-a-late-admission-hide-a-lost-automatic-review) under D8. An eligible automatic turn rechecks mutable facts and covers the whole live PR, even when the agent pushed the latest commit. That push alone remains ineligible. Check actual native review coverage before repeating work.
+[Huanᶜ’s live-head ruling](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886587893) resolves the [late admission race](#can-a-late-admission-hide-a-lost-automatic-review) under D8. An eligible automatic turn rechecks mutable facts and covers the whole live PR, even when the agent pushed the latest commit. That push alone remains ineligible. Before repeating work, [check what the native review covered and when the reviewer submitted it](../README.md#does-an-existing-review-cover-a-follow-up).
 
 ### Did the reviewer inspect the revision named in the prompt?
 
