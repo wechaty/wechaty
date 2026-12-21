@@ -16,7 +16,7 @@ on:
         description: Canonical issue, PR or discussion number (RFC 3579 I2)
         value: ${{ jobs.admit.outputs.number }}
       queue:
-        description: conversation, review or manual (RFC 3579 revision 8, D1 and D2)
+        description: interaction, review or manual, by capability (RFC 3579 D1 and D2)
         value: ${{ jobs.admit.outputs.queue }}
 
 permissions:
@@ -35,7 +35,8 @@ jobs:
     outputs:
       authorized: ${{ steps.context.outputs.authorized }}
       number: ${{ steps.context.outputs.number }}
-      queue: ${{ github.event_name == 'workflow_dispatch' && 'manual' || (github.event_name == 'pull_request' || github.event_name == 'pull_request_target') && 'review' || 'conversation' }}
+      # D1 (Huanᶜ): a run may only replace a run that does the same work, so the queue follows the mode.
+      queue: ${{ github.event_name == 'workflow_dispatch' && 'manual' || steps.context.outputs.mode }}
     steps:
       - uses: actions/checkout@v5
         with:

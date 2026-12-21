@@ -69,7 +69,7 @@ jobs:
     needs: admit
     if: needs.admit.outputs.authorized == 'true'
     # One active turn per agent, target and queue for the whole turn (RFC 3579 revision 8, I2 and I3).
-    # Conversation and automatic review keep only the newest waiting run; manual dispatches all wait.
+    # Interaction and review queues keep only the newest waiting run; manual dispatches all wait.
     concurrency:
       group: silicon-zixia-${{ github.repository }}-${{ needs.admit.outputs.number }}-${{ needs.admit.outputs.queue }}
       cancel-in-progress: false

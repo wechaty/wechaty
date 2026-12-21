@@ -672,16 +672,46 @@ test('scheduled and confirmed dreams require the right engine, event, writer and
   assert.deepEqual(steps.map(s => s.id).filter(id => lifecycle.includes(id)), lifecycle)
 })
 
-test('admission classifies the queue by trigger and publishes the canonical target before waiting', async () => {
+test('admission queues by capability and publishes the canonical target before waiting', async () => {
   const admission = load(read('../../workflows/silicon-admit.yml'))
   const { admit } = admission.jobs
   assert.equal(admit.concurrency, undefined)
+  // D1 (Huanᶜ): a run may only replace a run that does the same work, so the queue follows the mode.
   const queue = admit.outputs.queue.replace(/^\$\{\{|\}\}$/g, '')
-  for (const [event_name, expected] of [['workflow_dispatch', 'manual'], ['pull_request', 'review'], ['pull_request_target', 'review'],
-    ['issue_comment', 'conversation'], ['pull_request_review', 'conversation'], ['pull_request_review_comment', 'conversation'],
-    ['discussion_comment', 'conversation'], ['issues', 'conversation'], ['workflow_run', 'conversation']]) {
-    assert.equal(runInNewContext(queue, { github: { event_name } }), expected, event_name)
+  const classify = (event_name, mode) => runInNewContext(queue, { github: { event_name }, steps: { context: { outputs: { mode } } } })
+  assert.equal(classify('workflow_dispatch', 'interaction'), 'manual')
+  assert.equal(classify('workflow_dispatch', 'review'), 'manual')
+  for (const event_name of ['issue_comment', 'pull_request', 'pull_request_target', 'pull_request_review', 'discussion_comment', 'workflow_run']) {
+    for (const mode of ['interaction', 'review']) assert.equal(classify(event_name, mode), mode, event_name + ' ' + mode)
   }
+  const { script } = admit.steps.find(step => step.id === 'context').with
+  const human = { login: 'writer', type: 'User' }
+  const peer = { login: 'huan[bot]', id: 360579530, type: 'Bot' }
+  const admitComment = async (sender, body) => {
+    const output = {}
+    const context = { eventName: 'issue_comment', actor: sender.login, runId: 1, repo: { owner: 'org', repo: 'repo' },
+      payload: { action: 'created', sender, issue: { number: 42, pull_request: {} }, comment: { user: sender, body, html_url: 'request' } } }
+    const github = { rest: {
+      repos: { getCollaboratorPermissionLevel: () => ({ data: { permission: 'write' } }) },
+      issues: { get: () => ({ data: { number: 42, state: 'open', html_url: 'target', pull_request: {} } }) },
+      pulls: { get: () => ({ data: { number: 42, state: 'open', html_url: 'target', user: human,
+        head: { sha: 'head', repo: { full_name: 'org/repo' } }, base: { sha: 'base' } } }) },
+    } }
+    await runInNewContext('(async () => {\n' + script + '\n})()', {
+      github, context, core: { notice() {}, setOutput(key, value) { output[key] = value } },
+      fetch: () => { throw new Error('a valid admission posts no feedback') },
+      process: { env: { SLUG: 'zixia', GITHUB_TRIGGERING_ACTOR: sender.login, GITHUB_RUN_ATTEMPT: '1', WORKFLOW_TOKEN: 'workflow' } },
+    }, { importModuleDynamically: constants.USE_MAIN_CONTEXT_DEFAULT_LOADER })
+    return { ...output, queue: classify('issue_comment', output.mode) }
+  }
+  // A human's engineering request (B) and a peer's review request (C) on one same-repository PR.
+  const b = await admitComment(human, '@zixia please fix the typo')
+  const c = await admitComment(peer, '@zixia please review this PR')
+  assert.equal(b.authorized, 'true', JSON.stringify(b)); assert.equal(c.authorized, 'true', JSON.stringify(c))
+  assert.equal(b.number, '42'); assert.equal(c.number, '42')
+  assert.equal(b.queue, 'interaction')
+  assert.equal(c.queue, 'review', 'a review-only run can never replace a waiting engineering request')
+  assert.equal(classify('pull_request', 'review'), c.queue, 'a peer review request and an automatic review do the same work')
   // D9: each agent's admission spends its own App budget; Claude falls back to the workflow token.
   assert.deepEqual(admit.environment, { name: 'silicon', deployment: false })
   const token = admit.steps.find(step => step.id === 'token')
@@ -699,7 +729,7 @@ test('admission classifies the queue by trigger and publishes the canonical targ
       { importModuleDynamically: constants.USE_MAIN_CONTEXT_DEFAULT_LOADER })
     assert.equal(output.client, app.engine === 'claude' ? undefined : app.client_id, app.slug)
   }
-  const script = admit.steps.find(step => step.id === 'context').with.script
+  assert.equal(admit.steps.find(step => step.id === 'context').with.script, script)
   const user = { login: 'writer', type: 'User' }
   for (const app of team.map(identity)) {
     const output = {}
