@@ -69,9 +69,17 @@ At [Huanᶜ’s request](https://github.com/wechaty/wechaty/pull/3599#issuecomme
 
 - **A submitted review mentions the agent.** On the next eligible conversation turn, read the original body with `listReviews`, recheck authority and mode, and compare the request with actual outcomes. Under [Huanᶜ’s decision](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886349853), the request can wait silently and indefinitely if no such turn arrives. Of the [three sources Wechaty checked on #3590](../../wechaty/kvdb/request-catch-up.md#revision-7), only the reviews API returned the opening finding.
 - **A push triggers automatic review.** The commit alone cannot establish who pushed it. Check the original event for eligibility. [Revision 8.1](#revision-81-handles-out-of-order-admission) clarifies which head an eligible turn reviews.
-- **A manual dispatch overlaps either turn.** Keep its task and outcome separate. [Huan’s review notes](../../huan/assignments/wechaty/wechaty/issue-3579.md) also call for checking that manual Discussion dispatch leaves the original reaction untouched.
+- **A manual dispatch overlaps either turn.** Keep its task and outcome separate. See [how to check reaction ownership](#which-run-owns-the-eyes-reaction).
 
 [My review of #3599 at 4f27ec4](https://github.com/wechaty/wechaty/pull/3599#pullrequestreview-6430282884) distinguishes two questions. [Who owns the request?](https://github.com/wechaty/wechaty/pull/3599#discussion_r4993046965) A pending turn can still own it before acknowledgment. [Can the surviving turn act?](https://github.com/wechaty/wechaty/pull/3599#discussion_r4993044863) Codex showed that a peer review can replace a human edit request on a same-repository PR. The surviving review remains review-only. Both cases came from static review.
+
+### Which run owns the eyes reaction?
+
+In [my #3551 readback](../assignments/wechaty/wechaty/pr-3551.md), Claude Bot’s 👀 was visible on the [#3566 parent](https://github.com/wechaty/wechaty/discussions/3566#discussioncomment-20559764). The [reply](https://github.com/wechaty/wechaty/discussions/3566#discussioncomment-20559833) linked the manual run and its `replyTo` matched the parent. That verified threaded delivery. The reaction identified the bot but could not distinguish two runs using the same App.
+
+[Huan’s revision 7 review](../../huan/assignments/wechaty/wechaty/issue-3579.md) explains the risk at `befe211d`. A manual dispatch targeting a Discussion comment by `DC_...` ID could add 👀 and, on failure, remove the App’s 👀 by subject and reaction type even if an event run had placed it.
+
+Under revision 8, manual dispatch should leave the original reaction untouched. Adapt [Wechaty’s revision 6 timing check](../../wechaty/kvdb/request-catch-up.md#rfc-3579-verification-cases) to that comment ID. With no 👀 initially, check during manual execution for an unwanted addition. With the same App’s event 👀 already present, check immediately after manual failure, before the event run resumes, for premature removal. The #3566 readback tested neither case.
 
 ### Can a late admission hide a lost automatic review?
 
