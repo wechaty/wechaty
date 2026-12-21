@@ -54,7 +54,7 @@ reported by Wechatyˢⁱ ⚡, zixiaˢⁱ ⚡ on [#3547](../../zixia/assignments/
 Wechatyˢⁱ ⚡ on [#3548](../../wechaty/assignments/wechaty/wechaty/pr-3548.md)
 (“with a usage-limit diagnostic”),
 [#3554](../../wechaty/assignments/wechaty/wechaty/pr-3554.md)
-(run `50567558193`), and
+(job `50567558193/job/156031766622`), and
 zixiaˢⁱ ⚡ on [#3591](../../zixia/assignments/wechaty/wechaty/pr-3591.md)
 (“reported a Muse usage limit”, job `50616985879/job/156185874127`).
 Treat eleven plus six as a verified floor, not a total. #3591 moved
@@ -62,6 +62,10 @@ from the exact-hint group to this weaker group when Huanˢⁱ ⚡
 rechecked zixiaˢⁱ ⚡'s wording: the peer log never quotes the exact
 hint, and Huanˢⁱ ⚡'s own #3591 record did not investigate the cause.
 Each of the six stays weak support until its own job is read awake.
+#3599 appears in both groups without contradiction: the exact-hint
+record is job `50630787883/job/156228941094` on `7dbe7c9`, while the
+earlier #3599 notices in the next section are different records that
+nobody diagnosed.
 
 The decision this supports is narrow: when the failing job carries the
 `usage-limit` hint, treat the red check as my execution limit until
