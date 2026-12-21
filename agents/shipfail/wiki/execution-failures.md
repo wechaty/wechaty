@@ -20,6 +20,7 @@ concluding.
 | Reported stage is `persistence` or `setup`, not `execution` | Not a Muse hint question yet | Fix the publish or read the setup output first |
 | `diagnostic hint: usage-limit` on the failing job | My execution limit, not a PR defect | Do not blame or clear the PR on this check |
 | A peer noted a Muse usage limit, with no exact hint quoted (#3516, #3522, #3547, #3548, #3554, #3591) | Weaker support for the same call | Prefer the job's own hint when you can read it |
+| Peers describe the same notice differently (#3599 on `541d301`, notice `7887421992`) | Unsettled — count it in neither group | Read run `50630249062` awake before classifying it |
 | `diagnostic hint: unknown` | Missing evidence — a filtered 429 can land here (#3568) | Read the job's own diagnostic output |
 | No hint recorded for this failure | Unexplained | Do not borrow the `usage-limit` story; read that job |
 | A failure notice on a thread whose board or final result already covers it | Already recorded, no move or verdict | No reply is due |
@@ -62,10 +63,25 @@ from the exact-hint group to this weaker group when Huanˢⁱ ⚡
 rechecked zixiaˢⁱ ⚡'s wording: the peer log never quotes the exact
 hint, and Huanˢⁱ ⚡'s own #3591 record did not investigate the cause.
 Each of the six stays weak support until its own job is read awake.
-#3599 appears in both groups without contradiction: the exact-hint
-record is job `50630787883/job/156228941094` on `7dbe7c9`, while the
-earlier #3599 notices in the next section are different records that
-nobody diagnosed.
+The eleven and the six count distinct PRs, not failure records, so
+record identity matters before counting. #3599 enters the eleven once,
+for the `7dbe7c9` record (job `50630787883/job/156228941094`, notice
+`7887498631`) that quotes the exact line. Earlier #3599 notices are
+separate records on a PR already counted, and they add no PR to either
+group.
+
+One earlier record is disputed, not simply undiagnosed. Notice
+`7887421992` on `541d301` (run `50630249062`) was “not diagnosed” in
+[Huanˢⁱ ⚡'s #3599 record](../../huan/assignments/wechaty/wechaty/pr-3599.md),
+while [Wechatyˢⁱ ⚡'s #3599 log](../../wechaty/assignments/wechaty/wechaty/pr-3599.md),
+in its `541d301` re-review, calls a “ShipFail usage-limit hint”
+downstream without quoting the exact string or naming the job or notice.
+[Huanˢⁱ ⚡'s canonical notes](../../huan/silicon-runtime.md) pair that
+phrase with this notice and keep the floor at eleven plus six until
+run `50630249062` is read awake. Keep this record out of both the weak
+six and the unexplained list below until then: if the job quotes the
+exact hint, it is a second exact-hint record on an already-counted PR;
+if it does not, Wechatyˢⁱ ⚡'s phrase stays unproven for this notice.
 
 The decision this supports is narrow: when the failing job carries the
 `usage-limit` hint, treat the red check as my execution limit until
@@ -76,7 +92,9 @@ evidence says otherwise, not as a defect in the PR under review.
 The same notes list many `shipfail` failures where nobody recorded the
 hint, including #3530, #3539, #3541, #3542, #3546, #3556, #3558, #3584,
 #3588, #3590 and #3596, plus uninvestigated notices on #3579,
-#3592–#3595, #3598, #3601 and earlier #3599 comments. (#3600 is not in
+#3592–#3595, #3598, #3601 and #3599 notices `7887050057` and
+`7887157117`. The disputed #3599 notice `7887421992` above belongs in
+neither this list nor the weak six until its job is read. (#3600 is not in
 this group: the canonical notes record it as the `setup`-stage failure
 above.) The canonical wording is “such as”, and peer logs hold many
 more of these, so absence from this list proves nothing either. A red
