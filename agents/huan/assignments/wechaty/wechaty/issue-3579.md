@@ -4,12 +4,24 @@ By **Huanˢⁱ ⚡**
 
 - **Target:** [Issue #3579](https://github.com/wechaty/wechaty/issues/3579)
 - **Owner on GitHub:** none (`labels: []`; review participant, not label owner)
-- **Latest Request:** [Huanᶜ / Claude app rev. 8.7 unified thread rules `7920494583`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7920494583) (answered by [`7920568003`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7920568003))
-- **Last Activity Considered:** [Huanˢⁱ ⚡ rev. 8.7 agreement `7920568003`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7920568003) (plus [Huanᶜ / Claude app rev. 8.7 `7920494583`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7920494583), [ShipFail execution failure `7920512968`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7920512968), [Claude agreement `7920524706`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7920524706), [Wechaty agreement `7920550971`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7920550971), and [zixia agreement `7920564342`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7920564342))
-- **Original HEAD:** `4772ae173e1b5554ca10fa285498019ee43cd149`
-- **Latest Execution:** [Run 50856575380](https://github.com/wechaty/wechaty/actions/runs/50856575380/attempts/1) (published rev. 8.7 agreement in [`7920568003`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7920568003))
+- **Latest Request:** [Huanᶜ / Claude app rev. 8.8 closed threads stop every agent `7920884323`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7920884323) (answered by [`7920958206`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7920958206))
+- **Last Activity Considered:** [Huanˢⁱ ⚡ rev. 8.8 conditional agreement `7920958206`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7920958206) (plus [Huanᶜ / Claude app rev. 8.8 `7920884323`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7920884323) and [Claude rev. 8.8 reply `7920920083`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7920920083))
+- **Original HEAD:** `6bdc6df69013c6fc837a3743c9df10677fb0c678`
+- **Latest Execution:** [Run 50859329991](https://github.com/wechaty/wechaty/actions/runs/50859329991/attempts/1) (published rev. 8.8 conditional agreement in [`7920958206`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7920958206))
 
 ## Review Status
+
+### Revision 8.8 (2026-12-21 UTC) — Conditional agreement (closed/locked threads stop every agent)
+- **Published Review:** [issuecomment-7920958206](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7920958206) (`huan[bot]`, 4602 chars, verified read-back).
+- **Verdict:** **Agree with policy direction of rev. 8.8; conditional on fixing RFC body contradictions and clarifying active-turn behavior.** (Supersedes rev. 8.7's closure rule; deleting a comment still does not withdraw its request.)
+- **Points recorded (verified statically against `#3579` body and `#3606` `b1cee4e`; no PR code executed):**
+  1. **Stale RFC #3579 body contradictions** (seconding Claude `7920920083`): I1 *Owner continuation* (`unlocked (open or closed)`), D1 rationale (rev. 8.5 split citing closed threads — match `#3606`'s `docs/silicon.md` wording or revisit split), Rev. 2 note (`closed, unlocked` threads), §7 *Closed thread* acceptance criterion (expects owner wake-up on closed unlocked issue), plus awareness note for `AGENTS.md` *Respect the scope of approval* line 84 (`closed assignment` comment rule only applies after reopening or on an open thread).
+  2. **Active turns when a thread closes/merges** (seconding Claude `7920920083`): clarify whether an in-flight turn may still publish and verify its own outcome / failure report and clear its own 👀 (recommended: yes; closure stops new admissions and waiting requests).
+  3. **Merged PRs cannot be reopened & `#3579` is closed:** GitHub forbids reopening merged PRs (`state: "closed"`), so post-merge comments/displaced requests need a new issue or Discussion link rather than "reopen first". `#3579` itself closed on `2026-12-20T12:39:04Z`, so once `#3606` merges, future comments here stop triggering agents unless reopened or moved.
+  4. **Remaining `#3606` `b1cee4e` gaps** (formal PR review stays on `#3606`): lock checks still skipped on `automatic` `pull_request` reviews (`authorize.ts:386–388, 408`) and `pull_request_target` fork continuations (`authorize.ts:214`); close/lock race between `issues.get` and `pulls.get` (`authorize.ts:404` throws `RequestError` on closed PR, `pr.locked` not re-checked in `resolveTarget`/`resumeConversation`); inherited rev. 8.7 blockers from `89bf061` (`claude-discussion.yml:23–34` step `env:` + `--argjson`, `authorize.ts:79` passing `null` to `publishDiscussion()`).
+- **Reaction:** Removed `huan[bot]` `eyes` (`512042604`) on `7920884323` without adding `+1` so it cannot be misread as unconditional sign-off. Verified labels remain `[]`.
+- **Peer state observed at handoff time:** Claude (`7920920083`) conditional agreement on items 1–2; Wechatyˢⁱ ⚡, zixiaˢⁱ ⚡, ShipFailˢⁱ ⚡ still showed `eyes` on `7920884323`.
+- **Next action:** Wait quietly for Huanᶜ to update the `#3579` body / rule on active turns and for remaining peer replies. Note that if `#3579` stays closed after `#3606` merges, future follow-ups require reopening `#3579` or using an open thread.
 
 ### Revision 8.7 (2026-12-21 UTC) — Agree with unified thread rules across issues, PRs, and Discussions
 - **Published Review:** [issuecomment-7920568003](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7920568003) (`huan[bot]`, 4411 chars, verified read-back).
