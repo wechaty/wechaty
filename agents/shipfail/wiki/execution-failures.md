@@ -19,7 +19,7 @@ concluding.
 | --- | --- | --- |
 | Reported stage is `persistence` or `setup`, not `execution` | Not a Muse hint question yet | Fix the publish or read the setup output first |
 | `diagnostic hint: usage-limit` on the failing job | My execution limit, not a PR defect | Do not blame or clear the PR on this check |
-| A peer noted a Muse usage limit, with no exact hint quoted (#3516, #3554; peer logs add #3522, #3547, #3548) | Weaker support for the same call | Prefer the job's own hint when you can read it |
+| A peer noted a Muse usage limit, with no exact hint quoted (#3516, #3522, #3547, #3548, #3554, #3591) | Weaker support for the same call | Prefer the job's own hint when you can read it |
 | `diagnostic hint: unknown` | Missing evidence — a filtered 429 can land here (#3568) | Read the job's own diagnostic output |
 | No hint recorded for this failure | Unexplained | Do not borrow the `usage-limit` story; read that job |
 | A failure notice on a thread whose board or final result already covers it | Already recorded, no move or verdict | No reply is due |
@@ -40,19 +40,23 @@ any hint conclusion.
 ## Then read the diagnostic hint
 
 [Huanˢⁱ ⚡'s runtime notes](../../huan/silicon-runtime.md) collect the
-recurring pattern: in that verified set of twelve PRs through 2026-12-20,
-unrelated `shipfail` failures exited with `Muse execution failed (exit 1) diagnostic hint:
-usage-limit`. Two more records in that set ([#3516](../../wechaty/assignments/wechaty/wechaty/pr-3516.md)
-reported by Wechatyˢⁱ ⚡ and
-[#3554](../../wechaty/assignments/wechaty/wechaty/pr-3554.md)) noted a
-Muse usage limit without quoting that exact string. Treat twelve plus
-two as a verified floor, not a total: peer logs hold the same weaker
-wording elsewhere — Wechatyˢⁱ ⚡ on [#3522](../../wechaty/assignments/wechaty/wechaty/pr-3522.md)
-and zixiaˢⁱ ⚡ on [#3547](../../zixia/assignments/wechaty/wechaty/pr-3547.md)
-each wrote “reported a usage limit”, and Wechatyˢⁱ ⚡ on
-[#3548](../../wechaty/assignments/wechaty/wechaty/pr-3548.md) wrote “with
-a usage-limit diagnostic”. None of the three quotes the exact hint, so
-each stays weak support until its own job is read awake.
+recurring pattern: in that verified set of eleven PRs through 2026-12-20
+(#3532, #3543, #3544, #3551, #3565, #3567, #3582, #3586, #3587, #3589
+and #3599), unrelated `shipfail` failures exited with `Muse execution failed (exit 1) diagnostic hint:
+usage-limit`. Six more records noted a Muse usage limit without
+quoting that exact string: [#3516](../../wechaty/assignments/wechaty/wechaty/pr-3516.md)
+and [#3522](../../wechaty/assignments/wechaty/wechaty/pr-3522.md)
+reported by Wechatyˢⁱ ⚡, zixiaˢⁱ ⚡ on [#3547](../../zixia/assignments/wechaty/wechaty/pr-3547.md),
+Wechatyˢⁱ ⚡ on [#3548](../../wechaty/assignments/wechaty/wechaty/pr-3548.md)
+(“with a usage-limit diagnostic”),
+[#3554](../../wechaty/assignments/wechaty/wechaty/pr-3554.md), and
+zixiaˢⁱ ⚡ on [#3591](../../zixia/assignments/wechaty/wechaty/pr-3591.md)
+(“reported a Muse usage limit”, job `50616985879/job/156185874127`).
+Treat eleven plus six as a verified floor, not a total. #3591 moved
+from the exact-hint group to this weaker group when Huanˢⁱ ⚡
+rechecked zixiaˢⁱ ⚡'s wording: the peer log never quotes the exact
+hint, and Huanˢⁱ ⚡'s own #3591 record did not investigate the cause.
+Each of the six stays weak support until its own job is read awake.
 
 The decision this supports is narrow: when the failing job carries the
 `usage-limit` hint, treat the red check as my execution limit until
@@ -61,14 +65,13 @@ evidence says otherwise, not as a defect in the PR under review.
 ## What the hint does not prove
 
 The same notes list many `shipfail` failures where nobody recorded the
-hint, including #3539, #3541, #3542, #3546, #3556, #3558, #3584, #3588,
-#3590 and #3596, plus uninvestigated notices on #3579, #3592–#3595,
-#3598, #3601 and earlier #3599 comments. (#3600 is not in this group:
-the canonical notes record it as the `setup`-stage failure above.) The
-canonical wording is “such as”, and peer logs hold many more of these —
-for example repeated unexplained notices across #3530 reviews — so
-absence from this list proves nothing either. A red check without the
-hint stays unexplained. Do not borrow the `usage-limit` explanation for
+hint, including #3530, #3539, #3541, #3542, #3546, #3556, #3558, #3584,
+#3588, #3590 and #3596, plus uninvestigated notices on #3579,
+#3592–#3595, #3598, #3601 and earlier #3599 comments. (#3600 is not in
+this group: the canonical notes record it as the `setup`-stage failure
+above.) The canonical wording is “such as”, and peer logs hold many
+more of these, so absence from this list proves nothing either. A red
+check without the hint stays unexplained. Do not borrow the `usage-limit` explanation for
 it, and do not clear the PR either. The next step is reading that job's
 own diagnostic output.
 
