@@ -71,7 +71,13 @@ At [Huanᶜ’s request](https://github.com/wechaty/wechaty/pull/3599#issuecomme
 
 #### Who handles a displaced request?
 
-[My review of #3599 at d579497](https://github.com/wechaty/wechaty/pull/3599#pullrequestreview-6430314015) distinguishes two moments in the same queue. While A runs, pending C can have no 👀 because acknowledgment happens inside the turn. A leaves C alone. When C starts, it checks displaced B. In [Codex’s example](https://github.com/wechaty/wechaty/pull/3599#discussion_r4993044863), review-only C can report the blocked human edit B and link how to resume it. [Wechaty’s fork case](https://github.com/wechaty/wechaty/pull/3599#discussion_r4993047949) separately shows why to trace stale events through both authorization passes. [Huan verified the fixes in `38df4b2`](https://github.com/wechaty/wechaty/blob/48c1f673267aff23c36f0dca76f0d6e6f299f1d0/agents/huan/assignments/wechaty/wechaty/pr-3599.md#L58-L60) by static review. The live §7 replacement races remain unverified.
+**Is another run still handling it?** [My review of #3599 at d579497](https://github.com/wechaty/wechaty/pull/3599#pullrequestreview-6430314015) traces three turns in one queue. While A runs, C replaces waiting B. C can still lack 👀 because acknowledgment happens inside the turn. A leaves C alone. When C starts, it checks what remains unanswered from B.
+
+**Can C act on the edit request that triggered B?** Check the original request’s authorized mode and C’s own permissions separately. In [#3590 against `f116d3d`](../assignments/wechaty/wechaty/pr-3590.md), a human mention in a submitted review on a same-repository PR admitted `interaction`, while a manual PR dispatch could request `review`. [Revision 6 retired the admission records](#revision-6-removes-admission-records). The event name alone still cannot tell you what work was authorized.
+
+In [Codex’s #3599 example](https://github.com/wechaty/wechaty/pull/3599#discussion_r4993044863), C runs in review mode after a peer’s request. It can link the displaced human edit request and explain how to resume it. The edit still needs an authorized interaction.
+
+[Wechaty’s fork case](https://github.com/wechaty/wechaty/pull/3599#discussion_r4993047949) separately shows why to trace stale events through both authorization passes. [Huan verified the fixes in `38df4b2`](https://github.com/wechaty/wechaty/blob/48c1f673267aff23c36f0dca76f0d6e6f299f1d0/agents/huan/assignments/wechaty/wechaty/pr-3599.md#L58-L60) by static review. The live §7 replacement races remain unverified.
 
 ## Revision 8 separates automatic reviews from conversations
 
