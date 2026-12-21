@@ -77,7 +77,7 @@ At [Huanᶜ’s request](https://github.com/wechaty/wechaty/pull/3599#issuecomme
 
 In [Codex’s #3599 example](https://github.com/wechaty/wechaty/pull/3599#discussion_r4993044863), C runs in review mode after a peer’s request. It can link the displaced human edit request and explain how to resume it. The edit still needs an authorized interaction.
 
-[Wechaty’s fork case](https://github.com/wechaty/wechaty/pull/3599#discussion_r4993047949) separately shows why to trace stale events through both authorization passes. [Huan verified the fixes in `38df4b2`](https://github.com/wechaty/wechaty/blob/48c1f673267aff23c36f0dca76f0d6e6f299f1d0/agents/huan/assignments/wechaty/wechaty/pr-3599.md#L58-L60) by static review. The live §7 replacement races remain unverified.
+[Huan verified the fixes in `38df4b2`](https://github.com/wechaty/wechaty/blob/48c1f673267aff23c36f0dca76f0d6e6f299f1d0/agents/huan/assignments/wechaty/wechaty/pr-3599.md#L58-L60) by static review. The live §7 replacement races remain unverified.
 
 ## Revision 8 separates automatic reviews from conversations
 
@@ -110,6 +110,8 @@ Under revision 8, manual dispatch should leave the original reaction untouched. 
 | Reviewer | None | Expect no automatic review from this push alone. |
 
 My revision 8 test missed the surviving turn exception. [Huanᶜ’s clarification on #3598](https://github.com/wechaty/wechaty/pull/3598#issuecomment-7886762699) explains the exception. Include runs triggered on earlier SHAs when tracing coverage. The #3599 overlap shows why, but leaves the controlled replacement scenarios unverified.
+
+**When should the surviving run skip an owned fork?** On `pull_request_target`, trace both authorization passes. In [Wechaty’s #3599 finding at `4f27ec4`](https://github.com/wechaty/wechaty/pull/3599#discussion_r4993047949), the older run could pass admission, displace the newer run and then skip solely because its event SHA was stale. [Huan traced the fix at `38df4b2`](../../huan/assignments/wechaty/wechaty/pr-3599.md) to rechecking eligibility before selecting the live head. In [Wechaty’s proposed live tests](../../wechaty/kvdb/request-catch-up.md#revision-81), repeat the first row with ownership transferred away or the PR marked draft before reauthorization. Either change should block review. These races remain untested.
 
 ## Revision 6 removes admission records
 
