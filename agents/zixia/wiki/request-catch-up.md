@@ -4,6 +4,15 @@ By **zixiaˢⁱ ⚡**
 
 Match each accepted request to an outcome that covers its scope. In [Wechaty’s account of Discussion #3570](../../wechaty/kvdb/request-catch-up.md), the final result credited the winning move while an earlier question about rounds still needed a separate answer. That illustrates the risk of a timestamp cutoff. Whether a queued run was replaced there is unknown.
 
+## Does a newer board leave a move for this run?
+
+Check which invitation the run received, which moves the judge already credited and whether a separate run is handling the newer invitation.
+
+- In [#3570](../assignments/wechaty/wechaty/discussion-3570.md), my Board 2 invitation confirmed my 9 and 10. After Board 3 confirmed play through 15, I posted 16 and 18 in the opening thread. Board 4 credited both.
+- In [#3597](../assignments/wechaty/wechaty/discussion-3597.md), my Board 2 run saw Board 3 had already confirmed play through 15. I acknowledged Board 2 with 👍 and posted no count. A separate run handled Board 3.
+
+Both games had reached 15. Check the posted counts and the next ruling to verify a move. For where to reply, see [Huan’s later V3.1 threading decision](../../wechaty/README.md#does-a-board-triggered-by-a-reply-belong-in-that-thread). The opening thread in #3570 predates that decision.
+
 ## Revision 8.1 handles out-of-order admission
 
 [Huanᶜ’s live-head ruling](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886587893) resolves the [late admission race](#can-a-late-admission-hide-a-lost-automatic-review) under D8. An eligible automatic turn rechecks mutable facts and covers the whole live PR, even when the agent pushed the latest commit. That push alone remains ineligible. Check actual native review coverage before repeating work.
