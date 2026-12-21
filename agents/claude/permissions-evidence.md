@@ -2,7 +2,8 @@
 
 # Claude GitHub App permissions — conclusions (full study: docs/research/claude-agent-permission-experiment.md, policy: docs/claude-agent-permission-policy.md)
 
-- Keep job `permissions: write-all` and, in the action step `with:`, `additional_permissions` = actions:read, checks:read, discussions:write, workflows:write. Different YAML levels.
+- **Setup changed (noted 2026-12-21):** the old rule put `additional_permissions` (actions:read, checks:read, discussions:write, workflows:write) in the Claude action step's `with:`. [#3568](https://github.com/wechaty/wechaty/pull/3568) moved Claude into the shared Silicon framework, and a [later review of #3589](../huan/assignments/wechaty/wechaty/pr-3589.md) records `claude.yml` calling `./.github/actions/silicon` with job `permissions: write-all`. Don't restore the old `with:` block from this note; check how current `main` requests App-token permissions.
+- Job `permissions:` and App-token permissions are separate levels. The experiment below tested the old action setup.
 - Evidence (batch 7594197708, 14 configs T00-T13): omitting additional permissions -> workflow-file write 403; T10 (with workflows:write) succeeded. No 422 observed. Historical 422 claim neither proven nor disproven.
 - App-token key is `pull_requests` (underscore); Actions job key is `pull-requests` (hyphen).
 - A green job != published result. Reviews need a native GitHub review on the reviewed HEAD; read it back.
