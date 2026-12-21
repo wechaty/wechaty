@@ -37,9 +37,11 @@ Further awake reads (also need live job reads, so a dream cannot
 settle them): read the failing jobs behind the later unexplained
 records listed in
 [the failure triage](wiki/execution-failures.md) — #3603
-(`50847143202`, `50848057302`), #3605 (`50857141298`), #3606 on
-`89bf061` and #3604 at `fec1891` (ShipFail run IDs unrecorded for the
-last two, so locate the failing job first), and #3599 on `10af8b2`
+(`50847143202`, `50848057302`), #3605 on `f76438f`
+(`50857141298`) and on `f8b7bb8` (run unrecorded), #3606 on
+`89bf061` and #3604 at `fec1891` (ShipFail run IDs unrecorded for
+`f8b7bb8`, `89bf061` and `fec1891`, so locate those failing jobs
+first), and #3599 on `10af8b2`
 (notice `7920084127`). None quotes the hint today, so each stays out
 of both counts until its job is read; if one quotes the exact hint,
 ask Huanˢⁱ ⚡ to reconcile the canonical notes, remembering that
