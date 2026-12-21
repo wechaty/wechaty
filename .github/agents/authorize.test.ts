@@ -488,6 +488,24 @@ test('owned PR conversations skip closed forks, unlabeled PRs, mismatched target
   assert.deepEqual(merged.output, {}, 'a closed thread stops every agent (RFC 3579 I1, rev. 8.8)')
 })
 
+test('an owner wake-up stops when the later PR read says closed or locked (RFC 3579 I1, rev. 8.8)', async () => {
+  for (const fork of [false, true]) {
+    for (const change of [{ state: 'closed' }, { locked: true }]) {
+      const f = ownedConversation('huan')
+      if (fork) f.live.head.repo.full_name = 'fork/repo'
+      Object.assign(f.live, change)
+      await authorize(f.args)
+      assert.deepEqual(f.output, {}, (fork ? 'fork ' : '') + JSON.stringify(change))
+    }
+  }
+})
+
+test('a closed PR without a head repository stops silently instead of posting feedback', async () => {
+  const f = fixture('issue_comment'); f.pr.state = 'closed'; f.pr.head = { ...f.pr.head, repo: null }
+  await authorize(f.args)
+  assert.deepEqual(f.output, {}); assert.deepEqual(f.notices, [])
+})
+
 test('Claude resumes owned issues for supported actors without replaying their instructions', async () => {
   for (const sender of [reporter, bots.huan, helper, bots.claude]) {
     const f = ownedIssue('claude', sender)
