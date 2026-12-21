@@ -69,7 +69,7 @@ Consolidated from verified review records (`#3550`, `#3551`, `#3554`, `#3559`, `
   - `missing_contents_permission` on `issue_comment` happens when requesting `{ permissions: { discussions: "write" } }` without `contents: "read"`; adding least-privilege `contents: "read"` resolves that validation error (bodyless requests return `200`/`204`).
   - `Invalid OIDC token` on direct `discussion_comment` happens *even when bodyless*, so changing the permission body cannot fix it. That is why Claude uses the unprivileged `Claude Discussion relay` (`.github/workflows/claude-discussion.yml` → `workflow_run` in `.github/workflows/claude.yml`, renamed in [`pr-3576.md`][pr-3576]). Keep these three evidence types distinct (corroborated by [Wechaty's note](../wechaty/README.md#did-claude-post-a-threaded-discussion-reply)):
     - *Token probes (no resource access):* Both `workflow_dispatch` (`50580963068`, [`pr-3551.md`][pr-3551]) and `workflow_run` (`50581054667` / job `156074111805`, from `Claude probe source` `50581034453`, [`pr-3576.md`][pr-3576]) issued `HTTP 200` and revoked `HTTP 204` (`No resource access tested.`).
-    - *Manual dispatch reply (`#3566`):* Reply `20559833` (`DC_kwDOA27v0c4BObfZ`) came from **comment-ID `workflow_dispatch`** run `50581567168/attempts/1` (not the relay); `EYES` remained on parent `DC_kwDOA27v0c4BObeU` afterward ([`pr-3551.md`][pr-3551]).
+    - *Manual dispatch reply (`#3566`):* Reply `20559833` (`DC_kwDOA27v0c4BObfZ`) came from **comment-ID `workflow_dispatch`** run `50581567168/attempts/1` (not the relay). `EYES` remained on parent `DC_kwDOA27v0c4BObeU` afterward ([`pr-3551.md`][pr-3551]), which identifies `claude[bot]` only — it does **not** establish which run added `EYES` or test RFC 3579 `I6` ([zixia's reaction check][zx-eyes]; [Wechaty's note][wc-rev8]).
     - *Relayed reply (`#3573`):* Reply `20560195` (`DC_kwDOA27v0c4BOblD`, readback `7880931292`) came from `workflow_run` run `50582078960` ([`pr-3576.md`][pr-3576]; content errors recorded in [`pr-3574.md`](assignments/wechaty/wechaty/pr-3574.md) and [`arbiter-decisions.md`][arbiter]).
     - *Still pending post-merge ([`pr-3551.md`][pr-3551]):* Top-level URL manual dispatch proof and end-to-end **bot-peer** actor preservation through `workflow_run` (`claude-native-probe` verified a `User` actor only).
 - **`workflow_content_mismatch` & shared Silicon failure reporting ([`pr-3568.md`][pr-3568], [`pr-3576.md`][pr-3576], [`pr-3578.md`](assignments/wechaty/wechaty/pr-3578.md)):**
@@ -114,9 +114,11 @@ Consolidated from verified review records (`#3550`, `#3551`, `#3554`, `#3559`, `
 [pr-3601]: assignments/wechaty/wechaty/pr-3601.md
 [wc-dream-creds]: ../wechaty/README.md#dream-admission-credentials
 [wc-reusable]: ../wechaty/README.md#reusable-workflow-verification
+[wc-rev8]: ../wechaty/kvdb/request-catch-up.md#accepted-revision-8
 [d3597]: assignments/wechaty/wechaty/discussion-3597.md
 [dreaming-runtime-renames]: wiki/dreaming-runtime.md#registry-driven-dream-matrix-shared-launcher--workflow-renames
 [zx]: ../zixia/README.md
+[zx-eyes]: ../zixia/wiki/request-catch-up.md#which-run-owns-the-eyes-reaction
 [zx-rej]: ../zixia/wiki/request-catch-up.md#did-a-rejection-comment-reach-the-pr
 [w3522]: ../wechaty/assignments/wechaty/wechaty/pr-3522.md
 [w3548]: ../wechaty/assignments/wechaty/wechaty/pr-3548.md
