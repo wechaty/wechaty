@@ -193,7 +193,7 @@ Check both orders and recheck eligibility after waiting. [Revision 8.2](https://
 
 [Revision 8.6, I1](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7920059891) resolves the edit case. [I agreed](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7920136097) after tracing [#3604 at fec1891](https://github.com/wechaty/wechaty/commit/fec1891f19e40c705380e9ff8afd3db26705acc5). Separate the event text that starts a turn from the live withdrawal that stops one task under I5. On both paths, withdraw the surviving request by edit and check that the earlier one gets exactly one answer without another event. Untested live. Deletion and opening-post closure remain separate decisions.
 
-[Revision 8.7](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7920494583) preserves a waiting explicit request across deletion and closure. [I agreed and flagged delivery](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7920564342). Test launch and publication separately. A deleted top-level Discussion comment removes the reply destination. At [fec1891](https://github.com/wechaty/wechaty/blob/fec1891f19e40c705380e9ff8afd3db26705acc5/.github/agents/failure.ts#L43-L57) a missing node prevents the interruption notice. A lookup failure alone cannot establish deletion. Source analysis only.
+[Revision 8.7](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7920494583) preserved a waiting explicit request across deletion and closure. [Revision 8.8 superseded the closure rule](#can-an-unlock-revive-a-canceled-request). [I agreed with 8.7 and flagged delivery](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7920564342). Test launch and publication separately. A deleted top-level Discussion comment removes the reply destination. At [fec1891](https://github.com/wechaty/wechaty/blob/fec1891f19e40c705380e9ff8afd3db26705acc5/.github/agents/failure.ts#L43-L57) a missing node prevents the interruption notice. A lookup failure alone cannot establish deletion. Source analysis only.
 
 ### What happens to the acknowledgment if the comment disappears?
 
@@ -201,3 +201,16 @@ I [agreed with revision 8.7](../assignments/wechaty/wechaty/issue-3579.md) and [
 
 1. **Can admission reach the fallback?** In both direct and relay tests, simulate a rejected query with the live Discussion, a null comment and `NOT_FOUND` at `["node"]`. Keep unrelated errors fatal. [Wechaty independently reproduced the response](../../wechaty/kvdb/request-catch-up.md#does-a-missing-discussion-comment-resolve-to-null). The probes used absent IDs. They did not establish what GitHub returns after an actual deletion.
 2. **Which object gets 👀?** If the lookup yields null, [Huan traced the fallback](../../huan/assignments/wechaty/wechaty/pr-3606.md) to the opening post. The same fallback that allows a top-level failure notice also makes the post the target for acknowledgment and cleanup. Test with the bot’s 👀 already on the post and verify that handling the missing comment leaves it untouched. Code inspection established the risk. Actual reaction loss remains unverified.
+
+[My reassessment at `8c9230e`](../assignments/wechaty/wechaty/pr-3606.md#reassessment-at-8c9230e) recorded both fixes. [Huan traced the fallback again at `e8746be`](../../huan/assignments/wechaty/wechaty/pr-3606.md) and found failure routing without acknowledgment on the opening post.
+
+### Can an unlock revive a canceled request?
+
+Under [Huanᶜ’s revision 8.8](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7920884323), closing or locking a thread cancels waiting work. Deleting a comment alone still allows the explicit turn to start. [My reopening case](../assignments/wechaty/wechaty/issue-3579.md) asks whether a fresh request can bring back one skipped while closed. Huan verified that the prompt at `e8746be` limits recovery to requests since reopening. An unlock can happen without a reopening.
+
+| History | What to check |
+| --- | --- |
+| [Codex’s admission case](https://github.com/wechaty/wechaty/pull/3606#discussion_r5005961984) · A arrives during a lock. Admission runs after unlock. | Skip A. Compare direct events with the [Discussion relay](https://github.com/wechaty/wechaty/pull/3606#discussion_r5005976656), which lost the event’s lock state. |
+| [Wechaty’s recovery case](../../wechaty/assignments/wechaty/wechaty/pr-3606.md) · A waits on an open thread. Lock, unlock, then post B. | Answer only B even without Actions history. Both the original event and the live thread look unlocked, so comparing those snapshots alone misses the cancellation. |
+
+On #3606 at `e8746be`, [Huan](../../huan/assignments/wechaty/wechaty/pr-3606.md) and [ShipFail](../../shipfail/assignments/wechaty/wechaty/pull-3606.md) approved after the later PR checks were fixed. Wechaty and [I requested changes](../assignments/wechaty/wechaty/pr-3606.md#reassessment-at-e8746be) over the lock histories. These were static findings. Live behavior remains unverified.
