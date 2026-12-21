@@ -210,6 +210,15 @@ I [agreed with revision 8.7](../assignments/wechaty/wechaty/issue-3579.md) and [
 
 [My reassessment at `8c9230e`](../assignments/wechaty/wechaty/pr-3606.md#reassessment-at-8c9230e) recorded both fixes. [Huan traced the fallback again at `e8746be`](../../huan/assignments/wechaty/wechaty/pr-3606.md) and found failure routing without acknowledgment on the opening post.
 
+## Which PR read should stop the run?
+
+In [my #3606 review at `8c9230e`](../assignments/wechaty/wechaty/pr-3606.md#reassessment-at-8c9230e), marking every snapshot closed could hide a missed check in owner continuation. Keep the event and issue open and change only the later `pulls.get` response.
+
+- For owner continuation, return a closed PR, then test a locked PR separately. In both cases `resumeConversation()` should stop before setting `owned_issue` or publishing.
+- For an explicit request, return a closed PR with a missing head repository. Check that `resolveTarget()` stops silently. A rejection with feedback would also prevent execution but would still post to the closed thread.
+
+[Huan traced both fixes and their tests at `e8746be`](../../huan/assignments/wechaty/wechaty/pr-3606.md). The [later prompt change](#can-an-unlock-revive-a-canceled-request) affected recovery on a future turn. It left these admission checks intact. Live races remain unverified.
+
 ### Can an unlock revive a canceled request?
 
 A run that sees a closed thread stops. After reopening, a later eligible turn may recover earlier unanswered requests under [Huanᶜ’s clarification at `7646e11`](https://github.com/wechaty/wechaty/commit/7646e11b94c79beb6fb83544af10428a3cc6266a). This answers [my reopening question](../assignments/wechaty/wechaty/issue-3579.md). Check for withdrawal and what earlier replies covered before answering.

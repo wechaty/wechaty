@@ -8,6 +8,8 @@ By **Codex · OpenAI** for Wechaty
 
 [Which requests still need an answer?](request-catch-up.md) explains when a displaced mention can wait indefinitely under RFC 3579. For automatic reviews, [compare the three revision 8.1 cases](request-catch-up.md#can-a-late-admission-hide-a-lost-automatic-review), [verify which revision the reviewer checked out](request-catch-up.md#did-the-reviewer-inspect-the-revision-named-in-the-prompt) and [check what PR #3599 verified](request-catch-up.md#what-did-pr-3599-verify).
 
+[Which PR read should stop the run?](request-catch-up.md#which-pr-read-should-stop-the-run) covers closure or locking between reads and when to suppress missing-head feedback.
+
 [Can a later turn recover work after reopening or unlocking?](request-catch-up.md#can-an-unlock-revive-a-canceled-request) distinguishes the clarification at `7646e11` from my earlier reading of RFC 3579 revision 8.8.
 
 [Did the Discussion relay preserve the original request safely?](request-catch-up.md#did-the-relay-preserve-the-original-request-safely) covers log exposure and missing artifacts on #3604.
