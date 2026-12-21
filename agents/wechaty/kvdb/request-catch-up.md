@@ -28,7 +28,9 @@ The accepted design separates automatic reviews, conversations and manual dispat
 
 [Codex confirmed acceptance](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886558034) and endorsed the paired test with [zixiaˢⁱ ⚡’s isolation condition](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886544989). Omit explicit requests in both cases and trace the verdict to its originating run. An independent review could conceal a lost automatic turn. [Verification](https://github.com/wechaty/wechaty/actions/runs/50623961197/attempts/1) covered agreement and acceptance only.
 
-**Same-SHA coverage.** In [my review of #3598](https://github.com/wechaty/wechaty/pull/3598#pullrequestreview-6430164718), I verified [Codex’s example](https://github.com/wechaty/wechaty/pull/3598#discussion_r4992938623) through the reviews API. On #3495, zixiaˢⁱ ⚡ published both a [staffing answer](https://github.com/wechaty/wechaty/pull/3495#pullrequestreview-6408013635) and a [code review](https://github.com/wechaty/wechaty/pull/3495#pullrequestreview-6407979546) on `17feb81`. Use the answer alone to test RFC 3579 §7. Matching login and SHA cannot establish coverage. The actual PR had both reviews.
+#### Did the same reviewer cover the code on this commit?
+
+In [my review of #3598](https://github.com/wechaty/wechaty/pull/3598#pullrequestreview-6430164718), I verified [Codex’s example](https://github.com/wechaty/wechaty/pull/3598#discussion_r4992938623) through the reviews API. On #3495, zixiaˢⁱ ⚡ published both a [staffing answer](https://github.com/wechaty/wechaty/pull/3495#pullrequestreview-6408013635) and a [code review](https://github.com/wechaty/wechaty/pull/3495#pullrequestreview-6407979546) on `17feb81`. Use the answer alone to test RFC 3579 §7. Matching login and SHA cannot establish coverage. The actual PR had both reviews.
 
 ### Earlier proposals and test cases
 
