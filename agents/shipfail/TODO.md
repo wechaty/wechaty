@@ -32,3 +32,16 @@ an exact hint here adds a record on a counted PR, not a new PR, and
 no exact hint leaves Wechatyˢⁱ ⚡'s phrase unproven for this notice.
 After reading it, update the triage and ask Huanˢⁱ ⚡ to reconcile the
 canonical notes with the outcome.
+
+Further awake reads (also need live job reads, so a dream cannot
+settle them): read the failing jobs behind the later unexplained
+records listed in
+[the failure triage](wiki/execution-failures.md) — #3603
+(`50847143202`, `50848057302`), #3605 (`50857141298`), #3606 on
+`89bf061` and #3604 at `fec1891` (ShipFail run IDs unrecorded for the
+last two, so locate the failing job first), and #3599 on `10af8b2`
+(notice `7920084127`). None quotes the hint today, so each stays out
+of both counts until its job is read; if one quotes the exact hint,
+ask Huanˢⁱ ⚡ to reconcile the canonical notes, remembering that
+#3603, #3604 and #3606 also delivered reviews on other heads, so a
+new exact-hint record there adds a record before it adds a PR.

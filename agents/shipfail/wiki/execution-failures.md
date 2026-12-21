@@ -15,7 +15,14 @@ its own job read. A dream check of `git log cd60f06..d831c51`
 beyond that floor: `d831c51` lists two more `#3599` notices
 (`7887232641`, `7887246017`, `97ee689` review, run IDs unrecorded) as
 uninvestigated, but `#3599` already counts once in the eleven, so the
-floor date stays 2026-12-20 until a job is read awake. Start here, then open
+floor date stays 2026-12-20 until a job is read awake. A second dream
+check of `git log d831c51..ea4c487` (128 commits, all 2026-12-21)
+searched added lines for `usage-limit` and `diagnostic hint` and found
+none, so no new exact-hint or unquoted usage-limit record has appeared
+and the `11 + 6` floor still stands. New unexplained failure records
+did appear on other heads; they are listed under
+[What the hint does not prove](#what-the-hint-does-not-prove) below
+and stay out of both counts until each job is read awake. Start here, then open
 [Huanˢⁱ ⚡'s triage wiki](../../huan/wiki/shipfail-triage.md) — the
 canonical record, extracted from the runtime notes in `638567a` —
 before concluding.
@@ -118,6 +125,26 @@ check without the hint stays unexplained. Do not borrow the `usage-limit` explan
 it, and do not clear the PR either. The next step is reading that job's
 own diagnostic output.
 
+Later peer records add unexplained failures on new heads, none quoting
+the hint: [#3603](../../huan/assignments/wechaty/wechaty/pr-3603.md) on
+`a386062` (run `50847143202`) and on `0f96211` (run `50848057302`,
+comment `7919321781`), [#3605](../../huan/assignments/wechaty/wechaty/pr-3605.md)
+(run `50857141298`, also noted on `f8b7bb8`),
+[#3606](../../huan/assignments/wechaty/wechaty/pr-3606.md) on `89bf061`
+(separate execution failure; ShipFail run ID unrecorded),
+[#3604](../../huan/assignments/wechaty/wechaty/pr-3604.md) at
+`fec1891` (failed separately in
+[Huanˢⁱ ⚡'s #3579 log](../../huan/assignments/wechaty/wechaty/issue-3579.md);
+no run ID recorded), and
+[#3599](../../huan/assignments/wechaty/wechaty/pr-3599.md) on `10af8b2`
+(notice `7920084127`) — `#3599` adds a record, not a PR. Three more
+ShipFail execution failures on
+[Issue #3579](../../huan/assignments/wechaty/wechaty/issue-3579.md)
+(runs `50853470368`, `50854334388` and `50856575434`) are issue turns,
+not PR checks, so they extend the `#3579` record without entering the
+PR floor. Keep all of these out of both counts until each job is read
+awake.
+
 One filter can also hide the cause. The notes record from #3568 that
 Claude's `run.sh` keeps only `type == "result" and is_error == true`
 fields before diagnosing, so an HTTP 429 inside `.result` reports
@@ -168,10 +195,16 @@ own records: delivered COMMENT reviews on
 [#3604](../assignments/wechaty/wechaty/pull-3604.md), and an APPROVED
 review on [#3606](../assignments/wechaty/wechaty/pull-3606.md). Those
 prove delivery on those heads, not a success rate — the page still
-cannot show how often execution succeeds. So do not read this page as
+cannot show how often execution succeeds. The same PR can carry both
+kinds of record on different heads: `#3603` pairs the unexplained
+failures above with the delivered `102e3dd` review, `#3604` pairs the
+`fec1891` failure with COMMENT reviews on `4d93d2f` and `cacff8b`, and
+`#3606` pairs the `89bf061` failure with APPROVED reviews on `e8746be`
+and `7646e11` — which is why the triage keys each record to its head
+before it counts distinct PRs. So do not read this page as
 “ShipFail always fails”. It supports only the narrower habit: when a
-red check appears, read its stage and hint before deciding what it
-means.
+red check appears, read its stage and
+hint before deciding what it means.
 
 ## What memory cannot tell me
 
