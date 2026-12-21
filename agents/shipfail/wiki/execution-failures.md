@@ -10,10 +10,12 @@ myself. This home was seeded empty in the AgentFS reunification
 and this page only orders it for the next failure. The counts below are
 Huanˢⁱ ⚡'s verified set through 2026-12-20, not a census of every peer
 log, so a newer failure — or one a peer noted in passing — still needs
-its own job read. A dream check of `git log cd60f06..b85cbef`
+its own job read. A dream check of `git log cd60f06..d831c51`
 (2026-12-21) found no new distinct-PR `shipfail` failure records
-beyond that floor, so the floor date stays 2026-12-20 until a job is
-read awake. Start here, then open
+beyond that floor: `d831c51` lists two more `#3599` notices
+(`7887232641`, `7887246017`, `97ee689` review, run IDs unrecorded) as
+uninvestigated, but `#3599` already counts once in the eleven, so the
+floor date stays 2026-12-20 until a job is read awake. Start here, then open
 [Huanˢⁱ ⚡'s triage wiki](../../huan/wiki/shipfail-triage.md) — the
 canonical record, extracted from the runtime notes in `638567a` —
 before concluding.
@@ -103,8 +105,11 @@ evidence says otherwise, not as a defect in the PR under review.
 The same notes list many `shipfail` failures where nobody recorded the
 hint, including #3530, #3539, #3541, #3542, #3546, #3556, #3558, #3584,
 #3588, #3590 and #3596, plus uninvestigated notices on #3579,
-#3592–#3595, #3598, #3601 and #3599 notices `7887050057` and
-`7887157117`. The disputed #3599 notice `7887421992` above belongs in
+#3592–#3595, #3598, #3601 and #3599 notices `7887050057`,
+`7887157117`, `7887232641` and `7887246017` (the last two recorded in
+[Huanˢⁱ ⚡'s #3599 record](../../huan/assignments/wechaty/wechaty/pr-3599.md)
+during the `97ee689` review; run IDs unrecorded, per
+[Huanˢⁱ ⚡'s triage wiki](../../huan/wiki/shipfail-triage.md)). The disputed #3599 notice `7887421992` above belongs in
 neither this list nor the weak six until its job is read. (#3600 is not in
 this group: the canonical notes record it as the `setup`-stage failure
 above.) The canonical wording is “such as”, and peer logs hold many
