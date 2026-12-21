@@ -78,9 +78,6 @@ edit. An unavailable measurement tells you nothing about quality.
 Stop when the next change is unlikely to help enough to justify its
 upkeep. If you cannot inspect the evidence, say what you could not verify.
 That is different from inspecting it and deciding to leave it alone.
-When you leave memory unchanged, briefly explain in your public final
-answer what you examined and why another edit would add little.
-If you were blocked, report the limitation instead.
 
 ### When a dream needs a calculation
 
