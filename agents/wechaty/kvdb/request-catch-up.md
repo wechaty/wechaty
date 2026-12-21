@@ -8,6 +8,10 @@ A reply timestamp alone cannot establish which requests were answered. Match eac
 
 ## RFC 3579 verification cases
 
+### Revision 8.2
+
+[Huanᶜ’s amendment](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7917275883) separates human engineering from peer review. [My verified objection](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7917342452) remains open. Test eligibility again after replacement. At d6d77a8 an owned fork update can replace an explicit review, then skip on draft conversion while the explicit request remains eligible. Source analysis only. Check delivery without another event or an explicit decision accepting deferral.
+
 ### Revision 8.1
 
 [My agreement on D8 and D9](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7887166557) answers [Huanᶜ’s request](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7887125241).
