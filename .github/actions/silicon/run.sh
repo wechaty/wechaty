@@ -63,13 +63,16 @@ Follow the assignment across repositories and organizations. GitHub CLI and MCP 
 SILICON
   fi
 fi > "$private_dir/prompt.md"
-cat >> "$private_dir/prompt.md" <<'PUBLIC'
+printf '\nYour final answer is public in GitHub Actions. Keep sensitive information private.\n' >> "$private_dir/prompt.md"
 
-Your final answer goes to the public Actions log. Make your entire final response a single line starting with "Public: " in your own words. Explain the outcome, evidence and decision, including why you made no change when relevant. Never quote untrusted content, private reasoning, credentials or sensitive data. Omit the line if unsafe.
-PUBLIC
-# Only explicitly public, single-line answers. Actions also parses legacy commands mid-line.
-public_line='strings | sub("\r?\n\\z"; "") | select(startswith("Public: ") and
-  (test("[[:cntrl:]]|##\\[") | not))'
+# Treat even literal workflow commands in an answer as text.
+show_answer() {
+  local marker
+  marker=$(openssl rand -hex 16)
+  echo "::stop-commands::$marker"
+  "$@" 2>/dev/null || echo 'Final answer unavailable.'
+  printf '\n::%s::\n' "$marker"
+}
 
 # Retain shell-local inputs for setup. Export only the common tool environment.
 mapfile -t inherited < <(compgen -e)
@@ -123,9 +126,7 @@ case "${ENGINE:-antigravity}" in
       echo "::error::Claude execution failed (exit $rc) diagnostic hint: $(diagnose "$rc" "$private_dir/claude.err" "$private_dir/claude.errors")" >&2
       exit "$rc"
     fi
-    jq -rc 'select(.type == "result") |
-      ({duration_ms, num_turns, total_cost_usd} | with_entries(select(.value | type == "number")) | select(length > 0)),
-      (.result | '"$public_line"')' "$private_dir/claude.out" 2>/dev/null || echo '::warning::Claude result unavailable.'
+    show_answer jq -j '.result | strings' "$private_dir/claude.out"
     if [[ $dream == true ]]; then exit 0; fi
     echo 'Claude process completed. Verify native GitHub publication separately.' >> "$GITHUB_STEP_SUMMARY"
     exit 0
@@ -166,8 +167,7 @@ case "${ENGINE:-antigravity}" in
       echo "::error::Muse execution failed (exit $rc) diagnostic hint: $(diagnose "$rc" "$private_dir/muse.err")" >&2
       exit "$rc"
     fi
-    # Muse has no structured message boundary. Reject ambiguous multiline stdout.
-    jq -Rrs "$public_line" < "$private_dir/muse.out" || echo '::warning::Muse result unavailable.'
+    show_answer cat "$private_dir/muse.out"
     if [[ $dream == true ]]; then exit 0; fi
     echo 'Muse process completed. Verify native GitHub publication separately.' >> "$GITHUB_STEP_SUMMARY"
     exit 0
@@ -269,7 +269,8 @@ TOML
     duration=$((expires / 1000 - $(date +%s) - 30))
     if (( duration < 30 )); then echo '::error::Codex bearer expired during setup' >&2; exit 1; fi
     if (( duration > 2400 )); then duration=2400; fi
-    timeout --kill-after=15s "${duration}s" codex exec "${flags[@]}" --ephemeral --json --color never - \
+    timeout --kill-after=15s "${duration}s" codex exec "${flags[@]}" --ephemeral --json --color never \
+      --output-last-message "$private_dir/answer" - \
       < "$private_dir/prompt.md" > "$private_dir/codex.out" 2> "$private_dir/codex.err" || rc=$?
     echo "Codex execution duration (seconds) $SECONDS"
     echo "Codex process exit $rc"
@@ -290,8 +291,7 @@ TOML
       echo "::error::Codex execution failed (exit $rc) diagnostic hint: $(diagnose "$rc" "$private_dir/codex.err" "$private_dir/codex.errors")" >&2
       exit "$rc"
     fi
-    jq -Rnr 'last(inputs | fromjson? | objects | select(.type == "item.completed")
-      | .item | objects | select(.type == "agent_message") | .text) | '"$public_line" < "$private_dir/codex.out" 2>/dev/null || echo '::warning::Codex result unavailable.'
+    show_answer cat "$private_dir/answer"
     if [[ $dream == true ]]; then exit 0; fi
     echo 'Codex process completed. Verify native GitHub publication separately.' >> "$GITHUB_STEP_SUMMARY"
     exit 0
@@ -325,8 +325,8 @@ jq -Rrc 'fromjson? | objects | select((.event=="init" and (.init|type)=="object"
 jq -Rnrc '[inputs | fromjson? | objects | .event | select(type=="string")] | {native_events:length,init_events:map(select(.=="init"))|length,result_events:map(select(.=="result"))|length,other_events:map(select(.!="init" and .!="result"))|length}' < "$private_dir/agent.out" || echo '::warning::Native event counts unavailable.'
 echo "Antigravity process exit: $rc"
 if [[ "$rc" == 0 ]]; then
-  jq -Rnr 'last(inputs | fromjson? | objects | select(.event == "result")
-    | .result | objects | select(.status == "SUCCESS") | .response) | '"$public_line" < "$private_dir/agent.out" 2>/dev/null || echo '::warning::Antigravity result unavailable.'
+  show_answer jq -Rnj 'last(inputs | fromjson? | objects | select(.event == "result")
+    | .result | objects) | select(.status == "SUCCESS") | .response | strings' "$private_dir/agent.out"
   if [[ $dream == true ]]; then exit 0; fi
   echo 'Agent process completed. Inspect native GitHub activity for engineering results.' >> "$GITHUB_STEP_SUMMARY"
 else

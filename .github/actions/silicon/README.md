@@ -203,12 +203,11 @@ A successful process exit alone cannot establish publication.
 On failure, check the run and any failure notice. All four engines report duration and exit status. On failure, the diagnostic
 hint classifies timeout, usage limit, authentication, access or transport errors
 from private diagnostics. Unrecognized failures stay unknown.
-Verify the cause before retrying. Successful sessions can publish their own single-line
-answer beginning with `Public: ` (without control
-characters or legacy Actions commands). Codex and Antigravity use their
-native JSON streams, Claude uses its native JSON result, and Muse
-requires the whole stdout to be a single answer. One final LF or CRLF is fine. The marker expresses publication intent and
-cannot detect secrets. Verify the reported outcome independently.
+Verify the cause before retrying. Successful sessions print the native final answer
+to the public Actions log, including Markdown and line breaks. Codex writes
+its last message directly. Claude and Antigravity provide a JSON result.
+Muse uses plain stdout. The runner suspends workflow commands while printing
+the answer. Verify the outcome independently.
 Transcripts and temporary login files stay
 private. Never cache or upload them. Rotate exposed credentials. To pause a
 workflow, run `gh workflow disable shipfail.yml -R wechaty/wechaty` with the

@@ -21,7 +21,7 @@ const failures = {
   access: ['HTTP 403 private-response', 'access'],
   network: ['connection reset private-response', 'transport'],
 }
-for (const scenario of ['success', 'quote', 'invalid', 'wrong-host', 'mcp-error', ...Object.keys(failures)]) {
+for (const scenario of ['success', 'invalid', 'wrong-host', 'mcp-error', ...Object.keys(failures)]) {
   const failure = failures[scenario]
   const failureExit = scenario === 'timeout' ? 124 : 9
   test('Muse subscription launcher: ' + scenario, { skip: process.platform === 'win32' }, () => {
@@ -50,8 +50,7 @@ for (const scenario of ['success', 'quote', 'invalid', 'wrong-host', 'mcp-error'
               test "$GH_TOKEN" = fake-installation
               echo "$*" > args
               cp "\${!#}" prompt
-              if [[ "${scenario}" == quote ]]; then echo 'Quoted private-response follows'; fi
-              printf 'Public: Reviewed the change.\\r\\n'
+              printf '## Review\\n\\n- Done\\n'
               if [[ "${Boolean(failure)}" = true ]]; then echo "${failure?.[0]}" >&2; exit ${failureExit}; fi ;;
             *) exit 2 ;;
           esac`,
@@ -72,7 +71,7 @@ for (const scenario of ['success', 'quote', 'invalid', 'wrong-host', 'mcp-error'
       assert.ifError(result.error)
       assert.deepEqual(readdirSync(temp), [])
       assert.doesNotMatch(result.stdout + result.stderr, /fake-|private-diagnostics|private-response/)
-      const exit = failure ? failureExit : ({ success: 0, quote: 0, 'mcp-error': 7 }[scenario] ?? 1)
+      const exit = failure ? failureExit : ({ success: 0, 'mcp-error': 7 }[scenario] ?? 1)
       assert.equal(result.status, exit, result.stdout + result.stderr)
       if (failure) assert.ok(result.stderr.includes('execution failed (exit ' + failureExit + ') diagnostic hint: ' + failure[1]))
       const read = (file: string) => readFileSync(join(root, file), 'utf8')
@@ -83,7 +82,7 @@ for (const scenario of ['success', 'quote', 'invalid', 'wrong-host', 'mcp-error'
         assert.match(result.stderr, /MCP setup.*exit 7/)
         assert.equal(read('calls'), 'mcp\n')
       } else {
-        assert.equal(result.stdout.includes('Public: Reviewed the change.'), scenario === 'success')
+        assert.equal(result.stdout.includes('## Review\n\n- Done\n'), !failure)
         assert.match(result.stdout, /Muse execution duration \(seconds\) \d+/)
         assert.ok(result.stdout.includes('Muse process exit ' + exit))
         assert.equal(read('calls'), 'mcp\nexec\n')
