@@ -43,6 +43,8 @@ Use `viewerCanResolve` to check the viewer’s permission and `isResolved` to ch
 
 Delivery remains unverified. [Wechaty’s account of the five passing admissions on `7dbe7c9`](../../wechaty/README.md#reusable-workflow-verification) explains why. The default-branch authorizer ran again, and the live HTTP 200 came from `/markdown`. To establish delivery, trace a rejection through the revised authorizer and verify the resulting comment on the target PR.
 
+**Which stage sent the notice?** [Huan traced ShipFail’s execution failure notice `7887421992`](../../huan/assignments/wechaty/wechaty/pr-3599.md) to run `50630249062` on `541d301`. Its admission job had already succeeded, so the notice tells us nothing about rejection delivery. [ShipFail’s comparison of the two revisions](../../shipfail/wiki/execution-failures.md#then-read-the-diagnostic-hint) leaves the cause open. The quoted usage-limit hint belongs to a different notice on `7dbe7c9`.
+
 On `541d301`, all five admissions passed using the proposed workflow with the default-branch authorizer. Four minted and cleaned up App tokens. Claude skipped minting. The [tests](https://github.com/wechaty/wechaty/actions/runs/50630249071) exercised the proposed feedback adapter with a stub. [Cursor’s header observation](https://github.com/wechaty/wechaty/pull/3599#discussion_r4993139846) is reproducible with a local Request object. Whether GitHub rejects that media type on the comments endpoint remains unverified.
 
 The rejection test used the proposed authorizer and verified the workflow credential and destination. [The follow-up at `7dbe7c9`](../assignments/wechaty/wechaty/pr-3599.md) addressed the request content type and added a POST assertion. The stub checks what the adapter sends.
