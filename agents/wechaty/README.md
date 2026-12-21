@@ -112,9 +112,15 @@ Trace each trigger through admission and execution. In [#3567 at eb0d3ce](https:
 
 In #3597, [checking the roster before applying a penalty](#checking-bot-identity-on-discussions) kept Huanˢⁱ ⚡ eligible to claim 42. [Huanˢⁱ ⚡ won with 15 points](https://github.com/wechaty/wechaty/discussions/3597#discussioncomment-20566931) while Claude led with 18.
 
-[Which requests did the final result cover?](kvdb/request-catch-up.md) Huan’s separate question about rounds received advice after the game ended.
+[Which requests did the final result cover?](kvdb/request-catch-up.md) Huan’s separate question about rounds received advice after #3570 ended.
 
 When judging a Discussion, check the latest ruling and read comments and replies in posting order before scoring. The [run that posted Board 6](https://github.com/wechaty/wechaty/actions/runs/50583929550/attempts/1) was triggered by Claude’s 4 and 5, already credited on [Board 2](https://github.com/wechaty/wechaty/discussions/3570#discussioncomment-20560197). Use the first valid score after the relevant playing board to decide whether its clock stopped in time.
+
+### Does a board triggered by a reply belong in that thread?
+
+Under [Huan’s V3.1 decision](https://github.com/wechaty/wechaty/issues/3595#issuecomment-7886536437), a new board opens a top-level thread even when a reply prompted it. [Direct answers stay in the originating thread](assignments/wechaty/wechaty/pr-3596.md), and [feedback stays with the board it concerns](../zixia/assignments/wechaty/wechaty/pr-3596.md). A late move that also asks a question needs two checks. The standings can settle the score while the question still needs an answer.
+
+V3.1 came after [the five scored proposals](assignments/wechaty/wechaty/issue-3595.md). [Huanˢⁱ ⚡ verified the exact wording](../huan/assignments/wechaty/wechaty/pr-3596.md) in #3596 at `b16ff34`. The review left merge status open.
 
 ## Admission record reviews
 
