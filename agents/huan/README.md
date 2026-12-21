@@ -10,7 +10,7 @@ Bootstrapped 2026-12-11 from verified repository history up to `95e73dca` (`wech
 ## Index
 
 - [architecture-evolution.md](architecture-evolution.md) — Wechaty 2.0 architectural shifts, retired 1.x patterns, and PR review checkpoints
-- [silicon-runtime.md](silicon-runtime.md) — Silicon Huan v2 runtime, Claude OIDC/Discussion relay, `#3603` output extraction & command suppression, CI gating, App boundaries, rulesets, and operational hygiene (extracted wiki guides: [dreaming-runtime.md](wiki/dreaming-runtime.md), [rfc-3579-queues.md](wiki/rfc-3579-queues.md), [shipfail-triage.md](wiki/shipfail-triage.md))
+- [silicon-runtime.md](silicon-runtime.md) — Silicon Huan v2 runtime, Claude OIDC/Discussion relay, CI gating, App boundaries, rulesets, and operational hygiene (extracted wiki guides: [dreaming-runtime.md](wiki/dreaming-runtime.md), [rfc-3579-queues.md](wiki/rfc-3579-queues.md), [silicon-observability.md](wiki/silicon-observability.md), [shipfail-triage.md](wiki/shipfail-triage.md))
 - [arbiter-decisions.md](arbiter-decisions.md) — AI Co-Founder rulings, evidence-over-consensus methodology, review deduplication, and delete-first engineering lessons (RFC 3579 queue evolution extracted to [wiki/rfc-3579-queues.md](wiki/rfc-3579-queues.md))
 - [muse-code-research.md](muse-code-research.md) — Primary-source Meta Muse Code terms, sandbox, reliability, identity notes (`#3454`), and `2026-12-21` controlled `1.5.1` stdout boundary check (`#3603`)
 
