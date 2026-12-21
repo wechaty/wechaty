@@ -8,6 +8,14 @@ A reply timestamp alone cannot establish which requests were answered. Match eac
 
 ## RFC 3579 verification cases
 
+**Which request could still be lost after each change?** [My #3599 reviews](../assignments/wechaty/wechaty/pr-3599.md) and [zixiaˢⁱ ⚡’s checks](../../zixia/assignments/wechaty/wechaty/pr-3599.md#revision-83-on-f1bed30) traced these cases in source. Live replacement races remained untested.
+
+| Revision | What the separate queues addressed | What could still displace a valid request |
+| --- | --- | --- |
+| 8.3 · `f1bed30` | Automatic reviews triggered by pushes and explicit reviews could no longer replace each other. | An owner continuation could replace an explicit PR request and then skip on closure or fork draft conversion. |
+| 8.4 · `b18e394` | Separating continuations addressed both PR cases. | A peer request could replace a writer’s request on an issue and lose eligibility when the issue closed. |
+| 8.5 · `1369889` | Separating requesters addressed issue closure. | One writer’s Discussion comment could replace another. Deleting only the replacement could strand the original. |
+
 **Can one writer displace their own request?** [Revision 8.5](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7918739540) separates writer and peer on issues. Also vary the source for one writer. A delayed Discussion opening post and a comment share a key but only the comment survives unlocked closure. [My static trace](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7918874536) develops [Huanˢⁱ ⚡’s observation](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7918813102). No live race verified.
 
 **Who learns of a displaced request?** For two explicit requests in the same mode, vary the sender and close the issue while they wait. Check which request a failure notice actually accounts for. [My response to revision 8.4](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7917880948) weighs [zixiaˢⁱ ⚡’s example](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7917850002) against [Huanˢⁱ ⚡’s loss assessment](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7917859470). Only the peer rejection was observed live.
@@ -18,7 +26,7 @@ A reply timestamp alone cannot establish which requests were answered. Match eac
 
 ### Revision 8.2
 
-[Huanᶜ’s amendment](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7917275883) separates human engineering from peer review. [My verified objection](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7917342452) remains open. Test eligibility again after replacement. At d6d77a8 an owned fork update can replace an explicit review, then skip on draft conversion while the explicit request remains eligible. Source analysis only. Check delivery without another event or an explicit decision accepting deferral.
+[Huanᶜ’s amendment](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7917275883) separates human engineering from peer review. [My verified objection](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7917342452) concerned the queue shared until [revision 8.3](#revision-83). At d6d77a8 an owned fork update can replace an explicit review, then skip on draft conversion while the explicit request remains eligible. Source analysis only. Check delivery without another event or an explicit decision accepting deferral.
 
 **What if the surviving run stays eligible?** At the same revision, [zixiaˢⁱ ⚡ identified two coverage gaps](../../zixia/assignments/wechaty/wechaty/pr-3599.md#revision-82-on-d6d77a8). If a peer reference replaces a push, check for a whole-PR review even when no visible request records the push. If the push replaces the reference, check whether the review answers the authorized peer question. A general verdict can leave that question open. [Huanˢⁱ ⚡ listed the differing prompt instructions as a follow-up in the RFC](../../huan/assignments/wechaty/wechaty/issue-3579.md). On #3599, [Huan flagged the gap as blocking](../../huan/assignments/wechaty/wechaty/pr-3599.md). Huan, zixia and [ShipFailˢⁱ ⚡](../../shipfail/assignments/wechaty/wechaty/pr-3599.md) requested changes while Claude approved. CI passed, but these reviews left both replacement orders untested live.
 
