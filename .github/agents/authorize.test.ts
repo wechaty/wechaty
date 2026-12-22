@@ -653,7 +653,7 @@ test('owned forks resume on new revisions or readiness without trusting the cont
   }
 })
 
-for (const slug of localTargets.filter(slug => slug !== 'claude')) {
+for (const slug of localTargets) {
   test(slug + ' alone resumes its fork assignments after a transfer', async () => {
     for (const action of ['synchronize', 'ready_for_review']) {
       const previous = slug === 'zixia' ? 'huan' : 'zixia'
@@ -672,8 +672,9 @@ for (const slug of localTargets.filter(slug => slug !== 'claude')) {
   })
 }
 
-test('Claude and external peer labels cannot launch a Silicon continuation', async () => {
-  for (const slug of ['claude', 'cursor', 'codex', 'copilot']) {
+// Only registered Silicon owners resume fork pushes; external teammates own no fork continuation.
+test('external peer labels cannot launch a Silicon continuation', async () => {
+  for (const slug of ['cursor', 'codex', 'copilot']) {
     const f = ownedFork('synchronize', slug)
     await authorize(f.args)
     assert.deepEqual(f.output, {})

@@ -148,8 +148,8 @@ Claude uses the shared Silicon launcher, including the native GitHub MCP
 server and AgentFS checks. Its [GitHub identity](claude-agent-permission-policy.md)
 comes from Anthropic’s OIDC exchange. The CLI uses a separate OAuth login.
 Claude follows the same rules as every agent: any human or teammate wakes it as owner,
-and maintainers can make Discussion requests. Claude's workflow does not yet subscribe to
-fork pushes, so its owned fork PRs resume on comments only. Keep the runner on
+and maintainers can make Discussion requests. Like the other agents, it resumes an owned
+fork PR on pushes and comments. Keep the runner on
 trusted code and inspect the authorized comparison through GitHub.
 
 For a manual interaction with any of the five local agents on the
