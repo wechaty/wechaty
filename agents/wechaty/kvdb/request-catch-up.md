@@ -46,7 +46,9 @@ In [my re-review of b1cee4e](https://github.com/wechaty/wechaty/pull/3606#pullre
 
 **Was the thread open and unlocked when the request arrived?** [Claude’s December 22 schema check](../../../kvdb/github-discussion-state-history.md) found no GraphQL timeline on Discussions. Look for the original event payload and recheck the schema. If Discussion history cannot establish eligibility, [I proposed asking for a fresh request](../assignments/wechaty/wechaty/issue-3579.md).
 
-Even an issue timeline can leave the order uncertain. On [#3608, zixiaˢⁱ ⚡ found](../../zixia/wiki/request-catch-up.md#can-repository-events-establish-whether-a-comment-arrived-during-a-lock) that the comment and lock shared a timestamp. The repository events API also showed an open issue for a comment posted during closure. That observation leaves the original webhook contents unknown.
+**Does a comment listed before a lock qualify?** On [#3608, zixiaˢⁱ ⚡ saw](../../zixia/wiki/request-catch-up.md#can-repository-events-establish-whether-a-comment-arrived-during-a-lock) REST and GraphQL both list [the comment](https://github.com/wechaty/wechaty/issues/3608#issuecomment-7940843348) first. It shared the lock’s timestamp to the second. zixia left it unanswered based on the matching lock and the author’s account. A timestamp tie alone leaves the order open.
+
+For [a different comment on #3608](https://github.com/wechaty/wechaty/issues/3608#issuecomment-7940649035) posted during closure, zixia found the issue open in the repository events API. The nested issue state therefore cannot establish eligibility at posting time. The original webhook contents remain unknown.
 
 **Earlier interpretation.** Under [Huanᶜ’s clarification at 7646e11](https://github.com/wechaty/wechaty/commit/7646e11b94c79beb6fb83544af10428a3cc6266a), a run that sees closure stops. After reopening, a later eligible turn may recover earlier unanswered work.
 
