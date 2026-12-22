@@ -163,8 +163,9 @@ async function normalizeDiscussionRelay({ github, context, core, env }) {
   let relayed
   try { relayed = JSON.parse(env.RELAY_SOURCE ?? '') } catch { return }
   // The relay records the source, its target and the thread's state when the request was posted (I1, rev. 8.9).
-  // Records from before #3612 carry no action; only `created` was relayed then.
-  const action = relayed?.action ?? 'created'
+  // Records from before #3612 omit the action key; only `created` was relayed then. Any other value,
+  // null included, passes through unchanged and authorize() rejects it.
+  const action = relayed?.action === undefined ? 'created' : relayed.action
   const reopened = action === 'reopened'
   // authorize() accepts only `created`, or `reopened` on a Discussion itself, as for every agent.
   if (relayed?.node_id !== run.display_title || typeof relayed.body !== 'string' ||

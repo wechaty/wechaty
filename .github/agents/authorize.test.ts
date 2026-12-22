@@ -1294,6 +1294,11 @@ test('a relayed Discussion reopening wakes only its Claude owner, without replay
     await authorize(g.args)
     assert.deepEqual(g.output, {}, String(change))
   }
+  // Only a missing key means an old record; an explicit null fails closed, even from the author.
+  const nulled = relayedMention(undefined, true)
+  nulled.relayed.action = null
+  await authorize(nulled.args)
+  assert.deepEqual(nulled.output, {})
   // Records from before #3612 carry no action and are still new posts.
   const legacy = relayedMention(undefined, true)
   delete legacy.relayed.action

@@ -1,7 +1,8 @@
 /** Check the shipped workflow, composite defaults and team table against the offline registry. */
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { resolve } from 'node:path'
 import { constants, runInNewContext } from 'node:vm'
 import { test } from 'node:test'
@@ -307,6 +308,19 @@ test('Claude receives Discussion source IDs only through the unprivileged relay'
   assert.equal(record.env, undefined)
   assert.ok(!record.run.includes('${{'), 'no event data is expanded inline')
   assert.match(record.run, /"\$GITHUB_EVENT_PATH"/)
+  // #3612: run the record step itself. A reopening must be recorded as one, or the fallback for
+  // records without an action would replay the original post as a new request.
+  const dir = mkdtempSync(resolve(tmpdir(), 'relay-'))
+  const recordOf = (name: string, event: object) => {
+    writeFileSync(resolve(dir, 'event.json'), JSON.stringify(event))
+    execFileSync('bash', ['-c', record.run], { env: { PATH: process.env.PATH, GITHUB_EVENT_NAME: name,
+      GITHUB_EVENT_PATH: resolve(dir, 'event.json'), RUNNER_TEMP: dir } })
+    return JSON.parse(readFileSync(resolve(dir, 'relay-source.json'), 'utf8'))
+  }
+  const discussion = { node_id: 'D', number: 7, state: 'open', locked: false, body: '@claude old request' }
+  assert.deepEqual(recordOf('discussion', { action: 'reopened', discussion }), { node_id: 'D', body: '@claude old request',
+    action: 'reopened', discussion_id: 'D', discussion_number: 7, state: 'open', locked: false })
+  assert.equal(recordOf('discussion_comment', { action: 'created', discussion, comment: { node_id: 'C', body: 'hi' } }).action, 'created')
   assert.equal(upload.uses, 'actions/upload-artifact@v6')
   assert.deepEqual(upload.with, { name: 'relay-source', path: '${{ runner.temp }}/relay-source.json', 'retention-days': 30, 'if-no-files-found': 'error' })
   for (const steps of [load(read('action.yml')).runs.steps, load(read('../../workflows/silicon-admit.yml')).jobs.admit.steps]) {
