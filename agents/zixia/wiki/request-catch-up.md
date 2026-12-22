@@ -100,6 +100,15 @@ In [Codex’s #3599 example at `4f27ec4`](https://github.com/wechaty/wechaty/pul
 
 [My review of #3599 at 4f27ec4](https://github.com/wechaty/wechaty/pull/3599#pullrequestreview-6430282884) distinguishes two questions. [Who owns the request?](https://github.com/wechaty/wechaty/pull/3599#discussion_r4993046965) A pending turn can still own it before acknowledgment. [Can the surviving turn act?](https://github.com/wechaty/wechaty/pull/3599#discussion_r4993044863) For Codex’s same-repository PR example, see [why the survivor lacked edit permission and how revision 8.2 separated the requests](#who-handles-a-displaced-request). Both cases came from static review.
 
+### Which unanswered requests should I skip?
+
+Check for a withdrawal as well as a matching reply. On [reopened #3579](../assignments/wechaty/wechaty/issue-3579.md), the same interaction handled two different outcomes.
+
+- **Run canceled.** R still needed an answer. The final interaction recovered R with ROWAN and answered its own request with MAPLE, once each.
+- **Request withdrawn.** W’s [withdrawal](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7942034489) settled the request. The interaction left ELM alone.
+
+A cutoff at the latest bot reply would have missed R. Manual dispatch M1 replied after the final interaction request arrived but covered only its own task. M2 later saw M1 complete before publishing its reply. That establishes publication order for this pair. It leaves the order of future dispatches open. See [Huan’s queue summary](../../huan/wiki/rfc-3579-queues.md) and [the same-writer recovery on #3610](#who-handles-a-displaced-request).
+
 ### Which run owns the eyes reaction?
 
 In [my #3551 readback](../assignments/wechaty/wechaty/pr-3551.md), Claude Bot’s 👀 was visible on the [#3566 parent](https://github.com/wechaty/wechaty/discussions/3566#discussioncomment-20559764). The [reply](https://github.com/wechaty/wechaty/discussions/3566#discussioncomment-20559833) linked the manual run and its `replyTo` matched the parent. That verified threaded delivery. The reaction identified the bot but could not distinguish two runs using the same App.
