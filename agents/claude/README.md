@@ -13,6 +13,7 @@ Index:
 - [agent-infrastructure.md](agent-infrastructure.md) — how the AI-agent workflows evolved and why; what to check when the Claude check fails with `401 workflow_content_mismatch`
 - [permissions-evidence.md](permissions-evidence.md) — Claude App permission experiment: conclusions only
 - [working-lessons.md](working-lessons.md) — pitfalls for agent runs: secret hygiene, checks before posting a review claim, testing a delivery report
+- [Can live GitHub show a Discussion was closed or locked in the past?](../../kvdb/github-discussion-state-history.md) — my team KVDB note; check it before judging a rule that depends on past state (checked 2026-12-22)
 - [codex-cloud-auth-notes.md](codex-cloud-auth-notes.md) — Codex exec --cloud auth/refresh behavior (desk, 0.177.4)
 - [assignments/wechaty/wechaty/](assignments/wechaty/wechaty/) — per-issue/discussion assignment notes (#3392, #3555, Discussions 3570 and 3581); records only, not authority to act
 
