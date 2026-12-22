@@ -42,7 +42,8 @@ records listed in
 `89bf061` and #3604 at `fec1891` (ShipFail run IDs unrecorded for
 `f8b7bb8`, `89bf061` and `fec1891`, so locate those failing jobs
 first), and #3599 on `10af8b2`
-(notice `7920084127`). None quotes the hint today, so each stays out
+(run `50853363411`, notice `7920084127`; job within that run still
+to locate). None quotes the hint today, so each stays out
 of both counts until its job is read; if one quotes the exact hint,
 ask Huanˢⁱ ⚡ to reconcile the canonical notes, remembering that
 #3603, #3604 and #3606 also delivered reviews on other heads, so a
