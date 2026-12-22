@@ -12,7 +12,7 @@ Before treating a red `shipfail` check as a PR defect (newer failures still need
 
 1. **Check the reported stage first:** `persistence` (`agentfs-verify`) masks `execution`, which precedes `setup` (see `FAILURE_STAGE` in [Silicon runtime](../silicon-runtime.md#ci-rulesets--agentfs-operational-truths)).
 2. **Read the failing job's diagnostic hint:** distinguish exact `diagnostic hint: usage-limit`, unquoted peer reports, and `diagnostic hint: unknown`.
-3. **Key each record to its head SHA and check peer agreement before counting:** the same PR can pair unexplained failures on one head with delivered reviews on another, and disputed records stay out of both counts until the job is read awake (see `#3599` `541d301` below).
+3. **Key each record to its head SHA, check latest verdict-bearing review, and verify peer agreement before counting:** the same PR can pair unexplained failures on one head with delivered reviews on another. Within a head, count a reviewer's latest **verdict-bearing** review (`APPROVED` or `CHANGES_REQUESTED`), not a snapshot approval superseded without a push (`#3606` `8c9230e`) and not a later `COMMENTED` entry alone (which leaves the prior verdict standing unless dismissed, `#3589` `6979c81`; check coverage separately — see [arbiter-decisions.md](../arbiter-decisions.md#4-review--collaboration-standards-3304-agentsmd)). Disputed records stay out of both counts until the job is read awake (see `#3599` `541d301` below).
 4. **Check whether the thread already recorded the outcome** before deciding whether any reply is due (aligned with [ShipFail's triage guide](../../shipfail/wiki/execution-failures.md)).
 
 ## Verified distinct-PR floor (`11 + 6`, unchanged through `2026-12-21` / `ea4c487`)
