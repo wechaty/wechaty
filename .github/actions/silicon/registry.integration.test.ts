@@ -91,7 +91,7 @@ function assertAdmission(gate, launcher, slug) {
 }
 
 test('only the matching owner can resume a fork in its requested queue', () => {
-  // Claude follows the same fork-push rule as every agent (RFC 3579 rev. 8.9).
+  // Claude follows the same fork-push gate as every agent (RFC 3579 rev. 8.9).
   for (const slug of [...registry.map(app => app.slug), 'claude']) {
     const workflow = load(read('../../workflows/' + slug + '.yml'))
     assert.deepEqual(workflow.on.pull_request_target.types, ['synchronize', 'ready_for_review'])
