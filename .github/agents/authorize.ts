@@ -163,6 +163,10 @@ async function normalizeDiscussionRelay({ github, context, core, env }) {
   let relayed
   try { relayed = JSON.parse(env.RELAY_SOURCE ?? '') } catch { return }
   // The relay records the source, its target and the thread's state when the request was posted (I1, rev. 8.9).
+  // Records from before #3612 carry no action; only `created` was relayed then.
+  const action = relayed?.action ?? 'created'
+  const reopened = action === 'reopened'
+  // authorize() accepts only `created`, or `reopened` on a Discussion itself, as for every agent.
   if (relayed?.node_id !== run.display_title || typeof relayed.body !== 'string' ||
       typeof relayed.discussion_id !== 'string' || !Number.isSafeInteger(relayed.discussion_number) ||
       typeof relayed.state !== 'string' || typeof relayed.locked !== 'boolean') return
@@ -179,14 +183,15 @@ async function normalizeDiscussionRelay({ github, context, core, env }) {
       ... on Bot { databaseId }
     }`, { id: run.display_title }, 'node')
   // A deleted source does not withdraw its request (I1): the verified relay run names its sender and target.
+  // The reopener can differ from the author, and a reopening never replays the original post.
   if (node && (node.id !== run.display_title || Boolean(node.discussion) !== comment ||
-      node.author?.databaseId !== sender.id || node.author.__typename !== sender.type)) return
+      (!reopened && (node.author?.databaseId !== sender.id || node.author.__typename !== sender.type)))) return
   const live = node && (node.discussion ?? node)
   const target = { id: relayed.discussion_id, number: relayed.discussion_number }
   if (live && (live.id !== target.id || live.number !== target.number)) return
   const source = { node_id: relayed.node_id, body: relayed.body, user: sender }
-  const payload = { action: 'created', sender, comment: comment ? source : undefined,
-    discussion: { ...(!comment && source), number: target.number, node_id: target.id, state: relayed.state, locked: relayed.locked } }
+  const payload = { action, sender, comment: comment ? source : undefined,
+    discussion: { ...(!comment && !reopened && source), number: target.number, node_id: target.id, state: relayed.state, locked: relayed.locked } }
   return authorize({ github, core, env, context: { repo: context.repo, sha: context.sha,
     actor: context.actor, relay: true, eventName: run.event, payload } })
 }

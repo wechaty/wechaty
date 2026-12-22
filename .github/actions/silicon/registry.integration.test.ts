@@ -286,14 +286,21 @@ test('Claude and Codex workflow changes select Silicon tests while docs alone do
 test('Claude receives Discussion source IDs only through the unprivileged relay', () => {
   const relay = load(read('../../workflows/claude-discussion.yml'))
   const provider = load(read('../../workflows/claude.yml'))
-  assert.deepEqual(relay.on, { discussion: { types: ['created'] }, discussion_comment: { types: ['created'] } })
+  assert.deepEqual(relay.on, { discussion: { types: ['created', 'reopened'] }, discussion_comment: { types: ['created'] } })
+  // #3612: Claude must hear every Discussion activity a direct agent subscribes to, or behavior drifts.
+  for (const slug of registry.map(app => app.slug)) {
+    const direct = load(read('../../workflows/' + slug + '.yml')).on
+    for (const event of ['discussion', 'discussion_comment']) {
+      for (const type of direct[event]?.types ?? []) assert.ok(relay.on[event]?.types.includes(type), slug + ' ' + event + ' ' + type)
+    }
+  }
   assert.deepEqual(relay.permissions, {})
   assert.equal(relay['run-name'], '${{ github.event.comment.node_id || github.event.discussion.node_id }}')
   const [job] = Object.values<any>(relay.jobs)
   assert.equal(job.permissions, undefined)
   assert.equal(job.environment, undefined)
   assert.match(job.if, /github.run_attempt == '1' && github.event.sender.login != 'claude\[bot\]'/)
-  assert.match(job.if, /github.event_name == 'discussion_comment' \|\| contains\(github.event.discussion.body, '@claude'\)/)
+  assert.match(job.if, /github.event_name == 'discussion_comment' \|\| github.event.action == 'reopened' \|\|\s+contains\(github.event.discussion.body, '@claude'\)/)
   // RFC 3579 I1: the relay hands over the event's own text, so the relayed agent acts on it as posted.
   const [record, upload] = job.steps
   // Step env values are printed to the log and large bodies hit E2BIG: read the event file directly.
