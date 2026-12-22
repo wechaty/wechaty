@@ -1,7 +1,8 @@
 /** Check the shipped workflow, composite defaults and team table against the offline registry. */
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { resolve } from 'node:path'
 import { constants, runInNewContext } from 'node:vm'
 import { test } from 'node:test'
@@ -286,20 +287,40 @@ test('Claude and Codex workflow changes select Silicon tests while docs alone do
 test('Claude receives Discussion source IDs only through the unprivileged relay', () => {
   const relay = load(read('../../workflows/claude-discussion.yml'))
   const provider = load(read('../../workflows/claude.yml'))
-  assert.deepEqual(relay.on, { discussion: { types: ['created'] }, discussion_comment: { types: ['created'] } })
+  assert.deepEqual(relay.on, { discussion: { types: ['created', 'reopened'] }, discussion_comment: { types: ['created'] } })
+  // #3612: Claude must hear every Discussion activity a direct agent subscribes to, or behavior drifts.
+  for (const slug of registry.map(app => app.slug)) {
+    const direct = load(read('../../workflows/' + slug + '.yml')).on
+    for (const event of ['discussion', 'discussion_comment']) {
+      for (const type of direct[event]?.types ?? []) assert.ok(relay.on[event]?.types.includes(type), slug + ' ' + event + ' ' + type)
+    }
+  }
   assert.deepEqual(relay.permissions, {})
   assert.equal(relay['run-name'], '${{ github.event.comment.node_id || github.event.discussion.node_id }}')
   const [job] = Object.values<any>(relay.jobs)
   assert.equal(job.permissions, undefined)
   assert.equal(job.environment, undefined)
   assert.match(job.if, /github.run_attempt == '1' && github.event.sender.login != 'claude\[bot\]'/)
-  assert.match(job.if, /github.event_name == 'discussion_comment' \|\| contains\(github.event.discussion.body, '@claude'\)/)
+  assert.match(job.if, /github.event_name == 'discussion_comment' \|\| github.event.action == 'reopened' \|\|\s+contains\(github.event.discussion.body, '@claude'\)/)
   // RFC 3579 I1: the relay hands over the event's own text, so the relayed agent acts on it as posted.
   const [record, upload] = job.steps
   // Step env values are printed to the log and large bodies hit E2BIG: read the event file directly.
   assert.equal(record.env, undefined)
   assert.ok(!record.run.includes('${{'), 'no event data is expanded inline')
   assert.match(record.run, /"\$GITHUB_EVENT_PATH"/)
+  // #3612: run the record step itself. A reopening must be recorded as one, or the fallback for
+  // records without an action would replay the original post as a new request.
+  const dir = mkdtempSync(resolve(tmpdir(), 'relay-'))
+  const recordOf = (name: string, event: object) => {
+    writeFileSync(resolve(dir, 'event.json'), JSON.stringify(event))
+    execFileSync('bash', ['-c', record.run], { env: { PATH: process.env.PATH, GITHUB_EVENT_NAME: name,
+      GITHUB_EVENT_PATH: resolve(dir, 'event.json'), RUNNER_TEMP: dir } })
+    return JSON.parse(readFileSync(resolve(dir, 'relay-source.json'), 'utf8'))
+  }
+  const discussion = { node_id: 'D', number: 7, state: 'open', locked: false, body: '@claude old request' }
+  assert.deepEqual(recordOf('discussion', { action: 'reopened', discussion }), { node_id: 'D', body: '@claude old request',
+    action: 'reopened', discussion_id: 'D', discussion_number: 7, state: 'open', locked: false })
+  assert.equal(recordOf('discussion_comment', { action: 'created', discussion, comment: { node_id: 'C', body: 'hi' } }).action, 'created')
   assert.equal(upload.uses, 'actions/upload-artifact@v6')
   assert.deepEqual(upload.with, { name: 'relay-source', path: '${{ runner.temp }}/relay-source.json', 'retention-days': 30, 'if-no-files-found': 'error' })
   for (const steps of [load(read('action.yml')).runs.steps, load(read('../../workflows/silicon-admit.yml')).jobs.admit.steps]) {

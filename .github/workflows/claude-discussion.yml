@@ -7,8 +7,9 @@ name: Claude Discussion relay
 # and receive verified replies from Claude under the same authorization rules.
 run-name: ${{ github.event.comment.node_id || github.event.discussion.node_id }}
 on:
+  # Forward every Discussion activity the direct agents subscribe to (RFC 3579 I1, #3612).
   discussion:
-    types: [created]
+    types: [created, reopened]
   discussion_comment:
     types: [created]
 permissions: {}
@@ -16,7 +17,8 @@ jobs:
   mention:
     if: >-
       github.run_attempt == '1' && github.event.sender.login != 'claude[bot]' &&
-      (github.event_name == 'discussion_comment' || contains(github.event.discussion.body, '@claude'))
+      (github.event_name == 'discussion_comment' || github.event.action == 'reopened' ||
+       contains(github.event.discussion.body, '@claude'))
     runs-on: ubuntu-latest
     timeout-minutes: 1
     steps:
@@ -24,7 +26,7 @@ jobs:
       - name: Record the event source
         run: |
           jq '(if env.GITHUB_EVENT_NAME == "discussion_comment" then .comment else .discussion end | {node_id, body})
-            + {discussion_id: .discussion.node_id, discussion_number: .discussion.number,
+            + {action: .action, discussion_id: .discussion.node_id, discussion_number: .discussion.number,
                state: .discussion.state, locked: .discussion.locked}' \
             "$GITHUB_EVENT_PATH" > "$RUNNER_TEMP/relay-source.json"
       - uses: actions/upload-artifact@v6

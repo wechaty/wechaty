@@ -127,10 +127,10 @@ same-repository PR starts automatic reviews. Discussions keep no closure history
 catch-up there is best effort. To ask again after a closure, reopen the thread first,
 then comment. A merged PR cannot be reopened, so follow up in a new issue or Discussion. Deleting a comment does not
 withdraw its request: the agent acts on the request as posted and rereads the thread first.
-The workflows also subscribe to the [Discussion reopening webhook](https://docs.github.com/en/webhooks/webhook-events-and-payloads#discussion).
-If delivered, only the live owner resumes. The original post is never replayed.
+All five agents also receive the [Discussion reopening webhook](https://docs.github.com/en/webhooks/webhook-events-and-payloads#discussion);
+Claude receives it through its relay. Only the live owner resumes, and the original post is never replayed.
 [Actions](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#discussion)
-does not list this activity type. If reopening alone produces no run, leave a new comment.
+does not list this activity type, but GitHub delivers it (#3612). If reopening alone produces no run, leave a new comment.
 Label changes alone do not trigger these routes.
 Explicit requests and automatic reviews have separate checks.
 An automatic review whose event head is stale reviews the live head instead of
@@ -165,9 +165,9 @@ artifact. Only a successful first run of the relay from this repository’s defa
 can supply an event; the Claude turn it starts can be rerun.
 Like every agent, Claude acts on the request as it was posted; a later edit changes
 nothing (RFC 3579 I1). The launcher checks the original actor and live thread before
-applying the same mention and ownership rules. A new comment without a mention can resume a Discussion owned by Claude.
-Bot requests come only from verified teammates. Reopening alone cannot establish the
-original author as the actor, so leave a new comment.
+applying the same mention and ownership rules. A new comment without a mention, or reopening the Discussion, can resume a Discussion owned by Claude.
+Bot requests come only from verified teammates. A reopening never replays the original post,
+so its author doesn't need to match the reopener.
 
 Anthropic rejected the [direct `discussion_comment` OIDC exchange](https://github.com/wechaty/wechaty/actions/runs/50576855817)
 even without a permissions request body. A separate [`workflow_run` obtained a Claude App token](https://github.com/wechaty/wechaty/actions/runs/50581054667).
