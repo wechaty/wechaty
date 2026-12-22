@@ -210,6 +210,12 @@ Messages retain Markdown and line breaks. Engines may repeat streamed text
 in their terminal result. An error or denial can precede a successful exit.
 Verify the actual outcome independently.
 
+For AgentFS commits, the launcher points each agent to its own temporary
+usage records. Codex and Muse keep session JSONL in the disposable home
+for this run. Claude and Antigravity reuse the streams held for exit checks.
+Agents estimate usage at commit time. Later model calls can raise the final
+total, and providers account for cached tokens differently.
+
 The runner suspends workflow commands for the stream. It prints public
 message fields and selected tool lifecycle and usage fields. Tool inputs,
 outputs, nested Claude messages and private reasoning stay out of the log. Agents must keep their

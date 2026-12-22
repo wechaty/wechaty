@@ -63,6 +63,16 @@ Follow the assignment across repositories and organizations. GitHub CLI and MCP 
 SILICON
   fi
 fi > "$private_dir/prompt.md"
+
+# Point the agent at its own live records. Only the agent knows when it is about to commit.
+case "${ENGINE:-antigravity}" in
+  codex) usage="$private_dir/codex/sessions JSONL, .payload.usage.total_tokens per distinct .payload.response_id across this turn’s threads" ;;
+  claude) usage="$private_dir/claude.out, .message.usage per distinct assistant message ID including cache reads and creation" ;;
+  muse) usage="$HOME session JSONL, .payload.event.usage per completion (also mirrored in record.quantity)" ;;
+  antigravity) usage="$private_dir/agent.out, .step_update.usage.total_tokens per model response" ;;
+  *) exit 1 ;;
+esac
+printf '\nPrivate native token counters for AgentFS commits: %s. Read only usage fields.\n' "$usage" >> "$private_dir/prompt.md"
 printf '\nYour progress messages and final answer are public in GitHub Actions. Keep sensitive information private.\n' >> "$private_dir/prompt.md"
 
 # Print native public activity as it arrives. Keep the original stream for exit checks.
@@ -171,7 +181,7 @@ case "${ENGINE:-antigravity}" in
     rc=0
     SECONDS=0
     timeout --kill-after=15s 40m muse exec --json --provider meta --contributor-mode off \
-      --yolo --no-session-log --no-foreign-personal-context --max-model-steps 100 \
+      --yolo --no-foreign-personal-context --max-model-steps 100 \
       --prompt-file "$private_dir/prompt.md" </dev/null 2>"$private_dir/muse.err" |
       stream_events /dev/null '
         if .payload_type == "run.output.delta" then .payload.text | strings
@@ -180,7 +190,12 @@ case "${ENGINE:-antigravity}" in
           or .payload_type == "task.lifecycle.started" or .payload_type == "task.lifecycle.completed"
           then {payload_type}, "\n"
         elif .payload_type == "run.usage" then
-          {payload_type, payload:(.payload | with_entries(select(.value | type == "number")))}, "\n"
+          def counters: with_entries(select(.value | type == "number"));
+          {payload_type, payload:(.payload | ({calls, completed_calls, failed_calls, cancelled_calls} | counters) + {
+            models: [.models | if type == "object" and has("input_tokens") then . else .[]? end
+              | objects | select(.input_tokens | type == "number")
+              | {input_tokens, cached_tokens, output_tokens, reasoning_tokens, total_tokens} | counters]
+          })}, "\n"
         else empty end' || rc=$?
     echo "Muse execution duration (seconds) $SECONDS"
     echo "Muse process exit $rc"
@@ -195,7 +210,7 @@ case "${ENGINE:-antigravity}" in
   codex)
     # The renewal job has already persisted rotation. Never restore a personal profile.
     codex_home="$private_dir/codex"
-    mkdir -m 700 "$codex_home"
+    mkdir -m 700 "$codex_home" "$codex_home/sessions"
     if ! payload="$(printf '%s' "${CODEX_ACCESS_JSON:-}" | jq -ser \
       --arg run "${GITHUB_RUN_ID:?}" --arg attempt "${GITHUB_RUN_ATTEMPT:?}" '
       select(length == 1) | .[0] | select(.run == $run and .attempt == $attempt)
@@ -243,6 +258,7 @@ network_proxy = true
 "$(git -C "$AGENTFS_PATH" rev-parse --absolute-git-dir)" = "write"
 "/etc/ssl/certs" = "read"
 "$HOME/.gitconfig" = "read"
+"$codex_home/sessions" = "read"
 "$GITHUB_WORKSPACE/docs" = "read"
 "$CODEX_PACKAGE_DIR" = "read"
 "$(command -v deno)" = "read"
@@ -257,6 +273,7 @@ TOML
       # shellcheck disable=SC2016
       timeout 30s codex sandbox --permission-profile dream -- sh -ec '
         test ! -r "$1/prompt.md"
+        test -r "$1/codex/sessions"
         test ! -r "/proc/$2/environ"
         test -r "$4/README.md"
         git -C "$3" rev-parse --verify HEAD >/dev/null
@@ -289,7 +306,7 @@ TOML
     duration=$((expires / 1000 - $(date +%s) - 30))
     if (( duration < 30 )); then echo '::error::Codex bearer expired during setup' >&2; exit 1; fi
     if (( duration > 2400 )); then duration=2400; fi
-    timeout --kill-after=15s "${duration}s" codex exec "${flags[@]}" --ephemeral --json --color never - \
+    timeout --kill-after=15s "${duration}s" codex exec "${flags[@]}" --json --color never - \
       < "$private_dir/prompt.md" 2> "$private_dir/codex.err" |
       stream_events "$private_dir/codex.out" '
         if .type == "item.completed" and .item.type == "agent_message" then (.item.text | strings), "\n"

@@ -56,6 +56,7 @@ for (const scenario of ['success', 'invalid', 'wrong-host', 'mcp-error', ...Obje
               echo '{"payload_type":"run.output.delta","payload":{"text":"## Review\\n"}}'
               echo '{"payload_type":"run.output.delta","payload":{"text":"\\n- Done"}}'
               echo '{"payload_type":"run.terminal.completed","payload":{"text":"Final answer"}}'
+              echo '{"payload_type":"run.usage","payload":{"calls":2,"models":[{"input_tokens":17,"output_tokens":3,"internal_id":997,"text":"private-response","detail":{"input_tokens":999}},{"input_tokens":null,"output_tokens":998}]}}'
               if [[ "${Boolean(failure)}" = true ]]; then echo "${failure?.[0]}" >&2; exit ${failureExit}; fi ;;
             *) exit 2 ;;
           esac`,
@@ -88,6 +89,8 @@ for (const scenario of ['success', 'invalid', 'wrong-host', 'mcp-error', ...Obje
         assert.equal(read('calls'), 'mcp\n')
       } else {
         assert.match(result.stdout, /Starting.*tool\.result[\s\S]*## Review\n\n- Done\nFinal answer/)
+        assert.doesNotMatch(read('args'), /--no-session-log/)
+        assert.ok(result.stdout.includes('"calls":2,"models":[{"input_tokens":17,"output_tokens":3}]'))
         assert.match(read('args'), /--json/)
         assert.match(result.stdout, /Muse execution duration \(seconds\) \d+/)
         assert.ok(result.stdout.includes('Muse process exit ' + exit))
