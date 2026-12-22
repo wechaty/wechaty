@@ -672,6 +672,7 @@ for (const slug of localTargets) {
   })
 }
 
+// Only registered Silicon owners resume fork pushes; external teammates own no fork continuation.
 test('external peer labels cannot launch a Silicon continuation', async () => {
   for (const slug of ['cursor', 'codex', 'copilot']) {
     const f = ownedFork('synchronize', slug)
