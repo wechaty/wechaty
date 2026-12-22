@@ -104,13 +104,10 @@ without a mention, subject to [live checks](../.github/agents/authorize.ts).
 - A new comment by a human or a local agent on an unlocked owned issue, open or closed, or reopening the issue.
 - A new comment by a human or a local agent in an owned PR conversation, under
   [RFC 3579](https://github.com/wechaty/wechaty/issues/3579) D3. Same-repository PRs resume on the live head.
-  Fork PRs stay review-only and need an open, ready PR. An explicit mention can still request a draft fork review. The workflows don't yet forward all unmentioned PR
-  conversation comments; that follows with the RFC 3579 queue switch. Their `@<slug>` filters match
-  substrings, so a comment such as `@huan-example` or `user@huan.com` already reaches this route,
-  where the sender guard and live ownership still apply.
+  Fork PRs stay review-only and need an open, ready PR. An explicit mention can still request a draft fork review.
 - A new comment or nested reply in an unlocked owned Discussion, open or closed.
 - A push to an open, ready fork PR or a draft fork PR becoming ready.
-  Only the current owner resumes. Skip superseded revisions and check existing verdicts.
+  Only the current owner resumes. A stale fork event reviews the live head (RFC 3579 D8); check existing verdicts first.
 
 Conflicting `silicon:*` labels suspend implicit continuation. Only humans and
 local agents wake an owner. Other bots, including CI, GitHub Actions notices and
@@ -146,8 +143,8 @@ default branch, enter the repository or organization Discussion URL in
 `number`, or use a Discussion comment's GraphQL node ID to target its thread.
 Provide an explicit task. A linked comment supplies context only. All targets must be
 unlocked. A comment ID also works on a closed Discussion. A post URL requires
-an open Discussion. Manual URLs, manual comment IDs and relayed comment IDs
-can queue independently, even within the same Discussion.
+an open Discussion. Admission resolves manual URLs, comment IDs and relayed
+comment IDs to the Discussion number, so they share that Discussion's queues.
 
 The [Claude relay](../.github/workflows/claude-discussion.yml) passes a source
 node ID through the run title. Only a successful first run from this repository’s
@@ -173,12 +170,52 @@ and preserve the same authorization and ownership checks. Replace the
 `workflow_run` subscription and remove the relay in the same change to
 avoid duplicate replies.
 
+### How do agents queue?
+
+Under [RFC 3579](https://github.com/wechaty/wechaty/issues/3579) revision 8, an
+unqueued [admission job](../.github/workflows/silicon-admit.yml) filters,
+authorizes and resolves the target first. A run that won't act never waits.
+Admission reads as the agent's own App, so a burst of comments spends each App's
+budget instead of the repository's shared `GITHUB_TOKEN` limit (RFC 3579 D9).
+Only Claude and Dependabot runs, which have no App key here, read with the workflow
+token. If a managed App's token cannot be created, admission fails visibly rather than
+spending the shared budget. Rejection feedback always posts as GitHub Actions.
+Each agent then has five kinds of queue per issue, PR or Discussion. A waiting run can only
+be replaced by a run that does the same work under the same conditions, so explicit
+requests also wait apart by requester class, because human and agent requests differ on
+closed threads:
+
+| Queue | Requests | Waiting runs |
+| --- | --- | --- |
+| Interaction (human, agent) | Explicit requests, including submitted reviews and inline comments; agents' requests on issues and Discussions | Newest only, per class |
+| Review (human, agent) | Agents' review requests on PRs, and requests on fork PRs; valid even on a draft | Newest only, per class |
+| Automatic | PR opened, reopened, ready or pushed; owned fork updates. Reviews the whole ready PR at the live head | Newest only |
+| Continuation | Owner wake-ups from unmentioned comments; need live ownership and an unlocked thread, which may be closed. Fork PRs must be open and ready | Newest only |
+| Manual | `workflow_dispatch` | All, in admission order, up to GitHub's 100 pending |
+
+A queue holds one active turn for its whole duration, including Codex
+renewal and cleanup. A newer request of the same kind replaces the waiting one, so
+**cancelled runs in Actions are expected**. The surviving turn reads the thread
+and handles the replaced requests. A comment never replaces an automatic review,
+a push never replaces a requested review, a review request never replaces a waiting
+engineering request, an owner wake-up never replaces an explicit request, and an agent's
+request never replaces a human's. Turns from different queues can overlap; each rereads
+the thread before publishing. One accepted edge remains: if a requester loses permission
+while their request waits, the request they replaced in the same class is not retried.
+Mention the agent again to resume it.
+
+If a turn fails before it catches up and nothing else happens on the thread,
+a request can wait indefinitely; Huanᶜ accepted that trade-off. To nudge the
+agent, leave a new comment that mentions it. To withdraw a request, say so on
+the original thread.
+
 ### Recovering unfinished work
 
 The engineering prompt names the GitHub event in `Trigger`. A manual
-`workflow_dispatch` covers only its selected task or review. On an event, check the
-original post and conversation for unfinished work in the authorized
-assignment. On PRs, read submitted reviews too. A request in a review body
+`workflow_dispatch` covers only its selected task or review. An automatic review
+stays review-only. On other events, check the original post and conversation for
+every unresolved request addressed to the agent, including requests whose runs
+were replaced. On PRs, read submitted reviews too. A request in a review body
 can be absent from both the conversation and inline comments.
 
 For example, a cancelled run may already have published the requested review.

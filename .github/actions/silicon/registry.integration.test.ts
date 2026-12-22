@@ -24,17 +24,15 @@ for (const entry of registry) {
   test(app.slug + ' consumer agrees with its registered App', () => {
     const workflow = load(read('../../workflows/' + app.workflow))
     assert.equal(workflow.name, app.name)
-    const [gate] = Object.values<any>(workflow.jobs)
-    const queue = workflow.concurrency ?? gate.concurrency
-    assert.equal(gate.uses, './.github/workflows/silicon-agent.yml')
-    assert.deepEqual(gate.with, { slug: app.slug, engine: app.engine })
-    assert.equal(gate.secrets, 'inherit')
-    assert.deepEqual(gate.permissions, dreams.jobs.dream.permissions)
+    const { admit: gate, [app.slug]: launcher, ...others } = workflow.jobs
+    assert.deepEqual(others, {})
+    assert.equal(workflow.concurrency, undefined)
+    assertAdmission(gate, launcher, app.slug)
+    assert.equal(launcher.uses, './.github/workflows/silicon-agent.yml')
+    assert.deepEqual(launcher.with, { slug: app.slug, engine: app.engine })
+    assert.equal(launcher.secrets, 'inherit')
+    assert.deepEqual(launcher.permissions, dreams.jobs.dream.permissions)
     assert.equal(turn.on.workflow_call.inputs.dreaming.default, false)
-    assert.ok(queue.group.startsWith('silicon-' + app.slug + '-'))
-    assert.match(queue.group, /github.event.issue.number.*github.event.pull_request.number.*inputs.number/)
-    assert.match(queue.queue, /'pull_request' && 'single' .* 'max'/)
-    assert.equal(queue['cancel-in-progress'], false)
     for (const source of ['comment', 'review', 'issue']) {
       assert.ok(gate.if.includes("contains(github.event." + source + ".body, '" + app.mention + "')"))
     }
@@ -43,17 +41,17 @@ for (const entry of registry) {
     assert.deepEqual(workflow.on.discussion_comment.types, ['created'])
     assert.ok(gate.if.includes("github.event_name == 'discussion_comment'"))
     assert.ok(gate.if.includes("contains(github.event.discussion.body, '" + app.mention + "')"))
-    assert.ok(queue.group.includes('github.event.discussion.number'))
     assert.deepEqual(workflow.permissions, {})
     assert.deepEqual(workflow.on.issues.types, ['opened', 'reopened'])
     assert.deepEqual(workflow.on.issue_comment.types, ['created'])
     const ownership = "contains(github.event.issue.labels.*.name, 'silicon:" + app.slug + "')"
     const condition = gate.if.replace(/\s+/g, ' ')
     assert.ok(condition.includes("github.event_name == 'issue_comment' || (github.event_name == 'issues' && github.event.action == 'reopened')"))
-    assert.ok(condition.includes("!github.event.issue.pull_request && github.event.sender.login != '" + app.bot + "' && " + ownership))
+    // RFC 3579 D3: owner continuation also reaches owned PR conversations; admission checks live ownership.
+    assert.ok(condition.includes("github.event.action == 'reopened')) && github.event.sender.login != '" + app.bot + "' && " + ownership))
+    assert.ok(!condition.includes('!github.event.issue.pull_request'))
     assert.ok(condition.includes("github.event.action == 'opened' && contains(github.event.issue.body"))
     assert.ok(!condition.includes('github.event.issue.state'))
-    if (app.engine === 'codex') assert.ok(queue.group.includes(ownership))
     assert.deepEqual(workflow.on.pull_request, { types: ['opened', 'reopened', 'ready_for_review', 'synchronize'] })
     for (const source of ['pull_request.user', 'sender']) {
       assert.ok(gate.if.includes("github.event." + source + ".login != '" + app.bot + "'"))
@@ -75,6 +73,22 @@ for (const entry of registry) {
   })
 }
 
+/** RFC 3579 revision 8: an unqueued admission job filters, authorizes and resolves the canonical target.
+ * The turn waits in one of the five kinds of queue (explicit ones per requester class) per agent and target for its whole duration. */
+function assertAdmission(gate, launcher, slug) {
+  assert.equal(gate.uses, './.github/workflows/silicon-admit.yml')
+  assert.deepEqual(gate.with, { slug })
+  assert.equal(gate.secrets, 'inherit')
+  assert.deepEqual(gate.permissions, { contents: 'read', discussions: 'read', issues: 'write', 'pull-requests': 'read' })
+  assert.equal(gate.concurrency, undefined)
+  assert.equal(launcher.needs, 'admit')
+  assert.equal(launcher.if, "needs.admit.outputs.authorized == 'true'")
+  const queue = launcher.concurrency
+  assert.equal(queue.group, 'silicon-' + slug + '-${{ github.repository }}-${{ needs.admit.outputs.number }}-${{ needs.admit.outputs.queue }}')
+  assert.equal(queue.queue, "${{ needs.admit.outputs.queue == 'manual' && 'max' || 'single' }}")
+  assert.equal(queue['cancel-in-progress'], false)
+}
+
 test('only the matching owner can resume a fork in its requested queue', () => {
   assert.equal(load(read('../../workflows/claude.yml')).on.pull_request_target, undefined)
   for (const { slug } of registry) {
@@ -84,12 +98,8 @@ test('only the matching owner can resume a fork in its requested queue', () => {
     const gate = job.if.replace(/\s+/g, ' ')
     assert.match(gate, /github.event_name == 'pull_request_target' && github.event.pull_request.head.repo.full_name != github.repository && !github.event.pull_request.draft && contains/)
     assert.ok(gate.includes("contains(github.event.pull_request.labels.*.name, 'silicon:" + slug + "')"))
-    const queue = workflow.concurrency ?? job.concurrency
-    assert.ok(queue.group.includes('github.event.pull_request.number'))
-    assert.equal(queue['cancel-in-progress'], false)
     assert.ok(gate.includes("github.event_name != 'pull_request_target'"))
-    if (workflow.concurrency) assert.ok(queue.group.includes("github.event_name == 'pull_request_target'"))
-    assert.ok(queue.group.includes("github.event_name == 'pull_request' && 'auto' || 'requested'"))
+    assertAdmission(workflow.jobs.admit, workflow.jobs[slug], slug)
   }
   assert.ok(action.runs.steps.find(step => step.id === 'ack').if.includes("github.event_name == 'pull_request_target'"))
   for (const job of [codex.jobs.admit, codex.jobs.renew, codex.jobs.execute]) {
@@ -286,8 +296,9 @@ test('Claude receives Discussion source IDs only through the unprivileged relay'
   assert.equal(provider.on.discussion, undefined)
   assert.equal(provider.on.discussion_comment, undefined)
   assert.deepEqual(provider.on.workflow_run, { workflows: [relay.name], types: ['completed'] })
-  const { steps, if: gate } = provider.jobs.claude
-  assert.match(gate, /github.event.workflow_run.conclusion == 'success' &&\s+github.event.workflow_run.path == '\.github\/workflows\/claude-discussion.yml'/)
+  const { steps } = provider.jobs.claude
+  assertAdmission(provider.jobs.admit, provider.jobs.claude, 'claude')
+  assert.match(provider.jobs.admit.if, /github.event.workflow_run.conclusion == 'success' &&\s+github.event.workflow_run.path == '\.github\/workflows\/claude-discussion.yml'/)
   assert.equal(steps.at(-1).uses, './.github/actions/silicon')
   assert.equal(action.runs.steps.find(step => step.id === 'ack').env.DISCUSSION_ROUTE, '${{ steps.context.outputs.discussion_route }}')
 })
@@ -334,10 +345,10 @@ test('Claude uses the native Silicon adapter with a separately issued App identi
 for (const app of team.map(identity)) {
   test(app.slug + ' connects dispatch and automatic reviews to the authorized engineering token', async () => {
     const workflow = load(read('../../workflows/' + app.workflow))
-    const [gate] = Object.values<any>(workflow.jobs)
+    const { admit: gate, [app.slug]: launcher } = workflow.jobs
     const shared = app.engine === 'codex'
-    const inputs = { dreaming: turn.on.workflow_call.inputs.dreaming.default, ...gate.with }
-    const [route, ...others] = app.engine === 'claude' ? [gate] : Object.values<any>(turn.jobs)
+    const inputs = { dreaming: turn.on.workflow_call.inputs.dreaming.default, ...launcher.with }
+    const [route, ...others] = app.engine === 'claude' ? [launcher] : Object.values<any>(turn.jobs)
       .filter(job => runInNewContext(job.if, { inputs }))
     assert.ok(route)
     assert.equal(others.length, 0)
@@ -660,3 +671,184 @@ test('scheduled and confirmed dreams require the right engine, event, writer and
   const lifecycle = ['agentfs', 'agent', 'agentfs-verify']
   assert.deepEqual(steps.map(s => s.id).filter(id => lifecycle.includes(id)), lifecycle)
 })
+
+test('admission queues by capability and publishes the canonical target before waiting', async () => {
+  const admission = load(read('../../workflows/silicon-admit.yml'))
+  const { admit } = admission.jobs
+  assert.equal(admit.concurrency, undefined)
+  // D1 (Huanᶜ): a run may only replace a run that does the same work, so the queue follows the mode.
+  const queue = admit.outputs.queue.trim().replace(/^\$\{\{|\}\}$/g, '').replace(/\.(?=[a-z_])/g, '?.')
+  const format = (template, ...args) => template.replace(/\{(\d+)\}/g, (_, i) => args[i])
+  const classify = (event_name, mode, outputs = {}, type = 'User') => runInNewContext(queue,
+    { format, github: { event_name, event: { sender: { type } } }, steps: { context: { outputs: { mode, ...outputs } } } })
+  assert.equal(classify('workflow_dispatch', 'interaction'), 'manual')
+  assert.equal(classify('workflow_dispatch', 'review'), 'manual')
+  for (const event_name of ['pull_request', 'pull_request_target']) assert.equal(classify(event_name, 'review'), 'automatic', event_name)
+  for (const event_name of ['issue_comment', 'pull_request_review', 'pull_request_review_comment', 'discussion_comment', 'workflow_run']) {
+    for (const mode of ['interaction', 'review']) {
+      for (const [type, requester] of [['User', 'human'], ['Bot', 'agent']]) assert.equal(classify(event_name, mode, {}, type), mode + '-' + requester, event_name + ' ' + mode)
+    }
+  }
+  // Claude's relay names the upstream actor; workflow_run's own sender may differ.
+  const relay = type => runInNewContext(queue, { format, github: { event_name: 'workflow_run',
+    event: { workflow_run: { actor: { type } }, sender: { type: 'User' } } }, steps: { context: { outputs: { mode: 'interaction' } } } })
+  assert.equal(relay('Bot'), 'interaction-agent'); assert.equal(relay('User'), 'interaction-human')
+  for (const owned of [{ owned_issue: 'true' }, { owned_discussion: 'true' }]) {
+    for (const mode of ['interaction', 'review']) assert.equal(classify('issue_comment', mode, owned), 'continuation')
+  }
+  const { script } = admit.steps.find(step => step.id === 'context').with
+  const human = { login: 'writer', id: 7, type: 'User' }
+  const peer = { login: 'huan[bot]', id: 360579530, type: 'Bot' }
+  const owner = { id: 101, name: 'silicon:zixia' }
+  const admitComment = async (sender, body) => {
+    const output = {}
+    const issue = { number: 42, id: 9, state: 'open', html_url: 'target', pull_request: {}, labels: [owner] }
+    const context = { eventName: 'issue_comment', actor: sender.login, runId: 1, repo: { owner: 'org', repo: 'repo' },
+      payload: { action: 'created', sender, issue, comment: { id: 5, user: sender, body, html_url: 'request' } } }
+    const github = { rest: {
+      repos: { getCollaboratorPermissionLevel: () => ({ data: { permission: 'write' } }) },
+      issues: { get: () => ({ data: issue }) },
+      pulls: { get: () => ({ data: { number: 42, state: 'open', html_url: 'target', user: human,
+        head: { sha: 'head', repo: { full_name: 'org/repo' } }, base: { sha: 'base', repo: { full_name: 'org/repo' } } } }) },
+    } }
+    await runInNewContext('(async () => {\n' + script + '\n})()', {
+      github, context, core: { notice() {}, setOutput(key, value) { output[key] = value } },
+      fetch: () => { throw new Error('a valid admission posts no feedback') },
+      process: { env: { SLUG: 'zixia', GITHUB_TRIGGERING_ACTOR: sender.login, GITHUB_RUN_ATTEMPT: '1', WORKFLOW_TOKEN: 'workflow' } },
+    }, { importModuleDynamically: constants.USE_MAIN_CONTEXT_DEFAULT_LOADER })
+    return { ...output, queue: classify('issue_comment', output.mode, output, sender.type) }
+  }
+  // A human's engineering request (B) and a peer's review request (C) on one same-repository PR.
+  const b = await admitComment(human, '@zixia please fix the typo')
+  const c = await admitComment(peer, '@zixia please review this PR')
+  assert.equal(b.authorized, 'true', JSON.stringify(b)); assert.equal(c.authorized, 'true', JSON.stringify(c))
+  assert.equal(b.number, '42'); assert.equal(c.number, '42')
+  assert.equal(b.queue, 'interaction-human')
+  assert.equal(c.queue, 'review-agent', 'a review-only run can never replace a waiting engineering request')
+  // A requested review answers a request, even on a draft; an automatic review covers a ready PR's live head.
+  assert.notEqual(classify('pull_request', 'review'), c.queue, 'a push never replaces a requested review, nor a reference a push review')
+  assert.notEqual(classify('pull_request_target', 'review'), classify('issue_comment', 'review'), 'a fork update never replaces an explicit fork review request')
+  // An owner wake-up needs live ownership and an open, ready target; an explicit request does not.
+  const wake = await admitComment(human, 'thanks, looks good')
+  assert.equal(wake.authorized, 'true', JSON.stringify(wake)); assert.equal(wake.owned_issue, 'true')
+  assert.equal(wake.queue, 'continuation', 'an owner wake-up never replaces an explicit request')
+  assert.notEqual(wake.queue, b.queue); assert.notEqual(wake.queue, c.queue)
+  // D9: each agent's admission spends its own App budget; Claude falls back to the workflow token.
+  assert.deepEqual(admit.environment, { name: 'silicon', deployment: false })
+  const token = admit.steps.find(step => step.id === 'token')
+  assert.equal(token.uses, 'actions/create-github-app-token@v3')
+  assert.equal(token['with']['private-key'], "${{ secrets[format('APP_PRIVATE_KEY_{0}', inputs.slug)] }}")
+  assert.equal(token['continue-on-error'], undefined, 'a managed mint failure fails visibly instead of spending the shared budget')
+  assert.equal(token.if, "steps.app.outputs.client != '' && github.actor != 'dependabot[bot]'")
+  for (const scope of ['contents', 'discussions', 'issues', 'pull-requests']) assert.equal(token['with']['permission-' + scope], 'read')
+  assert.equal(admit.steps.find(step => step.id === 'context').env.WORKFLOW_TOKEN, '${{ github.token }}')
+  assert.equal(admit.steps.find(step => step.id === 'context').with['github-token'], '${{ steps.token.outputs.token || github.token }}')
+  const lookup = admit.steps.find(step => step.id === 'app').with.script
+  for (const app of team.map(identity)) {
+    const output = {}
+    await runInNewContext('(async () => {\n' + lookup + '\n})()', { core: { setOutput(key, value) { output[key] = value } }, process: { env: { SLUG: app.slug } } },
+      { importModuleDynamically: constants.USE_MAIN_CONTEXT_DEFAULT_LOADER })
+    assert.equal(output.client, app.engine === 'claude' ? undefined : app.client_id, app.slug)
+  }
+  assert.equal(admit.steps.find(step => step.id === 'context').with.script, script)
+  const user = { login: 'writer', type: 'User' }
+  for (const app of team.map(identity)) {
+    const output = {}
+    const context = { eventName: 'issue_comment', actor: user.login, runId: 1, repo: { owner: 'org', repo: 'repo' },
+      payload: { sender: user, issue: { number: 7, pull_request: {} },
+        comment: { user, body: app.mention + ' please check', html_url: 'request' } } }
+    const github = { rest: {
+      repos: { getCollaboratorPermissionLevel: () => ({ data: { permission: 'write' } }) },
+      issues: { get: () => ({ data: { number: 7, html_url: 'target', pull_request: {} } }) },
+      pulls: { get: () => ({ data: { number: 7, state: 'open', html_url: 'target', user,
+        head: { sha: 'head', repo: { full_name: 'org/repo' } }, base: { sha: 'base' } } }) },
+    } }
+    await runInNewContext('(async () => {\n' + script + '\n})()', {
+      github, context, core: { notice() {}, setOutput(key, value) { output[key] = value } },
+      fetch: () => { throw new Error('a valid admission posts no feedback') },
+      process: { env: { SLUG: app.slug, GITHUB_TRIGGERING_ACTOR: user.login, GITHUB_RUN_ATTEMPT: '1', WORKFLOW_TOKEN: 'workflow' } },
+    }, { importModuleDynamically: constants.USE_MAIN_CONTEXT_DEFAULT_LOADER })
+    assert.equal(output.authorized, 'true', app.slug)
+    assert.equal(output.number, '7', app.slug)
+  }
+})
+
+test('admission rejection feedback posts with the workflow token through the only available bindings', async () => {
+  const { admit } = load(read('../../workflows/silicon-admit.yml')).jobs
+  const script = admit.steps.find(step => step.id === 'context').with.script
+  const user = { login: 'writer', type: 'User' }
+  const context = { eventName: 'issue_comment', actor: user.login, runId: 1, repo: { owner: 'org', repo: 'repo' },
+    payload: { sender: user, issue: { number: 7, pull_request: {} }, comment: { user, body: '@zixia please check', html_url: 'request' } } }
+  const appComments = []
+  const github = { rest: {
+    repos: { getCollaboratorPermissionLevel: () => ({ data: { permission: 'write' } }) },
+    issues: { get: () => ({ data: { number: 7, html_url: 'target', pull_request: {} } }), createComment: c => appComments.push(c) },
+    pulls: { get: () => ({ data: { number: 7, state: 'open', html_url: 'target', user, head: { sha: 'head', repo: null }, base: { sha: 'base' } } }) },
+  } }
+  const requests = []
+  const fetch = async (url, init) => { requests.push({ url, init }); return { ok: true, status: 201 } }
+  // Only github-script v8's real bindings: no getOctokit.
+  await assert.rejects(runInNewContext('(async () => {\n' + script + '\n})()', {
+    github, context, core: { notice() {}, warning() {}, setOutput() {} }, fetch,
+    process: { env: { SLUG: 'zixia', GITHUB_TRIGGERING_ACTOR: user.login, GITHUB_RUN_ATTEMPT: '1',
+      WORKFLOW_TOKEN: 'workflow-token', GITHUB_API_URL: 'https://api.github.com' } },
+  }, { importModuleDynamically: constants.USE_MAIN_CONTEXT_DEFAULT_LOADER }), /head repository/)
+  assert.deepEqual(appComments, [], 'the App token never posts feedback')
+  assert.equal(requests.length, 1)
+  assert.equal(requests[0].url, 'https://api.github.com/repos/org/repo/issues/7/comments')
+  assert.equal(requests[0].init.headers.authorization, 'Bearer workflow-token')
+  assert.equal(requests[0].init.method, 'POST')
+  assert.equal(requests[0].init.headers['content-type'], 'application/json')
+  assert.match(JSON.parse(requests[0].init.body).body, /could not start/)
+})
+
+/** RFC 3579 D1 (Huanᶜ, rev. 8.5): a waiting run may only be replaced by a run that does the same work under
+ * the same conditions. Admit every pair of explicit requests, change the target while they wait, then
+ * re-authorize: two requests may share a queue only if the change invalidates both or neither. */
+test('explicit requests share a queue only when every state change invalidates both or neither', async () => {
+  const { admit } = load(read('../../workflows/silicon-admit.yml')).jobs
+  const queue = admit.outputs.queue.trim().replace(/^\$\{\{|\}\}$/g, '').replace(/\.(?=[a-z_])/g, '?.')
+  const format = (template, ...args) => template.replace(/\{(\d+)\}/g, (_, i) => args[i])
+  const { script } = admit.steps.find(step => step.id === 'context').with
+  const senders = [{ login: 'alice', id: 7, type: 'User' }, { login: 'bob', id: 8, type: 'User' },
+    { login: 'huan[bot]', id: 360579530, type: 'Bot' }, { login: 'wechaty[bot]', id: 59394408, type: 'Bot' }]
+  const admitOn = async (target, sender) => {
+    const output = {}
+    const pr = target.kind !== 'issue' && { number: 42, state: target.state, draft: target.draft, html_url: 'target', user: senders[0],
+      head: { sha: 'head', repo: { full_name: target.kind === 'fork' ? 'fork/repo' : 'org/repo' } }, base: { sha: 'base', repo: { full_name: 'org/repo' } } }
+    const issue = { number: 42, id: 9, state: target.state, locked: false, html_url: 'target', labels: [], ...(pr && { pull_request: {} }) }
+    const context = { eventName: 'issue_comment', actor: sender.login, runId: 1, repo: { owner: 'org', repo: 'repo' },
+      payload: { action: 'created', sender, issue: { ...issue, state: 'open' }, comment: { id: 5, user: sender, body: '@zixia please help', html_url: 'request' } } }
+    const github = { rest: {
+      repos: { getCollaboratorPermissionLevel: () => ({ data: { permission: 'write' } }), get: () => ({ data: { default_branch: 'main' } }),
+        getBranch: () => ({ data: { commit: { sha: 'main' } } }) },
+      issues: { get: () => ({ data: issue }), createComment() {} },
+      pulls: { get: () => ({ data: pr }) },
+    } }
+    await runInNewContext('(async () => {\n' + script + '\n})()', {
+      github, context, core: { notice() {}, warning() {}, setOutput(key, value) { output[key] = value } },
+      fetch: async () => ({ ok: true, status: 201 }),
+      process: { env: { SLUG: 'zixia', GITHUB_TRIGGERING_ACTOR: sender.login, GITHUB_RUN_ATTEMPT: '1',
+        WORKFLOW_TOKEN: 'workflow', GITHUB_API_URL: 'https://api.github.com' } },
+    }, { importModuleDynamically: constants.USE_MAIN_CONTEXT_DEFAULT_LOADER }).catch(error => { output.error = String(error) })
+    return output
+  }
+  for (const kind of ['issue', 'pr', 'fork']) {
+    const changes = kind === 'issue' ? [{ state: 'closed' }] : [{ state: 'closed' }, { draft: true }]
+    const keyed = []
+    for (const sender of senders) {
+      const admitted = await admitOn({ kind, state: 'open', draft: false }, sender)
+      assert.equal(admitted.authorized, 'true', kind + ' ' + sender.login + ' ' + JSON.stringify(admitted))
+      const key = runInNewContext(queue, { format, github: { event_name: 'issue_comment', event: { sender } }, steps: { context: { outputs: admitted } } })
+      const valid = []
+      for (const change of changes) valid.push((await admitOn({ kind, state: 'open', draft: false, ...change }, sender)).authorized === 'true')
+      keyed.push({ sender: sender.login, key, valid })
+    }
+    for (const a of keyed) for (const b of keyed) {
+      if (a.key === b.key) assert.deepEqual(a.valid, b.valid, `${kind}: ${a.sender} and ${b.sender} share ${a.key} but a change invalidates only one`)
+    }
+    // Human and agent requests on an issue differ on closure, so they must never share a queue there.
+    if (kind === 'issue') assert.notEqual(keyed[0].key, keyed[2].key)
+  }
+})
+

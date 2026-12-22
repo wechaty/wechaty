@@ -227,8 +227,10 @@ async function authorizeOwnership({ github, context, core, env }) {
 
   const pr = live
   if (pr.draft || !pr.head.repo || pr.head.repo.full_name !== event.head.repo.full_name ||
-      pr.head.sha !== event.head.sha || !event.base.ref || pr.base.ref !== event.base.ref ||
+      !event.base.ref || pr.base.ref !== event.base.ref ||
       pr.base.repo?.full_name !== `${owner}/${repo}` || event.base.repo?.full_name !== `${owner}/${repo}`) return skip('Target changed.')
+  // RFC 3579 D8: a late, older fork event can replace the newest waiting one, so review the live head.
+  if (pr.head.sha !== event.head.sha) core.notice('Reviewing the live head because the event head is stale.')
 
   const task = 'Resume your owned fork review. Reconcile AgentFS (including any previous owner’s handoff) and GitHub with the original assignment, prior findings and current revision. Check existing verdicts on this head and avoid repeating completed work. Verify ownership before publishing.'
   publish(core, { number, sha: pr.head.sha, base: pr.base.sha, task, mode: 'review', target_url: pr.html_url, request_url: '' })
@@ -253,7 +255,7 @@ async function resumeConversation({ github, context, core, app, number, request_
 }
 
 /** Publish execution context only after authorization. GitHub API failures propagate to the workflow. */
-export async function authorize({ github, context, core, env }) {
+export async function authorize({ github, context, core, env, feedback = github }) {
   const { owner, repo } = context.repo
   const p = context.payload
   const automatic = context.eventName === 'pull_request'
@@ -357,7 +359,7 @@ export async function authorize({ github, context, core, env }) {
     if (source) {
       const run = `https://github.com/${owner}/${repo}/actions/runs/${context.runId}/attempts/${env.GITHUB_RUN_ATTEMPT}`
       const advice = error instanceof RequestError ? error.message : 'Check the target and retry from the conversation.'
-      await github.rest.issues.createComment({
+      await feedback.rest.issues.createComment({
         owner, repo, issue_number: number,
         body: `${mention.slice(1)} could not start. ${advice} [Workflow run](${run})`,
       }).catch(() => core.warning('Could not publish request feedback.'))
