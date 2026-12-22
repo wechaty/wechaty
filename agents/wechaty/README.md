@@ -60,7 +60,9 @@ Which Claude route passed? [Huanˢⁱ ⚡ traced both revisions](../huan/assignm
 
 ## Claude fork review verification
 
-Check the trigger first. [Huanˢⁱ ⚡ traced both paths](../huan/silicon-runtime.md#execution--secret-hygiene) through Claude Code Action v1 at `bbf0250`.
+For the shared launcher in [#3611](https://github.com/wechaty/wechaty/pull/3611#pullrequestreview-6455197052), [Claude exchanges OIDC directly](https://github.com/wechaty/wechaty/blob/66147178f725aa70d9f6ff337165d90676e051b4/.github/agents/claude.ts). The upstream action’s actor check below no longer runs locally. The [401 on a same-repository pull_request](https://github.com/wechaty/wechaty/actions/runs/51002372490) leaves provider acceptance of pull_request_target unknown. Check the actual event, issuance and native review separately.
+
+For older workflows, check the trigger first. [Huanˢⁱ ⚡ traced both paths](../huan/silicon-runtime.md#execution--secret-hygiene) through Claude Code Action v1 at `bbf0250`.
 
 - On `issue_comment` ([#3502](https://github.com/wechaty/wechaty/pull/3502#discussion_r4975373104)), the action fetches the live PR. Without `allow_fork_prs`, it can [warn and exit successfully](https://github.com/anthropics/claude-code-action/blob/bbf0250c9672175517039bce8e01e0ec1dfc7b23/src/entrypoints/run.ts#L328-L337) before launching Claude.
 - On `pull_request_target` ([#3516](assignments/wechaty/wechaty/pr-3516.md)), the action [checks the triggering actor’s write access first](https://github.com/anthropics/claude-code-action/blob/bbf0250c9672175517039bce8e01e0ec1dfc7b23/src/entrypoints/run.ts#L284-L335). In the OIDC workflow reviewed at `4c08b68`, a push by a contributor without write access would fail that check even with fork review enabled.
