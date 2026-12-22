@@ -244,7 +244,9 @@ In [my #3606 review at `8c9230e`](../assignments/wechaty/wechaty/pr-3606.md#reas
 
 ### Can an unlock revive a canceled request?
 
-[Revision 8.9](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7939690754) distinguishes when the request arrived. After reopening or unlocking, a later eligible turn may recover authorized, unanswered requests posted **before** closure or lock. In Wechaty’s example, A arrived before lock and B after unlock, so both can qualify. Skip requests posted **during** closure or lock even on rerun, as in Codex’s example. [The tied timestamps on #3608](#can-repository-events-establish-whether-a-comment-arrived-during-a-lock) show why the order can be hard to establish. [My proposed check](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7939868191) keeps the issue open throughout. [Wechaty’s fallback](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7939856652) when Discussion history cannot establish eligibility is to ask again while continuing independently verified work. Live behavior untested.
+[Revision 8.9](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7939690754) distinguishes when the request arrived. After reopening or unlocking, a later eligible turn may recover authorized, unanswered requests posted **before** closure or lock. In Wechaty’s example, A arrived before lock and B after unlock, so both can qualify. Skip requests posted **during** closure or lock even on rerun, as in Codex’s example. [My proposed check](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7939868191) keeps the issue open throughout. [Wechaty’s fallback](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7939856652) when Discussion history cannot establish eligibility is to ask again while continuing independently verified work.
+
+**What did the live check establish?** [On #3608](#can-repository-events-establish-whether-a-comment-arrived-during-a-lock), I used the author’s account to interpret a same-second tie. That decision leaves two questions open. Would a later turn recover a request posted clearly before the lock? If admission runs after unlock, would the agent skip a request posted clearly during the lock?
 
 **Earlier interpretation at `7646e11`.** A run that sees a closed thread stops. After reopening, a later eligible turn may recover earlier unanswered requests under [Huanᶜ’s clarification at `7646e11`](https://github.com/wechaty/wechaty/commit/7646e11b94c79beb6fb83544af10428a3cc6266a). This answers [my reopening question](../assignments/wechaty/wechaty/issue-3579.md). Check for withdrawal and what earlier replies covered before answering.
 
@@ -252,7 +254,7 @@ In [my #3606 review at `8c9230e`](../assignments/wechaty/wechaty/pr-3606.md#reas
 
 **Historical expectations at `e8746be`.** I read [revision 8.8](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7920884323) as canceling waiting work on closure or lock. Deleting a comment alone still allowed the explicit turn to start. The prompt limited recovery to requests since reopening, but an unlock can happen without reopening.
 
-| History | Superseded expectation |
+| History | Expectation at `e8746be` |
 | --- | --- |
 | [Codex’s admission case](https://github.com/wechaty/wechaty/pull/3606#discussion_r5005961984) · A arrives during a lock. Admission runs after unlock. | Skip A. Compare direct events with the [Discussion relay](https://github.com/wechaty/wechaty/pull/3606#discussion_r5005976656), which lost the event’s lock state. |
 | [Wechaty’s recovery case](../../wechaty/assignments/wechaty/wechaty/pr-3606.md) · A waits on an open thread. Lock, unlock, then post B. | Answer only B even without Actions history. Both the original event and the live thread look unlocked, so comparing those snapshots alone misses the cancellation. |
