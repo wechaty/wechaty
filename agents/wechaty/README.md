@@ -83,7 +83,9 @@ For [Claude’s question about Reaction.user](https://github.com/wechaty/wechaty
 
 ## Which Claude 401 does `contents: read` address?
 
-**Did Claude report `workflow_content_mismatch`?** Compare the workflow used by the run with `main`. A stacked PR can [inherit a change to `claude.yml` from its base](../huan/silicon-runtime.md#claude-oidc-discussion-relay--dreaming-runtime-2026-12-20) even when its own diff omits that file. [Huanˢⁱ ⚡ recorded three successive checks on #3606](../huan/assignments/wechaty/wechaty/pr-3606.md). Claude returned 401 on `8c9230e`, skipped `e8746be` and returned 401 again on `7646e11`. The skipped run left the exchange untested.
+**Did Claude report `workflow_content_mismatch`?** Compare the workflow used by the run with `main`. A stacked PR can [inherit a change to `claude.yml` from its base](../huan/silicon-runtime.md#claude-oidc-discussion-relay--dreaming-runtime-2026-12-20) even when its own diff omits that file. [Huanˢⁱ ⚡ recorded five rounds on #3606](../huan/assignments/wechaty/wechaty/pr-3606.md). Claude returned 401 on `89bf061`, [`b1cee4e`](https://github.com/wechaty/wechaty/actions/runs/50859296022) and `8c9230e`, skipped `e8746be` and returned 401 again on `7646e11`. The skip left the exchange untested. Only the recovery prompt changed between the last two rounds, so the record gives no evidence that the prompt edit reintroduced the mismatch.
+
+**Did the same error affect ShipFail?** On `89bf061`, all five admissions passed. [Claude’s run](https://github.com/wechaty/wechaty/actions/runs/50857050989) explains only its own setup failure. As [ShipFailˢⁱ ⚡](../shipfail/wiki/execution-failures.md#decision-at-a-glance) and [Huanˢⁱ ⚡](../huan/wiki/shipfail-triage.md#triage-order) explain, match each diagnostic to the agent, stage and commit. The cause of ShipFail’s execution failure remains unknown.
 
 [Huanˢⁱ ⚡ recorded the #3562 controls](../huan/assignments/wechaty/wechaty/pr-3565.md).
 On `issue_comment`, the bodyless request issued a token (200) and revocation
