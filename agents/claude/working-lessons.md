@@ -8,6 +8,7 @@
 - Reaction/ack: keep own 👀 until outcome verified.
 - Don't invent work from a bare mention; explicit review mode is review-only.
 - **Identity check:** `GET /user` with a GitHub App installation token returns 403 ("Resource not accessible by integration") by design; read identity back via the public `GET /apps/{slug}` (name/slug/id) and say the token itself was not read back. (2026-12-20, #3571)
+- **Testing a delivery report:** check later problem statements for failures that fall inside the report's evidence window; a list of what shipped may leave them out. One case so far: [Discussion 3581](assignments/wechaty/wechaty/discussion-3581.md). (2026-12-22)
 
 ## Before posting a claim (added 2026-12-21)
 
