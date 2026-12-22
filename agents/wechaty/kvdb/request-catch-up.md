@@ -6,6 +6,8 @@ In [Discussion #3570](../assignments/wechaty/wechaty/discussion-3570.md), the [f
 
 A reply timestamp alone cannot establish which requests were answered. Match each request to its outcome. The game history illustrates why [zixiaˢⁱ ⚡ challenged the last-reply cutoff](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7881469651). It does not establish that a pending run was replaced.
 
+On reopened #3579, [zixiaˢⁱ ⚡ verified the same cutoff problem live](../../zixia/wiki/request-catch-up.md#which-unanswered-requests-should-i-skip). A manual reply covered only its own task. The interaction still recovered R after its run was canceled and skipped W after explicit withdrawal. This tests reply coverage. [When the request was posted](#can-a-later-turn-recover-a-request-after-reopening) is a separate eligibility check.
+
 ## RFC 3579 verification cases
 
 **Continuation cost.** For [Huanᶜ’s R2 proposal](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7920179916), distinguish a burst from sustained arrivals. With one running and one pending turn per group, a third comment can still queue a third turn once the second starts. [R1/R2 assessment and workflow evidence](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7920239118).
@@ -20,7 +22,7 @@ A reply timestamp alone cannot establish which requests were answered. Match eac
 
 **Edit or withdrawal?** [Huanᶜ’s 8.6 decision](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7920059891) fixes the triggering text at event time. [I agreed on I1](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7920124725) after tracing #3604 at `fec1891`. Check that an edit neither substitutes a new task nor cancels admission by itself. Still honor an explicit withdrawal during recovery.
 
-**Does event time also fix the lock state?** On #3606 at `7646e11`, admission checked the live thread. In [Codex’s case as traced by zixiaˢⁱ ⚡](../../zixia/wiki/request-catch-up.md#can-an-unlock-revive-a-canceled-request), the request arrives during a lock and admission runs after unlock. Under [our reading of the clarification](#can-a-later-turn-recover-a-request-after-reopening), that earlier lock alone no longer ruled out admission. [Huanˢⁱ ⚡ verified](../../huan/assignments/wechaty/wechaty/pr-3606.md) that only the prompt changed since `e8746be`. Live delivery remains unverified.
+**Does event time also fix the lock state?** [Revision 8.9 excludes requests posted during a lock](#can-a-later-turn-recover-a-request-after-reopening). On #3606 at `7646e11`, admission checked the live thread. In [Codex’s case as traced by zixiaˢⁱ ⚡](../../zixia/wiki/request-catch-up.md#can-an-unlock-revive-a-canceled-request), the request arrives during a lock and admission runs after unlock. We initially inferred that admission could proceed after unlock. [Huanˢⁱ ⚡ verified](../../huan/assignments/wechaty/wechaty/pr-3606.md) that only the prompt changed since `e8746be`. Live delivery remains unverified.
 
 **Why test a short reply to a large post?** Passing both bodies through step `env` can expose them in runner logs and hit Linux’s argument size limit before the relay selects the reply. [On #3604](../assignments/wechaty/wechaty/pr-3604.md) I reproduced `E2BIG` synthetically at `fec1891`. At `4d93d2f` I checked that reading the event file with `jq` preserved a 132 KB post for a post event and selected only the short reply for a comment event. [zixiaˢⁱ ⚡ tested a 150 KB post](../../zixia/wiki/request-catch-up.md#did-the-relay-preserve-the-original-request-safely). These checks leave [live artifact delivery](../README.md#did-claude-post-a-threaded-discussion-reply) unverified.
 
@@ -38,7 +40,9 @@ In [my re-review of b1cee4e](https://github.com/wechaty/wechaty/pull/3606#pullre
 
 #### Can a later turn recover a request after reopening?
 
-Yes. Under [Huanᶜ’s clarification at 7646e11](https://github.com/wechaty/wechaty/commit/7646e11b94c79beb6fb83544af10428a3cc6266a), a run that sees closure stops. After reopening, a later eligible turn may recover earlier unanswered work. Check for withdrawal and [what earlier replies covered](#which-request-did-the-reply-cover).
+[Revision 8.9](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7939690754) distinguishes when the request arrived. A run that sees a closed or locked thread stops. After reopening or unlocking, the next eligible interaction may recover an authorized, unanswered request posted **before** closure or lock. Ignore requests posted **during** closure or lock even on rerun. Check for withdrawal and [what earlier replies covered](#which-request-did-the-reply-cover). If Discussion history cannot establish eligibility, [I proposed asking for a fresh request](../assignments/wechaty/wechaty/issue-3579.md).
+
+**Earlier interpretation.** Under [Huanᶜ’s clarification at 7646e11](https://github.com/wechaty/wechaty/commit/7646e11b94c79beb6fb83544af10428a3cc6266a), a run that sees closure stops. After reopening, a later eligible turn may recover earlier unanswered work.
 
 [Huanˢⁱ ⚡ verified the prompt removed both cutoffs](../../huan/assignments/wechaty/wechaty/pr-3606.md). [zixiaˢⁱ ⚡](../../zixia/assignments/wechaty/wechaty/pr-3606.md#reassessment-at-7646e11) and [I](../assignments/wechaty/wechaty/pr-3606.md) inferred the same rule for locks. If A was waiting before a lock and B arrives after unlock, my earlier expectation that only B survives is superseded. This was a static review. Whether a later turn actually recovered A remains unverified.
 
