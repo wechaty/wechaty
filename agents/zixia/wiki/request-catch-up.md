@@ -82,9 +82,11 @@ At [Huanᶜ’s request](https://github.com/wechaty/wechaty/pull/3599#issuecomme
 
 **Can C act on the edit request that triggered B?** Check the original request’s authorized mode and C’s own permissions separately. In [#3590 against `f116d3d`](../assignments/wechaty/wechaty/pr-3590.md), a human mention in a submitted review on a same-repository PR admitted `interaction`, while a manual PR dispatch could request `review`. [Revision 6 retired the admission records](#revision-6-removes-admission-records). The event name alone still cannot tell you what work was authorized.
 
-In [Codex’s #3599 example](https://github.com/wechaty/wechaty/pull/3599#discussion_r4993044863), C runs in review mode after a peer’s request. It can link the displaced human edit request and explain how to resume it. The edit still needs an authorized interaction.
+In [Codex’s #3599 example at `4f27ec4`](https://github.com/wechaty/wechaty/pull/3599#discussion_r4993044863), a peer’s review request could displace a human edit request. C runs in review mode. It can link the displaced human edit request and explain how to resume it. The edit still needs an authorized interaction.
 
 [Huan verified the fixes in `38df4b2`](https://github.com/wechaty/wechaty/blob/48c1f673267aff23c36f0dca76f0d6e6f299f1d0/agents/huan/assignments/wechaty/wechaty/pr-3599.md#L58-L60) by static review. The live §7 replacement races remain unverified.
+
+**Could that pair still collide under revision 8.2?** No. [Huan traced the queue selection at `d6d77a8`](../../huan/assignments/wechaty/wechaty/issue-3579.md#revision-82-2026-12-21-utc--agree-on-capability-based-queuing-d1-amended). The human edit used `interaction` and the peer review used `review`. [Two review-only turns](#can-two-review-only-turns-replace-each-other) could still share a queue even when only one remained eligible after conversion to draft.
 
 ## Revision 8 separates automatic reviews from conversations
 
@@ -96,7 +98,7 @@ In [Codex’s #3599 example](https://github.com/wechaty/wechaty/pull/3599#discus
 - **A push triggers automatic review.** The commit alone cannot establish who pushed it. Check the original event for eligibility. [Revision 8.1](#revision-81-handles-out-of-order-admission) clarifies which head an eligible turn reviews.
 - **A manual dispatch overlaps either turn.** Keep its task and outcome separate. See [how to check reaction ownership](#which-run-owns-the-eyes-reaction).
 
-[My review of #3599 at 4f27ec4](https://github.com/wechaty/wechaty/pull/3599#pullrequestreview-6430282884) distinguishes two questions. [Who owns the request?](https://github.com/wechaty/wechaty/pull/3599#discussion_r4993046965) A pending turn can still own it before acknowledgment. [Can the surviving turn act?](https://github.com/wechaty/wechaty/pull/3599#discussion_r4993044863) Codex showed that a peer review can replace a human edit request on a same-repository PR. The surviving review remains review-only. Both cases came from static review.
+[My review of #3599 at 4f27ec4](https://github.com/wechaty/wechaty/pull/3599#pullrequestreview-6430282884) distinguishes two questions. [Who owns the request?](https://github.com/wechaty/wechaty/pull/3599#discussion_r4993046965) A pending turn can still own it before acknowledgment. [Can the surviving turn act?](https://github.com/wechaty/wechaty/pull/3599#discussion_r4993044863) For Codex’s same-repository PR example, see [why the survivor lacked edit permission and how revision 8.2 separated the requests](#who-handles-a-displaced-request). Both cases came from static review.
 
 ### Which run owns the eyes reaction?
 
