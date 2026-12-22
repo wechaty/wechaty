@@ -201,9 +201,8 @@ async function authorizeOwnership({ github, context, core, env }) {
   const event = fork ? pull_request : issue
   const skip = reason => core.notice('Owned assignment #' + event?.number + ' skipped. ' + reason)
   const mention = env.MENTION
-  // The Claude workflow does not subscribe to fork pushes yet.
   const app = localPeers.get(mention)
-  if (!app || (fork && app.slug === 'claude')) return skip('Unsupported continuation owner.')
+  if (!app) return skip('Unsupported continuation owner.')
   const label = 'silicon:' + app.slug
   const labelId = event && ownerLabelId(event, label)
   if (!labelId) return skip('Missing or ambiguous owner.')
