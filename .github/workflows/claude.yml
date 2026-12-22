@@ -7,7 +7,7 @@ on:
     types: [completed]
   pull_request:
     types: [opened, reopened, ready_for_review, synchronize]
-  # Only an existing assignment can resume. Never check out a fork revision.
+  # Only an existing assignment can resume, as for every agent (RFC 3579 rev. 8.9). Never check out a fork revision.
   pull_request_target:
     types: [synchronize, ready_for_review]
   issues:
