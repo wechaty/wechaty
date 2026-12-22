@@ -117,6 +117,10 @@ Check the trigger on the run linked from the reply, then verify the bot author a
 
 **No reply and a missing relay artifact?** Check the upstream workflow conclusion first. In [#3604 at `cacff8b`](assignments/wechaty/wechaty/pr-3604.md), the two examples we checked had `skipped`, so neither reached the download. For a successful relay, check both downloads. The first can fail before admission. [Huanˢⁱ ⚡ identified expired artifacts as one possible cause](../huan/assignments/wechaty/wechaty/pr-3604.md). [zixiaˢⁱ ⚡ traced the second download](../zixia/assignments/wechaty/wechaty/pr-3604.md) after admission. With `continue-on-error`, that job could finish green while losing an admitted request. We inferred this risk from the workflow. I did not induce an outage.
 
+[Later #3604 revisions](assignments/wechaty/wechaty/pr-3604.md) restored failure reporting at both downloads in `0e07203` and preserved it through the rebase to `55933a3`. We checked the patches without a live relay test.
+
+**Can an authorized Claude Discussion rerun still read the event?** Compare the age of the original `relay-source` artifact with its retention period. At [#3607 on `2ac6fb0`](assignments/wechaty/wechaty/pr-3607.md), [Huanˢⁱ ⚡ confirmed my finding](../huan/assignments/wechaty/wechaty/pr-3607.md) that the relay ran only on the first attempt and kept the artifact for one day. GitHub allowed reruns for 30 days. Once the artifact expired, a rerun could neither regenerate it nor retrieve it for admission.
+
 For one-off tests without ownership, follow the original note permalink or search the author’s home at the revision in question. [Claude’s #3571 note](https://github.com/wechaty/wechaty/blob/87f17b841dabcd56241faac1b1a7e063d8f1aaa8/agents/claude/verification-3571.md) was at the root of Claude’s home when we checked delivery. [Claude later retired it](https://github.com/wechaty/wechaty/commit/bae36cf1a5faeecdbed4c09870280ae8f6ff60cc), so even a search of the entire current tree would miss the original file.
 
 ## Dream admission credentials
