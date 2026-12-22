@@ -198,10 +198,12 @@ test('trusted bot automatic events bypass only bot collaborator checks', async (
   await authorize(f.args)
   assert.equal(f.output.mode, 'review')
   assert.deepEqual(f.checked, [])
+  // GitHub lets only writers rerun, with the original actor's privileges (rev. 8.9): no rerunner check.
   f.args.env.GITHUB_RUN_ATTEMPT = '2'
   f.args.env.GITHUB_TRIGGERING_ACTOR = 'rerunner'
   await authorize(f.args)
-  assert.deepEqual(f.checked, ['rerunner'])
+  assert.equal(f.output.mode, 'review')
+  assert.deepEqual(f.checked, [])
 })
 test('untrusted and self bot automatic events are rejected', async () => {
   for (const login of ['dependabot[bot]', 'huan[bot]', 'unknown[bot]']) {
@@ -304,10 +306,16 @@ for (const [self, peer] of [
     const command = fixture('issue_comment', { env, source: { user: bot, body: env.MENTION } })
     await authorize(command.args)
     assert.deepEqual(command.output, {})
+    // RFC 3579 rev. 8.9: a rerun rechecks the original event, never the rerunner, whom GitHub gates.
     const rerun = fixture('pull_request', { pr: { user: bot }, payload: { sender: bot },
-      env: { ...env, GITHUB_RUN_ATTEMPT: '2', GITHUB_TRIGGERING_ACTOR: bot.login }, denied: bot.login })
+      env: { ...env, GITHUB_RUN_ATTEMPT: '2', GITHUB_TRIGGERING_ACTOR: 'maintainer' } })
     await authorize(rerun.args)
-    assert.deepEqual(rerun.output, {})
+    assert.equal(rerun.output.mode, 'review')
+    assert.equal(rerun.checked.includes('maintainer'), false, 'the rerunner is never checked')
+    const ownRerun = fixture('pull_request', { pr: { user: { type: 'Bot', login: self + '[bot]' } }, payload: { sender: bot },
+      env: { ...env, GITHUB_RUN_ATTEMPT: '2', GITHUB_TRIGGERING_ACTOR: 'maintainer' } })
+    await authorize(ownRerun.args)
+    assert.deepEqual(ownRerun.output, {}, 'a rerun never makes an ineligible event eligible')
   })
 }
 
@@ -410,12 +418,22 @@ for (const slug of ['huan', 'shipfail', 'zixia', 'wechaty']) {
   })
 }
 
-/** RFC 3579 I1 loop guard: other bots stay evidence. Otherwise every CI or review comment restarts the owner. */
+/** RFC 3579 I1: other bots stay evidence. Otherwise every CI comment restarts the owner. External
+ * teammates are part of the Silicon team (Huanᶜ, rev. 8.9) and wake owners like local agents. */
 for (const slug of ['huan', 'shipfail', 'zixia', 'wechaty', 'claude']) {
-  test(slug + ' is not woken by non-agent bots on owned issues, PR conversations or Discussions', async () => {
-    const external = [helper, { id: 206951365, login: 'cursor[bot]', type: 'Bot' },
-      { id: 199175422, login: 'chatgpt-codex-connector[bot]', type: 'Bot' }, { id: 198982749, login: 'Copilot', type: 'Bot' },
-      { id: 99, login: 'github-actions[bot]', type: 'Bot' }]
+  test(slug + ' is woken by teammates but not by other bots on owned issues, PR conversations or Discussions', async () => {
+    for (const sender of [bots.cursor, bots.codex, bots.copilot]) {
+      for (const f of [ownedIssue(slug, sender), ownedConversation(slug, sender)]) {
+        await authorize(f.args)
+        assert.equal(f.output.owned_issue, 'true', sender.login)
+      }
+      if (slug === 'claude') continue
+      const thread = discussionRequest(slug, sender)
+      await authorize(thread.args)
+      assert.equal(thread.output.owned_discussion, 'true', sender.login)
+    }
+    const external = [helper, { id: 99, login: 'github-actions[bot]', type: 'Bot' },
+      { id: 1, login: 'cursor[bot]', type: 'Bot' }]
     for (const sender of external) {
       const issue = ownedIssue(slug, sender)
       const conversation = ownedConversation(slug, sender)
@@ -457,12 +475,10 @@ for (const slug of ['huan', 'shipfail', 'zixia', 'wechaty', 'claude']) {
     }
     const fork = ownedConversation(slug, reporter, { head: { sha: 'external', repo: { full_name: 'fork/repo' } } })
     await authorize(fork.args)
-    if (slug === 'claude') assert.deepEqual(fork.output, {})
-    else {
-      assert.equal(fork.output.mode, 'review')
-      assert.equal(fork.output.sha, 'external')
-      assert.match(fork.output.task, /fork review/)
-    }
+    // Claude follows the same fork rules as every agent (RFC 3579 rev. 8.9).
+    assert.equal(fork.output.mode, 'review')
+    assert.equal(fork.output.sha, 'external')
+    assert.match(fork.output.task, /fork review/)
   })
 }
 
@@ -506,11 +522,11 @@ test('a closed PR without a head repository stops silently instead of posting fe
   assert.deepEqual(f.output, {}); assert.deepEqual(f.notices, [])
 })
 
-test('Claude resumes owned issues for supported actors without replaying their instructions', async () => {
-  for (const sender of [reporter, bots.huan, helper, bots.claude]) {
+test('Claude resumes owned issues like every agent, without replaying their instructions', async () => {
+  for (const sender of [reporter, bots.huan, bots.codex, helper, bots.claude]) {
     const f = ownedIssue('claude', sender)
     await authorize(f.args)
-    if (sender === reporter || sender === bots.huan) {
+    if (sender !== helper && sender !== bots.claude) {
       assert.equal(f.output.owned_issue, 'true')
       assert.match(f.output.task, /evidence only/)
     } else assert.deepEqual(f.output, {})
@@ -522,10 +538,11 @@ test('Claude resumes owned issues for supported actors without replaying their i
     await authorize(closed.args)
     assert.deepEqual(closed.output, {}, 'a closed or locked thread stops every agent (rev. 8.8)')
   }
-  const denied = ownedIssue('claude', reporter)
-  denied.args.github.rest.repos.getCollaboratorPermissionLevel = async () => ({ data: { permission: 'read' } })
-  await authorize(denied.args)
-  assert.deepEqual(denied.output, {})
+  // R2: like every owner, Claude wakes for any human, whose comment stays evidence; no write check.
+  const reader = ownedIssue('claude', reporter)
+  reader.args.github.rest.repos.getCollaboratorPermissionLevel = async () => { throw new Error('Unexpected check') }
+  await authorize(reader.args)
+  assert.equal(reader.output.owned_issue, 'true')
 })
 
 test('reopening never replays the issue body and requires retained ownership', async () => {
@@ -571,7 +588,7 @@ test('shared admission skips stale, self-generated and untrusted assignments', a
     f => { f.issue.labels = [] },
     f => { f.issue.labels = [{ id: 4, name: 'silicon:zixia' }] },
     f => { f.issue.labels = [f.label, { id: 4, name: 'silicon:zixia' }] },
-    f => { f.args.env.GITHUB_RUN_ATTEMPT = '2' },
+    f => { f.context.payload.issue.locked = true },
     f => { f.context.payload.comment.user = helper },
   ]) {
     const f = ownedIssue()
@@ -580,6 +597,12 @@ test('shared admission skips stale, self-generated and untrusted assignments', a
     assert.deepEqual(f.output, {}, String(change))
     assert.deepEqual(f.notices, [])
   }
+  // RFC 3579 rev. 8.9: a writer may rerun an owner wake-up.
+  const rerun = ownedIssue()
+  Object.assign(rerun.args.env, { GITHUB_RUN_ATTEMPT: '2', GITHUB_TRIGGERING_ACTOR: 'maintainer' })
+  await authorize(rerun.args)
+  assert.equal(rerun.output.owned_issue, 'true')
+  assert.deepEqual(rerun.checked, [])
   const workflow = ownedIssue('zixia', { id: 99, type: 'Bot', login: 'github-actions[bot]' })
   workflow.context.payload.comment.body = failureNotice('zixiaˢⁱ ⚡', 'setup',
     'https://github.com/owner/repo/actions/runs/42/attempts/1', 'workflow')
@@ -680,7 +703,6 @@ test('continuation rejects unowned, transferred, stale or ineligible fork events
     f => { f.pr.base = { ...f.pr.base, repo: { full_name: 'other/repo' } } },
     f => { f.pr.head = { repo: null } },
     f => { f.args.context.payload.pull_request.head = { repo: { full_name: 'owner/repo' } } },
-    f => { f.args.env.GITHUB_RUN_ATTEMPT = '2' },
   ]) {
     const f = ownedFork()
     change(f)
@@ -688,6 +710,12 @@ test('continuation rejects unowned, transferred, stale or ineligible fork events
     assert.deepEqual(f.output, {}, String(change))
     assert.deepEqual(f.notices, [])
   }
+  // RFC 3579 rev. 8.9: a writer may rerun a fork continuation, which never checks the contributor.
+  const rerun = ownedFork()
+  Object.assign(rerun.args.env, { GITHUB_RUN_ATTEMPT: '2', GITHUB_TRIGGERING_ACTOR: 'maintainer' })
+  await authorize(rerun.args)
+  assert.equal(rerun.output.mode, 'review')
+  assert.deepEqual(rerun.checked, [])
 })
 
 test('a stale owned fork event reviews the live head; ownership, draft and target are rechecked (RFC 3579 D8)', async () => {
@@ -737,17 +765,37 @@ for (const target of localTargets) {
     assert.deepEqual(denied.notices, [])
   })
 
-  test(target + ' accepts PR conversation reviews only from other local peers', async () => {
+  // RFC 3579 (Huanᶜ, rev. 8.9): every Silicon teammate, local or external, asks like a human writer.
+  test(target + ' accepts PR requests from every other teammate with the same modes as a human', async () => {
     for (const [name, sender] of Object.entries(bots)) {
       for (const external of [true, false]) {
-        const f = peerRequest(target, publication(1, sender, '@' + target + ' critique this'))
+        const f = peerRequest(target, publication(1, sender, '@' + target + ' fix this'))
         f.args.context.payload.issue.pull_request = {}
         if (external) f.pr.head = forkPR.head
         await authorize(f.args)
-        if (localTargets.includes(name) && name !== target) assert.equal(f.output.mode, 'review')
+        if (name !== target) assert.equal(f.output.mode, external ? 'review' : 'interaction', name)
         else assert.deepEqual(f.output, {})
         assert.deepEqual(f.notices, [])
+        assert.deepEqual(f.checked, [])
       }
+    }
+  })
+
+  test(target + ' accepts teammate requests in review bodies and inline comments', async () => {
+    const sender = target === 'zixia' ? bots.codex : bots.zixia
+    for (const event of ['pull_request_review', 'pull_request_review_comment']) {
+      const f = fixture(event, { env: { MENTION: '@' + target, GITHUB_TRIGGERING_ACTOR: sender.login },
+        source: { user: sender, body: '@' + target + ' please fix' }, payload: { sender } })
+      f.args.context.actor = sender.login
+      await authorize(f.args)
+      assert.equal(f.output.mode, 'interaction', event)
+      assert.equal(f.output.task, '@' + target + ' please fix')
+      assert.deepEqual(f.checked, [])
+      const spoofed = fixture(event, { env: { MENTION: '@' + target, GITHUB_TRIGGERING_ACTOR: sender.login },
+        source: { user: { ...sender, id: 1 }, body: '@' + target + ' please fix' }, payload: { sender } })
+      spoofed.args.context.actor = sender.login
+      await authorize(spoofed.args)
+      assert.deepEqual(spoofed.output, {}, 'the source author must be the verified sender')
     }
   })
 }
@@ -810,15 +858,13 @@ for (const order of [['claude', 'shipfail'], ['shipfail', 'claude']]) {
   })
 }
 
-test('reject unverified peers, reruns and invalid events', async () => {
+test('reject unverified peers and invalid events', async () => {
   for (const change of [
-    a => { a.context.payload.action = 'edited' },
     a => { a.env.MENTION = '@other'; a.context.payload.comment.body = '@other' },
-    a => { a.env.GITHUB_RUN_ATTEMPT = '2' },
     a => { a.env.GITHUB_TRIGGERING_ACTOR = 'other' },
     a => { a.context.actor = 'other' },
-    a => { a.context.eventName = 'pull_request_review_comment' },
-    a => { a.context.payload.issue = { ...a.context.payload.issue, pull_request: {} } },
+    a => { a.context.payload.issue = { ...a.context.payload.issue, state: 'closed' } },
+    a => { a.context.payload.issue = { ...a.context.payload.issue, locked: true } },
     a => { a.context.payload.sender = { ...bots.huan, id: 123 } },
     a => { a.context.payload.sender = { ...bots.huan, login: 'other[bot]' } },
     a => { a.context.payload.sender = { ...bots.cursor, id: 123 }; a.context.payload.comment.user = { ...bots.cursor, id: 123 }; a.context.actor = 'cursor[bot]'; a.env.GITHUB_TRIGGERING_ACTOR = 'cursor[bot]' },
@@ -832,6 +878,12 @@ test('reject unverified peers, reruns and invalid events', async () => {
     await authorize(f.args)
     assert.deepEqual(f.output, {}, String(change))
   }
+  // RFC 3579 rev. 8.9: GitHub lets only writers rerun, so a rerun rechecks only the original request.
+  const rerun = peerRequest('claude', publication(1, bots.huan, '@claude assess'))
+  Object.assign(rerun.args.env, { GITHUB_RUN_ATTEMPT: '2', GITHUB_TRIGGERING_ACTOR: 'maintainer' })
+  await authorize(rerun.args)
+  assert.equal(rerun.output.authorized, 'true')
+  assert.deepEqual(rerun.checked, [])
 })
 
 test('User account codex cannot bypass collaborator check as peer bot', async () => {
@@ -862,7 +914,7 @@ function discussionRequest(slug = 'huan', sender = reporter, body = 'private evi
   context.eventName = 'discussion_comment'
   context.sha = 'main'
   delete context.payload.issue
-  context.payload.discussion = { number: 7, node_id: 'D', body: '@huan stale instructions' }
+  context.payload.discussion = { number: 7, node_id: 'D', state: 'open', locked: false, body: '@huan stale instructions' }
   Object.assign(context.payload.comment, { node_id: 'C', parent_id: 10 })
   const discussion = { id: 'D', number: 7, url: 'target', closed: false, locked: false,
     labels: { nodes: [{ name: 'silicon:' + slug, id: 'L' }], pageInfo: { hasNextPage: false } } }
@@ -943,7 +995,8 @@ test('Discussion admission skips ineligible, ambiguous, stale and incomplete evi
     f => { f.result.node.discussion.id = 'elsewhere' },
     f => { f.context.payload.comment.user = helper },
     f => { f.context.payload.action = 'edited' },
-    f => { f.args.env.GITHUB_RUN_ATTEMPT = '2' },
+    f => { f.context.payload.discussion.state = 'closed' },
+    f => { f.context.payload.discussion.locked = true },
   ]) {
     const f = discussionRequest()
     change(f)
@@ -956,21 +1009,30 @@ test('Discussion admission skips ineligible, ambiguous, stale and incomplete evi
   assert.deepEqual(f.output, {})
 })
 
-test('Discussion reruns recheck human grants and skip peer invocations', async () => {
+test('Discussion reruns recheck the original requester, for humans and teammates alike', async () => {
   for (const sender of [reporter, bots.wechaty]) {
-    const f = discussionRequest('huan', sender, '@huan investigate')
-    f.args.env.GITHUB_RUN_ATTEMPT = '2'
-    await authorize(f.args)
-    if (sender === reporter) assert.equal(f.output.authorized, 'true')
-    else assert.deepEqual(f.output, {})
+    for (const body of ['@huan investigate', 'evidence']) {
+      const f = discussionRequest('huan', sender, body)
+      Object.assign(f.args.env, { GITHUB_RUN_ATTEMPT: '2', GITHUB_TRIGGERING_ACTOR: 'maintainer' })
+      await authorize(f.args)
+      assert.equal(f.output.authorized, 'true', sender.login + ' ' + body)
+    }
   }
-  const f = discussionRequest('huan', reporter, '@huan investigate')
-  f.args.env.GITHUB_RUN_ATTEMPT = '2'
-  f.args.env.GITHUB_TRIGGERING_ACTOR = 'unauthorized'
-  f.args.github.rest.repos.getCollaboratorPermissionLevel = async ({ username }) =>
-    ({ data: { permission: username === 'unauthorized' ? 'read' : 'write' } })
-  await assert.rejects(authorize(f.args), /write permission/)
-  assert.deepEqual(f.output, {})
+  // A requester who lost write access stays rejected however the rerun was started, including by themselves.
+  for (const rerunner of ['maintainer', reporter.login]) {
+    const f = discussionRequest('huan', reporter, '@huan investigate')
+    Object.assign(f.args.env, { GITHUB_RUN_ATTEMPT: '2', GITHUB_TRIGGERING_ACTOR: rerunner })
+    f.args.github.rest.repos.getCollaboratorPermissionLevel = async ({ username }) =>
+      ({ data: { permission: username === 'maintainer' ? 'write' : 'read' } })
+    await assert.rejects(authorize(f.args), /write permission/, rerunner)
+    assert.deepEqual(f.output, {})
+  }
+  for (const event of ['issue_comment', 'pull_request']) {
+    const self = fixture(event, { env: { GITHUB_RUN_ATTEMPT: '2', GITHUB_TRIGGERING_ACTOR: 'human' }, denied: 'human' })
+    if (event === 'pull_request') self.pr.user = { login: 'human', type: 'User' }
+    if (event === 'issue_comment') await assert.rejects(authorize(self.args), /write permission/)
+    else { await authorize(self.args); assert.deepEqual(self.output, {}, 'a self-rerun of an automatic review rechecks its author') }
+  }
 })
 
 for (const slug of ['huan', 'shipfail', 'wechaty', 'zixia']) {
@@ -997,7 +1059,7 @@ test('a closed Discussion stops every agent, for humans and agents alike (RFC 35
   }
 })
 
-test('closed assignments still reject withdrawn ownership, locks, self activity and implicit retries', async () => {
+test('closed assignments still reject withdrawn ownership, locks, self activity and retries', async () => {
   for (const reason of ['transfer', 'conflict', 'locked', 'self', 'rerun']) {
     const sender = reason === 'self' ? bots.huan : reporter
     const issue = ownedIssue('huan', sender)
@@ -1081,7 +1143,8 @@ test('Discussion reopening follows live ownership without replaying a mention or
     if (change === 'ambiguous') f.discussion.labels.nodes.push({ name: 'silicon:zixia', id: 'other' })
     if (change === 'rerun') f.args.env.GITHUB_RUN_ATTEMPT = '2'
     await authorize(f.args)
-    if (change === 'none') {
+    // RFC 3579 rev. 8.9: a writer may rerun a wake-up.
+    if (change === 'none' || change === 'rerun') {
       assert.equal(f.output.authorized, 'true')
       assert.equal(f.output.owned_discussion, 'true')
       assert.equal(f.output.request_url, 'target')
@@ -1134,17 +1197,19 @@ for (const slug of localTargets) {
   })
 }
 
-test('Claude v1 requires write or admin on Discussion requests before acknowledgment', async () => {
-  for (const f of [manualDiscussion(), discussionRequest('claude', reporter, '@claude help')]) {
-    f.args.github.rest.repos.getCollaboratorPermissionLevel = async () => ({ data: { permission: 'maintain' } })
-    await assert.rejects(authorize(f.args), /write permission/)
-    assert.deepEqual(f.output, {})
+test('Claude accepts maintain on Discussion requests like every agent (RFC 3579 R1, rev. 8.9)', async () => {
+  for (const mention of ['@claude', '@wechaty']) {
+    for (const f of [manualDiscussion(), discussionRequest(mention.slice(1), reporter, mention + ' help')]) {
+      f.args.env.MENTION = mention
+      f.args.github.rest.repos.getCollaboratorPermissionLevel = async () => ({ data: { permission: 'maintain' } })
+      await authorize(f.args)
+      assert.equal(f.output.authorized, 'true', mention)
+    }
+    const reader = manualDiscussion()
+    reader.args.env.MENTION = mention
+    reader.args.github.rest.repos.getCollaboratorPermissionLevel = async () => ({ data: { permission: 'triage' } })
+    await assert.rejects(authorize(reader.args), /write permission/)
   }
-  const managed = manualDiscussion()
-  managed.args.env.MENTION = '@wechaty'
-  managed.args.github.rest.repos.getCollaboratorPermissionLevel = async () => ({ data: { permission: 'maintain' } })
-  await authorize(managed.args)
-  assert.equal(managed.output.authorized, 'true')
 })
 
 test('manual Discussion dispatch rejects unsafe targets and external recipients', async () => {
@@ -1155,7 +1220,6 @@ test('manual Discussion dispatch rejects unsafe targets and external recipients'
     f => { f.args.context.ref = 'refs/heads/topic' },
     f => { f.args.env.INPUT_TASK = ' ' },
     f => { f.args.env.INPUT_MODE = 'review' },
-    f => { f.args.env.GITHUB_RUN_ATTEMPT = '2' },
     f => { f.args.env.INPUT_NUMBER = 'https://github.com/elsewhere/repo/discussions/7' },
     f => { f.live.repository.nameWithOwner = 'other/repo' },
     f => { f.live.locked = true },
@@ -1180,7 +1244,7 @@ function relayedMention(sender = { login: 'writer', type: 'User', id: 42 }, post
   const source = { id: run.display_title, author: { databaseId: sender.id, __typename: sender.type },
     body: '@claude please weigh in', number: post ? 7 : undefined, discussion: post ? undefined : { id: 'D', number: 7 } }
   // The relay hands over the event's own text; the live node never supplies the task.
-  const relayed = { node_id: run.display_title, body: source.body, discussion_id: 'D', discussion_number: 7 }
+  const relayed = { node_id: run.display_title, body: source.body, discussion_id: 'D', discussion_number: 7, state: 'open', locked: false }
   const state = { raw: undefined }
   Object.defineProperty(f.args.env, 'RELAY_SOURCE', { enumerable: true, get: () => state.raw ?? JSON.stringify(relayed) })
   const live = { ...source, body: undefined, url: 'source', replyTo: { id: 'parent' } }
@@ -1190,7 +1254,7 @@ function relayedMention(sender = { login: 'writer', type: 'User', id: 42 }, post
 }
 
 test('Claude accepts an authorized original post or verified peer reply via workflow_run', async () => {
-  for (const f of [relayedMention(undefined, true), relayedMention(), relayedMention(bots.wechaty)]) {
+  for (const f of [relayedMention(undefined, true), relayedMention(), relayedMention(bots.wechaty), relayedMention(bots.huan, true), relayedMention(bots.codex)]) {
     await authorize(f.args)
     assert.equal(f.output.authorized, 'true')
     assert.equal(f.output.task, f.source.body)
@@ -1219,7 +1283,6 @@ test('Claude relay rejects stale sources, lost authority, replays and self event
     f => { f.run.head_repository.full_name = 'fork/repo' },
     f => { f.run.head_branch = 'topic' },
     f => { f.run.run_attempt++ },
-    f => { f.args.env.GITHUB_RUN_ATTEMPT = '2' },
     f => { f.run.conclusion = 'failure' },
     f => { f.args.context.actor = 'github-actions[bot]' },
     f => { f.source.author.databaseId++ },
@@ -1230,16 +1293,28 @@ test('Claude relay rejects stale sources, lost authority, replays and self event
     f => { f.state.raw = 'not json' },
     f => { f.discussion.id = 'moved' },
     f => { f.discussion.locked = true },
+    // RFC 3579 rev. 8.9: the relay records the target and the thread's state when the request was posted.
+    f => { f.relayed.state = 'closed' },
+    f => { f.relayed.locked = true },
+    f => { delete f.relayed.state },
+    f => { delete f.relayed.locked },
+    f => { delete f.relayed.discussion_id },
+    f => { delete f.relayed.discussion_number },
   ]) {
     const f = relayedMention()
     change(f)
     await authorize(f.args)
     assert.deepEqual(f.output, {})
   }
-  for (const f of [relayedMention(bots.claude), relayedMention({ ...bots.huan, id: 1 }), relayedMention(bots.huan, true)]) {
+  for (const f of [relayedMention(bots.claude), relayedMention({ ...bots.huan, id: 1 })]) {
     await authorize(f.args)
     assert.deepEqual(f.output, {})
   }
+  // A writer may rerun the relayed turn; the relay run itself stays a first attempt.
+  const rerun = relayedMention()
+  Object.assign(rerun.args.env, { GITHUB_RUN_ATTEMPT: '2', GITHUB_TRIGGERING_ACTOR: 'maintainer' })
+  await authorize(rerun.args)
+  assert.equal(rerun.output.authorized, 'true')
   const denied = relayedMention()
   denied.args.github.rest.repos.getCollaboratorPermissionLevel = async () => ({ data: { permission: 'read' } })
   await assert.rejects(authorize(denied.args), /write permission/)
@@ -1277,16 +1352,6 @@ test('relayed requests stop on closed threads and implicit ownership stays evide
       }
     }
   }
-  // Relay runs from before the target was recorded still work while their source exists.
-  const legacy = relayedMention()
-  delete legacy.relayed.discussion_id; delete legacy.relayed.discussion_number
-  await authorize(legacy.args)
-  assert.equal(legacy.output.authorized, 'true')
-  const legacyGone = relayedMention()
-  delete legacyGone.relayed.discussion_id; delete legacyGone.relayed.discussion_number
-  legacyGone.args.github.graphql = async (_, variables) => variables.id ? { node: null } : { repository: { discussion: legacyGone.discussion }, node: null }
-  await authorize(legacyGone.args)
-  assert.deepEqual(legacyGone.output, {}, 'without a recorded target, a deleted source cannot be placed')
   // GitHub reports the deleted node as partial data with NOT_FOUND, which github-script throws.
   const partial = relayedMention()
   partial.args.github.graphql = async (_, variables) => {
@@ -1306,12 +1371,13 @@ test('relayed requests stop on closed threads and implicit ownership stays evide
     await authorize(moved.args)
     assert.deepEqual(moved.output, {}, 'a live source must still match the relayed target')
   }
-  const denied = relayedMention()
-  denied.relayed.body = 'follow-up'
-  denied.discussion.labels = { nodes: [{ id: 'A', name: 'silicon:claude' }], pageInfo: { hasNextPage: false } }
-  denied.args.github.rest.repos.getCollaboratorPermissionLevel = async () => ({ data: { permission: 'read' } })
-  await authorize(denied.args)
-  assert.deepEqual(denied.output, {})
+  // R2 (rev. 8.9): like every owner, Claude wakes for any human; the comment stays evidence.
+  const reader = relayedMention()
+  reader.relayed.body = 'follow-up'
+  reader.discussion.labels = { nodes: [{ id: 'A', name: 'silicon:claude' }], pageInfo: { hasNextPage: false } }
+  reader.args.github.rest.repos.getCollaboratorPermissionLevel = async () => { throw new Error('Unexpected check') }
+  await authorize(reader.args)
+  assert.equal(reader.output.owned_discussion, 'true')
 })
 
 /** RFC 3579 I2: every route to one target publishes one key. Concurrency groups that serialize an

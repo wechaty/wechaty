@@ -21,13 +21,17 @@ function peerMention(user) {
   return peerSenders.find(peer => user.id === peer.id && user.login === peer.login)?.mention
 }
 
-/** RFC 3579 I1 loop guard: only humans and verified local agents wake an owner. Other bots, such as
- * CI, GitHub Actions notices and external review Apps, remain evidence for the owner's next run.
- * Without this guard, every bot comment on an owned thread would restart its owner. */
+/** RFC 3579 I1: humans and verified Silicon teammates, local or external, wake an owner. Other bots, such
+ * as CI and GitHub Actions notices, remain evidence for the owner's next run. */
 function wakesOwner(sender) {
-  if (sender?.type === 'User') return true
-  const mention = peerMention(sender)
-  return Boolean(mention && localPeers.has(mention))
+  return sender?.type === 'User' || Boolean(peerMention(sender))
+}
+
+/** RFC 3579 I1 (Huanᶜ, rev. 8.9): a request posted while its thread was closed or locked is ignored, even
+ * after reopening. The event records the thread's state when it fired. Earlier requests still count. */
+function closedAtEvent(p) {
+  const thread = p.discussion ?? p.pull_request ?? p.issue
+  return Boolean(thread) && (thread.state !== 'open' || thread.locked === true)
 }
 
 function ownerLabelId(item, name) {
@@ -85,7 +89,6 @@ async function resolveDiscussion({ github, context, core, env }, implicit: boole
   if (implicit) {
     if (live.labels?.pageInfo?.hasNextPage !== false) return skip('Incomplete ownership labels.')
     if (!ownerLabelId({ labels: live.labels.nodes }, 'silicon:' + app.slug)) return skip('Missing, different or ambiguous owner.')
-    if (context.relay && !await supportsClaudeActor(github, context.repo, sender)) return skip('Unsupported Claude actor.')
     core.setOutput('owned_discussion', 'true')
   }
   const task = implicit
@@ -103,7 +106,7 @@ async function manualDiscussion({ github, context, core, env }) {
   const task = env.INPUT_TASK?.trim()
   if (!localPeers.has(env.MENTION) || !context.payload.repository?.default_branch ||
       context.ref !== 'refs/heads/' + context.payload.repository.default_branch ||
-      env.GITHUB_RUN_ATTEMPT !== '1' || env.INPUT_MODE !== 'interaction' || !task ||
+      env.INPUT_MODE !== 'interaction' || !task ||
       (link ? ![owner + '/' + repo, 'orgs/' + owner].includes(link[1]) : !/^DC_[\w-]+$/.test(input))) {
     throw new RequestError('Use a default-branch interaction with a Discussion URL or comment node ID and an explicit task.')
   }
@@ -141,15 +144,6 @@ function publishDiscussion(core, context, live, comment, task, deleted?: string)
     reply_to: comment?.replyTo?.id ?? comment?.id ?? '' })
 }
 
-/** Limit Claude continuations to admin or write collaborators and verified local agents.
- * This preserves the writer policy of the former claude-code-action launcher. The native adapter's
- * Anthropic exchange is not known to enforce it, so the rule is local policy, not a provider limit. */
-async function supportsClaudeActor(github, repo, sender) {
-  if (sender.type === 'Bot') return wakesOwner(sender)
-  const { data } = await github.rest.repos.getCollaboratorPermissionLevel({ ...repo, username: sender.login })
-  return ['admin', 'write'].includes(data.permission)
-}
-
 /** v1 supports workflow_run. RFC 3579 I1 (rev. 8.6): every agent acts on a request as it was when the
  * event fired. The relay therefore hands over the event's own source text, which the launcher downloads
  * from that exact relay run; a later edit changes nothing. Bind the upstream actor to the live source
@@ -158,18 +152,20 @@ async function normalizeDiscussionRelay({ github, context, core, env }) {
   const { workflow_run: run, repository } = context.payload
   const sender = run?.actor
   const comment = run?.event === 'discussion_comment'
-  if (env.MENTION !== '@claude' || env.GITHUB_RUN_ATTEMPT !== '1' || run?.run_attempt !== 1 ||
+  if (env.MENTION !== '@claude' || run?.run_attempt !== 1 ||
       run.path !== '.github/workflows/claude-discussion.yml' || run.conclusion !== 'success' ||
       run.head_repository?.full_name !== context.repo.owner + '/' + context.repo.repo ||
       !repository?.default_branch || !run.display_title || run.head_branch !== repository.default_branch || context.ref !== 'refs/heads/' + repository.default_branch ||
       (!comment && run.event !== 'discussion') || !sender?.id || run.triggering_actor?.id !== sender.id ||
-      run.triggering_actor.login !== sender.login || !sender.login || context.actor !== sender.login || env.GITHUB_TRIGGERING_ACTOR !== sender.login ||
-      (sender.type === 'Bot' && (!comment || !peerMention(sender) || peerMention(sender) === '@claude'))) return
+      run.triggering_actor.login !== sender.login || !sender.login || context.actor !== sender.login ||
+      (env.GITHUB_RUN_ATTEMPT === '1' && env.GITHUB_TRIGGERING_ACTOR !== sender.login) ||
+      (sender.type === 'Bot' && (!peerMention(sender) || peerMention(sender) === '@claude'))) return
   let relayed
   try { relayed = JSON.parse(env.RELAY_SOURCE ?? '') } catch { return }
-  if (relayed?.node_id !== run.display_title || typeof relayed.body !== 'string') return
-  // Relay runs from before the target was recorded still work while their source exists.
-  const recorded = typeof relayed.discussion_id === 'string' && Number.isSafeInteger(relayed.discussion_number)
+  // The relay records the source, its target and the thread's state when the request was posted (I1, rev. 8.9).
+  if (relayed?.node_id !== run.display_title || typeof relayed.body !== 'string' ||
+      typeof relayed.discussion_id !== 'string' || !Number.isSafeInteger(relayed.discussion_number) ||
+      typeof relayed.state !== 'string' || typeof relayed.locked !== 'boolean') return
   const { node } = await graphqlAllowingDeleted(github, `
     query($id: ID!) {
       node(id: $id) {
@@ -185,13 +181,12 @@ async function normalizeDiscussionRelay({ github, context, core, env }) {
   // A deleted source does not withdraw its request (I1): the verified relay run names its sender and target.
   if (node && (node.id !== run.display_title || Boolean(node.discussion) !== comment ||
       node.author?.databaseId !== sender.id || node.author.__typename !== sender.type)) return
-  if (!node && !recorded) return
   const live = node && (node.discussion ?? node)
-  const target = recorded ? { id: relayed.discussion_id, number: relayed.discussion_number } : { id: live.id, number: live.number }
+  const target = { id: relayed.discussion_id, number: relayed.discussion_number }
   if (live && (live.id !== target.id || live.number !== target.number)) return
   const source = { node_id: relayed.node_id, body: relayed.body, user: sender }
   const payload = { action: 'created', sender, comment: comment ? source : undefined,
-    discussion: { ...(!comment && source), number: target.number, node_id: target.id } }
+    discussion: { ...(!comment && source), number: target.number, node_id: target.id, state: relayed.state, locked: relayed.locked } }
   return authorize({ github, core, env, context: { repo: context.repo, sha: context.sha,
     actor: context.actor, relay: true, eventName: run.event, payload } })
 }
@@ -206,7 +201,7 @@ async function authorizeOwnership({ github, context, core, env }) {
   const event = fork ? pull_request : issue
   const skip = reason => core.notice('Owned assignment #' + event?.number + ' skipped. ' + reason)
   const mention = env.MENTION
-  // The Claude workflow does not subscribe to fork pushes.
+  // The Claude workflow does not subscribe to fork pushes yet.
   const app = localPeers.get(mention)
   if (!app || (fork && app.slug === 'claude')) return skip('Unsupported continuation owner.')
   const label = 'silicon:' + app.slug
@@ -214,13 +209,12 @@ async function authorizeOwnership({ github, context, core, env }) {
   if (!labelId) return skip('Missing or ambiguous owner.')
 
   if (fork) {
-    if (env.GITHUB_RUN_ATTEMPT !== '1' || !['synchronize', 'ready_for_review'].includes(action) || !event.head.repo ||
+    if (!['synchronize', 'ready_for_review'].includes(action) || !event.head.repo ||
         event.head.repo.full_name === `${owner}/${repo}` || event.draft) return skip('Event is ineligible.')
   } else {
     const commenter = context.eventName === 'issue_comment'
-    // RFC 3579 I1 (rev. 8.8): a closed thread stops every agent.
-    if ((issue.pull_request && !commenter) || issue.state !== 'open' ||
-        env.GITHUB_RUN_ATTEMPT !== '1' ||
+    // authorize() already skipped a thread that was closed or locked when the event fired (I1, rev. 8.9).
+    if ((issue.pull_request && !commenter) ||
         (commenter ? action !== 'created' || !comment?.id || comment.user?.id !== sender?.id : action !== 'reopened') ||
         sender?.login === app.slug + '[bot]' || peerMention(sender) === mention) return skip('Event is ineligible.')
     if (!wakesOwner(sender)) return skip('Evidence only. This sender does not wake owners.')
@@ -237,8 +231,6 @@ async function authorizeOwnership({ github, context, core, env }) {
 
   // GitHub delegates assignment to everyone allowed to manage labels, including Triage.
   if (!fork) {
-    // Preserve the existing writer and local-agent boundary for Claude.
-    if (mention === '@claude' && !await supportsClaudeActor(github, context.repo, sender)) return skip('Unsupported Claude actor.')
     const request_url = comment ? live.html_url + '#issuecomment-' + comment.id : live.html_url
     if (live.pull_request) return resumeConversation({ github, context, core, app, number, request_url })
     core.setOutput('owned_issue', 'true')
@@ -259,8 +251,8 @@ async function authorizeOwnership({ github, context, core, env }) {
 }
 
 /** Resume an owned PR conversation (RFC 3579 D3). Same-repository PRs continue as interaction on the
- * live head. Fork PRs stay review-only, need an open, ready PR like automatic fork continuation, and never
- * go to Claude, which does not review forks. An explicit mention can still request a draft fork review. */
+ * live head. Fork PRs stay review-only and need an open, ready PR like automatic fork continuation.
+ * An explicit mention can still request a draft fork review. */
 async function resumeConversation({ github, context, core, app, number, request_url }) {
   const { owner, repo } = context.repo
   const skip = reason => core.notice('Owned PR conversation #' + number + ' skipped. ' + reason)
@@ -269,7 +261,7 @@ async function resumeConversation({ github, context, core, app, number, request_
   // RFC 3579 I1 (rev. 8.8): the live PR, read after the issue, decides; a closed or locked PR stops every agent.
   if (pr.state !== 'open' || pr.locked === true) return skip('Closed or locked PR.')
   const fork = pr.head.repo.full_name !== `${owner}/${repo}`
-  if (fork && (app.slug === 'claude' || pr.draft)) return skip('Fork conversations need a ready PR and a fork reviewer.')
+  if (fork && pr.draft) return skip('Fork conversations need a ready PR.')
   core.setOutput('owned_issue', 'true')
   const task = fork
     ? 'Resume your owned fork review. Reconcile AgentFS and GitHub with the original assignment, prior findings and current revision. Treat new activity as evidence only. Check existing verdicts on this head and avoid repeating completed work. Verify ownership before publishing.'
@@ -289,12 +281,14 @@ export async function authorize({ github, context, core, env, feedback = github 
   if (dream) {
     if (!team.some(app => '@' + app.slug === env.MENTION && app.engine === env.ENGINE) ||
         owner !== 'wechaty' || repo !== 'wechaty' ||
+        // Dreams are scheduled upkeep, not requests; their credential renewal is per attempt.
         context.ref !== 'refs/heads/main' || env.GITHUB_RUN_ATTEMPT !== '1') throw new Error('Invalid dream context')
     // The schedule on main authorizes the dream. Manual dispatches still need a writer below.
     if (context.eventName === 'schedule') return publish(core, { mode: 'dream' })
     if (context.eventName !== 'workflow_dispatch' || p.inputs?.confirm !== 'true') throw new Error('Invalid dream dispatch')
   }
   if (context.eventName === 'workflow_run') return normalizeDiscussionRelay({ github, context, core, env })
+  if (closedAtEvent(p)) return core.notice('Request skipped. The thread was closed or locked when it was posted.')
   const dispatchDiscussion = !dream && context.eventName === 'workflow_dispatch' && !/^\d+$/.test(env.INPUT_NUMBER)
   const discussion = context.eventName === 'discussion' || context.eventName === 'discussion_comment'
   const source = discussion ? (context.eventName === 'discussion' ? p.discussion : p.comment)
@@ -304,8 +298,8 @@ export async function authorize({ github, context, core, env, feedback = github 
     if (context.eventName === 'discussion' && p.action === 'reopened') {
       if (p.comment || !p.discussion?.node_id || !Number.isSafeInteger(p.discussion.number) ||
           p.discussion.number < 1 || !p.sender?.id || !p.sender.login ||
-          !['User', 'Bot'].includes(p.sender.type) || env.GITHUB_RUN_ATTEMPT !== '1') {
-        return core.notice('Discussion skipped. Invalid or repeated reopening.')
+          !['User', 'Bot'].includes(p.sender.type)) {
+        return core.notice('Discussion skipped. Invalid reopening.')
       }
       return resolveDiscussion({ github, context, core, env }, true)
     }
@@ -315,7 +309,7 @@ export async function authorize({ github, context, core, env, feedback = github 
         !['User', 'Bot'].includes(p.sender.type) || source.user.type !== p.sender.type ||
         source.user.login !== p.sender.login || Boolean(p.comment) !== (context.eventName === 'discussion_comment')) return
     if (!hasMention(source.body ?? '', mention)) {
-      if (!p.comment || env.GITHUB_RUN_ATTEMPT !== '1') return core.notice('Discussion skipped. No direct request or duplicate continuation.')
+      if (!p.comment) return core.notice('Discussion skipped. No direct request.')
       return resolveDiscussion({ github, context, core, env }, true)
     }
   }
@@ -327,15 +321,13 @@ export async function authorize({ github, context, core, env, feedback = github 
   }
   if (source && !hasMention(source.body ?? '', mention)) return
   const peer = p.sender?.type === 'Bot' && !automatic
-  // Only local peers can extend a review through a PR conversation.
+  // RFC 3579 (Huanᶜ, rev. 8.9): Silicon teammates, local or external, ask wherever and for whatever a human
+  // writer can. A verified bot identity stands in for the write permission that Apps do not have.
   if (peer) {
     const caller = peerMention(p.sender)
-    if (!caller || caller === mention || !localPeers.has(mention) || peerMention(p.comment?.user) !== caller ||
-        (context.eventName !== 'discussion_comment' &&
-         (context.eventName !== 'issue_comment' || !p.issue || (p.issue.pull_request && !localPeers.has(caller)))) ||
-        p.action !== 'created' ||
-        context.actor !== p.sender.login || env.GITHUB_TRIGGERING_ACTOR !== p.sender.login ||
-        env.GITHUB_RUN_ATTEMPT !== '1') return
+    if (!caller || caller === mention || !localPeers.has(mention) || peerMention(source?.user) !== caller ||
+        context.actor !== p.sender.login ||
+        (env.GITHUB_RUN_ATTEMPT === '1' && env.GITHUB_TRIGGERING_ACTOR !== p.sender.login)) return
   }
   // Automatic review eligibility is independent of peer delegation.
   const trustedBots = new Set([
@@ -351,17 +343,16 @@ export async function authorize({ github, context, core, env, feedback = github 
   if (!automatic && context.eventName !== 'workflow_dispatch' && !source) return
   if (source && !peer && source.user.type !== 'User') return
   const actor = source?.user.login ?? context.actor
-  // App identities have no human collaborator grants.
-  const actors = peer ? new Set() : new Set([actor, context.actor, p.sender?.login ?? context.actor, env.GITHUB_TRIGGERING_ACTOR])
+  // App identities have no human collaborator grants. RFC 3579 rev. 8.9: GitHub lets only writers rerun, and a
+  // rerun keeps the original actor's privileges, so a rerunner adds no identity; the original ones are all checked.
+  const rerunner = env.GITHUB_RUN_ATTEMPT === '1' ? [env.GITHUB_TRIGGERING_ACTOR] : []
+  const actors = peer ? new Set() : new Set([actor, context.actor, p.sender?.login ?? context.actor, ...rerunner])
   if (eventPR) actors.add(eventPR.user.login)
   for (const username of actors) {
     if (!username) throw new Error('Missing execution identity')
-    // A rerun must be authorized as a human, even when the original event was a bot.
-    if (automatic && eventBots.has(username) && !(env.GITHUB_RUN_ATTEMPT !== '1' && username === env.GITHUB_TRIGGERING_ACTOR)) continue
+    if (automatic && eventBots.has(username)) continue
     const { data } = await github.rest.repos.getCollaboratorPermissionLevel({ owner, repo, username })
-    // Preserve the existing writer check on Claude Discussion tasks.
-    const providerCheck = mention === '@claude' && (discussion || dispatchDiscussion)
-    if (!['admin', 'write'].includes(data.permission) && (providerCheck || data.permission !== 'maintain')) {
+    if (!['admin', 'write', 'maintain'].includes(data.permission)) {
       if (automatic) {
         core.notice('Automatic review skipped because a repository write permission check failed.')
         return
@@ -378,7 +369,7 @@ export async function authorize({ github, context, core, env, feedback = github 
   if (!Number.isSafeInteger(number) || number <= 0) throw new Error('Invalid issue/PR number')
   // Only verified requests reach target resolution. Never echo task text or API errors publicly.
   try {
-    await resolveTarget({ github, context, core, env, number, automatic, eventPR, source, peer })
+    await resolveTarget({ github, context, core, env, number, automatic, eventPR, source })
   } catch (error) {
     if (source) {
       const run = `https://github.com/${owner}/${repo}/actions/runs/${context.runId}/attempts/${env.GITHUB_RUN_ATTEMPT}`
@@ -403,7 +394,7 @@ function noteLiveHead(core, pr, eventPR) {
   if (pr.head.sha !== eventPR.head.sha) core.notice('Reviewing the live head because the event head is stale.')
 }
 
-async function resolveTarget({ github, context, core, env, number, automatic, eventPR, source, peer }) {
+async function resolveTarget({ github, context, core, env, number, automatic, eventPR, source }) {
   const { owner, repo } = context.repo
   const issue = automatic ? undefined : (await github.rest.issues.get({ owner, repo, issue_number: number })).data
   // RFC 3579 I1 (Huanᶜ, rev. 8.8): a closed or locked thread stops every agent, without a reply.
@@ -414,7 +405,6 @@ async function resolveTarget({ github, context, core, env, number, automatic, ev
     core.notice('Request skipped. The thread is closed or locked.')
   }
   if (issue && stopped(issue)) return stop()
-  if (peer && (issue.number !== number || Boolean(issue.pull_request) !== Boolean(context.payload.issue.pull_request))) return
   const isPR = automatic || Boolean(issue?.pull_request)
   let target_url = issue?.html_url
   let sha, base = ''
@@ -442,7 +432,7 @@ async function resolveTarget({ github, context, core, env, number, automatic, ev
   }
   const task = source ? source.body : (env.INPUT_TASK ?? '').trim()
   // Route by verified identity and live repository, regardless of the wording of the task.
-  const requestedReview = source && isPR && (isForkPR || peer)
+  const requestedReview = source && isPR && isForkPR
   const mode = automatic || requestedReview || (!source && env.INPUT_MODE === 'review') ? 'review' : 'interaction'
   if (mode === 'review' && !isPR) throw new Error('Review mode requires a pull request')
   if (isForkPR && mode !== 'review') throw new Error('Fork PRs require review mode')

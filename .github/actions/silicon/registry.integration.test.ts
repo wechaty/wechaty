@@ -111,13 +111,13 @@ test('only the matching owner can resume a fork in its requested queue', () => {
   }
 })
 
-test('local callers admit peer conversation comments and exclude automatic fork reviews', () => {
+test('local callers admit teammate requests wherever a human can ask and exclude automatic fork reviews', () => {
   const peers = team.map(app => app.slug)
   for (const slug of peers) {
     const { jobs } = load(read('../../workflows/' + slug + '.yml'))
     const gate = Object.values<any>(jobs).find(job => job.if?.includes('github.event.issue.body'))
-    // The issue-only guard belongs to implicit continuation. Explicit peer comments also work on PRs.
-    assert.match(gate.if, /github\.event_name == 'issue_comment' &&\s+contains\(fromJSON\(/)
+    // RFC 3579 rev. 8.9: teammates ask from comments, review bodies and inline comments, like humans.
+    assert.match(gate.if, /github\.event\.sender\.type == 'User' \|\|\s+contains\(fromJSON\(/)
     assert.ok((jobs.review ?? gate).if.includes('github.event.pull_request.head.repo.full_name == github.repository'))
     assert.ok(gate.if.includes("contains(github.event.issue.labels.*.name, 'silicon:" + slug + "')"))
     for (const peer of peers) {
@@ -143,7 +143,7 @@ test('Codex admission resolves the registered App before authorizing the origina
     const output: Record<string, string> = {}
     const user = { login: 'maintainer', type: 'User' }
     const context = { eventName, actor: user.login, repo: { owner: 'org', repo: 'repo' },
-      payload: { sender: user, issue: { number: 42 }, comment: { body, user, html_url: 'request' } } }
+      payload: { sender: user, issue: { number: 42, state: 'open' }, comment: { body, user, html_url: 'request' } } }
     const github = { rest: {
       issues: { get: () => ({ data: { state: 'open', html_url: 'target' } }) },
       repos: {
@@ -301,7 +301,7 @@ test('Claude receives Discussion source IDs only through the unprivileged relay'
   assert.ok(!record.run.includes('${{'), 'no event data is expanded inline')
   assert.match(record.run, /"\$GITHUB_EVENT_PATH"/)
   assert.equal(upload.uses, 'actions/upload-artifact@v6')
-  assert.deepEqual(upload.with, { name: 'relay-source', path: '${{ runner.temp }}/relay-source.json', 'retention-days': 1, 'if-no-files-found': 'error' })
+  assert.deepEqual(upload.with, { name: 'relay-source', path: '${{ runner.temp }}/relay-source.json', 'retention-days': 30, 'if-no-files-found': 'error' })
   for (const steps of [load(read('action.yml')).runs.steps, load(read('../../workflows/silicon-admit.yml')).jobs.admit.steps]) {
     const download = steps.find(step => step.uses === 'actions/download-artifact@v7')
     assert.equal(download.if, "github.event_name == 'workflow_run'")
@@ -695,21 +695,17 @@ test('admission queues by capability and publishes the canonical target before w
   assert.equal(admit.concurrency, undefined)
   // D1 (Huanᶜ): a run may only replace a run that does the same work, so the queue follows the mode.
   const queue = admit.outputs.queue.trim().replace(/^\$\{\{|\}\}$/g, '').replace(/\.(?=[a-z_])/g, '?.')
-  const format = (template, ...args) => template.replace(/\{(\d+)\}/g, (_, i) => args[i])
   const classify = (event_name, mode, outputs = {}, type = 'User') => runInNewContext(queue,
-    { format, github: { event_name, event: { sender: { type } } }, steps: { context: { outputs: { mode, ...outputs } } } })
+    { github: { event_name, event: { sender: { type } } }, steps: { context: { outputs: { mode, ...outputs } } } })
   assert.equal(classify('workflow_dispatch', 'interaction'), 'manual')
   assert.equal(classify('workflow_dispatch', 'review'), 'manual')
   for (const event_name of ['pull_request', 'pull_request_target']) assert.equal(classify(event_name, 'review'), 'automatic', event_name)
   for (const event_name of ['issue_comment', 'pull_request_review', 'pull_request_review_comment', 'discussion_comment', 'workflow_run']) {
+    // RFC 3579 rev. 8.9: agents ask like humans, so humans and agents share each mode's queue.
     for (const mode of ['interaction', 'review']) {
-      for (const [type, requester] of [['User', 'human'], ['Bot', 'agent']]) assert.equal(classify(event_name, mode, {}, type), mode + '-' + requester, event_name + ' ' + mode)
+      for (const type of ['User', 'Bot']) assert.equal(classify(event_name, mode, {}, type), mode, event_name + ' ' + mode)
     }
   }
-  // Claude's relay names the upstream actor; workflow_run's own sender may differ.
-  const relay = type => runInNewContext(queue, { format, github: { event_name: 'workflow_run',
-    event: { workflow_run: { actor: { type } }, sender: { type: 'User' } } }, steps: { context: { outputs: { mode: 'interaction' } } } })
-  assert.equal(relay('Bot'), 'interaction-agent'); assert.equal(relay('User'), 'interaction-human')
   for (const owned of [{ owned_issue: 'true' }, { owned_discussion: 'true' }]) {
     for (const mode of ['interaction', 'review']) assert.equal(classify('issue_comment', mode, owned), 'continuation')
   }
@@ -735,15 +731,17 @@ test('admission queues by capability and publishes the canonical target before w
     }, { importModuleDynamically: constants.USE_MAIN_CONTEXT_DEFAULT_LOADER })
     return { ...output, queue: classify('issue_comment', output.mode, output, sender.type) }
   }
-  // A human's engineering request (B) and a peer's review request (C) on one same-repository PR.
+  // A human's request (B) and a peer's request (C) on one same-repository PR do the same work (rev. 8.9).
   const b = await admitComment(human, '@zixia please fix the typo')
-  const c = await admitComment(peer, '@zixia please review this PR')
+  const c = await admitComment(peer, '@zixia please fix this PR')
   assert.equal(b.authorized, 'true', JSON.stringify(b)); assert.equal(c.authorized, 'true', JSON.stringify(c))
   assert.equal(b.number, '42'); assert.equal(c.number, '42')
-  assert.equal(b.queue, 'interaction-human')
-  assert.equal(c.queue, 'review-agent', 'a review-only run can never replace a waiting engineering request')
+  assert.equal(b.queue, 'interaction')
+  assert.equal(c.queue, 'interaction', 'a teammate asks with the same mode as a human, so either may replace the other')
+  const fork = classify('issue_comment', 'review')
+  assert.equal(fork, 'review', 'a fork review never replaces a waiting engineering request')
   // A requested review answers a request, even on a draft; an automatic review covers a ready PR's live head.
-  assert.notEqual(classify('pull_request', 'review'), c.queue, 'a push never replaces a requested review, nor a reference a push review')
+  assert.notEqual(classify('pull_request', 'review'), fork, 'a push never replaces a requested review, nor a reference a push review')
   assert.notEqual(classify('pull_request_target', 'review'), classify('issue_comment', 'review'), 'a fork update never replaces an explicit fork review request')
   // An owner wake-up needs live ownership and an open, ready target; an explicit request does not.
   const wake = await admitComment(human, 'thanks, looks good')
@@ -772,7 +770,7 @@ test('admission queues by capability and publishes the canonical target before w
   for (const app of team.map(identity)) {
     const output = {}
     const context = { eventName: 'issue_comment', actor: user.login, runId: 1, repo: { owner: 'org', repo: 'repo' },
-      payload: { sender: user, issue: { number: 7, pull_request: {} },
+      payload: { sender: user, issue: { number: 7, state: 'open', pull_request: {} },
         comment: { user, body: app.mention + ' please check', html_url: 'request' } } }
     const github = { rest: {
       repos: { getCollaboratorPermissionLevel: () => ({ data: { permission: 'write' } }) },
@@ -795,7 +793,7 @@ test('admission rejection feedback posts with the workflow token through the onl
   const script = admit.steps.find(step => step.id === 'context').with.script
   const user = { login: 'writer', type: 'User' }
   const context = { eventName: 'issue_comment', actor: user.login, runId: 1, repo: { owner: 'org', repo: 'repo' },
-    payload: { sender: user, issue: { number: 7, pull_request: {} }, comment: { user, body: '@zixia please check', html_url: 'request' } } }
+    payload: { sender: user, issue: { number: 7, state: 'open', pull_request: {} }, comment: { user, body: '@zixia please check', html_url: 'request' } } }
   const appComments = []
   const github = { rest: {
     repos: { getCollaboratorPermissionLevel: () => ({ data: { permission: 'write' } }) },
@@ -864,8 +862,8 @@ test('explicit requests share a queue only when every state change invalidates b
     for (const a of keyed) for (const b of keyed) {
       if (a.key === b.key) assert.deepEqual(a.valid, b.valid, `${kind}: ${a.sender} and ${b.sender} share ${a.key} but a change invalidates only one`)
     }
-    // Human and agent requests on an issue differ on closure, so they must never share a queue there.
-    if (kind === 'issue') assert.notEqual(keyed[0].key, keyed[2].key)
+    // RFC 3579 rev. 8.9: humans and teammates ask under the same rules, so one mode shares one queue.
+    assert.equal(new Set(keyed.map(entry => entry.key)).size, 1, kind)
   }
 })
 

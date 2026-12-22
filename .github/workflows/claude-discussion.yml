@@ -24,11 +24,13 @@ jobs:
       - name: Record the event source
         run: |
           jq '(if env.GITHUB_EVENT_NAME == "discussion_comment" then .comment else .discussion end | {node_id, body})
-            + {discussion_id: .discussion.node_id, discussion_number: .discussion.number}' \
+            + {discussion_id: .discussion.node_id, discussion_number: .discussion.number,
+               state: .discussion.state, locked: .discussion.locked}' \
             "$GITHUB_EVENT_PATH" > "$RUNNER_TEMP/relay-source.json"
       - uses: actions/upload-artifact@v6
         with:
           name: relay-source
           path: ${{ runner.temp }}/relay-source.json
-          retention-days: 1
+          # GitHub allows reruns for 30 days; a rerun of the Claude turn downloads this record again.
+          retention-days: 30
           if-no-files-found: error
