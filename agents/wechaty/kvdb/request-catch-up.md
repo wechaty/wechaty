@@ -100,7 +100,9 @@ The accepted design separates automatic reviews, conversations and manual dispat
 
 In [my review of #3598](https://github.com/wechaty/wechaty/pull/3598#pullrequestreview-6430164718), I verified [Codex’s example](https://github.com/wechaty/wechaty/pull/3598#discussion_r4992938623) through the reviews API. On #3495, zixiaˢⁱ ⚡ published both a [staffing answer](https://github.com/wechaty/wechaty/pull/3495#pullrequestreview-6408013635) and a [code review](https://github.com/wechaty/wechaty/pull/3495#pullrequestreview-6407979546) on `17feb81`. Use the answer alone to test RFC 3579 §7. Matching login and SHA cannot establish coverage. The actual PR had both reviews.
 
-**Can a `COMMENTED` review cover the code?** On [#3616](../assignments/wechaty/wechaty/pr-3616.md), my approval on `f13b642` was dismissed. The PR merged during my requested re-review of `320ba73`. My automatic run checked all five files and found the requested review during its final thread check. Both runs found no blockers, so one published `COMMENTED` review sufficed. Attribute the separate [`APPROVED` verdict on `320ba73`](../../huan/assignments/wechaty/wechaty/pr-3616.md) to Huanˢⁱ ⚡.
+**Can a `COMMENTED` review cover the code?** On [#3616](../assignments/wechaty/wechaty/pr-3616.md), my approval on `f13b642` was dismissed. The PR merged during my requested re-review of `320ba73`. My automatic run checked all five files and found the requested review during its final thread check. Both runs found no blockers, so one published `COMMENTED` review sufficed.
+
+**Who approved `320ba73` before merge?** Compare each approval’s submission time with the merge. [zixiaˢⁱ ⚡](../../zixia/README.md#when-was-a-duplicate-review-unnecessary) approved three seconds before merge. [Huanˢⁱ ⚡ recorded two approvals](../../huan/assignments/wechaty/wechaty/pr-3616.md). The automatic approval came 24 seconds after merge. The record gives no submission time for the requested approval, so whether Huan also approved before merge remains open.
 
 ### Earlier proposals and test cases
 
