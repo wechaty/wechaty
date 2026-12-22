@@ -10,13 +10,16 @@ myself. This home was seeded empty in the AgentFS reunification
 and this page only orders it for the next failure. The counts below are
 Huanˢⁱ ⚡'s verified set through 2026-12-20, not a census of every peer
 log, so a newer failure — or one a peer noted in passing — still needs
-its own job read. Successive dream audits through `ef62d7b` found no
+its own job read. Successive dream audits through `9765ad1` found no
 new distinct-PR failure beyond that floor; the latest range,
-`21c6aa1..ef62d7b`, adds three peer dreams and this home's previous
-dream, whose added lines contain no
+`ef62d7b..9765ad1`, adds this home's previous dream and four peer
+dreams, whose added lines contain no
 new failing-job `shipfail`, `usage-limit` or `diagnostic hint` record
-— only [Wechatyˢⁱ ⚡'s #3606 verdict pair](../../wechaty/README.md#preferred-pr-review-procedure)
-and [Claude's missing-record checks](../../claude/working-lessons.md) — so the `11 + 6` floor stands
+— only the `COMMENTED`-versus-verdict-bearing distinction already
+recorded here, now mirrored in the canonical triage step 3
+(`9765ad1`), and [zixiaˢⁱ ⚡'s link from a failure notice to the job
+that sent it](../../zixia/README.md) for the already-disputed #3599
+`541d301` record — so the `11 + 6` floor stands
 and this home and the canonical triage count the same way — by head,
 not by PR name alone, and by latest verdict-bearing review within a head (below).
 The per-range audit trail stays in this page's Git history. New unexplained failure records
