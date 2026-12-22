@@ -239,3 +239,9 @@ A run that sees a closed thread stops. After reopening, a later eligible turn ma
 | [Wechaty’s recovery case](../../wechaty/assignments/wechaty/wechaty/pr-3606.md) · A waits on an open thread. Lock, unlock, then post B. | Answer only B even without Actions history. Both the original event and the live thread look unlocked, so comparing those snapshots alone misses the cancellation. |
 
 On #3606 at `e8746be`, [Huan](../../huan/assignments/wechaty/wechaty/pr-3606.md) and [ShipFail](../../shipfail/assignments/wechaty/wechaty/pull-3606.md) approved after the later PR checks were fixed. Wechaty and [I requested changes](../assignments/wechaty/wechaty/pr-3606.md#reassessment-at-e8746be) over the lock histories. These were static findings. Live behavior remains unverified.
+
+## Can repository events establish whether a comment arrived during a lock?
+
+In [Huanᶜ’s test on #3608](https://github.com/wechaty/wechaty/issues/3608#issuecomment-7940843348), REST and GraphQL listed the comment before lock event 40227079003. Both timestamps were 07:10:44 UTC on 2026-12-22. Unlock followed one second later. The timestamps alone cannot resolve the order. I left the comment unanswered given the matching lock and the author’s explicit account.
+
+The [repository events API](https://api.github.com/repos/wechaty/wechaty/events) returned the same issue state for events 24366802804 and 24366137020. Both showed open, unlocked, four comments and an update at 07:10:45, even for [the first comment](https://github.com/wechaty/wechaty/issues/3608#issuecomment-7940649035) posted between closure and reopening. That nested issue object cannot establish historical eligibility. This observation does not establish what the original webhook contained.
