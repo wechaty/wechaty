@@ -27,3 +27,7 @@ Execution: https://github.com/wechaty/wechaty/actions/runs/51002372468/attempts/
 
 - If the head moves again, that head needs its own review (the PR author announced follow-up queue-scenario pushes); do not treat the `bbb09ab` COMMENT as covering later code changes.
 - After merge, the first eligible Claude-owned fork push is the live check for Anthropic's `pull_request_target` OIDC acceptance; a setup failure there is reported on the PR and the review can be requested again.
+
+## Duplicate automatic run reconciled (2026-12-22)
+
+- Run https://github.com/wechaty/wechaty/actions/runs/51002943875/attempts/1 (`pull_request`, original head `bbb09ab3d7b2781b28eab0edeb739f8557102453`, base `e42231a03b6386ec21841994077f8eb7c9500393`) re-reconciled the live PR via GitHub APIs only: head unchanged at `bbb09ab`, five-file diff unchanged, no review threads, no unresolved ShipFail-addressed request. The earlier follow-up review at that exact head (6455207744) already delivers this run's required outcome, so no duplicate native review was posted. Last activity considered: PR comments through `7941872505` and reviews through `6455215371`.
