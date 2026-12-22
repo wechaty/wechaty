@@ -77,11 +77,12 @@ case "${cli}" in
 agy)
   [[ $1 != mcp && \${!#} == *"### Dreaming"* ]]
   prompt=\${!#}
+  [[ "$prompt" == *"$(dirname "$HOME")/agent.out"* ]]
   ;;
 muse)
-  [[ $1 == exec ]]
+  [[ $1 == exec && "$*" != *--no-session-log* ]]
   prompt=$(cat "\${!#}")
-  [[ "$prompt" == *"### Dreaming"* ]]
+  [[ "$prompt" == *"### Dreaming"* && "$prompt" == *"$HOME session JSONL"* ]]
   ;;
 claude)
   test "$CLAUDE_CODE_OAUTH_TOKEN" = fixture-claude
@@ -89,6 +90,7 @@ claude)
   while [[ $1 != --mcp-config ]]; do shift; done
   jq -e '.mcpServers == {}' "$2" >/dev/null
   prompt=$(cat)
+  [[ "$prompt" == *"$(dirname "$HOME")/claude.out"* ]]
   ;;
 codex)
   if [[ $1 == sandbox ]]; then
@@ -105,6 +107,8 @@ codex)
   grep -Fxq 'domains = { "github.com" = "allow" }' "$CODEX_HOME/config.toml"
   [[ "$*" == *'default_permissions="dream"'* && "$*" != *dangerously* ]]
   prompt=$(cat)
+  [[ "$*" != *--ephemeral* && "$prompt" == *"$CODEX_HOME/sessions"* ]]
+  grep -Fq '/sessions" = "read"' "$CODEX_HOME/config.toml"
   ;;
 esac
 [[ "$PWD" != "$AGENTFS_PATH"* ]]

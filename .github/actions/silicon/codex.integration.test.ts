@@ -88,7 +88,7 @@ for (const scenario of ['success', 'invalid', 'api-key', 'expired', 'wrong-run',
       assert.match(result.stdout, /"turns_completed":1/)
       assert.match(result.stdout, /"input_tokens":10,"cached_input_tokens":4,"output_tokens":3/)
       const args = readFileSync(join(root, 'args'), 'utf8')
-      assert.match(args, /^exec --dangerously-bypass-approvals-and-sandbox --ephemeral --json --color never -$/m)
+      assert.match(args, /^exec --dangerously-bypass-approvals-and-sandbox --json --color never -$/m)
       const prompt = readFileSync(join(root, 'prompt'), 'utf8')
       assert.match(prompt, /Identity: Wechatyˢⁱ ⚡/)
       assert.doesNotMatch(prompt, /Discussion replyToId:/)
