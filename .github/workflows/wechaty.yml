@@ -54,8 +54,7 @@ jobs:
         github.event.pull_request.user.login != 'wechaty[bot]' && github.event.sender.login != 'wechaty[bot]') ||
        (github.event_name != 'pull_request_target' && github.event.sender.login != 'wechaty[bot]' &&
         (github.event.sender.type == 'User' ||
-         (github.event_name == 'issue_comment' &&
-          contains(fromJSON('["huan[bot]","shipfail[bot]","claude[bot]","zixia[bot]","cursor[bot]","chatgpt-codex-connector[bot]","Copilot"]'), github.event.sender.login))) &&
+         contains(fromJSON('["huan[bot]","shipfail[bot]","claude[bot]","zixia[bot]","cursor[bot]","chatgpt-codex-connector[bot]","Copilot"]'), github.event.sender.login)) &&
         (contains(github.event.comment.body, '@wechaty') || contains(github.event.review.body, '@wechaty') ||
          (github.event_name == 'issues' && github.event.action == 'opened' && contains(github.event.issue.body, '@wechaty')))))
     permissions: { actions: read, contents: read, discussions: read, issues: write, pull-requests: read }

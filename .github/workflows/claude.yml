@@ -45,8 +45,7 @@ jobs:
        github.event.sender.login != 'claude[bot]' &&
        contains(github.event.issue.labels.*.name, 'silicon:claude')) ||
       ((github.event.sender.type == 'User' ||
-        (github.event_name == 'issue_comment' &&
-         contains(fromJSON('["huan[bot]","shipfail[bot]","wechaty[bot]","zixia[bot]","cursor[bot]","chatgpt-codex-connector[bot]","Copilot"]'), github.event.sender.login))) &&
+        contains(fromJSON('["huan[bot]","shipfail[bot]","wechaty[bot]","zixia[bot]","cursor[bot]","chatgpt-codex-connector[bot]","Copilot"]'), github.event.sender.login)) &&
        (contains(github.event.comment.body, '@claude') || contains(github.event.review.body, '@claude') ||
         (github.event_name == 'issues' && github.event.action == 'opened' && contains(github.event.issue.body, '@claude'))))
     permissions: { actions: read, contents: read, discussions: read, issues: write, pull-requests: read }

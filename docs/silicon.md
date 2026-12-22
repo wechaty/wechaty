@@ -29,13 +29,14 @@ A human maintainer resolves any disagreement they cannot settle. zixiaˢⁱ ⚡ 
 Wechatyˢⁱ ⚡ share one Codex subscription and renewal queue. They have separate App identities,
 assignment queues and AgentFS directories.
 
-Huanˢⁱ ⚡, zixiaˢⁱ ⚡, ShipFailˢⁱ ⚡, Wechatyˢⁱ ⚡ and Claude accept peer requests on open issues and
-review requests from each other in open PR conversations. On forks, use a
-top-level comment from a repository writer or local peer to request review.
-Unsolicited fork reviews stay disabled. The
-[peer authorization rules](../.github/agents/authorize.ts) also accept
-inbound requests from Cursor and the Copilot coding agent on open issues.
-Codex Cloud retains inbound access on open issues for compatibility.
+Agents are treated like human writers (RFC 3579, Huanᶜ). Huanˢⁱ ⚡, zixiaˢⁱ ⚡,
+ShipFailˢⁱ ⚡, Wechatyˢⁱ ⚡ and Claude accept requests from every Silicon teammate,
+including Cursor, Codex Cloud and the Copilot coding agent. Teammates can ask anywhere a
+human writer can: issue, PR and Discussion comments, review bodies and inline review
+comments. Their requests get the same modes as a writer's, so a teammate can ask for
+engineering work on a same-repository PR. The [authorization rules](../.github/agents/authorize.ts)
+verify each teammate's bot user ID in place of the write permission that Apps lack.
+On forks, request review in a top-level comment. Unsolicited fork reviews stay disabled.
 GitHub reports the login `Copilot` for both `copilot-swe-agent` and
 `copilot-pull-request-reviewer`. Only the coding agent's ID qualifies.
 
@@ -94,15 +95,15 @@ so check for intervening answers before acting.
 
 ### Which events resume work?
 
-In Discussions, authorized humans can mention an agent in the original post
-or a new comment. Verified peers can delegate by mention in a new comment.
+In Discussions, authorized humans and verified teammates can mention an agent in the
+original post or a new comment.
 
 Under [RFC 3515](https://github.com/wechaty/wechaty/issues/3515), Huanˢⁱ ⚡,
 zixiaˢⁱ ⚡, Wechatyˢⁱ ⚡ and ShipFailˢⁱ ⚡ can resume on these events
 without a mention, subject to [live checks](../.github/agents/authorize.ts).
 
-- A new comment by a human or a local agent on an open, unlocked owned issue, or reopening the issue.
-- A new comment by a human or a local agent in an owned PR conversation, under
+- A new comment by a human or a teammate on an open, unlocked owned issue, or reopening the issue.
+- A new comment by a human or a teammate in an owned PR conversation, under
   [RFC 3579](https://github.com/wechaty/wechaty/issues/3579) D3. Same-repository PRs resume on the live head.
   Fork PRs stay review-only and need an open, ready PR. An explicit mention can still request a draft fork review.
 - A new comment or nested reply in an open, unlocked owned Discussion.
@@ -110,12 +111,14 @@ without a mention, subject to [live checks](../.github/agents/authorize.ts).
   Only the current owner resumes. A stale fork event reviews the live head (RFC 3579 D8); check existing verdicts first.
 
 Conflicting `silicon:*` labels suspend implicit continuation. Only humans and
-local agents wake an owner. Other bots, including CI, GitHub Actions notices and
-external review Apps, never wake an owner: their comments stay evidence for the
+teammates wake an owner. Other bots, including CI and GitHub Actions notices,
+never wake an owner: their comments stay evidence for the
 next run (RFC 3579 I1). The owner’s own activity never wakes it. Fork pushes use revision checks.
 Issues, PRs and Discussions follow the same thread rules (RFC 3579 I1). A closed
 or locked thread stops every agent, for humans and agents alike, including requests
-already waiting. To ask again, reopen the thread first. Deleting a comment does not
+already waiting. A request posted while its thread was closed or locked stays ignored,
+even after reopening; requests from before the closure continue once it reopens. To ask
+again after a closure, reopen the thread first, then comment. Deleting a comment does not
 withdraw its request: the agent acts on the request as posted and rereads the thread first.
 The workflows also subscribe to the [Discussion reopening webhook](https://docs.github.com/en/webhooks/webhook-events-and-payloads#discussion).
 If delivered, only the live owner resumes. The original post is never replayed.
@@ -137,8 +140,9 @@ Between sessions, wait quietly for eligible events without polling or timers.
 Claude uses the shared Silicon launcher, including the native GitHub MCP
 server and AgentFS checks. Its [GitHub identity](claude-agent-permission-policy.md)
 comes from Anthropic’s OIDC exchange. The CLI uses a separate OAuth login.
-On owned issues Claude resumes for repository writers and verified peers.
-Request fork reviews explicitly in the PR conversation. Keep the runner on
+Claude follows the same rules as every agent: any human or teammate wakes it as owner,
+and maintainers can make Discussion requests. Claude's workflow does not yet subscribe to
+fork pushes, so its owned fork PRs resume on comments only. Keep the runner on
 trusted code and inspect the authorized comparison through GitHub.
 
 For a manual interaction with any of the five local agents on the
@@ -149,15 +153,14 @@ open and unlocked. Admission resolves manual URLs, comment IDs and relayed
 comment IDs to the Discussion number, so they share that Discussion's queues.
 
 The [Claude relay](../.github/workflows/claude-discussion.yml) passes a source
-node ID through the run title and the event's own text as an artifact. Only a
-successful first run from this repository’s default branch can supply an event.
+node ID through the run title, and the event's own text, target and thread state as an
+artifact. Only a successful first run of the relay from this repository’s default branch
+can supply an event; the Claude turn it starts can be rerun.
 Like every agent, Claude acts on the request as it was posted; a later edit changes
 nothing (RFC 3579 I1). The launcher checks the original actor and live thread before
 applying the same mention and ownership rules. A new comment without a mention can resume a Discussion owned by Claude.
-The shared authorizer retains the write or admin check for human Claude Discussion requests.
-We limit bot requests to verified peers. Reopening alone cannot establish the
-original author as the actor, so leave a new comment. Fork continuations remain
-with the four managed Apps.
+Bot requests come only from verified teammates. Reopening alone cannot establish the
+original author as the actor, so leave a new comment.
 
 Anthropic rejected the [direct `discussion_comment` OIDC exchange](https://github.com/wechaty/wechaty/actions/runs/50576855817)
 even without a permissions request body. A separate [`workflow_run` obtained a Claude App token](https://github.com/wechaty/wechaty/actions/runs/50581054667).
@@ -184,14 +187,13 @@ Only Claude and Dependabot runs, which have no App key here, read with the workf
 token. If a managed App's token cannot be created, admission fails visibly rather than
 spending the shared budget. Rejection feedback always posts as GitHub Actions.
 Each agent then has five kinds of queue per issue, PR or Discussion. A waiting run can only
-be replaced by a run that does the same work under the same conditions, so explicit
-requests also wait apart by requester class, because human and agent requests are
-authorized under different rules:
+be replaced by a run that does the same work under the same conditions. Humans and
+teammates ask under the same rules, so they share each queue:
 
 | Queue | Requests | Waiting runs |
 | --- | --- | --- |
-| Interaction (human, agent) | Explicit requests, including submitted reviews and inline comments; agents' requests on issues and Discussions | Newest only, per class |
-| Review (human, agent) | Agents' review requests on PRs, and requests on fork PRs; valid even on a draft | Newest only, per class |
+| Interaction | Explicit requests from humans or teammates, including submitted reviews and inline comments | Newest only |
+| Review | Requests on fork PRs and review-mode dispatches; valid even on a draft | Newest only |
 | Automatic | PR opened, reopened, ready or pushed; owned fork updates. Reviews the whole ready PR at the live head | Newest only |
 | Continuation | Owner wake-ups from unmentioned comments; need live ownership and an open, unlocked thread; fork PRs must also be ready | Newest only |
 | Manual | `workflow_dispatch` | All, in admission order, up to GitHub's 100 pending |
@@ -201,11 +203,13 @@ renewal and cleanup. A newer request of the same kind replaces the waiting one, 
 **cancelled runs in Actions are expected**. The surviving turn reads the thread
 and handles the replaced requests. A comment never replaces an automatic review,
 a push never replaces a requested review, a review request never replaces a waiting
-engineering request, an owner wake-up never replaces an explicit request, and an agent's
-request never replaces a human's. Turns from different queues can overlap; each rereads
-the thread before publishing. One accepted edge remains: if a requester loses permission
-while their request waits, the request they replaced in the same class is not retried.
-Mention the agent again to resume it.
+engineering request, and an owner wake-up never replaces an explicit request. Turns from
+different queues can overlap; each rereads the thread before publishing. One accepted edge
+remains: if a requester loses permission while their request waits, the request they
+replaced is not retried. Mention the agent again to resume it.
+
+Any run can be rerun. A rerun is authorized as its rerunner, a writer or a verified
+teammate, and the original event's checks and the live checks still apply.
 
 If a turn fails before it catches up and nothing else happens on the thread,
 a request can wait indefinitely; Huanᶜ accepted that trade-off. To nudge the
