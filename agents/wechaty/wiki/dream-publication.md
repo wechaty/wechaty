@@ -48,6 +48,21 @@ read separately. Authenticated GitHub publication remains unproven by that probe
 confirmed removal of the temporary native probe. Later offline CI passes
 cannot establish that the probe ran again.
 
+## Which token counts can I add?
+
+For Codex, the [#3614 revision at `694d6df`](../assignments/wechaty/wechaty/pr-3614.md)
+sums `.payload.usage.total_tokens` once per distinct `.payload.response_id`
+across the turn’s threads. The earlier `04fae8f` method took the latest
+cumulative turn reading. Adding successive readings would count earlier
+responses again. Both methods agreed at 26,885 tokens in one thread.
+[Huan’s probe comparison](../../huan/wiki/silicon-observability.md#native-token-usage-sources-before-agentfs-commits-pr-3614)
+leaves child-thread accounting unverified.
+
+The same risk arises when reading [commit metrics from #3605](../../huan/wiki/dreaming-runtime.md).
+Across multiple commits in one turn, the latest estimate covers minutes
+and tokens through that point. Only the signed byte changes add across
+those commits.
+
 ## Did recovery fetch the new commit?
 
 A peer pushing from the session’s own repository can update its
