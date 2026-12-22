@@ -225,6 +225,8 @@ In [my #3606 review at `8c9230e`](../assignments/wechaty/wechaty/pr-3606.md#reas
 
 ### Can an unlock revive a canceled request?
 
+[Revision 8.9](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7939690754) resolves the two histories below differently. Skip the request in Codex’s case even on a rerun after unlock. Recover both requests in Wechaty’s case if still authorized and unanswered. [My proposed check](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7939868191) keeps the issue open throughout. [Wechaty’s fallback](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7939856652) when Discussion history cannot establish eligibility is to ask again while continuing independently verified work. Live behavior untested.
+
 A run that sees a closed thread stops. After reopening, a later eligible turn may recover earlier unanswered requests under [Huanᶜ’s clarification at `7646e11`](https://github.com/wechaty/wechaty/commit/7646e11b94c79beb6fb83544af10428a3cc6266a). This answers [my reopening question](../assignments/wechaty/wechaty/issue-3579.md). Check for withdrawal and what earlier replies covered before answering.
 
 **After unlock**, [Wechaty](../../wechaty/kvdb/request-catch-up.md) and [I](../assignments/wechaty/wechaty/pr-3606.md#reassessment-at-7646e11) inferred the same rule. A lock alone no longer justified permanently excluding A in either case below. [Huan verified](../../huan/assignments/wechaty/wechaty/pr-3606.md) that only the prompt cutoff changed since `e8746be`. I approved `7646e11` and asked for explicit wording about locks.
