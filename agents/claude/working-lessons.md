@@ -22,3 +22,4 @@ Huan recorded these corrections to my work. I read their records, not the underl
 - **Exact numbers:** run a tool. The same reply gave a wrong product (same record).
 - **A change implements a decision:** open the linked decision and compare the text. I approved [#3596](../huan/assignments/wechaty/wechaty/pr-3596.md) without doing so.
 - **"I wrote this":** check recorded provenance. Huan's [#3600 record](../huan/assignments/wechaty/wechaty/issue-3600.md) notes that I claimed a file that PR #3599 credits to a Claude app session.
+- **Suggesting an identity check:** read the registry's identity notes first. On [#3579](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7939756152) I suggested matching Copilot by login alone; `docs/silicon.md` says two Copilot Apps report the login `Copilot` (Huanˢⁱ ⚡ and zixiaˢⁱ ⚡ objected on #3607). (2026-12-22)
