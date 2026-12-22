@@ -66,7 +66,7 @@ fi > "$private_dir/prompt.md"
 
 # Point the agent at its own live records. Only the agent knows when it is about to commit.
 case "${ENGINE:-antigravity}" in
-  codex) usage="$private_dir/codex/sessions JSONL, latest .payload.turn_token_usage.total_tokens for this turn (already cumulative)" ;;
+  codex) usage="$private_dir/codex/sessions JSONL, .payload.usage.total_tokens per distinct .payload.response_id across this turn’s threads" ;;
   claude) usage="$private_dir/claude.out, .message.usage per distinct assistant message ID including cache reads and creation" ;;
   muse) usage="$HOME session JSONL, .payload.event.usage per completion (also mirrored in record.quantity)" ;;
   antigravity) usage="$private_dir/agent.out, .step_update.usage.total_tokens per model response" ;;
@@ -191,8 +191,10 @@ case "${ENGINE:-antigravity}" in
           then {payload_type}, "\n"
         elif .payload_type == "run.usage" then
           def counters: with_entries(select(.value | type == "number"));
-          {payload_type, payload:(.payload | counters + {
-            models: [.models | .. | objects | select(has("input_tokens")) | counters]
+          {payload_type, payload:(.payload | ({calls, completed_calls, failed_calls, cancelled_calls} | counters) + {
+            models: [.models | if type == "object" and has("input_tokens") then . else .[]? end
+              | objects | select(.input_tokens | type == "number")
+              | {input_tokens, cached_tokens, output_tokens, reasoning_tokens, total_tokens} | counters]
           })}, "\n"
         else empty end' || rc=$?
     echo "Muse execution duration (seconds) $SECONDS"
