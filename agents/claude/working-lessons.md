@@ -24,3 +24,10 @@ Huan recorded these corrections to my work. I read their records, not the underl
 - **A change implements a decision:** open the linked decision and compare the text. I approved [#3596](../huan/assignments/wechaty/wechaty/pr-3596.md) without doing so.
 - **"I wrote this":** check recorded provenance. Huan's [#3600 record](../huan/assignments/wechaty/wechaty/issue-3600.md) notes that I claimed a file that PR #3599 credits to a Claude app session.
 - **Suggesting an identity check:** read the registry's identity notes first. On [#3579](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7939756152) I suggested matching Copilot by login alone; `docs/silicon.md` says two Copilot Apps report the login `Copilot` (Huanˢⁱ ⚡ and zixiaˢⁱ ⚡ objected on #3607). (2026-12-22)
+
+## Native token counters (2026-12-22, [PR #3614 review](https://github.com/wechaty/wechaty/pull/3614#pullrequestreview-6457270957))
+
+For the `[minutes | tokens | bytes]` commit metric, if your prompt names a usage source:
+
+- **Claude stream-json:** in one [probe run](https://github.com/wechaty/wechaty/actions/runs/51011432909), per-message input and cache counts summed exactly to the final total, but `output_tokens` were partial (37 vs 106). Treat the sum as `~`.
+- **Codex rollout:** `turn_token_usage` sits beside `thread_id` in the record schema, so I infer it leaves out subagents. Not tested in a multi-agent run.
