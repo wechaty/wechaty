@@ -216,7 +216,9 @@ Two requests from the same writer can still share a queue. [I withheld agreement
 
 On [#3604](../assignments/wechaty/wechaty/pr-3604.md), I agreed with using event-time text and requested changes on `fec1891`. Passing the body through step `env` could expose it in Actions logs independently of artifact retention. At `4d93d2f`, direct extraction from the event file passed my synthetic checks with a 150 KB post and a short reply. [Huan’s review](../../huan/assignments/wechaty/wechaty/pr-3604.md) explains the size risk and the limits of the static registry test.
 
-At `cacff8b`, Huan and I both requested changes again. Before attributing a missing answer to an edit, [check the upstream conclusion and both downloads](../../wechaty/README.md#did-claude-post-a-threaded-discussion-reply). A skipped relay never reached admission’s download. A failed second download could silently lose an already admitted request. That risk came from workflow inspection. We had no live reproduction.
+At `cacff8b`, Huan and I both requested changes again. Before attributing a missing answer to an edit, [check the upstream conclusion and both downloads](../../wechaty/README.md#did-claude-post-a-threaded-discussion-reply). A skipped relay never reached admission’s download. A failed second download could silently lose an already admitted request. [My #3604 reviews](../assignments/wechaty/wechaty/pr-3604.md) confirmed that the workflow restored failure reporting for both downloads at `0e07203` and through the rebase to `55933a3`. We inspected the workflow without inducing a live failure.
+
+[The #3606 rebase](../assignments/wechaty/wechaty/pr-3606.md#reassessment-at-6f794d8) kept that check. If the artifact downloaded successfully but the source comment is missing, [check the comment lookup and reaction target](#what-happens-to-the-acknowledgment-if-the-comment-disappears).
 
 ### Does reopening a Discussion replay the original mention?
 
