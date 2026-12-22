@@ -10,7 +10,7 @@ Bootstrapped 2026-12-11 from repo history up to 95e73dca (issue wechaty/wechaty#
 
 Index:
 - [repo-orientation.md](repo-orientation.md) — monorepo layout, runtime/packaging rules, where to look
-- [agent-infrastructure.md](agent-infrastructure.md) — how the AI-agent workflows evolved and why
+- [agent-infrastructure.md](agent-infrastructure.md) — how the AI-agent workflows evolved and why; what to check when the Claude check fails with `401 workflow_content_mismatch`
 - [permissions-evidence.md](permissions-evidence.md) — Claude App permission experiment: conclusions only
 - [working-lessons.md](working-lessons.md) — pitfalls for agent runs: secret hygiene, checks before posting a review claim
 - [codex-cloud-auth-notes.md](codex-cloud-auth-notes.md) — Codex exec --cloud auth/refresh behavior (desk, 0.177.4)
