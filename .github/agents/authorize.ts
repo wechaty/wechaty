@@ -343,14 +343,13 @@ export async function authorize({ github, context, core, env, feedback = github 
   if (!automatic && context.eventName !== 'workflow_dispatch' && !source) return
   if (source && !peer && source.user.type !== 'User') return
   const actor = source?.user.login ?? context.actor
-  // App identities have no human collaborator grants.
-  const actors = peer ? new Set() : new Set([actor, context.actor, p.sender?.login ?? context.actor, env.GITHUB_TRIGGERING_ACTOR])
+  // App identities have no human collaborator grants. RFC 3579 rev. 8.9: GitHub lets only writers rerun, and a
+  // rerun keeps the original actor's privileges, so a rerunner adds no identity; the original ones are all checked.
+  const rerunner = env.GITHUB_RUN_ATTEMPT === '1' ? [env.GITHUB_TRIGGERING_ACTOR] : []
+  const actors = peer ? new Set() : new Set([actor, context.actor, p.sender?.login ?? context.actor, ...rerunner])
   if (eventPR) actors.add(eventPR.user.login)
   for (const username of actors) {
     if (!username) throw new Error('Missing execution identity')
-    // RFC 3579 rev. 8.9: GitHub lets only writers rerun, and a rerun keeps the original actor's privileges,
-    // so the original requester is checked here and the rerunner needs no check of its own.
-    if (env.GITHUB_RUN_ATTEMPT !== '1' && username === env.GITHUB_TRIGGERING_ACTOR) continue
     if (automatic && eventBots.has(username)) continue
     const { data } = await github.rest.repos.getCollaboratorPermissionLevel({ owner, repo, username })
     if (!['admin', 'write', 'maintain'].includes(data.permission)) {

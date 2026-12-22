@@ -1018,13 +1018,21 @@ test('Discussion reruns recheck the original requester, for humans and teammates
       assert.equal(f.output.authorized, 'true', sender.login + ' ' + body)
     }
   }
-  // A requester who lost write access stays rejected however the rerun was started.
-  const f = discussionRequest('huan', reporter, '@huan investigate')
-  Object.assign(f.args.env, { GITHUB_RUN_ATTEMPT: '2', GITHUB_TRIGGERING_ACTOR: 'maintainer' })
-  f.args.github.rest.repos.getCollaboratorPermissionLevel = async ({ username }) =>
-    ({ data: { permission: username === 'maintainer' ? 'write' : 'read' } })
-  await assert.rejects(authorize(f.args), /write permission/)
-  assert.deepEqual(f.output, {})
+  // A requester who lost write access stays rejected however the rerun was started, including by themselves.
+  for (const rerunner of ['maintainer', reporter.login]) {
+    const f = discussionRequest('huan', reporter, '@huan investigate')
+    Object.assign(f.args.env, { GITHUB_RUN_ATTEMPT: '2', GITHUB_TRIGGERING_ACTOR: rerunner })
+    f.args.github.rest.repos.getCollaboratorPermissionLevel = async ({ username }) =>
+      ({ data: { permission: username === 'maintainer' ? 'write' : 'read' } })
+    await assert.rejects(authorize(f.args), /write permission/, rerunner)
+    assert.deepEqual(f.output, {})
+  }
+  for (const event of ['issue_comment', 'pull_request']) {
+    const self = fixture(event, { env: { GITHUB_RUN_ATTEMPT: '2', GITHUB_TRIGGERING_ACTOR: 'human' }, denied: 'human' })
+    if (event === 'pull_request') self.pr.user = { login: 'human', type: 'User' }
+    if (event === 'issue_comment') await assert.rejects(authorize(self.args), /write permission/)
+    else { await authorize(self.args); assert.deepEqual(self.output, {}, 'a self-rerun of an automatic review rechecks its author') }
+  }
 })
 
 for (const slug of ['huan', 'shipfail', 'wechaty', 'zixia']) {

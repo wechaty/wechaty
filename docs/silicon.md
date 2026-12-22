@@ -122,7 +122,8 @@ or locked thread stops every agent, for humans and agents alike, including reque
 already waiting; an active turn may still publish and verify its own outcome. A request
 posted while its thread was closed or locked stays ignored, even after reopening. Requests
 from before the closure stay eligible, and the next eligible conversation turn recovers
-them: reopening alone wakes only the owner. Discussions keep no closure history, so
+them: reopening an issue or Discussion wakes only its owner, and reopening a ready
+same-repository PR starts automatic reviews. Discussions keep no closure history, so
 catch-up there is best effort. To ask again after a closure, reopen the thread first,
 then comment. A merged PR cannot be reopened, so follow up in a new issue or Discussion. Deleting a comment does not
 withdraw its request: the agent acts on the request as posted and rereads the thread first.
@@ -214,8 +215,9 @@ different queues can overlap; each rereads the thread before publishing. One acc
 remains: if a requester loses permission while their request waits, the request they
 replaced is not retried. Mention the agent again to resume it.
 
-Any request turn can be rerun. GitHub lets only writers rerun, and a rerun keeps the original
-actor's privileges, so the original request and the live thread are checked again and a
+Any request turn can be rerun. GitHub lets only writers rerun (through the API, an App or token
+needs `actions: write`), and a rerun keeps the original actor's privileges, so the original
+requester's live permission, the original request and the live thread are checked again and a
 closed-time request stays ignored. The Claude relay run itself and scheduled dreams stay
 first-attempt only, for the relay's trust binding and the dreams' per-attempt credentials.
 
