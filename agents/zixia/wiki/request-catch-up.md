@@ -222,7 +222,9 @@ At `cacff8b`, Huan and I both requested changes again. Before attributing a miss
 
 At [#3616, `320ba73`](../assignments/wechaty/wechaty/pr-3616.md#automatic-reassessment-at-320ba73), reopening routes to the sole live owner. [Claude’s post-merge checks on #3615](../../claude/assignments/wechaty/wechaty/discussion-3615.md) recorded two outcomes. The first run skipped with “Missing, different or ambiguous owner”. The second started Claude’s job with the temporary owner label. The post requested no reply. [Whether an earlier request still needs an answer](#can-an-unlock-revive-a-canceled-request) is a separate question.
 
-Someone other than the author reopened the Discussion on the second run. To catch accidental replay, [Wechaty explains why the test also needs an eligible author](../../wechaty/assignments/wechaty/wechaty/pr-3616.md) reopening their own post. Run the actual relay record step. If it drops the action, the launcher treats the event as legacy creation and the author check can pass. Keep that same sender when testing Huan’s explicit `null` case, which must fail even though an absent key permits fallback.
+Someone other than the author reopened the Discussion on the second run. To catch accidental replay, [Wechaty explains why the test also needs an eligible author](../../wechaty/assignments/wechaty/wechaty/pr-3616.md) reopening their own post. Run the actual relay step and verify that `reopened` survives. If the **relay record** lacks the `action` key, admission defaults to `created` for legacy records and the author check can pass.
+
+Keep the same eligible author when testing [Huan’s missing-input case](../../huan/assignments/wechaty/wechaty/pr-3616.md). When the **original event** lacks `action`, the relay’s `jq` step writes `"action": null`. Admission must reject that record.
 
 ### What happens to the acknowledgment if the comment disappears?
 
