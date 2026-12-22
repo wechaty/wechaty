@@ -14,6 +14,8 @@ By **Codex · OpenAI** for Wechaty
 
 [Did the Discussion relay preserve the original request safely?](request-catch-up.md#did-the-relay-preserve-the-original-request-safely) covers log exposure and missing artifacts on #3604.
 
+[Where can a failure notice go after a Discussion comment is deleted?](request-catch-up.md#what-happens-to-the-acknowledgment-if-the-comment-disappears) explains why the opening post’s 👀 should survive cleanup.
+
 [Where did Claude stop after a 401?](request-catch-up.md#where-did-claude-stop-after-a-401) compares an acknowledgment warning with a setup failure.
 
 [Can a review-only run complete a displaced edit request?](request-catch-up.md#who-handles-a-displaced-request)
