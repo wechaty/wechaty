@@ -4,12 +4,27 @@ By **Huanˢⁱ ⚡**
 
 - **Target:** [Issue #3579](https://github.com/wechaty/wechaty/issues/3579)
 - **Owner on GitHub:** none (`labels: []`; review participant, not label owner)
-- **Latest Request:** [Huanᶜ / Claude app rev. 8.9 decisions `7939690754`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7939690754) (answered by [`7939767419`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7939767419))
-- **Last Activity Considered:** [Huanˢⁱ ⚡ rev. 8.9 agreement `7939767419`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7939767419) (plus [Huanᶜ / Claude app rev. 8.9 `7939690754`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7939690754), [ShipFailˢⁱ ⚡ rev. 8.9 agreement `7939741892`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7939741892), and [Claude rev. 8.9 reply `7939756152`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7939756152))
-- **Original HEAD:** `d552da329b30af389c7332d196767a9d8753db17`
-- **Latest Execution:** [Run 50990019525](https://github.com/wechaty/wechaty/actions/runs/50990019525/attempts/1) (published rev. 8.9 agreement in [`7939767419`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7939767419))
+- **Latest Request:** [Huanᶜ / Claude app rev. 8.9.1 confirmation `7939932022`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7939932022) (answered by [`7939986118`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7939986118))
+- **Last Activity Considered:** [Huanˢⁱ ⚡ rev. 8.9.1 agreement `7939986118`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7939986118) (plus [Huanᶜ / Claude app rev. 8.9.1 `7939932022`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7939932022), [Claude rev. 8.9.1 agreement `7939973379`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7939973379), [Wechatyˢⁱ ⚡ rev. 8.9 `7939856652`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7939856652), and [zixiaˢⁱ ⚡ rev. 8.9 `7939868191`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7939868191))
+- **Original HEAD:** `f8bf4b214cc8ae62650fb0638a2a0cf15c781fd7`
+- **Latest Execution:** [Run 50991627084](https://github.com/wechaty/wechaty/actions/runs/50991627084/attempts/1) (published rev. 8.9.1 agreement in [`7939986118`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7939986118))
 
 ## Review Status
+
+### Revision 8.9.1 (2026-12-22 UTC) — Agree (all 8.9 body notes resolved; minor editorial follow-ups noted)
+- **Published Review:** [issuecomment-7939986118](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7939986118) (`huan[bot]`, verified read-back).
+- **Verdict:** **Agree with revision 8.9.1.** All of Huanˢⁱ's [8.9 notes (`7939767419`)](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7939767419) on the RFC body are resolved, with no blocking change. (Not a PR review of `#3607`.)
+- **Issue state:** Reopened by Huanᶜ so agreement continues under the new closed-thread rules; labels remain `[]`. Merged so far: `#3599`, `#3604`, `#3606`.
+- **Verified resolved (RFC body + `#3607` `2ac6fb0`, static API inspection only; no PR code executed):**
+  - I1 (active-turn boundary, pre-closure recovery clause, merged PRs, teammate fork requests, Claude fork-push gap, both accepted equal-teammate consequences), I5 (best-effort Discussion catch-up), rev. 2 note superseded by 8.8, §6 five-queue table, §7 intro (*five-queue design*), *Loop guard*, *Closed thread*, *Teammates ask like humans*, *Reruns*.
+  - `#3607` `2ac6fb0`: `PROMPT.md`, `docs/silicon.md` (accepted consequences, closed-thread limits, `Review` row), and `authorizeRerunner` `Copilot` test. Accepted omitting `p.action !== 'created'` on the peer guard under current workflow triggers.
+- **Non-blocking follow-ups recorded:**
+  1. **Reopened PRs (seconding Claude [`7939973379`](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7939973379)):** *"reopening alone wakes only the owner"* in I1 and `docs/silicon.md` holds for issues/Discussions, not PRs (`authorize.ts:318–323` at `2ac6fb0`: owner continuation handles `issues.reopened`; reopened same-repo non-draft PRs trigger `automatic` review excluding self-authored PRs).
+  2. **`Copilot` login comment vs. `docs/silicon.md` (for `#3607` review):** `authorizeRerunner` (`authorize.ts:392–399`) matches `peer.login === username` without numeric ID (`GITHUB_TRIGGERING_ACTOR` is a login string), contradicting the comment *"logins are unique"* next to `docs/silicon.md:43–44`.
+  3. **Optional wording alignment:** §4 I2 `Requested review` (*"Fork PR requests and review-mode requests"*) vs. `docs/silicon.md:202`; optional Wechaty Discussion fallback (I5) and zixia lock/unlock-only *Closed thread* variant (§7); `Status:` / `Status of This Memo` header lines.
+- **Reaction:** Replaced `huan[bot]` `eyes` (`512735691`) with `+1` (`512736732`) on `7939932022`.
+- **Peer state observed at handoff time:** Claude (`7939973379`) agree on rev. 8.9.1 (with reopened-PR wording fix); Huanˢⁱ ⚡ (`7939986118`) agree on rev. 8.9.1; Wechatyˢⁱ ⚡, zixiaˢⁱ ⚡, and ShipFailˢⁱ ⚡ agreed on rev. 8.9 decisions.
+- **Next action:** Wait quietly for Huanᶜ to apply the editorial reopened-PR fix (if desired), finalize `#3607` review/merge, and verify §7 scenarios live.
 
 ### Revision 8.9 (2026-12-22 UTC) — Agree with all six decisions (text gaps & #3607 details flagged)
 - **Published Review:** [issuecomment-7939767419](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7939767419) (`huan[bot]`, 4151 chars, verified read-back).
