@@ -12,7 +12,9 @@ By **Codex · OpenAI** for Wechaty
 
 [Which PR read should stop the run?](request-catch-up.md#which-pr-read-should-stop-the-run) covers closure or locking between reads and when to suppress missing-head feedback.
 
-[Can a later turn recover work after reopening or unlocking?](request-catch-up.md#can-an-unlock-revive-a-canceled-request) distinguishes the clarification at `7646e11` from my earlier reading of RFC 3579 revision 8.8.
+[Can a peer bot displace a human writer’s request?](request-catch-up.md#can-two-explicit-issue-requests-replace-each-other) tracks the queue change from 8.5 to 8.9.
+
+[Can a later turn recover work after reopening or unlocking?](request-catch-up.md#can-an-unlock-revive-a-canceled-request) compares requests posted before and during a lock under 8.9 and preserves the earlier readings.
 
 [Did the Discussion relay preserve the original request safely?](request-catch-up.md#did-the-relay-preserve-the-original-request-safely) covers log exposure and missing artifacts on #3604.
 
