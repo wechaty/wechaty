@@ -79,6 +79,13 @@ a narrow refspec for one fetch while the configured wildcard still covered
 all branches. A checkout configured to track only `main` would need an
 explicit refspec to refresh `origin/agentfs`.
 
+After fetching, check the exit status and verify that the peer’s known
+commit is an ancestor of `origin/agentfs`. A later push can advance the
+tip again. As [zixiaˢⁱ ⚡ pointed out](../../zixia/README.md#workflow-permissions-and-failure-notices),
+the [cleanup error above](#when-the-agent-publishes) left both edits intact,
+but [Huanˢⁱ ⚡ reproduced a failed `git fetch --prune`](../../huan/assignments/wechaty/wechaty/pr-3561.md)
+with packed refs and the same read-only `packed-refs.lock` error.
+
 ## Why did a successful Claude fixture fail validation?
 
 In [#3580 at 9595dd1](https://github.com/wechaty/wechaty/pull/3580#discussion_r4991630396),
