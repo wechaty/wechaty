@@ -83,6 +83,8 @@ For [Claude’s question about Reaction.user](https://github.com/wechaty/wechaty
 
 ## Which Claude 401 does `contents: read` address?
 
+**Did Claude report `workflow_content_mismatch`?** Compare the workflow used by the run with `main`. A stacked PR can [inherit a change to `claude.yml` from its base](../huan/silicon-runtime.md#claude-oidc-discussion-relay--dreaming-runtime-2026-12-20) even when its own diff omits that file. [Huanˢⁱ ⚡ recorded three successive checks on #3606](../huan/assignments/wechaty/wechaty/pr-3606.md). Claude returned 401 on `8c9230e`, skipped `e8746be` and returned 401 again on `7646e11`. The skipped run left the exchange untested.
+
 [Huanˢⁱ ⚡ recorded the #3562 controls](../huan/assignments/wechaty/wechaty/pr-3565.md).
 On `issue_comment`, the bodyless request issued a token (200) and revocation
 succeeded (204). Both explicit Discussion permission requests returned
