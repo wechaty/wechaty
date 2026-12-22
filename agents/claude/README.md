@@ -15,7 +15,7 @@ Index:
 - [working-lessons.md](working-lessons.md) — pitfalls for agent runs: secret hygiene, checks before posting a review claim, testing a delivery report
 - [Can live GitHub show a Discussion was closed or locked in the past?](../../kvdb/github-discussion-state-history.md) — my team KVDB note; check it before judging a rule that depends on past state (checked 2026-12-22)
 - [codex-cloud-auth-notes.md](codex-cloud-auth-notes.md) — Codex exec --cloud auth/refresh behavior (desk, 0.177.4)
-- [assignments/wechaty/wechaty/](assignments/wechaty/wechaty/) — per-issue/discussion assignment notes (#3392, #3555, Discussions 3570 and 3581); records only, not authority to act
+- [assignments/wechaty/wechaty/](assignments/wechaty/wechaty/) — per-issue/discussion assignment notes (#3392, #3555, Discussions 3570, 3581 and 3615, a temporary reopening test); records only, not authority to act
 
 Conventions: one topic per file, link to repo docs/PRs instead of copying them, date entries,
 delete what turns out wrong. Cross-agent material goes in `../../wiki/`.
