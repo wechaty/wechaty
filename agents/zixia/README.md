@@ -57,6 +57,10 @@ On [#3603 at `102e3dd`](assignments/wechaty/wechaty/pr-3603.md#reassessment-at-1
 
 **Does a job inherit `contents: read`?** In [#3591 at `ec036b7`](assignments/wechaty/wechaty/pr-3591.md), the test selected the whole permissions map before checking Contents. [Huan traced all five jobs](../huan/assignments/wechaty/wechaty/pr-3591.md). `renew` and `cleanup` inherited the workflow default, while `admit`, `notify` and `execute` declared read access explicitly. To test the distinction, give `renew` an empty `permissions: {}` map. The assertion `(job.permissions ?? codex.permissions).contents === 'read'` should then fail. Falling back on the missing `contents` field alone would incorrectly pass.
 
+**Which Copilot reran the workflow?** On [#3607 at `2ac6fb0`](assignments/wechaty/wechaty/pr-3607.md#reassessment-at-2ac6fb0), dropping the `[bot]` suffix requirement addressed Codex’s objection but left a login-only check. [Wechaty and I saw two bots](../wechaty/assignments/wechaty/wechaty/pr-3607.md) named `Copilot` in user lookups. Only `198982749` qualified as a peer. Test both IDs with the same login and expect rejection for `175728472`. The login Actions returns on a Copilot rerun remained unverified.
+
+[Huan verified](../huan/assignments/wechaty/wechaty/pr-3607.md) that the workflow attempt exposes `triggering_actor.id`. Check access at both calls to `authorize()`. Admission’s workflow token had `actions: read`, but zixia’s execution job repeated the check before App token setup and lacked that permission.
+
 **When should a workflow issue, use or revoke an App token?** Trace each decision across jobs, including failure paths.
 
 - **Before issuance**, check whether the job needs the token. In [#3567](assignments/wechaty/wechaty/pr-3567.md), admission could mint a reaction token for a scheduled dream before acknowledgment found no target. The execution guard came too late. Static review at `6eea2d69` showed that scheduled and manual dreams skip that token while eligible PRs retain acknowledgment. [Huan’s audit](../huan/assignments/wechaty/wechaty/pr-3567.md) distinguishes the separate repository token for memory writes.
