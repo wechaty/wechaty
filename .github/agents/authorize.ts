@@ -278,7 +278,6 @@ export async function authorize({ github, context, core, env, feedback = github 
   const eventPR = automatic ? p.pull_request : undefined
   const mention = env.MENTION || '@huan'
   const dream = env.DREAMING === 'true'
-  if (env.GITHUB_RUN_ATTEMPT !== '1' && !context.relay && !dream) await authorizeRerunner(github, context.repo, env)
   if (dream) {
     if (!team.some(app => '@' + app.slug === env.MENTION && app.engine === env.ENGINE) ||
         owner !== 'wechaty' || repo !== 'wechaty' ||
@@ -349,7 +348,8 @@ export async function authorize({ github, context, core, env, feedback = github 
   if (eventPR) actors.add(eventPR.user.login)
   for (const username of actors) {
     if (!username) throw new Error('Missing execution identity')
-    // The rerunner was authorized above, as a writer or a verified teammate.
+    // RFC 3579 rev. 8.9: GitHub lets only writers rerun, and a rerun keeps the original actor's privileges,
+    // so the original requester is checked here and the rerunner needs no check of its own.
     if (env.GITHUB_RUN_ATTEMPT !== '1' && username === env.GITHUB_TRIGGERING_ACTOR) continue
     if (automatic && eventBots.has(username)) continue
     const { data } = await github.rest.repos.getCollaboratorPermissionLevel({ owner, repo, username })
@@ -386,17 +386,6 @@ export async function authorize({ github, context, core, env, feedback = github 
 
 // Only fixed, public guidance belongs in these errors.
 class RequestError extends Error {}
-
-/** RFC 3579 (Huanᶜ, rev. 8.9): any run may be rerun. A rerun is authorized as its rerunner, a writer or a
- * verified Silicon teammate; the original event's checks and the live checks still apply. */
-async function authorizeRerunner(github, repo, env) {
-  const username = env.GITHUB_TRIGGERING_ACTOR
-  if (!username) throw new Error('Missing execution identity')
-  // GitHub logins are unique, and every listed teammate login, including `Copilot`, belongs to that teammate.
-  if (peerSenders.some(peer => peer.login === username)) return
-  const { data } = await github.rest.repos.getCollaboratorPermissionLevel({ ...repo, username })
-  if (!['admin', 'write', 'maintain'].includes(data.permission)) throw new Error('Repository write permission required')
-}
 
 /** RFC 3579 I3 (Huanᶜ's decision): an automatic review whose event head is stale reviews the live head
  * instead of skipping, so a late, older event can never leave the latest head unreviewed. GitHub does not

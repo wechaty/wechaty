@@ -214,8 +214,10 @@ different queues can overlap; each rereads the thread before publishing. One acc
 remains: if a requester loses permission while their request waits, the request they
 replaced is not retried. Mention the agent again to resume it.
 
-Any run can be rerun. A rerun is authorized as its rerunner, a writer or a verified
-teammate, and the original event's checks and the live checks still apply.
+Any request turn can be rerun. GitHub lets only writers rerun, and a rerun keeps the original
+actor's privileges, so the original request and the live thread are checked again and a
+closed-time request stays ignored. The Claude relay run itself and scheduled dreams stay
+first-attempt only, for the relay's trust binding and the dreams' per-attempt credentials.
 
 If a turn fails before it catches up and nothing else happens on the thread,
 a request can wait indefinitely; Huanᶜ accepted that trade-off. To nudge the

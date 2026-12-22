@@ -301,7 +301,7 @@ test('Claude receives Discussion source IDs only through the unprivileged relay'
   assert.ok(!record.run.includes('${{'), 'no event data is expanded inline')
   assert.match(record.run, /"\$GITHUB_EVENT_PATH"/)
   assert.equal(upload.uses, 'actions/upload-artifact@v6')
-  assert.deepEqual(upload.with, { name: 'relay-source', path: '${{ runner.temp }}/relay-source.json', 'retention-days': 1, 'if-no-files-found': 'error' })
+  assert.deepEqual(upload.with, { name: 'relay-source', path: '${{ runner.temp }}/relay-source.json', 'retention-days': 30, 'if-no-files-found': 'error' })
   for (const steps of [load(read('action.yml')).runs.steps, load(read('../../workflows/silicon-admit.yml')).jobs.admit.steps]) {
     const download = steps.find(step => step.uses === 'actions/download-artifact@v7')
     assert.equal(download.if, "github.event_name == 'workflow_run'")

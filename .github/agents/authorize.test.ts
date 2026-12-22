@@ -198,10 +198,12 @@ test('trusted bot automatic events bypass only bot collaborator checks', async (
   await authorize(f.args)
   assert.equal(f.output.mode, 'review')
   assert.deepEqual(f.checked, [])
+  // GitHub lets only writers rerun, with the original actor's privileges (rev. 8.9): no rerunner check.
   f.args.env.GITHUB_RUN_ATTEMPT = '2'
   f.args.env.GITHUB_TRIGGERING_ACTOR = 'rerunner'
   await authorize(f.args)
-  assert.deepEqual(f.checked, ['rerunner'])
+  assert.equal(f.output.mode, 'review')
+  assert.deepEqual(f.checked, [])
 })
 test('untrusted and self bot automatic events are rejected', async () => {
   for (const login of ['dependabot[bot]', 'huan[bot]', 'unknown[bot]']) {
@@ -304,14 +306,16 @@ for (const [self, peer] of [
     const command = fixture('issue_comment', { env, source: { user: bot, body: env.MENTION } })
     await authorize(command.args)
     assert.deepEqual(command.output, {})
-    // RFC 3579 rev. 8.9: a verified teammate may rerun like a writer; any other rerunner needs write access.
+    // RFC 3579 rev. 8.9: a rerun rechecks the original event, never the rerunner, whom GitHub gates.
     const rerun = fixture('pull_request', { pr: { user: bot }, payload: { sender: bot },
-      env: { ...env, GITHUB_RUN_ATTEMPT: '2', GITHUB_TRIGGERING_ACTOR: bot.login }, denied: bot.login })
+      env: { ...env, GITHUB_RUN_ATTEMPT: '2', GITHUB_TRIGGERING_ACTOR: 'maintainer' } })
     await authorize(rerun.args)
     assert.equal(rerun.output.mode, 'review')
-    const stranger = fixture('pull_request', { pr: { user: bot }, payload: { sender: bot },
-      env: { ...env, GITHUB_RUN_ATTEMPT: '2', GITHUB_TRIGGERING_ACTOR: 'diagnostics[bot]' }, denied: 'diagnostics[bot]' })
-    await assert.rejects(authorize(stranger.args), /write permission required/)
+    assert.equal(rerun.checked.includes('maintainer'), false, 'the rerunner is never checked')
+    const ownRerun = fixture('pull_request', { pr: { user: { type: 'Bot', login: self + '[bot]' } }, payload: { sender: bot },
+      env: { ...env, GITHUB_RUN_ATTEMPT: '2', GITHUB_TRIGGERING_ACTOR: 'maintainer' } })
+    await authorize(ownRerun.args)
+    assert.deepEqual(ownRerun.output, {}, 'a rerun never makes an ineligible event eligible')
   })
 }
 
@@ -595,10 +599,10 @@ test('shared admission skips stale, self-generated and untrusted assignments', a
   }
   // RFC 3579 rev. 8.9: a writer may rerun an owner wake-up.
   const rerun = ownedIssue()
-  rerun.args.env.GITHUB_RUN_ATTEMPT = '2'
+  Object.assign(rerun.args.env, { GITHUB_RUN_ATTEMPT: '2', GITHUB_TRIGGERING_ACTOR: 'maintainer' })
   await authorize(rerun.args)
   assert.equal(rerun.output.owned_issue, 'true')
-  assert.deepEqual(rerun.checked, ['contributor'])
+  assert.deepEqual(rerun.checked, [])
   const workflow = ownedIssue('zixia', { id: 99, type: 'Bot', login: 'github-actions[bot]' })
   workflow.context.payload.comment.body = failureNotice('zixiaˢⁱ ⚡', 'setup',
     'https://github.com/owner/repo/actions/runs/42/attempts/1', 'workflow')
@@ -706,14 +710,12 @@ test('continuation rejects unowned, transferred, stale or ineligible fork events
     assert.deepEqual(f.output, {}, String(change))
     assert.deepEqual(f.notices, [])
   }
-  // RFC 3579 rev. 8.9: a writer may rerun a fork continuation; the contributor cannot.
+  // RFC 3579 rev. 8.9: a writer may rerun a fork continuation, which never checks the contributor.
   const rerun = ownedFork()
   Object.assign(rerun.args.env, { GITHUB_RUN_ATTEMPT: '2', GITHUB_TRIGGERING_ACTOR: 'maintainer' })
   await authorize(rerun.args)
   assert.equal(rerun.output.mode, 'review')
-  const contributor = ownedFork()
-  contributor.args.env.GITHUB_RUN_ATTEMPT = '2'
-  await assert.rejects(authorize(contributor.args), /write permission required/)
+  assert.deepEqual(rerun.checked, [])
 })
 
 test('a stale owned fork event reviews the live head; ownership, draft and target are rechecked (RFC 3579 D8)', async () => {
@@ -876,20 +878,12 @@ test('reject unverified peers and invalid events', async () => {
     await authorize(f.args)
     assert.deepEqual(f.output, {}, String(change))
   }
-  // RFC 3579 rev. 8.9: a writer or teammate may rerun a teammate's request; a reader may not.
-  for (const rerunner of ['maintainer', 'zixia[bot]', 'Copilot']) {
-    const f = peerRequest('claude', publication(1, bots.huan, '@claude assess'))
-    Object.assign(f.args.env, { GITHUB_RUN_ATTEMPT: '2', GITHUB_TRIGGERING_ACTOR: rerunner })
-    // Teammates have no collaborator grant; only a writer passes the permission lookup.
-    f.args.github.rest.repos.getCollaboratorPermissionLevel = async ({ username }) =>
-      ({ data: { permission: username === 'maintainer' ? 'write' : 'none' } })
-    await authorize(f.args)
-    assert.equal(f.output.authorized, 'true', rerunner)
-  }
-  const reader = peerRequest('claude', publication(1, bots.huan, '@claude assess'))
-  Object.assign(reader.args.env, { GITHUB_RUN_ATTEMPT: '2', GITHUB_TRIGGERING_ACTOR: 'reader' })
-  reader.args.github.rest.repos.getCollaboratorPermissionLevel = async () => ({ data: { permission: 'read' } })
-  await assert.rejects(authorize(reader.args), /write permission required/)
+  // RFC 3579 rev. 8.9: GitHub lets only writers rerun, so a rerun rechecks only the original request.
+  const rerun = peerRequest('claude', publication(1, bots.huan, '@claude assess'))
+  Object.assign(rerun.args.env, { GITHUB_RUN_ATTEMPT: '2', GITHUB_TRIGGERING_ACTOR: 'maintainer' })
+  await authorize(rerun.args)
+  assert.equal(rerun.output.authorized, 'true')
+  assert.deepEqual(rerun.checked, [])
 })
 
 test('User account codex cannot bypass collaborator check as peer bot', async () => {
@@ -1015,7 +1009,7 @@ test('Discussion admission skips ineligible, ambiguous, stale and incomplete evi
   assert.deepEqual(f.output, {})
 })
 
-test('Discussion reruns recheck the requester and the rerunner, for humans and teammates alike', async () => {
+test('Discussion reruns recheck the original requester, for humans and teammates alike', async () => {
   for (const sender of [reporter, bots.wechaty]) {
     for (const body of ['@huan investigate', 'evidence']) {
       const f = discussionRequest('huan', sender, body)
@@ -1024,11 +1018,11 @@ test('Discussion reruns recheck the requester and the rerunner, for humans and t
       assert.equal(f.output.authorized, 'true', sender.login + ' ' + body)
     }
   }
+  // A requester who lost write access stays rejected however the rerun was started.
   const f = discussionRequest('huan', reporter, '@huan investigate')
-  f.args.env.GITHUB_RUN_ATTEMPT = '2'
-  f.args.env.GITHUB_TRIGGERING_ACTOR = 'unauthorized'
+  Object.assign(f.args.env, { GITHUB_RUN_ATTEMPT: '2', GITHUB_TRIGGERING_ACTOR: 'maintainer' })
   f.args.github.rest.repos.getCollaboratorPermissionLevel = async ({ username }) =>
-    ({ data: { permission: username === 'unauthorized' ? 'read' : 'write' } })
+    ({ data: { permission: username === 'maintainer' ? 'write' : 'read' } })
   await assert.rejects(authorize(f.args), /write permission/)
   assert.deepEqual(f.output, {})
 })
@@ -1148,7 +1142,7 @@ test('Discussion reopening follows live ownership without replaying a mention or
       assert.equal(f.output.request_url, 'target')
       assert.match(f.output.task, /evidence only/)
       assert.equal(f.output.task.includes('stale instructions'), false)
-      assert.deepEqual(f.checked, change === 'rerun' ? ['contributor'] : [])
+      assert.deepEqual(f.checked, [])
     } else assert.deepEqual(f.output, {}, change)
   }
 })
