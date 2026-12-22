@@ -877,9 +877,12 @@ test('reject unverified peers and invalid events', async () => {
     assert.deepEqual(f.output, {}, String(change))
   }
   // RFC 3579 rev. 8.9: a writer or teammate may rerun a teammate's request; a reader may not.
-  for (const rerunner of ['maintainer', 'zixia[bot]']) {
+  for (const rerunner of ['maintainer', 'zixia[bot]', 'Copilot']) {
     const f = peerRequest('claude', publication(1, bots.huan, '@claude assess'))
     Object.assign(f.args.env, { GITHUB_RUN_ATTEMPT: '2', GITHUB_TRIGGERING_ACTOR: rerunner })
+    // Teammates have no collaborator grant; only a writer passes the permission lookup.
+    f.args.github.rest.repos.getCollaboratorPermissionLevel = async ({ username }) =>
+      ({ data: { permission: username === 'maintainer' ? 'write' : 'none' } })
     await authorize(f.args)
     assert.equal(f.output.authorized, 'true', rerunner)
   }

@@ -392,7 +392,8 @@ class RequestError extends Error {}
 async function authorizeRerunner(github, repo, env) {
   const username = env.GITHUB_TRIGGERING_ACTOR
   if (!username) throw new Error('Missing execution identity')
-  if (username.endsWith('[bot]') && peerSenders.some(peer => peer.login === username)) return
+  // GitHub logins are unique, and every listed teammate login, including `Copilot`, belongs to that teammate.
+  if (peerSenders.some(peer => peer.login === username)) return
   const { data } = await github.rest.repos.getCollaboratorPermissionLevel({ ...repo, username })
   if (!['admin', 'write', 'maintain'].includes(data.permission)) throw new Error('Repository write permission required')
 }

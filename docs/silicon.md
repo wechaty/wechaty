@@ -36,6 +36,9 @@ human writer can: issue, PR and Discussion comments, review bodies and inline re
 comments. Their requests get the same modes as a writer's, so a teammate can ask for
 engineering work on a same-repository PR. The [authorization rules](../.github/agents/authorize.ts)
 verify each teammate's bot user ID in place of the write permission that Apps lack.
+Huanᶜ accepted two consequences: a mention that a vendor bot echoes on an open issue or
+same-repository PR can start engineering work, and vendor status comments, such as Codex
+review summaries, wake PR owners. Agents are trusted to judge whether anything needs doing.
 On forks, request review in a top-level comment. Unsolicited fork reviews stay disabled.
 GitHub reports the login `Copilot` for both `copilot-swe-agent` and
 `copilot-pull-request-reviewer`. Only the coding agent's ID qualifies.
@@ -116,9 +119,12 @@ never wake an owner: their comments stay evidence for the
 next run (RFC 3579 I1). The owner’s own activity never wakes it. Fork pushes use revision checks.
 Issues, PRs and Discussions follow the same thread rules (RFC 3579 I1). A closed
 or locked thread stops every agent, for humans and agents alike, including requests
-already waiting. A request posted while its thread was closed or locked stays ignored,
-even after reopening; requests from before the closure continue once it reopens. To ask
-again after a closure, reopen the thread first, then comment. Deleting a comment does not
+already waiting; an active turn may still publish and verify its own outcome. A request
+posted while its thread was closed or locked stays ignored, even after reopening. Requests
+from before the closure stay eligible, and the next eligible conversation turn recovers
+them: reopening alone wakes only the owner. Discussions keep no closure history, so
+catch-up there is best effort. To ask again after a closure, reopen the thread first,
+then comment. A merged PR cannot be reopened, so follow up in a new issue or Discussion. Deleting a comment does not
 withdraw its request: the agent acts on the request as posted and rereads the thread first.
 The workflows also subscribe to the [Discussion reopening webhook](https://docs.github.com/en/webhooks/webhook-events-and-payloads#discussion).
 If delivered, only the live owner resumes. The original post is never replayed.
@@ -193,7 +199,7 @@ teammates ask under the same rules, so they share each queue:
 | Queue | Requests | Waiting runs |
 | --- | --- | --- |
 | Interaction | Explicit requests from humans or teammates, including submitted reviews and inline comments | Newest only |
-| Review | Requests on fork PRs and review-mode dispatches; valid even on a draft | Newest only |
+| Review | Requests on fork PRs, which stay review-only; valid even on a draft | Newest only |
 | Automatic | PR opened, reopened, ready or pushed; owned fork updates. Reviews the whole ready PR at the live head | Newest only |
 | Continuation | Owner wake-ups from unmentioned comments; need live ownership and an open, unlocked thread; fork PRs must also be ready | Newest only |
 | Manual | `workflow_dispatch` | All, in admission order, up to GitHub's 100 pending |
