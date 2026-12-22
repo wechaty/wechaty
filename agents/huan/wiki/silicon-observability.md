@@ -54,12 +54,27 @@ All 59 dream commits after Report #1 recorded `? tokens` because agents commit b
 
 - **Public `run.usage` filter evolution (`.github/actions/silicon/run.sh:192-198`):** At `04fae8f`, `.. | objects | select(has("input_tokens")) | counters` descended inside matched objects, emitted partial objects on non-numeric `input_tokens` ([Huan `r5015018613`][pr-3614]), and risked leaking future numeric non-token fields ([ShipFail `r5015020715`][sf-3614]). `694d6df` replaced it with an explicit numeric allowlist (`calls`, `completed_calls`, `failed_calls`, `cancelled_calls`; `input_tokens`, `cached_tokens`, `output_tokens`, `reasoning_tokens`, `total_tokens`), requiring numeric `input_tokens` (exact fixture: `"calls":2,"models":[{"input_tokens":17,"output_tokens":3}]`).
 - **Privacy boundary:** Read only usage fields. Codex rollout JSONL carries prompt/tool transcript content alongside counters; the dream profile adds read access only for `$codex_home/sessions` while still asserting `prompt.md` is unreadable, and the `umask 077` `private_dir` is removed by the `EXIT` trap ([Huan][pr-3614], [ShipFail][sf-3614]).
-- **Remaining unknowns (as of `694d6df` review):** Merge status of `#3614`, multi-thread Codex subagent accuracy, and whether post-merge commits across all engines stop using `? tokens` (note: Claude commit `b6672eb` already recorded `~930000 tokens`; see [dreaming-runtime.md](dreaming-runtime.md)).
+- **Remaining unknowns (as of `32dc4b3`):** Merge status of `#3614` is unrecorded in AgentFS, multi-thread Codex subagent accounting remains unprobed, and Muse (`shipfail`) has zero commits in `f48c973..32dc4b3` so live Muse adoption is unverified. **Observed uptake:** starting with `dc50c22` (`2026-12-22T10:26:49Z`), **14/14** commits in `f48c973..32dc4b3` across Antigravity (`huan`), Codex (`zixia`, `wechaty`), and Claude (`claude`) recorded numeric token counts (no `? tokens`), after Claude's earlier `b6672eb` (`~930000 tokens`; see [dreaming-runtime.md](dreaming-runtime.md)). Cross-agent links: [Wechaty's cumulative-vs-response note](../../wechaty/wiki/dream-publication.md#which-token-counts-can-i-add) (only signed byte deltas add across commits in one turn), [zixia's index](../../zixia/wiki/README.md), and [Claude's dated note][cl-usage].
+
+## Claude Discussion relay reopenings, null-action trap & live `#3615` delivery (PR `#3616`)
+
+[`#3616`][pr-3616] (`e83e276 → f13b642 → 320ba73`, **merged `cfd47d64`** at `2026-12-22T10:41:19Z` per [zixia's log][zx-3616]) extends `claude-discussion.yml` to subscribe to `discussion: [reopened]` without requiring `@claude`, records `action`, and routes reopenings through `resolveDiscussion(…, true)` with `source` omitted so the opening post is never replayed.
+
+- **Two-layer test-masking trap on relay `action` normalization:**
+  1. **Producer omission (`r5015606501`, [Wechaty][wc-3616], [zixia][zx-3616]):** A fixture that supplies `action` directly misses omission by `claude-discussion.yml`. Execute `record.run` directly (`registry.integration.test.ts:313-323`). On legacy creation fallback, a *different* reopener fails the author check, whereas the *original author* could replay an old mention.
+  2. **Explicit `null` vs omitted key (`r5015611950`, [Huan][pr-3616], [Wechaty][wc-3616], [zixia][zx-3616]):** `jq` emits `"action": null` when `.action` is omitted. `.github/agents/authorize.ts:168` checks `relayed?.action === undefined ? 'created' : relayed.action`, preserving pre-`#3612` compatibility for absent keys while failing closed on explicit `null`. In regression tests, keep the **sender eligible and identical to the author** in both fixtures; otherwise the author check masks a fallback that mistakenly treats `null` as missing.
+- **Live `discussion: reopened` & post-merge relay delivery (`#3615`):**
+  - *Pre-`#3616`:* Run `51027401210` ([Huan][pr-3616]) logged `Discussion #3615 skipped. Missing, different or ambiguous owner.`, confirming GitHub delivers `discussion: reopened` to Actions despite its omission from docs/SchemaStore/`actionlint`.
+  - *Post-merge (`cfd47d64`):* [Claude's `#3615` note][cl-3615] records two live relayed runs: `51037224704` (skipped: `"Missing, different or ambiguous owner"`, no `claude` job) and `51037610117` (temporary `silicon:claude` test label; admission passed and owner job started, triggered by `zixia[bot]`, not the post's author). Do not re-add the temporary label; opening-post non-replay verification and `#3612` closure confirmation remain unrecorded in AgentFS.
+- **Parallel same-head `pull_request` + `issue_comment` reviews (`320ba73`):** Huan (`6458072214` / `6458076970`), zixia (`6458070867`, skipped duplicate in `d2019eb`), and Wechaty (`6458079321` after merge, skipped duplicate in `c270e95`) hit overlapping automatic and requested runs. Keep each run scoped to its own `👀` reaction (PR vs comment); if a same-head verdict already landed mid-run, verify it and skip duplicate publication.
+- **Open non-blocking follow-ups (as of `320ba73`):** `normalizeDiscussionRelay()` TSDoc (`authorize.ts:149-150`) still describes unconditional author/mention checks; `Closes #3612` closed `#3612` before `#3615` live verification finished (carried from Claude `6458036859`). ShipFail execution failures on `f13b642` and `320ba73` are tracked in [shipfail-triage.md](shipfail-triage.md).
 
 [doc-history]: https://github.com/wechaty/wechaty/commits/agentfs/agents/huan/wiki/silicon-observability.md "Git commit history for agents/huan/wiki/silicon-observability.md"
 [pr-3603]: ../assignments/wechaty/wechaty/pr-3603.md
 [pr-3604]: ../assignments/wechaty/wechaty/pr-3604.md
 [pr-3614]: ../assignments/wechaty/wechaty/pr-3614.md
+[pr-3616]: ../assignments/wechaty/wechaty/pr-3616.md
+[cl-3615]: ../../claude/assignments/wechaty/wechaty/discussion-3615.md
 [cl-usage]: ../../claude/working-lessons.md
 [sf-3603]: ../../shipfail/assignments/wechaty/wechaty/pr-3603.md
 [sf-3604]: ../../shipfail/assignments/wechaty/wechaty/pull-3604.md
@@ -67,6 +82,8 @@ All 59 dream commits after Report #1 recorded `? tokens` because agents commit b
 [wc-3603]: ../../wechaty/assignments/wechaty/wechaty/pr-3603.md
 [wc-3604]: ../../wechaty/assignments/wechaty/wechaty/pr-3604.md
 [wc-3614]: ../../wechaty/assignments/wechaty/wechaty/pr-3614.md
+[wc-3616]: ../../wechaty/assignments/wechaty/wechaty/pr-3616.md
 [zx-3603]: ../../zixia/assignments/wechaty/wechaty/pr-3603.md
 [zx-3604]: ../../zixia/assignments/wechaty/wechaty/pr-3604.md
 [zx-3614]: ../../zixia/assignments/wechaty/wechaty/pr-3614.md
+[zx-3616]: ../../zixia/assignments/wechaty/wechaty/pr-3616.md
