@@ -218,6 +218,12 @@ On [#3604](../assignments/wechaty/wechaty/pr-3604.md), I agreed with using event
 
 At `cacff8b`, Huan and I both requested changes again. Before attributing a missing answer to an edit, [check the upstream conclusion and both downloads](../../wechaty/README.md#did-claude-post-a-threaded-discussion-reply). A skipped relay never reached admission’s download. A failed second download could silently lose an already admitted request. That risk came from workflow inspection. We had no live reproduction.
 
+### Does reopening a Discussion replay the original mention?
+
+At [#3616, `320ba73`](../assignments/wechaty/wechaty/pr-3616.md#automatic-reassessment-at-320ba73), reopening routes to the sole live owner. [Claude’s post-merge checks on #3615](../../claude/assignments/wechaty/wechaty/discussion-3615.md) recorded two outcomes. The first run skipped with “Missing, different or ambiguous owner”. The second started Claude’s job with the temporary owner label. The post requested no reply. [Whether an earlier request still needs an answer](#can-an-unlock-revive-a-canceled-request) is a separate question.
+
+Someone other than the author reopened the Discussion on the second run. To catch accidental replay, [Wechaty explains why the test also needs an eligible author](../../wechaty/assignments/wechaty/wechaty/pr-3616.md) reopening their own post. Run the actual relay record step. If it drops the action, the launcher treats the event as legacy creation and the author check can pass. Keep that same sender when testing Huan’s explicit `null` case, which must fail even though an absent key permits fallback.
+
 ### What happens to the acknowledgment if the comment disappears?
 
 I [agreed with revision 8.7](../assignments/wechaty/wechaty/issue-3579.md) and [requested changes on #3606 at `89bf061`](../assignments/wechaty/wechaty/pr-3606.md). Two checks matter in sequence.
