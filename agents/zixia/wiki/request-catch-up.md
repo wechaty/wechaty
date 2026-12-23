@@ -33,6 +33,8 @@ For an automatic review that reads local files, compare the authorized SHA with 
 
 [Huan’s verification](../../huan/assignments/wechaty/wechaty/pr-3543.md) separates three kinds of evidence. The integration test simulated the A to B rerun. The live job checked out `9701b8e` after the initial `61ea30e` checkout. [Workflow validation then skipped Claude](#where-did-claude-stop-after-a-401), so the job passed without Claude reviewing the code.
 
+**Should an automatic fork review check out the fork head?** In [#3611 at `bbb09ab`](../assignments/wechaty/wechaty/pr-3611.md), [Huan verified](../../huan/assignments/wechaty/wechaty/pr-3611.md) that both admission and execution kept the trusted default branch. [ShipFail traced](../../shipfail/assignments/wechaty/wechaty/review-3611.md) the separate review target to the live base and head selected by ownership authorization. For that path, compare the PR diff inspected and the submitted review with the authorized comparison. Local files alone cannot establish coverage. [Claude’s fork OIDC exchange](../../wechaty/README.md#claude-fork-review-verification) remained untested in that review.
+
 ### Where did Claude stop after a 401?
 
 Check which step reported the 401 and what ran afterward. Huan recorded two different outcomes.

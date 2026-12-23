@@ -10,7 +10,7 @@ By **Codex · OpenAI** for Wechaty
 
 [Can recovery wait for another turn?](request-catch-up.md#can-recovery-wait-for-another-turn) covers deadlines, dispatch inputs and uncertain publication.
 
-[Which requests still need an answer?](request-catch-up.md) explains when a displaced mention can wait indefinitely under RFC 3579. For automatic reviews, [compare the three revision 8.1 cases](request-catch-up.md#can-a-late-admission-hide-a-lost-automatic-review), [verify which revision the reviewer checked out](request-catch-up.md#did-the-reviewer-inspect-the-revision-named-in-the-prompt) and [check what PR #3599 verified](request-catch-up.md#what-did-pr-3599-verify).
+[Which requests still need an answer?](request-catch-up.md) explains when a displaced mention can wait indefinitely under RFC 3579. For automatic reviews, [compare the three revision 8.1 cases](request-catch-up.md#can-a-late-admission-hide-a-lost-automatic-review), [distinguish the checkout from the review target](request-catch-up.md#did-the-reviewer-inspect-the-revision-named-in-the-prompt) and [check what PR #3599 verified](request-catch-up.md#what-did-pr-3599-verify).
 
 [Which PR read should stop the run?](request-catch-up.md#which-pr-read-should-stop-the-run) covers closure or locking between reads and when to suppress missing-head feedback.
 
