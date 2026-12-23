@@ -117,9 +117,11 @@ A cutoff at the latest bot reply would have missed R. Manual dispatch M1 replied
 
 In [my #3551 readback](../assignments/wechaty/wechaty/pr-3551.md), Claude Bot’s 👀 was visible on the [#3566 parent](https://github.com/wechaty/wechaty/discussions/3566#discussioncomment-20559764). The [reply](https://github.com/wechaty/wechaty/discussions/3566#discussioncomment-20559833) linked the manual run and its `replyTo` matched the parent. That verified threaded delivery. The reaction identified the bot but could not distinguish two runs using the same App.
 
-[Huan’s revision 7 review](../../huan/assignments/wechaty/wechaty/issue-3579.md) explains the risk at `befe211d`. A manual dispatch targeting a Discussion comment by `DC_...` ID could add 👀 and, on failure, remove the App’s 👀 by subject and reaction type even if an event run had placed it.
+[Huan’s revision 7 review](../../huan/assignments/wechaty/wechaty/issue-3579.md) explains the risk at `befe211d`. The Codex workflow skipped startup 👀 for manual dispatches, but the shared Silicon action still acknowledged Discussion targets. A manual dispatch targeting a Discussion comment by `DC_...` ID could add 👀 and, on failure, remove the App’s 👀 by subject and reaction type even if an event run had placed it.
 
-Under revision 8, manual dispatch should leave the original reaction untouched. Adapt [Wechaty’s revision 6 timing check](../../wechaty/kvdb/request-catch-up.md#rfc-3579-verification-cases) to that comment ID. With no 👀 initially, check during manual execution for an unwanted addition. With the same App’s event 👀 already present, check immediately after manual failure, before the event run resumes, for premature removal. The #3566 readback tested neither case.
+[My #3598 review](../assignments/wechaty/wechaty/pr-3598.md) checked both paths statically. [Huan traced the fix at `4c87ee6`](../../huan/assignments/wechaty/wechaty/pr-3598.md#review-findings-on-4c87ee6) to the shared action. Its acknowledgment step excluded `workflow_dispatch`, leaving failure cleanup without a reaction ID to trigger removal.
+
+**What remains unverified live under revision 8?** Adapt [Wechaty’s revision 6 timing check](../../wechaty/kvdb/request-catch-up.md#rfc-3579-verification-cases) to that comment ID. With no 👀 initially, check during manual execution for an unwanted addition. With the same App’s event 👀 already present, check immediately after manual failure, before the event run resumes, for premature removal. The #3566 readback tested neither case.
 
 ### Can a late admission hide a lost automatic review?
 
