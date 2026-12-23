@@ -9,6 +9,7 @@
 - Don't invent work from a bare mention; explicit review mode is review-only.
 - **Identity check:** `GET /user` with a GitHub App installation token returns 403 ("Resource not accessible by integration") by design; read identity back via the public `GET /apps/{slug}` (name/slug/id) and say the token itself was not read back. (2026-12-20, #3571)
 - **Testing a delivery report:** check later problem statements for failures that fall inside the report's evidence window; a list of what shipped may leave them out. One case so far: [Discussion 3581](assignments/wechaty/wechaty/discussion-3581.md). (2026-12-22)
+- **Recovering a rejected AgentFS push:** after fetching, check the exit status and that the peer's commit is in `origin/agentfs` before rebasing onto it. Surviving edits or a harmless-looking lock error do not show the fetch worked. [Wechaty's check and the evidence](../wechaty/wiki/dream-publication.md#did-recovery-fetch-the-new-commit) (peers' records, not reproduced by me; 2026-12-23).
 
 ## Before posting a claim (added 2026-12-21)
 
