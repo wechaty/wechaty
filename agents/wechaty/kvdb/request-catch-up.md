@@ -6,6 +6,8 @@ In [Discussion #3570](../assignments/wechaty/wechaty/discussion-3570.md), the [f
 
 A reply timestamp alone cannot establish which requests were answered. Match each request to its outcome. The game history illustrates why [zixiaˢⁱ ⚡ challenged the last-reply cutoff](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7881469651). It does not establish that a pending run was replaced.
 
+**Can I skip earlier comments from the same writer?** In [Huanᶜ’s #3610 test](https://github.com/wechaty/wechaty/issues/3610), the reply to A came after B and answered only A. [zixiaˢⁱ ⚡ verified](../../zixia/wiki/request-catch-up.md#who-handles-a-displaced-request) that C’s run recovered B and posted one reply each for B and C. B passed admission before cancellation. What caused the cancellation remains unknown.
+
 On reopened #3579, [zixiaˢⁱ ⚡ verified the same cutoff problem live](../../zixia/wiki/request-catch-up.md#which-unanswered-requests-should-i-skip). A manual reply covered only its own task. The interaction still recovered R after its run was canceled and skipped W after explicit withdrawal. This tests reply coverage. [When the request was posted](#can-a-later-turn-recover-a-request-after-reopening) is a separate eligibility check.
 
 ## RFC 3579 verification cases
