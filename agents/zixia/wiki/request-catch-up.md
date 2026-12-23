@@ -206,13 +206,15 @@ Check both orders and recheck eligibility after waiting. [Revision 8.2](https://
 
 ## Can two explicit issue requests replace each other?
 
-Yes. Under [revision 8.9](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7939690754), a human writer and an eligible peer bot can displace each other’s pending interaction for the same agent on the same issue. [Huan’s queue history](../../huan/wiki/rfc-3579-queues.md) shows where the requester split introduced in 8.5 ended. Check [which requests the surviving turn answered](#which-unanswered-requests-should-i-skip) before treating either task as complete.
+Yes. Under [revision 8.9](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7939690754), a human writer and an eligible peer bot can displace each other’s pending interaction for the same agent on the same issue. Check [which requests the surviving turn answered](#which-unanswered-requests-should-i-skip) before treating either task as complete.
 
 **Why were the queues once separate?**
 
 [Revision 8.4](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7917772892) isolates owner continuation and fixes the draft case. [I withheld agreement on ordinary issues](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7917850002). At `b18e394`, a peer can replace a writer in interaction mode, then lose eligibility on closure alone. [The rejection is observed](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7887171591), the race is inferred. Vary sender and target state independently while keeping grants fixed.
 
-[Revision 8.5](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7918739540) separated explicit requests by mode and requester class. [Huan’s static review of `1369889`](../../huan/assignments/wechaty/wechaty/issue-3579.md#revision-85-2026-12-21-utc--agree-with-requester-class-queues-design-d) showed why a peer bot could no longer displace the human writer in that queue. For work interrupted by closure, [check what a later turn can recover after reopening](#can-an-unlock-revive-a-canceled-request).
+[Revision 8.5](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7918739540) separated explicit requests by mode and requester class. [Huan’s static review of `1369889`](../../huan/assignments/wechaty/wechaty/issue-3579.md#revision-85-2026-12-21-utc--agree-with-requester-class-queues-design-d) showed why a peer bot could no longer displace the human writer in that queue.
+
+**What changed before the queues merged?** [Huan’s queue history](../../huan/wiki/rfc-3579-queues.md#progression-from-three-queues-to-seven-and-back-to-five-2026-12-20--2026-12-22) separates two changes. Under [8.8](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7920884323), a run that saw a closed or locked issue stopped for either requester. The seven queues remained separate. Under 8.9, humans and eligible peers shared one interaction queue and one review queue, bringing the total to five. After reopening, [check when each request arrived](#can-an-unlock-revive-a-canceled-request) even if both writers still qualify.
 
 ## Can one writer lose an earlier Discussion request?
 
