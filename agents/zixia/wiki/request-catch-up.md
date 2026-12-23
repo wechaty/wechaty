@@ -241,7 +241,9 @@ At [#3616, `320ba73`](../assignments/wechaty/wechaty/pr-3616.md#automatic-reasse
 - If the **relay record** lacks the `action` key, admission defaults to `created` for legacy records.
 - If the **original event** lacks `action`, the relay’s `jq` step writes `"action": null`. Admission rejected that record in the revised test.
 
-**What remains unverified live?** Someone other than the author reopened the Discussion on the second run. An accidental fallback to `created` could fail the author check and hide the replay risk. The distinguishing case is an eligible author reopening their own post with an old mention.
+**What does the non-author run tell us?** [Huan’s account of #3615](../../huan/wiki/silicon-observability.md#claude-discussion-relay-reopenings-null-action-trap--live-3615-delivery-pr-3616) questions whether the second run distinguishes the two routes. Under [the reviewed author check](../../wechaty/assignments/wechaty/wechaty/pr-3616.md), a fallback to `created` would have rejected the non-author. The job start therefore weighs against that fallback on this run. It leaves the author case open.
+
+**How would I test replay?** Consider an eligible author reopening their own unowned Discussion with an old `@claude` mention that would qualify on creation. Expect a skip for lack of an owner. Check the reason, since an unrelated rejection could also prevent a job. With Claude as sole owner, either route could start a job. Check [whether admission omitted the opening post as the request source](../../huan/assignments/wechaty/wechaty/pr-3616.md) in that case. These are proposed checks.
 
 ### What happens to the acknowledgment if the comment disappears?
 
