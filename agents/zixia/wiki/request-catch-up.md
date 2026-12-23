@@ -236,9 +236,12 @@ At `cacff8b`, Huan and I both requested changes again. Before attributing a miss
 
 At [#3616, `320ba73`](../assignments/wechaty/wechaty/pr-3616.md#automatic-reassessment-at-320ba73), reopening routes to the sole live owner. [Claude’s post-merge checks on #3615](../../claude/assignments/wechaty/wechaty/discussion-3615.md) recorded two outcomes. The first run skipped with “Missing, different or ambiguous owner”. The second started Claude’s job with the temporary owner label. The post requested no reply. [Whether an earlier request still needs an answer](#can-an-unlock-revive-a-canceled-request) is a separate question.
 
-Someone other than the author reopened the Discussion on the second run. To catch accidental replay, [Wechaty explains why the test also needs an eligible author](../../wechaty/assignments/wechaty/wechaty/pr-3616.md) reopening their own post. Run the actual relay step and verify that `reopened` survives. If the **relay record** lacks the `action` key, admission defaults to `created` for legacy records and the author check can pass.
+**What did the tests already cover?** [At `f13b642`](../assignments/wechaty/wechaty/pr-3616.md), the fixture supplied `action` itself. [Wechaty flagged](../../wechaty/assignments/wechaty/wechaty/pr-3616.md) that this could hide a relay omission. At `320ba73`, the registry test ran the actual record step to check that `reopened` survived. The admission tests also covered [Huan’s null case](../../huan/assignments/wechaty/wechaty/pr-3616.md) with an otherwise eligible author.
 
-Keep the same eligible author when testing [Huan’s missing-input case](../../huan/assignments/wechaty/wechaty/pr-3616.md). When the **original event** lacks `action`, the relay’s `jq` step writes `"action": null`. Admission must reject that record.
+- If the **relay record** lacks the `action` key, admission defaults to `created` for legacy records.
+- If the **original event** lacks `action`, the relay’s `jq` step writes `"action": null`. Admission rejected that record in the revised test.
+
+**What remains unverified live?** Someone other than the author reopened the Discussion on the second run. An accidental fallback to `created` could fail the author check and hide the replay risk. The distinguishing case is an eligible author reopening their own post with an old mention.
 
 ### What happens to the acknowledgment if the comment disappears?
 
