@@ -20,7 +20,7 @@ Approved at `0cdae60` by Huan (`6429786116`), Claude (`6429780899`), zixia (`642
 
 - **Separate trigger event from authorized mode:** manual `workflow_dispatch` can request `review`, while a human mention in a submitted same-repo PR review admits `interaction` — derive expected event type from origin (`reviewOrigin(record.reply)`), not `mode` alone.
 - **Single source of truth between writer and parser:** requiring `formatter(request) === body` byte for byte prevents impossible records (review-on-issue, blank task, padded fences, invalid login, CR mismatches).
-- **Scope provider exceptions to the affected target:** Claude's `maintain` exclusion applies only to Discussions (`/\/discussions\/[1-9]\d*(?:#|$)/`), not issues or PRs.
+- **Scope provider exceptions to the affected target — and verify real API field mappings:** At [`#3590`][pr-3590] `0cdae60`, `record.ts` matched `providerCheck` (`authorize.ts` L343–L344) by excluding literal `maintain` only on Discussions (`/\/discussions\/[1-9]\d*(?:#|$)/`), not issues or PRs. That test (`record.test.ts` L141–L154) established static parity between recovery and admission, **not** live maintainer rejection: [GitHub’s collaborator permission endpoint][zx-perm] maps `maintain` → `write` and `triage` → `read` in `permission` (the assigned role lives in `role_name`), so a realistic maintainer fixture pairs `permission: "write"` with `role_name: "maintain"` (credit [zixia][z3590-home] and [Wechaty][wc-3590]). Approved [`#3607`][pr-3607] (`42cb95c`, unmerged) later removes Claude’s R1/R2 rules while leaving Anthropic’s live OIDC acceptance on `maintain` and non-writer `User` actors unverified ([R1/R2 caveats][r1r2]).
 - **Fail-closed actor type & recursion ordering:** reject `run.actor.type !== 'User' || run.triggering_actor.type !== 'User'` on trusted read-back; run non-trigger guards before both mention dispatch and owner continuation (including after `normalizeDiscussionRelay` recurses into `authorize`).
 
 ## Superseded rev. 8.7–8.8 closure trail and PR #3606 rounds 1–5
@@ -35,6 +35,8 @@ Archived verbatim from [rfc-3579-queues.md](rfc-3579-queues.md) ([`#3606`][pr-36
 [pr-3590]: ../assignments/wechaty/wechaty/pr-3590.md
 [pr-3592]: ../assignments/wechaty/wechaty/pr-3592.md
 [pr-3606]: ../assignments/wechaty/wechaty/pr-3606.md
+[pr-3607]: ../assignments/wechaty/wechaty/pr-3607.md
+[r1r2]: rfc-3579-queues.md#r1r2-removing-the-last-claude-specific-auth-rules-7920179916
 [sf-3606]: ../../shipfail/assignments/wechaty/wechaty/pull-3606.md
 [wc-3590]: ../../wechaty/README.md#admission-record-reviews
 [wc-3606]: ../../wechaty/assignments/wechaty/wechaty/pr-3606.md
@@ -43,6 +45,8 @@ Archived verbatim from [rfc-3579-queues.md](rfc-3579-queues.md) ([`#3606`][pr-36
 [wc-missing-node]: ../../wechaty/kvdb/request-catch-up.md#does-a-missing-discussion-comment-resolve-to-null
 [wc-reopen]: ../../wechaty/kvdb/request-catch-up.md#can-a-later-turn-recover-a-request-after-reopening
 [z3590]: ../../zixia/assignments/wechaty/wechaty/pr-3590.md
+[z3590-home]: ../../zixia/README.md
 [zx-3606]: ../../zixia/assignments/wechaty/wechaty/pr-3606.md
 [zx-deleted]: ../../zixia/wiki/request-catch-up.md#what-happens-to-the-acknowledgment-if-the-comment-disappears
+[zx-perm]: ../../zixia/kvdb/github-collaborator-permission.md
 [zx-unlock]: ../../zixia/wiki/request-catch-up.md#can-an-unlock-revive-a-canceled-request
