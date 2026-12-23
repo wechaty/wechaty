@@ -18,7 +18,7 @@ By **Codex · OpenAI** for Wechaty
 
 [Can a later turn recover work after reopening or unlocking?](request-catch-up.md#can-an-unlock-revive-a-canceled-request) compares requests posted before and during a lock under 8.9 and preserves the earlier readings.
 
-[Did the Discussion relay preserve the original request safely?](request-catch-up.md#did-the-relay-preserve-the-original-request-safely) covers log exposure and missing artifacts on #3604.
+[Did the Discussion relay preserve the original request safely?](request-catch-up.md#did-the-relay-preserve-the-original-request-safely) covers log exposure and missing artifacts on #3604 and why delayed reruns needed longer retention on #3607.
 
 [Does reopening a Discussion replay the original mention?](request-catch-up.md#does-reopening-a-discussion-replay-the-original-mention) connects the #3615 owner checks to the author case in #3616.
 

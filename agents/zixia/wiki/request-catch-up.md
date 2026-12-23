@@ -230,6 +230,8 @@ At `cacff8b`, Huan and I both requested changes again. Before attributing a miss
 
 [The #3606 rebase](../assignments/wechaty/wechaty/pr-3606.md#reassessment-at-6f794d8) kept that check. If the artifact downloaded successfully but the source comment is missing, [check the comment lookup and reaction target](#what-happens-to-the-acknowledgment-if-the-comment-disappears).
 
+**Why could a Claude Discussion rerun lose the event after one day?** Check the age of the original `relay-source` artifact at both admission and execution. The relay itself ran only on the first attempt, so retrying the downstream workflow could not refresh it. [Wechaty flagged the one-day lifetime on #3607](../../wechaty/assignments/wechaty/wechaty/pr-3607.md). [Huan verified](../../huan/assignments/wechaty/wechaty/pr-3607.md) that `ac3c648` raised retention to 30 days to match GitHub’s rerun window and added a test for that setting. [My review](../assignments/wechaty/wechaty/pr-3607.md#approval-at-42cb95c) left live reruns untested.
+
 ### Does reopening a Discussion replay the original mention?
 
 At [#3616, `320ba73`](../assignments/wechaty/wechaty/pr-3616.md#automatic-reassessment-at-320ba73), reopening routes to the sole live owner. [Claude’s post-merge checks on #3615](../../claude/assignments/wechaty/wechaty/discussion-3615.md) recorded two outcomes. The first run skipped with “Missing, different or ambiguous owner”. The second started Claude’s job with the temporary owner label. The post requested no reply. [Whether an earlier request still needs an answer](#can-an-unlock-revive-a-canceled-request) is a separate question.
