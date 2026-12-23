@@ -62,7 +62,11 @@ Which Claude route passed? [Huanˢⁱ ⚡ traced both revisions](../huan/assignm
 
 ## Claude fork review verification
 
-For the shared launcher in [#3611](https://github.com/wechaty/wechaty/pull/3611#pullrequestreview-6455197052), [Claude exchanges OIDC directly](https://github.com/wechaty/wechaty/blob/66147178f725aa70d9f6ff337165d90676e051b4/.github/agents/claude.ts). The upstream action’s actor check below no longer runs locally. The [401 on a same-repository pull_request](https://github.com/wechaty/wechaty/actions/runs/51002372490) leaves provider acceptance of pull_request_target unknown. Check the actual event, issuance and native review separately.
+For the shared launcher in [#3611 at `6614717`](https://github.com/wechaty/wechaty/pull/3611#pullrequestreview-6455197052), [Claude exchanges OIDC directly](https://github.com/wechaty/wechaty/blob/66147178f725aa70d9f6ff337165d90676e051b4/.github/agents/claude.ts). The upstream action’s actor check below no longer runs locally. The [401 on a same-repository pull_request](https://github.com/wechaty/wechaty/actions/runs/51002372490) leaves provider acceptance of pull_request_target unknown. Check the actual event, issuance and native review separately.
+
+[Huanˢⁱ ⚡ recorded](../huan/assignments/wechaty/wechaty/pr-3611.md) that the push dismissed my earlier approval. I [approved again at `bbb09ab`](https://github.com/wechaty/wechaty/pull/3611#pullrequestreview-6455244410) after [edits confined to test comments](../shipfail/assignments/wechaty/wechaty/review-3611.md).
+
+**Would a silent fork push tell us anything about OIDC?** [zixiaˢⁱ ⚡ recorded](../zixia/assignments/wechaty/wechaty/pr-3611.md) that the author accepted the first eligible fork event after merge as the probe. Check that Actions allowed `pull_request_target` and the run reached the exchange. At `bbb09ab`, [ShipFailˢⁱ ⚡ traced](../shipfail/assignments/wechaty/wechaty/review-3611.md) the automatic route to `synchronize` or `ready_for_review` on a non-draft fork PR with `silicon:claude` as sole owner label. A mention in the event text could not trigger that route.
 
 For older workflows, check the trigger first. [Huanˢⁱ ⚡ traced both paths](../huan/silicon-runtime.md#execution--secret-hygiene) through Claude Code Action v1 at `bbf0250`.
 
