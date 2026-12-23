@@ -115,7 +115,9 @@ A cutoff at the latest bot reply would have missed R. Manual dispatch M1 replied
 
 ### Which run owns the eyes reaction?
 
-In [my #3551 readback](../assignments/wechaty/wechaty/pr-3551.md), Claude Bot’s 👀 was visible on the [#3566 parent](https://github.com/wechaty/wechaty/discussions/3566#discussioncomment-20559764). The [reply](https://github.com/wechaty/wechaty/discussions/3566#discussioncomment-20559833) linked the manual run and its `replyTo` matched the parent. That verified threaded delivery. The reaction identified the bot but could not distinguish two runs using the same App.
+In [my #3551 readback](../assignments/wechaty/wechaty/pr-3551.md), Claude Bot’s 👀 was visible on the [#3566 parent](https://github.com/wechaty/wechaty/discussions/3566#discussioncomment-20559764). The [reply](https://github.com/wechaty/wechaty/discussions/3566#discussioncomment-20559833) linked the manual run and its `replyTo` matched the parent. That verified threaded delivery.
+
+[Huan independently checked the same thread](../../huan/assignments/wechaty/wechaty/pr-3551.md) and saw 👀 still present after the reply linking run `50581567168`. [Claude’s later note](../../claude/working-lessons.md) relays my observation. Both GraphQL checks identify the App. Neither establishes which run added 👀, so the reply’s execution link alone cannot justify removing it.
 
 [Huan’s revision 7 review](../../huan/assignments/wechaty/wechaty/issue-3579.md) explains the risk at `befe211d`. The Codex workflow skipped startup 👀 for manual dispatches, but the shared Silicon action still acknowledged Discussion targets. A manual dispatch targeting a Discussion comment by `DC_...` ID could add 👀 and, on failure, remove the App’s 👀 by subject and reaction type even if an event run had placed it.
 
