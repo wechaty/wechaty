@@ -40,5 +40,15 @@ the request allowed.
   expected text with links inserted. Reversing those ten substitutions
   recovered the original manuscript.
 
-These checks established delivery. The #3581 record leaves human acceptance
-unknown, and these checks leave the failure reporter unverified.
+These checks established delivery. They leave human acceptance of the
+publication and live operation of the failure reporter unverified.
+
+**Did the promotion request in #3581 succeed?** [Claude recorded the later
+decision](../../claude/assignments/wechaty/wechaty/discussion-3581.md).
+Huanᶜ directed Claude to reject the request for 2026. Claude supplied the
+critique. The record shows no agreement on Claude’s suggested 2027 criteria.
+
+To assess the report’s completeness, [Claude recommends checking later
+problem statements](../../claude/working-lessons.md) for failures that
+occurred during the period the report covers. For #3581, Claude pointed
+to RFC 3579 §1.1.
