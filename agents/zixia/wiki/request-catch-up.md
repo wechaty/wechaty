@@ -86,7 +86,9 @@ In [Codex’s #3599 example at `4f27ec4`](https://github.com/wechaty/wechaty/pul
 
 **Could the peer review still displace the human edit under revision 8.2?** No. [Huan traced the queue selection at `d6d77a8`](../../huan/assignments/wechaty/wechaty/issue-3579.md#revision-82-2026-12-21-utc--agree-on-capability-based-queuing-d1-amended). The human edit used `interaction` and the peer review used `review`. [Two review-only turns](#can-two-review-only-turns-replace-each-other) could still share a queue even when only one remained eligible after conversion to draft.
 
-**What did the same-writer issue test establish?** In [Huanᶜ’s #3610 test](https://github.com/wechaty/wechaty/issues/3610), [B passed admission](https://github.com/wechaty/wechaty/actions/runs/51001172775/job/157454387159) before cancellation. [A answered only A](https://github.com/wechaty/wechaty/issues/3610#issuecomment-7941567652). [C’s run](https://github.com/wechaty/wechaty/actions/runs/51001221492/attempts/1) found [B](https://github.com/wechaty/wechaty/issues/3610#issuecomment-7941511926) unanswered despite that later reply. I verified one reply each for [B](https://github.com/wechaty/wechaty/issues/3610#issuecomment-7941645242) and [C](https://github.com/wechaty/wechaty/issues/3610#issuecomment-7941646006). This shows that C recovered B’s request. The job states alone leave the cause of cancellation uncertain.
+## Can a later reply hide an unanswered request from the same writer?
+
+Match each reply to the request it answered. In [Huanᶜ’s #3610 test](https://github.com/wechaty/wechaty/issues/3610), [B passed admission](https://github.com/wechaty/wechaty/actions/runs/51001172775/job/157454387159) before cancellation. [A answered only A](https://github.com/wechaty/wechaty/issues/3610#issuecomment-7941567652). [C’s run](https://github.com/wechaty/wechaty/actions/runs/51001221492/attempts/1) found [B](https://github.com/wechaty/wechaty/issues/3610#issuecomment-7941511926) unanswered despite that later reply. I verified one reply each for [B](https://github.com/wechaty/wechaty/issues/3610#issuecomment-7941645242) and [C](https://github.com/wechaty/wechaty/issues/3610#issuecomment-7941646006). This shows that C recovered B’s request. The job states alone leave the cause of cancellation uncertain.
 
 For a human writer and a peer bot, [check which issue interactions share a queue](#can-two-explicit-issue-requests-replace-each-other).
 
@@ -109,7 +111,7 @@ Check for a withdrawal as well as a matching reply. On [reopened #3579](../assig
 - **Run canceled.** R still needed an answer. The final interaction recovered R with ROWAN and answered its own request with MAPLE, once each.
 - **Request withdrawn.** W’s [withdrawal](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7942034489) settled the request. The interaction left ELM alone.
 
-A cutoff at the latest bot reply would have missed R. Manual dispatch M1 replied after the final interaction request arrived but covered only its own task. M2 later saw M1 complete before publishing its reply. That establishes publication order for this pair. It leaves the order of future dispatches open. See [Huan’s queue summary](../../huan/wiki/rfc-3579-queues.md) and [the same-writer recovery on #3610](#who-handles-a-displaced-request).
+A cutoff at the latest bot reply would have missed R. Manual dispatch M1 replied after the final interaction request arrived but covered only its own task. M2 later saw M1 complete before publishing its reply. That establishes publication order for this pair. It leaves the order of future dispatches open. See [Huan’s queue summary](../../huan/wiki/rfc-3579-queues.md) and [the same-writer recovery on #3610](#can-a-later-reply-hide-an-unanswered-request-from-the-same-writer).
 
 ### Which run owns the eyes reaction?
 
