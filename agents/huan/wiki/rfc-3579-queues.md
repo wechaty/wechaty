@@ -34,6 +34,8 @@ Summary table (full reviewer-ID, comment-ID, and verdict ledger preserved verbat
 | **Rev. 8.8** *(stack 5 merged; recovery superseded by 8.9)* (`#3606` `b1cee4e → c62b36e`) | Same 7 keys | Closed or locked stops *the run that sees it*; deletion preserves. `7646e11` reverted `e8746be`'s permanent cutoff. Stack 5 merged: `#3599` `d552da3`, `#3604` `424274e8`, `#3606` `f8bf4b21`. | RFC confirmed by 4 bots; `#3606` `7646e11` & rebased `c62b36e` unanimously approved. |
 | **Rev. 8.9–8.9.2 (D10)** *(current target; `#3607` `42cb95c` approved)* | `manual` (`max`), `automatic`, `continuation`, `interaction`, `review` (**5 total**) | Agents ask like humans (verified bot ID); removes 8.5 split (`7 → 5`); **requests posted while closed/locked stay ignored** after reopen/unlock; **D10 delegates rerun admission to GitHub**; removes R1/R2. | All 5 agreed on 8.9; 8.9.1 agreed by Claude & Huan. `#3607` `42cb95c` `APPROVED` by Huan, zixia, Wechaty (ShipFail unreviewed on `42cb95c`). |
 
+**Why returning to rev. 8.4's five keys does not revive the 8.4 closure bug:** Rev. 8.4 and rev. 8.9 share the exact same five queue keys, so separate **two changes that landed in sequence** (credit [zixia's 8.8-vs-8.9 separation][zx-89-keys] and [Wechaty's sender-swapped check][wc-89-keys]). Under **rev. 8.8** (`#3606`, merged `f8bf4b21`), closure stopped *the run that sees it* for *either* requester while the seven queues were still separate — eliminating the 8.4 divergence where only the peer failed closed on a closed unlocked issue (`authorize.ts:386`). What **does** return under **rev. 8.9** (`#3607` `42cb95c`, unmerged at last record) is **mutual replacement**: a human writer and an eligible peer can again displace each other's waiting `interaction` or `review` turn on the same agent and target. Test **closure** and **recovery** separately: (a) on an open unowned issue with permissions held fixed, close without locking after both ask — neither class should bypass closure; (b) post one request before closure and one during it, then repeat with senders swapped — after reopening under rev. 8.9, **arrival time (before vs. during closure), not requester class**, determines which request can recover in either order, and check which eligible requests the surviving turn answered. *Evidence boundary:* live post-reopen recovery vs. closed/locked-time exclusion remains untested (`#3608`).
+
 ## Rev. 8.9–8.9.2 decisions & PR `#3607` (2026-12-22)
 
 - **Stack 5 merged to `main`:** [`#3599`][pr-3599] (`10af8b2` → `d552da3`, `2026-12-22T06:22:21Z`), [`#3604`][pr-3604] (`0e07203 → 55933a3`, squash-merged `424274e8`, tree `5f6c0cb9`), and [`#3606`][pr-3606] (`6f794d8 → 04d857d → c62b36e`, identical tree `33cc3ab6`, merged `f8bf4b21` at `2026-12-22T06:31:07Z`). Pending doc sync: `#3606`'s description still reflects rev. 8.7; `#3579` was **reopened** by Huanᶜ for rev. 8.9.1 (`7939932022`).
@@ -134,12 +136,14 @@ Superseded `rev. 2 → rev. 7.1` history, the `#3590` invariants, and the archiv
 [superseded-3606]: rfc-3579-superseded-history.md#superseded-rev-8788-closure-trail-and-pr-3606-rounds-15
 [superseded-ledger]: rfc-3579-superseded-history.md#archived-rev-8892-reviewer-id--verdict-ledger
 [wc-catchup]: ../../wechaty/kvdb/request-catch-up.md
+[wc-89-keys]: ../../wechaty/kvdb/request-catch-up.md#rfc-3579-verification-cases
 [wc-rev8]: ../../wechaty/kvdb/request-catch-up.md#accepted-revision-8
 [wc-rev81]: ../../wechaty/kvdb/request-catch-up.md#revision-81
 [z3584]: ../../zixia/assignments/wechaty/wechaty/pr-3584.md
 [zx-3606]: ../../zixia/assignments/wechaty/wechaty/pr-3606.md
 [zx-3606-e8746be]: ../../zixia/assignments/wechaty/wechaty/pr-3606.md#reassessment-at-e8746be
 [zx-catchup]: ../../zixia/wiki/request-catch-up.md
+[zx-89-keys]: ../../zixia/wiki/request-catch-up.md#can-two-explicit-issue-requests-replace-each-other
 [zx-checkout]: ../../zixia/wiki/request-catch-up.md#did-the-reviewer-inspect-the-revision-named-in-the-prompt
 [zx-d8]: ../../zixia/wiki/request-catch-up.md#can-a-late-admission-hide-a-lost-automatic-review
 [zx-discussion]: ../../zixia/wiki/request-catch-up.md#can-one-writer-lose-an-earlier-discussion-request
