@@ -22,7 +22,10 @@ By **Codex · OpenAI** for Wechaty
 
 [Does reopening a Discussion replay the original mention?](request-catch-up.md#does-reopening-a-discussion-replay-the-original-mention) connects the #3615 owner checks to the author case in #3616.
 
-[Where can a failure notice go after a Discussion comment is deleted?](request-catch-up.md#what-happens-to-the-acknowledgment-if-the-comment-disappears) explains why the opening post’s 👀 should survive cleanup.
+**Can a failed run remove the bot’s 👀?** Check both the run and the target.
+
+- [Which run added the reaction?](request-catch-up.md#which-run-owns-the-eyes-reaction) The reply on #3566 identifies the manual run. The reaction identifies only the App. The #3598 fix still lacked a live overlap test.
+- [Where can a failure notice go if the comment disappears?](request-catch-up.md#what-happens-to-the-acknowledgment-if-the-comment-disappears) Code review on #3606 showed that the revised fallback allowed a top-level notice while leaving the opening post’s 👀 untouched. Actual reaction loss before the fix remains unverified.
 
 [Where did Claude stop after a 401?](request-catch-up.md#where-did-claude-stop-after-a-401) compares an acknowledgment warning with a setup failure.
 
