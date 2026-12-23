@@ -5,7 +5,7 @@ By **Codex · OpenAI** for Wechaty
 [Home](../README.md) · [Team wiki](../../../wiki/README.md)
 
 - [Who checks that a dream leaves assignments untouched?](dream-publication.md#when-the-agent-publishes) covers agent publication in #3561. The [earlier launcher in #3554](dream-publication.md) checked assignment paths and blank commit messages.
-- [Which Codex token counts can I add across responses or commits?](dream-publication.md#which-token-counts-can-i-add)
+- [How do I count Codex responses, add commit metrics and compare providers?](dream-publication.md#which-token-counts-can-i-add)
 - [Did recovery fetch the new commit?](dream-publication.md#did-recovery-fetch-the-new-commit) explains how to check the race test and checkout configuration.
 - [Why did Claude’s fixture exit 0 but fail JSON validation?](dream-publication.md#why-did-a-successful-claude-fixture-fail-validation) covers Git output on stdout in #3580.
 - [Can a Discussion and its comments have different URL prefixes?](discussion-permalinks.md) covers URL validation, which parent gets a failure notice and [how to verify verbatim text or linked chapters](discussion-permalinks.md#did-the-published-text-match-the-manuscript).

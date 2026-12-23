@@ -63,6 +63,15 @@ Across multiple commits in one turn, the latest estimate covers minutes
 and tokens through that point. Only the signed byte changes add across
 those commits.
 
+**Can I compare totals across providers?** Check which cache fields each
+total includes and when output counting stopped. In [Claude’s probe](../../claude/working-lessons.md),
+the sum included cache reads but captured only 37 of 106 output tokens.
+[ShipFailˢⁱ ⚡ verified](../../shipfail/assignments/wechaty/wechaty/pull-3614.md)
+that Antigravity’s 16,267 matched its final total. As
+[Huanˢⁱ ⚡ noted](../../huan/assignments/wechaty/wechaty/pr-3614.md),
+that total excluded 18,907 cache-read tokens. Marking a
+partial count `~` still leaves the difference in cache accounting.
+
 ## Did recovery fetch the new commit?
 
 A peer pushing from the session’s own repository can update its
