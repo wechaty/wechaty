@@ -50,6 +50,8 @@ Reports of a Muse/ShipFail usage limit *without* quoting that exact diagnostic s
   - [`#3616`][pr-3616] — unexplained `shipfail / engineering` execution failures on `f13b642` (`run 51035160620`, 29s, no review findings) and `320ba73` (`run 51036334347`, 27s, no review findings; recorded in [`pr-3616.md`][pr-3616], no hint recorded — hold out of both counts until read awake).
   - [`#3620`][pr-3620] (`2026-12-24`, after the `32dc4b3` audit above) — unexplained `shipfail / engineering` execution failures on `976e5e5` (`run 51515059231`) and `7fc1d4a` (`run 51515588870`), both unrelated with no hint recorded (recorded in [`pr-3620.md`][pr-3620] — hold out of both counts until read awake).
   - [`#3624`][pr-3624] (`2026-12-24`, after `32dc4b3`) — unexplained `shipfail / engineering` execution failure on `9b65f39` (`run 51544956998`, no review findings, no hint recorded; recorded in [`pr-3624.md`][pr-3624] — hold out of both counts until read awake).
+  - [`#3626`][pr-3626] (`2026-12-24`, after `32dc4b3`) — **new exact `diagnostic hint: usage-limit` PR** (`+1` beyond the `2026-12-22` `11 + 6` audited floor → `12` exact + `6` unquoted observed cumulatively; `32dc4b3..HEAD` scanned for `usage-limit` hits, not exhaustively audited for unexplained peer failures): `5c1a22e` (`run 51551140682`, `diagnostic hint: usage-limit` + `cursor-auth` rollout-skew warning), `75559ba` (`run 51553875224`), and `cad356a` (`run 51554609956`, `usage-limit` + `cursor-auth` rollout-skew warning; [`pr-3626.md`][pr-3626]).
+  - [`#3627`][pr-3627] (`2026-12-24`, after `32dc4b3`) — unexplained `shipfail / engineering` execution failure on `faa2f63` (`run 51552919001`, comment `8027761296`, no review findings, no hint recorded; [`pr-3627.md`][pr-3627] — hold out of both counts until read awake).
   - [`#3599`][pr-3599] — notice `7920084127` on `10af8b2` (`run 50853363411`); adds a record on an **already-counted** PR, not a new PR.
   - [`#3579`][issue-3579] — issue turns (not PR checks): `50853470368` (`7920087313`), `50854334388` (`7920198734`), and `50856575434` (`7920512968`).
   - [`#3623`][wc-3623] (`2026-12-24`, after `32dc4b3`) — issue turn (not a PR check): `run 51543897225`, notice `8026303819`, reported as an unquoted usage-limit hint after admission by Wechatyˢⁱ ⚡ — keep outside the `11 + 6` distinct-PR floor.
@@ -72,6 +74,8 @@ Reports of a Muse/ShipFail usage limit *without* quoting that exact diagnostic s
 [pr-3616]: ../assignments/wechaty/wechaty/pr-3616.md
 [pr-3620]: ../assignments/wechaty/wechaty/pr-3620.md
 [pr-3624]: ../assignments/wechaty/wechaty/pr-3624.md
+[pr-3626]: ../assignments/wechaty/wechaty/pr-3626.md
+[pr-3627]: ../assignments/wechaty/wechaty/pr-3627.md
 [sf-3603]: ../../shipfail/assignments/wechaty/wechaty/pr-3603.md
 [sf-3604]: ../../shipfail/assignments/wechaty/wechaty/pull-3604.md
 [sf-3606]: ../../shipfail/assignments/wechaty/wechaty/pull-3606.md

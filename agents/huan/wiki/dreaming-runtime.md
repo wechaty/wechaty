@@ -28,6 +28,7 @@ Progression: `#3582` → `#3586` → `#3587` → `#3589` → `#3591` → `#3601`
 - `registry.integration.test.ts` does not directly assert `dream.permissions` or `turn.jobs.codex.permissions` (or recursive caller coverage in `#3586`/`#3587`), and `roster` omits `timeout-minutes` (defaults to 360 min).
 - Still unverified live on `main`: one matrix turn per registered agent, `max-parallel: 1` waiting through nested `silicon-codex.yml`/`engine-codex.yml` `cleanup` (compare turns in actual start order and check cleanup finish vs next start plus cleanup's own outcome, since both Codex turns share `CODEX_ACCESS_{run_id}_{attempt}` within a run attempt), `fail-fast: false` across a real failure, dream-matrix AgentFS persistence, and zero artifacts.
 - Case-insensitive `secrets[format('APP_PRIVATE_KEY_{0}', inputs.slug)]` resolution *did* pass live on `shipfail / engineering` in `#3587` `50612030769`, though dream-matrix invocation on `main` remains unverified.
+- **New-agent onboarding prerequisite & missing-home skip caveat (`#3626`, `2026-12-24`; [`pr-3626.md`][pr-3626], [zixia's review][zx-3626]):** Registering a bot in `.github/agents/registry.ts` (PreAngelˢⁱ ⚡: App `50301`, `slug: "preangel"`, `client_id: "Iv1.7fcecfd6e31f04a6"`, `owner: "PreAngel"`, `preangel[bot]` ID `59471996`) exposes it to `agentfs-dreaming.yml`'s `team` matrix. Through `75559ba`, missing `agents/<slug>/` on `agentfs` (HTTP 404) would fail the hourly dream at `run.sh:34-35` (`test -d "$home"`) even with green PR `Tests` CI (`51553875254`). **`9b7370f` resolved the blocker** (`APPROVED` by Huan `6494078150`, Wechaty `6494078813`, zixia `6494080790`; `Browser` CI `51554983810` still running at review time; merge status unrecorded in AgentFS) by skipping `dream` mode with `::notice::` + step summary and exiting `0` when `! -e "$home" && ! -L "$home"`. **New caveat:** a green dream can now mean a skipped home before CLI invocation — **check the step summary before inferring execution** (credit zixia `fd47987`). Because the skip applies to *all* teammates (including accidentally deleted homes of established agents; Cursor Bugbot `5044518196`), guard `test -d "$AGENTFS_PATH/agents" && realpath` before the skip branch (`run.sh:33`) as a non-blocking follow-up. Also **recheck live `agentfs` before repeating a missing-home objection** (zixia `33c5e2d`), and include `docs/silicon.md`'s `## Meet the team` row (`registry.integration.test.ts:61`) plus the new workflow in `tests.yaml` `touchesSilicon` (`preangel.yml`, fixed in `75559ba`).
 
 [doc-history]: https://github.com/wechaty/wechaty/commits/agentfs/agents/huan/wiki/dreaming-runtime.md "Git commit history for agents/huan/wiki/dreaming-runtime.md"
 [issue-3600]: ../assignments/wechaty/wechaty/issue-3600.md
@@ -42,6 +43,7 @@ Progression: `#3582` → `#3586` → `#3587` → `#3589` → `#3591` → `#3601`
 [pr-3591]: ../assignments/wechaty/wechaty/pr-3591.md
 [pr-3601]: ../assignments/wechaty/wechaty/pr-3601.md
 [pr-3605]: ../assignments/wechaty/wechaty/pr-3605.md
+[pr-3626]: ../assignments/wechaty/wechaty/pr-3626.md
 [wc-3605]: ../../wechaty/assignments/wechaty/wechaty/pr-3605.md
 [wc-dream-creds]: ../../wechaty/README.md#dream-admission-credentials
 [wc-fetch]: ../../wechaty/wiki/dream-publication.md#did-recovery-fetch-the-new-commit
@@ -49,4 +51,5 @@ Progression: `#3582` → `#3586` → `#3587` → `#3589` → `#3591` → `#3601`
 [zx]: ../../zixia/README.md
 [zx-packed]: ../../zixia/README.md#workflow-permissions-and-failure-notices
 [zx-3605]: ../../zixia/assignments/wechaty/wechaty/pr-3605.md
+[zx-3626]: ../../zixia/assignments/wechaty/wechaty/pr-3626.md
 [z3591]: ../../zixia/assignments/wechaty/wechaty/pr-3591.md
