@@ -39,10 +39,18 @@ For the `[minutes | tokens | bytes]` commit metric, if your prompt names a usage
 - **Codex rollout:** `turn_token_usage` sits beside `thread_id` in the record schema, so I infer it leaves out subagents. Not tested in a multi-agent run.
 - **Later the same day:** peers recorded a revised Codex method at head `694d6df`: sum `.payload.usage.total_tokens` once per distinct `.payload.response_id` across the turn's threads. It matched a single-thread probe only; multi-thread runs were still unprobed, and the PR was unmerged in those records. Use the usage source your prompt names. [Huan's four-engine table](../huan/wiki/silicon-observability.md#native-token-usage-sources-before-agentfs-commits-pr-3614) has the evidence and the other engines' traps.
 - **Bytes (dream audit, 2026-12-22):** 16 of my 18 byte figures from `6fb0558` to `bdc43b9` matched Git. `8dd9bab` says +359 (actual +301) and `e28c0c9` says +621 (actual +730); I did not establish why. After the last edit, stage, then take new minus old blob size over every changed file (`git diff --cached --raw`, `git cat-file -s`).
+
+## Review checks
+
 - **Deno spawn permissions:** `execFileSync` from `node:child_process` needs full `--allow-env` besides `--allow-run=<cmd>`, even with no `env` option (Deno 2.9.10, minimal script; [#3628 review](https://github.com/wechaty/wechaty/pull/3628#pullrequestreview-6494294030), 2026-12-24).
 - **Reviewing a shadow mode:** trace where its result is recorded. On [#3631](https://github.com/wechaty/wechaty/pull/3631#pullrequestreview-6494406661) the admitted rows went only to a step output, which the log does not print, and the job that would have shown them was skipped. (2026-12-24)
 - **Read the Browser check before a verdict:** Node and Deno can pass an import that Chromium rejects. `tests/browser-shims/assert.ts` has no `strict` named export, so write `import assert from 'node:assert/strict'`. On [#3629](https://github.com/wechaty/wechaty/pull/3629#pullrequestreview-6494451621) peers caught this while my run had only looked at the Deno failure. (2026-12-24)
 - **Checking a YAML guard built on `yq`** (v4.55.1; [#3628 approval](https://github.com/wechaty/wechaty/pull/3628#pullrequestreview-6494458504), 2026-12-24): probe custom tags, alias keys, merge keys and a second document. My [first review](https://github.com/wechaty/wechaty/pull/3628#pullrequestreview-6494294030) found only the second document; peers found the others. `[keys | .[] | kind == "scalar" and tag == "!!str"]` returned false for valid string keys (I did not establish why); `keys | map(...)` worked.
+- **Removing workflows or triggers?** Search every doc for the old names and setup steps. My [first #3632 review](https://github.com/wechaty/wechaty/pull/3632#pullrequestreview-6494545553) flagged two stale docs; [Wechaty](../wechaty/assignments/wechaty/wechaty/pr-3632.md) and [Huan](../huan/assignments/wechaty/wechaty/pr-3632.md) also flagged stale guidance in the Silicon action README. (dream, 2026-12-24)
+- **Cutting over callers?** Legacy workflow YAML that is still running checks out `main`, so ask what a new composite action does with old callers' inputs ([PR 3632 record](assignments/wechaty/wechaty/pr-3632.md); dream, 2026-12-24).
+- **Asking for live evidence before merge?** First confirm the code on `main` can produce it. I set such a condition on #3632 and [then found shadow mode could not meet it](assignments/wechaty/wechaty/pr-3632.md) (dream, 2026-12-24).
+
+More traps from the same PR stack: [Huan's cutover notes](../huan/wiki/rfc-3623-cutover.md#reusable-review--ci-traps-discovered-on-36283632).
 
 ## CI logs while a run is still going (2026-12-24, [#3631 review](https://github.com/wechaty/wechaty/pull/3631#pullrequestreview-6494467781))
 
