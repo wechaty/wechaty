@@ -1,6 +1,7 @@
 /** Public authorization contracts: direct requests and current ownership are distinct grants. */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { admit } from './admit.ts'
 import { authorize, hasMention } from './authorize.ts'
 import { failureNotice } from './failure.ts'
 
@@ -1261,5 +1262,19 @@ test('one target publishes one canonical number whether addressed by event, URL 
     await authorize(f.args)
     assert.equal(f.output.mode, 'interaction', eventName)
     assert.equal(f.output.number, '1', eventName)
+  }
+})
+
+test('one PR separates automatic, explicit and owner requests before queueing', async () => {
+  const source = { body: '@zixia please review' }
+  for (const [request, mode, queue] of [
+    [ownedFork('ready_for_review'), 'review', 'automatic'],
+    [fixture('issue_comment', { source, pr: forkPR }), 'review', 'review'],
+    [ownedConversation('zixia', reporter, forkPR), 'review', 'continuation'],
+    [fixture('issue_comment', { source }), 'interaction', 'interaction'],
+  ] as const) {
+    const rows = await admit(request.args)
+    assert.deepEqual(rows.filter(row => row.slug === 'zixia').map(row =>
+      [row.number, row.mode, row.queue]), [['1', mode, queue]])
   }
 })

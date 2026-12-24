@@ -18,6 +18,10 @@ test('one admitted dispatch keeps prose out of the queue and reads it at launch'
       get: async () => ({ data: { default_branch: 'main' } }), getBranch: async () => ({ data: { commit: { sha: 'abc' } } }) },
     issues: { get: async () => ({ data: { state: 'open', html_url: 'https://github.com/wechaty/wechaty/issues/23' } }) },
   } }
+  const denied = { rest: { repos: { getCollaboratorPermissionLevel: async ({ username }) =>
+    ({ data: { permission: username === 'reader' ? 'read' : 'write' } }) } } }
+  await assert.rejects(admit({ github: denied, context, core, env: { ...env, GITHUB_TRIGGERING_ACTOR: 'reader' } }),
+    /write permission/)
   const rows = await admit({ github, context, core, env })
   assert.equal(rows.length, 1)
   assert.equal(rows[0].queue, 'manual')

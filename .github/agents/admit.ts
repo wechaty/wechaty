@@ -11,7 +11,7 @@ export async function admit({ github, context, core, env, record = undefined }) 
   const manual = eventName === 'workflow_dispatch' && !dream
   const inputs = payload.inputs ?? {}
   if (eventName.startsWith('pull_request_review') &&
-      payload.pull_request?.head.repo?.full_name !== payload.repository.full_name) return []
+      payload.pull_request?.head?.repo?.full_name !== payload.repository.full_name) return []
   const agents = manual ? team.filter(a => a.slug === inputs.agent) : team
   assert(agents.length, 'Unknown agent')
   const rows = []

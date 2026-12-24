@@ -113,12 +113,14 @@ test('each engine job keeps its own grants and the native cleanup path', () => {
   assert.equal(turn.permissions['id-token'], undefined)
   assert.equal(claude.permissions['id-token'], 'write')
   assert.deepEqual(dream.permissions, { contents: 'write' })
-  for (const job of [turn, claude, dream]) {
+  for (const job of Object.values(engine.jobs)) {
     assert.equal(job.environment, 'silicon')
     assert.equal(job.steps[0].with.ref, '${{ github.event.repository.default_branch }}')
     assert.equal(job.steps[0].with['persist-credentials'], false)
+    if (job !== renew) assert.equal(JSON.stringify(job).includes('CODEX_SUBSCRIPTION_JSON'), false)
+  }
+  for (const job of [turn, claude, dream]) {
     assert.equal(job.steps.at(-1).uses, './.github/actions/silicon')
-    assert.equal(JSON.stringify(job).includes('CODEX_SUBSCRIPTION_JSON'), false)
   }
   const launch = action.runs.steps.find(step => step.id === 'agent')
   assert.equal(launch.env.TASK, undefined)
@@ -137,5 +139,14 @@ test('registration accepts one new App and rejects ambiguous or unsupported iden
     extra.replace('{id: 1', '!custom {id: 1, id: 3'), extra.replace('id: 1', 'id: 1, id: 3'),
     extra.replace('id: 1', 'id: ' + team[0].id), extra.replace('codex', 'unknown')]) {
     assert.throws(() => readRegistry(source + invalid))
+  }
+})
+
+test('each published team row matches the registered identity', () => {
+  const lines = read('../../../docs/silicon.md').split('\n')
+  for (const entry of team) {
+    const app = identity(entry)
+    const row = lines.find(line => line.startsWith('| `' + app.slug + '` |'))
+    for (const value of [app.bot, app.name, app.role, app.memory]) assert.ok(row?.includes(value), value)
   }
 })

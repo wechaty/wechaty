@@ -11,6 +11,7 @@ runtime, runs the native agent and verifies persistence. See
 Provision the App and credentials, then add one slug to the
 [registry](../../agents/registry.yml). The Ubuntu runner supplies yq v4.
 Registration on an existing managed engine requires no workflow edits.
+
 ### Agent credentials
 
 Use [Silicon naming conventions](../../../docs/silicon.md#naming-conventions).
@@ -21,9 +22,15 @@ runners. Any admitted workflow can request every environment secret, including
 a changed workflow on a same-repository branch. Trust repository writers
 accordingly. The team uses separate jobs and passes credentials explicitly.
 
-For [Claude](../../../docs/claude-agent-permission-policy.md), allow `workflow_run`
-in the consumer and Discussion creation and comment events in the unprivileged
-relay. Allow `id-token: write` for Claude’s job. No App key is needed.
+Check the effective Actions event policy against both shipped `on:` blocks.
+[Event](../../workflows/event.yml) needs issue, Discussion, comment and
+`pull_request_target` delivery. [Agent](../../workflows/agent.yml) needs
+`workflow_run`, direct PR reviews and review comments, manual dispatch and
+reusable calls. If delivery is missing, inspect both workflows for policy
+denial or `startup_failure` before debugging agent admission.
+
+Allow `id-token: write` for [Claude engineering](../../../docs/claude-agent-permission-policy.md).
+No Claude App key is needed.
 
 ### Migrate before merging
 
@@ -66,7 +73,7 @@ A successful local inference test does not establish eligibility.
    key from the table above. Engineering tokens use the full grants of each installation.
    A new caller skips automatic review until its identity is registered on the default branch.
 2. Skip provisioning when adding an App to an existing subscription. For initial
-   setup or recovery, disable and drain **both** callers. Use a reviewed checkout on macOS with
+   setup or recovery, pause dispatch and drain all Codex turns. Use a reviewed checkout on macOS with
    Deno and gh signed into github.com. Confirm the destination and sign in through
    the browser. This creates a separate registration and pipes JSON directly to gh.
 
@@ -75,7 +82,7 @@ deno run --no-config --allow-run=gh,/usr/bin/open --allow-net=127.0.0.1,auth.ope
 gh secret list --repo wechaty/wechaty --env silicon
 ```
 
-3. Enable the configured callers in Actions. Dispatch a review or use an authorized
+3. Resume dispatch. Dispatch a review or use an authorized
    mention, including inline PR comments. Both agents automatically review eligible same-repository PRs,
    including stacked PRs, on open, reopen, ready for review and new commits.
    Each agent skips drafts and its own PRs.
