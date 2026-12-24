@@ -5,8 +5,8 @@ import { readFileSync } from 'node:fs'
 
 /** Reject duplicates in the source before JSON conversion could hide them. */
 export function readRegistry(input: string) {
-  const unique = '[.. | select(tag == "!!map") | (keys | length) == (keys | unique | length)] | all'
-  const json = execFileSync('yq', ['-o=json', 'select(' + unique + ')', '-'], {
+  const unique = '[.. | select(kind == "map") | (keys | length) == (keys | unique | length)] | all'
+  const json = execFileSync('yq', ['eval-all', '-o=json', '[.] | select(length == 1) | .[0] | select(' + unique + ')', '-'], {
     input, encoding: 'utf8', timeout: 5000,
   })
   const entries = JSON.parse(json)
@@ -29,7 +29,8 @@ export function readRegistry(input: string) {
 
 export const team = readRegistry(readFileSync(new URL('./registry.yml', import.meta.url), 'utf8'))
 export const registry = team.filter(app => app.engine !== 'claude')
-export const claude = team.find(app => app.engine === 'claude')!
+export const claude = team.find(app => app.engine === 'claude')
+assert(claude, 'Missing Claude App for the existing Claude caller')
 type Agent = typeof team[number]
 
 export function identity(agent: Agent) {
