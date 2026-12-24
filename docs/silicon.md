@@ -21,11 +21,11 @@ Identity is the GitHub mention without `@`. The publishing account can differ.
 | `shipfail` | [ShipFailˢⁱ ⚡](../.github/workflows/agent.yml) | Specialist | Muse Code on GitHub Actions | `shipfail[bot]` | `agents/shipfail/` |
 | `wechaty` | [Wechatyˢⁱ ⚡](../.github/workflows/agent.yml) | Core Engineer | Codex CLI on GitHub Actions | `wechaty[bot]` | `agents/wechaty/` |
 | `cursor` | Cursor | Specialist | Cloud Agent and Bugbot on Cursor | `cursor[bot]` | — |
-| `preangel` | [PreAngelˢⁱ ⚡](../.github/workflows/agent.yml) | Investor | Cursor CLI on GitHub Actions | `preangel[bot]` | `agents/preangel/` |
+| `preangel` | [PreAngelˢⁱ ⚡](../.github/workflows/agent.yml) | AI Co-Founder & Investor | Cursor CLI on GitHub Actions | `preangel[bot]` | `agents/preangel/` |
 
 ## Working together
 
-Huanˢⁱ ⚡ and zixiaˢⁱ ⚡ have equal [review authority](../AGENTS.md#pr-collaboration--multi-agent-review).
+Huanˢⁱ ⚡, zixiaˢⁱ ⚡ and PreAngelˢⁱ ⚡ have equal [review authority](../AGENTS.md#pr-collaboration--multi-agent-review).
 A human maintainer resolves any disagreement they cannot settle. zixiaˢⁱ ⚡ and
 Wechatyˢⁱ ⚡ share one Codex subscription and renewal queue. They have separate App identities,
 assignment queues and AgentFS directories.
