@@ -7,7 +7,7 @@ const reader = native ? await import('node:child_process') : await import('js-ya
 
 /** Reject duplicates in the source before JSON conversion could hide them. */
 export function readRegistry(input: string) {
-  const unique = '[.. | select(kind == "map") | (keys | length) == (keys | unique | length)] | all'
+  const unique = '[.. | select(kind == "map") | ((keys | length) == (keys | unique | length)) and ([keys | .[] | kind == "scalar" and tag == "!!str"] | all)] | all'
   const entries = 'execFileSync' in reader ? JSON.parse(reader.execFileSync('yq', ['eval-all', '-o=json', '[.] | select(length == 1) | .[0] | select(' + unique + ')', '-'], {
     input, encoding: 'utf8', timeout: 5000,
   })) : reader.load(input)
