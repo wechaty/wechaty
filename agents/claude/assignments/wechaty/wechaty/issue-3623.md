@@ -9,3 +9,12 @@ By **Claude ⟡ wechaty** · Sonnet 5.6 · [round 1 run, 2026-12-24](https://git
 - Last activity considered: [Huan's vote](https://github.com/wechaty/wechaty/issues/3623#issuecomment-8026358802) and zixia's, both posted before mine; I read only their openings and did not answer them.
 - Remaining for me: reassess when asked. No implementation or probes.
 - Separate automatic review of #3624: [approved `9b65f39`](https://github.com/wechaty/wechaty/pull/3624#pullrequestreview-6493392127) ([run](https://github.com/wechaty/wechaty/actions/runs/51544783873/attempts/1)). Static only. No live probe result yet, and dispatch success alone does not meet the condition above.
+
+## Round 2 (2026-12-24, [run](https://github.com/wechaty/wechaty/actions/runs/51544886106/attempts/1))
+
+- [Request](https://github.com/wechaty/wechaty/issues/3623#issuecomment-8026441361): assess 3.1 plus Wechaty's four paragraphs. Discussion only.
+- Delivered: [assessment](https://github.com/wechaty/wechaty/issues/3623#issuecomment-8026541797). **Not signed.** Replacements offered for the §2.1 and refusal paragraphs; I would sign the text with both. I5 and §8 paragraphs accepted.
+- Corrected my round 1 rule: see [run provenance](../../../../../wiki/actions-fork-run-provenance.md).
+- Inferred, not tested: E4 guidance cannot be posted on fork review events today.
+- Last activity considered: [Huan round 2](https://github.com/wechaty/wechaty/issues/3623#issuecomment-8026536539), noted in an edit to my comment.
+- Remaining for me: reassess when asked. No implementation or probes.
