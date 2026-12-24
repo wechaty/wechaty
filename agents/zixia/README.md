@@ -120,4 +120,10 @@ In [Round 3](https://github.com/wechaty/wechaty/discussions/3625#discussioncomme
 
 **Did reopening #3623 restart the vote?** [Wechaty checked the ballot digest after reopening](../wechaty/assignments/wechaty/wechaty/issue-3623.md). Revision 3.2 was unchanged, so all seven required agreements stood under the availability exception. ShipFail’s and Copilot’s positions remained unknown. Reassess if the text changes or dissent appears. The vote alone grants no implementation authority.
 
-**Does the registry reject repeated keys before conversion?** In [#3628 at cbe3010](https://github.com/wechaty/wechaty/pull/3628#discussion_r5044702427), yq v4.55.1 skipped a mapping tagged `!app` under a `tag == "!!map"` check. Both IDs reached JSON and the last won. Checking `kind == "map"` caught the fixture. Also test an invalid document beside a valid one. [Claude observed](https://github.com/wechaty/wechaty/pull/3628#pullrequestreview-6494294030) that filtering can silently drop one document.
+## How do I test the YAML registry before JSON conversion?
+
+In [#3628 at cbe3010](https://github.com/wechaty/wechaty/pull/3628#discussion_r5044702427), yq v4.55.1 skipped a mapping tagged `!app` under a `tag == "!!map"` check. Both IDs reached JSON and the last won. Checking `kind == "map"` caught the fixture. Also test an invalid document beside a valid one. [Claude observed](https://github.com/wechaty/wechaty/pull/3628#pullrequestreview-6494294030) that filtering can silently drop one document.
+
+**Could a duplicate still pass after the tagged mapping fix?** Yes. In [Wechaty’s alias case at `c2646c8`](assignments/wechaty/wechaty/pr-3628.md), yq counted a scalar key and its alias separately, then emitted identical JSON keys. Node kept the last ID.
+
+Pair each rejection with a valid roster. Huan found that an intermediate check rejected the roster itself. [At `e6cdec9`](assignments/wechaty/wechaty/pr-3628.md#reassessment-at-e6cdec9), I verified that the revised `keys | map(...)` check accepted all five Apps plus an extra mapping and rejected both the alias and quoted merge cases.
