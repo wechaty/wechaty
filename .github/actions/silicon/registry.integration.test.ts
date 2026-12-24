@@ -1,7 +1,7 @@
 /** Check the shipped workflow, composite defaults and team table against the offline registry. */
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { resolve } from 'node:path'
 import { constants, runInNewContext } from 'node:vm'
@@ -91,6 +91,19 @@ function assertAdmission(gate, launcher, slug) {
   assert.equal(queue['cancel-in-progress'], false)
 }
 
+/** Exercise the exact shell and jq used by the unprivileged producer. */
+function relayRecord(record: { run: string }, name: string, event: object) {
+  const dir = mkdtempSync(resolve(tmpdir(), 'relay-'))
+  try {
+    writeFileSync(resolve(dir, 'event.json'), JSON.stringify(event))
+    execFileSync('bash', ['-c', record.run], { env: { PATH: process.env.PATH, GITHUB_EVENT_NAME: name,
+      GITHUB_EVENT_PATH: resolve(dir, 'event.json'), RUNNER_TEMP: dir } })
+    return JSON.parse(readFileSync(resolve(dir, 'relay-source.json'), 'utf8'))
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+}
+
 test('only the matching owner can resume a fork in its requested queue', () => {
   for (const { slug } of registry) {
     const workflow = load(read('../../workflows/' + slug + '.yml'))
@@ -104,10 +117,16 @@ test('only the matching owner can resume a fork in its requested queue', () => {
   }
   const fork = load(read('../../workflows/relay-claude-fork.yml'))
   assert.deepEqual(fork.on.pull_request_target.types, ['synchronize', 'ready_for_review'])
+  assert.equal(fork['run-name'], 'fork-${{ github.event.pull_request.number }}-${{ github.event.pull_request.head.sha }}')
   assert.deepEqual(fork.permissions, {})
   assert.ok(fork.jobs.relay.if.includes("contains(github.event.pull_request.labels.*.name, 'silicon:claude')"))
   assert.deepEqual(fork.jobs.relay.steps.map(s => s.uses), [undefined, 'actions/upload-artifact@v6'])
   assert.equal(fork.jobs.relay.steps[1].with.name, 'relay-source')
+  const pr = { number: 1, state: 'open', locked: false, draft: false, labels: [{ id: 1, name: 'silicon:claude' }],
+    head: { sha: 'abc', repo: { full_name: 'fork/repo' } }, base: { ref: 'main', repo: { full_name: 'owner/repo' } } }
+  const event = { action: 'synchronize', pull_request: { ...pr, body: 'untrusted' } }
+  assert.deepEqual(relayRecord(fork.jobs.relay.steps[0], 'pull_request_target', event),
+    { action: event.action, pull_request: pr })
   assert.ok(action.runs.steps.find(step => step.id === 'ack').if.includes("github.event_name == 'pull_request_target'"))
   for (const job of [codex.jobs.admit, codex.jobs.renew, codex.jobs.execute]) {
     const checkouts = job.steps.filter(step => step.uses?.startsWith('actions/checkout@'))
@@ -315,13 +334,7 @@ test('Claude receives Discussion source IDs only through the unprivileged relay'
   assert.match(record.run, /"\$GITHUB_EVENT_PATH"/)
   // #3612: run the record step itself. A reopening must be recorded as one, or the fallback for
   // records without an action would replay the original post as a new request.
-  const dir = mkdtempSync(resolve(tmpdir(), 'relay-'))
-  const recordOf = (name: string, event: object) => {
-    writeFileSync(resolve(dir, 'event.json'), JSON.stringify(event))
-    execFileSync('bash', ['-c', record.run], { env: { PATH: process.env.PATH, GITHUB_EVENT_NAME: name,
-      GITHUB_EVENT_PATH: resolve(dir, 'event.json'), RUNNER_TEMP: dir } })
-    return JSON.parse(readFileSync(resolve(dir, 'relay-source.json'), 'utf8'))
-  }
+  const recordOf = (name: string, event: object) => relayRecord(record, name, event)
   const discussion = { node_id: 'D', number: 7, state: 'open', locked: false, body: '@claude old request' }
   assert.deepEqual(recordOf('discussion', { action: 'reopened', discussion }), { node_id: 'D', body: '@claude old request',
     action: 'reopened', discussion_id: 'D', discussion_number: 7, state: 'open', locked: false })
@@ -347,7 +360,7 @@ test('Claude receives Discussion source IDs only through the unprivileged relay'
     assert.ok(provider.jobs.admit.if.includes("github.event.workflow_run.path == '.github/workflows/" + file + ".yml'"))
   }
   assert.equal(steps.at(-1).uses, './.github/actions/silicon')
-  assert.equal(action.runs.steps.find(step => step.id === 'ack').env.DISCUSSION_ROUTE, '${{ steps.context.outputs.discussion_route }}')
+  assert.equal(action.runs.steps.find(step => step.id === 'ack').env.SOURCE_ROUTE, '${{ steps.context.outputs.discussion_route || steps.context.outputs.fork_route }}')
 })
 
 test('every Silicon caller supplies an explicit identity without a fallback teammate', () => {
@@ -509,16 +522,16 @@ test('manual Discussion acknowledgment and failures stay on the authorized threa
   const notice = codex.jobs.notify.steps.find(step => step.id === 'notice')
   // RFC 3579 I6: a manual dispatch has no reaction target, so its failure can never clear an event run's 👀.
   assert.match(ack.if, /owned_discussion != 'true' && github.event_name != 'workflow_dispatch' && \(steps.context.outputs.discussion_route/)
-  assert.equal(ack.env.DISCUSSION_ROUTE, '${{ steps.context.outputs.discussion_route }}')
-  assert.equal(failure.env.DISCUSSION_ROUTE, ack.env.DISCUSSION_ROUTE)
-  assert.equal(codex.jobs.admit.outputs.discussion_route, ack.env.DISCUSSION_ROUTE)
+  assert.equal(ack.env.SOURCE_ROUTE, '${{ steps.context.outputs.discussion_route || steps.context.outputs.fork_route }}')
+  assert.equal(failure.env.SOURCE_ROUTE, ack.env.SOURCE_ROUTE)
+  assert.equal(codex.jobs.admit.outputs.discussion_route, '${{ steps.context.outputs.discussion_route }}')
   assert.equal(notice.env.DISCUSSION_ROUTE, '${{ needs.admit.outputs.discussion_route }}')
   const context = { eventName: 'workflow_dispatch', repo: { owner: 'org', repo: 'repo' },
     runId: 1, payload: { repository: { default_branch: 'main' } } }
   const env = { ACTION_PATH: resolve('.github/actions/silicon'), APP_SLUG: 'zixia', AGENT_NAME: 'Zixia',
     GITHUB_REPOSITORY: 'org/repo', GITHUB_RUN_ATTEMPT: '1', FAILURE_STAGE: 'execution', EYES: 'DC_source',
     TARGET_URL: 'https://github.com/org/repo/discussions/42',
-    DISCUSSION_ROUTE: JSON.stringify({ eventName: 'discussion_comment', payload: {
+    SOURCE_ROUTE: JSON.stringify({ eventName: 'discussion_comment', payload: {
       discussion: { number: 42, node_id: 'D_target' }, comment: { node_id: 'DC_source' },
     } }) }
   const events = []
@@ -541,8 +554,8 @@ test('manual Discussion acknowledgment and failures stay on the authorized threa
     const run = (env) => runInNewContext('(async () => {\n' + step.with.script + '\n})()', {
       github, context, Buffer, core: { setOutput() {} }, process: { env },
     }, { importModuleDynamically: constants.USE_MAIN_CONTEXT_DEFAULT_LOADER })
-    await run(env)
-    if (step !== ack) await assert.rejects(run({ ...env, DISCUSSION_ROUTE: '' }), /Invalid failure target/)
+    await run(step === notice ? { ...env, DISCUSSION_ROUTE: env.SOURCE_ROUTE } : env)
+    if (step !== ack) await assert.rejects(run({ ...env, SOURCE_ROUTE: '', DISCUSSION_ROUTE: '' }), /Invalid failure target/)
   }
   const reply = ['reply', 'D_target', 'DC_parent']
   assert.deepEqual(events, [['eyes', 'DC_source'], reply, ['remove', 'DC_source'], reply])

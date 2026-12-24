@@ -1,7 +1,7 @@
 # Direct Claude OIDC exchange failed for pull_request_target (#3613).
 # Record only routing facts. Never checkout or run fork code.
 name: Claude fork relay
-run-name: fork-${{ github.event.pull_request.number }}
+run-name: fork-${{ github.event.pull_request.number }}-${{ github.event.pull_request.head.sha }}
 on:
   pull_request_target:
     types: [synchronize, ready_for_review]

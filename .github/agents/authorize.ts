@@ -155,11 +155,11 @@ async function normalizeForkRelay({ github, context, core, env }) {
   let record
   try { record = JSON.parse(env.RELAY_SOURCE ?? '') } catch { return }
   const pr = record?.pull_request
-  if (!Number.isSafeInteger(pr?.number) || pr.number < 1 || run.display_title !== 'fork-' + pr.number ||
-      !run.head_sha || run.head_sha !== pr.head?.sha || !run.head_repository?.full_name ||
+  if (!Number.isSafeInteger(pr?.number) || pr.number < 1 || !pr.head?.sha ||
+      run.display_title !== 'fork-' + pr.number + '-' + pr.head.sha || !run.head_repository?.full_name ||
       run.head_repository.full_name !== pr.head?.repo?.full_name) return
   const payload = { action: record.action, pull_request: pr }
-  return authorize({ github, core, env, context: { ...context, eventName: 'pull_request_target', payload } })
+  return authorize({ github, core, env, context: { repo: context.repo, eventName: 'pull_request_target', relay: true, payload } })
 }
 
 /** v1 supports workflow_run. RFC 3579 I1 (rev. 8.6): every agent acts on a request as it was when the
@@ -270,6 +270,9 @@ async function authorizeOwnership({ github, context, core, env }) {
   if (pr.head.sha !== event.head.sha) core.notice('Reviewing the live head because the event head is stale.')
 
   const task = 'Resume your owned fork review. Reconcile AgentFS (including any previous owner’s handoff) and GitHub with the original assignment, prior findings and current revision. Check existing verdicts on this head and avoid repeating completed work. Verify ownership before publishing.'
+  if (context.relay) core.setOutput('fork_route', JSON.stringify({
+    eventName: 'pull_request_target', payload: { pull_request: { number } },
+  }))
   publish(core, { number, sha: pr.head.sha, base: pr.base.sha, task, mode: 'review', target_url: pr.html_url, request_url: '' })
 }
 

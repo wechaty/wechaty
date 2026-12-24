@@ -643,8 +643,12 @@ test('Claude binds the fork relay to the event and rechecks live ownership (#361
     const f = ownedFork('synchronize', 'claude')
     const { context, env } = f.args
     const run = { event: 'pull_request_target', conclusion: 'success', run_attempt: 1,
-      path: '.github/workflows/relay-claude-fork.yml', display_title: 'fork-1',
-      head_sha: 'external', head_repository: { full_name: 'fork/repo' } }
+      path: '.github/workflows/relay-claude-fork.yml', display_title: 'fork-1-external',
+      head_sha: 'base', head_repository: { full_name: 'fork/repo' } }
+    // Octokit exposes repo through a getter. Spreading context loses it.
+    const repo = context.repo
+    delete context.repo
+    Object.setPrototypeOf(context, { get repo() { return repo } })
     env.RELAY_SOURCE = JSON.stringify(context.payload)
     context.eventName = 'workflow_run'
     context.ref = 'refs/heads/main'
@@ -656,11 +660,12 @@ test('Claude binds the fork relay to the event and rechecks live ownership (#361
   await authorize(f.args)
   assert.equal(f.output.mode, 'review')
   assert.equal(f.output.sha, 'newer')
+  assert.deepEqual(JSON.parse(f.output.fork_route), { eventName: 'pull_request_target', payload: { pull_request: { number: 1 } } })
   for (const change of [
     g => { g.run.event = 'pull_request' },
     g => { g.run.path = '.github/workflows/claude-discussion.yml' },
-    g => { g.run.display_title = 'fork-2' },
-    g => { g.run.head_sha = 'other' },
+    g => { g.run.display_title = 'fork-2-external' },
+    g => { g.run.display_title = 'fork-1-other' },
     g => { g.run.head_repository.full_name = 'other/repo' },
     g => { g.run.run_attempt = 2 },
     g => { g.pr.labels = [] },
