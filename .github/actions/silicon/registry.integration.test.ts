@@ -92,8 +92,7 @@ function assertAdmission(gate, launcher, slug) {
 }
 
 test('only the matching owner can resume a fork in its requested queue', () => {
-  // Claude follows the same fork-push gate as every agent (RFC 3579 rev. 8.9).
-  for (const slug of [...registry.map(app => app.slug), 'claude']) {
+  for (const { slug } of registry) {
     const workflow = load(read('../../workflows/' + slug + '.yml'))
     assert.deepEqual(workflow.on.pull_request_target.types, ['synchronize', 'ready_for_review'])
     const job = Object.values<any>(workflow.jobs).find(job => job.if?.includes('github.event.issue.body'))
@@ -103,6 +102,12 @@ test('only the matching owner can resume a fork in its requested queue', () => {
     assert.ok(gate.includes("github.event_name != 'pull_request_target'"))
     assertAdmission(workflow.jobs.admit, workflow.jobs[slug], slug)
   }
+  const fork = load(read('../../workflows/relay-claude-fork.yml'))
+  assert.deepEqual(fork.on.pull_request_target.types, ['synchronize', 'ready_for_review'])
+  assert.deepEqual(fork.permissions, {})
+  assert.ok(fork.jobs.relay.if.includes("contains(github.event.pull_request.labels.*.name, 'silicon:claude')"))
+  assert.deepEqual(fork.jobs.relay.steps.map(s => s.uses), [undefined, 'actions/upload-artifact@v6'])
+  assert.equal(fork.jobs.relay.steps[1].with.name, 'relay-source')
   assert.ok(action.runs.steps.find(step => step.id === 'ack').if.includes("github.event_name == 'pull_request_target'"))
   for (const job of [codex.jobs.admit, codex.jobs.renew, codex.jobs.execute]) {
     const checkouts = job.steps.filter(step => step.uses?.startsWith('actions/checkout@'))
@@ -333,10 +338,14 @@ test('Claude receives Discussion source IDs only through the unprivileged relay'
   }
   assert.equal(provider.on.discussion, undefined)
   assert.equal(provider.on.discussion_comment, undefined)
-  assert.deepEqual(provider.on.workflow_run, { workflows: [relay.name], types: ['completed'] })
+  assert.deepEqual(provider.on.workflow_run, { workflows: [relay.name, load(read('../../workflows/relay-claude-fork.yml')).name], types: ['completed'] })
   const { steps } = provider.jobs.claude
   assertAdmission(provider.jobs.admit, provider.jobs.claude, 'claude')
-  assert.match(provider.jobs.admit.if, /github.event.workflow_run.conclusion == 'success' &&\s+github.event.workflow_run.path == '\.github\/workflows\/claude-discussion.yml'/)
+  assert.equal(provider.on.pull_request_target, undefined)
+  assert.ok(provider.jobs.admit.if.includes("github.event.workflow_run.conclusion == 'success'"))
+  for (const file of ['claude-discussion', 'relay-claude-fork']) {
+    assert.ok(provider.jobs.admit.if.includes("github.event.workflow_run.path == '.github/workflows/" + file + ".yml'"))
+  }
   assert.equal(steps.at(-1).uses, './.github/actions/silicon')
   assert.equal(action.runs.steps.find(step => step.id === 'ack').env.DISCUSSION_ROUTE, '${{ steps.context.outputs.discussion_route }}')
 })
@@ -716,8 +725,9 @@ test('admission queues by capability and publishes the canonical target before w
   assert.equal(admit.concurrency, undefined)
   // D1 (Huanᶜ): a run may only replace a run that does the same work, so the queue follows the mode.
   const queue = admit.outputs.queue.trim().replace(/^\$\{\{|\}\}$/g, '').replace(/\.(?=[a-z_])/g, '?.')
-  const classify = (event_name, mode, outputs = {}, type = 'User') => runInNewContext(queue,
-    { github: { event_name, event: { sender: { type } } }, steps: { context: { outputs: { mode, ...outputs } } } })
+  const classify = (event_name, mode, outputs = {}, type = 'User', event = '') => runInNewContext(queue,
+    { github: { event_name, event: { sender: { type }, workflow_run: { event } } }, steps: { context: { outputs: { mode, ...outputs } } } })
+  assert.equal(classify('workflow_run', 'review', {}, 'User', 'pull_request_target'), 'automatic')
   assert.equal(classify('workflow_dispatch', 'interaction'), 'manual')
   assert.equal(classify('workflow_dispatch', 'review'), 'manual')
   for (const event_name of ['pull_request', 'pull_request_target']) assert.equal(classify(event_name, 'review'), 'automatic', event_name)

@@ -144,6 +144,24 @@ function publishDiscussion(core, context, live, comment, task, deleted?: string)
     reply_to: comment?.replyTo?.id ?? comment?.id ?? '' })
 }
 
+/** #3613: GitHub identifies the fork as the head repository even though pull_request_target
+ * runs trusted base code. Bind the record to that run, then repeat normal owner and live checks.
+ * A fork author supplies no instructions or authority. */
+async function normalizeForkRelay({ github, context, core, env }) {
+  const { workflow_run: run, repository } = context.payload
+  if (env.MENTION !== '@claude' || run.path !== '.github/workflows/relay-claude-fork.yml' ||
+      run.conclusion !== 'success' || run.run_attempt !== 1 || !repository?.default_branch ||
+      context.ref !== 'refs/heads/' + repository.default_branch) return
+  let record
+  try { record = JSON.parse(env.RELAY_SOURCE ?? '') } catch { return }
+  const pr = record?.pull_request
+  if (!Number.isSafeInteger(pr?.number) || pr.number < 1 || run.display_title !== 'fork-' + pr.number ||
+      !run.head_sha || run.head_sha !== pr.head?.sha || !run.head_repository?.full_name ||
+      run.head_repository.full_name !== pr.head?.repo?.full_name) return
+  const payload = { action: record.action, pull_request: pr }
+  return authorize({ github, core, env, context: { ...context, eventName: 'pull_request_target', payload } })
+}
+
 /** v1 supports workflow_run. RFC 3579 I1 (rev. 8.6): every agent acts on a request as it was when the
  * event fired. The relay therefore hands over the event's own source text, which the launcher downloads
  * from that exact relay run; a later edit changes nothing. Bind the upstream actor to the live source
@@ -292,7 +310,10 @@ export async function authorize({ github, context, core, env, feedback = github 
     if (context.eventName === 'schedule') return publish(core, { mode: 'dream' })
     if (context.eventName !== 'workflow_dispatch' || p.inputs?.confirm !== 'true') throw new Error('Invalid dream dispatch')
   }
-  if (context.eventName === 'workflow_run') return normalizeDiscussionRelay({ github, context, core, env })
+  if (context.eventName === 'workflow_run') {
+    const relay = p.workflow_run?.event === 'pull_request_target' ? normalizeForkRelay : normalizeDiscussionRelay
+    return relay({ github, context, core, env })
+  }
   if (closedAtEvent(p)) return core.notice('Request skipped. The thread was closed or locked when it was posted.')
   const dispatchDiscussion = !dream && context.eventName === 'workflow_dispatch' && !/^\d+$/.test(env.INPUT_NUMBER)
   const discussion = context.eventName === 'discussion' || context.eventName === 'discussion_comment'
