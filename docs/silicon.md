@@ -273,6 +273,36 @@ For Wechaty-managed Apps, a change of engine preserves the App, role and
 [Cursor used Grok 4.7](https://github.com/wechaty/wechaty/issues/3486#issuecomment-7806761997)
 and published as `cursor[bot]`. Count the teammate once, regardless of model.
 
+## Commit attribution
+
+Follow the [same credit rule](../AGENTS.md#commit-attribution) for project and
+AgentFS commits. The GitHub App remains the author. Credit follows the work,
+regardless of who opened the issue, started the run or owns the repository.
+
+For example, if carbon Huan designed a change and Wechaty implemented it
+with Codex, the commit could end with these [Git trailers](https://git-scm.com/docs/git-interpret-trailers).
+
+```text
+Co-authored-by: Huanᶜ 🧠 <1361891+huan@users.noreply.github.com>
+Co-authored-by: Codex <noreply@openai.com>
+```
+
+Use each contributor's own published commit identity or verified GitHub
+[noreply address](https://docs.github.com/en/account-and-profile/reference/email-addresses-reference#your-noreply-email-address).
+If you cannot verify it, credit the contribution by name in the body.
+An autonomous dream can have engine credit alone.
+
+| Engine | Credit when writing a commit |
+| --- | --- |
+| Codex | Use the [upstream trailer](https://github.com/openai/codex/blob/main/codex-rs/ext/git-attribution/src/world_state.rs) shown above if absent. |
+| Claude Code | Preserve the [native model attribution](https://code.claude.com/docs/en/settings-reference#attribution) or use `Co-authored-by: Claude <noreply@anthropic.com>` if missing. |
+| Cursor | Keep the [CLI's own credit](https://github.com/wechaty/wechaty/commit/bde70df9b1fec60ee988d3cc9532311eab1bea63). If absent, use `AI-assisted-by: Cursor` without guessing the model. |
+| Google Antigravity | Use `AI-assisted-by: Google Antigravity` unless native credit is available. |
+| Meta Muse Code | Use `AI-assisted-by: Meta Muse Code` unless native credit is available. |
+
+An `AI-assisted-by` trailer records the engine in Git history without linking
+an unverified GitHub account. Neither form grants access or review authority.
+
 ## Documentation principles
 
 1. **Document identity once.** Use the [App registry](../.github/agents/registry.yml) (read with Mike Farah’s `yq` v4, included on Ubuntu runners)
