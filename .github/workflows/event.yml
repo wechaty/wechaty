@@ -1,0 +1,35 @@
+# By Codex · OpenAI for Huanᶜ 🧠
+# RFC 3623. Only default-branch producers. Never check out a PR or execute event text.
+name: Silicon event
+on:
+  issues:
+    types: [opened, reopened]
+  issue_comment:
+    types: [created]
+  discussion:
+    types: [created, reopened]
+  discussion_comment:
+    types: [created]
+  pull_request_target:
+    types: [opened, reopened, ready_for_review, synchronize]
+permissions: {}
+jobs:
+  record:
+    # Only attempt one supplies a source. Recover a failed delivery from the conversation or dispatch.
+    if: github.run_attempt == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Bind the original request to this run
+        run: |
+          jq '{
+            run: env.GITHUB_RUN_ID, event: env.GITHUB_EVENT_NAME,
+            payload: {action, sender, issue, comment, discussion, pull_request,
+              repository: (.repository | {id, full_name, default_branch, html_url})}
+          }' "$GITHUB_EVENT_PATH" > "$RUNNER_TEMP/event.json"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: silicon-event
+          path: ${{ runner.temp }}/event.json
+          retention-days: 30
+          if-no-files-found: error
