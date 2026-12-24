@@ -18,7 +18,7 @@ const failures = {
   quota: ['HTTP 429 private-response', 'usage-limit', 1],
 }
 
-for (const scenario of ['success', 'shared', 'too-short', 'invalid', 'api-key', 'expired', 'wrong-run', 'wrong-attempt', ...Object.keys(failures)]) {
+for (const scenario of ['success', 'shared', 'short', 'too-short', 'invalid', 'api-key', 'expired', 'wrong-run', 'wrong-attempt', ...Object.keys(failures)]) {
   const failure = failures[scenario]
   test('Codex subscription launcher: ' + scenario, { skip: process.platform === 'win32' }, () => {
     const root = mkdtempSync(join(tmpdir(), 'codex-test-'))
@@ -57,12 +57,13 @@ for (const scenario of ['success', 'shared', 'too-short', 'invalid', 'api-key', 
           if [[ "${Boolean(failure)}" = true ]]; then echo "${failure?.[0]}" >&2; exit ${failure?.[2]}; fi`,
       }
       for (const [name, body] of Object.entries(commands)) writeFileSync(join(root, name), '#!/bin/bash\n' + body, { mode: 0o700 })
-      const shared = scenario === 'shared' || scenario === 'too-short'
+      const shared = ['shared', 'short', 'too-short'].includes(scenario)
       if (shared) writeFileSync(join(temp, 'silicon-task'), '界'.repeat(45000) + 'inspect $(false)')
       const auth = scenario === 'invalid' ? '{invalid' : scenario === 'api-key'
         ? JSON.stringify({ auth_mode: 'apikey', OPENAI_API_KEY: 'sk-private' }) : JSON.stringify({ ...login,
           ...shared && { run: undefined, attempt: undefined },
-          ...scenario === 'too-short' && { expires: Date.now() + 120000 },
+          ...scenario === 'short' && { expires: Date.now() + 120000 },
+          ...scenario === 'too-short' && { expires: Date.now() + 45000 },
           ...scenario === 'expired' && { expires: 1 },
           ...scenario === 'wrong-run' && { run: '43' },
           ...scenario === 'wrong-attempt' && { attempt: '2' },
@@ -83,7 +84,7 @@ for (const scenario of ['success', 'shared', 'too-short', 'invalid', 'api-key', 
       const output = result.stdout + result.stderr
       assert.doesNotMatch(output, /fixture-bearer|rt-private|sk-private|private-response|private-diagnostics|private-thread|fake-installation/)
       assert.deepEqual(readdirSync(temp), [])
-      if (!failure && scenario !== 'success' && scenario !== 'shared') {
+      if (!failure && !['success', 'shared', 'short'].includes(scenario)) {
         assert.equal(result.status, 1)
         assert.match(output, /Invalid or expired/)
         return
@@ -94,6 +95,12 @@ for (const scenario of ['success', 'shared', 'too-short', 'invalid', 'api-key', 
       const args = readFileSync(join(root, 'args'), 'utf8')
       assert.match(args, /^exec --dangerously-bypass-approvals-and-sandbox --json --color never -$/m)
       const prompt = readFileSync(join(root, 'prompt'), 'utf8')
+      const timing = result.stdout.match(/(\d+)s token lifetime remaining, (\d+)s execution budget/)
+      assert.ok(timing)
+      const budget = Number(timing[2])
+      assert.equal(budget, scenario === 'short' ? Number(timing[1]) - 30 : 2400)
+      assert.ok(prompt.includes(`Execution budget: ${budget}s from launch.`))
+      assert.match(prompt, /Finish and publish before .* UTC\./)
       assert.match(prompt, /Identity: Wechatyˢⁱ ⚡/)
       assert.doesNotMatch(prompt, /Discussion replyToId:/)
       assert.match(prompt, /Role: Core Engineer/)

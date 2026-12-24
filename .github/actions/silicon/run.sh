@@ -222,12 +222,12 @@ case "${ENGINE:-antigravity}" in
     if ! payload="$(printf '%s' "${CODEX_ACCESS_JSON:-}" | jq -ser \
       --arg admitted "${ADMITTED:-false}" --arg run "${GITHUB_RUN_ID:?}" --arg attempt "${GITHUB_RUN_ATTEMPT:?}" '
       select(length == 1) | .[0] | select(if $admitted == "true" then
-        (.run == null and .attempt == null and .expires > (now + 2430) * 1000)
+        .run == null and .attempt == null
         else .run == $run and .attempt == $attempt end)
       | select(.expires | type == "number" and . > (now + 60) * 1000 and . < 1e14)
       | select(.access | type == "string" and test("^[A-Za-z0-9._~+/=-]+$") and (test("[[:space:]]") | not))
       | "\(.expires | floor) \(.access)"' 2>/dev/null)"; then
-      echo '::error::Invalid or expired Codex bearer, or under 40m30s for shared access (queue delay or provider refresh floor)' >&2
+      echo '::error::Invalid or expired Codex bearer, or at most 60s remaining' >&2
       exit 1
     fi
     unset CODEX_ACCESS_JSON
@@ -313,13 +313,17 @@ TOML
     export CODEX_SUBSCRIPTION_ACCESS_TOKEN
     rc=0
     SECONDS=0
-    duration=$((expires / 1000 - $(date +%s) - 30))
-    if [[ ${ADMITTED:-} == true ]] && (( duration < 2400 )); then
-      echo '::error::Insufficient Codex lifetime after setup. Renew before starting.' >&2
+    now=$(date +%s)
+    remaining=$((expires / 1000 - now))
+    duration=$((remaining - 30))
+    if (( duration < 30 )); then
+      echo "::error::Codex has only ${remaining}s remaining after setup. Need 30s to run and 30s to shut down." >&2
       exit 1
     fi
-    if (( duration < 30 )); then echo '::error::Codex bearer expired during setup' >&2; exit 1; fi
     if (( duration > 2400 )); then duration=2400; fi
+    echo "Codex at launch: ${remaining}s token lifetime remaining, ${duration}s execution budget"
+    TZ=UTC printf '\nExecution budget: %ss from launch. Finish and publish before %(%Y-%m-%d %H:%M:%S UTC)T.\n' \
+      "$duration" "$((now + duration))" >> "$private_dir/prompt.md"
     timeout --kill-after=15s "${duration}s" codex exec "${flags[@]}" --json --color never - \
       < "$private_dir/prompt.md" 2> "$private_dir/codex.err" |
       stream_events "$private_dir/codex.out" '
