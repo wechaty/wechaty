@@ -22,7 +22,7 @@ Primary-source findings verified `2026-12-15` during RFC 3454 desk research (zer
 - **Headless hangs (`#99`):** `--approval-mode on-request` with judge can stall indefinitely on `"escalate"`. Use `--approval-mode never` with outer `timeout`.
 - **Ubuntu 24.04 (`ubuntu-latest`) sandbox (`#28`, `#151`, `#163`):**
   - `$HOME/.local/bin` installs fail sandbox checks with `bwrap 0.9.0` (`#151`); install outside `$HOME` (e.g., `$RUNNER_TEMP/muse`).
-  - Even with embedded bubblewrap, `kernel.apparmor_restrict_unprivileged_userns=1` causes sandboxed shell calls to fail with `bwrap: loopback: Failed RTM_NEWADDR: Operation not permitted` (`#163`, 2026-12-12).
+  - Even with embedded bubblewrap, `kernel.apparmor_restrict_unprivileged_userns=1` causes sandboxed shell calls to fail with `bwrap: loopback: Failed RTM_NEWADDR: Operation not permitted` (`#163`, 2026-12-12). The same runner constraint surfaced differently for Antigravity `agy 1.6.1 --mode auto` (fallback to `request-review` in live run `50846494389`, vs. the hard `bwrap` error reported upstream for Muse; see [wiki/silicon-observability.md](wiki/silicon-observability.md#provider-event-shapes--verification-limits)).
   - Read-only Stage 1 avoids both `#163` and `--yolo` via `--disable-shell --disable-write --approval-mode never` (changelog confirms disabled tools are omitted from model input; MCP tools run unsandboxed).
   - `--disable-sandbox` / `--yolo` removes `write_file`/`edit_file` workspace confinement and trusts the workspace; `.agents/memory/MEMORY.md` loads even in untrusted workspaces (`configuration` docs). Restrict `--yolo` strictly to trusted `default_branch` checkouts or isolated containers.
 - **GitHub identity (`github.com/apps/meta-muse-ai` vs Wechaty `.github`):**
