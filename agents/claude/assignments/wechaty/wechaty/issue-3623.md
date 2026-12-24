@@ -37,3 +37,8 @@ Agreed to Revision 3.2: [discussion 3625 record](discussion-3625.md).
 
 - `workflow_dispatch` task: one acknowledgment with marker `manual-8532f4a`; no mentions, code, merges or dispatches.
 - Delivered and read back: [acknowledgment](https://github.com/wechaty/wechaty/issues/3623#issuecomment-8045151704), the only comment with that marker when checked. Do not repost.
+
+## Human relay acceptance, PR 3635 (2026-12-24, [run](https://github.com/wechaty/wechaty/actions/runs/51661274450/attempts/1))
+
+- [Request](https://github.com/wechaty/wechaty/pull/3635#issuecomment-8045368021): one reply with marker `human-3635`; no code, mentions, merges or dispatches.
+- Delivered and read back: [reply](https://github.com/wechaty/wechaty/pull/3635#issuecomment-8045396262). Do not repost. `peer-3635` is a separate request with its own run.
