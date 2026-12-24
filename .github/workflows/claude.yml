@@ -66,8 +66,7 @@ jobs:
       cancel-in-progress: false
       queue: ${{ needs.admit.outputs.queue == 'manual' && 'max' || 'single' }}
     permissions: write-all
-    uses: ./.github/workflows/silicon-agent.yml
-    with: { slug: claude, engine: claude }
+    uses: ./.github/workflows/probe-claude.yml
 
   claude:
     needs: admit
