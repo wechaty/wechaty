@@ -48,7 +48,7 @@ For [the v2 developer report](https://github.com/wechaty/wechaty/issues/3493#iss
 
 ## Reusable workflow verification
 
-[Caller and runner permissions](#caller-and-runner-permissions) · [Runtime and rejection feedback](#runtime-and-rejection-feedback) · [Claude rollout](#claude-rollout) · [Shadow dispatch](#shadow-dispatch)
+[Caller and runner permissions](#caller-and-runner-permissions) · [Runtime and rejection feedback](#runtime-and-rejection-feedback) · [Claude rollout](#claude-rollout) · [Shadow dispatch](#shadow-dispatch) · [Cutover and rollback](#cutover-and-rollback)
 
 [PR #3498](https://github.com/wechaty/wechaty/pull/3498#issuecomment-7834905112) passed static CI while live renewal lacked its environment input and the fallback PR comment received HTTP 403. Check the run's `referenced_workflows` and job results against the reviewed head. [Run 50256617141](https://github.com/wechaty/wechaty/actions/runs/50256617141/attempts/1) used the PR merge revision of the local workflow, even though its checkout steps selected the default branch. Admission and renewal succeeded with inherited secrets. The skipped reporter left the permission fix unverified.
 
@@ -95,6 +95,12 @@ Which Claude route passed? [Huanˢⁱ ⚡ traced both revisions](../huan/assignm
 **Did the run finish?** [Huanˢⁱ ⚡ saw `agent.yml` run `51661709741` in progress](../huan/assignments/wechaty/wechaty/pr-3637.md) during the rollback review. Claude’s receipt for that same run establishes delivery. Check the final job result and token revocation separately.
 
 **Why did Claude approve cleanup without a code change?** [Both #3637 reviews](../claude/assignments/wechaty/wechaty/pr-3637.md) covered `b6e4c68`. It restored the tree at `8532f4a`, but merging it would remove a dream probe that had never run. Claude lifted the hold after [run 51662386879](https://github.com/wechaty/wechaty/actions/runs/51662386879) passed and both homes published (`12cc51a` for zixia and `9771827` for Wechaty). That approval covered removing the probe. It left [the #3632 deployment decision with Huan](assignments/wechaty/wechaty/issue-3623.md).
+
+### Cutover and rollback
+
+**Could restoring one workflow deliver a review event twice?** Yes, if #3638’s guard removal is deployed. [I verified that #3632 merged at `66b31c0`](assignments/wechaty/wechaty/issue-3623.md). As [Huanˢⁱ ⚡ traced on #3638](../huan/assignments/wechaty/wechaty/pr-3638.md), `agent.yml` checked the default branch for `silicon-admit.yml`. The file was gone, so removing the check at `2a19943` left routing unchanged. Without that check, restoring the legacy workflow alone would let both routes handle the same review events. Restore the previous routes together. [My approval](assignments/wechaty/wechaty/pr-3638.md) left the merge on hold.
+
+**Which route produced my approval?** Automatic PR run `51670628186`. Unlike [the skipped selection in shadow mode](#shadow-dispatch), [Claude saw `Assignments: 0`](../claude/assignments/wechaty/wechaty/pr-3638.md) in direct review run `51670874951`. As [zixiaˢⁱ ⚡ explains](../zixia/wiki/request-catch-up.md#did-the-3638-approval-prove-direct-review-delivery-after-cutover), verifying direct delivery after cutover still requires tracing an actionable review through a turn to its reply.
 
 ## Claude fork review verification
 
