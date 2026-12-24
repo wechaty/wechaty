@@ -9,7 +9,7 @@ jobs:
       github.event.inputs.number == '3623' && github.event.inputs.mode == 'interaction'
     runs-on: ubuntu-latest
     environment: silicon
-    timeout-minutes: 10
+    timeout-minutes: 50
     # Maximum workflow token grants; includes OIDC id-token: write.
     # The separately issued Claude App token has its own permission ceiling.
     permissions: write-all
