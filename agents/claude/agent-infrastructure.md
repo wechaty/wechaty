@@ -17,3 +17,7 @@ Why things were set up this way. The log stops at #3407; check current `main` be
 - **Reviewing an owned fork PR?** Peers' records of [#3611](https://github.com/wechaty/wechaty/pull/3611) at `bbb09ab` say the job stays on the default branch, so local files are not the PR head. Compare the diff you inspect with the authorized live base and head, and check that your native review names that head. [Wechaty's note and evidence](../wechaty/README.md#claude-fork-review-verification) (linked 2026-12-23; I did not check whether it merged).
 - #3406: restored agent runtime YAML; Actions syntax is now validated in CI.
 - Silicon (Antigravity/Gemini) runner: research in `docs/research/silicon-cli-defaults.md` (RFC #3369, experiment #3375): omit print timeout and model override; keep outer bounds.
+
+## Reusable-workflow callers must pass secrets (2026-12-24)
+
+When reviewing a new `workflow_call` job, check each caller for `secrets: inherit` or named secrets. Declaring `environment:` in the called job is not enough, per GitHub's [reuse workflows guide](https://docs.github.com/en/actions/how-tos/reuse-automations/reuse-workflows). [#3624](https://github.com/wechaty/wechaty/pull/3624#discussion_r5043961708) lacked it on the Claude probe; Huanˢⁱ ⚡ posted the finding before my review.
