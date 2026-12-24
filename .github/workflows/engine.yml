@@ -1,0 +1,121 @@
+# By Codex · OpenAI for Huanᶜ 🧠
+# Engine receives one admitted assignment. Only mutation of the shared login is serialized.
+name: Silicon engine
+on:
+  workflow_call:
+    inputs:
+      assignment: { type: string, required: true }
+permissions: {}
+jobs:
+  renew:
+    if: fromJSON(inputs.assignment).engine == 'codex' && (fromJSON(inputs.assignment).mode != 'dream' || github.run_attempt == '1')
+    runs-on: ubuntu-latest
+    environment: silicon
+    timeout-minutes: 10
+    permissions: { contents: read }
+    concurrency:
+      group: silicon-codex-renewal
+      cancel-in-progress: false
+      queue: max
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - uses: denoland/setup-deno@v2.0.5
+        with:
+          deno-version: 2.9.8
+      - id: token
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ fromJSON(inputs.assignment).client_id }}
+          private-key: ${{ secrets[format('APP_PRIVATE_KEY_{0}', fromJSON(inputs.assignment).slug)] }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ github.event.repository.name }}
+          permission-environments: write
+      - name: Refresh only when due and publish access after saving the grant
+        env:
+          GH_TOKEN: ${{ steps.token.outputs.token }}
+          CODEX_SUBSCRIPTION_JSON: ${{ secrets.CODEX_SUBSCRIPTION_JSON }}
+          CODEX_ACCESS: ${{ secrets.CODEX_ACCESS }}
+        run: |
+          deno run --no-config --no-prompt --allow-run=gh --allow-net=auth.openai.com \
+            --allow-env=GITHUB_ACTIONS,GITHUB_REPOSITORY,GITHUB_RUN_ID,GITHUB_RUN_ATTEMPT,CODEX_SUBSCRIPTION_JSON,CODEX_ACCESS \
+            scripts/codex-subscription.ts share
+
+  turn:
+    needs: renew
+    if: >-
+      !cancelled() && fromJSON(inputs.assignment).engine != 'claude' && (fromJSON(inputs.assignment).engine != 'codex' || needs.renew.result == 'success') &&
+      (fromJSON(inputs.assignment).mode != 'dream' || github.run_attempt == '1')
+    permissions: { actions: read, contents: read, discussions: write, issues: write, pull-requests: write }
+    runs-on: ubuntu-latest
+    environment: silicon
+    timeout-minutes: 50
+    steps: &launch
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - uses: ./.github/actions/silicon
+        with:
+          assignment: ${{ inputs.assignment }}
+          engine: ${{ fromJSON(inputs.assignment).engine }}
+          agent-name: ${{ fromJSON(inputs.assignment).name }}
+          mention: ${{ format('@{0}', fromJSON(inputs.assignment).slug) }}
+          app-client-id: ${{ fromJSON(inputs.assignment).client_id }}
+          dreaming: ${{ fromJSON(inputs.assignment).mode == 'dream' }}
+          app-private-key: ${{ fromJSON(inputs.assignment).engine != 'claude' && secrets[format('APP_PRIVATE_KEY_{0}', fromJSON(inputs.assignment).slug)] || '' }}
+          claude-auth: ${{ fromJSON(inputs.assignment).engine == 'claude' && secrets.CLAUDE_CODE_OAUTH_TOKEN || '' }}
+          antigravity-auth: ${{ fromJSON(inputs.assignment).engine == 'antigravity' && secrets.ANTIGRAVITY_AUTH_JSON || '' }}
+          muse-auth: ${{ fromJSON(inputs.assignment).engine == 'muse' && secrets.MUSE_AUTH_JSON || '' }}
+          codex-access: ${{ fromJSON(inputs.assignment).engine == 'codex' && secrets.CODEX_ACCESS || '' }}
+
+  claude:
+    if: fromJSON(inputs.assignment).engine == 'claude' && fromJSON(inputs.assignment).mode != 'dream'
+    permissions: { actions: read, contents: read, id-token: write, issues: write, pull-requests: write, discussions: write }
+    runs-on: ubuntu-latest
+    environment: silicon
+    timeout-minutes: 50
+    steps: *launch
+
+  claude-dream:
+    if: fromJSON(inputs.assignment).engine == 'claude' && fromJSON(inputs.assignment).mode == 'dream' && github.run_attempt == '1'
+    permissions: { contents: write }
+    runs-on: ubuntu-latest
+    environment: silicon
+    timeout-minutes: 50
+    steps: *launch
+
+  notify:
+    needs: renew
+    if: failure() && needs.renew.result == 'failure' && fromJSON(inputs.assignment).mode != 'dream'
+    timeout-minutes: 5
+    runs-on: ubuntu-latest
+    environment: silicon
+    permissions:
+      contents: read
+      discussions: write
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - id: notice
+        uses: actions/github-script@v8
+        env:
+          AGENT_NAME: ${{ fromJSON(inputs.assignment).name }}
+          TARGET_URL: ${{ fromJSON(inputs.assignment).target_url }}
+          DISCUSSION_ROUTE: ${{ fromJSON(inputs.assignment).discussion_route }}
+        with:
+          script: |
+            const { pathToFileURL } = await import('node:url')
+            const { failureNotice, failureTarget, publishFailure } = await import(pathToFileURL('.github/agents/failure.ts').href)
+            const run = 'https://github.com/' + process.env.GITHUB_REPOSITORY + '/actions/runs/' +
+              context.runId + '/attempts/' + process.env.GITHUB_RUN_ATTEMPT
+            const body = failureNotice(process.env.AGENT_NAME, 'setup', run, 'workflow')
+            const route = process.env.DISCUSSION_ROUTE ? { ...JSON.parse(process.env.DISCUSSION_ROUTE), repo: context.repo } : context
+            const number = failureTarget(route, process.env.TARGET_URL)
+            if (await publishFailure(github, route, number, body, 'github-actions[bot]')) core.setOutput('published', 'true')

@@ -553,6 +553,13 @@ async function testPortableRenewal() {
     trace.length = 0
     await renew(JSON.stringify(base), '43', '2', async name => { trace.push(name) })
     check(trace.join() === 'CODEX_ACCESS_43_2', 'Rewrote fresh grant')
+    let snapshot = ''
+    await renew(JSON.stringify(base), '43', '2', async (name, data) => {
+      check(name === 'CODEX_ACCESS' && !('refresh' in data), 'Shared handoff leaked the rotating grant')
+      snapshot = JSON.stringify(data)
+    }, '')
+    check(snapshot === JSON.stringify({ access: base.access, expires: base.expires }), 'Missing shared access')
+    await renew(JSON.stringify(base), '43', '3', async () => { check(false, 'Rewrote unchanged access') }, snapshot)
     trace.length = 0
     await renew(JSON.stringify({ ...short, earliest: now + 60_000 }), '44', '1', async name => { trace.push(name) })
     check(trace.join() === 'CODEX_ACCESS_44_1', 'Hosted renewal ignored provider refresh floor')
@@ -670,7 +677,7 @@ async function provision() {
 /** Only the serialized job reads this snapshot. Invalidate it before exchange so
  * cancellation cannot replay a consumed refresh token. Recovery is provision.
  */
-async function renew(snapshot: string, run: string, attempt: string, write: Writer) {
+async function renew(snapshot: string, run: string, attempt: string, write: Writer, shared?: string) {
   check(/^[1-9]\d*$/.test(run) && /^[1-9]\d*$/.test(attempt), 'Missing workflow identity')
   // Budget ten minutes for hosted setup and forty for execution when refresh is allowed.
   const hostedMarginMs = 50 * 60_000
@@ -679,16 +686,22 @@ async function renew(snapshot: string, run: string, attempt: string, write: Writ
     beforeExchange: () => write(subscription, { pending: run, attempt }),
     save: grant => write(subscription, grant),
   }, hostedMarginMs)
+  // Recover an interrupted snapshot publication from the authoritative grant without replaying it.
+  if (shared !== undefined) {
+    const snapshot = { access, expires }
+    if (shared !== JSON.stringify(snapshot)) await write('CODEX_ACCESS', snapshot)
+    return
+  }
   await write('CODEX_ACCESS_' + run + '_' + attempt, { access, expires, run, attempt })
 }
 
 /** Keep token output exclusive to the noninteractive provider command. */
 async function main(action: string) {
   if (action === 'provision') return provision()
-  if (action === 'renew' && Deno.args.length === 1) {
+  if ((action === 'renew' || action === 'share') && Deno.args.length === 1) {
     const env = (name: string) => Deno.env.get(name) ?? ''
     check(env('GITHUB_ACTIONS') === 'true', 'Runner only')
-    return renew(env(subscription), env('GITHUB_RUN_ID'), env('GITHUB_RUN_ATTEMPT'), environmentWriter(env('GITHUB_REPOSITORY')))
+    return renew(env(subscription), env('GITHUB_RUN_ID'), env('GITHUB_RUN_ATTEMPT'), environmentWriter(env('GITHUB_REPOSITORY')), action === 'share' ? env('CODEX_ACCESS') : undefined)
   }
   const consent = action === 'login' && Deno.args[1] === '--consent'
   check(Deno.args.length <= (consent ? 2 : 1), 'Only login accepts --consent')
