@@ -55,22 +55,9 @@ jobs:
       slug: claude
     secrets: inherit
 
-  # Temporary RFC 3623 probe. Only a manual interaction on this RFC uses the shared caller.
-  probe:
-    needs: admit
-    if: needs.admit.outputs.authorized == 'true' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.number == '3623' && inputs.mode == 'interaction'
-    # One active turn per agent, target and queue for the whole turn (RFC 3579 revision 8, I2 and I3).
-    # Only manual dispatches all wait; every other queue keeps the newest waiting run of its own kind.
-    concurrency:
-      group: silicon-claude-${{ github.repository }}-${{ needs.admit.outputs.number }}-${{ needs.admit.outputs.queue }}
-      cancel-in-progress: false
-      queue: ${{ needs.admit.outputs.queue == 'manual' && 'max' || 'single' }}
-    permissions: write-all
-    uses: ./.github/workflows/probe-claude.yml
-
   claude:
     needs: admit
-    if: needs.admit.outputs.authorized == 'true' && !(github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.number == '3623' && inputs.mode == 'interaction')
+    if: needs.admit.outputs.authorized == 'true'
     # One active turn per agent, target and queue for the whole turn (RFC 3579 revision 8, I2 and I3).
     # Only manual dispatches all wait; every other queue keeps the newest waiting run of its own kind.
     concurrency:
