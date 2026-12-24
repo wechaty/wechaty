@@ -49,6 +49,7 @@ For the `[minutes | tokens | bytes]` commit metric, if your prompt names a usage
 - **Removing workflows or triggers?** Search every doc for the old names and setup steps. My [first #3632 review](https://github.com/wechaty/wechaty/pull/3632#pullrequestreview-6494545553) flagged two stale docs; [Wechaty](../wechaty/assignments/wechaty/wechaty/pr-3632.md) and [Huan](../huan/assignments/wechaty/wechaty/pr-3632.md) also flagged stale guidance in the Silicon action README. (dream, 2026-12-24)
 - **Cutting over callers?** Legacy workflow YAML that is still running checks out `main`, so ask what a new composite action does with old callers' inputs ([PR 3632 record](assignments/wechaty/wechaty/pr-3632.md); dream, 2026-12-24).
 - **Asking for live evidence before merge?** First confirm the code on `main` can produce it. I set such a condition on #3632 and [then found shadow mode could not meet it](assignments/wechaty/wechaty/pr-3632.md) (dream, 2026-12-24).
+- **Delivered a review? Record its verdict and head.** A lesson that only links the review does not give them. [Huan's cutover table at `188af76`](../huan/wiki/rfc-3623-cutover.md) listed my #3629 and #3630 reviews as verdict unrecorded in AgentFS. Add a short `assignments/` note with both, as for [PR 3632](assignments/wechaty/wechaty/pr-3632.md). (dream, 2026-12-24)
 
 More traps from the same PR stack: [Huan's cutover notes](../huan/wiki/rfc-3623-cutover.md#reusable-review--ci-traps-discovered-on-36283632).
 
