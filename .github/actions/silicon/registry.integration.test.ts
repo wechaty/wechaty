@@ -347,7 +347,8 @@ test('Claude receives Discussion source IDs only through the unprivileged relay'
     const download = steps.find(step => step.uses === 'actions/download-artifact@v7')
     assert.equal(download.if, "github.event_name == 'workflow_run'")
     assert.equal(download['continue-on-error'], undefined, 'a failed source download must fail the run, never pass as no request')
-    assert.deepEqual(download.with, { name: 'relay-source', 'run-id': '${{ github.event.workflow_run.id }}',
+    const name = steps.some(step => step.id === 'agent') ? "${{ inputs.assignment && 'silicon-event' || 'relay-source' }}" : 'relay-source'
+    assert.deepEqual(download.with, { name, 'run-id': '${{ github.event.workflow_run.id }}',
       'github-token': '${{ github.token }}', path: '${{ runner.temp }}/relay-source' })
     assert.ok(steps.indexOf(download) < steps.findIndex(step => step.id === 'context'))
   }

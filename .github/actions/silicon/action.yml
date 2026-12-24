@@ -53,7 +53,7 @@ runs:
         DREAMING: ${{ inputs.dreaming }}
         ASSIGNMENT: ${{ inputs.assignment }}
         INPUT_NUMBER: ${{ github.event.inputs.number }}
-        INPUT_TASK: ${{ github.event.inputs.task }}
+        INPUT_TASK: ${{ !inputs.assignment && github.event.inputs.task || '' }}
         INPUT_MODE: ${{ github.event.inputs.mode }}
         MENTION: ${{ inputs.mention }}
         ACTION_PATH: ${{ github.action_path }}
@@ -232,7 +232,7 @@ runs:
         git --no-replace-objects -C "$GITHUB_WORKSPACE" show "$AGENTFS_TRUSTED_SHA:.github/agents/agentfs.ts" > "$RUNNER_TEMP/agentfs-verify.ts"
         node "$RUNNER_TEMP/agentfs-verify.ts" verify
     - name: Report unsuccessful agent execution
-      if: failure() && steps.context.outputs.authorized == 'true' && steps.context.outputs.mode != 'dream' && ((steps.app-token.outcome == 'success' && steps.identity.outcome == 'success') || inputs.engine == 'claude')
+      if: failure() && steps.context.outputs.authorized == 'true' && steps.context.outputs.mode != 'dream' && (inputs.assignment || (steps.app-token.outcome == 'success' && steps.identity.outcome == 'success') || inputs.engine == 'claude')
       continue-on-error: true
       uses: actions/github-script@v8
       env:
