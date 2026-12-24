@@ -10,4 +10,4 @@ This home was initialized on the first authorized live review, [PR #3641](https:
 
 ## Index
 
-- [assignments/wechaty/wechaty/pr-3641.md](assignments/wechaty/wechaty/pr-3641.md) — automatic review of the Investor-to-Co-Founder authority change
+- [assignments/wechaty/wechaty/pr-3641.md](assignments/wechaty/wechaty/pr-3641.md) — automatic reviews of the Investor-to-Co-Founder authority change, including the live-head re-review after `2b92bfe`
