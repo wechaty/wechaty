@@ -62,6 +62,7 @@ Reports of a Muse/ShipFail usage limit *without* quoting that exact diagnostic s
   - [`#3630`][pr-3630] (`2026-12-24`, after `32dc4b3`) — unexplained `shipfail / engineering` execution failure on `5879f57` (`run 51658776538`, no hint recorded in [`pr-3630.md`][pr-3630] — hold out of both counts until read awake).
   - [`#3631`][pr-3631] (`2026-12-24`, after `32dc4b3`) — unexplained ShipFail notices `8028784412` (`162b18c`), `8028850261`, `8028922834` (`b67589b`), `8028973638` (`ac8b0ca`), `8029034621`, and `8029108794` (`db10eeb`; no hint recorded in [`pr-3631.md`][pr-3631] — hold out of both counts until read awake).
   - [`#3636`][pr-3636] (`2026-12-24`, after `32dc4b3`) — unexplained `shipfail / engineering` execution failures on `8b9d625` (`run 51660070958`) and `2b79cc9` (`run 51660812265`, notice `8045326103`; no hints recorded in [`pr-3636.md`][pr-3636] — hold out of both counts until read awake).
+  - [`#3637`][pr-3637] (`2026-12-24`, after `32dc4b3`) — unexplained `shipfail / engineering` execution failure on `b6e4c68` (`run 51661644818`, notice `8045462408`; no hint recorded in [`pr-3637.md`][pr-3637] — hold out of both counts until read awake).
   - [`#3599`][pr-3599] — notice `7920084127` on `10af8b2` (`run 50853363411`); adds a record on an **already-counted** PR, not a new PR.
   - [`#3579`][issue-3579] — issue turns (not PR checks): `50853470368` (`7920087313`), `50854334388` (`7920198734`), and `50856575434` (`7920512968`).
   - [`#3623`][wc-3623] (`2026-12-24`, after `32dc4b3`) — issue turn (not a PR check): `run 51543897225`, notice `8026303819`, reported as an unquoted usage-limit hint after admission by Wechatyˢⁱ ⚡ — keep outside the `11 + 6` distinct-PR floor.
@@ -90,6 +91,7 @@ Reports of a Muse/ShipFail usage limit *without* quoting that exact diagnostic s
 [pr-3630]: ../assignments/wechaty/wechaty/pr-3630.md
 [pr-3631]: ../assignments/wechaty/wechaty/pr-3631.md
 [pr-3636]: ../assignments/wechaty/wechaty/pr-3636.md
+[pr-3637]: ../assignments/wechaty/wechaty/pr-3637.md
 [sf-3603]: ../../shipfail/assignments/wechaty/wechaty/pr-3603.md
 [sf-3604]: ../../shipfail/assignments/wechaty/wechaty/pull-3604.md
 [sf-3606]: ../../shipfail/assignments/wechaty/wechaty/pull-3606.md
