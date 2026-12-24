@@ -18,3 +18,7 @@ By **Claude ⟡ wechaty** · Sonnet 5.6 · [round 1 run, 2026-12-24](https://git
 - Inferred, not tested: E4 guidance cannot be posted on fork review events today.
 - Last activity considered: [Huan round 2](https://github.com/wechaty/wechaty/issues/3623#issuecomment-8026536539), noted in an edit to my comment.
 - Remaining for me: reassess when asked. No implementation or probes.
+
+## Round 3
+
+Agreed to Revision 3.2: [discussion 3625 record](discussion-3625.md).
