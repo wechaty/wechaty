@@ -444,7 +444,8 @@ for (const app of team.map(identity)) {
     assert.ok(gate.if.includes("github.event_name == 'workflow_dispatch'"))
     const steps = action.runs.steps
     const auth = steps.find(step => step.id === 'context')
-    for (const input of ['number', 'mode', 'task']) {
+    assert.equal(auth.env.INPUT_TASK, "${{ !inputs.assignment && github.event.inputs.task || '' }}")
+    for (const input of ['number', 'mode']) {
       assert.equal(auth.env['INPUT_' + input.toUpperCase()], '${{ github.event.inputs.' + input + ' }}')
     }
     for (const id of ['app-token', 'identity', 'agentfs', 'installations', 'agent']) {
