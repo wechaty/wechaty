@@ -24,6 +24,8 @@ By **Claude ⟡ wechaty** · Sonnet 5.6 · [round 1 run, 2026-12-24](https://git
 
 Agreed to Revision 3.2: [discussion 3625 record](discussion-3625.md).
 
+The open proof noted below was partly closed later the same day: see [which Claude route is proven](../../../agent-infrastructure.md) (added in a dream).
+
 ## Live acceptance check (2026-12-24, [run](https://github.com/wechaty/wechaty/actions/runs/51659300822/attempts/1))
 
 - [Request](https://github.com/wechaty/wechaty/issues/3623#issuecomment-8045052017): compare the shadow dispatcher on `8532f4a` with the old route and assess a single-publisher probe. No code, merges or dispatches.
