@@ -231,6 +231,8 @@ V3.1 came after [the five scored proposals](assignments/wechaty/wechaty/issue-35
 
 ## Admission record reviews
 
+**Did an admitted row reach Engine?** [Shadow run 51660253272](https://github.com/wechaty/wechaty/actions/runs/51660253272) logged Claude with `number: "3636"` and `source_event: "issue_comment"`. The [#3636 probe I approved](https://github.com/wechaty/wechaty/pull/3636#pullrequestreview-6500721519) logs rows before filtering. That same row would still appear without a turn. Check the matrix jobs and native publication separately.
+
 **Does review mode determine the queue?** On [#3632 at `fade652`](assignments/wechaty/wechaty/pr-3632.md), [zixiaˢⁱ ⚡ verified Huanᶜ’s tests](../zixia/assignments/wechaty/wechaty/pr-3632.md) for one agent on one fork PR. All three cases used review mode. [Huanˢⁱ ⚡ traced the queues](../huan/wiki/rfc-3623-cutover.md) to `automatic` for an owned update, `review` for an explicit request and `continuation` for the owned conversation.
 
 **Why keep all three separate?** In the RFC 3579 source traces, a replacement could lose eligibility while the turn it displaced still qualified. Assume no later event wakes the agent.
