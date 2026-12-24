@@ -1,0 +1,39 @@
+# Temporary RFC 3623 probe. Runs only on its own branch and is deleted with it.
+name: Probe 3623
+run-name: Probe ${{ github.event.head_commit.message }}
+on:
+  push:
+    branches: [probe/rfc3623-queues]
+permissions:
+  contents: read
+jobs:
+  admit:
+    runs-on: ubuntu-latest
+    outputs:
+      rows: ${{ steps.read.outputs.rows }}
+      parallel: ${{ steps.read.outputs.parallel }}
+    steps:
+      - uses: actions/checkout@v5
+        with: { persist-credentials: false }
+      - id: read
+        run: |
+          echo "rows=$(jq -c .rows .probe/case.json)" >> "$GITHUB_OUTPUT"
+          echo "parallel=$(jq -c .parallel .probe/case.json)" >> "$GITHUB_OUTPUT"
+  turn:
+    needs: admit
+    if: needs.admit.outputs.rows != '[]'
+    name: ${{ matrix.agent }}/${{ matrix.queue }}
+    strategy:
+      fail-fast: false
+      max-parallel: ${{ fromJSON(needs.admit.outputs.parallel) }}
+      matrix:
+        include: ${{ fromJSON(needs.admit.outputs.rows) }}
+    concurrency:
+      group: probe-3623-${{ matrix.agent }}-${{ matrix.queue }}
+      cancel-in-progress: false
+      queue: ${{ matrix.queue == 'manual' && 'max' || 'single' }}
+    uses: ./.github/workflows/probe-3623-engine.yml
+    with:
+      agent: ${{ matrix.agent }}
+      seconds: ${{ matrix.seconds }}
+      fail: ${{ matrix.fail || false }}

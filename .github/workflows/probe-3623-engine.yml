@@ -1,0 +1,25 @@
+# Temporary RFC 3623 probe engine: short shared lock, then a parallel turn.
+name: Probe 3623 engine
+on:
+  workflow_call:
+    inputs:
+      agent: { required: true, type: string }
+      seconds: { required: true, type: number }
+      fail: { required: false, type: boolean, default: false }
+permissions: {}
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    concurrency: { group: probe-3623-refresh, cancel-in-progress: false, queue: max }
+    steps:
+      - run: sleep 3
+  execute:
+    needs: refresh
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          SECONDS_TO_RUN: ${{ inputs.seconds }}
+          FAIL: ${{ inputs.fail }}
+        run: |
+          sleep "$SECONDS_TO_RUN"
+          if [ "$FAIL" = true ] && [ "$GITHUB_RUN_ATTEMPT" = 1 ]; then exit 1; fi
