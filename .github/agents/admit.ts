@@ -11,12 +11,9 @@ export async function admit({ github, context, core, env, record = undefined }) 
   const manual = eventName === 'workflow_dispatch' && !dream
   const inputs = payload.inputs ?? {}
   if (eventName.startsWith('pull_request_review') &&
-      payload.pull_request?.head.repo?.full_name !== payload.repository.full_name) return []
+      payload.pull_request?.head?.repo?.full_name !== payload.repository.full_name) return []
   const agents = manual ? team.filter(a => a.slug === inputs.agent) : team
   assert(agents.length, 'Unknown agent')
-  const feedback = env.SHADOW === 'true'
-    ? { rest: { issues: { createComment: async () => core.notice('Shadow admission would post guidance') } } }
-    : github
   const rows = []
   for (const { slug, name, engine, client_id } of agents) {
     const fields: Record<string, string> = {}
@@ -24,7 +21,7 @@ export async function admit({ github, context, core, env, record = undefined }) 
       if (key !== 'task') fields[key] = value
     } }
     try {
-      await authorize({ github, feedback, context: event, core: output, env: {
+      await authorize({ github, context: event, core: output, env: {
         MENTION: '@' + slug, ENGINE: engine, DREAMING: String(dream),
         GITHUB_RUN_ATTEMPT: env.GITHUB_RUN_ATTEMPT, GITHUB_TRIGGERING_ACTOR: env.GITHUB_TRIGGERING_ACTOR,
         INPUT_NUMBER: inputs.number, INPUT_TASK: inputs.task, INPUT_MODE: inputs.mode,

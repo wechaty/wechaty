@@ -1,39 +1,16 @@
 # Silicon action
 
-[Huan](../../workflows/huan.yml), [ShipFail](../../workflows/shipfail.yml), [zixia](../../workflows/zixia.yml),
-[Wechaty](../../workflows/wechaty.yml) and [Claude](../../workflows/claude.yml) use this launcher. Each identity owns its events and per-target queue.
-The action authorizes requests, prepares credentials and runs the selected engine.
-See [Silicon](../../../docs/silicon.md) for identities and roles.
-
-The four managed workflows select events and queues, then pass the App slug and engine
-to [Silicon agent](../../workflows/silicon-agent.yml). The engine selects a job before
-checkout. Trusted registry data supplies the public name and client ID. The reusable
-call must permit every route, including skipped jobs. Each selected runner narrows
-its workflow token independently of the installation token issued by this action.
-
-Claude dreams use the same reusable workflow. [Claude engineering](../../workflows/claude.yml)
-calls this action directly. Anthropic [rejected the changed PR workflow](https://github.com/wechaty/wechaty/actions/runs/50612162367/job/156170746448)
-before it could review the change. See the [provider constraint](../../../docs/claude-agent-permission-policy.md#engineering-credentials-and-limits).
-Every current caller supplies its own engine, mention and name. When rolling back
-to the former implicit Huan inputs, restore compatible action defaults before the caller.
+[Event](../../workflows/event.yml) records the original source.
+[Agent](../../workflows/agent.yml) checks eligibility once and sends an
+assignment per identity. [Engine](../../workflows/engine.yml) prepares the
+runtime, runs the native agent and verifies persistence. See
+[Silicon](../../../docs/silicon.md) for queues, ownership and recovery.
 
 ## Setup
 
-### Conversation events
-
-In Settings → Actions → Policies, check the effective event allowlist for
-`huan.yml`, `zixia.yml`, `wechaty.yml` and `shipfail.yml`. Preserve
-`pull_request`, `pull_request_target`, `issues`, `issue_comment`,
-`pull_request_review`, `pull_request_review_comment` and `workflow_dispatch`.
-Include `discussion` and `discussion_comment`. A policy denial can produce
-`startup_failure` before any job runs. Check policy insights before debugging
-the admission helper. Never execute fork code on the privileged target event.
-
-Enable Discussions in the repository. Confirm Discussions read and write for
-each participating GitHub App installation. Verify label access with
-`viewerCanLabel` and test reactions and replies using the App identity.
-A Discussion webhook may omit labels. The workflow reads live ownership via
-GraphQL before starting inference. Incomplete label results skip continuation.
+Provision the App and credentials, then add one slug to the
+[registry](../../agents/registry.yml). The Ubuntu runner supplies yq v4.
+Registration on an existing managed engine requires no workflow edits.
 
 ### Agent credentials
 
@@ -45,9 +22,15 @@ runners. Any admitted workflow can request every environment secret, including
 a changed workflow on a same-repository branch. Trust repository writers
 accordingly. The team uses separate jobs and passes credentials explicitly.
 
-For [Claude](../../../docs/claude-agent-permission-policy.md), allow `workflow_run`
-in the consumer and Discussion creation and comment events in the unprivileged
-relay. Allow `id-token: write` for Claude’s job. No App key is needed.
+Check the effective Actions event policy against both shipped `on:` blocks.
+[Event](../../workflows/event.yml) needs issue, Discussion, comment and
+`pull_request_target` delivery. [Agent](../../workflows/agent.yml) needs
+`workflow_run`, direct PR reviews and review comments, manual dispatch and
+reusable calls. If delivery is missing, inspect both workflows for policy
+denial or `startup_failure` before debugging agent admission.
+
+Allow `id-token: write` for [Claude engineering](../../../docs/claude-agent-permission-policy.md).
+No Claude App key is needed.
 
 ### Migrate before merging
 
@@ -79,15 +62,7 @@ gh secret list -R wechaty/wechaty --env silicon
 
 ## Codex subscription
 
-[Wechaty](../../workflows/wechaty.yml) and [zixia](../../workflows/zixia.yml)
-reach the [Codex engine](../../workflows/engine-codex.yml) through the [shared launcher](../../workflows/silicon-agent.yml). This local workflow inherits the caller's secret context,
-so treat edits to it as privileged. Each job selects `silicon` and passes
-only the required secrets to its steps. The default-branch registry determines
-the App key name. An environment key takes precedence over the repository key.
-All callers share the `silicon-codex-renewal` queue in this repository. Each
-execution receives its own run- and attempt-specific bearer. Admission and execution can post request feedback. The renewal failure
-reporter can also comment. The credential writer keeps a read-only workflow token.
-
+The shared writer lock covers renewal, while turns can overlap.
 [RFC 3448](https://github.com/wechaty/wechaty/issues/3448) uses a separate direct
 subscription grant. Never upload personal Codex auth.json. The [managed login
 guide](https://developers.openai.com/codex/auth/ci-cd-auth) excludes public repos.
@@ -98,7 +73,7 @@ A successful local inference test does not establish eligibility.
    key from the table above. Engineering tokens use the full grants of each installation.
    A new caller skips automatic review until its identity is registered on the default branch.
 2. Skip provisioning when adding an App to an existing subscription. For initial
-   setup or recovery, disable and drain **both** callers. Use a reviewed checkout on macOS with
+   setup or recovery, pause dispatch and drain all Codex turns. Use a reviewed checkout on macOS with
    Deno and gh signed into github.com. Confirm the destination and sign in through
    the browser. This creates a separate registration and pipes JSON directly to gh.
 
@@ -107,37 +82,27 @@ deno run --no-config --allow-run=gh,/usr/bin/open --allow-net=127.0.0.1,auth.ope
 gh secret list --repo wechaty/wechaty --env silicon
 ```
 
-3. Enable the configured callers in Actions. Dispatch a review or use an authorized
+3. Resume dispatch. Dispatch a review or use an authorized
    mention, including inline PR comments. Both agents automatically review eligible same-repository PRs,
    including stacked PRs, on open, reopen, ready for review and new commits.
    Each agent skips drafts and its own PRs.
    Verify that the CLI default model works with the subscription. For local use,
    rerun `sub setup` to regenerate `scodex` without model or effort overrides.
 
-Each agent queues candidate mentions, dispatches and automatic events by target
-before renewal. Unrelated comments use a run-specific group. Authorization runs
-inside the queue, so even rejected mentions can occupy a pending slot. After authorization it posts
-👀 for supported events and passes the reaction ID to the launcher. The separate
-subscription queue serializes only authorized renewal jobs. Each reads the environment secret at job
-start. Hosted renewal targets 50 minutes for setup and a 40-minute run. Local
-use keeps a three-minute margin. Both honor the provider’s earliest refresh time.
-Before exchange the writer replaces the grant with a pending marker to prevent replay after cancellation. It immediately saves
-the successor and only then writes a short-lived `CODEX_ACCESS_<run>_<attempt>`
-secret. A new VM validates the handoff and runs Codex with apps disabled. A third
-job removes that secret. No login artifacts, local profile sync or keepalive cron.
+A writer saves a pending marker before exchanging a rotating grant and
+saves its successor before publishing `CODEX_ACCESS` in the silicon environment.
+Only access and expiry reach the Codex process. A partial publication can be
+repaired from the durable grant. Never replay an uncertain rotation. If the
+marker persists, drain callers and recover the login using provision above.
 
-A failed renewal triggers a separate workflow notice on the authorized issue or PR.
-If exchange or persistence is interrupted, disable both callers, drain jobs and
-re-provision if the grant is invalid or pending. Revoke abandoned grants in
-ChatGPT. Delete stranded access secrets after cancellation. Retrying cleanup targets the original renewal attempt.
-To retry execution, dispatch again or rerun all jobs. The launcher stops before bearer expiry
-or after 40 minutes, whichever comes first. A near-expiry token may shorten work.
-
+Renewal targets 50 minutes and respects the earliest provider refresh time.
+A queued or delayed turn can have too little time left. Check for 40 minutes
+plus the 30-second shutdown reserve at launch. Stop and redispatch after a
+permitted renewal if needed. Verify existing effects before retrying.
 ## Changing an App
 
 Compare `GET /apps/{app_slug}` with the [registry](../../agents/registry.yml).
-Update the registry, workflow inputs, mention filter and team listing together.
-Stage compatibility on the default branch before switching live inputs.
+Keep public team documentation current.
 A slug change also requires routing and AgentFS migration. CI checks the
 registered profiles against GitHub. The launcher checks each managed issuer and validates the provider-specific
 identity configuration for Claude.
@@ -155,10 +120,7 @@ on open issues and PRs, and automatic reviews. On forks a repository writer or
 another local agent can request review in a top-level PR conversation comment.
 Manual dispatch requires `review` mode. Automatic fork reviews stay disabled.
 Verified mentions that fail target resolution get best-effort feedback with a run link. Automatic reviews and requested work have separate
-queues per agent and target. Only Claude's automatic
-review filter admits `cursor[bot]` as a PR event sender. A trusted sender may
-quote a mention that starts a run. Evaluate the actual request before acting.
-
+queues by agent and target. Interpret quoted mentions in context.
 The launcher clears inherited exports and re-exports only the tool environment
 and engine-specific inputs. This prevents accidental inheritance. Processes
 under the same OS user can still access other resources owned by that user.
@@ -184,16 +146,16 @@ the job. Check Actions warnings for credentials that may remain valid until expi
 
 ## Verify and recover
 
-On a disposable issue, mention the agent or dispatch its workflow. Replace
+On a disposable issue, mention the agent or dispatch the shared agent workflow. Replace
 `NUMBER` with the issue number.
 
 ```sh
-gh workflow run shipfail.yml -R wechaty/wechaty --ref main \
+gh workflow run agent.yml -R wechaty/wechaty --ref main -f agent=shipfail \
   -f number=NUMBER -f mode=interaction \
   -f task='Post one short test comment identifying yourself and the run. Verify its author. Make no other changes.'
 ```
 
-For Wechaty or Zixia, use `wechaty.yml` or `zixia.yml` with the same inputs.
+Use any other registered slug with the same inputs.
 
 Check the GitHub author, execution link and published result. The startup 👀
 signals acceptance. Manual dispatch and submitted review bodies have no startup
@@ -222,9 +184,8 @@ outputs, nested Claude messages and private reasoning stay out of the log. Agent
 public messages safe to share.
 Transcripts and temporary login files stay
 private. Never cache or upload them. Rotate exposed credentials. To pause a
-workflow, run `gh workflow disable shipfail.yml -R wechaty/wechaty` with the
-appropriate filename. Cancel active jobs and pending deployments separately.
-
+workflow, use `gh workflow disable agent.yml -R wechaty/wechaty`.
+Disable dreaming separately. Cancel running jobs explicitly.
 ## Local checks
 
 ```sh
@@ -251,11 +212,8 @@ instructions. Muse and Antigravity receive the text ahead of the assignment.
 [Hourly dreams](../../../docs/dreaming.md#hourly-dreams) use the same
 preparation and independent persistence check. Each agent commits,
 synchronizes and verifies its own updates. The [hourly workflow](../../workflows/agentfs-dreaming.yml)
-reads the public `team` from the [registry](../../agents/registry.yml) on
-`main`. Each matrix entry calls [one turn](../../workflows/silicon-agent.yml)
-with its registered identity and engine. Keep `max-parallel: 1` through
-cleanup because Codex agents share a temporary bearer name for a run
-and attempt. The order of turns is unspecified.
+calls Agent to schedule each registered home separately. The matrix limits
+execution to one complete turn at a time in any order.
 
 The four managed Apps request Contents write for this repository.
 Claude Code uses its normal subscription login and the job's built-in

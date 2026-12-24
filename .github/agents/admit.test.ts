@@ -18,6 +18,10 @@ test('one admitted dispatch keeps prose out of the queue and reads it at launch'
       get: async () => ({ data: { default_branch: 'main' } }), getBranch: async () => ({ data: { commit: { sha: 'abc' } } }) },
     issues: { get: async () => ({ data: { state: 'open', html_url: 'https://github.com/wechaty/wechaty/issues/23' } }) },
   } }
+  const denied = { rest: { repos: { getCollaboratorPermissionLevel: async ({ username }) =>
+    ({ data: { permission: username === 'reader' ? 'read' : 'write' } }) } } }
+  await assert.rejects(admit({ github: denied, context, core, env: { ...env, GITHUB_TRIGGERING_ACTOR: 'reader' } }),
+    /write permission/)
   const rows = await admit({ github, context, core, env })
   assert.equal(rows.length, 1)
   assert.equal(rows[0].queue, 'manual')
@@ -33,7 +37,7 @@ test('dreams are per identity even on the same engine', async () => {
   assert.ok(rows.every(row => row.queue === 'dream'))
 })
 
-function review(head: string, shadow = false, fail = false) {
+function review(head: string, unavailable = false, fail = false) {
   const calls: string[] = []
   const sender = { type: 'User', login: 'writer', id: 123 }
   const pull_request = { number: 23, state: 'open', draft: false, html_url: 'https://github.com/wechaty/wechaty/pull/23',
@@ -48,10 +52,10 @@ function review(head: string, shadow = false, fail = false) {
     } },
     issues: { get: async () => ({ data: { state: 'open', pull_request: {} } }),
       createComment: async () => calls.push('feedback') },
-    pulls: { get: async () => ({ data: shadow ? { ...pull_request, head: {} } : pull_request }) },
+    pulls: { get: async () => ({ data: unavailable ? { ...pull_request, head: {} } : pull_request }) },
   } }
   const rows = admit({ github, core: { ...core, notice: msg => calls.push(msg), setFailed: msg => calls.push(msg) },
-    env: { ...env, SHADOW: String(shadow) }, context: { ...context, eventName: 'pull_request_review_comment', payload } })
+    env, context: { ...context, eventName: 'pull_request_review_comment', payload } })
   return { rows, calls }
 }
 
@@ -64,11 +68,10 @@ test('fork reviews skip even feedback while an identical local review admits bot
   assert.ok(local.calls.includes('permission'))
 })
 
-test('shadow admission does not publish target failures', async () => {
+test('live admission publishes fixed target guidance', async () => {
   const failed = review('wechaty/wechaty', true)
   assert.deepEqual(await failed.rows, [])
-  assert.ok(failed.calls.includes('Shadow admission would post guidance'))
-  assert.ok(!failed.calls.includes('feedback'))
+  assert.equal(failed.calls.filter(c => c === 'feedback').length, 2)
 })
 
 test('one failed lookup marks admission failed while preserving the other assignment', async () => {

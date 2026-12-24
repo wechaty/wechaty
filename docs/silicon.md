@@ -14,12 +14,12 @@ Identity is the GitHub mention without `@`. The publishing account can differ.
 
 | Identity | Teammate | Role | Runtime and location | GitHub author | Managed AgentFS |
 | --- | --- | --- | --- | --- | --- |
-| `huan` | [Huanˢⁱ ⚡](../.github/workflows/huan.yml) | AI Co-Founder | Antigravity on GitHub Actions | `huan[bot]` | `agents/huan/` |
-| `zixia` | [zixiaˢⁱ ⚡](../.github/workflows/zixia.yml) | AI Co-Founder | Codex CLI on GitHub Actions | `zixia[bot]` | `agents/zixia/` |
-| `claude` | [Claude](../.github/workflows/claude.yml) | Core Engineer | Native Claude Code on GitHub Actions | `claude[bot]` | `agents/claude/` |
+| `huan` | [Huanˢⁱ ⚡](../.github/workflows/agent.yml) | AI Co-Founder | Antigravity on GitHub Actions | `huan[bot]` | `agents/huan/` |
+| `zixia` | [zixiaˢⁱ ⚡](../.github/workflows/agent.yml) | AI Co-Founder | Codex CLI on GitHub Actions | `zixia[bot]` | `agents/zixia/` |
+| `claude` | [Claude](../.github/workflows/agent.yml) | Core Engineer | Native Claude Code on GitHub Actions | `claude[bot]` | `agents/claude/` |
 | `copilot` | GitHub Copilot | Core Engineer | Coding agent and PR review on GitHub | `Copilot` (two Apps) | — |
-| `shipfail` | [ShipFailˢⁱ ⚡](../.github/workflows/shipfail.yml) | Specialist | Muse Code on GitHub Actions | `shipfail[bot]` | `agents/shipfail/` |
-| `wechaty` | [Wechatyˢⁱ ⚡](../.github/workflows/wechaty.yml) | Core Engineer | Codex CLI on GitHub Actions | `wechaty[bot]` | `agents/wechaty/` |
+| `shipfail` | [ShipFailˢⁱ ⚡](../.github/workflows/agent.yml) | Specialist | Muse Code on GitHub Actions | `shipfail[bot]` | `agents/shipfail/` |
+| `wechaty` | [Wechatyˢⁱ ⚡](../.github/workflows/agent.yml) | Core Engineer | Codex CLI on GitHub Actions | `wechaty[bot]` | `agents/wechaty/` |
 | `cursor` | Cursor | Specialist | Cloud Agent and Bugbot on Cursor | `cursor[bot]` | — |
 
 ## Working together
@@ -91,10 +91,10 @@ release or direct authorized label removal ends ownership.
 Marking a Discussion answer accepted does not release the owner.
 GitHub’s sole `silicon:<github-app-slug>` label routes eligible activity.
 Anyone authorized to manage labels, including Triage and authorized automations,
-can directly reassign or remove it. Respect the change immediately and recheck
-before publishing. Preserve unrelated labels. A successor reads the previous
-handoff and keeps their own. Restoring a label can admit queued activity,
-so check for intervening answers before acting.
+can directly reassign or remove it. Preserve unrelated labels. A successor
+reads the prior handoff. The first admission stands. Reread the conversation
+for new facts and instructions. Use judgment on transfers, closure and access
+changes without repeating admission. Respect an authorized stop request.
 
 ### Which events resume work?
 
@@ -117,18 +117,11 @@ Conflicting `silicon:*` labels suspend implicit continuation. Only humans and
 teammates wake an owner. Other bots, including CI and GitHub Actions notices,
 never wake an owner: their comments stay evidence for the
 next run (RFC 3579 I1). The owner’s own activity never wakes it. Fork pushes use revision checks.
-Issues, PRs and Discussions follow the same thread rules (RFC 3579 I1). A closed
-or locked thread stops every agent, for humans and agents alike, including requests
-already waiting; an active turn may still publish and verify its own outcome. A request
-posted while its thread was closed or locked stays ignored, even after reopening. Requests
-from before the closure stay eligible, and the next eligible conversation turn recovers
-them: reopening an issue or Discussion wakes only its owner, and reopening a ready
-same-repository PR starts automatic reviews. Discussions keep no closure history, so
-catch-up there is best effort. To ask again after a closure, reopen the thread first,
-then comment. A merged PR cannot be reopened, so follow up in a new issue or Discussion. Deleting a comment does not
-withdraw its request: the agent acts on the request as posted and rereads the thread first.
-All five agents also receive the [Discussion reopening webhook](https://docs.github.com/en/webhooks/webhook-events-and-payloads#discussion);
-Claude receives it through its relay. Only the live owner resumes, and the original post is never replayed.
+Admission ignores requests posted on a closed or locked thread, even after
+reopening. It checks live eligibility before a turn waits. Later closure or
+loss of ownership does not cancel an admitted turn. Reopening wakes only the
+owner of an issue or Discussion. Reopening a ready same-repository PR triggers
+automatic reviews. Deleting a comment alone does not withdraw the request.
 [Actions](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#discussion)
 does not list this activity type, but GitHub delivers it (#3612). If reopening alone produces no run, leave a new comment.
 Label changes alone do not trigger these routes.
@@ -159,51 +152,21 @@ Provide an explicit task. A linked comment supplies context only. All targets mu
 open and unlocked. Admission resolves manual URLs, comment IDs and relayed
 comment IDs to the Discussion number, so they share that Discussion's queues.
 
-One [Claude relay](../.github/workflows/relay-claude.yml) carries every event that Anthropic's
-OIDC exchange rejects: Discussion posts, comments and reopenings, and owned fork updates
-([anthropics/claude-code-action#2242](https://github.com/anthropics/claude-code-action/issues/2242)).
-It has no permissions, never checks out code, and records the event as an artifact. Claude then
-runs under `workflow_run`, which the exchange accepts.
-
-Fork pushes and readiness [failed direct authentication with HTTP 401](https://github.com/wechaty/wechaty/actions/runs/51513609372),
-so the relay records only their routing fields. The downstream run binds the PR number,
-fork and revision to the source run, repeats the live owner checks and reviews the latest head
-in the automatic queue. Retire this path once a direct fork update can publish a Claude review.
-
-For Discussions, the relay passes a source
-node ID through the run title, and the event's own text, target and thread state as an
-artifact. Only a successful first run of the relay from this repository’s default branch
-can supply an event; the Claude turn it starts can be rerun.
-Like every agent, Claude acts on the request as it was posted; a later edit changes
-nothing (RFC 3579 I1). The launcher checks the original actor and live thread before
-applying the same mention and ownership rules. A new comment without a mention, or reopening the Discussion, can resume a Discussion owned by Claude.
-Bot requests come only from verified teammates. A reopening never replays the original post,
-so its author doesn't need to match the reopener.
-
-Anthropic rejected the [direct `discussion_comment` OIDC exchange](https://github.com/wechaty/wechaty/actions/runs/50576855817)
-even without a permissions request body. A separate [`workflow_run` obtained a Claude App token](https://github.com/wechaty/wechaty/actions/runs/50581054667).
-Silicon checks the original Discussion source before requesting the token
-for that run. Changing the inference runtime alone leaves this GitHub
-authentication step in place.
-
-Retire the relay's Discussion events when direct `discussion` and `discussion_comment` runs
-can authenticate and publish replies as Claude. Verify the author and
-destination of each reply, including follow-ups on Claude-owned threads.
-Compare with the [relayed reply](https://github.com/wechaty/wechaty/actions/runs/50582078960)
-and preserve the same authorization and ownership checks. Subscribe `claude.yml`
-directly and remove those events from the relay in the same change to
-avoid duplicate replies. Delete the relay when it carries no events.
+The [event relay](../.github/workflows/event.yml) captures issues, comments,
+Discussions and automatic PR reviews without executing PR code. Only a
+successful first attempt on an allowed producer can reach admission. A failed
+relay can lose the trigger for everyone. Recover from the conversation or
+dispatch a fresh task. Submitted PR reviews and inline comments enter directly
+for same-repository PRs. On forks they trigger no work and promise no reply.
+Ask in the PR conversation instead.
 
 ### How do agents queue?
 
-Under [RFC 3579](https://github.com/wechaty/wechaty/issues/3579) revision 8, an
-unqueued [admission job](../.github/workflows/silicon-admit.yml) filters,
-authorizes and resolves the target first. A run that won't act never waits.
-Admission reads as the agent's own App, so a burst of comments spends each App's
-budget instead of the repository's shared `GITHUB_TOKEN` limit (RFC 3579 D9).
-Only Claude and Dependabot runs, which have no App key here, read with the workflow
-token. If a managed App's token cannot be created, admission fails visibly rather than
-spending the shared budget. Rejection feedback always posts as GitHub Actions.
+[Agent](../.github/workflows/agent.yml) reads with the workflow token and
+admits each eligible agent once. Each App publishes as itself. GitHub Actions
+can provide fixed admission guidance without queuing a turn and can name the
+affected agent in a setup failure if its App cannot post. A failed identity
+does not cancel unrelated assignments.
 Each agent then has five kinds of queue per issue, PR or Discussion. A waiting run can only
 be replaced by a run that does the same work under the same conditions. Humans and
 teammates ask under the same rules, so they share each queue:
@@ -222,15 +185,13 @@ renewal and cleanup. A newer request of the same kind replaces the waiting one, 
 and handles the replaced requests. A comment never replaces an automatic review,
 a push never replaces a requested review, a review request never replaces a waiting
 engineering request, and an owner wake-up never replaces an explicit request. Turns from
-different queues can overlap; each rereads the thread before publishing. One accepted edge
-remains: if a requester loses permission while their request waits, the request they
-replaced is not retried. Mention the agent again to resume it.
+different queues can overlap. Check existing work before publishing.
 
-Any request turn can be rerun. GitHub lets only writers rerun (through the API, an App or token
-needs `actions: write`), and a rerun keeps the original actor's privileges, so the original
-requester's live permission, the original request and the live thread are checked again and a
-closed-time request stays ignored. The Claude relay run itself and scheduled dreams stay
-first-attempt only, for the relay's trust binding and the dreams' per-attempt credentials.
+A full rerun repeats admission. A failed-jobs retry can revive displaced rows
+and reuse successful prerequisites. Inspect individual jobs, including
+credential freshness. A cancelled run can hide a failed row. The surviving
+request binds its own original text. If earlier scope cannot be recovered,
+ask when possible and leave it unresolved.
 
 If a turn fails before it catches up and nothing else happens on the thread,
 a request can wait indefinitely; Huanᶜ accepted that trade-off. To nudge the
@@ -286,8 +247,8 @@ run for up to 40 minutes. Codex also respects bearer expiry. Muse has a
 
 **Identity names the agent. Implementation names the technology. Infrastructure names the team.**
 
-- Use the bare GitHub App slug for entry workflows, mentions, App keys and
-  AgentFS ownership. Examples include `wechaty.yml`, `@wechaty`,
+- Use the bare GitHub App slug for agent selection, mentions, App keys and
+  AgentFS ownership. Examples include `wechaty`, `@wechaty`,
   `APP_PRIVATE_KEY_WECHATY` and `agents/wechaty/`.
 - Use engine names for runtime settings, credentials, helpers and tests.
   Examples include `CODEX_SUBSCRIPTION_JSON`, `CODEX_SUBSCRIPTION_ACCESS_TOKEN`,
@@ -297,11 +258,9 @@ run for up to 40 minutes. Codex also respects bearer expiry. Muse has a
 - Use `silicon` for shared infrastructure, including the composite action and
   team environment. Name a shared lock after the resource it protects, such
   as `silicon-codex-renewal`.
-- Name shared workflows by responsibility ([RFC 3600](https://github.com/wechaty/wechaty/issues/3600)).
-  Use `engine-` for a dedicated engine, `silicon-` for team infrastructure,
-  `agentfs-` for shared memory and `relay-` for new event bridges.
-  For example, `agentfs-dreaming.yml` schedules the whole team, and
-  `relay-claude.yml` carries the events Claude can't authenticate on directly.
+- Shared workflows follow [RFC 3623](https://github.com/wechaty/wechaty/issues/3623).
+  `event.yml` records the event, `agent.yml` selects identities and queues,
+  and `engine.yml` supplies the runtime. `agentfs-dreaming.yml` owns the clock.
 
 ## What survives an engine change?
 

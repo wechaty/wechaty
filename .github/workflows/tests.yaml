@@ -47,12 +47,7 @@ jobs:
           const touchesSilicon = files.some((f) =>
             ['event', 'agent', 'engine'].some(name => f === '.github/workflows/' + name + '.yml') ||
             f.startsWith('.github/agents/') || f.startsWith('.github/actions/silicon/') ||
-            f === '.github/workflows/huan.yml' || f === '.github/workflows/shipfail.yml' ||
-            f.startsWith('.github/workflows/relay-') ||
-            f === '.github/workflows/claude.yml' || f === '.github/workflows/wechaty.yml' ||
-            f === '.github/workflows/agentfs-dreaming.yml' || f === '.github/workflows/silicon-agent.yml' ||
-            f === '.github/workflows/zixia.yml' || f === '.github/workflows/engine-codex.yml' ||
-            f === '.github/workflows/silicon-admit.yml'
+            f === '.github/workflows/agentfs-dreaming.yml'
           )
           fs.appendFileSync(
             process.env.GITHUB_OUTPUT,

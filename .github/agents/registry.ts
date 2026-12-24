@@ -33,13 +33,11 @@ export const team = readRegistry(native
   ? (await import('node:fs')).readFileSync(url, 'utf8')
   : await (await fetch(url)).text())
 export const registry = team.filter(app => app.engine !== 'claude')
-export const claude = team.find(app => app.engine === 'claude')
-assert(claude, 'Missing Claude App for the existing Claude caller')
 type Agent = typeof team[number]
 
 export function identity(agent: Agent) {
   const { slug } = agent
-  return { ...agent, mention: '@' + slug, bot: slug + '[bot]', memory: 'agents/' + slug + '/', workflow: slug + '.yml' }
+  return { ...agent, mention: '@' + slug, bot: slug + '[bot]', memory: 'agents/' + slug + '/' }
 }
 
 /** Compare only public registration fields. Never accept a remotely supplied name as executable input. */
