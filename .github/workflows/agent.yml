@@ -1,0 +1,88 @@
+# By Codex · OpenAI for Huanᶜ 🧠
+# Common admission. Automatic traffic is shadow-only until the legacy publishers retire.
+name: Silicon agent dispatcher
+on:
+  workflow_run:
+    workflows: [Silicon event]
+    types: [completed]
+  pull_request_review:
+    types: [submitted]
+  pull_request_review_comment:
+    types: [created]
+  workflow_dispatch:
+    inputs:
+      agent: { description: Registered App slug, required: true, type: string }
+      number: { description: Issue or PR number or Discussion URL or comment ID, required: true, type: string }
+      mode: { type: choice, options: [interaction, review], default: interaction }
+      task: { description: Interaction task or optional review focus, type: string }
+  workflow_call:
+    inputs:
+      dreaming: { type: boolean, required: true }
+permissions: {}
+jobs:
+  admit:
+    if: >-
+      (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.path == '.github/workflows/event.yml' &&
+       github.event.workflow_run.run_attempt == 1 &&
+       contains(fromJSON('["issue_comment","issues","discussion","discussion_comment","pull_request_target"]'), github.event.workflow_run.event)) ||
+      (startsWith(github.event_name, 'pull_request_review') && github.event.pull_request.head.repo.full_name == github.repository) ||
+      (github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || inputs.dreaming))
+    permissions: { contents: read, actions: read, issues: read, pull-requests: read, discussions: read }
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      rows: ${{ steps.select.outputs.rows }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v7
+        if: github.event_name == 'workflow_run'
+        with:
+          name: silicon-event
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/source
+      - id: select
+        # Review events use PR YAML before the dispatcher is deployed on main.
+        if: "!startsWith(github.event_name, 'pull_request_review') || hashFiles('.github/workflows/agent.yml') != ''"
+        uses: actions/github-script@v8
+        env:
+          DREAMING: ${{ inputs.dreaming }}
+          SHADOW: 'true'
+        with:
+          script: |
+            const { readFileSync } = await import('node:fs')
+            const { pathToFileURL } = await import('node:url')
+            const { admit } = await import(pathToFileURL('.github/agents/admit.ts').href)
+            const record = context.eventName === 'workflow_run'
+              ? JSON.parse(readFileSync(process.env.RUNNER_TEMP + '/source/event.json', 'utf8')) : undefined
+            const rows = await admit({ github, context, core, env: process.env, record })
+            core.info('Assignments: ' + rows.length)
+            for (const { slug, queue, mode, number, source_event } of rows) {
+              core.info(JSON.stringify({ slug, queue, mode, number, source_event }))
+            }
+            core.setOutput('rows', JSON.stringify(rows))
+
+  turn:
+    needs: admit
+    if: >-
+      !cancelled() && needs.admit.outputs.rows != '' && needs.admit.outputs.rows != '[]' &&
+      (github.event_name == 'workflow_dispatch' || inputs.dreaming)
+    name: ${{ matrix.slug }} / ${{ matrix.queue }}
+    strategy:
+      fail-fast: false
+      max-parallel: ${{ inputs.dreaming && 1 || 20 }}
+      matrix:
+        include: ${{ fromJSON(needs.admit.outputs.rows) }}
+    concurrency:
+      group: silicon-${{ matrix.slug }}-${{ github.repository }}-${{ matrix.number }}-${{ matrix.queue }}
+      cancel-in-progress: false
+      queue: ${{ matrix.queue == 'manual' && 'max' || 'single' }}
+    permissions: { actions: read, contents: write, discussions: write, issues: write, pull-requests: write, id-token: write }
+    uses: ./.github/workflows/engine.yml
+    with:
+      assignment: ${{ toJSON(matrix) }}
+    secrets: inherit
