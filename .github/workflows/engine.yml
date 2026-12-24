@@ -69,6 +69,7 @@ jobs:
           claude-auth: ${{ fromJSON(inputs.assignment).engine == 'claude' && secrets.CLAUDE_CODE_OAUTH_TOKEN || '' }}
           antigravity-auth: ${{ fromJSON(inputs.assignment).engine == 'antigravity' && secrets.ANTIGRAVITY_AUTH_JSON || '' }}
           muse-auth: ${{ fromJSON(inputs.assignment).engine == 'muse' && secrets.MUSE_AUTH_JSON || '' }}
+          cursor-auth: ${{ fromJSON(inputs.assignment).engine == 'cursor' && secrets.CURSOR_API_KEY || '' }}
           codex-access: ${{ fromJSON(inputs.assignment).engine == 'codex' && secrets.CODEX_ACCESS || '' }}
 
   claude:

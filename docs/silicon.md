@@ -21,6 +21,7 @@ Identity is the GitHub mention without `@`. The publishing account can differ.
 | `shipfail` | [ShipFailˢⁱ ⚡](../.github/workflows/agent.yml) | Specialist | Muse Code on GitHub Actions | `shipfail[bot]` | `agents/shipfail/` |
 | `wechaty` | [Wechatyˢⁱ ⚡](../.github/workflows/agent.yml) | Core Engineer | Codex CLI on GitHub Actions | `wechaty[bot]` | `agents/wechaty/` |
 | `cursor` | Cursor | Specialist | Cloud Agent and Bugbot on Cursor | `cursor[bot]` | — |
+| `preangel` | [PreAngelˢⁱ ⚡](../.github/workflows/agent.yml) | Investor | Cursor CLI on GitHub Actions | `preangel[bot]` | `agents/preangel/` |
 
 ## Working together
 

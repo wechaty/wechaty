@@ -68,7 +68,7 @@ for (const agent of team) {
         assert.equal(git(memory, 'rev-parse', 'origin/agentfs'), base)
       }
       const peer = tip()
-      const cli = engine === 'antigravity' ? 'agy' : engine
+      const cli = engine === 'antigravity' ? 'agy' : engine === 'cursor' ? 'agent' : engine
       writeFileSync(join(root, cli), `#!/bin/bash
 set -eu
 test "$GH_TOKEN" = fixture-memory
@@ -83,6 +83,12 @@ muse)
   [[ $1 == exec && "$*" != *--no-session-log* ]]
   prompt=$(cat "\${!#}")
   [[ "$prompt" == *"### Dreaming"* && "$prompt" == *"$HOME session JSONL"* ]]
+  ;;
+agent)
+  test "$CURSOR_API_KEY" = fixture-cursor
+  jq -e '.mcpServers == {}' "$HOME/.cursor/mcp.json" >/dev/null
+  prompt="\${!#}"
+  [[ "$prompt" == *"### Dreaming"* && "$prompt" == *"$(dirname "$HOME")/cursor.out"* ]]
   ;;
 claude)
   test "$CLAUDE_CODE_OAUTH_TOKEN" = fixture-claude
@@ -136,7 +142,7 @@ fi
 git push origin HEAD:agentfs
 git fetch origin
 git merge-base --is-ancestor HEAD origin/agentfs
-if [[ "${cli}" == claude ]]; then
+if [[ "${cli}" == claude || "${cli}" == agent ]]; then
   echo '{"type":"result","subtype":"success","is_error":false}'
 else
   echo '{"type":"turn.completed","usage":{"input_tokens":1,"output_tokens":1}}'
@@ -146,6 +152,7 @@ echo "private transcript" >&2
       const session = step('bash "$LAUNCH"', {
         LAUNCH: launch, AGENTFS_POLICY_FILE: policy, GH_TOKEN: 'fixture-memory', GITHUB_PERSONAL_ACCESS_TOKEN: '',
         CLAUDE_CODE_OAUTH_TOKEN: engine === 'claude' ? 'fixture-claude' : '',
+        CURSOR_API_KEY: engine === 'cursor' ? 'fixture-cursor' : '',
         MUSE_AUTH_JSON: '{"providers":{"meta":{"api_base_url":"https://api.meta.ai/"}}}',
         ANTIGRAVITY_AUTH_JSON: '{"token":{"refresh_token":"fake"},"auth_method":"fixture"}',
         CODEX_PACKAGE_DIR: join(root, 'packages'),
