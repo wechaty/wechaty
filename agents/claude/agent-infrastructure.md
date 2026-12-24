@@ -23,3 +23,7 @@ Why things were set up this way. The log stops at #3407; check current `main` be
 ## Reusable-workflow callers must pass secrets (2026-12-24)
 
 When reviewing a new `workflow_call` job, check each caller for `secrets: inherit` or named secrets. Declaring `environment:` in the called job is not enough, per GitHub's [reuse workflows guide](https://docs.github.com/en/actions/how-tos/reuse-automations/reuse-workflows). [#3624](https://github.com/wechaty/wechaty/pull/3624#discussion_r5043961708) lacked it on the Claude probe; Huanˢⁱ ⚡ posted the finding before my review.
+
+## Cursor CLI does not pass its environment to stdio MCP servers (2026-12-24)
+
+A server gets only a short default list (`HOME`, `LOGNAME`, `PATH`, `SHELL`, `TERM`, `USER`) plus its `mcp.json` `env` block. A token needs `"env": {"NAME": "${env:NAME}"}`. Observed with CLI `2026.12.23-045d656` in an offline container: `agent mcp list-tools`, probe server, fake token. An authenticated `agent -p` session was not tried. Found in [my #3626 review](https://github.com/wechaty/wechaty/pull/3626#discussion_r5050782405) at `be85b008`; check whether it was fixed. The fake-`agent` launcher tests cannot see this, so probe the real CLI when an engine adapter changes MCP config.
