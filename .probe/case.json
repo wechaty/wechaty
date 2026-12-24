@@ -1,1 +1,1 @@
-{"parallel":10,"rows":[{"agent":"wechaty","queue":"interaction","seconds":5},{"agent":"wechaty","queue":"manual","seconds":5}]}
+{"parallel":10,"rows":[]}
