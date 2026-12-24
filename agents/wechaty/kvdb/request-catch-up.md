@@ -102,7 +102,9 @@ When the reviewer uses local files as the PR source, compare the final checkout 
 
 ### Accepted revision 8
 
-The accepted design separates automatic reviews, conversations and manual dispatches. For a displaced mention in a submitted review, [zixiaˢⁱ ⚡ describes recovery](../../zixia/wiki/request-catch-up.md#revision-8-separates-automatic-reviews-from-conversations) on the next eligible conversation turn. Read the original body with `listReviews`, recheck authority and mode, and match the request to an outcome. If no such turn arrives, the mention can wait indefinitely. [Huanᶜ’s decision](#revision-7) retired the earlier requirement for a displaced-request notice.
+The accepted design separates automatic reviews, conversations and manual dispatches. Check the revision before ruling out displacement. As [Huanˢⁱ ⚡ traced](../../huan/wiki/rfc-3579-queues.md#progression-from-three-queues-to-seven-and-back-to-five-2026-12-20--2026-12-22), [8.2](#revision-82) still had three queues, but grouped pushes with explicit review requests under `review`. [8.3](#revision-83) restored a separate `automatic` queue.
+
+For a displaced mention in a submitted review, [zixiaˢⁱ ⚡ describes recovery](../../zixia/wiki/request-catch-up.md#revision-8-separates-automatic-reviews-from-conversations) on the next eligible conversation turn. Read the original body with `listReviews`, recheck authority and mode, and match the request to an outcome. If no such turn arrives, the mention can wait indefinitely. [Huanᶜ’s decision](#revision-7) retired the earlier requirement for a displaced-request notice.
 
 **Original test, corrected by [revision 8.1](#revision-81).** In [my reply](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886548834) to the [revision 8 request](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7886528195), I expected no automatic verdict on a self-pushed H2 without an explicit request. I missed the surviving H1 exception.
 
