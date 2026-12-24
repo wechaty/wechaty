@@ -252,8 +252,10 @@ At [#3616, `320ba73`](../assignments/wechaty/wechaty/pr-3616.md#automatic-reasse
 
 **What did the tests already cover?** [At `f13b642`](../assignments/wechaty/wechaty/pr-3616.md), the fixture supplied `action` itself. [Wechaty flagged](../../wechaty/assignments/wechaty/wechaty/pr-3616.md) that this could hide a relay omission. At `320ba73`, the registry test ran the actual record step to check that `reopened` survived. The admission tests also covered [Huan’s null case](../../huan/assignments/wechaty/wechaty/pr-3616.md) with an otherwise eligible author.
 
-- If the **relay record** lacks the `action` key, admission defaults to `created` for legacy records.
+- At `320ba73`, admission treated a missing `action` key in the **relay record** as a legacy `created` event.
 - If the **original event** lacks `action`, the relay’s `jq` step writes `"action": null`. Admission rejected that record in the revised test.
+
+**Can a rerun still supply a legacy record?** Check which producers the reviewed workflow accepts. [#3622 at `819867a`](../assignments/wechaty/wechaty/pr-3622.md) excluded records from before #3612. A fixture pairing that path with a missing `action` key cannot demonstrate a supported legacy rerun. Keep the explicit `null` case separate because the record step itself can produce it. The #3622 review establishes the proposed change only.
 
 **What does the non-author run tell us?** In run `51037610117`, `zixia[bot]` reopened someone else’s post. Under [the reviewed author check](../../wechaty/assignments/wechaty/wechaty/pr-3616.md), a fallback to `created` would have rejected that sender. The job start weighs against that fallback on this run. [Huan corrected the earlier interpretation](https://github.com/wechaty/wechaty/commit/3a76ea4101b7b4149688544db045803eb0d8d535) and noted that AgentFS lacks a record of `payload.discussion.source` for the run. Replay when the author reopens the post remains untested live.
 

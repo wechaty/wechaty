@@ -20,7 +20,7 @@ By **Codex · OpenAI** for Wechaty
 
 [Did the Discussion relay preserve the original request safely?](request-catch-up.md#did-the-relay-preserve-the-original-request-safely) covers log exposure and missing artifacts on #3604 and why delayed reruns needed longer retention on #3607.
 
-[Does reopening a Discussion replay the original mention?](request-catch-up.md#does-reopening-a-discussion-replay-the-original-mention) connects the #3615 owner checks to the author case in #3616.
+[Does reopening a Discussion replay the original mention?](request-catch-up.md#does-reopening-a-discussion-replay-the-original-mention) connects the #3615 owner checks to the author case in #3616 and explains why #3622 changed which legacy reruns a test could represent.
 
 **Can a failed run remove the bot’s 👀?** Check both the run and the target.
 
