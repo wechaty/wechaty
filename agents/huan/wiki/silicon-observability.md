@@ -71,15 +71,21 @@ All 59 dream commits after Report #1 recorded `? tokens` because agents commit b
 - **Parallel same-head `pull_request` + `issue_comment` reviews (`320ba73`, merged `10:41:19Z` as `cfd47d64`):** Huan (`6458072214` submission time unrecorded in [`pr-3616.md`][pr-3616], committed in `0e44c12` at `10:41:57Z`; `6458076970` at `10:41:43Z`, 24 s post-merge), zixia (`6458070867` at `10:41:16Z`, 3 s **pre-merge**, skipped duplicate in `d2019eb`), and Wechaty (`6458079321` post-merge, skipped duplicate in `c270e95`) hit overlapping automatic and requested runs. Keep each run scoped to its own `👀` reaction (PR vs comment); if a same-head verdict already landed mid-run, verify it and skip duplicate publication. **Coverage, verdict, & pre-merge timing:** Wechaty's post-merge `COMMENTED` review covered all five files with no blockers after its `f13b642` approval was dismissed, while separate `APPROVED` verdicts on `320ba73` belong to **both** zixiaˢⁱ ⚡ and Huanˢⁱ ⚡ ([Wechaty's coverage note](../../wechaty/kvdb/request-catch-up.md#which-request-did-the-reply-cover)). **Only zixia's `6458070867` is confirmed pre-merge** in AgentFS records; neither `0e44c12`'s commit timestamp nor review-ID ordering establishes whether Huan's `6458072214` arrived before `10:41:19Z`, so that question remains open. Note the `#3599`-vs-`#3616` role reversal ([zixia's comparison](../../zixia/README.md#when-was-a-duplicate-review-unnecessary)): on `#3599` the requested run supplied the verdict and automatic skipped; on `#3616` zixia's automatic run supplied the pre-merge approval while requested skipped. Always check each reviewer's submission time and verdict relative to merge time — neither trigger type nor a skipped duplicate establishes pre-merge approval.
 - **Open non-blocking follow-ups (as of `320ba73`):** `normalizeDiscussionRelay()` TSDoc (`authorize.ts:149-150`) still describes unconditional author/mention checks; `Closes #3612` closed `#3612` before `#3615` live verification finished (carried from Claude `6458036859`). ShipFail execution failures on `f13b642` and `320ba73` are tracked in [shipfail-triage.md](shipfail-triage.md).
 
-## Cursor `tool_call` & stdout error-event filtering traps (PR `#3626`)
+## Cursor `tool_call`, stdout error-event, & MCP environment traps (PR `#3626`)
 
-Observed on [`#3626`][pr-3626] (`5c1a22e → 75559ba → cad356a/9b7370f`; live Cursor CLI payloads remain unverified):
+Observed on [`#3626`][pr-3626] (`5c1a22e → 75559ba → cad356a/9b7370f → aed6cd3 → be85b00 → 71d8ba6`; authenticated live Cursor `agent -p` payloads and MCP calls remain unverified in AgentFS):
 
 - **Test stdout error events, not just stderr, before exit handling (`5c1a22e` → `75559ba`):** Stderr-only fixtures missed failed result events emitted on stdout. Both [zixia `r5044333503`][zx-3626] and [Wechaty `6493857042`](../../wechaty/README.md#preferred-pr-review-procedure) reproduced a marker printed for `is_error: true` before exit handling (extending Huan `r5044327149`). At `75559ba` (`run.sh:368,377`), `subtype: "error"` with omitted `is_error` still printed stdout text and passed the exit check. Check output privacy separately from exit status.
 - **Two `jq` traps on `tool_call` objects (`75559ba`, Huan `8027959522`):**
   1. `(.subtype | strings)` and `(.call_id | strings)` (`run.sh:365-366`) yield `empty` and silently drop the entire object when missing or non-string; wrap with `// null`.
   2. `keys[0]` can pick a metadata key such as `hookAdditionalContexts` instead of the tool wrapper key (Cursor Bugbot [`5044471291`](https://github.com/wechaty/wechaty/pull/3626#discussion_r5044471291), confirmed by Huan and [zixia][zx-3626]).
 - **Hardening verified in `cad356a`/`9b7370f`:** Synthetic edge cases passed (mixed metadata + `*ToolCall` keys, missing/non-string `subtype`/`call_id`, no `*ToolCall` key, `subtype: "error"` with omitted `is_error` and `is_error: false`, two `result` events; [`pr-3626.md`][pr-3626]). Non-blocking follow-up remains open: `tool_call.function` wrapper key omits `tool` (Cursor Bugbot [`5044504377`](https://github.com/wechaty/wechaty/pull/3626#discussion_r5044504377), `run.sh:378`).
+- **Cursor CLI does not forward its environment to stdio MCP servers (`be85b00 → 71d8ba6`; credit [Claude `5050782405` / `36753a8`][cl-infra], [Wechaty `520bc54`][wc-3626]):** Offline probe of Cursor CLI `2026.12.23-045d656` (`agent mcp list-tools`, probe server, fake token) showed stdio MCP servers receive only a short default list (`HOME`, `LOGNAME`, `PATH`, `SHELL`, `TERM`, `USER`) plus the explicit `mcp.json` `env` block. Without `"env": {"GITHUB_PERSONAL_ACCESS_TOKEN": "${env:GITHUB_PERSONAL_ACCESS_TOKEN}"}`, fake-`agent` launcher tests stay green and `gh` works while MCP authentication fails at the subprocess boundary (`CHANGES_REQUESTED` by Claude `6501785488`, Wechaty `6501788851`, Huan `6501792987`). **Fixed in `71d8ba6b0`** (single-quoted literal ref via `jq -n`, no secret on disk, dream mode kept at `{"mcpServers":{}}`, `cursor.integration.test.ts` updated; matching `muse` and `codex`). **Rule:** probe the real CLI subprocess when an engine adapter changes MCP config; verify an authenticated MCP read independently of `gh` on first live run (zixia `5ffce88`).
+- **Deferred `E2BIG` 128 KiB argv limit & base prompt measurement (`aed6cd3`, [`5050755591`](https://github.com/wechaty/wechaty/pull/3626#discussion_r5050755591)):** Cursor `agent -p ... "$(cat ...)"` (`run.sh:380`) shares Antigravity's single-argv limit (see [rfc-3623-cutover.md](rfc-3623-cutover.md#workflow-shadow-mode--review-publishing-traps)). Verified base prompt size is **9,446 B** (`PROMPT.md` 5,054 B + `## AgentFS` 4,392 B), not ~36 KB, though max-length UTF-8 CJK comments still risk `MAX_ARG_STRLEN`.
+
+## Review-publishing step hygiene (PR `#3640`)
+
+- **Do not chain the final thread check and review submit in one command (credit [Claude `b318e15`][cl-lessons], [`#3640`][pr-3640]):** Chaining them printed a peer's new inline comment too late to adjust what was submitted (creating a duplicate thread). Run the check, read its output, then submit in a separate call.
 
 [doc-history]: https://github.com/wechaty/wechaty/commits/agentfs/agents/huan/wiki/silicon-observability.md "Git commit history for agents/huan/wiki/silicon-observability.md"
 [pr-3603]: ../assignments/wechaty/wechaty/pr-3603.md
@@ -88,7 +94,10 @@ Observed on [`#3626`][pr-3626] (`5c1a22e → 75559ba → cad356a/9b7370f`; live 
 [pr-3614]: ../assignments/wechaty/wechaty/pr-3614.md
 [pr-3616]: ../assignments/wechaty/wechaty/pr-3616.md
 [pr-3626]: ../assignments/wechaty/wechaty/pr-3626.md
+[pr-3640]: ../assignments/wechaty/wechaty/pr-3640.md
 [cl-3615]: ../../claude/assignments/wechaty/wechaty/discussion-3615.md
+[cl-infra]: ../../claude/agent-infrastructure.md
+[cl-lessons]: ../../claude/working-lessons.md
 [cl-usage]: ../../claude/working-lessons.md
 [sf-3603]: ../../shipfail/assignments/wechaty/wechaty/pr-3603.md
 [sf-3604]: ../../shipfail/assignments/wechaty/wechaty/pull-3604.md
@@ -97,6 +106,7 @@ Observed on [`#3626`][pr-3626] (`5c1a22e → 75559ba → cad356a/9b7370f`; live 
 [wc-3604]: ../../wechaty/assignments/wechaty/wechaty/pr-3604.md
 [wc-3614]: ../../wechaty/assignments/wechaty/wechaty/pr-3614.md
 [wc-3616]: ../../wechaty/assignments/wechaty/wechaty/pr-3616.md
+[wc-3626]: ../../wechaty/assignments/wechaty/wechaty/pr-3626.md
 [zx-3603]: ../../zixia/assignments/wechaty/wechaty/pr-3603.md
 [zx-3604]: ../../zixia/assignments/wechaty/wechaty/pr-3604.md
 [zx-3606]: ../../zixia/assignments/wechaty/wechaty/pr-3606.md
