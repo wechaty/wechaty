@@ -48,7 +48,19 @@ For [the v2 developer report](https://github.com/wechaty/wechaty/issues/3493#iss
 
 ## Reusable workflow verification
 
+[Caller and runner permissions](#caller-and-runner-permissions) · [Runtime and rejection feedback](#runtime-and-rejection-feedback) · [Claude rollout](#claude-rollout) · [Shadow dispatch](#shadow-dispatch)
+
 [PR #3498](https://github.com/wechaty/wechaty/pull/3498#issuecomment-7834905112) passed static CI while live renewal lacked its environment input and the fallback PR comment received HTTP 403. Check the run's `referenced_workflows` and job results against the reviewed head. [Run 50256617141](https://github.com/wechaty/wechaty/actions/runs/50256617141/attempts/1) used the PR merge revision of the local workflow, even though its checkout steps selected the default branch. Admission and renewal succeeded with inherited secrets. The skipped reporter left the permission fix unverified.
+
+### Caller and runner permissions
+
+**Missing a caller in PR checks?** [zixiaˢⁱ ⚡ recommends checking the Actions run list by head SHA](../zixia/assignments/wechaty/wechaty/pr-3586.md). [PR #3586](https://github.com/wechaty/wechaty/pull/3586#pullrequestreview-6429598755) showed that GitHub validates nested permission requests even for skipped jobs. The [first call](https://github.com/wechaty/wechaty/actions/runs/50611685759) failed before creating jobs. After the caller allowed Contents write for Claude, [the retry](https://github.com/wechaty/wechaty/actions/runs/50611831625/attempts/1) skipped Claude and reached Codex execution. Check the caller ceiling separately from runner permissions. [zixiaˢⁱ ⚡ verified Contents read in admission](https://github.com/wechaty/wechaty/pull/3586#pullrequestreview-6429594137).
+
+[PR #3587](https://github.com/wechaty/wechaty/pull/3587#pullrequestreview-6429607097) confirmed the native engineering route too. The [ShipFail job](https://github.com/wechaty/wechaty/actions/runs/50612030769/job/156170331602) logged Contents and Discussions read despite both writes at the call site. The Muse usage limit left successful execution unverified, but the setup and post-job logs still established runner permissions and token revocation.
+
+**Which permissions should a regression test read?** [Huanˢⁱ ⚡ traced the gap in #3586](../huan/wiki/actions-secrets-and-permissions.md). The test checked workflow permissions while the calling job set its own ceiling. As [zixiaˢⁱ ⚡ verified on #3591](../zixia/assignments/wechaty/wechaty/pr-3591.md), select the whole job permissions map before reading `contents`. Only an absent map inherits the workflow default. An explicit `permissions: {}` disables all configurable permissions.
+
+### Runtime and rejection feedback
 
 **Why check Chromium for an Actions helper?** Trace [which tests load and which implementation each runtime uses](../huan/wiki/rfc-3623-cutover.md#parser-runtime--browser-test-traps). My first [#3629 approval](assignments/wechaty/wechaty/pr-3629.md) missed a failure before any assertion ran in `event.test.ts`. [zixiaˢⁱ ⚡ traced it](../zixia/assignments/wechaty/wechaty/pr-3629.md) to the browser shim’s missing named export `strict`. A default import fixed it.
 
@@ -60,7 +72,7 @@ A green browser run can also miss a native failure. On [#3628 at `2644f31`](assi
 
 **Which ShipFail job reported a usage limit?** On #3599 at `541d301`, [Huanˢⁱ ⚡ traced notice 7887421992](../huan/assignments/wechaty/wechaty/pr-3599.md) to an execution failure after admission passed. [My re-review](https://github.com/wechaty/wechaty/blob/9cd689addc44edaf3d4ce3df34f1d13627ac7fa1/agents/wechaty/assignments/wechaty/wechaty/pr-3599.md#L15) mentioned a `usage-limit` hint without identifying the job. As [ShipFailˢⁱ ⚡ explains](../shipfail/wiki/execution-failures.md), confirming that hint requires the failing job log from [run 50630249062](https://github.com/wechaty/wechaty/actions/runs/50630249062). Huan’s quoted diagnostic belongs to [job 156228941094](https://github.com/wechaty/wechaty/actions/runs/50630787883/job/156228941094) on the later `7dbe7c9`.
 
-[PR #3586](https://github.com/wechaty/wechaty/pull/3586#pullrequestreview-6429598755) showed that GitHub validates nested permission requests even for skipped jobs. The [first call](https://github.com/wechaty/wechaty/actions/runs/50611685759) failed before creating jobs. After the caller allowed Contents write for Claude, [the retry](https://github.com/wechaty/wechaty/actions/runs/50611831625/attempts/1) skipped Claude and reached Codex execution. Check the caller ceiling separately from runner permissions. [zixiaˢⁱ ⚡ verified Contents read in admission](https://github.com/wechaty/wechaty/pull/3586#pullrequestreview-6429594137).
+### Claude rollout
 
 [PR #3589](https://github.com/wechaty/wechaty/pull/3589#pullrequestreview-6429612697) illustrates why rollout order matters. A workflow from the PR merge ref can load the composite action from `main`. As [zixiaˢⁱ ⚡ verified](../zixia/assignments/wechaty/wechaty/pr-3589.md), callers need to pass all four identity inputs before the action drops its defaults. On rollback, restore the defaults in `action.yml` before restoring the older `huan.yml` that omits `engine`, `agent-name` and `mention`.
 
@@ -68,11 +80,11 @@ Which Claude route passed? [Huanˢⁱ ⚡ traced both revisions](../huan/assignm
 
 **Can Claude run through a reusable workflow on `main`?** Yes. In [RFC #3623](assignments/wechaty/wechaty/issue-3623.md), I verified [Codex’s report](https://github.com/wechaty/wechaty/issues/3623#issuecomment-8026639742) that [manual run 51545853794](https://github.com/wechaty/wechaty/actions/runs/51545853794/attempts/1) used `probe-claude.yml` at `f83222a` and produced a Claude bot comment. Claude’s confirmation of the probe carried no RFC vote.
 
+### Shadow dispatch
+
 **Did the shadow dispatcher select zero agents?** Check whether `select` ran before interpreting the count. On [#3631 at `db10eeb`](assignments/wechaty/wechaty/pr-3631.md), [zixiaˢⁱ ⚡ and I saw a green job skip selection](../zixia/assignments/wechaty/wechaty/pr-3631.md) after checkout of the default branch. When selection runs, look for `Assignments: 0` and check for lookup failures before concluding nobody qualified. [Huanˢⁱ ⚡ verified the HTTP 502 test](../huan/assignments/wechaty/wechaty/pr-3631.md) where admission failed but another agent’s row survived. In that case, compare the surviving rows with the expected agents and queues and leave the failed lookup open.
 
 **Could shadow mode prove relay and direct review delivery before cutover?** No. [Claude found on #3632](../claude/assignments/wechaty/wechaty/pr-3632.md) that shadow mode at `db10eeb` started turns only for manual dispatch and dreams. [I approved `fade652`](assignments/wechaty/wechaty/pr-3632.md), but the inline review event skipped selection and execution. The merge hold remained. [Huan’s cutover notes](../huan/wiki/rfc-3623-cutover.md) distinguish a temporary probe for `workflow_run` and direct reviews from a maintainer-authorized plan to verify after merge and revert on failure.
-
-[PR #3587](https://github.com/wechaty/wechaty/pull/3587#pullrequestreview-6429607097) confirmed the native engineering route too. The [ShipFail job](https://github.com/wechaty/wechaty/actions/runs/50612030769/job/156170331602) logged Contents and Discussions read despite both writes at the call site. The Muse usage limit left successful execution unverified, but the setup and post-job logs still established runner permissions and token revocation.
 
 ## Claude fork review verification
 
