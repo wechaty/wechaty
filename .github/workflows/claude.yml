@@ -33,7 +33,10 @@ on:
 jobs:
   # RFC 3579 I4: filter, authorize and resolve the canonical target before waiting in any queue.
   admit:
+    # RFC 3623 fixture comments and reviews go through Agent alone.
     if: >-
+      !((github.event_name == 'issue_comment' && github.event.issue.number == 3635) ||
+        (startsWith(github.event_name, 'pull_request_review') && github.event.pull_request.number == 3635)) && (
       (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' &&
        github.event.workflow_run.path == '.github/workflows/relay-claude.yml') ||
       github.event_name == 'workflow_dispatch' ||
@@ -48,7 +51,7 @@ jobs:
        (github.event.sender.type == 'User' ||
         contains(fromJSON('["huan[bot]","shipfail[bot]","wechaty[bot]","zixia[bot]","cursor[bot]","chatgpt-codex-connector[bot]","Copilot"]'), github.event.sender.login)) &&
        (contains(github.event.comment.body, '@claude') || contains(github.event.review.body, '@claude') ||
-        (github.event_name == 'issues' && github.event.action == 'opened' && contains(github.event.issue.body, '@claude'))))
+        (github.event_name == 'issues' && github.event.action == 'opened' && contains(github.event.issue.body, '@claude')))))
     permissions: { actions: read, contents: read, discussions: read, issues: write, pull-requests: read }
     uses: ./.github/workflows/silicon-admit.yml
     with:

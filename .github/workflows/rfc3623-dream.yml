@@ -1,0 +1,20 @@
+# Temporary RFC 3623 check of two AgentFS homes through Agent and Engine.
+# Shares the hourly lock without scheduling work. Revert before #3632.
+name: RFC 3623 dream acceptance
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: Allow Wechaty and zixia to publish to their respective AgentFS homes
+        type: boolean
+        default: false
+        required: true
+concurrency: wechaty-memory-dream
+permissions: {}
+jobs:
+  dreams:
+    if: github.repository == 'wechaty/wechaty' && github.ref == 'refs/heads/main' && github.run_attempt == '1' && inputs.confirm
+    permissions: { actions: read, contents: write, discussions: write, issues: write, pull-requests: write, id-token: write }
+    uses: ./.github/workflows/agent.yml
+    with: { dreaming: true }
+    secrets: inherit

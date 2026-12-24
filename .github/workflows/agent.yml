@@ -1,5 +1,5 @@
 # By Codex · OpenAI for Huanᶜ 🧠
-# Common admission. Automatic traffic is shadow-only until the legacy publishers retire.
+# Common admission. Only the RFC 3623 fixtures publish automatic traffic here.
 name: Silicon agent dispatcher
 on:
   workflow_run:
@@ -64,13 +64,20 @@ jobs:
             for (const { slug, queue, mode, number, source_event } of rows) {
               core.info(JSON.stringify({ slug, queue, mode, number, source_event }))
             }
-            core.setOutput('rows', JSON.stringify(rows))
+            // RFC 3623 live fixtures only. Keep all other automatic assignments in shadow.
+            const selected = process.env.DREAMING === 'true'
+              ? rows.filter(row => ['wechaty', 'zixia'].includes(row.slug))
+              : context.eventName === 'workflow_dispatch' ? rows
+              : rows.filter(({ slug, number, source_event }) => slug === 'claude' && (
+                  (number === '3635' && ['issue_comment', 'pull_request_review', 'pull_request_review_comment'].includes(source_event)) ||
+                  (number === '3618' && source_event === 'pull_request_target')
+                ))
+            core.setOutput('rows', JSON.stringify(selected))
 
   turn:
     needs: admit
     if: >-
-      !cancelled() && needs.admit.outputs.rows != '' && needs.admit.outputs.rows != '[]' &&
-      (github.event_name == 'workflow_dispatch' || inputs.dreaming)
+      !cancelled() && needs.admit.outputs.rows != '' && needs.admit.outputs.rows != '[]'
     name: ${{ matrix.slug }} / ${{ matrix.queue }}
     strategy:
       fail-fast: false
