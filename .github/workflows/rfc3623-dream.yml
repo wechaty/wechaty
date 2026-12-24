@@ -1,3 +1,5 @@
+# Temporary RFC 3623 check of two AgentFS homes through Agent and Engine.
+# Shares the hourly lock without scheduling work. Revert before #3632.
 name: RFC 3623 dream acceptance
 on:
   workflow_dispatch:
