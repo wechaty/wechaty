@@ -26,18 +26,19 @@ export async function admit({ github, context, core, env, record = undefined }) 
     try {
       await authorize({ github, feedback, context: event, core: output, env: {
         MENTION: '@' + slug, ENGINE: engine, DREAMING: String(dream),
-        GITHUB_RUN_ATTEMPT: env.GITHUB_RUN_ATTEMPT, GITHUB_TRIGGERING_ACTOR: event.actor,
+        GITHUB_RUN_ATTEMPT: env.GITHUB_RUN_ATTEMPT, GITHUB_TRIGGERING_ACTOR: env.GITHUB_TRIGGERING_ACTOR,
         INPUT_NUMBER: inputs.number, INPUT_TASK: inputs.task, INPUT_MODE: inputs.mode,
       } })
     } catch (error) {
       if (manual) throw error
-      core.warning('Admission failed for ' + slug + '. Other identities will continue.')
+      const status = Number.isInteger(error?.status) ? ' HTTP ' + error.status : ''
+      core.setFailed('Admission failed for ' + slug + status + '. Other identities will continue.')
       continue
     }
     if (fields.authorized !== 'true') continue
     const queue = dream ? 'dream' : manual ? 'manual'
       : ['pull_request', 'pull_request_target'].includes(eventName) ? 'automatic'
-      : fields.owned_issue || fields.owned_discussion ? 'continuation' : fields.mode
+      : fields.owned_issue === 'true' || fields.owned_discussion === 'true' ? 'continuation' : fields.mode
     rows.push({ ...fields, slug, name, engine, client_id, queue, source_event: eventName, run: String(context.runId) })
   }
   if (dream) assert(rows.length, 'No dream was authorized')

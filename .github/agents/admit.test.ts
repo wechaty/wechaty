@@ -4,7 +4,7 @@ import { admit } from './admit.ts'
 import { restore } from './turn.ts'
 import { team } from './registry.ts'
 
-const env = { GITHUB_RUN_ATTEMPT: '1', DREAMING: 'false' }
+const env = { GITHUB_TRIGGERING_ACTOR: 'writer', GITHUB_RUN_ATTEMPT: '1', DREAMING: 'false' }
 const core = { notice() {}, warning() {} }
 const context = { repo: { owner: 'wechaty', repo: 'wechaty' }, ref: 'refs/heads/main',
   actor: 'writer', runId: 34, eventName: 'workflow_dispatch', payload: {
@@ -33,8 +33,47 @@ test('dreams are per identity even on the same engine', async () => {
   assert.ok(rows.every(row => row.queue === 'dream'))
 })
 
-test('fork review comments skip all work and feedback', async () => {
-  const rows = await admit({ github: {}, core, env, context: { ...context, eventName: 'pull_request_review_comment',
-    payload: { repository: context.payload.repository, pull_request: { head: { repo: { full_name: 'other/fork' } } } } } })
-  assert.deepEqual(rows, [])
+function review(head: string, shadow = false, fail = false) {
+  const calls: string[] = []
+  const sender = { type: 'User', login: 'writer', id: 123 }
+  const pull_request = { number: 23, state: 'open', draft: false, html_url: 'https://github.com/wechaty/wechaty/pull/23',
+    head: { repo: { full_name: head }, sha: 'abc' }, base: { sha: 'def' } }
+  const payload = { repository: context.payload.repository, sender, pull_request,
+    comment: { id: 95, user: sender, body: '@wechaty @zixia look', html_url: 'https://github.com/wechaty/wechaty/pull/23#discussion_r95' } }
+  const github = { rest: {
+    repos: { getCollaboratorPermissionLevel: async () => {
+      calls.push('permission')
+      if (fail && calls.length === 1) throw Object.assign(new TypeError('private'), { status: 502 })
+      return { data: { permission: 'write' } }
+    } },
+    issues: { get: async () => ({ data: { state: 'open', pull_request: {} } }),
+      createComment: async () => calls.push('feedback') },
+    pulls: { get: async () => ({ data: shadow ? { ...pull_request, head: {} } : pull_request }) },
+  } }
+  const rows = admit({ github, core: { ...core, notice: msg => calls.push(msg), setFailed: msg => calls.push(msg) },
+    env: { ...env, SHADOW: String(shadow) }, context: { ...context, eventName: 'pull_request_review_comment', payload } })
+  return { rows, calls }
+}
+
+test('fork reviews skip even feedback while an identical local review admits both agents', async () => {
+  const fork = review('other/fork')
+  assert.deepEqual(await fork.rows, [])
+  assert.deepEqual(fork.calls, [])
+  const local = review('wechaty/wechaty')
+  assert.deepEqual((await local.rows).map(r => r.slug).sort(), ['wechaty', 'zixia'])
+  assert.ok(local.calls.includes('permission'))
+})
+
+test('shadow admission does not publish target failures', async () => {
+  const failed = review('wechaty/wechaty', true)
+  assert.deepEqual(await failed.rows, [])
+  assert.ok(failed.calls.includes('Shadow admission would post guidance'))
+  assert.ok(!failed.calls.includes('feedback'))
+})
+
+test('one failed lookup marks admission failed while preserving the other assignment', async () => {
+  const failed = review('wechaty/wechaty', false, true)
+  assert.equal((await failed.rows).length, 1)
+  assert.ok(failed.calls.some(msg => msg.includes('HTTP 502')))
+  assert.ok(!failed.calls.join('').includes('private'))
 })

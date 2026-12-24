@@ -58,12 +58,16 @@ jobs:
             const record = context.eventName === 'workflow_run'
               ? JSON.parse(readFileSync(process.env.RUNNER_TEMP + '/source/event.json', 'utf8')) : undefined
             const rows = await admit({ github, context, core, env: process.env, record })
+            core.info('Assignments: ' + rows.length)
+            for (const { slug, queue, mode, number, source_event } of rows) {
+              core.info(JSON.stringify({ slug, queue, mode, number, source_event }))
+            }
             core.setOutput('rows', JSON.stringify(rows))
 
   turn:
     needs: admit
     if: >-
-      needs.admit.outputs.rows != '[]' &&
+      !cancelled() && needs.admit.outputs.rows != '' && needs.admit.outputs.rows != '[]' &&
       (github.event_name == 'workflow_dispatch' || inputs.dreaming)
     name: ${{ matrix.slug }} / ${{ matrix.queue }}
     strategy:
