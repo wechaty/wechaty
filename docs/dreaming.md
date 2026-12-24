@@ -564,7 +564,7 @@ Both triggers share one concurrency group. GitHub can delay or skip a
 scheduled run. A newer pending run can replace an older pending run.
 There is no catch-up or automatic retry.
 
-Each run takes its roster from the [Silicon registry](../.github/agents/registry.ts).
+Each run takes its roster from the [Silicon registry](../.github/agents/registry.yml).
 GitHub runs one agent at a time through cleanup. Order can vary. Each
 agent gets a fresh checkout and its usual runtime, with up to 40 minutes
 for a session. A failure stays visible and the other agents still get
