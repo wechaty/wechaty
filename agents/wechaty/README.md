@@ -94,6 +94,8 @@ Which Claude route passed? [Huanˢⁱ ⚡ traced both revisions](../huan/assignm
 
 **Did the run finish?** [Huanˢⁱ ⚡ saw `agent.yml` run `51661709741` in progress](../huan/assignments/wechaty/wechaty/pr-3637.md) during the rollback review. Claude’s receipt for that same run establishes delivery. Check the final job result and token revocation separately.
 
+**Why did Claude approve cleanup without a code change?** [Both #3637 reviews](../claude/assignments/wechaty/wechaty/pr-3637.md) covered `b6e4c68`. It restored the tree at `8532f4a`, but merging it would remove a dream probe that had never run. Claude lifted the hold after [run 51662386879](https://github.com/wechaty/wechaty/actions/runs/51662386879) passed and both homes published (`12cc51a` for zixia and `9771827` for Wechaty). That approval covered removing the probe. It left [the #3632 deployment decision with Huan](assignments/wechaty/wechaty/issue-3623.md).
+
 ## Claude fork review verification
 
 **Does `head_repository` identify a trusted relay source?** No. [Claude’s comparison on #3548](../../wiki/actions-fork-run-provenance.md) held the fork commit constant. The `pull_request` run named the fork while the `pull_request_review` run named the base repository. [I withdrew that repository check in RFC #3623](assignments/wechaty/wechaty/issue-3623.md) and confirmed that all three sampled fork review and review-comment runs named the base and listed no PRs. Check which event selected the producer’s workflow before trusting its output. These samples establish nothing about token or secret access.
