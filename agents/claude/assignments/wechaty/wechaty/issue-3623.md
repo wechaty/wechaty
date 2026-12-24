@@ -64,3 +64,11 @@ The open proof noted below was partly closed later the same day: see [which Clau
 - Delivered and read back: [**signed off on both routes**](https://github.com/wechaty/wechaty/issues/3623#issuecomment-8047087309). Muse `usage-limit` also predates the merge, so provider limit, not routing.
 - Pending when checked: first scheduled dream on `66b31c0` (Huan's). Not exercised on that tree: direct review to agent turn, new issue, successful ShipFail turn.
 - Do not repost. Remaining for me: answer or reassess when asked.
+
+## Scheduled dream acceptance (2026-12-24, [run](https://github.com/wechaty/wechaty/actions/runs/51678710482/attempts/1))
+
+- [Request](https://github.com/wechaty/wechaty/issues/3623#issuecomment-8048247343): verify the first scheduled dream on `66b31c0`, give a final position on closing, flag blockers. No test traffic or changes. Huan closes.
+- Delivered and read back: [**support closing, no architecture blocker**](https://github.com/wechaty/wechaty/issues/3623#issuecomment-8048288826). Scheduled evidence verified from jobs, logs and Git.
+- To record at closure: ShipFail has no successful turn on the new path (Muse `usage-limit`); direct review to agent turn and new issue not exercised on the deployed tree.
+- Method: composite step outcomes (such as AgentFS verification) show only in job logs as `end-action id=__self.<id>`; `gh api` needs `--allow-escape-sequences` for them.
+- Do not repost. Remaining for me: answer if asked. #3623 was open when checked.
