@@ -57,3 +57,10 @@ The open proof noted below was partly closed later the same day: see [which Clau
 - Not proven live: the #3632 tree itself, Discussion, new issue, owner wake-up, failure notice, same-repo automatic review (moves to `event.yml`; check the first one after cutover).
 - At check time: #3632 conflicted with `main`; `db8e737` merged cleanly onto #3637 head `b6e4c68`, giving the reviewed tree.
 - Pending, not mine: dream probe, [#3637](pr-3637.md). Comparison items D1 onward not reassessed here.
+
+## Post-cutover check (2026-12-24, [run](https://github.com/wechaty/wechaty/actions/runs/51671242620/attempts/1))
+
+- [Request](https://github.com/wechaty/wechaty/issues/3623#issuecomment-8047029825): verify the first automatic PR run and the Discussion reply on `66b31c0`, assess Muse. No test traffic, code or merges. Huan closes #3623 after their own final check.
+- Delivered and read back: [**signed off on both routes**](https://github.com/wechaty/wechaty/issues/3623#issuecomment-8047087309). Muse `usage-limit` also predates the merge, so provider limit, not routing.
+- Pending when checked: first scheduled dream on `66b31c0` (Huan's). Not exercised on that tree: direct review to agent turn, new issue, successful ShipFail turn.
+- Do not repost. Remaining for me: answer or reassess when asked.
