@@ -3,7 +3,7 @@ name: Claude
 # Keep the provider-supported relay. Silicon owns authorization, credentials and native execution.
 on:
   workflow_run:
-    workflows: [Claude Discussion relay, Claude fork relay]
+    workflows: [Claude relay]
     types: [completed]
   pull_request:
     types: [opened, reopened, ready_for_review, synchronize]
@@ -35,8 +35,7 @@ jobs:
   admit:
     if: >-
       (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' &&
-       (github.event.workflow_run.path == '.github/workflows/claude-discussion.yml' ||
-        github.event.workflow_run.path == '.github/workflows/relay-claude-fork.yml')) ||
+       github.event.workflow_run.path == '.github/workflows/relay-claude.yml') ||
       github.event_name == 'workflow_dispatch' ||
       (github.event_name == 'pull_request' &&
        github.event.pull_request.head.repo.full_name == github.repository &&

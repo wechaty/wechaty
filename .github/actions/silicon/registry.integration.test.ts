@@ -115,9 +115,10 @@ test('only the matching owner can resume a fork in its requested queue', () => {
     assert.ok(gate.includes("github.event_name != 'pull_request_target'"))
     assertAdmission(workflow.jobs.admit, workflow.jobs[slug], slug)
   }
-  const fork = load(read('../../workflows/relay-claude-fork.yml'))
+  // One relay carries every event Anthropic's exchange rejects (Discussions and fork updates).
+  const fork = load(read('../../workflows/relay-claude.yml'))
   assert.deepEqual(fork.on.pull_request_target.types, ['synchronize', 'ready_for_review'])
-  assert.equal(fork['run-name'], 'fork-${{ github.event.pull_request.number }}-${{ github.event.pull_request.head.sha }}')
+  assert.match(fork['run-name'], /format\('fork-\{0\}-\{1\}', github.event.pull_request.number, github.event.pull_request.head.sha\)/)
   assert.deepEqual(fork.permissions, {})
   assert.ok(fork.jobs.relay.if.includes("contains(github.event.pull_request.labels.*.name, 'silicon:claude')"))
   assert.deepEqual(fork.jobs.relay.steps.map(s => s.uses), [undefined, 'actions/upload-artifact@v6'])
@@ -300,7 +301,7 @@ test('Claude and Codex workflow changes select Silicon tests while docs alone do
     ${scope.run}
     cat "$GITHUB_OUTPUT"
   `
-  for (const [path, silicon] of [['.github/workflows/claude.yml', 'true'], ['.github/workflows/zixia.yml', 'true'], ['.github/workflows/engine-codex.yml', 'true'], ['.github/workflows/agentfs-dreaming.yml', 'true'], ['.github/workflows/silicon-agent.yml', 'true'], ['.github/workflows/claude-discussion.yml', 'true'], ['.github/workflows/relay-claude-fork.yml', 'true'], ['docs/silicon.md', 'false']]) {
+  for (const [path, silicon] of [['.github/workflows/claude.yml', 'true'], ['.github/workflows/zixia.yml', 'true'], ['.github/workflows/engine-codex.yml', 'true'], ['.github/workflows/agentfs-dreaming.yml', 'true'], ['.github/workflows/silicon-agent.yml', 'true'], ['.github/workflows/relay-claude.yml', 'true'], ['docs/silicon.md', 'false']]) {
     const result = execFileSync('bash', ['-c', script], { encoding: 'utf8', env: {
       PATH: process.env.PATH, EVENT_NAME: 'pull_request', GITHUB_REPOSITORY: 'owner/repo', PR_NUMBER: '1', CHANGED_PATH: path,
     } })
@@ -309,9 +310,10 @@ test('Claude and Codex workflow changes select Silicon tests while docs alone do
 })
 
 test('Claude receives Discussion source IDs only through the unprivileged relay', () => {
-  const relay = load(read('../../workflows/claude-discussion.yml'))
+  const relay = load(read('../../workflows/relay-claude.yml'))
   const provider = load(read('../../workflows/claude.yml'))
-  assert.deepEqual(relay.on, { discussion: { types: ['created', 'reopened'] }, discussion_comment: { types: ['created'] } })
+  assert.deepEqual(relay.on, { discussion: { types: ['created', 'reopened'] }, discussion_comment: { types: ['created'] },
+    pull_request_target: { types: ['synchronize', 'ready_for_review'] } })
   // #3612: Claude must hear every Discussion activity a direct agent subscribes to, or behavior drifts.
   for (const slug of registry.map(app => app.slug)) {
     const direct = load(read('../../workflows/' + slug + '.yml')).on
@@ -320,12 +322,12 @@ test('Claude receives Discussion source IDs only through the unprivileged relay'
     }
   }
   assert.deepEqual(relay.permissions, {})
-  assert.equal(relay['run-name'], '${{ github.event.comment.node_id || github.event.discussion.node_id }}')
+  assert.match(relay['run-name'], /\|\| github.event.comment.node_id \|\| github.event.discussion.node_id \}\}$/)
   const [job] = Object.values<any>(relay.jobs)
   assert.equal(job.permissions, undefined)
   assert.equal(job.environment, undefined)
   assert.match(job.if, /github.run_attempt == '1' && github.event.sender.login != 'claude\[bot\]'/)
-  assert.match(job.if, /github.event_name == 'discussion_comment' \|\| github.event.action == 'reopened' \|\|\s+contains\(github.event.discussion.body, '@claude'\)/)
+  assert.match(job.if, /github.event_name == 'discussion_comment' \|\| github.event.action == 'reopened' \|\|\s+\(github.event_name == 'discussion' && contains\(github.event.discussion.body, '@claude'\)\)/)
   // RFC 3579 I1: the relay hands over the event's own text, so the relayed agent acts on it as posted.
   const [record, upload] = job.steps
   // Step env values are printed to the log and large bodies hit E2BIG: read the event file directly.
@@ -351,14 +353,12 @@ test('Claude receives Discussion source IDs only through the unprivileged relay'
   }
   assert.equal(provider.on.discussion, undefined)
   assert.equal(provider.on.discussion_comment, undefined)
-  assert.deepEqual(provider.on.workflow_run, { workflows: [relay.name, load(read('../../workflows/relay-claude-fork.yml')).name], types: ['completed'] })
+  assert.deepEqual(provider.on.workflow_run, { workflows: [relay.name], types: ['completed'] })
   const { steps } = provider.jobs.claude
   assertAdmission(provider.jobs.admit, provider.jobs.claude, 'claude')
   assert.equal(provider.on.pull_request_target, undefined)
   assert.ok(provider.jobs.admit.if.includes("github.event.workflow_run.conclusion == 'success'"))
-  for (const file of ['claude-discussion', 'relay-claude-fork']) {
-    assert.ok(provider.jobs.admit.if.includes("github.event.workflow_run.path == '.github/workflows/" + file + ".yml'"))
-  }
+  assert.ok(provider.jobs.admit.if.includes("github.event.workflow_run.path == '.github/workflows/relay-claude.yml'"))
   assert.equal(steps.at(-1).uses, './.github/actions/silicon')
   assert.equal(action.runs.steps.find(step => step.id === 'ack').env.SOURCE_ROUTE, '${{ steps.context.outputs.discussion_route || steps.context.outputs.fork_route }}')
 })

@@ -149,7 +149,7 @@ function publishDiscussion(core, context, live, comment, task, deleted?: string)
  * A fork author supplies no instructions or authority. */
 async function normalizeForkRelay({ github, context, core, env }) {
   const { workflow_run: run, repository } = context.payload
-  if (env.MENTION !== '@claude' || run.path !== '.github/workflows/relay-claude-fork.yml' ||
+  if (env.MENTION !== '@claude' || run.path !== '.github/workflows/relay-claude.yml' ||
       run.conclusion !== 'success' || run.run_attempt !== 1 || !repository?.default_branch ||
       context.ref !== 'refs/heads/' + repository.default_branch) return
   let record
@@ -171,7 +171,7 @@ async function normalizeDiscussionRelay({ github, context, core, env }) {
   const sender = run?.actor
   const comment = run?.event === 'discussion_comment'
   if (env.MENTION !== '@claude' || run?.run_attempt !== 1 ||
-      run.path !== '.github/workflows/claude-discussion.yml' || run.conclusion !== 'success' ||
+      run.path !== '.github/workflows/relay-claude.yml' || run.conclusion !== 'success' ||
       run.head_repository?.full_name !== context.repo.owner + '/' + context.repo.repo ||
       !repository?.default_branch || !run.display_title || run.head_branch !== repository.default_branch || context.ref !== 'refs/heads/' + repository.default_branch ||
       (!comment && run.event !== 'discussion') || !sender?.id || run.triggering_actor?.id !== sender.id ||
