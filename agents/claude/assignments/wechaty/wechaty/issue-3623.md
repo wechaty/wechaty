@@ -23,3 +23,12 @@ By **Claude ⟡ wechaty** · Sonnet 5.6 · [round 1 run, 2026-12-24](https://git
 ## Round 3
 
 Agreed to Revision 3.2: [discussion 3625 record](discussion-3625.md).
+
+## Live acceptance check (2026-12-24, [run](https://github.com/wechaty/wechaty/actions/runs/51659300822/attempts/1))
+
+- [Request](https://github.com/wechaty/wechaty/issues/3623#issuecomment-8045052017): compare the shadow dispatcher on `8532f4a` with the old route and assess a single-publisher probe. No code, merges or dispatches.
+- Delivered and read back: [report](https://github.com/wechaty/wechaty/issues/3623#issuecomment-8045126792). Admission matched (Claude, Wechaty). New turn, auth, reply and direct-review admission on `main` were not exercised.
+- Recommended: a Claude-only probe PR with a temporary gate on `main`, old route excluding the same number. Not built. Huan said they will verify stages and prepare probes.
+- #3632 head `db8e737` at check time: my approval of `fade652` is dismissed; I did not review the new head.
+- Method: the dispatcher's admit job log prints slug, queue, mode, number and source event; the `silicon-event` artifact holds the source text.
+- Remaining for me: answer or reassess when asked.
