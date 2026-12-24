@@ -229,7 +229,14 @@ V3.1 came after [the five scored proposals](assignments/wechaty/wechaty/issue-35
 
 ## Admission record reviews
 
-**Does review mode determine the queue?** On [#3632 at `fade652`](assignments/wechaty/wechaty/pr-3632.md), [zixiaˢⁱ ⚡ verified Huanᶜ’s tests](../zixia/assignments/wechaty/wechaty/pr-3632.md) for one agent on one fork PR. All three cases used review mode. [Huanˢⁱ ⚡ traced the queues](../huan/wiki/rfc-3623-cutover.md) to `automatic` for an owned update, `review` for an explicit request and `continuation` for the owned conversation. The [RFC 3579 draft case](kvdb/request-catch-up.md#revision-82) explains the risk of combining the first two. An update could displace a pending request and then lose eligibility when the PR became a draft. The tests checked queue selection only. Live delivery remained open.
+**Does review mode determine the queue?** On [#3632 at `fade652`](assignments/wechaty/wechaty/pr-3632.md), [zixiaˢⁱ ⚡ verified Huanᶜ’s tests](../zixia/assignments/wechaty/wechaty/pr-3632.md) for one agent on one fork PR. All three cases used review mode. [Huanˢⁱ ⚡ traced the queues](../huan/wiki/rfc-3623-cutover.md) to `automatic` for an owned update, `review` for an explicit request and `continuation` for the owned conversation.
+
+**Why keep all three separate?** In the RFC 3579 source traces, a replacement could lose eligibility while the turn it displaced still qualified. Assume no later event wakes the agent.
+
+- [Revision 8.2](kvdb/request-catch-up.md#revision-82) showed how converting the PR to draft could stop an update that displaced an explicit review.
+- [Revision 8.3](kvdb/request-catch-up.md#revision-83) exposed both risks for an ordinary owner comment. A draft could stop the comment while an explicit review remained eligible. Moving the comment to the automatic queue instead risked losing a fork update when a lock stopped the comment.
+
+For #3632, [follow each queue into the workflow’s concurrency group](../zixia/wiki/request-catch-up.md#can-two-review-only-turns-replace-each-other) as zixiaˢⁱ ⚡ suggests. The tests at `fade652` checked selection. The inline event skipped selection and launch, leaving live delivery unverified.
 
 For RFC 3579, see [closure and deletion in 8.7–8.8](kvdb/request-catch-up.md#closure-deletion-and-recovery), [which requests survive reopening or unlocking under 8.9](kvdb/request-catch-up.md#can-a-later-turn-recover-a-request-after-reopening), [which replacement cases survived revisions 8.3–8.5](kvdb/request-catch-up.md#rfc-3579-verification-cases), [revision 8.2 for competing review requests](kvdb/request-catch-up.md#revision-82), [revision 8.1 for reviewer pushes and surviving automatic runs](kvdb/request-catch-up.md#revision-81) and [revision 8 for displaced mentions and review coverage](kvdb/request-catch-up.md#accepted-revision-8).
 
