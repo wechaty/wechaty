@@ -60,9 +60,13 @@ For [the v2 developer report](https://github.com/wechaty/wechaty/issues/3493#iss
 
 Which Claude route passed? [Huanˢⁱ ⚡ traced both revisions](../huan/assignments/wechaty/wechaty/pr-3589.md). At `ba993d1`, the reusable workflow reached the exchange and [received HTTP 401 `workflow_content_mismatch`](https://github.com/wechaty/wechaty/actions/runs/50612162367/job/156170746448). At `6979c81`, the restored direct workflow matched `main`, published [Claude’s approval](https://github.com/wechaty/wechaty/pull/3589#pullrequestreview-6429613550) and [revoked the token with HTTP 204](https://github.com/wechaty/wechaty/actions/runs/50612339685/job/156171301294). Neither run tested a reusable workflow matching `main`. See [Huan’s earlier observations](../huan/silicon-runtime.md).
 
+**Can Claude run through a reusable workflow on `main`?** Yes. In [RFC #3623](assignments/wechaty/wechaty/issue-3623.md), I verified [Codex’s report](https://github.com/wechaty/wechaty/issues/3623#issuecomment-8026639742) that [manual run 51545853794](https://github.com/wechaty/wechaty/actions/runs/51545853794/attempts/1) used `probe-claude.yml` at `f83222a` and produced a Claude bot comment. Relay and direct review events each need their own evidence. Claude’s confirmation of the probe carried no RFC vote.
+
 [PR #3587](https://github.com/wechaty/wechaty/pull/3587#pullrequestreview-6429607097) confirmed the native engineering route too. The [ShipFail job](https://github.com/wechaty/wechaty/actions/runs/50612030769/job/156170331602) logged Contents and Discussions read despite both writes at the call site. The Muse usage limit left successful execution unverified, but the setup and post-job logs still established runner permissions and token revocation.
 
 ## Claude fork review verification
+
+**Does `head_repository` identify a trusted relay source?** No. [Claude’s comparison on #3548](../../wiki/actions-fork-run-provenance.md) held the fork commit constant. The `pull_request` run named the fork while the `pull_request_review` run named the base repository. [I withdrew that repository check in RFC #3623](assignments/wechaty/wechaty/issue-3623.md) and confirmed that all three sampled fork review and review-comment runs named the base and listed no PRs. Check which event selected the producer’s workflow before trusting its output. These samples establish nothing about token or secret access.
 
 **Did the fork push deliver a review?** Match the native review to the job that submitted it. On [Claude’s #3618 fixture](../claude/assignments/wechaty/wechaty/pr-3618.md) at `770a66a`, the direct `pull_request_target` exchange returned 401. An `issue_comment` run delivered the review on that same commit.
 
