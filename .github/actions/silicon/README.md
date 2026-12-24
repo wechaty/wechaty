@@ -96,9 +96,11 @@ repaired from the durable grant. Never replay an uncertain rotation. If the
 marker persists, drain callers and recover the login using provision above.
 
 Renewal targets 50 minutes and respects the earliest provider refresh time.
-A queued or delayed turn can have too little time left. Check for 40 minutes
-plus the 30-second shutdown reserve at launch. Stop and redispatch after a
-permitted renewal if needed. Verify existing effects before retrying.
+The renewal log reports reuse or rotation, remaining lifetime and when renewal
+is next due. After setup, Codex gets up to 40 minutes, reserving 30 seconds
+before expiry for shutdown. The launcher logs the budget and gives the agent
+its duration and UTC deadline. Allow at least 30 seconds of useful execution.
+If time runs out, verify existing effects before redispatching.
 ## Changing an App
 
 Compare `GET /apps/{app_slug}` with the [registry](../../agents/registry.yml).

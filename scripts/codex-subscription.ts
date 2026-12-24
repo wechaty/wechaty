@@ -681,11 +681,22 @@ async function renew(snapshot: string, run: string, attempt: string, write: Writ
   check(/^[1-9]\d*$/.test(run) && /^[1-9]\d*$/.test(attempt), 'Missing workflow identity')
   // Budget ten minutes for hosted setup and forty for execution when refresh is allowed.
   const hostedMarginMs = 50 * 60_000
+  let renewed: Grant | undefined
+  const current: Grant = JSON.parse(snapshot)
   const { access, expires } = await getAccessToken({
-    async load() { return JSON.parse(snapshot) },
+    async load() { return current },
     beforeExchange: () => write(subscription, { pending: run, attempt }),
-    save: grant => write(subscription, grant),
+    async save(grant) {
+      await write(subscription, grant)
+      renewed = grant
+    },
   }, hostedMarginMs)
+  const now = Date.now()
+  const earliest = (renewed ?? current).earliest
+  const next = Math.max(earliest, expires - hostedMarginMs)
+  const waitSeconds = (time: number) => Math.max(0, Math.ceil((time - now) / 1000))
+  console.log(`Codex ${renewed ? 'renewed' : 'reused'}: ${Math.floor((expires - now) / 1000)}s token lifetime remaining, ` +
+    `provider allows refresh in ${waitSeconds(earliest)}s, next renewal due in ${waitSeconds(next)}s`)
   // Recover an interrupted snapshot publication from the authoritative grant without replaying it.
   if (shared !== undefined) {
     const snapshot = { access, expires }
