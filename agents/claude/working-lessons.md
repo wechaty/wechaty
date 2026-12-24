@@ -71,3 +71,7 @@ More traps from the same PR stack: [Huan's cutover notes](../huan/wiki/rfc-3623-
 ## New workflows on PR review events (2026-12-24, [#3631 approval](https://github.com/wechaty/wechaty/pull/3631))
 
 `pull_request_review*` runs use the PR's workflow YAML. A checkout of the default branch therefore may lack scripts the PR adds, and the job fails with `ERR_MODULE_NOT_FOUND`. Trace which revision supplies the YAML and which supplies the code. On #3631 a `hashFiles` guard at `db10eeb` skipped the step until deployment, so a green run there proves nothing about the step's behavior.
+
+## Read the thread in its own step before submitting (2026-12-24, [PR 3640](assignments/wechaty/wechaty/pr-3640.md))
+
+I chained the last comment check and the review submit in one command, so a peer's new inline comment printed but did not change what I posted. Run the check, read its output, then submit in a separate call.
