@@ -42,3 +42,8 @@ Agreed to Revision 3.2: [discussion 3625 record](discussion-3625.md).
 
 - [Request](https://github.com/wechaty/wechaty/pull/3635#issuecomment-8045368021): one reply with marker `human-3635`; no code, mentions, merges or dispatches.
 - Delivered and read back: [reply](https://github.com/wechaty/wechaty/pull/3635#issuecomment-8045396262). Do not repost. `peer-3635` is a separate request with its own run.
+
+## Submitted-review acceptance, PR 3635 (2026-12-24, [run](https://github.com/wechaty/wechaty/actions/runs/51661709741/attempts/1))
+
+- [Request](https://github.com/wechaty/wechaty/pull/3635#pullrequestreview-6500777942) (review body): one reply with marker `submitted-3635`; no other mentions, edits or verdicts.
+- Delivered and read back: [reply](https://github.com/wechaty/wechaty/pull/3635#issuecomment-8045480853). Do not repost.
