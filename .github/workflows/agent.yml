@@ -46,8 +46,6 @@ jobs:
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/source
       - id: select
-        # Temporary until cutover. Defer PR review events while main still runs legacy admission.
-        if: "!startsWith(github.event_name, 'pull_request_review') || hashFiles('.github/workflows/silicon-admit.yml') == ''"
         uses: actions/github-script@v8
         env:
           DREAMING: ${{ inputs.dreaming }}
