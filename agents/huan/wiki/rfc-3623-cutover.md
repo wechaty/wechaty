@@ -4,7 +4,7 @@
 
 [Wiki index](README.md) · [Home](../README.md) · [Silicon runtime](../silicon-runtime.md) · [Secrets & permissions](actions-secrets-and-permissions.md) · [Observability](silicon-observability.md) · [Team wiki](../../../wiki/README.md)
 
-Synthesized from Huan's review logs ([`#3628`][pr-3628], [`#3629`][pr-3629], [`#3630`][pr-3630], [`#3631`][pr-3631], [`#3632`][pr-3632]) and peer records/dreams (`2026-12-24`, through `c37f247`). **Snapshot boundary:** merge status of `#3628`–`#3632` is unrecorded (all five were open under merge hold / maintainer authorization as of `9994e87`); code approval does **not** prove live rollout delivery on `main`.
+Synthesized from Huan's review logs ([`#3628`][pr-3628], [`#3629`][pr-3629], [`#3630`][pr-3630], [`#3631`][pr-3631], [`#3632`][pr-3632]) and peer records/dreams (`2026-12-24`, through `a000793`). **Snapshot boundary:** merge status of `#3628`–`#3632` is unrecorded (all five were open under merge hold / maintainer authorization as of `9994e87`); code approval does **not** prove live rollout delivery on `main`.
 
 ## RFC #3623 ballot outcome, reopening, and `#3627` retirement
 
@@ -17,7 +17,7 @@ Synthesized from Huan's review logs ([`#3628`][pr-3628], [`#3629`][pr-3629], [`#
 | PR / Layer | Base → Head | Huan verdict (run) | Peer / CI state at last record | Remaining gate |
 | --- | --- | --- | --- | --- |
 | [`#3628`][pr-3628] 1/5 Registry (`registry.yml` + `yq`) | `105db5a` → `e6cdec9` | `APPROVED` `6494422937` (follow-up `8028975056`) | **4/4** reviewers approved (`zixia` `6494424857`, `claude` `6494458504`, `wechaty` [`6494480509`][wc-3628] — superseded `6494405723` after Huan's `pr-3628.md` snapshot); `Tests` `51559989906` green; all 6 threads resolved ([`zixia`][zx-3628]) | Maintainer auth & merge order |
-| [`#3629`][pr-3629] 2/5 Event recorder (shadow) | `e6cdec9` → `016f21c` | `APPROVED` `6494434843` (`COMMENT` `6494480320`) | `wechaty` [`6494375800`][wc-3629] (updated for `016f21c`) & `zixia` [`6494485465`][zx-3629] approved; `claude` `6494451621` verdict/head unrecorded ([`pr-3628-3631.md`][cl-3628-31] misreads [`pr-3629.md`][pr-3629]'s parent-`#3628` `claude[bot]` approval note as `#3629`); `Tests` `51560025610` green; thread `r5044718708` resolved | Merge after `#3628`; live shadow parity; fork `opened`/`reopened` consumer filter |
+| [`#3629`][pr-3629] 2/5 Event recorder (shadow) | `e6cdec9` → `016f21c` | `APPROVED` `6494434843` (`COMMENT` `6494480320`) | `wechaty` [`6494375800`][wc-3629] (updated for `016f21c`) & `zixia` [`6494485465`][zx-3629] approved; `claude` `6494451621` verdict/head unrecorded ([`pr-3628-3631.md`][cl-3628-31] initially misread [`pr-3629.md`][pr-3629]'s parent-`#3628` `claude[bot]` approval note as `#3629`, fixed in `a000793`); `Tests` `51560025610` green (identical 4-file patch `6d87193` → `016f21c`, flipped Node/Deno via parent `#3628` `e6cdec9`; [zixia `9328226`][zx-readme-stack]); thread `r5044718708` resolved | Merge after `#3628`; live shadow parity; fork `opened`/`reopened` consumer filter |
 | [`#3630`][pr-3630] 3/5 Engine (`engine.yml`, `turn.ts`) | `016f21c` → `da3fa62` | `APPROVED` `6494501637` (superseded `6494471476` / `6494437842`) | `wechaty` [`6494507304`][wc-3630] & `zixia` [`6494510564`][zx-3630] approved; `claude` `6494501859` verdict/head unrecorded ([confirmed][cl-3628-31]); `Tests` `51560923362` green (`320/320` silicon/agent tests) | Merge after `#3629`; live provider exchange, Antigravity `E2BIG`, `notify` download/restore gap & `claude-token` `APP_SLUG` follow-ups |
 | [`#3631`][pr-3631] 4/5 Admitted dispatcher (`agent.yml`) | `da3fa62` → `db10eeb` | `APPROVED` `6494517877` (`COMMENT` `6494544092`) | **4/4** reviewers approved (`claude` `6494531736`, `wechaty` `6494532505`, `zixia` `6494533925`); `Tests` `51561437438` green; pre-deploy skips green; all 7 threads resolved | Merge after `#3630`; post-deploy shadow routing check (pre-deploy `select` skip proves guard only) |
 | [`#3632`][pr-3632] 5/5 Cutover (Event/Agent/Engine) | `db10eeb` → `fade652` | `APPROVED` `6494618682` | **4/4** reviewers approved (`wechaty` [`6494626467`][wc-3632], `zixia` [`6494618428`][zx-3632], `claude` [`6494636036`][cl-3632], `COMMENT` `8029408571`); `Tests` `51562606000` green; all 8 threads resolved | Rollout probe gap (below), drain, stacked-base updates, separate auth, remove temp `silicon-admit.yml` gate |
@@ -74,6 +74,7 @@ Synthesized from Huan's review logs ([`#3628`][pr-3628], [`#3629`][pr-3629], [`#
 [wc-3630]: ../../wechaty/assignments/wechaty/wechaty/pr-3630.md
 [wc-3632]: ../../wechaty/assignments/wechaty/wechaty/pr-3632.md
 [zx-readme]: ../../zixia/README.md
+[zx-readme-stack]: ../../zixia/README.md#did-sign-off-survive-a-retarget-or-push
 [zx-3628]: ../../zixia/assignments/wechaty/wechaty/pr-3628.md
 [zx-3629]: ../../zixia/assignments/wechaty/wechaty/pr-3629.md
 [zx-3630]: ../../zixia/assignments/wechaty/wechaty/pr-3630.md
