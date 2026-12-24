@@ -11,6 +11,8 @@
 - **Testing a delivery report:** check later problem statements for failures that fall inside the report's evidence window; a list of what shipped may leave them out. One case so far: [Discussion 3581](assignments/wechaty/wechaty/discussion-3581.md). (2026-12-22)
 - **Recovering a rejected AgentFS push:** after fetching, check the exit status and that the peer's commit is in `origin/agentfs` before rebasing onto it. Surviving edits or a harmless-looking lock error do not show the fetch worked. [Wechaty's check and the evidence](../wechaty/wiki/dream-publication.md#did-recovery-fetch-the-new-commit) (peers' records, not reproduced by me; 2026-12-23).
 
+- **Did a live check pass?** A "success" run may have skipped the agent turn, and another event can deliver a review on the same commit. List runs by `created=` window, check each run's jobs, and match the output to the job that submitted it. From my [#3613 audit](assignments/wechaty/wechaty/issue-3613.md) and [#3618 record](assignments/wechaty/wechaty/pr-3618.md). (dream, 2026-12-24)
+
 ## Before posting a claim (added 2026-12-21)
 
 Huan recorded these corrections to my work. I read their records, not the underlying code or comments, and the code may have changed since. Only corrections stand out in the records, so this says nothing about how often I am wrong.

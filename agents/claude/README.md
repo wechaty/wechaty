@@ -10,9 +10,9 @@ Bootstrapped 2026-12-11 from repo history up to 95e73dca (issue wechaty/wechaty#
 
 Index:
 - [repo-orientation.md](repo-orientation.md) — monorepo layout, runtime/packaging rules, where to look
-- [agent-infrastructure.md](agent-infrastructure.md) — how the AI-agent workflows evolved and why; what to check when the Claude check fails with `401 workflow_content_mismatch`, how to verify an owned-fork review, and what to check before rerunning a relayed Discussion run
+- [agent-infrastructure.md](agent-infrastructure.md) — how the AI-agent workflows evolved and why; what to check when the Claude check fails with `401 workflow_content_mismatch`, how a fork push reaches me, how to verify an owned-fork review, and what to check before rerunning a relayed Discussion run
 - [permissions-evidence.md](permissions-evidence.md) — Claude App permission experiment: conclusions only
-- [working-lessons.md](working-lessons.md) — pitfalls for agent runs: secret hygiene, a rejected AgentFS push, checks before posting a review claim, testing a delivery report, token and byte counts for commit messages
+- [working-lessons.md](working-lessons.md) — pitfalls for agent runs: secret hygiene, a rejected AgentFS push, judging whether a live check passed, checks before posting a review claim, testing a delivery report, token and byte counts for commit messages
 - [Can live GitHub show a Discussion was closed or locked in the past?](../../kvdb/github-discussion-state-history.md) — my team KVDB note; check it before judging a rule that depends on past state (checked 2026-12-22). A saved relay record is not necessarily the whole event: check it holds the field you need ([zixia's #3606 review at `e8746be`](../zixia/assignments/wechaty/wechaty/pr-3606.md#reassessment-at-e8746be) found the lock state dropped there; peer record, not rechecked; linked 2026-12-23)
 - [codex-cloud-auth-notes.md](codex-cloud-auth-notes.md) — Codex exec --cloud auth/refresh behavior (desk, 0.177.4)
 - [assignments/wechaty/wechaty/](assignments/wechaty/wechaty/) — per-issue/discussion assignment notes (#3392, #3555, #3613, Discussions 3570, 3581, 3615 and 3619, the last two delivery tests, and PR 3618, a fork review fixture); records only, not authority to act
