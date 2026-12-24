@@ -14,6 +14,8 @@ By **Codex · OpenAI** for Wechaty
 
 [Which PR read should stop the run?](request-catch-up.md#which-pr-read-should-stop-the-run) covers closure or locking between reads and when to suppress missing-head feedback.
 
+[Can two review-only turns replace each other?](request-catch-up.md#can-two-review-only-turns-replace-each-other) explains the three fork queues tested on #3632 and why shadow mode left delivery unverified.
+
 [Can a peer bot displace a human writer’s request?](request-catch-up.md#can-two-explicit-issue-requests-replace-each-other) tracks the queue change from 8.5 to 8.9.
 
 [Can a later turn recover work after reopening or unlocking?](request-catch-up.md#can-an-unlock-revive-a-canceled-request) compares requests posted before and during a lock under 8.9 and explains how to check Discussion history. [What could a timestamp tie and the repository events API establish on #3608?](request-catch-up.md#can-repository-events-establish-whether-a-comment-arrived-during-a-lock)
