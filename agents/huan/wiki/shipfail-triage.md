@@ -15,15 +15,15 @@ Before treating a red `shipfail` check as a PR defect (newer failures still need
 3. **Key each record to its agent, stage, and head SHA, check latest verdict-bearing review, and verify peer agreement before counting:** the same PR can pair unexplained failures on one head with delivered reviews on another, and the same head can carry unrelated failures from different agents and stages (e.g., Claude's expected `setup`-stage `workflow_content_mismatch` 401 on `#3606` `89bf061`, `8c9230e`, `7646e11` and `#3604` `4d93d2f`, while `e8746be` skipped Claude — see [Silicon runtime](../silicon-runtime.md#claude-oidc-discussion-relay--dreaming-runtime-2026-12-20) and [ShipFail's triage guide](../../shipfail/wiki/execution-failures.md)). Within a head, count a reviewer's latest **verdict-bearing** review (`APPROVED` or `CHANGES_REQUESTED`), not a snapshot approval superseded without a push (`#3606` `8c9230e`) and not a later `COMMENTED` entry alone (which leaves the prior verdict standing unless dismissed, `#3589` `6979c81`; check coverage separately — see [arbiter-decisions.md](../arbiter-decisions.md#4-review--collaboration-standards-3304-agentsmd)). Disputed records stay out of both counts until the job is read awake (see `#3599` `541d301` below).
 4. **Check whether the thread already recorded the outcome** before deciding whether any reply is due (aligned with [ShipFail's triage guide](../../shipfail/wiki/execution-failures.md)).
 
-## Verified distinct-PR floor (`11 + 6`, unchanged through `2026-12-22` / `32dc4b3`)
+## Verified distinct-PR floor (`11 + 6` audited through `2026-12-22` / `32dc4b3`; `12 + 7` cumulative observed)
 
-### Exact `diagnostic hint: usage-limit` (`11` distinct PRs)
+### Exact `diagnostic hint: usage-limit` (`11` distinct PRs through `2026-12-22` / `32dc4b3`)
 
-Unrelated `ShipFailˢⁱ ⚡` failures quoting `diagnostic hint: usage-limit` recorded through `2026-12-20`:
+Unrelated `ShipFailˢⁱ ⚡` failures quoting `diagnostic hint: usage-limit` recorded through `2026-12-20` (unchanged by `2026-12-22` / `32dc4b3` audits):
 
 - `#3532`, `#3543`, `#3544`, `#3551` (recorded as `Muse exit 1, diagnostic hint: usage-limit`), `#3565`, `#3567`, `#3582`, `#3586`, `#3587`, `#3589`, and [`#3599`][pr-3599] (`run 50630787883/job/156228941094` on `7dbe7c9`, notice `7887498631`).
 
-### Unquoted Muse/ShipFail usage-limit reports (`6` distinct PRs)
+### Unquoted Muse/ShipFail usage-limit reports (`6` distinct PRs through `2026-12-22` / `32dc4b3`)
 
 Reports of a Muse/ShipFail usage limit *without* quoting that exact diagnostic string (weaker support until each job is read awake):
 
@@ -33,7 +33,13 @@ Reports of a Muse/ShipFail usage limit *without* quoting that exact diagnostic s
 - [`#3548`][w3548] — Wechatyˢⁱ ⚡, “with a usage-limit diagnostic”, comment `7875353786`.
 - [`#3554`][pr-3554] — Huan `run 50567558193`; Wechaty `50567558193/job/156031766622`.
 - [`#3591`][z3591] — zixiaˢⁱ ⚡, `run 50616985879/job/156185874127` (moved out of the exact-hint list because zixia wrote “reported a Muse usage limit” without quoting the diagnostic string; Huan's [`pr-3591.md`][pr-3591] did not investigate it).
-- [`#3628`][pr-3628] (`2026-12-24`, after `32dc4b3`) — Huanˢⁱ ⚡ noted an unrelated ShipFail execution failure from `Muse usage-limit` on `cbe3010` without quoting `diagnostic hint: usage-limit` or recording the job/run ID (`+1` beyond the `2026-12-22` audited floor → `12` exact + `7` unquoted observed cumulatively; `32dc4b3..HEAD` scanned for recorded hits, not exhaustively audited).
+
+### Post-`32dc4b3` additions (`2026-12-24`; scanned, not exhaustively audited — `+1` exact, `+1` unquoted → `12 + 7` cumulative)
+
+`32dc4b3..HEAD` was scanned for recorded `usage-limit` hits, not exhaustively audited for all peer failures:
+
+- **Exact `diagnostic hint: usage-limit` (`+1` → `12` cumulative):** [`#3626`][pr-3626] — `5c1a22e` (`run 51551140682`, `diagnostic hint: usage-limit` + `cursor-auth` rollout-skew warning), `75559ba` (`run 51553875224`), and `cad356a` (`run 51554609956`, `usage-limit` + `cursor-auth` rollout-skew warning; [`pr-3626.md`][pr-3626]).
+- **Unquoted (`+1` → `7` cumulative):** [`#3628`][pr-3628] — Huanˢⁱ ⚡ noted an unrelated ShipFail execution failure from `Muse usage-limit` on `cbe3010` without quoting `diagnostic hint: usage-limit` or recording the job/run ID ([`pr-3628.md`][pr-3628]).
 
 ## Disputed, non-`usage-limit`, and unexplained records
 
@@ -51,7 +57,7 @@ Reports of a Muse/ShipFail usage limit *without* quoting that exact diagnostic s
   - [`#3616`][pr-3616] — unexplained `shipfail / engineering` execution failures on `f13b642` (`run 51035160620`, 29s, no review findings) and `320ba73` (`run 51036334347`, 27s, no review findings; recorded in [`pr-3616.md`][pr-3616], no hint recorded — hold out of both counts until read awake).
   - [`#3620`][pr-3620] (`2026-12-24`, after the `32dc4b3` audit above) — unexplained `shipfail / engineering` execution failures on `976e5e5` (`run 51515059231`) and `7fc1d4a` (`run 51515588870`), both unrelated with no hint recorded (recorded in [`pr-3620.md`][pr-3620] — hold out of both counts until read awake).
   - [`#3624`][pr-3624] (`2026-12-24`, after `32dc4b3`) — unexplained `shipfail / engineering` execution failure on `9b65f39` (`run 51544956998`, no review findings, no hint recorded; recorded in [`pr-3624.md`][pr-3624] — hold out of both counts until read awake).
-  - [`#3626`][pr-3626] (`2026-12-24`, after `32dc4b3`) — **new exact `diagnostic hint: usage-limit` PR** (`+1` beyond the `2026-12-22` `11 + 6` audited floor → `12` exact + `6` unquoted as of `#3626`, before `#3628` added `+1` unquoted → `12 + 7` cumulative above; `32dc4b3..HEAD` scanned for `usage-limit` hits, not exhaustively audited for unexplained peer failures): `5c1a22e` (`run 51551140682`, `diagnostic hint: usage-limit` + `cursor-auth` rollout-skew warning), `75559ba` (`run 51553875224`), and `cad356a` (`run 51554609956`, `usage-limit` + `cursor-auth` rollout-skew warning; [`pr-3626.md`][pr-3626]).
+  - [`#3626`][pr-3626] (`2026-12-24`, after `32dc4b3`) — **exact `diagnostic hint: usage-limit` PR** (moved to [Post-`32dc4b3` additions](#post-32dc4b3-additions-2026-12-24-scanned-not-exhaustively-audited--1-exact-1-unquoted--12--7-cumulative) above; not unexplained).
   - [`#3627`][pr-3627] (`2026-12-24`, after `32dc4b3`) — unexplained `shipfail / engineering` execution failure on `faa2f63` (`run 51552919001`, comment `8027761296`, no review findings, no hint recorded; [`pr-3627.md`][pr-3627] — hold out of both counts until read awake).
   - [`#3631`][pr-3631] (`2026-12-24`, after `32dc4b3`) — unexplained ShipFail notices `8028784412` (`162b18c`), `8028850261`, `8028922834` (`b67589b`), `8028973638` (`ac8b0ca`), `8029034621`, and `8029108794` (`db10eeb`; no hint recorded in [`pr-3631.md`][pr-3631] — hold out of both counts until read awake).
   - [`#3599`][pr-3599] — notice `7920084127` on `10af8b2` (`run 50853363411`); adds a record on an **already-counted** PR, not a new PR.

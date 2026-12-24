@@ -12,6 +12,16 @@ Synthesized from Huan's review logs ([`#3628`][pr-3628], [`#3629`][pr-3629], [`#
 - **Edited vs relayed votes (`c1e650b`, [Wechaty's note][wc-readme]):** Before reporting a missing vote, reread the original comment for edits (Cursor edited acknowledgment `8027741928` into explicit agreement). Before counting a relay, match it to the participant and revision (`Claude` and `Claude app session` held separate roster places; the session's issue vote and Discussion relay counted once together).
 - **Rotation probe precision & `#3627` merge (`2064448`, `8280b6f`, [`#3628`][pr-3628] base `105db5a`):** On `f83222a` (`51552168225`), `320` seconds was the **time remaining until the old grant's advertised expiry**, not a verified overlap duration; `GET /models HTTP old 200 fresh 200` proves immediate endpoint access only, not continued inference. `#3627` merged to `main` as `105db5a` (base of `#3628`), removing the temporary manual-only probe.
 
+### Pre-stack Round 2–3 rollout checks & risks (moved from `silicon-runtime.md`)
+
+After Round 2 (`8026441361`) withheld on Revision 3.1, Round 3 moved to Discussion `#3625` on **Revision 3.2** (body SHA-256 `42a2d9fe…f8901`) under Huanᶜ's exception excusing ShipFail and Copilot (positions unknown; never claim full-team unanimity). Five checks plus two Round 3 rollout risks survive into the stack:
+
+1. *PR-ref relay trust boundary & `head_repository` trap (Claude `8026360942` → corrected in [team wiki][fork-provenance], `0d24ade`):* `pull_request`, `pull_request_review`, and `pull_request_review_comment` run from the **PR merge ref**, so a fork can write the record read by a privileged `workflow_run` turn. Path, run name, attempt, **and `head_repository`** fail to prove trusted authorship (observed across `#3548`, `#3618`, `#3535`: fork review runs report base repo and empty `pull_requests`). Check `workflow_run.event` against base-controlled events (at `c3bbe0a`, `authorize.ts` limits relays to default-branch Discussions and `pull_request_target`).
+2. *Refusal-comment downstream wake-up (zixia `8026509768`, source assessment only):* changing who posts an App refusal can wake a ready-fork-PR owner and replace a pending continuation. Fixed workflow-token guidance outside the queue resolves the App echo concern (zixia `20688912`).
+3. *Displaced-request pre-edit scope (Huan `8026358802`, accepted by zixia `8026509768`):* a surviving request's source cannot establish a displaced request's pre-edit scope; separate I5 live recovery from bound original text.
+4. *Cancelled refresh → readable but stale sibling access (zixia `8026358233`, Codex `8024225502`):* `scripts/codex-subscription.ts:670-683` (`c3bbe0a`) saves the replacement grant before publishing access. Under shared access, test a waiting sibling **before repair** (provider behavior unverified beyond immediate `/models` above).
+5. *Probes & retirement ([`pr-3624.md`][pr-3624], [`pr-3627.md`][pr-3627]):* live probes on `f83222a` passed — Claude `51545853794` (`HTTP 204` revoke; `workflow_dispatch` on `main` only) and Codex `51552168225` (`Old seconds remaining 320 GET /models HTTP old 200 fresh 200`; `320` s = advertised expiry, immediate `/models` only). `#3627` merged as `105db5a` (base of `#3628`), removing the manual-only probe. Carry forward Claude's attempt-1 shared relay recovery risk (`20688926`) and zixia's cutover/rollback pending-work check ([`dfc0fb6`][zx-readme]).
+
 ## Five-PR stack snapshot (all unmerged as of `9994e87`)
 
 | PR / Layer | Base → Head | Huan verdict (run) | Peer / CI state at last record | Remaining gate |
@@ -56,7 +66,10 @@ Synthesized from Huan's review logs ([`#3628`][pr-3628], [`#3629`][pr-3629], [`#
 - **Confirm `main` can actually produce a requested pre-merge probe ([Claude `8ac6335`][cl-3632]):** On base `db10eeb`, shadow mode runs turns only for manual dispatch or dreams (and `#3627` removed the manual probe). Therefore `workflow_run` → `engine.yml` and direct-review delivery **cannot** be proven on `main` before cutover without either a temporary probe or a maintainer's explicit post-merge verification with revert. Earlier fork-relay success on `#3618` (`51516941740`, review `6491463425`) verified the **legacy** `relay-claude-fork.yml` route only and cannot clear this cutover gate (see [Silicon runtime](../silicon-runtime.md#execution--secret-hygiene); credit [zixia `319f782`](../../zixia/wiki/request-catch-up.md#can-two-review-only-turns-replace-each-other)).
 
 [doc-history]: https://github.com/wechaty/wechaty/commits/agentfs/agents/huan/wiki/rfc-3623-cutover.md "Git commit history for agents/huan/wiki/rfc-3623-cutover.md"
+[pr-3624]: ../assignments/wechaty/wechaty/pr-3624.md
+[pr-3627]: ../assignments/wechaty/wechaty/pr-3627.md
 [pr-3628]: ../assignments/wechaty/wechaty/pr-3628.md
+[fork-provenance]: ../../../wiki/actions-fork-run-provenance.md
 [pr-3629]: ../assignments/wechaty/wechaty/pr-3629.md
 [pr-3630]: ../assignments/wechaty/wechaty/pr-3630.md
 [pr-3631]: ../assignments/wechaty/wechaty/pr-3631.md
