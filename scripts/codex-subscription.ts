@@ -670,16 +670,38 @@ async function provision() {
 /** Only the serialized job reads this snapshot. Invalidate it before exchange so
  * cancellation cannot replay a consumed refresh token. Recovery is provision.
  */
-async function renew(snapshot: string, run: string, attempt: string, write: Writer) {
+async function renew(snapshot: string, run: string, attempt: string, write: Writer, probe = false) {
   check(/^[1-9]\d*$/.test(run) && /^[1-9]\d*$/.test(attempt), 'Missing workflow identity')
   // Budget ten minutes for hosted setup and forty for execution when refresh is allowed.
   const hostedMarginMs = 50 * 60_000
+  let lifetime = 0
   const { access, expires } = await getAccessToken({
     async load() { return JSON.parse(snapshot) },
     beforeExchange: () => write(subscription, { pending: run, attempt }),
-    save: grant => write(subscription, grant),
+    async save(grant) {
+      lifetime = grant.expires - Date.now()
+      await write(subscription, grant)
+    },
   }, hostedMarginMs)
   await write('CODEX_ACCESS_' + run + '_' + attempt, { access, expires, run, attempt })
+
+  // RFC 3623 temporary probe. Observe only after normal persistence and handoff.
+  if (!probe || !lifetime) return
+  console.log('Codex rotated. Approximate lifetime (seconds)', Math.round(lifetime / 1000))
+  const previous: Grant = JSON.parse(snapshot)
+  const remaining = Math.floor((previous.expires - Date.now()) / 1000)
+  if (remaining < 10 || previous.access === access) return console.log('No distinct usable overlap')
+  const status = async (token: string) => {
+    try {
+      const response = await fetch(resource + '/models', {
+        headers: { authorization: 'Bearer ' + token }, redirect: 'error', signal: AbortSignal.timeout(5000),
+      })
+      await response.body?.cancel()
+      return response.status
+    } catch { return 'unconfirmed' }
+  }
+  const [oldStatus, freshStatus] = await Promise.all([status(previous.access), status(access)])
+  console.log('Old seconds remaining', remaining, 'GET /models HTTP old', oldStatus, 'fresh', freshStatus)
 }
 
 /** Keep token output exclusive to the noninteractive provider command. */
@@ -688,7 +710,7 @@ async function main(action: string) {
   if (action === 'renew' && Deno.args.length === 1) {
     const env = (name: string) => Deno.env.get(name) ?? ''
     check(env('GITHUB_ACTIONS') === 'true', 'Runner only')
-    return renew(env(subscription), env('GITHUB_RUN_ID'), env('GITHUB_RUN_ATTEMPT'), environmentWriter(env('GITHUB_REPOSITORY')))
+    return renew(env(subscription), env('GITHUB_RUN_ID'), env('GITHUB_RUN_ATTEMPT'), environmentWriter(env('GITHUB_REPOSITORY')), true)
   }
   const consent = action === 'login' && Deno.args[1] === '--consent'
   check(Deno.args.length <= (consent ? 2 : 1), 'Only login accepts --consent')

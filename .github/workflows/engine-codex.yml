@@ -131,7 +131,7 @@ jobs:
           GH_TOKEN: ${{ steps.token.outputs.token }}
           CODEX_SUBSCRIPTION_JSON: ${{ secrets.CODEX_SUBSCRIPTION_JSON }}
         run: |
-          deno run --no-config --no-prompt --allow-run=gh --allow-net=auth.openai.com \
+          deno run --no-config --no-prompt --allow-run=gh --allow-net=auth.openai.com,api.openai.com \
             --allow-env=GITHUB_ACTIONS,GITHUB_REPOSITORY,GITHUB_RUN_ID,GITHUB_RUN_ATTEMPT,CODEX_SUBSCRIPTION_JSON \
             scripts/codex-subscription.ts renew
           echo "attempt=$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
