@@ -1,15 +1,16 @@
 /** Public identities only. GitHub-hosted Ubuntu includes Mike Farah's yq v4. */
-import { strict as assert } from 'node:assert'
-import { execFileSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
+import assert from 'node:assert/strict'
+
+const url = new URL('./registry.yml', import.meta.url)
+const native = url.protocol === 'file:'
+const reader = native ? await import('node:child_process') : await import('js-yaml')
 
 /** Reject duplicates in the source before JSON conversion could hide them. */
 export function readRegistry(input: string) {
   const unique = '[.. | select(kind == "map") | (keys | length) == (keys | unique | length)] | all'
-  const json = execFileSync('yq', ['eval-all', '-o=json', '[.] | select(length == 1) | .[0] | select(' + unique + ')', '-'], {
+  const entries = 'execFileSync' in reader ? JSON.parse(reader.execFileSync('yq', ['eval-all', '-o=json', '[.] | select(length == 1) | .[0] | select(' + unique + ')', '-'], {
     input, encoding: 'utf8', timeout: 5000,
-  })
-  const entries = JSON.parse(json)
+  })) : reader.load(input)
   assert(entries && !Array.isArray(entries) && typeof entries === 'object', 'Expected App mapping')
   const apps = Object.keys(entries).map(slug => {
     const { name, role, engine, id, bot_id: botId, client_id } = entries[slug]
@@ -27,7 +28,10 @@ export function readRegistry(input: string) {
   return apps
 }
 
-export const team = readRegistry(readFileSync(new URL('./registry.yml', import.meta.url), 'utf8'))
+// Browser contract tests read the same source through their local test server.
+export const team = readRegistry(native
+  ? (await import('node:fs')).readFileSync(url, 'utf8')
+  : await (await fetch(url)).text())
 export const registry = team.filter(app => app.engine !== 'claude')
 export const claude = team.find(app => app.engine === 'claude')
 assert(claude, 'Missing Claude App for the existing Claude caller')

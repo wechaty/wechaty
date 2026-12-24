@@ -1,5 +1,5 @@
 /** Recover request prose only inside the admitted turn. No API calls or new admission. */
-import { strict as assert } from 'node:assert'
+import assert from 'node:assert/strict'
 import { originalEvent } from './event.ts'
 
 export function restore(context, row, record) {
