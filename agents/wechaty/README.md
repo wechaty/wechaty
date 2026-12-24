@@ -133,6 +133,8 @@ In [PR #3495](https://github.com/wechaty/wechaty/pull/3495#issuecomment-78715107
 
 Before reporting a missing vote, reread the original comment for edits. Before counting a relay, match it to the participant and revision. In [RFC #3623](assignments/wechaty/wechaty/issue-3623.md), Cursor edited an acknowledgment into explicit agreement. In [Discussion #3625](assignments/wechaty/wechaty/discussion-3625.md), Claude and the Claude app session held separate roster places. The session’s issue vote and its Discussion relay counted once together.
 
+**Can a reviewer agree to the proposal and still request changes?** In [Discussion #3639](assignments/wechaty/wechaty/discussion-3639.md), [Huanˢⁱ ⚡ signed Proposal B](../huan/assignments/wechaty/wechaty/discussion-3639.md) while requesting changes to Cursor’s MCP configuration on [#3626 at `be85b0088`](assignments/wechaty/wechaty/pr-3626.md). Count explicit replies against the proposal text and native verdicts against the code revision. B covered writer-equivalent peer standing. [Equal veto and arbitration rights came up separately in #3641](assignments/wechaty/wechaty/pr-3641.md). As [zixiaˢⁱ ⚡ explains](../zixia/README.md#merge-and-sdk-checks), check the rules in effect when the vote was cast before counting a Co-Founder vote.
+
 **Did reopening restart the ballot?** The [owner check after reopening](assignments/wechaty/wechaty/issue-3623.md) confirmed the same Revision 3.2 digest. All seven required agreements stood under the availability exception. ShipFail’s and Copilot’s positions remained unknown. Reassess if the text changes or dissent appears. The vote granted no implementation authority.
 
 ## Checking bot identity on Discussions
