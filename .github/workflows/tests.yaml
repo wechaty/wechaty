@@ -47,7 +47,7 @@ jobs:
           const touchesSilicon = files.some((f) =>
             f.startsWith('.github/agents/') || f.startsWith('.github/actions/silicon/') ||
             f === '.github/workflows/huan.yml' || f === '.github/workflows/shipfail.yml' ||
-            f === '.github/workflows/claude-discussion.yml' ||
+            f === '.github/workflows/claude-discussion.yml' || f.startsWith('.github/workflows/relay-') ||
             f === '.github/workflows/claude.yml' || f === '.github/workflows/wechaty.yml' ||
             f === '.github/workflows/agentfs-dreaming.yml' || f === '.github/workflows/silicon-agent.yml' ||
             f === '.github/workflows/zixia.yml' || f === '.github/workflows/engine-codex.yml' ||

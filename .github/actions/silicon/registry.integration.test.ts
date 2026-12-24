@@ -300,7 +300,7 @@ test('Claude and Codex workflow changes select Silicon tests while docs alone do
     ${scope.run}
     cat "$GITHUB_OUTPUT"
   `
-  for (const [path, silicon] of [['.github/workflows/claude.yml', 'true'], ['.github/workflows/zixia.yml', 'true'], ['.github/workflows/engine-codex.yml', 'true'], ['.github/workflows/agentfs-dreaming.yml', 'true'], ['.github/workflows/silicon-agent.yml', 'true'], ['.github/workflows/claude-discussion.yml', 'true'], ['docs/silicon.md', 'false']]) {
+  for (const [path, silicon] of [['.github/workflows/claude.yml', 'true'], ['.github/workflows/zixia.yml', 'true'], ['.github/workflows/engine-codex.yml', 'true'], ['.github/workflows/agentfs-dreaming.yml', 'true'], ['.github/workflows/silicon-agent.yml', 'true'], ['.github/workflows/claude-discussion.yml', 'true'], ['.github/workflows/relay-claude-fork.yml', 'true'], ['docs/silicon.md', 'false']]) {
     const result = execFileSync('bash', ['-c', script], { encoding: 'utf8', env: {
       PATH: process.env.PATH, EVENT_NAME: 'pull_request', GITHUB_REPOSITORY: 'owner/repo', PR_NUMBER: '1', CHANGED_PATH: path,
     } })

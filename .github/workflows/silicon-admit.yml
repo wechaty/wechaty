@@ -42,7 +42,7 @@ jobs:
       queue: >-
         ${{ github.event_name == 'workflow_dispatch' && 'manual'
         || (github.event_name == 'pull_request' || github.event_name == 'pull_request_target'
-            || github.event.workflow_run.event == 'pull_request_target') && 'automatic'
+            || (github.event_name == 'workflow_run' && github.event.workflow_run.event == 'pull_request_target')) && 'automatic'
         || (steps.context.outputs.owned_issue == 'true' || steps.context.outputs.owned_discussion == 'true') && 'continuation'
         || steps.context.outputs.mode }}
     steps:
