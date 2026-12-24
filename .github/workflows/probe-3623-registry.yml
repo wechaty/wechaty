@@ -14,10 +14,7 @@ jobs:
           printf 'wechaty:\n  engine: codex\nwechaty:\n  engine: muse\n' > slug.yml
           printf 'wechaty:\n  engine: codex\n  engine: muse\n' > field.yml
           try() { echo "### $1"; shift; for f in ok slug field; do echo "-- $f"; local s=$(date +%s%N); "$@" $f.yml 2>&1 | head -4; echo "exit ${PIPESTATUS[0]} $(( ($(date +%s%N)-s)/1000000 )) ms"; done; }
-          which yq node deno ruby python3 || true
-          yq --version || true; node --version; ruby --version; python3 --version
-          try "yq to json" yq -o=json -I=0 .
-          try "yq slug list" yq -r 'keys | .[]'
-          try "ruby" ruby -ryaml -rjson -e 'puts JSON.generate(YAML.load_file(ARGV[0]))'
-          try "python" python3 -c 'import yaml,json,sys; print(json.dumps(yaml.safe_load(open(sys.argv[1]))))'
-          s=$(date +%s%N); mkdir i && cd i && npm init -y >/dev/null && npm install --no-audit --no-fund js-yaml@5.6.1 2>&1 | tail -1; echo "npm install js-yaml $(( ($(date +%s%N)-s)/1000000 )) ms"
+          printf 'a: 1\n  b: [\n' > bad.yml
+          for f in ok slug field bad; do
+            if yq -e '[.. | select(tag == "!!map") | (keys | length) == (keys | unique | length)] | all' $f.yml >/dev/null 2>&1; then echo "RESULT $f accepted"; else echo "RESULT $f rejected"; fi
+          done
