@@ -361,10 +361,11 @@ TOML
       timeout 45s gh auth setup-git >/dev/null
       git config --global user.name "$AGENT_NAME"
       git config --global user.email "${AGENT_EMAIL:?Missing registered email}"
-      # Docker inherits the App credential by name. Never embed credentials in JSON or argv.
+      # Cursor passes only a short default env to stdio MCP servers; reference the token by name.
       jq -n --arg image "${MCP_IMAGE:?Missing MCP image}" '{
         mcpServers: {github: {command: "docker", args: ["run","-i","--rm",
-          "-e","GITHUB_PERSONAL_ACCESS_TOKEN","-e","GITHUB_TOOLSETS=all","-e","GITHUB_INSIDERS=true",$image]}}
+          "-e","GITHUB_PERSONAL_ACCESS_TOKEN","-e","GITHUB_TOOLSETS=all","-e","GITHUB_INSIDERS=true",$image],
+          env: {GITHUB_PERSONAL_ACCESS_TOKEN: "${env:GITHUB_PERSONAL_ACCESS_TOKEN}"}}}
       }' > "$HOME/.cursor/mcp.json"
     fi
     rc=0

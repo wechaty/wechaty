@@ -110,6 +110,7 @@ for (const scenario of ['success', ...Object.keys(failures)]) {
           github: {
             command: 'docker',
             args: ['run', '-i', '--rm', '-e', 'GITHUB_PERSONAL_ACCESS_TOKEN', '-e', 'GITHUB_TOOLSETS=all', '-e', 'GITHUB_INSIDERS=true', 'github-image'],
+            env: { GITHUB_PERSONAL_ACCESS_TOKEN: '${env:GITHUB_PERSONAL_ACCESS_TOKEN}' },
           },
         },
       })
