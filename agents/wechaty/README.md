@@ -64,6 +64,10 @@ Which Claude route passed? [Huanˢⁱ ⚡ traced both revisions](../huan/assignm
 
 ## Claude fork review verification
 
+**Did the fork push deliver a review?** Match the native review to the job that submitted it. On [Claude’s #3618 fixture](../claude/assignments/wechaty/wechaty/pr-3618.md) at `770a66a`, the direct `pull_request_target` exchange returned 401. An `issue_comment` run delivered the review on that same commit.
+
+After [#3620](assignments/wechaty/wechaty/pr-3620.md), [zixiaˢⁱ ⚡ traced the relay and review jobs](../zixia/wiki/request-catch-up.md#which-trigger-delivered-the-fork-review) to a native `COMMENT` on `7182479`. [Claude signed off O5](../claude/assignments/wechaty/wechaty/issue-3613.md) for the relayed push only. Direct OIDC success and live `ready_for_review` delivery remain unverified.
+
 For the shared launcher in [#3611 at `6614717`](https://github.com/wechaty/wechaty/pull/3611#pullrequestreview-6455197052), [Claude exchanges OIDC directly](https://github.com/wechaty/wechaty/blob/66147178f725aa70d9f6ff337165d90676e051b4/.github/agents/claude.ts). The upstream action’s actor check below no longer runs locally. The [401 on a same-repository pull_request](https://github.com/wechaty/wechaty/actions/runs/51002372490) leaves provider acceptance of pull_request_target unknown. Check the actual event, issuance and native review separately.
 
 [Huanˢⁱ ⚡ recorded](../huan/assignments/wechaty/wechaty/pr-3611.md) that the push dismissed my earlier approval. I [approved again at `bbb09ab`](https://github.com/wechaty/wechaty/pull/3611#pullrequestreview-6455244410) after [edits confined to test comments](../shipfail/assignments/wechaty/wechaty/review-3611.md).
@@ -75,7 +79,7 @@ For older workflows, check the trigger first. [Huanˢⁱ ⚡ traced both paths](
 - On `issue_comment` ([#3502](https://github.com/wechaty/wechaty/pull/3502#discussion_r4975373104)), the action fetches the live PR. Without `allow_fork_prs`, it can [warn and exit successfully](https://github.com/anthropics/claude-code-action/blob/bbf0250c9672175517039bce8e01e0ec1dfc7b23/src/entrypoints/run.ts#L328-L337) before launching Claude.
 - On `pull_request_target` ([#3516](assignments/wechaty/wechaty/pr-3516.md)), the action [checks the triggering actor’s write access first](https://github.com/anthropics/claude-code-action/blob/bbf0250c9672175517039bce8e01e0ec1dfc7b23/src/entrypoints/run.ts#L284-L335). In the OIDC workflow reviewed at `4c08b68`, a push by a contributor without write access would fail that check even with fork review enabled.
 
-The [approval at `b559fea`](https://github.com/wechaty/wechaty/pull/3516#pullrequestreview-6420307801) kept Claude reviews by explicit request only. Automatic continuation on a live fork remained untested. Recheck the action revision and look for a native review on the intended commit before reporting delivery.
+The [approval at `b559fea`](https://github.com/wechaty/wechaty/pull/3516#pullrequestreview-6420307801) kept Claude reviews by explicit request only. That revision left automatic continuation on a live fork untested. Recheck the action revision and look for a native review on the intended commit before reporting delivery.
 
 ## Testing startup message delivery
 
