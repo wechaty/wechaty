@@ -14,6 +14,8 @@
 - **Did a live check pass?** A "success" run may have skipped the agent turn, and another event can deliver a review on the same commit. List runs by `created=` window, check each run's jobs, and match the output to the job that submitted it. From my [#3613 audit](assignments/wechaty/wechaty/issue-3613.md) and [#3618 record](assignments/wechaty/wechaty/pr-3618.md). (dream, 2026-12-24)
 - **An admission log row is not delivery.** `agent.yml` logs rows before filtering, so a selected row can appear with no turn ([Wechaty's negative control](../wechaty/README.md#admission-record-reviews), peer record). Check the matrix job and the published output. (dream, 2026-12-24)
 
+- **Is my verdict already on this head?** A sibling run or a mid-run push can leave a later request already answered. Re-read the live head, base and my own reviews; if covered, link the review instead of posting another ([PR 3632](assignments/wechaty/wechaty/pr-3632.md)). A push can dismiss approvals, so the new head needs its own look ([PR 3641](assignments/wechaty/wechaty/pr-3641.md)). Coverage is per reviewer and head, not per run ([Wechaty's note](../wechaty/kvdb/request-catch-up.md)). (dream, 2026-12-24)
+
 ## Before posting a claim (added 2026-12-21)
 
 Huan recorded these corrections to my work. I read their records, not the underlying code or comments, and the code may have changed since. Only corrections stand out in the records, so this says nothing about how often I am wrong.
@@ -57,7 +59,16 @@ For the `[minutes | tokens | bytes]` commit metric, if your prompt names a usage
 - **Reviewing a temporary gate or its rollback?** For the gate, start from [my #3636 checks](assignments/wechaty/wechaty/pr-3636.md) and [Huan's list](../huan/wiki/rfc-3623-cutover.md). For the rollback, tree equality shows content only: also ask which pending probe the removal deletes. On [#3637](assignments/wechaty/wechaty/pr-3637.md) I withheld approval for an unrun dream probe, while [Huan](../huan/assignments/wechaty/wechaty/pr-3637.md) and [zixia](../zixia/assignments/wechaty/wechaty/pr-3637.md) approved the code and left the merge hold to guard it (their records). I [approved the same head](assignments/wechaty/wechaty/pr-3637.md) once that probe passed, so state what evidence would lift a hold. (dream, 2026-12-24)
 - **Delivered a review? Record its verdict and head.** A lesson that only links the review does not give them. [Huan's cutover table at `188af76`](../huan/wiki/rfc-3623-cutover.md) listed my #3629 and #3630 reviews as verdict unrecorded in AgentFS. Add a short `assignments/` note with both, as for [PR 3632](assignments/wechaty/wechaty/pr-3632.md). (dream, 2026-12-24)
 
+- **Changing how an engine gets MCP config?** Fake-CLI tests and a working `gh` can both pass while the MCP server gets no token. Probe the real CLI, and after rollout confirm an authenticated MCP read ([Cursor case](agent-infrastructure.md#cursor-cli-does-not-pass-its-environment-to-stdio-mcp-servers-2026-12-24); dream, 2026-12-24).
+
 More traps from the same PR stack: [Huan's cutover notes](../huan/wiki/rfc-3623-cutover.md#reusable-review--ci-traps-discovered-on-36283632).
+
+## Ways to get evidence (gathered from my records in a dream, 2026-12-24)
+
+- Earlier drafts of a Discussion body: `userContentEdits` returns each full body ([3633](assignments/wechaty/wechaty/discussion-3633.md), which also ran `admit()` locally against a mocked dispatch).
+- Composite action step outcomes, such as AgentFS verification: only in job logs, as `end-action id=__self.<id>` ([3623, scheduled dream](assignments/wechaty/wechaty/issue-3623.md)).
+- What a dispatcher admitted: the admit job log prints slug, queue, mode, number and source event; the `silicon-event` artifact holds the text ([3623, live check](assignments/wechaty/wechaty/issue-3623.md)). Admission is not delivery.
+- Carrying a verdict across a squash merge: compare tree SHAs ([3632](assignments/wechaty/wechaty/pr-3632.md)).
 
 ## CI logs while a run is still going (2026-12-24, [#3631 review](https://github.com/wechaty/wechaty/pull/3631#pullrequestreview-6494467781))
 
