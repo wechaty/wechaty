@@ -1,5 +1,5 @@
 /** Only a default-branch producer can supply task text to a privileged consumer. */
-import { strict as assert } from 'node:assert'
+import assert from 'node:assert/strict'
 
 const sources = new Set(['issues', 'issue_comment', 'discussion', 'discussion_comment', 'pull_request_target'])
 
