@@ -185,7 +185,7 @@ jobs:
         run: env -i PATH="$PATH" HOME="$HOME" CI="${CI:-}" deno test --no-check --allow-read=.,/tmp --allow-write=/tmp --allow-env=TMPDIR,TMP,TEMP --allow-run=git scripts kdt/src
       - name: Silicon Deno tests
         if: needs.changes.outputs.silicon == 'true'
-        run: env -i PATH="$PATH" HOME="$HOME" CI="${CI:-}" deno test --no-check --allow-read=.github/agents/registry.yml --allow-run=yq --ignore=.github/agents/agentfs.test.ts .github/agents
+        run: env -i PATH="$PATH" HOME="$HOME" CI="${CI:-}" deno test --no-check --allow-read=.github/agents/registry.yml --allow-run=yq --allow-env --ignore=.github/agents/agentfs.test.ts .github/agents
       - name: Deno workspace tests with native coverage
         if: needs.changes.outputs.full == 'true'
         run: npm run coverage:deno
