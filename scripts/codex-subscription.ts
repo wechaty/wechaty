@@ -681,18 +681,22 @@ async function renew(snapshot: string, run: string, attempt: string, write: Writ
   check(/^[1-9]\d*$/.test(run) && /^[1-9]\d*$/.test(attempt), 'Missing workflow identity')
   // Budget ten minutes for hosted setup and forty for execution when refresh is allowed.
   const hostedMarginMs = 50 * 60_000
-  let renewed: Grant | undefined
-  const current: Grant = JSON.parse(snapshot)
+  let renewed = false
+  let earliest = 0
   const { access, expires } = await getAccessToken({
-    async load() { return current },
+    async load() {
+      const grant = JSON.parse(snapshot)
+      earliest = grant?.earliest
+      return grant
+    },
     beforeExchange: () => write(subscription, { pending: run, attempt }),
     async save(grant) {
       await write(subscription, grant)
-      renewed = grant
+      earliest = grant.earliest
+      renewed = true
     },
   }, hostedMarginMs)
   const now = Date.now()
-  const earliest = (renewed ?? current).earliest
   const next = Math.max(earliest, expires - hostedMarginMs)
   const waitSeconds = (time: number) => Math.max(0, Math.ceil((time - now) / 1000))
   console.log(`Codex ${renewed ? 'renewed' : 'reused'}: ${Math.floor((expires - now) / 1000)}s token lifetime remaining, ` +
