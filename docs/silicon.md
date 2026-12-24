@@ -315,7 +315,7 @@ and published as `cursor[bot]`. Count the teammate once, regardless of model.
 
 ## Documentation principles
 
-1. **Document identity once.** Use the [App registry](../.github/agents/registry.ts)
+1. **Document identity once.** Use the [App registry](../.github/agents/registry.yml) (read with Mike Farah’s `yq` v4, included on Ubuntu runners)
    for Wechaty-managed names, slugs and engine assignments. Change the engine without renaming the teammate.
 2. **Document behavior once.** Keep governance in [AGENTS.md](../AGENTS.md),
    shared instructions in the [prompt](../.github/agents/PROMPT.md) and invocation

@@ -1,16 +1,35 @@
-/** Reviewed snapshot of GET /apps/{app_slug}. No network or package install in the launcher. */
-// App IDs identify registrations. Bot user IDs identify event senders and Git authors.
-export const registry = [
-  { id: 5900435, slug: 'huan', botId: 360579530, name: 'Huanˢⁱ ⚡', client_id: 'Iv23li9B7CbAq97a3YvO', role: 'AI Co-Founder', engine: 'antigravity' },
-  { id: 5880430, slug: 'shipfail', botId: 360028649, name: 'ShipFailˢⁱ ⚡', client_id: 'Iv23lim0OZir4winf6Uw', role: 'Specialist', engine: 'muse' },
-  { id: 6280153, slug: 'zixia', botId: 370614204, name: 'zixiaˢⁱ ⚡', client_id: 'Iv23litCDX0G0RUz4qDw', role: 'AI Co-Founder', engine: 'codex' },
-  // RFC #3448: Codex CLI on a ChatGPT subscription login.
-  { id: 50159, slug: 'wechaty', botId: 59394408, name: 'Wechatyˢⁱ ⚡', client_id: 'Iv1.de64dfe61cdca062', role: 'Core Engineer', engine: 'codex' },
-] as const
+/** Public identities only. GitHub-hosted Ubuntu includes Mike Farah's yq v4. */
+import { strict as assert } from 'node:assert'
+import { execFileSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
 
-// The official Claude App is issued by Anthropic. It has no local private key.
-export const claude = { id: 1236702, slug: 'claude', botId: 209825114, name: 'Claude', client_id: 'Iv23liqTIFEtdIu6Vn1r', role: 'Core Engineer', engine: 'claude' } as const
-export const team = [...registry, claude] as const
+/** Reject duplicates in the source before JSON conversion could hide them. */
+export function readRegistry(input: string) {
+  const unique = '[.. | select(tag == "!!map") | (keys | length) == (keys | unique | length)] | all'
+  const json = execFileSync('yq', ['-o=json', 'select(' + unique + ')', '-'], {
+    input, encoding: 'utf8', timeout: 5000,
+  })
+  const entries = JSON.parse(json)
+  assert(entries && !Array.isArray(entries) && typeof entries === 'object', 'Expected App mapping')
+  const apps = Object.keys(entries).map(slug => {
+    const { name, role, engine, id, bot_id: botId, client_id } = entries[slug]
+    assert(/^[a-z][a-z0-9-]*$/.test(slug), 'Invalid App slug')
+    assert([name, role, client_id].every(s => typeof s === 'string' && s.trim() && !/[\r\n]/.test(s)), slug)
+    assert([id, botId].every(n => Number.isSafeInteger(n) && n > 0), slug)
+    assert(['antigravity', 'muse', 'codex', 'claude'].includes(engine), 'Unknown engine for ' + slug)
+    assert.equal(engine === 'claude', slug === 'claude', 'Claude uses its external App exchange')
+    return { slug, id, botId, name, client_id, role, engine }
+  })
+  assert(apps.length, 'Empty registry')
+  for (const key of ['id', 'botId', 'client_id'] as const) {
+    assert.equal(new Set(apps.map(a => a[key])).size, apps.length, 'Duplicate ' + key)
+  }
+  return apps
+}
+
+export const team = readRegistry(readFileSync(new URL('./registry.yml', import.meta.url), 'utf8'))
+export const registry = team.filter(app => app.engine !== 'claude')
+export const claude = team.find(app => app.engine === 'claude')!
 type Agent = typeof team[number]
 
 export function identity(agent: Agent) {

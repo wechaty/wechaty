@@ -7,7 +7,7 @@ import { resolve } from 'node:path'
 import { constants, runInNewContext } from 'node:vm'
 import { test } from 'node:test'
 import { load } from 'js-yaml'
-import { claude, identity, registry, team, resolveAgent, verifyMetadata } from '../../agents/registry.ts'
+import { readRegistry, claude, identity, registry, team, resolveAgent, verifyMetadata } from '../../agents/registry.ts'
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8')
 const action = load(read('action.yml'))
@@ -911,3 +911,13 @@ test('explicit requests share a queue only when every state change invalidates b
   }
 })
 
+
+test('registration accepts one new App and rejects ambiguous or unsupported identities', () => {
+  const source = read('../../agents/registry.yml')
+  const extra = 'example: {id: 1, bot_id: 2, name: Example, client_id: test, role: Specialist, engine: codex}\n'
+  assert.equal(readRegistry(source + extra).at(-1)?.slug, 'example')
+  for (const invalid of [extra + extra, extra.replace('id: 1', 'id: 1, id: 3'),
+    extra.replace('id: 1', 'id: ' + team[0].id), extra.replace('codex', 'unknown')]) {
+    assert.throws(() => readRegistry(source + invalid))
+  }
+})
