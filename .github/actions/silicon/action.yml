@@ -1,9 +1,9 @@
 name: Silicon
-description: Authorize, prepare and launch an autonomous repository engineering teammate
+description: Prepare and launch an autonomous repository engineering teammate
 inputs:
   assignment:
     description: Trusted routing fields supplied by the RFC 3623 dispatcher
-    default: ''
+    required: true
   app-client-id:
     description: Registered GitHub App client ID
     required: true
@@ -30,8 +30,6 @@ inputs:
   dreaming:
     description: Memory session for the selected agent
     default: 'false'
-  eyes:
-    description: Reaction ID already verified by admission before renewal
   prompt:
     description: Additional trusted task policy
 runs:
@@ -42,41 +40,25 @@ runs:
       if: github.event_name == 'workflow_run'
       uses: actions/download-artifact@v7
       with:
-        name: ${{ inputs.assignment && 'silicon-event' || 'relay-source' }}
+        name: silicon-event
         run-id: ${{ github.event.workflow_run.id }}
         github-token: ${{ github.token }}
         path: ${{ runner.temp }}/relay-source
     - id: context
       uses: actions/github-script@v8
       env:
-        ENGINE: ${{ inputs.engine }}
-        DREAMING: ${{ inputs.dreaming }}
-        ASSIGNMENT: ${{ inputs.assignment }}
-        INPUT_NUMBER: ${{ github.event.inputs.number }}
-        INPUT_TASK: ${{ !inputs.assignment && github.event.inputs.task || '' }}
-        INPUT_MODE: ${{ github.event.inputs.mode }}
-        MENTION: ${{ inputs.mention }}
         ACTION_PATH: ${{ github.action_path }}
+        ASSIGNMENT: ${{ inputs.assignment }}
       with:
         script: |
-          if (!['antigravity', 'muse', 'codex', 'claude'].includes(process.env.ENGINE)) throw new Error('Unsupported engine')
-          const { existsSync, readFileSync } = await import('node:fs')
-          const relayed = process.env.RUNNER_TEMP + '/relay-source/relay-source.json'
-          if (existsSync(relayed)) process.env.RELAY_SOURCE = readFileSync(relayed, 'utf8')
+          const { readFileSync, writeFileSync } = await import('node:fs')
           const { pathToFileURL } = await import('node:url')
-          if (process.env.ASSIGNMENT) {
-            const { writeFileSync } = await import('node:fs')
-            const { restore } = await import(pathToFileURL(process.env.ACTION_PATH + '/../../agents/turn.ts').href)
-            const row = JSON.parse(process.env.ASSIGNMENT)
-            const record = context.eventName === 'workflow_run'
-              ? JSON.parse(readFileSync(process.env.RUNNER_TEMP + '/relay-source/event.json', 'utf8')) : undefined
-            const { task, outputs } = restore(context, row, record)
-            writeFileSync(process.env.RUNNER_TEMP + '/silicon-task', task, { mode: 0o600 })
-            for (const [key, value] of Object.entries(outputs)) core.setOutput(key, String(value))
-            return
-          }
-          const { authorize } = await import(pathToFileURL(`${process.env.ACTION_PATH}/../../agents/authorize.ts`).href)
-          await authorize({ github, context, core, env: process.env })
+          const { restore } = await import(pathToFileURL(process.env.ACTION_PATH + '/../../agents/turn.ts').href)
+          const record = context.eventName === 'workflow_run'
+            ? JSON.parse(readFileSync(process.env.RUNNER_TEMP + '/relay-source/event.json', 'utf8')) : undefined
+          const { task, outputs } = restore(context, JSON.parse(process.env.ASSIGNMENT), record)
+          writeFileSync(process.env.RUNNER_TEMP + '/silicon-task', task, { mode: 0o600 })
+          for (const [key, value] of Object.entries(outputs)) core.setOutput(key, String(value))
     # Acknowledge authorized requests before potentially slow runtime and tool setup.
     - id: app-token
       if: steps.context.outputs.authorized == 'true' && steps.context.outputs.mode != 'dream' && inputs.engine != 'claude'
@@ -129,7 +111,7 @@ runs:
     # Manual tasks have no reaction target (RFC 3579 I6), so a failed dispatch never clears an event run's 👀.
     - name: Acknowledge authorized request 👀
       id: ack
-      if: steps.context.outputs.authorized == 'true' && inputs.eyes == '' && (inputs.engine != 'claude' || steps.context.outputs.owned_issue != 'true') && steps.context.outputs.owned_discussion != 'true' && github.event_name != 'workflow_dispatch' && (steps.context.outputs.discussion_route || steps.context.outputs.fork_route || github.event_name == 'discussion' || github.event_name == 'discussion_comment' || github.event_name == 'issue_comment' || github.event_name == 'pull_request_review_comment' || github.event_name == 'issues' || github.event_name == 'pull_request' || github.event_name == 'pull_request_target')
+      if: steps.context.outputs.authorized == 'true' && (inputs.engine != 'claude' || steps.context.outputs.owned_issue != 'true') && steps.context.outputs.owned_discussion != 'true' && github.event_name != 'workflow_dispatch' && (steps.context.outputs.discussion_route || steps.context.outputs.fork_route || github.event_name == 'discussion' || github.event_name == 'discussion_comment' || github.event_name == 'issue_comment' || github.event_name == 'pull_request_review_comment' || github.event_name == 'issues' || github.event_name == 'pull_request' || github.event_name == 'pull_request_target')
       continue-on-error: true
       uses: actions/github-script@v8
       env:
@@ -202,13 +184,12 @@ runs:
         AGENT_SLUG: ${{ steps.identity.outputs.slug }}
         AGENT_EMAIL: ${{ steps.identity.outputs.email }}
         AGENT_MENTION: ${{ inputs.mention }}
-        SOURCE_EVENT: ${{ steps.context.outputs.source_event || steps.context.outputs.fork_route && 'pull_request_target' || github.event_name }}
+        SOURCE_EVENT: ${{ steps.context.outputs.source_event }}
         EXTRA_PROMPT: ${{ inputs.prompt }}
         TARGET_URL: ${{ steps.context.outputs.target_url }}
         REPLY_TO: ${{ steps.context.outputs.reply_to }}
         REQUEST_URL: ${{ steps.context.outputs.request_url }}
-        TASK: ${{ steps.context.outputs.task }}
-        ADMITTED: ${{ inputs.assignment != '' }}
+        ADMITTED: 'true'
         MODE: ${{ steps.context.outputs.mode }}
         HEAD_SHA: ${{ steps.context.outputs.sha }}
         BASE_SHA: ${{ steps.context.outputs.base }}
@@ -232,12 +213,12 @@ runs:
         git --no-replace-objects -C "$GITHUB_WORKSPACE" show "$AGENTFS_TRUSTED_SHA:.github/agents/agentfs.ts" > "$RUNNER_TEMP/agentfs-verify.ts"
         node "$RUNNER_TEMP/agentfs-verify.ts" verify
     - name: Report unsuccessful agent execution
-      if: failure() && steps.context.outputs.authorized == 'true' && steps.context.outputs.mode != 'dream' && (inputs.assignment || (steps.app-token.outcome == 'success' && steps.identity.outcome == 'success') || inputs.engine == 'claude')
+      if: failure() && steps.context.outputs.authorized == 'true' && steps.context.outputs.mode != 'dream'
       continue-on-error: true
       uses: actions/github-script@v8
       env:
         AGENT_NAME: ${{ steps.identity.outputs.name || inputs.agent-name }}
-        EYES: ${{ inputs.eyes || steps.ack.outputs.eyes }}
+        EYES: ${{ steps.ack.outputs.eyes }}
         APP_SLUG: ${{ steps.identity.outcome == 'success' && steps.identity.outputs.slug || 'github-actions' }}
         SOURCE_ROUTE: ${{ steps.context.outputs.discussion_route || steps.context.outputs.fork_route }}
         FAILURE_STAGE: ${{ steps.agentfs-verify.outcome == 'failure' && 'persistence' || steps.agent.outcome == 'failure' && 'execution' || 'setup' }}

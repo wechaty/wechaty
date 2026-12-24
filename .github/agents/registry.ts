@@ -7,7 +7,7 @@ const reader = native ? await import('node:child_process') : await import('js-ya
 
 /** Reject duplicates in the source before JSON conversion could hide them. */
 export function readRegistry(input: string) {
-  const unique = '[.. | select(kind == "map") | keys | ((length == (unique | length)) and (map(kind == "scalar" and tag == "!!str" and . != "<<") | all))] | all'
+  const unique = '[.. | select(kind == "map") | ((keys | length) == (keys | unique | length)) and ([keys | .[] | kind == "scalar" and tag == "!!str"] | all)] | all'
   const entries = 'execFileSync' in reader ? JSON.parse(reader.execFileSync('yq', ['eval-all', '-o=json', '[.] | select(length == 1) | .[0] | select(' + unique + ')', '-'], {
     input, encoding: 'utf8', timeout: 5000,
   })) : reader.load(input)
@@ -33,13 +33,11 @@ export const team = readRegistry(native
   ? (await import('node:fs')).readFileSync(url, 'utf8')
   : await (await fetch(url)).text())
 export const registry = team.filter(app => app.engine !== 'claude')
-export const claude = team.find(app => app.engine === 'claude')
-assert(claude, 'Missing Claude App for the existing Claude caller')
 type Agent = typeof team[number]
 
 export function identity(agent: Agent) {
   const { slug } = agent
-  return { ...agent, mention: '@' + slug, bot: slug + '[bot]', memory: 'agents/' + slug + '/', workflow: slug + '.yml' }
+  return { ...agent, mention: '@' + slug, bot: slug + '[bot]', memory: 'agents/' + slug + '/' }
 }
 
 /** Compare only public registration fields. Never accept a remotely supplied name as executable input. */
