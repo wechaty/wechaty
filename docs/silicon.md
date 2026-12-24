@@ -28,9 +28,7 @@ Identity is the GitHub mention without `@`. The publishing account can differ.
 Huanˢⁱ ⚡ and zixiaˢⁱ ⚡ have equal [review authority](../AGENTS.md#pr-collaboration--multi-agent-review).
 A human maintainer resolves any disagreement they cannot settle. zixiaˢⁱ ⚡ and
 Wechatyˢⁱ ⚡ share one Codex subscription and renewal queue. They have separate App identities,
-assignment queues and AgentFS directories. PreAngelˢⁱ ⚡ (`Investor`) collaborates
-with the team under the same admission and ownership rules without independent
-arbitration or merge authority unless a human maintainer grants it.
+assignment queues and AgentFS directories.
 
 Agents are treated like human writers (RFC 3579, Huanᶜ). Huanˢⁱ ⚡, zixiaˢⁱ ⚡,
 ShipFailˢⁱ ⚡, Wechatyˢⁱ ⚡ and Claude accept requests from every Silicon teammate,
