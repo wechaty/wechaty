@@ -114,19 +114,19 @@ runs:
     # Manual tasks have no reaction target (RFC 3579 I6), so a failed dispatch never clears an event run's 👀.
     - name: Acknowledge authorized request 👀
       id: ack
-      if: steps.context.outputs.authorized == 'true' && inputs.eyes == '' && (inputs.engine != 'claude' || steps.context.outputs.owned_issue != 'true') && steps.context.outputs.owned_discussion != 'true' && github.event_name != 'workflow_dispatch' && (steps.context.outputs.discussion_route || github.event_name == 'discussion' || github.event_name == 'discussion_comment' || github.event_name == 'issue_comment' || github.event_name == 'pull_request_review_comment' || github.event_name == 'issues' || github.event_name == 'pull_request' || github.event_name == 'pull_request_target')
+      if: steps.context.outputs.authorized == 'true' && inputs.eyes == '' && (inputs.engine != 'claude' || steps.context.outputs.owned_issue != 'true') && steps.context.outputs.owned_discussion != 'true' && github.event_name != 'workflow_dispatch' && (steps.context.outputs.discussion_route || steps.context.outputs.fork_route || github.event_name == 'discussion' || github.event_name == 'discussion_comment' || github.event_name == 'issue_comment' || github.event_name == 'pull_request_review_comment' || github.event_name == 'issues' || github.event_name == 'pull_request' || github.event_name == 'pull_request_target')
       continue-on-error: true
       uses: actions/github-script@v8
       env:
         ACTION_PATH: ${{ github.action_path }}
-        DISCUSSION_ROUTE: ${{ steps.context.outputs.discussion_route }}
+        SOURCE_ROUTE: ${{ steps.context.outputs.discussion_route || steps.context.outputs.fork_route }}
         APP_SLUG: ${{ steps.identity.outputs.slug }}
       with:
         github-token: ${{ steps.app-token.outputs.token || steps.claude-token.outputs.token }}
         script: |
           const { pathToFileURL } = await import('node:url')
           const { acknowledge } = await import(pathToFileURL(`${process.env.ACTION_PATH}/../../agents/acknowledge.ts`).href)
-          const route = process.env.DISCUSSION_ROUTE ? JSON.parse(process.env.DISCUSSION_ROUTE) : context
+          const route = process.env.SOURCE_ROUTE ? { ...JSON.parse(process.env.SOURCE_ROUTE), repo: context.repo } : context
           const id = await acknowledge(github, route, process.env.APP_SLUG)
           if (id) core.setOutput('eyes', String(id))
     - uses: actions/setup-node@v5
@@ -187,6 +187,7 @@ runs:
         AGENT_SLUG: ${{ steps.identity.outputs.slug }}
         AGENT_EMAIL: ${{ steps.identity.outputs.email }}
         AGENT_MENTION: ${{ inputs.mention }}
+        SOURCE_EVENT: ${{ steps.context.outputs.fork_route && 'pull_request_target' || github.event_name }}
         EXTRA_PROMPT: ${{ inputs.prompt }}
         TARGET_URL: ${{ steps.context.outputs.target_url }}
         REPLY_TO: ${{ steps.context.outputs.reply_to }}
@@ -222,7 +223,7 @@ runs:
         AGENT_NAME: ${{ steps.identity.outputs.name || inputs.agent-name }}
         EYES: ${{ inputs.eyes || steps.ack.outputs.eyes }}
         APP_SLUG: ${{ steps.identity.outcome == 'success' && steps.identity.outputs.slug || 'github-actions' }}
-        DISCUSSION_ROUTE: ${{ steps.context.outputs.discussion_route }}
+        SOURCE_ROUTE: ${{ steps.context.outputs.discussion_route || steps.context.outputs.fork_route }}
         FAILURE_STAGE: ${{ steps.agentfs-verify.outcome == 'failure' && 'persistence' || steps.agent.outcome == 'failure' && 'execution' || 'setup' }}
         TARGET_URL: ${{ steps.context.outputs.target_url }}
       with:
@@ -236,7 +237,7 @@ runs:
             return import('data:text/javascript;base64,' + Buffer.from(js).toString('base64'))
           }
           const { failureNotice, failureTarget, publishFailure } = await loadTrusted('.github/agents/failure.ts')
-          const route = process.env.DISCUSSION_ROUTE ? { ...JSON.parse(process.env.DISCUSSION_ROUTE), repo: context.repo } : context
+          const route = process.env.SOURCE_ROUTE ? { ...JSON.parse(process.env.SOURCE_ROUTE), repo: context.repo } : context
           const number = failureTarget(route, process.env.TARGET_URL)
           const execution = `https://github.com/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}/attempts/${process.env.GITHUB_RUN_ATTEMPT}`
           const publisher = process.env.APP_SLUG === 'github-actions' ? 'workflow' : 'agent'

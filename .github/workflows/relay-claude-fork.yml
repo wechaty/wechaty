@@ -1,0 +1,33 @@
+# Direct Claude OIDC exchange failed for pull_request_target (#3613).
+# Record only routing facts. Never checkout or run fork code.
+name: Claude fork relay
+run-name: fork-${{ github.event.pull_request.number }}-${{ github.event.pull_request.head.sha }}
+on:
+  pull_request_target:
+    types: [synchronize, ready_for_review]
+permissions: {}
+jobs:
+  relay:
+    if: >-
+      github.run_attempt == '1' &&
+      github.event.pull_request.head.repo &&
+      github.event.pull_request.head.repo.full_name != github.repository &&
+      !github.event.pull_request.draft &&
+      contains(github.event.pull_request.labels.*.name, 'silicon:claude')
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Record the fork update
+        run: |
+          jq '{action, pull_request: (.pull_request | {
+            number, state, locked, draft, labels: [.labels[] | {id, name}],
+            head: (.head | {sha, repo: {full_name: .repo.full_name}}),
+            base: (.base | {ref, repo: {full_name: .repo.full_name}})
+          })}' "$GITHUB_EVENT_PATH" > "$RUNNER_TEMP/relay-source.json"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: relay-source
+          path: ${{ runner.temp }}/relay-source.json
+          # GitHub allows reruns for 30 days; a rerun of the Claude turn downloads this record again.
+          retention-days: 30
+          if-no-files-found: error

@@ -56,7 +56,10 @@ See [event coverage](silicon.md#which-events-resume-work) for differences from t
 
 The privileged checkout stays on the trusted default branch. Review the live
 PR through GitHub using the authorized head and base. Automatic reviews exclude
-drafts, forks and self activity. Writer and trusted peer requests on forks
+drafts, unowned forks and self activity. For an existing Claude assignment, the
+[fork relay](../.github/workflows/relay-claude-fork.yml) forwards pushes and readiness
+for live ownership checks after [direct OIDC failed](https://github.com/wechaty/wechaty/actions/runs/51513609372).
+Writer and trusted peer requests on forks
 remain review-only. Use a native review, including inline findings where useful.
 A successful CLI result alone cannot establish delivery.
 

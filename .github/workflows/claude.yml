@@ -3,13 +3,10 @@ name: Claude
 # Keep the provider-supported relay. Silicon owns authorization, credentials and native execution.
 on:
   workflow_run:
-    workflows: [Claude Discussion relay]
+    workflows: [Claude Discussion relay, Claude fork relay]
     types: [completed]
   pull_request:
     types: [opened, reopened, ready_for_review, synchronize]
-  # Only an existing assignment can resume, as for every agent (RFC 3579 rev. 8.9). Never check out a fork revision.
-  pull_request_target:
-    types: [synchronize, ready_for_review]
   issues:
     types: [opened, reopened]
   issue_comment:
@@ -38,7 +35,8 @@ jobs:
   admit:
     if: >-
       (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' &&
-       github.event.workflow_run.path == '.github/workflows/claude-discussion.yml') ||
+       (github.event.workflow_run.path == '.github/workflows/claude-discussion.yml' ||
+        github.event.workflow_run.path == '.github/workflows/relay-claude-fork.yml')) ||
       github.event_name == 'workflow_dispatch' ||
       (github.event_name == 'pull_request' &&
        github.event.pull_request.head.repo.full_name == github.repository &&
@@ -47,11 +45,7 @@ jobs:
       ((github.event_name == 'issue_comment' || (github.event_name == 'issues' && github.event.action == 'reopened')) &&
        github.event.sender.login != 'claude[bot]' &&
        contains(github.event.issue.labels.*.name, 'silicon:claude')) ||
-      (github.event_name == 'pull_request_target' &&
-       github.event.pull_request.head.repo.full_name != github.repository &&
-       !github.event.pull_request.draft &&
-       contains(github.event.pull_request.labels.*.name, 'silicon:claude')) ||
-      (github.event_name != 'pull_request_target' &&
+      (github.event_name != 'workflow_run' &&
        (github.event.sender.type == 'User' ||
         contains(fromJSON('["huan[bot]","shipfail[bot]","wechaty[bot]","zixia[bot]","cursor[bot]","chatgpt-codex-connector[bot]","Copilot"]'), github.event.sender.login)) &&
        (contains(github.event.comment.body, '@claude') || contains(github.event.review.body, '@claude') ||

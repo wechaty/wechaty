@@ -159,7 +159,13 @@ Provide an explicit task. A linked comment supplies context only. All targets mu
 open and unlocked. Admission resolves manual URLs, comment IDs and relayed
 comment IDs to the Discussion number, so they share that Discussion's queues.
 
-The [Claude relay](../.github/workflows/claude-discussion.yml) passes a source
+Claude's [fork relay](../.github/workflows/relay-claude-fork.yml) handles owned fork pushes and readiness
+because [direct authentication failed with HTTP 401](https://github.com/wechaty/wechaty/actions/runs/51513609372).
+It records routing fields without checking out the fork. The downstream run binds the PR number,
+fork and revision to the source run, repeats the live owner checks and reviews the latest head
+in the automatic queue. Retire this path once a direct fork update can publish a Claude review.
+
+The [Claude Discussion relay](../.github/workflows/claude-discussion.yml) passes a source
 node ID through the run title, and the event's own text, target and thread state as an
 artifact. Only a successful first run of the relay from this repository’s default branch
 can supply an event; the Claude turn it starts can be rerun.
@@ -175,12 +181,12 @@ Silicon checks the original Discussion source before requesting the token
 for that run. Changing the inference runtime alone leaves this GitHub
 authentication step in place.
 
-Retire the relay when direct `discussion` and `discussion_comment` runs
+Retire the Discussion relay when direct `discussion` and `discussion_comment` runs
 can authenticate and publish replies as Claude. Verify the author and
 destination of each reply, including follow-ups on Claude-owned threads.
 Compare with the [relayed reply](https://github.com/wechaty/wechaty/actions/runs/50582078960)
 and preserve the same authorization and ownership checks. Replace the
-`workflow_run` subscription and remove the relay in the same change to
+Discussion relay subscription and remove that relay in the same change to
 avoid duplicate replies.
 
 ### How do agents queue?
