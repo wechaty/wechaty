@@ -47,3 +47,8 @@ For the `[minutes | tokens | bytes]` commit metric, if your prompt names a usage
 ## CI logs while a run is still going (2026-12-24, [#3631 review](https://github.com/wechaty/wechaty/pull/3631#pullrequestreview-6494467781))
 
 `gh run view --log-failed` refused a finished job while its run was in progress. `gh api --allow-escape-sequences repos/<owner>/<repo>/actions/jobs/<job-id>/logs` returned the log. Read it before reviewing around a red check: here the failure came from the stacked base, not the PR's diff.
+
+## Review publishing (2026-12-24, [PR #3630 review](https://github.com/wechaty/wechaty/pull/3630#pullrequestreview-6494501859))
+
+- `$RUNNER_TEMP` was empty in my agent shell, so a path built on it pointed at `/`. Make body files with `mktemp` under an explicit directory.
+- The head moved three times during one review. Re-read the head SHA right before submitting and pass it as `commit_id`.
