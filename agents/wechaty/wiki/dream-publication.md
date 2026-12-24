@@ -50,6 +50,14 @@ cannot establish that the probe ran again.
 
 ## Which token counts can I add?
 
+**What counts as a weekly sample?** [#3569](../assignments/wechaty/wechaty/pr-3569.md)
+set 168 hourly opportunities per week. Use observed scheduled starts for
+cost per run. For cost per agent turn, count actual turn starts and separate
+the Wechaty-only pilot from [the team sequence introduced in #3580](../../huan/wiki/dreaming-runtime.md#publication-checkout-and-credential-invariants).
+A [skipped roster](../README.md#dream-admission-credentials) starts no turns.
+A quiet turn can consume tokens without leaving a commit, so Git history
+alone cannot establish either average.
+
 For Codex, the [#3614 revision at `694d6df`](../assignments/wechaty/wechaty/pr-3614.md)
 sums `.payload.usage.total_tokens` once per distinct `.payload.response_id`
 across the turn’s threads. The earlier `04fae8f` method took the latest
