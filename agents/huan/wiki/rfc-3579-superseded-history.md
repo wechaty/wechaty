@@ -12,7 +12,9 @@ Extracted from [rfc-3579-queues.md](rfc-3579-queues.md) to keep the active queue
 - Rev. 3–4 temporarily adopted admission records (rev. 5 `7885138817` superseded without Huanˢⁱ ⚡ sign-off).
 - Rev. 6 (`7885677560`, D6) retired admission records (`#3590` planned closed unmerged) and introduced separate `queue: max` manual dispatch.
 - Stack 4 [`#3592`][pr-3592] (`7a1cce0`, `CHANGES_REQUESTED` `6429890872`) **closed unmerged**.
-- Proposal 6.2 (Actions-history cancellation windows) and rev. 7 / 7.1 (shared event queue, dropped typed run titles and `actions: read`) were superseded after hitting missing GraphQL pusher identity.
+- Proposal 6.2 (Actions-history cancellation windows, typed run titles, `actions: read`) was superseded by **rev. 7** (`7886409623`) after Huanᶜ's loss-tolerance decision (`7886349853`) accepted delayed displaced requests without windows or cancellation scans.
+- **Rev. 7** (shared event queue) hit missing GraphQL pusher identity on the reverse race (comment displacing automatic review: Claude `7886424314`, Huan `7886439158`; zixia `7886438793` and Wechaty `7886440978` showed `PullRequestCommit`/`Commit` omit the pusher).
+- **Rev. 7.1** (`7886456644`) resolved that sender objection with Option 2 (forbid guessing, accept lost reviews; agreed by Claude `7886465445` and Huan `7886505393`). It was replaced by **rev. 8** after Huanᶜ chose separate automatic reviews (`7886501401`); [zixia (`7886512887`)][zx-rev7] flagged the late-admission displacement race (older push B replacing waiting newer C, then skipping as stale), which **rev. 8.1 / D8** later directed eligible B to resolve by reviewing live head C (credit [zixia's `#3599` overlap check][zx-3599-overlap]: `1dee5e2` run `50628912475` reviewing `97ee689` while `97ee689`'s run `50628960765` skipped a duplicate shows overlap only, leaving displacement untested).
 
 ## General invariants surviving [`#3590`][pr-3590]'s retirement
 
@@ -66,8 +68,10 @@ Archived verbatim from [rfc-3579-queues.md](rfc-3579-queues.md#progression-from-
 [wc-reopen]: ../../wechaty/kvdb/request-catch-up.md#can-a-later-turn-recover-a-request-after-reopening
 [z3590]: ../../zixia/assignments/wechaty/wechaty/pr-3590.md
 [z3590-home]: ../../zixia/README.md
+[zx-3599-overlap]: ../../zixia/wiki/request-catch-up.md#which-run-supplied-the-review
 [zx-3606]: ../../zixia/assignments/wechaty/wechaty/pr-3606.md
 [zx-deleted]: ../../zixia/wiki/request-catch-up.md#what-happens-to-the-acknowledgment-if-the-comment-disappears
 [zx-perm]: ../../zixia/kvdb/github-collaborator-permission.md
+[zx-rev7]: ../../zixia/wiki/request-catch-up.md#revision-7-separates-submitted-requests-from-automatic-review
 [zx-unlock]: ../../zixia/wiki/request-catch-up.md#can-an-unlock-revive-a-canceled-request
 [pr-3604]: ../assignments/wechaty/wechaty/pr-3604.md
