@@ -58,7 +58,7 @@ for (const scenario of ['success', 'shared', 'too-short', 'invalid', 'api-key', 
       }
       for (const [name, body] of Object.entries(commands)) writeFileSync(join(root, name), '#!/bin/bash\n' + body, { mode: 0o700 })
       const shared = scenario === 'shared' || scenario === 'too-short'
-      if (shared) writeFileSync(join(temp, 'silicon-task'), 'inspect $(false)')
+      if (shared) writeFileSync(join(temp, 'silicon-task'), '界'.repeat(45000) + 'inspect $(false)')
       const auth = scenario === 'invalid' ? '{invalid' : scenario === 'api-key'
         ? JSON.stringify({ auth_mode: 'apikey', OPENAI_API_KEY: 'sk-private' }) : JSON.stringify({ ...login,
           ...shared && { run: undefined, attempt: undefined },

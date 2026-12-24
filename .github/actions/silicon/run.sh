@@ -53,10 +53,13 @@ else
   if [[ -n ${REPLY_TO:-} ]]; then printf 'Discussion replyToId: %s\n' "$REPLY_TO"; fi
   printf 'Trigger: %s\n' "${SOURCE_EVENT:-${GITHUB_EVENT_NAME:-unknown}}"
   if [[ ${ADMITTED:-} == true ]]; then
-    TASK="$(cat "$RUNNER_TEMP/silicon-task")"
+    printf 'Task/focus: '
+    cat "$RUNNER_TEMP/silicon-task"
     rm -f "$RUNNER_TEMP/silicon-task"
+  else
+    printf 'Task/focus: %s' "$TASK"
   fi
-  printf 'Task/focus: %s\nAdditional trusted policy: %s\n' "$TASK" "$EXTRA_PROMPT"
+  printf '\nAdditional trusted policy: %s\n' "$EXTRA_PROMPT"
   printf '\nExecution: %s/%s/actions/runs/%s/attempts/%s\n' \
     "${GITHUB_SERVER_URL:-https://github.com}" "$GITHUB_REPOSITORY" "${GITHUB_RUN_ID:-}" "${GITHUB_RUN_ATTEMPT:-}"
   if [[ ${ENGINE:-} == claude ]]; then
@@ -223,7 +226,7 @@ case "${ENGINE:-antigravity}" in
       | select(.expires | type == "number" and . > (now + 60) * 1000 and . < 1e14)
       | select(.access | type == "string" and test("^[A-Za-z0-9._~+/=-]+$") and (test("[[:space:]]") | not))
       | "\(.expires | floor) \(.access)"' 2>/dev/null)"; then
-      echo '::error::Invalid or expired Codex bearer, or insufficient lifetime for the turn' >&2
+      echo '::error::Invalid or expired Codex bearer, or under 40m30s for shared access (queue delay or provider refresh floor)' >&2
       exit 1
     fi
     unset CODEX_ACCESS_JSON
@@ -310,6 +313,10 @@ TOML
     rc=0
     SECONDS=0
     duration=$((expires / 1000 - $(date +%s) - 30))
+    if [[ ${ADMITTED:-} == true ]] && (( duration < 2400 )); then
+      echo '::error::Insufficient Codex lifetime after setup. Renew before starting.' >&2
+      exit 1
+    fi
     if (( duration < 30 )); then echo '::error::Codex bearer expired during setup' >&2; exit 1; fi
     if (( duration > 2400 )); then duration=2400; fi
     timeout --kill-after=15s "${duration}s" codex exec "${flags[@]}" --json --color never - \
