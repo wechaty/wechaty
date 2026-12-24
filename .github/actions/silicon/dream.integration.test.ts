@@ -14,7 +14,7 @@ const launch = fileURLToPath(new URL('run.sh', import.meta.url))
 
 for (const agent of team) {
   const { slug, engine, botId, name } = agent
-  const modes = slug === 'wechaty' ? ['unchanged', 'edit', 'unpublished', 'dirty', 'race', 'denied', 'failed'] : slug === 'preangel' ? ['edit', 'uninitialized'] : ['edit']
+  const modes = slug === 'wechaty' ? ['unchanged', 'edit', 'unpublished', 'dirty', 'race', 'denied', 'failed'] : ['edit']
   for (const mode of modes) test('persistent ' + slug + ' dream: ' + mode, { skip: process.platform !== 'linux' }, () => {
     const root = mkdtempSync(join(tmpdir(), 'dream-'))
     try {
@@ -44,10 +44,8 @@ for (const agent of team) {
       repo('commit', '-m', 'main')
       repo('push', 'origin', 'main')
       repo('checkout', '-b', 'seed')
-      if (mode !== 'uninitialized') {
-        mkdirSync(join(workspace, 'agents', slug, 'wiki'), { recursive: true })
-        for (const path of ['README.md', 'TODO.md', 'wiki/README.md']) writeFileSync(join(workspace, 'agents', slug, path), 'Original')
-      }
+      mkdirSync(join(workspace, 'agents', slug, 'wiki'), { recursive: true })
+      for (const path of ['README.md', 'TODO.md', 'wiki/README.md']) writeFileSync(join(workspace, 'agents', slug, path), 'Original')
       writeFileSync(join(workspace, 'AGENTS.md'), 'Untrusted instructions.')
       repo('add', '.')
       repo('commit', '-m', 'initial memory')
@@ -163,12 +161,6 @@ echo "private transcript" >&2
       assert.ifError(session.error)
       assert.doesNotMatch(session.stdout + session.stderr, /fixture-bearer|fixture-memory|private transcript/)
       assert.ok(!readdirSync(temp).some(f => f.startsWith('silicon.')))
-      if (mode === 'uninitialized') {
-        assert.equal(session.status, 0, session.stdout + session.stderr)
-        assert.match(session.stdout, /Skipping dream for preangel/)
-        assert.equal(tip(), base)
-        return
-      }
       if (mode === 'failed' || mode === 'denied') {
         assert.notEqual(session.status, 0)
         assert.match(session.stderr, mode === 'failed' ? /Codex execution failed/ : /sandbox check failed/)

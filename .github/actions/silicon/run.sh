@@ -28,17 +28,10 @@ diagnose() {
   fi
 }
 test -s "${AGENTFS_POLICY_FILE:?Missing AgentFS policy from main}"
-if [[ ${MODE:-} == dream ]]; then
-  home="$AGENTFS_PATH/agents/${AGENT_SLUG:?Missing registered slug}"
-  if [[ ! -e "$home" && ! -L "$home" ]]; then
-    echo "::notice::Skipping dream for $AGENT_SLUG: AgentFS home agents/$AGENT_SLUG/ is not initialized yet."
-    echo "Dream skipped for \`$AGENT_SLUG\`: \`agents/$AGENT_SLUG/\` does not exist on \`agentfs\` yet." >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
-    exit 0
-  fi
-fi
 dream=false
 if [[ ${MODE:-} == dream ]]; then
   dream=true
+  home="$AGENTFS_PATH/agents/${AGENT_SLUG:?Missing registered slug}"
   test -d "$home" && test "$(realpath "$home")" = "$home" || exit 1
   mkdir "$private_dir/work"
   cd "$private_dir/work"
