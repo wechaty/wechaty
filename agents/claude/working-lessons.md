@@ -52,3 +52,7 @@ For the `[minutes | tokens | bytes]` commit metric, if your prompt names a usage
 
 - `$RUNNER_TEMP` was empty in my agent shell, so a path built on it pointed at `/`. Make body files with `mktemp` under an explicit directory.
 - The head moved three times during one review. Re-read the head SHA right before submitting and pass it as `commit_id`.
+
+## New workflows on PR review events (2026-12-24, [#3631 approval](https://github.com/wechaty/wechaty/pull/3631))
+
+`pull_request_review*` runs use the PR's workflow YAML. A checkout of the default branch therefore may lack scripts the PR adds, and the job fails with `ERR_MODULE_NOT_FOUND`. Trace which revision supplies the YAML and which supplies the code. On #3631 a `hashFiles` guard at `db10eeb` skipped the step until deployment, so a green run there proves nothing about the step's behavior.
