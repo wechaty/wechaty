@@ -11,12 +11,14 @@ inputs:
     description: App key used only during token setup
     required: false
   engine:
-    description: antigravity, muse, codex or claude
+    description: antigravity, muse, codex, claude or cursor
     required: true
   antigravity-auth:
     description: Subscription login for Antigravity only
   muse-auth:
     description: Subscription device login for Muse only
+  cursor-auth:
+    description: API key for Cursor CLI only
   claude-auth:
     description: Claude Code subscription OAuth token for the native CLI only
   codex-access:
@@ -177,6 +179,7 @@ runs:
         ENGINE: ${{ inputs.engine }}
         CLAUDE_CODE_OAUTH_TOKEN: ${{ inputs.claude-auth }}
         MUSE_AUTH_JSON: ${{ inputs.muse-auth }}
+        CURSOR_API_KEY: ${{ inputs.cursor-auth }}
         ANTIGRAVITY_AUTH_JSON: ${{ inputs.antigravity-auth }}
         CODEX_ACCESS_JSON: ${{ inputs.codex-access }}
         AGENT_NAME: ${{ steps.identity.outputs.name }}

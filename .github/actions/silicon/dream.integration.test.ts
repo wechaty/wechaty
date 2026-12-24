@@ -14,7 +14,7 @@ const launch = fileURLToPath(new URL('run.sh', import.meta.url))
 
 for (const agent of team) {
   const { slug, engine, botId, name } = agent
-  const modes = slug === 'wechaty' ? ['unchanged', 'edit', 'unpublished', 'dirty', 'race', 'denied', 'failed'] : ['edit']
+  const modes = slug === 'wechaty' ? ['unchanged', 'edit', 'unpublished', 'dirty', 'race', 'denied', 'failed'] : slug === 'preangel' ? ['edit', 'uninitialized'] : ['edit']
   for (const mode of modes) test('persistent ' + slug + ' dream: ' + mode, { skip: process.platform !== 'linux' }, () => {
     const root = mkdtempSync(join(tmpdir(), 'dream-'))
     try {
@@ -44,8 +44,10 @@ for (const agent of team) {
       repo('commit', '-m', 'main')
       repo('push', 'origin', 'main')
       repo('checkout', '-b', 'seed')
-      mkdirSync(join(workspace, 'agents', slug, 'wiki'), { recursive: true })
-      for (const path of ['README.md', 'TODO.md', 'wiki/README.md']) writeFileSync(join(workspace, 'agents', slug, path), 'Original')
+      if (mode !== 'uninitialized') {
+        mkdirSync(join(workspace, 'agents', slug, 'wiki'), { recursive: true })
+        for (const path of ['README.md', 'TODO.md', 'wiki/README.md']) writeFileSync(join(workspace, 'agents', slug, path), 'Original')
+      }
       writeFileSync(join(workspace, 'AGENTS.md'), 'Untrusted instructions.')
       repo('add', '.')
       repo('commit', '-m', 'initial memory')
@@ -68,7 +70,7 @@ for (const agent of team) {
         assert.equal(git(memory, 'rev-parse', 'origin/agentfs'), base)
       }
       const peer = tip()
-      const cli = engine === 'antigravity' ? 'agy' : engine
+      const cli = engine === 'antigravity' ? 'agy' : engine === 'cursor' ? 'agent' : engine
       writeFileSync(join(root, cli), `#!/bin/bash
 set -eu
 test "$GH_TOKEN" = fixture-memory
@@ -83,6 +85,12 @@ muse)
   [[ $1 == exec && "$*" != *--no-session-log* ]]
   prompt=$(cat "\${!#}")
   [[ "$prompt" == *"### Dreaming"* && "$prompt" == *"$HOME session JSONL"* ]]
+  ;;
+agent)
+  test "$CURSOR_API_KEY" = fixture-cursor
+  jq -e '.mcpServers == {}' "$HOME/.cursor/mcp.json" >/dev/null
+  prompt="\${!#}"
+  [[ "$prompt" == *"### Dreaming"* && "$prompt" == *"$(dirname "$HOME")/cursor.out"* ]]
   ;;
 claude)
   test "$CLAUDE_CODE_OAUTH_TOKEN" = fixture-claude
@@ -136,7 +144,7 @@ fi
 git push origin HEAD:agentfs
 git fetch origin
 git merge-base --is-ancestor HEAD origin/agentfs
-if [[ "${cli}" == claude ]]; then
+if [[ "${cli}" == claude || "${cli}" == agent ]]; then
   echo '{"type":"result","subtype":"success","is_error":false}'
 else
   echo '{"type":"turn.completed","usage":{"input_tokens":1,"output_tokens":1}}'
@@ -146,6 +154,7 @@ echo "private transcript" >&2
       const session = step('bash "$LAUNCH"', {
         LAUNCH: launch, AGENTFS_POLICY_FILE: policy, GH_TOKEN: 'fixture-memory', GITHUB_PERSONAL_ACCESS_TOKEN: '',
         CLAUDE_CODE_OAUTH_TOKEN: engine === 'claude' ? 'fixture-claude' : '',
+        CURSOR_API_KEY: engine === 'cursor' ? 'fixture-cursor' : '',
         MUSE_AUTH_JSON: '{"providers":{"meta":{"api_base_url":"https://api.meta.ai/"}}}',
         ANTIGRAVITY_AUTH_JSON: '{"token":{"refresh_token":"fake"},"auth_method":"fixture"}',
         CODEX_PACKAGE_DIR: join(root, 'packages'),
@@ -154,6 +163,12 @@ echo "private transcript" >&2
       assert.ifError(session.error)
       assert.doesNotMatch(session.stdout + session.stderr, /fixture-bearer|fixture-memory|private transcript/)
       assert.ok(!readdirSync(temp).some(f => f.startsWith('silicon.')))
+      if (mode === 'uninitialized') {
+        assert.equal(session.status, 0, session.stdout + session.stderr)
+        assert.match(session.stdout, /Skipping dream for preangel/)
+        assert.equal(tip(), base)
+        return
+      }
       if (mode === 'failed' || mode === 'denied') {
         assert.notEqual(session.status, 0)
         assert.match(session.stderr, mode === 'failed' ? /Codex execution failed/ : /sandbox check failed/)

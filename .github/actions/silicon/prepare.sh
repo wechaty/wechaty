@@ -32,6 +32,13 @@ case "${ENGINE:-antigravity}" in
     timeout 5m bash "$installer" </dev/null >/dev/null
     cli=muse
     ;;
+  cursor)
+    # Cursor's installer places the `agent` CLI in ~/.local/bin.
+    curl -fsSL --proto '=https' --proto-redir '=https' --max-time 60 \
+      https://cursor.com/install -o "$installer"
+    timeout 5m bash "$installer" </dev/null >/dev/null
+    cli=agent
+    ;;
   claude)
     timeout 5m npm install --global --prefix "$HOME/.local" --no-audit --no-fund --loglevel=error @anthropic-ai/claude-code@latest >/dev/null
     cli=claude

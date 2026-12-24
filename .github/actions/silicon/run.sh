@@ -28,10 +28,17 @@ diagnose() {
   fi
 }
 test -s "${AGENTFS_POLICY_FILE:?Missing AgentFS policy from main}"
+if [[ ${MODE:-} == dream ]]; then
+  home="$AGENTFS_PATH/agents/${AGENT_SLUG:?Missing registered slug}"
+  if [[ ! -e "$home" && ! -L "$home" ]]; then
+    echo "::notice::Skipping dream for $AGENT_SLUG: AgentFS home agents/$AGENT_SLUG/ is not initialized yet."
+    echo "Dream skipped for \`$AGENT_SLUG\`: \`agents/$AGENT_SLUG/\` does not exist on \`agentfs\` yet." >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
+    exit 0
+  fi
+fi
 dream=false
 if [[ ${MODE:-} == dream ]]; then
   dream=true
-  home="$AGENTFS_PATH/agents/${AGENT_SLUG:?Missing registered slug}"
   test -d "$home" && test "$(realpath "$home")" = "$home" || exit 1
   mkdir "$private_dir/work"
   cd "$private_dir/work"
@@ -76,6 +83,7 @@ case "${ENGINE:-antigravity}" in
   codex) usage="$private_dir/codex/sessions JSONL, .payload.usage.total_tokens per distinct .payload.response_id across this turn’s threads" ;;
   claude) usage="$private_dir/claude.out, .message.usage per distinct assistant message ID including cache reads and creation" ;;
   muse) usage="$HOME session JSONL, .payload.event.usage per completion (also mirrored in record.quantity)" ;;
+  cursor) usage="$private_dir/cursor.out, .usage fields per completed event when emitted by Cursor CLI" ;;
   antigravity) usage="$private_dir/agent.out, .step_update.usage.total_tokens per model response" ;;
   *) exit 1 ;;
 esac
@@ -350,7 +358,62 @@ TOML
     echo 'Codex process completed. Verify native GitHub publication separately.' >> "$GITHUB_STEP_SUMMARY"
     exit 0
     ;;
-  antigravity) unset MUSE_AUTH_JSON CODEX_ACCESS_JSON ;;
+  cursor)
+    : "${CURSOR_API_KEY:?Missing Cursor API key}"
+    mkdir -p "$HOME/.cursor"
+    if [[ $dream == true ]]; then
+      printf '%s\n' '{"mcpServers":{}}' > "$HOME/.cursor/mcp.json"
+    else
+      timeout 45s gh api "repos/$GITHUB_REPOSITORY" --jq .full_name >/dev/null
+      timeout 45s gh auth setup-git >/dev/null
+      git config --global user.name "$AGENT_NAME"
+      git config --global user.email "${AGENT_EMAIL:?Missing registered email}"
+      # Docker inherits the App credential by name. Never embed credentials in JSON or argv.
+      jq -n --arg image "${MCP_IMAGE:?Missing MCP image}" '{
+        mcpServers: {github: {command: "docker", args: ["run","-i","--rm",
+          "-e","GITHUB_PERSONAL_ACCESS_TOKEN","-e","GITHUB_TOOLSETS=all","-e","GITHUB_INSIDERS=true",$image]}}
+      }' > "$HOME/.cursor/mcp.json"
+    fi
+    rc=0
+    SECONDS=0
+    export CURSOR_API_KEY
+    timeout --kill-after=15s 40m agent -p --trust --force --approve-mcps --output-format stream-json \
+      "$(cat "$private_dir/prompt.md")" 2> "$private_dir/cursor.err" |
+      stream_events "$private_dir/cursor.out" '
+        if .type == "assistant" and (.message.content | type == "array") then
+          .message.content[] | if .type == "text" then (.text | strings), "\n" else empty end
+        elif .type == "tool_call" then
+          ({
+            type,
+            subtype: ((.subtype | strings) // null),
+            call_id: ((.call_id | strings) // null),
+            tool: ((.tool_call | objects | (keys | map(select(endswith("ToolCall"))) | .[0]) // (if has("function") then "function" else null end)) // null)
+          } | with_entries(select(.value != null and .value != ""))), "\n"
+        elif .type == "result" then
+          (if (.is_error != true and .subtype != "error") then (.result | strings), "\n" else empty end),
+          (.usage | objects | with_entries(select(.value | type == "number"))), "\n"
+        elif .type == "error" then {type}, "\n"
+        else empty end' || rc=$?
+    unset CURSOR_API_KEY
+    echo "Cursor execution duration (seconds) $SECONDS"
+    echo "Cursor process exit $rc"
+    # A zero exit without a successful terminal result is inconclusive.
+    if (( rc == 0 )) && ! jq -Rne '[inputs | fromjson? | objects | select(.type == "result")] |
+      length == 1 and (.[0].is_error != true and .[0].subtype != "error")' "$private_dir/cursor.out" >/dev/null 2>&1; then
+      rc=1
+    fi
+    if (( rc != 0 )); then
+      # Only provider error events: the transcript also holds issue text and tool output.
+      jq -Rc 'fromjson? | objects | select(.type == "error" or (.type == "result" and (.is_error == true or .subtype == "error")))' \
+        "$private_dir/cursor.out" > "$private_dir/cursor.errors" 2>/dev/null || true
+      echo "::error::Cursor execution failed (exit $rc) diagnostic hint: $(diagnose "$rc" "$private_dir/cursor.err" "$private_dir/cursor.errors")" >&2
+      exit "$rc"
+    fi
+    if [[ $dream == true ]]; then exit 0; fi
+    echo 'Cursor process completed. Verify native GitHub publication separately.' >> "$GITHUB_STEP_SUMMARY"
+    exit 0
+    ;;
+  antigravity) unset MUSE_AUTH_JSON CODEX_ACCESS_JSON CURSOR_API_KEY ;;
   *) exit 1 ;;
 esac
 export AGY_CLI_DISABLE_AUTO_UPDATE=true
