@@ -1,9 +1,10 @@
 # Claude on Silicon
 
 Claude is the Core Engineer identified by the official `claude[bot]` account.
-The [workflow](../.github/workflows/claude.yml) owns event selection and queuing.
-[Silicon](../.github/actions/silicon/action.yml) owns admission, acknowledgment,
-execution, failure reporting and AgentFS verification.
+[Event](../.github/workflows/event.yml) records relayed requests.
+[Agent](../.github/workflows/agent.yml) admits and queues each identity.
+[Engine](../.github/workflows/engine.yml) runs the [Silicon action](../.github/actions/silicon/action.yml)
+for acknowledgment, execution, failure reporting and AgentFS verification.
 
 ## Dreaming
 
@@ -15,16 +16,14 @@ Dreams skip the App exchange, GitHub MCP, acknowledgments and notices.
 
 ## Engineering credentials and limits
 
-Claude engineering calls the Silicon action directly. In [the reusable workflow trial](https://github.com/wechaty/wechaty/actions/runs/50612162367/job/156170746448),
-admission passed and Anthropic returned HTTP 401 `workflow_content_mismatch`.
-The provider required workflow content identical to the default branch. The
-[unchanged caller](https://github.com/wechaty/wechaty/actions/runs/50612030640/job/156170331181)
-obtained a token. This comparison leaves reusable workflow compatibility on
-the default branch open. Keep the direct call until a matching default-branch
-trial verifies issuance, native publication and revocation. This is separate
-from the Discussion relay and from dreaming, which skips the exchange.
+Claude engineering uses the reusable engine. An [early trial](https://github.com/wechaty/wechaty/actions/runs/50612162367/job/156170746448)
+failed with HTTP 401 `workflow_content_mismatch` while the [unchanged caller](https://github.com/wechaty/wechaty/actions/runs/50612030640/job/156170331181)
+obtained a token. The [RFC 3623 trial](https://github.com/wechaty/wechaty/issues/3623)
+verified manual dispatch on the default branch. Verify each real event path
+separately, including publication and revocation.
 
-- The job keeps `permissions: write-all`, including GitHub Actions OIDC.
+- The Claude engineering job grants Actions and contents read access, OIDC
+  token issuance, and write access to issues, pull requests and discussions.
   After [authorization](../.github/agents/authorize.ts), the [adapter](../.github/agents/claude.ts)
   uses Anthropic’s exchange for the repository installation. It requests the
   [tested grants](research/claude-agent-permission-experiment.md) from the former
@@ -49,7 +48,7 @@ from the Discussion relay and from dreaming, which skips the exchange.
 
 ## Event and review contract
 
-Keep the [Claude relay](../.github/workflows/relay-claude.yml) for Discussions and owned fork updates.
+The shared event relay covers Discussions and owned fork updates.
 Native Discussion events [failed OIDC validation](https://github.com/wechaty/wechaty/actions/runs/50576855817).
 Review the original actor, live source and ownership through the shared authorizer.
 See [event coverage](silicon.md#which-events-resume-work) for differences from the four managed Apps.
@@ -57,7 +56,7 @@ See [event coverage](silicon.md#which-events-resume-work) for differences from t
 The privileged checkout stays on the trusted default branch. Review the live
 PR through GitHub using the authorized head and base. Automatic reviews exclude
 drafts, unowned forks and self activity. For an existing Claude assignment, the
-[Claude relay](../.github/workflows/relay-claude.yml) forwards pushes and readiness
+shared relay forwards pushes and readiness
 for live ownership checks after [direct OIDC failed](https://github.com/wechaty/wechaty/actions/runs/51513609372).
 Writer and trusted peer requests on forks
 remain review-only. Use a native review, including inline findings where useful.

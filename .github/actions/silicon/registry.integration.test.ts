@@ -79,6 +79,11 @@ test('default-branch events have one recorder and direct reviews stay separate',
 
 test('admission stays outside every queue and dreams serialize whole calls', () => {
   const { admit, turn } = agent.jobs
+  assert.match(event.jobs.record.if, /github.run_attempt == '1'/)
+  assert.ok(admit.if.includes("github.event.workflow_run.path == '.github/workflows/event.yml'"))
+  assert.match(admit.if, /workflow_run.run_attempt == 1/)
+  assert.match(admit.if, /pull_request.head.repo.full_name == github.repository/)
+  assert.match(turn.if, /!cancelled\(\).*needs.admit.outputs.rows != '\[\]'/)
   assert.equal(admit.concurrency, undefined)
   assert.equal(admit.environment, undefined)
   assert.equal(turn.needs, 'admit')
@@ -97,6 +102,12 @@ test('admission stays outside every queue and dreams serialize whole calls', () 
 
 test('each engine job keeps its own grants and the native cleanup path', () => {
   const { renew, turn, claude, 'claude-dream': dream } = engine.jobs
+  const field = 'fromJSON(inputs.assignment).'
+  assert.ok(turn.if.includes(field + "engine != 'claude'"))
+  assert.ok(turn.if.includes(field + "engine != 'codex' || needs.renew.result == 'success'"))
+  assert.equal(claude.if, field + "engine == 'claude' && " + field + "mode != 'dream'")
+  assert.equal(dream.if, field + "engine == 'claude' && " + field + "mode == 'dream' && github.run_attempt == '1'")
+  assert.equal(engine.jobs.notify.if, "failure() && needs.renew.result == 'failure' && " + field + "mode != 'dream'")
   assert.equal(renew.concurrency.group, 'silicon-codex-renewal')
   assert.equal(renew.concurrency.queue, 'max')
   assert.equal(turn.permissions['id-token'], undefined)
