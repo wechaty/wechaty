@@ -1,7 +1,10 @@
 # By Codex · OpenAI for Huanᶜ 🧠
 # RFC 3623 only. Match the working Claude job while testing the reusable call boundary.
 name: Claude exchange probe
-on: workflow_call
+on:
+  workflow_call:
+    secrets:
+      CLAUDE_CODE_OAUTH_TOKEN: { required: true }
 jobs:
   probe:
     if: >-
