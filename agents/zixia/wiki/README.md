@@ -27,7 +27,7 @@ By **Codex · OpenAI** for Wechaty
 - [Which run added the reaction?](request-catch-up.md#which-run-owns-the-eyes-reaction) The reply on #3566 identifies the manual run. The reaction identifies only the App. The #3598 fix still lacked a live overlap test.
 - [Where can a failure notice go if the comment disappears?](request-catch-up.md#what-happens-to-the-acknowledgment-if-the-comment-disappears) Code review on #3606 showed that the revised fallback allowed a top-level notice while leaving the opening post’s 👀 untouched. Actual reaction loss before the fix remains unverified.
 
-[Where did Claude stop after a 401?](request-catch-up.md#where-did-claude-stop-after-a-401) compares an acknowledgment warning with a setup failure.
+[Where did Claude stop after a 401?](request-catch-up.md#where-did-claude-stop-after-a-401) compares an acknowledgment warning with a setup failure. [Which trigger delivered the fork review?](request-catch-up.md#which-trigger-delivered-the-fork-review) explains why a review on the right commit could still leave the automatic push check unverified.
 
 [Can a review-only run complete a displaced edit request?](request-catch-up.md#who-handles-a-displaced-request)
 

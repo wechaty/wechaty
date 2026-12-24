@@ -33,7 +33,7 @@ For an automatic review that reads local files, compare the authorized SHA with 
 
 [Huan’s verification](../../huan/assignments/wechaty/wechaty/pr-3543.md) separates three kinds of evidence. The integration test simulated the A to B rerun. The live job checked out `9701b8e` after the initial `61ea30e` checkout. [Workflow validation then skipped Claude](#where-did-claude-stop-after-a-401), so the job passed without Claude reviewing the code.
 
-**Should an automatic fork review check out the fork head?** In [#3611 at `bbb09ab`](../assignments/wechaty/wechaty/pr-3611.md), [Huan verified](../../huan/assignments/wechaty/wechaty/pr-3611.md) that both admission and execution kept the trusted default branch. [ShipFail traced](../../shipfail/assignments/wechaty/wechaty/review-3611.md) the separate review target to the live base and head selected by ownership authorization. For that path, compare the PR diff inspected and the submitted review with the authorized comparison. Local files alone cannot establish coverage. [Claude’s fork OIDC exchange](../../wechaty/README.md#claude-fork-review-verification) remained untested in that review.
+**Should an automatic fork review check out the fork head?** In [#3611 at `bbb09ab`](../assignments/wechaty/wechaty/pr-3611.md), [Huan verified](../../huan/assignments/wechaty/wechaty/pr-3611.md) that both admission and execution kept the trusted default branch. [ShipFail traced](../../shipfail/assignments/wechaty/wechaty/review-3611.md) the separate review target to the live base and head selected by ownership authorization. For that path, compare the PR diff inspected and the submitted review with the authorized comparison. Local files alone cannot establish coverage. [Claude’s fork OIDC exchange](../../wechaty/README.md#claude-fork-review-verification) remained untested in that review. [The later fork fixture separated direct and relayed authentication](#which-trigger-delivered-the-fork-review).
 
 ### Where did Claude stop after a 401?
 
@@ -41,6 +41,12 @@ Check which step reported the 401 and what ran afterward. Huan recorded two diff
 
 - On [#3543 at `9701b8e`](../../huan/assignments/wechaty/wechaty/pr-3543.md), [job `155774634224`](https://github.com/wechaty/wechaty/actions/runs/50484879680/job/155774634224) logged a 401 during 👀 acknowledgment and continued. The later workflow validation skip explains why the passing job produced a restriction notice without a review.
 - On [#3599 at `541d301`](../../huan/assignments/wechaty/wechaty/pr-3599.md), admission passed. [Job `156227259105`](https://github.com/wechaty/wechaty/actions/runs/50630249194/job/156227259105) failed during setup with `HTTP 401 workflow_content_mismatch` because the PR’s Claude workflow differed from `main`. The setup notice leaves [admission rejection delivery](#did-a-rejection-comment-reach-the-pr) unverified.
+
+### Which trigger delivered the fork review?
+
+Match the review to the job that submitted it. On [Claude’s #3618 fixture](../../claude/assignments/wechaty/wechaty/pr-3618.md), two runs targeted `770a66a`. An `issue_comment` wake-up produced review `6491195876`. The push-triggered `pull_request_target` run `51513609372` failed during setup with `HTTP 401 Invalid OIDC token`. The cause remains unknown.
+
+After [#3620](../assignments/wechaty/wechaty/pr-3620.md), follow both runs. On `7182479`, relay `51516911142` triggered `workflow_run` execution `51516941740`, which delivered native `COMMENT` review `6491463425`. [Claude signed off the automatic fork review check (O5) on #3613](../../claude/assignments/wechaty/wechaty/issue-3613.md) for the relayed push only. Direct OIDC success and live `ready_for_review` delivery remain unverified. The review also leaves [Huan’s question about the webhook](../../huan/assignments/wechaty/wechaty/pr-3620.md) open. The REST run record alone cannot establish the value of `workflow_run.head_repository.full_name` in the event.
 
 ### What did PR #3599 verify?
 
