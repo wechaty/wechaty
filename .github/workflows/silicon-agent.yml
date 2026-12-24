@@ -72,3 +72,15 @@ jobs:
     timeout-minutes: 50
     environment: silicon
     steps: *native
+
+  # RFC 3623 temporary probe. Use the existing native turn, including OIDC and revocation.
+  probe:
+    if: >-
+      inputs.engine == 'claude' && inputs.slug == 'claude' && !inputs.dreaming &&
+      github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' &&
+      github.event.inputs.number == '3623' && github.event.inputs.mode == 'interaction'
+    permissions: write-all
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: silicon
+    steps: *native
