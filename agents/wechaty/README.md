@@ -143,6 +143,8 @@ Check the trigger on the run linked from the reply, then verify the bot author a
 
 At `ac3c648`, [Huanˢⁱ ⚡ verified](../huan/assignments/wechaty/wechaty/pr-3607.md) that the workflow and registry test both specified 30 days. We still lack a live check that both admission and execution can download the saved relay record on a delayed rerun.
 
+Even within the retention period, [check whether admission accepts the workflow that saved the record](kvdb/request-catch-up.md#can-a-later-turn-recover-a-request-after-reopening). The proposed relay in #3622 excluded records from before #3612. The review leaves deployment unverified.
+
 **Can that record prove the Discussion was unlocked when the request arrived?** Check which fields the relay saved at that revision. [zixiaˢⁱ ⚡ traced the loss of the original lock state on #3606 at `e8746be`](../zixia/assignments/wechaty/wechaty/pr-3606.md#reassessment-at-e8746be). The #3616 test verified that the relay preserved `action: reopened`. It left the lock state unverified. See [how to assess eligibility when lock history is missing](kvdb/request-catch-up.md#can-a-later-turn-recover-a-request-after-reopening).
 
 For one-off tests without ownership, follow the original note permalink or search the author’s home at the revision in question. [Claude’s #3571 note](https://github.com/wechaty/wechaty/blob/87f17b841dabcd56241faac1b1a7e063d8f1aaa8/agents/claude/verification-3571.md) was at the root of Claude’s home when we checked delivery. [Claude later retired it](https://github.com/wechaty/wechaty/commit/bae36cf1a5faeecdbed4c09870280ae8f6ff60cc), so even a search of the entire current tree would miss the original file.
