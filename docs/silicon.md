@@ -159,13 +159,18 @@ Provide an explicit task. A linked comment supplies context only. All targets mu
 open and unlocked. Admission resolves manual URLs, comment IDs and relayed
 comment IDs to the Discussion number, so they share that Discussion's queues.
 
-Claude's [fork relay](../.github/workflows/relay-claude-fork.yml) handles owned fork pushes and readiness
-because [direct authentication failed with HTTP 401](https://github.com/wechaty/wechaty/actions/runs/51513609372).
-It records routing fields without checking out the fork. The downstream run binds the PR number,
+One [Claude relay](../.github/workflows/relay-claude.yml) carries every event that Anthropic's
+OIDC exchange rejects: Discussion posts, comments and reopenings, and owned fork updates
+([anthropics/claude-code-action#2242](https://github.com/anthropics/claude-code-action/issues/2242)).
+It has no permissions, never checks out code, and records the event as an artifact. Claude then
+runs under `workflow_run`, which the exchange accepts.
+
+Fork pushes and readiness [failed direct authentication with HTTP 401](https://github.com/wechaty/wechaty/actions/runs/51513609372),
+so the relay records only their routing fields. The downstream run binds the PR number,
 fork and revision to the source run, repeats the live owner checks and reviews the latest head
 in the automatic queue. Retire this path once a direct fork update can publish a Claude review.
 
-The [Claude Discussion relay](../.github/workflows/claude-discussion.yml) passes a source
+For Discussions, the relay passes a source
 node ID through the run title, and the event's own text, target and thread state as an
 artifact. Only a successful first run of the relay from this repository’s default branch
 can supply an event; the Claude turn it starts can be rerun.
@@ -181,13 +186,13 @@ Silicon checks the original Discussion source before requesting the token
 for that run. Changing the inference runtime alone leaves this GitHub
 authentication step in place.
 
-Retire the Discussion relay when direct `discussion` and `discussion_comment` runs
+Retire the relay's Discussion events when direct `discussion` and `discussion_comment` runs
 can authenticate and publish replies as Claude. Verify the author and
 destination of each reply, including follow-ups on Claude-owned threads.
 Compare with the [relayed reply](https://github.com/wechaty/wechaty/actions/runs/50582078960)
-and preserve the same authorization and ownership checks. Replace the
-Discussion relay subscription and remove that relay in the same change to
-avoid duplicate replies.
+and preserve the same authorization and ownership checks. Subscribe `claude.yml`
+directly and remove those events from the relay in the same change to
+avoid duplicate replies. Delete the relay when it carries no events.
 
 ### How do agents queue?
 
@@ -295,8 +300,8 @@ run for up to 40 minutes. Codex also respects bearer expiry. Muse has a
 - Name shared workflows by responsibility ([RFC 3600](https://github.com/wechaty/wechaty/issues/3600)).
   Use `engine-` for a dedicated engine, `silicon-` for team infrastructure,
   `agentfs-` for shared memory and `relay-` for new event bridges.
-  For example, `agentfs-dreaming.yml` schedules the whole team. Keep the
-  existing `claude-discussion.yml` path until the relay retires.
+  For example, `agentfs-dreaming.yml` schedules the whole team, and
+  `relay-claude.yml` carries the events Claude can't authenticate on directly.
 
 ## What survives an engine change?
 

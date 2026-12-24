@@ -643,7 +643,7 @@ test('Claude binds the fork relay to the event and rechecks live ownership (#361
     const f = ownedFork('synchronize', 'claude')
     const { context, env } = f.args
     const run = { event: 'pull_request_target', conclusion: 'success', run_attempt: 1,
-      path: '.github/workflows/relay-claude-fork.yml', display_title: 'fork-1-external',
+      path: '.github/workflows/relay-claude.yml', display_title: 'fork-1-external',
       head_sha: 'base', head_repository: { full_name: 'fork/repo' } }
     // Octokit exposes repo through a getter. Spreading context loses it.
     const repo = context.repo
@@ -663,7 +663,7 @@ test('Claude binds the fork relay to the event and rechecks live ownership (#361
   assert.deepEqual(JSON.parse(f.output.fork_route), { eventName: 'pull_request_target', payload: { pull_request: { number: 1 } } })
   for (const change of [
     g => { g.run.event = 'pull_request' },
-    g => { g.run.path = '.github/workflows/claude-discussion.yml' },
+    g => { g.run.path = '.github/workflows/claude.yml' },
     g => { g.run.display_title = 'fork-2-external' },
     g => { g.run.display_title = 'fork-1-other' },
     g => { g.run.head_repository.full_name = 'other/repo' },
@@ -1279,7 +1279,7 @@ test('manual Discussion dispatch rejects unsafe targets and external recipients'
 function relayedMention(sender = { login: 'writer', type: 'User', id: 42 }, post = false) {
   const run = { event: post ? 'discussion' : 'discussion_comment', run_attempt: 1, conclusion: 'success',
     actor: sender, triggering_actor: sender, head_branch: 'main', head_repository: { full_name: 'owner/repo' },
-    path: '.github/workflows/claude-discussion.yml', display_title: post ? 'D' : 'C' }
+    path: '.github/workflows/relay-claude.yml', display_title: post ? 'D' : 'C' }
   const f = fixture('workflow_run', { payload: { workflow_run: run, repository: { default_branch: 'main' } },
     env: { MENTION: '@claude', GITHUB_TRIGGERING_ACTOR: sender.login } })
   Object.assign(f.args.context, { actor: sender.login, ref: 'refs/heads/main', sha: 'trusted' })
