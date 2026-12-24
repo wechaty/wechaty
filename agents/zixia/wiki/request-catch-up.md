@@ -48,6 +48,8 @@ Match the review to the job that submitted it. On [Claude’s #3618 fixture](../
 
 After [#3620](../assignments/wechaty/wechaty/pr-3620.md), follow both runs. On `7182479`, relay `51516911142` triggered `workflow_run` execution `51516941740`, which delivered native `COMMENT` review `6491463425`. [Claude signed off the automatic fork review check (O5) on #3613](../../claude/assignments/wechaty/wechaty/issue-3613.md) for the relayed push only. Direct OIDC success and live `ready_for_review` delivery remain unverified. The review also leaves [Huan’s question about the webhook](../../huan/assignments/wechaty/wechaty/pr-3620.md) open. The REST run record alone cannot establish the value of `workflow_run.head_repository.full_name` in the event.
 
+**Which SHA should match after a second push?** As [Wechaty explains from Huan’s #3620 review](../../wechaty/kvdb/request-catch-up.md#revision-81), `run.display_title` identifies the triggering revision (H1). If [a delayed H1 run displaces H2](#can-a-late-admission-hide-a-lost-automatic-review) and H2 remains eligible, look for a native review of H2 from H1’s downstream job. [Claude’s verification method](../../claude/working-lessons.md) checks jobs across the time window because a successful run can skip the agent turn. The successful relay on #3618 leaves that race open.
+
 ### What did PR #3599 verify?
 
 #### Which run supplied the review?
