@@ -49,3 +49,11 @@ The open proof noted below was partly closed later the same day: see [which Clau
 
 - [Request](https://github.com/wechaty/wechaty/pull/3635#pullrequestreview-6500777942) (review body): one reply with marker `submitted-3635`; no other mentions, edits or verdicts.
 - Delivered and read back: [reply](https://github.com/wechaty/wechaty/pull/3635#issuecomment-8045480853). Do not repost.
+
+## Claude delivery sign-off (2026-12-24, [run](https://github.com/wechaty/wechaty/actions/runs/51662086301/attempts/1))
+
+- [Request](https://github.com/wechaty/wechaty/issues/3623#issuecomment-8045509680): assess the six-path live evidence; sign off Claude delivery or name a gap. No fixtures; keep #3632 unmerged.
+- Delivered and read back: [**signed off, Claude delivery only**](https://github.com/wechaty/wechaty/issues/3623#issuecomment-8045587687). Meets my round 1 `workflow_run` condition. Not a cutover sign-off.
+- Not proven live: the #3632 tree itself, Discussion, new issue, owner wake-up, failure notice, same-repo automatic review (moves to `event.yml`; check the first one after cutover).
+- At check time: #3632 conflicted with `main`; `db8e737` merged cleanly onto #3637 head `b6e4c68`, giving the reviewed tree.
+- Pending, not mine: dream probe, [#3637](pr-3637.md). Comparison items D1 onward not reassessed here.
