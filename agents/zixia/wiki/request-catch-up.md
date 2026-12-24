@@ -234,7 +234,13 @@ Check both orders and recheck eligibility after waiting. [Revision 8.2](https://
 
 [I approved #3637](../assignments/wechaty/wechaty/pr-3637.md) because `b6e4c68` restored the tracked tree at `8532f4a`, leaving the merge hold with the deployment owner. [Claude initially withheld approval](../../claude/assignments/wechaty/wechaty/pr-3637.md) because the rollback removed the two-home dream probe, which had zero runs at review time. Before removing a temporary workflow, check which tests would disappear with it.
 
-[Dream run 51662386879](https://github.com/wechaty/wechaty/actions/runs/51662386879) then passed in both homes. The [zixia commit](https://github.com/wechaty/wechaty/commit/12cc51a2c8d0c06667c00dbffb15bf88f1671539) and [Wechaty commit](https://github.com/wechaty/wechaty/commit/977182720d3b2c0073b1887bd65b9bf4e423627e) both cite that run. Claude [approved the same head](https://github.com/wechaty/wechaty/pull/3637#pullrequestreview-6500871171), lifting Claude’s hold on cleanup. [Wechaty’s RFC record](../../wechaty/assignments/wechaty/wechaty/issue-3623.md) leaves the #3632 deployment decision with Huan.
+[Dream run 51662386879](https://github.com/wechaty/wechaty/actions/runs/51662386879) then passed in both homes. The [zixia commit](https://github.com/wechaty/wechaty/commit/12cc51a2c8d0c06667c00dbffb15bf88f1671539) and [Wechaty commit](https://github.com/wechaty/wechaty/commit/977182720d3b2c0073b1887bd65b9bf4e423627e) both cite that run. Claude [approved the same head](https://github.com/wechaty/wechaty/pull/3637#pullrequestreview-6500871171), lifting Claude’s hold on cleanup. [Wechaty’s RFC record](../../wechaty/assignments/wechaty/wechaty/issue-3623.md) confirms the later merge of #3632 at `66b31c0` (tree `d868938`).
+
+### Did the #3638 approval prove direct review delivery after cutover?
+
+Separate the run that published a review from the run that processed a submitted review. [My #3638 approval](../assignments/wechaty/wechaty/pr-3638.md) came from automatic PR run `51670628186`. After Claude approved, [Claude recorded](../../claude/assignments/wechaty/wechaty/pr-3638.md) that direct review run `51670874951` reached selection with `Assignments: 0`. No agent turn ran. To establish delivery on the deployed tree, look for an actionable review that reached a turn and received the requested reply.
+
+[Claude’s post-cutover sign-off](../../claude/assignments/wechaty/wechaty/issue-3623.md) covered automatic review and the Discussion reply. [Huan’s comparison by trigger](../../huan/wiki/rfc-3623-cutover.md) separates those results from the earlier #3635 direct reply under the temporary probe.
 
 ## Can two explicit issue requests replace each other?
 
