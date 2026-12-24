@@ -52,6 +52,10 @@ else
     "$AGENT_NAME" "$AGENT_MENTION" "${AGENT_ROLE:?Missing registered role}" "$MODE" "$TARGET_URL" "$REQUEST_URL" "$HEAD_SHA" "$BASE_SHA"
   if [[ -n ${REPLY_TO:-} ]]; then printf 'Discussion replyToId: %s\n' "$REPLY_TO"; fi
   printf 'Trigger: %s\n' "${SOURCE_EVENT:-${GITHUB_EVENT_NAME:-unknown}}"
+  if [[ ${ADMITTED:-} == true ]]; then
+    TASK="$(cat "$RUNNER_TEMP/silicon-task")"
+    rm -f "$RUNNER_TEMP/silicon-task"
+  fi
   printf 'Task/focus: %s\nAdditional trusted policy: %s\n' "$TASK" "$EXTRA_PROMPT"
   printf '\nExecution: %s/%s/actions/runs/%s/attempts/%s\n' \
     "${GITHUB_SERVER_URL:-https://github.com}" "$GITHUB_REPOSITORY" "${GITHUB_RUN_ID:-}" "${GITHUB_RUN_ATTEMPT:-}"
@@ -212,12 +216,14 @@ case "${ENGINE:-antigravity}" in
     codex_home="$private_dir/codex"
     mkdir -m 700 "$codex_home" "$codex_home/sessions"
     if ! payload="$(printf '%s' "${CODEX_ACCESS_JSON:-}" | jq -ser \
-      --arg run "${GITHUB_RUN_ID:?}" --arg attempt "${GITHUB_RUN_ATTEMPT:?}" '
-      select(length == 1) | .[0] | select(.run == $run and .attempt == $attempt)
+      --arg admitted "${ADMITTED:-false}" --arg run "${GITHUB_RUN_ID:?}" --arg attempt "${GITHUB_RUN_ATTEMPT:?}" '
+      select(length == 1) | .[0] | select(if $admitted == "true" then
+        (.run == null and .attempt == null and .expires > (now + 2430) * 1000)
+        else .run == $run and .attempt == $attempt end)
       | select(.expires | type == "number" and . > (now + 60) * 1000 and . < 1e14)
       | select(.access | type == "string" and test("^[A-Za-z0-9._~+/=-]+$") and (test("[[:space:]]") | not))
       | "\(.expires | floor) \(.access)"' 2>/dev/null)"; then
-      echo '::error::Invalid or expired Codex bearer' >&2
+      echo '::error::Invalid or expired Codex bearer, or insufficient lifetime for the turn' >&2
       exit 1
     fi
     unset CODEX_ACCESS_JSON

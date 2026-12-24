@@ -18,7 +18,7 @@ const failures = {
   quota: ['HTTP 429 private-response', 'usage-limit', 1],
 }
 
-for (const scenario of ['success', 'invalid', 'api-key', 'expired', 'wrong-run', 'wrong-attempt', ...Object.keys(failures)]) {
+for (const scenario of ['success', 'shared', 'too-short', 'invalid', 'api-key', 'expired', 'wrong-run', 'wrong-attempt', ...Object.keys(failures)]) {
   const failure = failures[scenario]
   test('Codex subscription launcher: ' + scenario, { skip: process.platform === 'win32' }, () => {
     const root = mkdtempSync(join(tmpdir(), 'codex-test-'))
@@ -57,8 +57,12 @@ for (const scenario of ['success', 'invalid', 'api-key', 'expired', 'wrong-run',
           if [[ "${Boolean(failure)}" = true ]]; then echo "${failure?.[0]}" >&2; exit ${failure?.[2]}; fi`,
       }
       for (const [name, body] of Object.entries(commands)) writeFileSync(join(root, name), '#!/bin/bash\n' + body, { mode: 0o700 })
+      const shared = scenario === 'shared' || scenario === 'too-short'
+      if (shared) writeFileSync(join(temp, 'silicon-task'), 'inspect $(false)')
       const auth = scenario === 'invalid' ? '{invalid' : scenario === 'api-key'
         ? JSON.stringify({ auth_mode: 'apikey', OPENAI_API_KEY: 'sk-private' }) : JSON.stringify({ ...login,
+          ...shared && { run: undefined, attempt: undefined },
+          ...scenario === 'too-short' && { expires: Date.now() + 120000 },
           ...scenario === 'expired' && { expires: 1 },
           ...scenario === 'wrong-run' && { run: '43' },
           ...scenario === 'wrong-attempt' && { attempt: '2' },
@@ -72,14 +76,14 @@ for (const scenario of ['success', 'invalid', 'api-key', 'expired', 'wrong-run',
           GH_TOKEN: 'fake-installation', APP_PRIVATE_KEY: 'fake-private', CODEX_ACCESS_JSON: auth, GITHUB_RUN_ATTEMPT: '1',
           GITHUB_ENV: 'blocked', GITHUB_REPOSITORY: 'wechaty/wechaty', GITHUB_RUN_ID: '42', GITHUB_STEP_SUMMARY: join(root, 'summary'),
           MCP_IMAGE: 'github-image', AGENT_ROLE: 'Core Engineer', AGENT_NAME: 'Wechatyˢⁱ ⚡', AGENT_MENTION: '@wechaty', MODE: 'interaction',
-          GITHUB_EVENT_NAME: 'issue_comment', TARGET_URL: 'target', REQUEST_URL: '', TASK: 'inspect $(false)', EXTRA_PROMPT: '', HEAD_SHA: 'head', BASE_SHA: 'base',
+          GITHUB_EVENT_NAME: 'issue_comment', TARGET_URL: 'target', REQUEST_URL: '', ADMITTED: String(shared), TASK: shared ? '' : 'inspect $(false)', EXTRA_PROMPT: '', HEAD_SHA: 'head', BASE_SHA: 'base',
         },
       })
       assert.ifError(result.error)
       const output = result.stdout + result.stderr
       assert.doesNotMatch(output, /fixture-bearer|rt-private|sk-private|private-response|private-diagnostics|private-thread|fake-installation/)
       assert.deepEqual(readdirSync(temp), [])
-      if (!failure && scenario !== 'success') {
+      if (!failure && scenario !== 'success' && scenario !== 'shared') {
         assert.equal(result.status, 1)
         assert.match(output, /Invalid or expired/)
         return
