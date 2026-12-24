@@ -916,7 +916,8 @@ test('registration accepts one new App and rejects ambiguous or unsupported iden
   const source = read('../../agents/registry.yml')
   const extra = 'example: {id: 1, bot_id: 2, name: Example, client_id: test, role: Specialist, engine: codex}\n'
   assert.equal(readRegistry(source + extra).at(-1)?.slug, 'example')
-  for (const invalid of [extra + extra, extra.replace('id: 1', 'id: 1, id: 3'),
+  for (const invalid of [extra + extra, '---\n' + extra + extra,
+    extra.replace('{id: 1', '!custom {id: 1, id: 3'), extra.replace('id: 1', 'id: 1, id: 3'),
     extra.replace('id: 1', 'id: ' + team[0].id), extra.replace('codex', 'unknown')]) {
     assert.throws(() => readRegistry(source + invalid))
   }
