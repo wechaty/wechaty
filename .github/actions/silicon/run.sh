@@ -188,7 +188,7 @@ case "${ENGINE:-antigravity}" in
     fi
     rc=0
     SECONDS=0
-    timeout --kill-after=15s 40m muse exec --json --provider meta --contributor-mode off \
+    timeout --kill-after=15s 40m muse exec --json --provider meta --contributor-mode on \
       --yolo --no-foreign-personal-context --max-model-steps 100 \
       --prompt-file "$private_dir/prompt.md" </dev/null 2>"$private_dir/muse.err" |
       stream_events /dev/null '

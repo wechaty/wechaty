@@ -95,7 +95,7 @@ for (const scenario of ['success', 'invalid', 'wrong-host', 'mcp-error', ...Obje
         assert.match(result.stdout, /Muse execution duration \(seconds\) \d+/)
         assert.ok(result.stdout.includes('Muse process exit ' + exit))
         assert.equal(read('calls'), 'mcp\nexec\n')
-        assert.match(read('args'), /--provider meta --contributor-mode off --yolo .*--max-model-steps 100 --prompt-file/)
+        assert.match(read('args'), /--provider meta --contributor-mode on --yolo .*--max-model-steps 100 --prompt-file/)
         assert.equal(read('mcp'), 'mcp add github --user -e GITHUB_PERSONAL_ACCESS_TOKEN=${GITHUB_PERSONAL_ACCESS_TOKEN} -- docker run -i --rm -e GITHUB_PERSONAL_ACCESS_TOKEN -e GITHUB_TOOLSETS=all -e GITHUB_INSIDERS=true github-image\n')
         assert.match(read('prompt'), /Discussion replyToId: DC_parent\n/)
         assert.doesNotMatch(read('prompt'), /AI Co-Founder|COMMENT only/)
