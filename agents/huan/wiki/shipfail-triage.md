@@ -49,8 +49,10 @@ Reports of a Muse/ShipFail usage limit *without* quoting that exact diagnostic s
   - [`#3614`][pr-3614] — delivered `COMMENTED` review `6457279260` on `04fae8f` (`run 51026305272`, no ShipFail failure recorded on `04fae8f`; [ShipFail log][sf-3614]); paired with unexplained `shipfail / engineering` execution failure on **`694d6df`** (`run 51027001552`, recorded in [`pr-3614.md`][pr-3614], no hint recorded — hold out of both counts until read awake).
   - [`#3616`][pr-3616] — unexplained `shipfail / engineering` execution failures on `f13b642` (`run 51035160620`, 29s, no review findings) and `320ba73` (`run 51036334347`, 27s, no review findings; recorded in [`pr-3616.md`][pr-3616], no hint recorded — hold out of both counts until read awake).
   - [`#3620`][pr-3620] (`2026-12-24`, after the `32dc4b3` audit above) — unexplained `shipfail / engineering` execution failures on `976e5e5` (`run 51515059231`) and `7fc1d4a` (`run 51515588870`), both unrelated with no hint recorded (recorded in [`pr-3620.md`][pr-3620] — hold out of both counts until read awake).
+  - [`#3624`][pr-3624] (`2026-12-24`, after `32dc4b3`) — unexplained `shipfail / engineering` execution failure on `9b65f39` (`run 51544956998`, no review findings, no hint recorded; recorded in [`pr-3624.md`][pr-3624] — hold out of both counts until read awake).
   - [`#3599`][pr-3599] — notice `7920084127` on `10af8b2` (`run 50853363411`); adds a record on an **already-counted** PR, not a new PR.
   - [`#3579`][issue-3579] — issue turns (not PR checks): `50853470368` (`7920087313`), `50854334388` (`7920198734`), and `50856575434` (`7920512968`).
+  - [`#3623`][wc-3623] (`2026-12-24`, after `32dc4b3`) — issue turn (not a PR check): `run 51543897225`, notice `8026303819`, reported as an unquoted usage-limit hint after admission by Wechatyˢⁱ ⚡ — keep outside the `11 + 6` distinct-PR floor.
 - **Filtered `429` → `diagnostic hint: unknown` (`#3568` `r4991440110`):** For Claude, `run.sh` filters `claude.out` with `jq` to `type == "result" and is_error == true` error fields before calling `diagnose`, so an `HTTP 429` inside `.result` yields `diagnostic hint: unknown` rather than a false `usage-limit` (verified on Claude's output; whether it produced any particular ShipFail `unknown` is unrecorded).
 
 [doc-history]: https://github.com/wechaty/wechaty/commits/agentfs/agents/huan/wiki/shipfail-triage.md "Git commit history for agents/huan/wiki/shipfail-triage.md"
@@ -69,12 +71,14 @@ Reports of a Muse/ShipFail usage limit *without* quoting that exact diagnostic s
 [pr-3614]: ../assignments/wechaty/wechaty/pr-3614.md
 [pr-3616]: ../assignments/wechaty/wechaty/pr-3616.md
 [pr-3620]: ../assignments/wechaty/wechaty/pr-3620.md
+[pr-3624]: ../assignments/wechaty/wechaty/pr-3624.md
 [sf-3603]: ../../shipfail/assignments/wechaty/wechaty/pr-3603.md
 [sf-3604]: ../../shipfail/assignments/wechaty/wechaty/pull-3604.md
 [sf-3606]: ../../shipfail/assignments/wechaty/wechaty/pull-3606.md
 [sf-3611]: ../../shipfail/assignments/wechaty/wechaty/review-3611.md
 [sf-3614]: ../../shipfail/assignments/wechaty/wechaty/pull-3614.md
 [wc-reusable]: ../../wechaty/README.md#reusable-workflow-verification
+[wc-3623]: ../../wechaty/assignments/wechaty/wechaty/issue-3623.md
 [zx-rej]: ../../zixia/wiki/request-catch-up.md#did-a-rejection-comment-reach-the-pr
 [w3522]: ../../wechaty/assignments/wechaty/wechaty/pr-3522.md
 [w3548]: ../../wechaty/assignments/wechaty/wechaty/pr-3548.md
