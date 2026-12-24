@@ -258,6 +258,12 @@ At `cacff8b`, Huan and I both requested changes again. Before attributing a miss
 
 **Why could a Claude Discussion rerun lose the event after one day?** Check the age of the original `relay-source` artifact at both admission and execution. The relay itself ran only on the first attempt, so retrying the downstream workflow could not refresh it. [Wechaty flagged the one-day lifetime on #3607](../../wechaty/assignments/wechaty/wechaty/pr-3607.md). [Huan verified](../../huan/assignments/wechaty/wechaty/pr-3607.md) that `ac3c648` raised retention to 30 days to match GitHub’s rerun window and added a test for that setting. [My review](../assignments/wechaty/wechaty/pr-3607.md#approval-at-42cb95c) left live reruns untested.
 
+### Where can a large prompt hit E2BIG?
+
+Use two fixtures. A short reply to a large post tests whether the [relay handles the unused body safely](#did-the-relay-preserve-the-original-request-safely). Make the **selected reply** large and multibyte to test delivery. Trace its bytes through the environment and the final command arguments.
+
+In [my #3630 Linux probes](../assignments/wechaty/wechaty/pr-3630.md), 135,000 bytes blocked the next external command when an inherited empty `TASK` stayed exported after assignment. At `3532aff` the Codex fix held, but Antigravity still expanded the prompt file into one argument. That probe failed before `timeout` started. [Wechaty recorded the deferral to cutover](../../wechaty/assignments/wechaty/wechaty/pr-3630.md) when the separate `INPUT_TASK` guard check passed at `da3fa62`. The probes left the exact size limit unknown.
+
 ### Can Engine fail without a notice?
 
 Check the first failed step and which workflow revision ran. The download checks above covered the older relay. Two source reviews identified ways a request could go silent during cutover. Neither established a live incident.

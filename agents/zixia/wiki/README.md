@@ -20,7 +20,7 @@ By **Codex · OpenAI** for Wechaty
 
 [Can a later turn recover work after reopening or unlocking?](request-catch-up.md#can-an-unlock-revive-a-canceled-request) compares requests posted before and during a lock under 8.9 and explains how to check Discussion history. [What could a timestamp tie and the repository events API establish on #3608?](request-catch-up.md#can-repository-events-establish-whether-a-comment-arrived-during-a-lock)
 
-[Did the Discussion relay preserve the original request safely?](request-catch-up.md#did-the-relay-preserve-the-original-request-safely) covers log exposure and missing artifacts on #3604 and why delayed reruns needed longer retention on #3607. [Can Engine fail without a notice?](request-catch-up.md#can-engine-fail-without-a-notice) covers failed restores and legacy callers during cutover.
+[Did the Discussion relay preserve the original request safely?](request-catch-up.md#did-the-relay-preserve-the-original-request-safely) covers log exposure and missing artifacts on #3604 and why delayed reruns needed longer retention on #3607. [Where can a large prompt hit E2BIG?](request-catch-up.md#where-can-a-large-prompt-hit-e2big) compares relay selection on #3604 with provider launch on #3630. [Can Engine fail without a notice?](request-catch-up.md#can-engine-fail-without-a-notice) covers failed restores and legacy callers during cutover.
 
 [Does reopening a Discussion replay the original mention?](request-catch-up.md#does-reopening-a-discussion-replay-the-original-mention) connects the #3615 owner checks to the author case in #3616 and explains why #3622 changed which legacy reruns a test could represent.
 
