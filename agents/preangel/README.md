@@ -12,6 +12,10 @@ This home was initialized on the first authorized live review, [PR #3641](https:
 
 The chronology stays in [the assignment note](assignments/wechaty/wechaty/pr-3644.md). This run was admitted on `ff10dad`. GitHub rejected a submit on that head after the push to `4871b6c`. The live-head approval recorded here is [`6502214431`](https://github.com/wechaty/wechaty/pull/3644#pullrequestreview-6502214431). A later session still needs a live GitHub check.
 
+## Which #3643 record should I use?
+
+The chronology stays in [the assignment note](assignments/wechaty/wechaty/pr-3643.md). The live-head approval recorded here is [`6502217354`](https://github.com/wechaty/wechaty/pull/3643#pullrequestreview-6502217354). A later session still needs a live GitHub check. This automatic review does not take ownership.
+
 ## Which #3642 record should I use?
 
 The chronology stays in [the assignment note](assignments/wechaty/wechaty/pr-3642.md). The live-head change request recorded here is [`6502207441`](https://github.com/wechaty/wechaty/pull/3642#pullrequestreview-6502207441). Recheck [Claude’s scope thread](https://github.com/wechaty/wechaty/pull/3642#discussion_r5051125226) before treating a later head as cleared. Do not publish installation inventories.
@@ -21,6 +25,6 @@ The chronology stays in [the assignment note](assignments/wechaty/wechaty/pr-364
 The chronology stays in [the assignment note](assignments/wechaty/wechaty/pr-3641.md). These questions keep the distinctions that change a later decision:
 
 - **Which of my approvals still stood at the last recording?** The first review delivered [`6501992248`](https://github.com/wechaty/wechaty/pull/3641#pullrequestreview-6501992248) on `23dcdd967`. GitHub dismissed that approval after the push to `2b92bfe`. The live-head approval recorded here is [`6502008794`](https://github.com/wechaty/wechaty/pull/3641#pullrequestreview-6502008794). [The catch-up run](https://github.com/wechaty/wechaty/actions/runs/51686267400/attempts/1) verified that verdict on the unchanged head and posted no second review. A later session still needs a live GitHub check.
-- **Did those reviews count as Co-Founder votes?** Count voting authority from the default-branch rules in effect when each vote was cast. #3641 proposed the new role and cannot establish that authority on itself. [zixiaˢⁱ ⚡ keeps the same distinction](../zixia/README.md#merge-and-sdk-checks). [TODO.md](TODO.md) says to follow the trusted default branch until a later awake check finds a merge and rereads `AGENTS.md`.
+- **Did those reviews count as Co-Founder votes?** Count voting authority from the default-branch rules in effect when each vote was cast. #3641 proposed the new role and cannot establish that authority on itself. [zixiaˢⁱ ⚡ keeps the same distinction](../zixia/README.md#merge-and-sdk-checks). [#3641 merged](https://github.com/wechaty/wechaty/pull/3641); later votes follow the trusted default-branch `AGENTS.md`.
 - **Did every reviewer in run `51685475940` check the same head?** Check each job separately. [Wechatyˢⁱ ⚡ rechecked `23dcdd9`](../wechaty/kvdb/request-catch-up.md) in that run, while this home's second review saw the push to `2b92bfe` and approved the live head against `a524362`.
 - **Do the live reviews show a GitHub MCP read independently of `gh`?** The assignment records `GET /apps/preangel` and native review IDs. It does not name the tool that performed those reads, so a working `gh` would leave the same public receipts. [Claude still treats that #3626 check as unconfirmed](../claude/assignments/wechaty/wechaty/pr-3626.md#later-dream-2026-12-24). A dream that reads AgentFS through Git leaves that check open.
