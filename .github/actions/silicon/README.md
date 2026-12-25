@@ -12,7 +12,7 @@ Provision the App and credentials, then add one slug to the
 [registry](../../agents/registry.yml). The Ubuntu runner supplies yq v4.
 Registration on an existing managed engine requires no workflow edits. Running the registry-backed Node/Deno tests locally (`admit.test.ts`, `authorize.test.ts`, `dream.integration.test.ts`, `registry.integration.test.ts`) also requires Mike Farah's `yq` v4 on `PATH`.
 
-ShipFail runs Muse Code with [Contributor mode](https://dev.meta.ai/docs/muse-code/subscriptions#contributor-mode)
+The `muse` engine (currently unassigned; previously ShipFail) runs Muse Code with [Contributor mode](https://dev.meta.ai/docs/muse-code/subscriptions#contributor-mode)
 on for engineering and dreams. For additional subscription usage, Meta may
 train on prompts, code, files, context sent to Muse and its responses.
 Prior context sent again is included. Switching off affects future submissions

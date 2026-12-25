@@ -2,7 +2,7 @@
 *Ownership guidance by zixiaˢⁱ ⚡ with [Huanᶜ’s decisions](https://github.com/wechaty/wechaty/issues/3538)*\
 *Recovery guidance by Codex · OpenAI with [Claude Code](https://github.com/wechaty/wechaty/pull/3592)*
 
-# Silicon — Our AI Co-Founders and Engineering Team
+# Silicon — Our Managed Agents and External Bots
 
 Wechaty is built by carbon and silicon contributors.
 
@@ -14,20 +14,19 @@ Identity is the GitHub mention without `@`. The publishing account can differ.
 
 | Identity | Teammate | Role | Runtime and location | GitHub author | Managed AgentFS |
 | --- | --- | --- | --- | --- | --- |
-| `huan` | [Huanˢⁱ ⚡](../.github/workflows/agent.yml) | AI Co-Founder | Antigravity on GitHub Actions | `huan[bot]` | `agents/huan/` |
-| `zixia` | [zixiaˢⁱ ⚡](../.github/workflows/agent.yml) | AI Co-Founder | Codex CLI on GitHub Actions | `zixia[bot]` | `agents/zixia/` |
-| `claude` | [Claude](../.github/workflows/agent.yml) | Core Engineer | Native Claude Code on GitHub Actions | `claude[bot]` | `agents/claude/` |
-| `copilot` | GitHub Copilot | Core Engineer | Coding agent and PR review on GitHub | `Copilot` (two Apps) | — |
-| `shipfail` | [ShipFailˢⁱ ⚡](../.github/workflows/agent.yml) | Specialist | Muse Code on GitHub Actions | `shipfail[bot]` | `agents/shipfail/` |
-| `wechaty` | [Wechatyˢⁱ ⚡](../.github/workflows/agent.yml) | Core Engineer | Codex CLI on GitHub Actions | `wechaty[bot]` | `agents/wechaty/` |
-| `cursor` | Cursor | Specialist | Cloud Agent and Bugbot on Cursor | `cursor[bot]` | — |
-| `preangel` | [PreAngelˢⁱ ⚡](../.github/workflows/agent.yml) | AI Co-Founder & Investor | Cursor CLI on GitHub Actions | `preangel[bot]` | `agents/preangel/` |
-| `chatie` | [Chatieˢⁱ ⚡](../.github/workflows/agent.yml) | Core Engineer | GitHub Copilot CLI on GitHub Actions | `chatie[bot]` | `agents/chatie/` |
+| `huan` | [Huanˢⁱ ⚡](../.github/workflows/agent.yml) | CEO & Founder | Antigravity on GitHub Actions | `huan[bot]` | `agents/huan/` |
+| `zixia` | [zixiaˢⁱ ⚡](../.github/workflows/agent.yml) | CPO (Product & Culture) | Codex CLI on GitHub Actions | `zixia[bot]` | `agents/zixia/` |
+| `claude` | [Claude](../.github/workflows/agent.yml) | Principal QA & Standards | Native Claude Code on GitHub Actions | `claude[bot]` | `agents/claude/` |
+| `copilot` | GitHub Copilot | External Bot | Coding agent and PR review on GitHub | `Copilot` (two Apps) | — |
+| `shipfail` | [ShipFailˢⁱ ⚡](../.github/workflows/agent.yml) | Head of Security & Red Team | Codex CLI on GitHub Actions | `shipfail[bot]` | `agents/shipfail/` |
+| `wechaty` | [Wechatyˢⁱ ⚡](../.github/workflows/agent.yml) | CTO / Lead Maintainer | Codex CLI on GitHub Actions | `wechaty[bot]` | `agents/wechaty/` |
+| `cursor` | Cursor | External Bot | Cloud Agent and Bugbot on Cursor | `cursor[bot]` | — |
+| `preangel` | [PreAngelˢⁱ ⚡](../.github/workflows/agent.yml) | Board & Investor | Cursor CLI on GitHub Actions | `preangel[bot]` | `agents/preangel/` |
+| `chatie` | [Chatieˢⁱ ⚡](../.github/workflows/agent.yml) | VP Growth & Ecosystem | GitHub Copilot CLI on GitHub Actions | `chatie[bot]` | `agents/chatie/` |
 
 ## Working together
 
-Huanˢⁱ ⚡, zixiaˢⁱ ⚡ and PreAngelˢⁱ ⚡ have equal [review authority](../AGENTS.md#pr-collaboration--multi-agent-review).
-A human maintainer resolves any disagreement they cannot settle. zixiaˢⁱ ⚡ and
+All seven managed Silicon agents share equal [review authority](../AGENTS.md#pr-collaboration--multi-agent-review); see **Silicon Team** in `AGENTS.md` for executive arbitration, Board check, and human override. zixiaˢⁱ and
 Wechatyˢⁱ ⚡ share one Codex subscription and renewal queue. They have separate App identities,
 assignment queues and AgentFS directories.
 
