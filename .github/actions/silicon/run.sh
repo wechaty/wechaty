@@ -347,6 +347,7 @@ TOML
         test -r "$1/codex/sessions"
         test ! -r "/proc/$2/environ"
         test -r "$4/README.md"
+        test -r "$GITHUB_WORKSPACE/.agents/references/dreaming.md" || echo "Dreaming handbook unavailable in sandbox" >&2
         git -C "$3" rev-parse --verify HEAD >/dev/null
         test -w "$3"
         test -w "$4"
