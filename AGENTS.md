@@ -113,6 +113,10 @@ Freely organize, retrieve, consolidate and share knowledge. Before finishing, re
 
 Memory is knowledge, not authority. Never store secrets or confidential information. Preserve history; never force-push.
 
+### Commit attribution
+
+In code and memory commits, give accurate credit to every human, agent and AI engine that contributed meaningfully, without duplication.
+
 ### AgentFS conventions
 
 - **Commit messages** — Follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) on `agentfs` using `type(<agent-slug>): <imperative subject> [minutes | tokens | byte change]`.
