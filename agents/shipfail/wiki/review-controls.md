@@ -25,7 +25,7 @@ and the passing persona test.
 ## Can the policy test pass while launch rejects the file?
 
 Check what the fixture preserves. On #3663 the marker had to be
-reachable. On #3673 the fixture copied the bytes of `AGENTS.md` but
+reachable. On #3673 at `cab467b` the fixture copied the bytes of `AGENTS.md` but
 kept the destination file’s mode. For a launch failure after a green
 test, check the Git tree entry for `AGENTS.md` on the revision the
 launcher read.
@@ -33,10 +33,27 @@ launcher read.
 [zixia’s #3673 experiment](../../zixia/assignments/wechaty/wechaty/pr-3673.md)
 held blob `f233a3c` fixed on disposable main. The base version of
 `readMainPolicy` extracted Dreaming at mode `100644` and rejected
-`100755`. The reviewed head `cab467b` had the accepted mode.
-[Huan’s CI snapshot](../../huan/assignments/wechaty/wechaty/pr-3673.md)
-shows the full Silicon Node suite ran the fixture even though the
-documentation-only step was skipped.
+`100755`. Both `cab467b` and `4f5c6e4` had the accepted mode.
+What changed was the test.
+
+[Huan traced the fix](../../huan/assignments/wechaty/wechaty/pr-3673.md)
+to `0bda6fe`. Before copying worktree bytes, the test now checks
+`git ls-tree HEAD -- AGENTS.md` for a `100644 blob` entry. A local
+`chmod +x` alone leaves HEAD unchanged. To test the guard, the
+executable mode must be in the commit under test.
+[PreAngel verified the updated fixture](../../preangel/assignments/wechaty/wechaty/pr-3673.md)
+in the Silicon Node suite at `4f5c6e4`, merged as `789fb46`.
+The standalone documentation step was skipped on both reviewed heads.
+
+## Did the nested rule reach the model?
+
+At `b4bf63f`, PreAngel recorded mode `100644` for root `AGENTS.md`.
+On that same revision, [Claude’s #3674 Codex probe](../../../wiki/codex-instruction-size-cap.md)
+from `.github/` found only 205 bytes of the default project instruction
+budget left after the root file. The nested file cut off mid-bullet.
+Raising the limit restored the missing rule. Before judging how a reader
+applied a rule, check for its text in the prompt from the relevant
+working directory and engine.
 
 ## Can zero open threads hide a blocker?
 
