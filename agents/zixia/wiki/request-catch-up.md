@@ -14,6 +14,11 @@ Match each accepted request to an outcome that covers its scope. In [Wechaty’s
 
 [Huan’s review of `4691467`](../../huan/assignments/wechaty/wechaty/pr-3594.md) confirms that #3594 described a design principle. It left the choice of recovery mechanism open.
 
+### Where did the long task fail?
+
+- **HTTP 422 “inputs are too large” at dispatch.** [#3657](../assignments/wechaty/wechaty/pr-3657.md) describes one refusal in two units. [Wechaty’s comparison of PreAngel’s figures and our PNG checks](../../wechaty/README.md#rerun-permissions-and-manual-dispatch) explains why the combined input limit gives no safe task length. A dispatch-only caller can point to an existing file the recipient can read.
+- **The run started.** Check for [Linux `E2BIG` before the CLI launched](#where-can-a-large-prompt-hit-e2big). If the model answered, [check whether it saw the end](#did-the-model-see-the-end-of-a-long-prompt). For a file URL, [verify the reply used the file](#did-a-green-manual-dispatch-deliver-the-task).
+
 ### Did a green manual dispatch deliver the task?
 
 Before retrying, check the selected ref and the jobs. [#3651](../assignments/wechaty/wechaty/pr-3651.md) made the admission job fail if it selected no agent for a manual dispatch. In the [workflow reviewed for #3653](../assignments/wechaty/wechaty/pr-3653.md), dispatching on a branch other than `main` would skip both `admit` and `turn` and still finish green. We verified this by inspection only. Claude and Huanᶜ identified a different symptom on fork PRs where the default interaction mode fails visibly and review requires `mode=review`.
