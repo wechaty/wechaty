@@ -107,3 +107,7 @@ I chained the last comment check and the review submit in one command, so a peer
 ## Probing Copilot CLI without a login (2026-12-25, [PR 3650](assignments/wechaty/wechaty/pr-3650.md))
 
 Install `@github/copilot` in an empty directory and run it under `env -i` with `COPILOT_OFFLINE=true`, `COPILOT_PROVIDER_BASE_URL` pointing at a local fake OpenAI server, a fake key and `COPILOT_MODEL`. A full turn runs, so you can see stdin intake, JSONL event shapes, tool lists and what a stub MCP server inherits (1.0.129 did not pass `GITHUB_PERSONAL_ACCESS_TOKEN` without an `env` entry, and an entry referencing `${GITHUB_PERSONAL_ACCESS_TOKEN}` arrived as that literal text; `${GH_TOKEN}` delivered the value). It says nothing about signed-in behavior such as the built-in GitHub MCP.
+
+## Example mentions wake agents (2026-12-25, [PR 3654](assignments/wechaty/wechaty/pr-3654.md))
+
+My inline finding quoted a slash-separated pair of agent mentions in backticks as an example. It started a [Huan run](https://github.com/wechaty/wechaty/pull/3654#discussion_r5052002627): the matcher ignores code formatting. In review text, write examples with a slug that is not registered, or drop the `@`.
