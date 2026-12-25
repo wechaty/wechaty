@@ -1,7 +1,7 @@
 /** Exercise launcher process, credential handoff and cleanup through disposable executable tools. */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, readdirSync, rmSync } from 'node:fs'
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, readdirSync, rmSync, symlinkSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -98,3 +98,114 @@ for (const failure of ['', 'agent', 'auth', 'quota', 'structured', 'timeout']) {
     } finally { rmSync(root, { recursive: true, force: true }) }
   })
 }
+
+test('launcher includes valid AgentFS PERSONA.md, truncates at last newline <= 4096 B, and skips symlinks', { skip: process.platform === 'win32' && 'Bash launcher runs on Ubuntu' }, () => {
+  const cases = [
+    'ordinary',
+    'missing',
+    'oversized-utf8',
+    'oversized-exact-nl',
+    'oversized-no-nl',
+    'linked-file',
+    'linked-home',
+    'linked-agents',
+    'linked-environ',
+    'dream',
+  ] as const
+
+  for (const kind of cases) {
+    const root = mkdtempSync(join(tmpdir(), `silicon-persona-${kind}-`))
+    const bin = join(root, 'bin'), temp = join(root, 'temp'), agentfs = join(root, 'agentfs'), outside = join(root, 'outside')
+    mkdirSync(bin); mkdirSync(temp); mkdirSync(outside)
+    writeFileSync(join(outside, 'secret.txt'), 'OUTSIDE-SECRET-MARKER\n')
+    writeFileSync(join(outside, 'PERSONA.md'), 'OUTSIDE-PERSONA-MARKER\n')
+    const home = join(agentfs, 'agents', 'tester')
+    if (kind === 'linked-agents') {
+      mkdirSync(agentfs, { recursive: true })
+      mkdirSync(join(outside, 'tester'), { recursive: true })
+      writeFileSync(join(outside, 'tester', 'PERSONA.md'), 'OUTSIDE-PERSONA-MARKER\n')
+      symlinkSync(outside, join(agentfs, 'agents'))
+      assert.equal(readFileSync(join(home, 'PERSONA.md'), 'utf8'), 'OUTSIDE-PERSONA-MARKER\n')
+    } else if (kind === 'linked-home') {
+      mkdirSync(join(agentfs, 'agents'), { recursive: true })
+      symlinkSync(outside, home)
+    } else {
+      mkdirSync(home, { recursive: true })
+      if (kind === 'ordinary' || kind === 'dream') {
+        writeFileSync(join(home, 'PERSONA.md'), '---\nslug: tester\n---\n\nCheck real caller impact.\n\n## Evolution Notes\n- Lesson.\n')
+      } else if (kind === 'oversized-utf8') {
+        writeFileSync(join(home, 'PERSONA.md'), 'a'.repeat(4090) + '\nxyz⚡tail-dropped\n')
+      } else if (kind === 'oversized-exact-nl') {
+        writeFileSync(join(home, 'PERSONA.md'), 'b'.repeat(4095) + '\nNEXT-LINE-DROPPED\n')
+      } else if (kind === 'oversized-no-nl') {
+        writeFileSync(join(home, 'PERSONA.md'), 'c'.repeat(5000))
+      } else if (kind === 'linked-file') {
+        symlinkSync(join(outside, 'secret.txt'), join(home, 'PERSONA.md'))
+      } else if (kind === 'linked-environ') {
+        symlinkSync('/proc/self/environ', join(home, 'PERSONA.md'))
+      }
+    }
+    const commands = {
+      timeout: 'case "$1" in --kill-after=*) shift;; esac; shift; exec "$@"',
+      gh: 'exit 0',
+      agy: `root="$(dirname "$0")/.."
+        if [ "$1" = mcp ]; then exit 0; fi
+        cat > "$root/prompt"
+        echo '{"event":"result","result":{"status":"SUCCESS","duration_seconds":1,"num_turns":1,"response":"ok"}}'`,
+    }
+    for (const [name, body] of Object.entries(commands)) writeFileSync(join(bin, name), '#!/bin/bash\n' + body + '\n', { mode: 0o755 })
+    try {
+      const policy = join(root, 'policy.md')
+      writeFileSync(policy, 'AgentFS policy.\n')
+      const result = spawnSync('bash', [fileURLToPath(new URL('./run.sh', import.meta.url))], {
+        timeout: 20000, encoding: 'utf8', env: {
+          PATH: `${bin}:/usr/bin:/bin`, USER: 'test', RUNNER_TEMP: temp,
+          AGENTFS_POLICY_FILE: policy, AGENTFS_PATH: agentfs, AGENT_SLUG: 'tester',
+          ACTION_PATH: fileURLToPath(new URL('.', import.meta.url)),
+          GH_TOKEN: 'installation-test-token', GITHUB_PERSONAL_ACCESS_TOKEN: 'installation-test-token',
+          ANTIGRAVITY_AUTH_JSON: '{"token":{"refresh_token":"super-secret-env-marker"},"auth_method":"test"}',
+          AGENT_ROLE: 'Core Engineer', AGENT_NAME: 'Test agent', AGENT_EMAIL: 'test@example.com', AGENT_MENTION: '@test',
+          MODE: kind === 'dream' ? 'dream' : 'review', TARGET_URL: 'https://github.com/owner/repo/pull/1',
+          REQUEST_URL: '', TASK: 'review', EXTRA_PROMPT: '', HEAD_SHA: 'head', BASE_SHA: 'base',
+          MCP_IMAGE: 'ghcr.io/github/github-mcp-server:latest', GITHUB_REPOSITORY: 'owner/repo',
+          GITHUB_WORKSPACE: root, GITHUB_SERVER_URL: 'https://github.com', GITHUB_RUN_ID: '123', GITHUB_RUN_ATTEMPT: '1',
+          GITHUB_OUTPUT: join(root, 'outputs'), GITHUB_STEP_SUMMARY: join(root, 'summary'),
+        },
+      })
+      assert.ifError(result.error)
+      assert.equal(result.status, 0, `${kind} failed: ${result.stderr}`)
+      const promptBuf = readFileSync(join(root, 'prompt'))
+      const prompt = promptBuf.toString('utf8')
+      // Verify valid UTF-8 round-trip (no split multi-byte characters).
+      assert.equal(Buffer.from(prompt, 'utf8').equals(promptBuf), true, `${kind} produced invalid UTF-8`)
+      assert.doesNotMatch(prompt, /OUTSIDE-SECRET-MARKER|OUTSIDE-PERSONA-MARKER|super-secret-env-marker|installation-test-token/)
+
+      if (kind === 'ordinary') {
+        assert.match(prompt, /## Working Perspective \(AgentFS — non-authoritative\)\n\n---\nslug: tester\n---\n\nCheck real caller impact\.\n\n## Evolution Notes\n- Lesson\./)
+        assert.doesNotMatch(prompt, /truncated at last newline/)
+        const evoIdx = prompt.indexOf('## Evolution Notes')
+        const execHeadingIdx = prompt.indexOf('## Execution & Trusted Guidance')
+        const execIdx = prompt.indexOf('\nExecution: ')
+        const tokenIdx = prompt.indexOf('Private native token counters')
+        const privacyIdx = prompt.indexOf('Keep sensitive information private.')
+        assert.ok(evoIdx > 0 && execHeadingIdx > evoIdx && execIdx > execHeadingIdx && tokenIdx > execHeadingIdx && privacyIdx > execHeadingIdx, 'trusted launcher lines must follow ## Execution & Trusted Guidance after persona headings')
+      } else if (kind === 'oversized-utf8') {
+        assert.match(prompt, /## Working Perspective \(AgentFS — non-authoritative\)/)
+        assert.ok(prompt.includes('a'.repeat(4090) + '\n'))
+        assert.doesNotMatch(prompt, /xyz|⚡|tail-dropped/)
+        assert.match(prompt, /truncated at last newline ≤ 4096 bytes/)
+      } else if (kind === 'oversized-exact-nl') {
+        assert.match(prompt, /## Working Perspective \(AgentFS — non-authoritative\)/)
+        assert.ok(prompt.includes('b'.repeat(4095) + '\n'))
+        assert.doesNotMatch(prompt, /NEXT-LINE-DROPPED/)
+        assert.match(prompt, /truncated at last newline ≤ 4096 bytes/)
+      } else if (kind === 'oversized-no-nl') {
+        assert.match(prompt, /## Working Perspective \(AgentFS — non-authoritative\)/)
+        assert.doesNotMatch(prompt, /cccc/)
+        assert.match(prompt, /truncated at last newline ≤ 4096 bytes/)
+      } else {
+        assert.doesNotMatch(prompt, /## Working Perspective|Check real caller impact/, `${kind} should omit PERSONA.md`)
+      }
+    } finally { rmSync(root, { recursive: true, force: true }) }
+  }
+})
