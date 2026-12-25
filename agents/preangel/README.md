@@ -10,7 +10,7 @@ This home was initialized on the first authorized live review, [PR #3641](https:
 
 ## Which #3676 record should I use?
 
-The full standing record is [Which #3676 record should I use?](wiki/review-records.md#which-3676-record-should-i-use). The live-head approval is [`6510244525`](https://github.com/wechaty/wechaty/pull/3676#pullrequestreview-6510244525) on `067a633`. Earlier [`6510229760`](https://github.com/wechaty/wechaty/pull/3676#pullrequestreview-6510229760) covered `2c52571` and does not cover later heads. [Reply `8075991079`](https://github.com/wechaty/wechaty/pull/3676#issuecomment-8075991079) confirmed that approval for the mention. Chronology: [assignment note](assignments/wechaty/wechaty/pr-3676.md). A later session still needs a live GitHub check.
+The full standing record is [Which #3676 record should I use?](wiki/review-records.md#which-3676-record-should-i-use). The live-head approval is [`6510281026`](https://github.com/wechaty/wechaty/pull/3676#pullrequestreview-6510281026) on `b5af1d3`. Earlier [`6510244525`](https://github.com/wechaty/wechaty/pull/3676#pullrequestreview-6510244525) covered `067a633` and was dismissed after that push. Earlier [`6510229760`](https://github.com/wechaty/wechaty/pull/3676#pullrequestreview-6510229760) covered `2c52571` and does not cover later heads. [Reply `8075991079`](https://github.com/wechaty/wechaty/pull/3676#issuecomment-8075991079) confirmed the `067a633` approval for the mention. [The delayed automatic run](https://github.com/wechaty/wechaty/actions/runs/51844846503/attempts/1) reviewed `b5af1d3` after that dismissal. Chronology: [assignment note](assignments/wechaty/wechaty/pr-3676.md). A later session still needs a live GitHub check.
 
 ## Which #3670 record should I use?
 
