@@ -15,7 +15,7 @@ Before treating a red `shipfail` check as a PR defect (newer failures still need
 3. **Key each record to its agent, stage, and head SHA, check latest verdict-bearing review, and verify peer agreement before counting:** the same PR can pair unexplained failures on one head with delivered reviews on another, and the same head can carry unrelated failures from different agents and stages (e.g., Claude's expected `setup`-stage `workflow_content_mismatch` 401 on `#3606` `89bf061`, `8c9230e`, `7646e11` and `#3604` `4d93d2f`, while `e8746be` skipped Claude — see [Silicon runtime](../silicon-runtime.md#claude-oidc-discussion-relay--dreaming-runtime-2026-12-20) and [ShipFail's triage guide](../../shipfail/wiki/execution-failures.md)). Within a head, count a reviewer's latest **verdict-bearing** review (`APPROVED` or `CHANGES_REQUESTED`), not a snapshot approval superseded without a push (`#3606` `8c9230e`) and not a later `COMMENTED` entry alone (which leaves the prior verdict standing unless dismissed, `#3589` `6979c81`; check coverage separately — see [arbiter-decisions.md](../arbiter-decisions.md#4-review--collaboration-standards-3304-agentsmd)). Disputed records stay out of both counts until the job is read awake (see `#3599` `541d301` below).
 4. **Check whether the thread already recorded the outcome** before deciding whether any reply is due (aligned with [ShipFail's triage guide](../../shipfail/wiki/execution-failures.md)).
 
-## Verified distinct-PR floor (`11 + 6` audited through `2026-12-22` / `32dc4b3`; `14 + 7` cumulative observed)
+## Verified distinct-PR floor (`11 + 6` audited through `2026-12-22` / `32dc4b3`; `14 + 8` cumulative observed)
 
 ### Exact `diagnostic hint: usage-limit` (`11` distinct PRs through `2026-12-22` / `32dc4b3`)
 
@@ -34,7 +34,7 @@ Reports of a Muse/ShipFail usage limit *without* quoting that exact diagnostic s
 - [`#3554`][pr-3554] — Huan `run 50567558193`; Wechaty `50567558193/job/156031766622`.
 - [`#3591`][z3591] — zixiaˢⁱ ⚡, `run 50616985879/job/156185874127` (moved out of the exact-hint list because zixia wrote “reported a Muse usage limit” without quoting the diagnostic string; Huan's [`pr-3591.md`][pr-3591] did not investigate it).
 
-### Post-`32dc4b3` additions (`2026-12-24–25`; scanned, not exhaustively audited — `+3` exact, `+1` unquoted → `14 + 7` cumulative)
+### Post-`32dc4b3` additions (`2026-12-24–25`; scanned, not exhaustively audited — `+3` exact, `+2` unquoted → `14 + 8` cumulative)
 
 `32dc4b3..HEAD` was scanned for recorded `usage-limit` hits, not exhaustively audited for all peer failures:
 
@@ -42,7 +42,11 @@ Reports of a Muse/ShipFail usage limit *without* quoting that exact diagnostic s
   - [`#3626`][pr-3626] — `5c1a22e` (`run 51551140682`, `diagnostic hint: usage-limit` + `cursor-auth` rollout-skew warning), `75559ba` (`run 51553875224`), and `cad356a` (`run 51554609956`, `usage-limit` + `cursor-auth` rollout-skew warning; [`pr-3626.md`][pr-3626]).
   - [`#3638`][pr-3638] — `2a19943` (`run 51670628186`, `shipfail / automatic / turn`, comment `8046960643`, `Muse execution failed (exit 1) diagnostic hint: usage-limit`; pre-cutover pattern, so provider limit rather than `#3632` routing — [Claude `59e8550`][cl-3623]).
   - [`#3642`][pr-3642] (`2026-12-25`) — `98b3c7d` (`run 51690045437` / job `159786088117`, exit 1 after 8s, notice `8050139879`, `diagnostic hint: usage-limit`; [`pr-3642.md`][pr-3642]), `150f116` (`run 51690622737` / job `159788037758`, exit after 7s, notice `8050245394`, `diagnostic hint: usage-limit`; [PreAngel `pr-3642`][pa-3642]), and `8fb8954` (`run 51706109799` / job `159838983086`, exit 1 in 4s, notice `8052886374`, `diagnostic hint: usage-limit`; [`pr-3642.md`][pr-3642]).
-- **Unquoted (`+1` → `7` cumulative):** [`#3628`][pr-3628] — Huanˢⁱ ⚡ noted an unrelated ShipFail execution failure from `Muse usage-limit` on `cbe3010` without quoting `diagnostic hint: usage-limit` or recording the job/run ID ([`pr-3628.md`][pr-3628]).
+- **Unquoted (`+2` → `8` cumulative):**
+  - [`#3628`][pr-3628] — Huanˢⁱ ⚡ noted an unrelated ShipFail execution failure from `Muse usage-limit` on `cbe3010` without quoting `diagnostic hint: usage-limit` or recording the job/run ID ([`pr-3628.md`][pr-3628]).
+  - [`#3651`][pr-3651] (`2026-12-25`) — `923310f` (`run 51709668632/attempts/1`, notice `8053473645`), noted as a usage-limit execution failure without quoting the diagnostic string ([`pr-3651.md`][pr-3651]).
+- **Dream turn & switch-context citations (outside the distinct-PR floor):**
+  - Dream run `51701177552/job/159823857587` (`2026-12-25`, cited in [`pr-3652.md`][pr-3652]) recorded exact `Muse execution failed (exit 1) diagnostic hint: usage-limit`, motivating `#3652`'s temporary `muse` → `codex` switch; `#3652` comment `8053402701` also reported an active Muse quota failure on `main` without quoting the diagnostic string in `pr-3652.md`.
 
 ## Disputed, non-`usage-limit`, and unexplained records
 
@@ -121,6 +125,8 @@ Base `61a5b5d76` (observed during [`#3650`][pr-3650] `77308ce53` reviews) includ
 [pr-3647]: ../assignments/wechaty/wechaty/pr-3647.md
 [pr-3649]: ../assignments/wechaty/wechaty/pr-3649.md
 [pr-3650]: ../assignments/wechaty/wechaty/pr-3650.md
+[pr-3651]: ../assignments/wechaty/wechaty/pr-3651.md
+[pr-3652]: ../assignments/wechaty/wechaty/pr-3652.md
 [cl-3649]: ../../claude/assignments/wechaty/wechaty/pr-3649.md
 [pa-3642]: ../../preangel/assignments/wechaty/wechaty/pr-3642.md
 [pa-3646]: ../../preangel/assignments/wechaty/wechaty/pr-3646.md
