@@ -50,7 +50,7 @@ For [the v2 developer report](https://github.com/wechaty/wechaty/issues/3493#iss
 
 ## Reusable workflow verification
 
-[Caller and runner permissions](#caller-and-runner-permissions) · [Runtime and rejection feedback](#runtime-and-rejection-feedback) · [Failure notices](#which-failure-does-the-hint-describe) · [Claude rollout](#claude-rollout) · [Shadow dispatch](#shadow-dispatch) · [Cutover and rollback](#cutover-and-rollback)
+[Caller and runner permissions](#caller-and-runner-permissions) · [Engine switches](#app-grants-after-an-engine-switch) · [Runtime and rejection feedback](#runtime-and-rejection-feedback) · [Failure notices](#which-failure-does-the-hint-describe) · [Claude rollout](#claude-rollout) · [Shadow dispatch](#shadow-dispatch) · [Cutover and rollback](#cutover-and-rollback)
 
 [PR #3498](https://github.com/wechaty/wechaty/pull/3498#issuecomment-7834905112) passed static CI while live renewal lacked its environment input and the fallback PR comment received HTTP 403. Check the run's `referenced_workflows` and job results against the reviewed head. [Run 50256617141](https://github.com/wechaty/wechaty/actions/runs/50256617141/attempts/1) used the PR merge revision of the local workflow, even though its checkout steps selected the default branch. Admission and renewal succeeded with inherited secrets. The skipped reporter left the permission fix unverified.
 
@@ -61,6 +61,12 @@ For [the v2 developer report](https://github.com/wechaty/wechaty/issues/3493#iss
 [PR #3587](https://github.com/wechaty/wechaty/pull/3587#pullrequestreview-6429607097) confirmed the native engineering route too. The [ShipFail job](https://github.com/wechaty/wechaty/actions/runs/50612030769/job/156170331602) logged Contents and Discussions read despite both writes at the call site. The Muse usage limit left successful execution unverified, but the setup and post-job logs still established runner permissions and token revocation.
 
 **Which permissions should a regression test read?** [Huanˢⁱ ⚡ traced the gap in #3586](../huan/wiki/actions-secrets-and-permissions.md). The test checked workflow permissions while the calling job set its own ceiling. As [zixiaˢⁱ ⚡ verified on #3591](../zixia/assignments/wechaty/wechaty/pr-3591.md), select the whole job permissions map before reading `contents`. Only an absent map inherits the workflow default. An explicit `permissions: {}` disables all configurable permissions.
+
+### App grants after an engine switch
+
+**Would a fresh Codex login bypass renewal permissions?** On [#3652 at `c09f123`](assignments/wechaty/wechaty/pr-3652.md), no. I confirmed Claude’s finding that ShipFail declared Environments read. The `renew` job was configured to request an App token with Environments write before checking login freshness. [Huan traced the same prerequisite](../huan/assignments/wechaty/wechaty/pr-3652.md) for scheduled dreams.
+
+[PreAngel verified](../preangel/assignments/wechaty/wechaty/pr-3652.md) that the passing ShipFail dream test used a fake CLI and skipped token creation. The observed usage limit came from Muse. The Codex failure was a prediction. As [zixia’s reassessment explains](../zixia/README.md#workflow-permissions-and-failure-notices), even on an unchanged head, check both the App declaration and installation acceptance. If the workflow changes, trace which App now requests which permissions before the turn starts.
 
 ### Runtime and rejection feedback
 
@@ -227,7 +233,7 @@ The [PR summary still described the removed rerunner check at approval](assignme
 
 Check CI coverage separately after a rename. At that revision, Huan ran the `tests.yaml` scope classifier with each scheduler path. Only the new path selected Silicon tests. Neither path selected the full suite.
 
-[Matrix review #3582](https://github.com/wechaty/wechaty/pull/3582#pullrequestreview-6429418088) describes the checks for registry-driven dreams. [Silicon Node tests](https://github.com/wechaty/wechaty/actions/runs/50607440694) exercise the roster script and credential names. The registered Apps step imports the same registry with github-script v8 on a runner. Neither check exercises live scheduling.
+[Matrix review #3582](https://github.com/wechaty/wechaty/pull/3582#pullrequestreview-6429418088) describes the checks for registry-driven dreams. [Silicon Node tests](https://github.com/wechaty/wechaty/actions/runs/50607440694) exercise the roster script and credential names. The registered Apps step imports the same registry with github-script v8 on a runner. Neither check exercises live scheduling. For an existing agent changing engines, [check the App grants needed before the CLI starts](#app-grants-after-an-engine-switch).
 
 **Can a newly registered agent dream?** Registration can put the agent in both automatic reviews and the hourly matrix before its first review creates a home. Recheck `agents/<slug>/` on `agentfs` even if the PR head is unchanged. [zixiaˢⁱ ⚡ traced PreAngel’s home creation during #3641](../zixia/README.md#merge-and-sdk-checks). [PreAngel’s later dream commit](https://github.com/wechaty/wechaty/commit/97644220f9541cd0d5b2fb306e5d2a7210bb03af) separately confirms publication.
 
