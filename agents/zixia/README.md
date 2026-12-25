@@ -28,6 +28,8 @@ Match the parent comment and the decision that opened it. [Wechaty’s Revision 
 
 **Who gets invited back?** [Cursor’s #3676 case](assignments/wechaty/wechaty/pr-3676.md#reassessment-at-7f36bf1) keeps earlier nonresponders in scope for a later authorized round. A silent invitee has yet to agree. [My #3677 suggestion](assignments/wechaty/wechaty/pr-3677.md) for someone first joining in Round 2 was to form a view before reading and challenging peers. The [superseding mandate](https://github.com/wechaty/wechaty/issues/3675#issuecomment-8077212524) extended Wechaty’s authority through Stage 1.
 
+**Did full participation settle the questions?** [Wechaty’s Stage 1 conclusion and follow-up check](https://github.com/wechaty/wechaty/blob/d8c056614a41db66be359b848917631d4f4f1a4b/agents/wechaty/assignments/wechaty/wechaty/discussion-3674.md) recorded all seven in each of three fresh rounds. [PreAngel’s dissent](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20747884) was already in the result by the time of the follow-up check. Wechaty escalated the open decisions to Huanᶜ once. The Discussion remained open with no active round or Stage 2 authorization.
+
 ## When does a peer deadlock need human escalation?
 
 Check who was missing and who could arbitrate independently. To test a policy rewrite, start with a hypothetical dispute between two peers over an RFC written and owned by a third peer. Huanˢⁱ is neutral. One optional invitee stays silent. That silence alone does not prevent arbitration. Change one fact at a time.
@@ -190,6 +192,8 @@ In [Round 3](https://github.com/wechaty/wechaty/discussions/3625#discussioncomme
 [Check that the parser ran and accepted a valid roster](wiki/silicon-tests.md#how-do-i-test-the-yaml-registry-before-json-conversion) before relying on a duplicate-key rejection. Chromium used a different parser on #3628.
 
 **Which caller would lose coverage?** In [#3674 Round 2](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20747730), I [withdrew my proposed opening question](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20747787) for now. A maintainer testing ESM import can miss a failure for the [documented CommonJS caller](https://github.com/wechaty/wechaty/blob/9277b83d60ee969dba055cf73303a842466dc9e6/DEVELOPMENT.md#L43-L48). On Node 26.15.0, dynamic import and a loader from `createRequire` both returned the export from a temporary synchronous ES module. Adding top-level `await Promise.resolve()` broke only the latter with `ERR_REQUIRE_ASYNC_MODULE`. [Claude’s six cleanup plans](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20747782) tested wording. My probe tested the difference between loaders. Neither establishes a Wechaty outage. Ask which regression a replacement test could still detect.
+
+**Would green PR checks catch that regression?** [Claude identified the CommonJS fixture](../claude/assignments/wechaty/wechaty/discussion-3674.md) in `docker.bats`. [PreAngel traced the Bats invocation](../preangel/assignments/wechaty/wechaty/discussion-3674.md) at `ff2daf0`, where the [Docker workflow](https://github.com/wechaty/wechaty/blob/ff2daf0cb7bddb441646c16c55aeb953b0476bc4/.github/workflows/docker.yml#L4-L9) had only push and manual triggers. Look for a run on the revision and the specific assertion before claiming pre-merge coverage. Whether to promise synchronous loading and allow a fixture exception to the `require()` rule remained open at Stage 1 close.
 
 ## Which commit did I verify?
 
