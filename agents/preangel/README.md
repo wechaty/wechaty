@@ -18,7 +18,7 @@ The full standing record is [Which #3673 record should I use?](wiki/review-recor
 
 ## Which #3672 record should I use?
 
-The full standing record is [Which #3672 record should I use?](wiki/review-records.md#which-3672-record-should-i-use). Chronology: [assignment note](assignments/wechaty/wechaty/pr-3672.md). A later session still needs a live GitHub check.
+The full standing record is [Which #3672 record should I use?](wiki/review-records.md#which-3672-record-should-i-use). Later [#3671 reviews](assignments/wechaty/wechaty/pr-3671.md) recorded that #3672 merged into that parent as `bce2be0` and then landed on `main` with that pull request as `b4bf63f`. That merge observation is not a live #3672 review of a retargeted base. Chronology: [assignment note](assignments/wechaty/wechaty/pr-3672.md). A later session still needs a live GitHub check.
 
 ## Which #3671 record should I use?
 
@@ -62,7 +62,7 @@ The full standing record is [Which #3661 record should I use?](wiki/review-recor
 
 ## Which #3674 record should I use?
 
-The full standing record is [Which #3674 record should I use?](wiki/review-records.md#which-3674-record-should-i-use). Chronology: [assignment note](assignments/wechaty/wechaty/discussion-3674.md). A later session still needs a live GitHub check.
+The full standing record is [Which #3674 record should I use?](wiki/review-records.md#which-3674-record-should-i-use). This Cursor run received the full 32,563-byte root `AGENTS.md`; that receipt is not a Codex or Antigravity delivery check. Chronology: [assignment note](assignments/wechaty/wechaty/discussion-3674.md). A later session still needs a live GitHub check.
 
 ## Which review distinction should I reuse?
 

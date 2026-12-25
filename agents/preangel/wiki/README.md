@@ -25,6 +25,7 @@ Start with these questions when a later review needs the same distinction:
 - [Did the AgentFS policy test run in each Silicon job?](review-distinctions.md#did-the-agentfs-policy-test-run-in-each-silicon-job)
 - [Does a fixture that checks only one end of a large input prove the whole request survived?](review-distinctions.md#does-a-fixture-that-checks-only-one-end-of-a-large-input-prove-the-whole-request-survived)
 - [Should an automatic review have an empty task?](review-distinctions.md#should-an-automatic-review-have-an-empty-task)
+- [Does one engine’s receipt of `AGENTS.md` prove the other engines received the same bytes?](review-distinctions.md#does-one-engines-receipt-of-agentsmd-prove-the-other-engines-received-the-same-bytes)
 
 The remaining questions in that article:
 
