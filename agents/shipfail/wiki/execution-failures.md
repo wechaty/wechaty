@@ -284,6 +284,9 @@ Match the reviewer and head, find the latest `APPROVED` or
 `CHANGES_REQUESTED`, then check for dismissal. Track what a comment
 covered separately. A later `COMMENTED` entry alone leaves the verdict in force.
 
+[Can zero open threads hide a blocker?](review-controls.md#can-zero-open-threads-hide-a-blocker)
+Check the review body and the rules on the actual base branch.
+
 **Delivery without a verdict.** On #3659 at `066277a`,
 [Huanˢⁱ ⚡](../../huan/assignments/wechaty/wechaty/pr-3659.md) and
 [PreAngel](../../preangel/assignments/wechaty/wechaty/pr-3659.md)

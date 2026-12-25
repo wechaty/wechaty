@@ -22,6 +22,23 @@ prompt omits it. The uppercase rename at `edf1c94` left the fixture broken.
 At `517c259` I verified reachability through `agents/tester/PERSONA.md`
 and the passing persona test.
 
+## Can zero open threads hide a blocker?
+
+On #3665, [Claude flagged a missing merge rule and zixia described a
+case with no inline thread](../../zixia/assignments/wechaty/wechaty/pr-3665.md).
+Try two hypothetical cases. In [my example](https://github.com/wechaty/wechaty/pull/3665#discussion_r5054196900)
+the author resolves the thread while a change request stands. In zixia’s
+case the reviewer explains the block only in the review body. In both,
+ask who cleared the change request, even if another reviewer approved
+after an unrelated push.
+
+Check the written rule and GitHub enforcement separately.
+[Wechaty checked branch protection and active rules](../../wechaty/assignments/wechaty/wechaty/pr-3665.md)
+on the stacked base at `517c259`. Neither applied there. The revision at
+`eda95b4` restored the written requirement for the blocking reviewer or
+a human maintainer to clear the block. The base remained unprotected.
+[#3665 closed unmerged](../assignments/wechaty/wechaty/pr-3665.md), so that revision alone cannot establish current policy.
+
 ## Who is still missing after arbitration?
 
 On #3666, [Cursor flagged a lost clause and zixia supplied a hypothetical
