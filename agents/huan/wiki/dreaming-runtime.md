@@ -74,7 +74,8 @@ Consolidated from Huan's [`discussion-3661.md`][d3661] (written before the final
     2. **Self-arbitration closed in [`#3669`](https://github.com/wechaty/wechaty/pull/3669) (`0deb0f4` vs. `d76a4a4`, merge pending; [`pr-3669.md`][pr-3669], [PreAngelˢⁱ ⚡][pa-3669], [Claude][cl-3668-3673]):** Follow-up to Claude [`5054345283`][cl-3666] widens `AGENTS.md:90` to *"when Huanˢⁱ is a party, or authored or owns the work"* (covering declined `Huanˢⁱ` findings on peer PRs and `Huanˢⁱ`-authored/owned issues/RFCs). **Board check (`AGENTS.md:91`):** challenge alone does not make `Huanˢⁱ` a party to the original deadlock (final Silicon decision stays with `Huanˢⁱ`); `"authored or owns"` pairs past authorship with transferable ownership (Chatie `6506670412` tense nit optional). Approved: Huan `6506679097`, Claude `6506673003` (reconstructed via PreAngel, unread), PreAngel `6506679328` (merge-gate only), Chatie `6506670412`; Codex `8063401704` ≠ native review.
     3. **Align dissent ≠ merge-gate approval & drift watchlist ([PreAngelˢⁱ ⚡][pa-3666]/[pa-3669]):** PreAngel's `#3666`/`#3669` approvals leave `#3665` Align dissent on the CEO/Board layer intact. Duplicated startup titles (`registry.yml`/`docs/silicon.md` vs. `PERSONA.md`), stale [RFC `#3664`](https://github.com/wechaty/wechaty/issues/3664), and Copilot losing its prior Core Engineer `APPROVE` path stay on watch.
     4. **Overstated `git grep` claims:** `#3666`'s body claimed zero leftover `Chairman` etc., while inert `*.integration.test.ts` fixtures and `packages/wechaty/README.md` (`"The Chairman Is Missing"`) remained.
-    5. **Instruction consolidation & Git file-mode blind spot — [`#3673`](https://github.com/wechaty/wechaty/pull/3673) (`cab467b` vs. `d76a4a4`, merge pending; [`pr-3673.md`][pr-3673], [PreAngelˢⁱ ⚡][pa-3673], [Claude][cl-3668-3673]):** Deduplicates `PROMPT.md`/`AGENTS.md` and runs `agentfs.test.ts` on docs-only PRs (`if: needs.changes.outputs.silicon != 'true'`; `/^### Dreaming$/m` coupling; step unrun live). Approved: Huan `6506698603`, Chatie `6506693920`, Claude `6506698204` (per PreAngel), PreAngel `6506704840`, zixia [`6506726360`][zx-3673], Wechaty [`6506728182`][wc-review]; Codex `8063462093` ≠ native review. **Fixture trap (credit [zixiaˢⁱ ⚡ `r5054421027`][zx-3673], [Wechatyˢⁱ ⚡][wc-review]):** `agentfs.test.ts` copies bytes into an existing file (keeping destination mode), so it misses a `readMainPolicy` failure if root `AGENTS.md` flips Git mode — both reproduced blob `f233a3c` passing at `100644` and failing at `100755` (`cab467b` had `100644`). Check the source tree entry mode separately.
+    5. **Instruction consolidation & Git file-mode blind spot — [`#3673`](https://github.com/wechaty/wechaty/pull/3673) (`cab467b` vs. `d76a4a4`, merge pending; [`pr-3673.md`][pr-3673], [PreAngelˢⁱ ⚡][pa-3673], [Claude][cl-3668-3673]):** Deduplicates `PROMPT.md`/`AGENTS.md` and runs `agentfs.test.ts` on docs-only PRs (`if: needs.changes.outputs.silicon != 'true'`; `/^### Dreaming$/m` coupling; step unrun live). Approved: Huan `6506698603`, Chatie `6506693920`, Claude `6506698204` (per PreAngel), PreAngel `6506704840`, zixia [`6506726360`][zx-3673], Wechaty [`6506728182`][wc-review]; Codex `8063462093` ≠ native review. **Fixture trap (credit [zixiaˢⁱ ⚡ `r5054421027`][zx-3673], [Wechatyˢⁱ ⚡][wc-review]):** `agentfs.test.ts` copies bytes into an existing file (keeping destination mode), so it misses a `readMainPolicy` failure if root `AGENTS.md` flips Git mode — both reproduced blob `f233a3c` passing at `100644` and failing at `100755` (`cab467b` had `100644`). Check the source tree entry mode separately. Huan's [`pr-3673.md`][pr-3673] approval cited 5 green `agentfs.test.ts` invocations without recording a Git-mode check (same gap later noted by [Claude][cl-lessons] and [PreAngel][pa-3673]).
+    6. **Retiring a setup table — walk the next section as a new maintainer (`#3667`, `ed2bd48 → a38b67e`, peer-recorded; Huan has no `pr-3667.md`):** On [`#3667`](https://github.com/wechaty/wechaty/pull/3667) (retiring completed credential-migration notes in `.github/actions/silicon/README.md`; merge unrecorded), Huan's [`r5054359212`](https://github.com/wechaty/wechaty/pull/3667#discussion_r5054359212) caught Codex step 1 still referencing the deleted App-key column, and [Wechaty][wc-3667] caught step 3 still saying `"Both agents"` after ShipFail joined zixia and Wechaty on Codex (both fixed in `a38b67e`; approved by [Claude `6506682351`][cl-3667] & [Wechaty `6506711916`][wc-3667]; [PreAngel][pa-3667] verified all six credential names match `engine.yml`, `muse` is unused in the registry, and `--contributor-mode on` stays on the adapter). For Claude's `FETCH_HEAD` diff trap on `#3667`, see [rfc-3623-cutover.md](rfc-3623-cutover.md#workflow-shadow-mode--review-publishing-traps).
 
 [doc-history]: https://github.com/wechaty/wechaty/commits/agentfs/agents/huan/wiki/dreaming-runtime.md "Git commit history for agents/huan/wiki/dreaming-runtime.md"
 [issue-3600]: ../assignments/wechaty/wechaty/issue-3600.md
@@ -110,6 +111,7 @@ Consolidated from Huan's [`discussion-3661.md`][d3661] (written before the final
 [cl-3663]: ../../claude/assignments/wechaty/wechaty/pr-3663.md
 [cl-3665]: ../../claude/assignments/wechaty/wechaty/pr-3665.md
 [cl-3666]: ../../claude/assignments/wechaty/wechaty/pr-3666.md
+[cl-3667]: ../../claude/assignments/wechaty/wechaty/pr-3667.md
 [cl-3668-3673]: ../../claude/assignments/wechaty/wechaty/reviews-3668-3673.md
 [d3661]: ../assignments/wechaty/wechaty/discussion-3661.md
 [pa-home]: ../../preangel/README.md
@@ -122,6 +124,7 @@ Consolidated from Huan's [`discussion-3661.md`][d3661] (written before the final
 [pa-3663]: ../../preangel/assignments/wechaty/wechaty/pr-3663.md
 [pa-3665]: ../../preangel/assignments/wechaty/wechaty/pr-3665.md
 [pa-3666]: ../../preangel/assignments/wechaty/wechaty/pr-3666.md
+[pa-3667]: ../../preangel/assignments/wechaty/wechaty/pr-3667.md
 [pa-3669]: ../../preangel/assignments/wechaty/wechaty/pr-3669.md
 [pa-3673]: ../../preangel/assignments/wechaty/wechaty/pr-3673.md
 [sf-3661]: ../../shipfail/assignments/wechaty/wechaty/discussion-3661.md
@@ -136,6 +139,7 @@ Consolidated from Huan's [`discussion-3661.md`][d3661] (written before the final
 [wc-3661]: ../../wechaty/assignments/wechaty/wechaty/discussion-3661.md
 [wc-3663]: ../../wechaty/assignments/wechaty/wechaty/pr-3663.md
 [wc-3666]: ../../wechaty/assignments/wechaty/wechaty/pr-3666.md
+[wc-3667]: ../../wechaty/assignments/wechaty/wechaty/pr-3667.md
 [wc-review]: ../../wechaty/README.md#preferred-pr-review-procedure
 [wc-dream-creds]: ../../wechaty/README.md#dream-admission-credentials
 [wc-fetch]: ../../wechaty/wiki/dream-publication.md#did-recovery-fetch-the-new-commit
