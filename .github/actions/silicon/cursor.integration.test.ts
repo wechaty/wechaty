@@ -49,7 +49,7 @@ for (const scenario of ['success', ...Object.keys(failures)]) {
           test "$(stat -c %a "$HOME/.cursor/mcp.json")" = 600
           cp "$HOME/.cursor/mcp.json" mcp.json
           printf '%s\\n' "$@" > args
-          printf '%s' "\${!#}" > prompt
+          cat > prompt
           echo private-diagnostics >&2
           echo '{"type":"assistant","message":{"content":[{"type":"text","text":"Working"}]}}'
           echo '{"type":"tool_call","subtype":"started","call_id":"call_1","tool_call":{"hookAdditionalContexts":[],"startedAtMs":123,"readToolCall":{"args":{"path":"private-response"}}}}'
@@ -63,7 +63,8 @@ for (const scenario of ['success', ...Object.keys(failures)]) {
         writeFileSync(join(root, name), '#!/bin/bash\n' + body, { mode: 0o700 })
       }
       const policy = join(root, 'policy.md')
-      writeFileSync(policy, 'Keep fixture evidence.\n')
+      // Linux caps one argument at 128 KiB, so an oversized prompt must arrive on stdin.
+      writeFileSync(policy, 'Keep fixture evidence.\n' + 'x'.repeat(200_000))
       const result = spawnSync('bash', [join(action, 'run.sh')], {
         timeout: 20000,
         encoding: 'utf8',
@@ -115,9 +116,10 @@ for (const scenario of ['success', ...Object.keys(failures)]) {
         },
       })
       const args = readFileSync(join(root, 'args'), 'utf8')
-      assert.match(args, /-p\n--trust\n--force\n--approve-mcps\n--output-format\nstream-json\n/)
-      assert.doesNotMatch(args, /--model/)
+      // Any extra argument would replace stdin as the prompt.
+      assert.equal(args, '-p\n--trust\n--force\n--approve-mcps\n--output-format\nstream-json\n')
       const prompt = readFileSync(join(root, 'prompt'), 'utf8')
+      assert.ok(prompt.includes('x'.repeat(200_000)))
       assert.match(prompt, /Identity: PreAngelˢⁱ ⚡\nMention: @preangel\nRole: Investor[\s\S]*inspect \$\(false\)/)
       assert.match(result.stdout, /Working/)
       assert.match(result.stdout, /"type":"tool_call","subtype":"started","call_id":"call_1","tool":"readToolCall"/)

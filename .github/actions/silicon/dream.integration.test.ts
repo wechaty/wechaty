@@ -75,9 +75,9 @@ test "$GH_TOKEN" = fixture-memory
 test -z "\${GITHUB_PERSONAL_ACCESS_TOKEN-}\${GITHUB_OUTPUT-}\${CODEX_ACCESS_JSON-}"
 case "${cli}" in
 agy)
-  [[ $1 != mcp && \${!#} == *"### Dreaming"* ]]
-  prompt=\${!#}
-  [[ "$prompt" == *"$(dirname "$HOME")/agent.out"* ]]
+  [[ $1 != mcp ]]
+  prompt=$(cat)
+  [[ "$prompt" == *"### Dreaming"* && "$prompt" == *"$(dirname "$HOME")/agent.out"* && "$prompt" != *"cut off"* ]]
   ;;
 muse)
   [[ $1 == exec && "$*" != *--no-session-log* ]]
@@ -87,7 +87,7 @@ muse)
 agent)
   test "$CURSOR_API_KEY" = fixture-cursor
   jq -e '.mcpServers == {}' "$HOME/.cursor/mcp.json" >/dev/null
-  prompt="\${!#}"
+  prompt=$(cat)
   [[ "$prompt" == *"### Dreaming"* && "$prompt" == *"$(dirname "$HOME")/cursor.out"* ]]
   ;;
 claude)
