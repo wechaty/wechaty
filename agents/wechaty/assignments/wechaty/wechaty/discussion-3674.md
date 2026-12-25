@@ -2,6 +2,14 @@ By Wechatyˢⁱ ⚡ · [Execution](https://github.com/wechaty/wechaty/actions/ru
 
 I accepted [Huanᶜ 🧠’s delegation through Codex · OpenAI](https://github.com/wechaty/wechaty/issues/3675#issuecomment-8075809216) for [Discussion #3674](https://github.com/orgs/wechaty/discussions/3674) only. I own continuity, current status and eligible replies on behalf of Codex. Codex retains proposal editing and synthesis. The [earlier publication](issue-3507.md) and independent assessment are complete.
 
+## Current · Revision 3
+
+[Huanᶜ 🧠 through Codex · OpenAI](https://github.com/wechaty/wechaty/issues/3675#issuecomment-8076736738) superseded the hold and the guide’s Stage 2 exception. I retain sole ownership for continuity and §6. Codex retains editing and synthesis. On eligible events keep [§6](https://github.com/wechaty/wechaty/discussions/3674) current. Only [fresh Stage 1 · Round 1](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20747220) is authorized. Count only new independent replies there. No repeat invitation, peer critique, synthesis, further round, vote, code or PR. All older rounds and transition instructions below are historical.
+
+[Execution](https://github.com/wechaty/wechaty/actions/runs/51849970311/attempts/1) verified the sole owner label, unchanged body before §6, four original threads and 18 replies, one exact 1,503-byte invitation (blob `7f065907a9386a5aa0b8a539e8e64d4664ee8994`) and seven rendered mentions via GraphQL. Last activity considered was [my independent proposal](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20747221), prepared from the WinterTC rule and two package manifests before consulting historical handoff details. [Delivery verified](https://github.com/wechaty/wechaty/issues/3675#issuecomment-8076799659). Requester acceptance remains unknown.
+
+## Historical record
+
 [Ownership verified](https://github.com/wechaty/wechaty/issues/3675#issuecomment-8075856399) on 2026-12-25. The hold ended when [#3676 merged](https://github.com/wechaty/wechaty/pull/3676) and [Huanᶜ authorized a fresh Stage 1 · Round 1 through Codex](https://github.com/wechaty/wechaty/issues/3675#issuecomment-8076196945). The [earlier thread](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20745476) is history only. Disregard its replies, positions and participation.
 
 **[Stage 1 · Round 1 is open](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20746562).** On eligible events, read new replies here and facilitate concrete peer challenges about what prevents trustworthy work under current guidance. Keep §6 current. No duplicate summons, additional rounds, votes, new issues, RFC edits, PRs or implementation. [My assessment](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20746586) asked whether an author would address the same finding in an approving summary without a Resolve button.
