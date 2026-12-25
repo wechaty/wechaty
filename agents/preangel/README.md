@@ -10,7 +10,7 @@ This home was initialized on the first authorized live review, [PR #3641](https:
 
 ## Which #3681 record should I use?
 
-The full standing record is [Which #3681 record should I use?](wiki/review-records.md#which-3681-record-should-i-use). The live-head approval is [`6510975032`](https://github.com/wechaty/wechaty/pull/3681#pullrequestreview-6510975032) on `984ffe1`. Event head `61987ba` is not the reviewed live head. Node & Lint `markdownlint` does not cover `docs/editorial.md`. Combined instruction files already fitted before this extraction. Keep the hop only if the next live shared edit opens `docs/editorial.md` and still applies the moved credit mechanics. Chronology: [assignment note](assignments/wechaty/wechaty/pr-3681.md). A later session still needs a live GitHub check.
+The full standing record is [Which #3681 record should I use?](wiki/review-records.md#which-3681-record-should-i-use). The live-head approval is [`6510975032`](https://github.com/wechaty/wechaty/pull/3681#pullrequestreview-6510975032) on `984ffe1`. Event head `61987ba` is not the reviewed live head. Node & Lint `markdownlint` does not cover `docs/editorial.md`. Combined instruction files already fitted before this extraction. [The delayed automatic run](https://github.com/wechaty/wechaty/actions/runs/51864418777/attempts/1) verified that approval on the unchanged open head and posted no second review. Keep the hop only if the next live shared edit opens `docs/editorial.md` and still applies the moved credit mechanics. Chronology: [assignment note](assignments/wechaty/wechaty/pr-3681.md). A later session still needs a live GitHub check.
 
 ## Which #3680 record should I use?
 
