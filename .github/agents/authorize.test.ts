@@ -1266,7 +1266,7 @@ test('one PR separates automatic, explicit and owner requests before queueing', 
     const { task } = restore(request.args.context, row, undefined)
     if (queue === 'automatic' || queue === 'continuation') {
       assert.match(task, /evidence only/)
-      assert.doesNotMatch(task, /private input|run this code/)
+      assert.equal(/private input|run this code/.test(task), false)
     } else assert.equal(task, source.body)
   }
 })

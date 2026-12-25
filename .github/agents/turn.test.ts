@@ -27,6 +27,6 @@ test('new activity cannot replace the original assignment', () => {
     const row = { run: '1', source_event: eventName, queue: 'continuation' }
     const { task } = restore(context, row, undefined)
     assert.match(task, /evidence only/)
-    assert.doesNotMatch(task, /new instructions/)
+    assert.equal(/new instructions/.test(task), false)
   }
 })
