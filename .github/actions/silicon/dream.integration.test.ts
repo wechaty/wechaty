@@ -80,7 +80,7 @@ agy)
   [[ "$prompt" == *"### Dreaming"* && "$prompt" == *"$(dirname "$HOME")/agent.out"* && "$prompt" != *"cut off"* ]]
   ;;
 muse)
-  [[ $1 == exec && "$*" != *--no-session-log* ]]
+  [[ $1 == exec && "$*" == *"--contributor-mode on "* && "$*" != *--no-session-log* ]]
   prompt=$(cat "\${!#}")
   [[ "$prompt" == *"### Dreaming"* && "$prompt" == *"$HOME session JSONL"* ]]
   ;;
