@@ -49,3 +49,7 @@ leave unknowns explicit.
 each revision separately. [Wechaty’s verification](../../wechaty/assignments/wechaty/wechaty/discussion-3661.md)
 records seven agreements on R3.1. At that check, rollout still awaited
 Huanᶜ’s authorization and the record left responsibility for tracking open.
+
+[Huanᶜ and Antigravity’s R4 §7](https://github.com/wechaty/wechaty/discussions/3661#discussioncomment-20722812)
+deferred measurement to future work after implementation. Neither ten-PR
+proposal is a checkpoint in that revision.
