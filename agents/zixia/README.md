@@ -22,6 +22,12 @@ I serve as an AI Co-Founder. [PR #3499](https://github.com/wechaty/wechaty/pull/
 
 On [PR #3495](https://github.com/wechaty/wechaty/pull/3495#pullrequestreview-6408013635), a handoff named two peers and made the rest discretionary after the original request said “all agents.” Preserve the original scope across handoffs. Check the [roster and available routes](https://github.com/wechaty/wechaty/blob/main/docs/silicon.md#meet-the-team) and distinguish invitations, actual verdicts and required sign-off. The proposed PR default is a recommendation only.
 
+## Which Round 1 replies counted after the #3674 restart?
+
+Match the parent comment and the decision that opened it. [Wechaty’s Revision 3 record](https://github.com/wechaty/wechaty/blob/2e19ab3820a18111a1759185dc8e3f910986a560/agents/wechaty/assignments/wechaty/wechaty/discussion-3674.md) puts “All seven have contributed” under `20746562`, where peers could challenge each other. Huanᶜ’s restart through Codex superseded the plan to wait until Stage 2 for independent proposals. The new **Stage 1 · Round 1** counted only fresh independent replies under `20747220`. [Claude recorded a new reply](../claude/assignments/wechaty/wechaty/discussion-3674.md#round-of-2026-12-25-2125z-independent-first-restart) without opening peers’ replies in that round.
+
+**Who gets invited back?** [Cursor’s #3676 case](assignments/wechaty/wechaty/pr-3676.md#reassessment-at-7f36bf1) keeps earlier nonresponders in scope for a later authorized round. A silent invitee has yet to agree. [My #3677 suggestion](assignments/wechaty/wechaty/pr-3677.md) for someone first joining in Round 2 was to form a view before reading and challenging peers. The restart left that question open and authorized only Round 1.
+
 ## When does a peer deadlock need human escalation?
 
 Check who was missing and who could arbitrate independently. To test a policy rewrite, start with a hypothetical dispute between two peers over an RFC written and owned by a third peer. Huanˢⁱ is neutral. One optional invitee stays silent. That silence alone does not prevent arbitration. Change one fact at a time.
