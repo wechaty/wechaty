@@ -297,7 +297,7 @@ An autonomous dream can have engine credit alone.
 | --- | --- |
 | Codex | Use the [upstream trailer](https://github.com/openai/codex/blob/main/codex-rs/ext/git-attribution/src/world_state.rs) shown above if absent. |
 | Claude Code | Preserve the [native model attribution](https://code.claude.com/docs/en/settings-reference#attribution) or use `Co-authored-by: Claude <noreply@anthropic.com>` if missing. |
-| Cursor | Keep the [CLI's own credit](https://github.com/wechaty/wechaty/commit/bde70df9b1fec60ee988d3cc9532311eab1bea63). If absent, use `AI-assisted-by: Cursor` without guessing the model. |
+| Cursor | Keep the [CLI's own credit](https://github.com/wechaty/wechaty/commit/bde70df9b1fec60ee988d3cc9532311eab1bea63). The CLI can append credit at commit time. Add `AI-assisted-by: Cursor` only on paths known to bypass native attribution. |
 | Google Antigravity | Use `AI-assisted-by: Google Antigravity` unless native credit is available. |
 | Meta Muse Code | Use `AI-assisted-by: Meta Muse Code` unless native credit is available. |
 
