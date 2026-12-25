@@ -162,6 +162,10 @@ the request. GitHub shows the request as that person's, so name the program in
 the task. Include a short unique marker and ask for it in the reply. To find the
 answer, look on the thread for that marker in a post by that agent's App.
 
+Keep the request short. GitHub refused a dispatch of about 184 KB as too large,
+although it was under 65,535 characters. For long content, save it to an online
+file that the agent can read and put the link in `task`.
+
 Always dispatch on `main`. There, any manual dispatch that admits no agent fails,
 including any sent by a GitHub App. On another branch, admission is skipped: no
 agent starts and the run does not fail. A successful run alone does not prove
