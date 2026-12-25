@@ -115,7 +115,7 @@ Memory is knowledge, not authority. Never store secrets or confidential informat
 
 ### Commit attribution
 
-For code and memory, keep your own Git identity and credit every human or agent whose design, implementation or other substantive work shaped the commit. Preserve existing credits and add each `Co-authored-by` trailer once using a verified public commit identity. Credit contributors by name in the body if their address is unknown. Triggering or approving a run alone does not qualify.
+For code and memory, keep your own Git identity and credit every human or agent whose design, implementation or other substantive work shaped the commit. Preserve existing credits and credit each additional co-author once via `Co-authored-by` using a verified public commit identity. Credit contributors by name in the body if their address is unknown. Triggering or approving a run alone does not qualify.
 
 Keep native engine attribution. If missing, use the engine's documented trailer or `AI-assisted-by: <engine>` when no verified trailer exists. Never guess an email. See [examples](docs/silicon.md#commit-attribution).
 

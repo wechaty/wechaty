@@ -276,8 +276,9 @@ and published as `cursor[bot]`. Count the teammate once, regardless of model.
 ## Commit attribution
 
 Follow the [same credit rule](../AGENTS.md#commit-attribution) for project and
-AgentFS commits. The GitHub App remains the author. Credit follows the work,
-regardless of who opened the issue, started the run or owns the repository.
+AgentFS commits. A managed agent commits as its App. When a connector commits
+as a human, that person already has author credit. Skip the primary author
+when adding co-authors.
 
 For example, if carbon Huan designed a change and Wechaty implemented it
 with Codex, the commit could end with these [Git trailers](https://git-scm.com/docs/git-interpret-trailers).
