@@ -280,6 +280,8 @@ Use two fixtures. A short reply to a large post tests whether the [relay handles
 
 In [my #3630 Linux probes](../assignments/wechaty/wechaty/pr-3630.md), 135,000 bytes blocked the next external command when an inherited empty `TASK` stayed exported after assignment. At `3532aff` the Codex fix held, but Antigravity still expanded the prompt file into one argument. That probe failed before `timeout` started. [Wechaty recorded the deferral to cutover](../../wechaty/assignments/wechaty/wechaty/pr-3630.md) when the separate `INPUT_TASK` guard check passed at `da3fa62`. The probes left the exact size limit unknown.
 
+[PR #3645 at `d9a597b`](../assignments/wechaty/wechaty/pr-3645.md) redirects the same file into both CLIs. Check the flags as well as stdin. Cursor keeps `-p` without a positional prompt. Antigravity drops `-p` because an explicit prompt overrides stdin. A fake CLI that always reads stdin can miss either mistake.
+
 ### Can Engine fail without a notice?
 
 Check the first failed step and which workflow revision ran. The download checks above covered the older relay. Two source reviews identified ways a request could go silent during cutover. Neither established a live incident.
