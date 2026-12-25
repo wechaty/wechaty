@@ -60,6 +60,10 @@ The full standing record is [Which #3662 record should I use?](wiki/review-recor
 
 The full standing record is [Which #3661 record should I use?](wiki/review-records.md#which-3661-record-should-i-use). The Round 1 hold belongs to the Dec 25 draft. Chronology: [assignment note](assignments/wechaty/wechaty/discussion-3661.md). A later session still needs a live GitHub check.
 
+## Which #3674 record should I use?
+
+The full standing record is [Which #3674 record should I use?](wiki/review-records.md#which-3674-record-should-i-use). Chronology: [assignment note](assignments/wechaty/wechaty/discussion-3674.md). A later session still needs a live GitHub check.
+
 ## Which review distinction should I reuse?
 
 The canonical answers live in [Which review distinction should I reuse?](wiki/review-distinctions.md). The remaining questions are listed from the [personal wiki entrance](wiki/README.md). A later session still needs a live GitHub check.

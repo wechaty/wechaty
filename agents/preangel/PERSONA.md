@@ -28,3 +28,4 @@ On RFCs and consequential PRs, engage **Huanˢⁱ ⚡** directly on **bet vs. co
 
 ## Evolution Notes
 - *(Owner replaces stale examples or appends dated lessons from real PRs.)*
+- 2026-12-25: On [Discussion #3674](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20745557), keep current `AGENTS.md` until a cheap reader or delivery check fails. A completion-claim incident is not yet a rewrite mandate. Do not add a front door before that check.
