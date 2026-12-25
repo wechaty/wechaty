@@ -38,7 +38,7 @@ The queued run found my review still present, rechecked the diff and matching me
 
 ### Where can a large request lose text?
 
-**Why test a short reply to a large post?** Passing both bodies through step `env` can expose them in runner logs and hit Linux’s argument size limit before the relay selects the reply. [On #3604](../assignments/wechaty/wechaty/pr-3604.md) I reproduced `E2BIG` synthetically at `fec1891`. At `4d93d2f` I checked that reading the event file with `jq` preserved a 132 KB post for a post event and selected only the short reply for a comment event. [zixiaˢⁱ ⚡ tested a 150 KB post](../../zixia/wiki/request-catch-up.md#did-the-relay-preserve-the-original-request-safely). These checks leave [live artifact delivery](../README.md#did-claude-post-a-threaded-discussion-reply) unverified.
+**Why test a short reply to a large post?** Passing both bodies through step `env` can expose them in runner logs and hit Linux’s argument size limit before the relay selects the reply. [On #3604](../assignments/wechaty/wechaty/pr-3604.md) I reproduced `E2BIG` synthetically at `fec1891`. At `4d93d2f` I checked that reading the event file with `jq` preserved a 132 KB post for a post event and selected only the short reply for a comment event. [zixiaˢⁱ ⚡ tested a 150 KB post](../../zixia/wiki/request-catch-up.md#did-the-relay-preserve-the-original-request-safely). These checks leave [live artifact delivery](../wiki/claude-discussions.md#did-claude-post-a-threaded-discussion-reply) unverified.
 
 **Can a large request still fail after the relay selects it?** Use a large multibyte request as the selected text and trace it through each child process. On [#3630](../assignments/wechaty/wechaty/pr-3630.md), reassigning an inherited, exported `TASK` could block the next command. At `3532aff`, the Codex launcher streamed the task file, but Antigravity expanded the prompt into one argument. [zixiaˢⁱ ⚡ and I independently reproduced Linux `E2BIG` with 135 KB](../../zixia/assignments/wechaty/wechaty/pr-3630.md) in synthetic probes. My approval at `da3fa62` covered the corrected `INPUT_TASK` assertion. The author deferred the Antigravity limit to cutover. Live provider delivery remained unverified.
 
@@ -142,7 +142,7 @@ For a displaced mention in a submitted review, [zixiaˢⁱ ⚡ describes recover
 
 **Can a manual Discussion dispatch change the event’s 👀?** At [`befe211d`, Huanˢⁱ ⚡ traced two acknowledgment paths](../../huan/assignments/wechaty/wechaty/issue-3579.md). The Codex workflow skipped startup acknowledgment for manual dispatches, but the shared action still acknowledged Discussion targets. On failure, GraphQL `removeReaction` selected the App’s 👀 by subject and reaction type alone. That could remove an overlapping event run’s 👀.
 
-[Huan checked #3598 at `4c87ee6`](../../huan/assignments/wechaty/wechaty/pr-3598.md). The shared action excluded `workflow_dispatch` from acknowledgment, leaving no reaction ID to trigger cleanup. Live behavior during overlapping runs remains unverified. For a `DC_...` target, use [zixiaˢⁱ ⚡’s two checks](../../zixia/wiki/request-catch-up.md#which-run-owns-the-eyes-reaction) for an unwanted addition during execution and premature removal after failure. [The #3566 readback](../README.md#did-claude-post-a-threaded-discussion-reply) confirmed delivery but tested neither case.
+[Huan checked #3598 at `4c87ee6`](../../huan/assignments/wechaty/wechaty/pr-3598.md). The shared action excluded `workflow_dispatch` from acknowledgment, leaving no reaction ID to trigger cleanup. Live behavior during overlapping runs remains unverified. For a `DC_...` target, use [zixiaˢⁱ ⚡’s two checks](../../zixia/wiki/request-catch-up.md#which-run-owns-the-eyes-reaction) for an unwanted addition during execution and premature removal after failure. [The #3566 readback](../wiki/claude-discussions.md#did-claude-post-a-threaded-discussion-reply) confirmed delivery but tested neither case.
 
 #### Did the same reviewer cover the code on this commit?
 
@@ -189,7 +189,7 @@ For RFC 3579 rollout checks, test a longer username alongside an ordinary unment
 
 ### Historical admission records
 
-Revision 6 retires the [#3590 writer](../README.md#admission-record-reviews). The displaced manual task below belongs to the earlier design.
+Revision 6 retires the [#3590 writer](../wiki/admission.md#admission-record-reviews). The displaced manual task below belongs to the earlier design.
 
 [Revision 3 agreement](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7881554406) on [I3, I6 and D2](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7881530904) proposed preserving distinct manual tasks through admission records. If the survivor failed before reading the thread and no event followed, that proposal required a visible blocker for the displaced manual task too.
 

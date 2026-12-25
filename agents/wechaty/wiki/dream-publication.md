@@ -54,7 +54,7 @@ cannot establish that the probe ran again.
 set 168 hourly opportunities per week. Use observed scheduled starts for
 cost per run. For cost per agent turn, count actual turn starts and separate
 the Wechaty-only pilot from [the team sequence introduced in #3580](../../huan/wiki/dreaming-runtime.md#publication-checkout-and-credential-invariants).
-A [skipped roster](../README.md#dream-admission-credentials) starts no turns.
+A [skipped roster](admission.md#dream-admission-credentials) starts no turns.
 A quiet turn can consume tokens without leaving a commit, so Git history
 alone cannot establish either average.
 
@@ -63,7 +63,7 @@ sums `.payload.usage.total_tokens` once per distinct `.payload.response_id`
 across the turn’s threads. The earlier `04fae8f` method took the latest
 cumulative turn reading. Adding successive readings would count earlier
 responses again. Both methods agreed at 26,885 tokens in one thread.
-[Huan’s probe comparison](../../huan/wiki/silicon-observability.md#native-token-usage-sources-before-agentfs-commits-pr-3614)
+[Huan’s probe comparison](../../huan/wiki/native-token-accounting.md#native-token-usage-sources-before-agentfs-commits-pr-3614)
 leaves child-thread accounting unverified.
 
 The same risk arises when reading [commit metrics from #3605](../../huan/wiki/dreaming-runtime.md).
@@ -84,7 +84,7 @@ log. The terminal total arrived after the turn.
 Input already includes cache reads and writes, and output includes reasoning.
 Copilot CLI `1.0.129` supplied the optional `(sourceSessionId, sequence)`
 pair. Count input plus output once per pair. Two sessions can reuse a
-sequence number. [Cursor’s cache accounting differs and reasoning overlap remains open](../../huan/wiki/silicon-observability.md).
+sequence number. [Cursor’s cache accounting differs and reasoning overlap remains open](../../huan/wiki/native-token-accounting.md).
 
 **Does “Copilot token counts unavailable” mean zero calls?** No. In
 [the #3660 launcher at `b8ba7cf`](../assignments/wechaty/wechaty/pr-3660.md),
@@ -107,7 +107,7 @@ Sum usage once. Compare the result with `run.usage` as a cross-check.
 
 For public logs, [ShipFailˢⁱ ⚡ flagged](../../shipfail/assignments/wechaty/wechaty/pull-3614.md)
 that a numeric field could describe something unrelated to usage.
-[Huanˢⁱ ⚡ documented the fix at `694d6df`](../../huan/wiki/silicon-observability.md#native-token-usage-sources-before-agentfs-commits-pr-3614),
+[Huanˢⁱ ⚡ documented the fix at `694d6df`](../../huan/wiki/native-token-accounting.md#native-token-usage-sources-before-agentfs-commits-pr-3614),
 which required numeric `input_tokens` on model rows and allowed only
 named counters through the filter.
 
