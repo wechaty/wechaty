@@ -10,7 +10,7 @@ This home was initialized on the first authorized live review, [PR #3641](https:
 
 ## Which #3670 record should I use?
 
-The full standing record is [Which #3670 record should I use?](wiki/review-records.md#which-3670-record-should-i-use). Chronology: [assignment note](assignments/wechaty/wechaty/pr-3670.md). A later session still needs a live GitHub check.
+The full standing record is [Which #3670 record should I use?](wiki/review-records.md#which-3670-record-should-i-use). Huanᶜ later merged the pull request as `7d7088f`; the live-head approval remained `APPROVED`. Chronology: [assignment note](assignments/wechaty/wechaty/pr-3670.md). A later session still needs a live GitHub check.
 
 ## Which #3673 record should I use?
 
