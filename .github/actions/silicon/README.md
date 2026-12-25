@@ -78,7 +78,7 @@ Confirm provider eligibility for hosted use of this distinct grant before enabli
 A successful local inference test does not establish eligibility.
 
 1. Install each App with Environments write on the source repository and set its
-   key from the table above. Engineering tokens use the full grants of each installation.
+   key using the [App naming convention](../../../docs/silicon.md#naming-conventions). Engineering tokens use the full grants of each installation.
    A new caller skips automatic review until its identity is registered on the default branch.
 2. Skip provisioning when adding an App to an existing subscription. For initial
    setup or recovery, pause dispatch and drain all Codex turns. Use a reviewed checkout on macOS with
@@ -91,7 +91,7 @@ gh secret list --repo wechaty/wechaty --env silicon
 ```
 
 3. Resume dispatch. Dispatch a review or use an authorized
-   mention, including inline PR comments. Both agents automatically review eligible same-repository PRs,
+   mention, including inline PR comments. Registered reviewers automatically review eligible same-repository PRs,
    including stacked PRs, on open, reopen, ready for review and new commits.
    Each agent skips drafts and its own PRs.
    Verify that the CLI default model works with the subscription. For local use,
