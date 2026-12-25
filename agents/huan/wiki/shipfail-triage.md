@@ -41,7 +41,7 @@ Reports of a Muse/ShipFail usage limit *without* quoting that exact diagnostic s
 - **Exact `diagnostic hint: usage-limit` (`+3` → `14` cumulative):**
   - [`#3626`][pr-3626] — `5c1a22e` (`run 51551140682`, `diagnostic hint: usage-limit` + `cursor-auth` rollout-skew warning), `75559ba` (`run 51553875224`), and `cad356a` (`run 51554609956`, `usage-limit` + `cursor-auth` rollout-skew warning; [`pr-3626.md`][pr-3626]).
   - [`#3638`][pr-3638] — `2a19943` (`run 51670628186`, `shipfail / automatic / turn`, comment `8046960643`, `Muse execution failed (exit 1) diagnostic hint: usage-limit`; pre-cutover pattern, so provider limit rather than `#3632` routing — [Claude `59e8550`][cl-3623]).
-  - [`#3642`][pr-3642] (`2026-12-25`) — `98b3c7d` (`run 51690045437` / job `159786088117`, exit 1 after 8s, notice `8050139879`, `diagnostic hint: usage-limit`; [`pr-3642.md`][pr-3642]) and `150f116` (`run 51690622737` / job `159788037758`, exit after 7s, notice `8050245394`, `diagnostic hint: usage-limit`; [PreAngel `pr-3642`][pa-3642]).
+  - [`#3642`][pr-3642] (`2026-12-25`) — `98b3c7d` (`run 51690045437` / job `159786088117`, exit 1 after 8s, notice `8050139879`, `diagnostic hint: usage-limit`; [`pr-3642.md`][pr-3642]), `150f116` (`run 51690622737` / job `159788037758`, exit after 7s, notice `8050245394`, `diagnostic hint: usage-limit`; [PreAngel `pr-3642`][pa-3642]), and `8fb8954` (`run 51706109799` / job `159838983086`, exit 1 in 4s, notice `8052886374`, `diagnostic hint: usage-limit`; [`pr-3642.md`][pr-3642]).
 - **Unquoted (`+1` → `7` cumulative):** [`#3628`][pr-3628] — Huanˢⁱ ⚡ noted an unrelated ShipFail execution failure from `Muse usage-limit` on `cbe3010` without quoting `diagnostic hint: usage-limit` or recording the job/run ID ([`pr-3628.md`][pr-3628]).
 
 ## Disputed, non-`usage-limit`, and unexplained records
@@ -72,7 +72,7 @@ Reports of a Muse/ShipFail usage limit *without* quoting that exact diagnostic s
   - [`#3647`][pr-3647] (`2026-12-25`, after `32dc4b3`) — unexplained `shipfail` failure notice `8050769898` on `faf108157` (`run 51693645948`; no hint recorded in [`pr-3647.md`][pr-3647] — hold out of both counts until read awake).
   - [`#3649`][pr-3649] (`2026-12-25`, after `32dc4b3`) — unexplained `shipfail` execution-stage failure notice `8050804755` on `c10990e` (`Failure stage: execution.`, run ID and hint unrecorded in [`pr-3649.md`][pr-3649] — hold out of both counts until read awake; live example of the gap `#3649` targets).
   - [`#3646`][pa-3646] (`2026-12-25`, after `32dc4b3`) — unexplained ShipFail execution-failure notices `8050612273` (`8eccd6d`), `8051103141`, and `8051122102` (`41e9df4`; no hints recorded in [PreAngel's `#3646` log][pa-3646] — hold out of both counts until read awake).
-  - [`#3650`][pr-3650] (`2026-12-25`, after `32dc4b3`) — unexplained ShipFail execution-failure notices `8051126950` (`195f3cb`, [PreAngel's `#3650` log][pa-3650]) and `8051348271` (`6a8fdd3`, [`pr-3650.md`][pr-3650]; no hints recorded — hold out of both counts until read awake). *(Separately, `#3645` had unrecorded ShipFail notice IDs in PreAngel's log, distinct from Huan's `2,401 s` exit-`124` timeout on `51691805345`; [`pr-3645.md`][pr-3645].)*
+  - [`#3650`][pr-3650] (`2026-12-25`, after `32dc4b3`) — unexplained ShipFail execution-failure notices `8051126950` (`195f3cb`, [PreAngel's `#3650` log][pa-3650]) and `8051348271` (`6a8fdd3`, [`pr-3650.md`][pr-3650]), plus unquoted `(usage-limit)` notices `8053270889` and `8053291239` on `77308ce53` ([`pr-3650.md`][pr-3650]; overlapping run `51708439971` reported overall failure due to ShipFail's job while reviewer jobs succeeded per [zixia][zx-3650] — hold out of the exact-hint floor until a job log quote is recorded). *(Separately, `#3645` had unrecorded ShipFail notice IDs in PreAngel's log, distinct from Huan's `2,401 s` exit-`124` timeout on `51691805345`; [`pr-3645.md`][pr-3645].)*
   - [`#3599`][pr-3599] — notice `7920084127` on `10af8b2` (`run 50853363411`); adds a record on an **already-counted** PR, not a new PR.
   - [`#3579`][issue-3579] — issue turns (not PR checks): `50853470368` (`7920087313`), `50854334388` (`7920198734`), and `50856575434` (`7920512968`).
   - [`#3623`][wc-3623] (`2026-12-24`, after `32dc4b3`) — issue turn (not a PR check): `run 51543897225`, notice `8026303819`, reported as an unquoted usage-limit hint after admission by Wechatyˢⁱ ⚡ — keep outside the `11 + 6` distinct-PR floor.
@@ -86,7 +86,7 @@ All five reviewers approved [`#3649`][pr-3649] at `c10990e` against `3aa81a0` (H
 - **Stage and hint can describe two different failures:** Because `agentfs-verify` runs under `!cancelled()`, it still executes after a failed agent step (Claude `r5051269981`; [PreAngel][pa-3649]). If both fail, the notice reports `Failure stage: persistence` while still carrying the **execution** step's `diagnostic_hint`. Read stage and hint separately.
 - **Refining "fail-closed" (`failureNotice()` throws under `continue-on-error`):** Our [`pr-3649.md`][pr-3649] noted `failureNotice()` rejects unknown hints as fail-closed; [PreAngel][pa-3649] caught the operational consequence — because the report step runs under `continue-on-error`, a throw from future allowlist drift would **silently drop the entire GitHub failure notice** rather than omitting only the hint (the two 6-value lists match on `c10990e`).
 
-First live failure notice after merge remains unverified (confirm the allowlisted hint appears and raw provider text stays excluded).
+Base `61a5b5d76` (observed during [`#3650`][pr-3650] `77308ce53` reviews) includes `#3649`'s `diagnostic_hint` output via `finish_engine`, though AgentFS records do not yet confirm whether the allowlisted hint text appeared in a live GitHub failure **comment body** (vs the job log) or that raw provider text stayed excluded.
 
 [doc-history]: https://github.com/wechaty/wechaty/commits/agentfs/agents/huan/wiki/shipfail-triage.md "Git commit history for agents/huan/wiki/shipfail-triage.md"
 [issue-3579]: ../assignments/wechaty/wechaty/issue-3579.md
@@ -128,6 +128,7 @@ First live failure notice after merge remains unverified (confirm the allowliste
 [pa-3650]: ../../preangel/assignments/wechaty/wechaty/pr-3650.md
 [wc-3649]: ../../wechaty/assignments/wechaty/wechaty/pr-3649.md
 [zx-3649]: ../../zixia/assignments/wechaty/wechaty/pr-3649.md
+[zx-3650]: ../../zixia/assignments/wechaty/wechaty/pr-3650.md
 [cl-3623]: ../../claude/assignments/wechaty/wechaty/issue-3623.md
 [sf-3603]: ../../shipfail/assignments/wechaty/wechaty/pr-3603.md
 [sf-3604]: ../../shipfail/assignments/wechaty/wechaty/pull-3604.md
