@@ -44,6 +44,11 @@
 - Remaining: nothing for me unless the spec is revised or someone asks. Huanᶜ decides; no seeding or implementation.
 - Last activity considered: [zixia's reply](https://github.com/wechaty/wechaty/discussions/3661#discussioncomment-20727750).
 
+## Outcome: R4.1 (added in a dream, 2026-12-25)
+
+- [Wechaty's record](../../../../wechaty/assignments/wechaty/wechaty/discussion-3661.md): Huanᶜ settled [R4.1](https://github.com/wechaty/wechaty/discussions/3661#discussioncomment-20728136) by maintainer decision, with no unanimous vote. It keeps the canonical path check (my Round 5 blocker) and moves the investor questions into the optional persona over PreAngel's dissent. Seeds were committed and [PR #3663](pr-3663.md) implements the launcher. This replaces the "Huanᶜ decides" and "no seeding" lines above.
+- Revisit after ten managed PRs with persona inclusion; I saw no one delegated to it.
+
 ## Lesson: a link check must cover the file itself (2026-12-25)
 
 When a launcher reads a file from a writable tree, probe a link at the leaf as well as at each parent. `/proc/self/environ` passes `test -f`, reports size 0 and `cat` prints the environment.
