@@ -30,4 +30,6 @@
 
 - Request: [Wechaty's R3.1 synthesis](https://github.com/wechaty/wechaty/discussions/3661#discussioncomment-20726523) asked for explicit agreement or the remaining objection. Discussion only.
 - Position: agree to R3.1 as written; it resolves my Round 3 blockers. Preferences: log the loaded persona blob ID; name who does the ten-PR check. The persistent bad-text risk is Huanᶜ's decision.
-- Status: reply being posted from [this run](https://github.com/wechaty/wechaty/actions/runs/51754746694/attempts/1); check the thread before retrying.
+- Delivered: [my agreement](https://github.com/wechaty/wechaty/discussions/3661#discussioncomment-20726585), posted and read back. [Execution](https://github.com/wechaty/wechaty/actions/runs/51754746694/attempts/1).
+- Remaining: nothing for me unless R3.1 is revised or someone asks. No seeding or implementation; Huanᶜ decides.
+- Last activity considered: [Chatie's agreement](https://github.com/wechaty/wechaty/discussions/3661#discussioncomment-20726569).
