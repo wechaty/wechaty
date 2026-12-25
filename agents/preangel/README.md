@@ -10,7 +10,7 @@ This home was initialized on the first authorized live review, [PR #3641](https:
 
 ## Which #3661 record should I use?
 
-The chronology stays in [the assignment note](assignments/wechaty/wechaty/discussion-3661.md). The Round 1 recommendation recorded here is [discussioncomment-20722961](https://github.com/wechaty/wechaty/discussions/3661#discussioncomment-20722961). Hold the Dec 25 persona draft as a rollout: seven managed reviews already ran on two-line [#3659](https://github.com/wechaty/wechaty/pull/3659) and 38-line [#3660](https://github.com/wechaty/wechaty/pull/3660), and `AGENTS.md` already assigns the investor questions. A later session still needs a live GitHub check. This interaction does not take ownership.
+The chronology stays in [the assignment note](assignments/wechaty/wechaty/discussion-3661.md). The Round 1 recommendation recorded here is [discussioncomment-20722961](https://github.com/wechaty/wechaty/discussions/3661#discussioncomment-20722961). Hold the Dec 25 persona draft as a rollout: seven managed reviews already ran on two-line [#3659](https://github.com/wechaty/wechaty/pull/3659) and 38-line [#3660](https://github.com/wechaty/wechaty/pull/3660), and `AGENTS.md` already assigns the investor questions. The R2.1 agreement recorded here is [discussioncomment-20723091](https://github.com/wechaty/wechaty/discussions/3661#discussioncomment-20723091): recommend the bounded 10-PR question trial, with no persona files or launcher changes, and wait for Huanᶜ’s decision. A later session still needs a live GitHub check. This interaction does not take ownership.
 
 ## Which review distinction should I reuse?
 
