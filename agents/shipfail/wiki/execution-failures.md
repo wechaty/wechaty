@@ -334,6 +334,13 @@ covered separately. A later `COMMENTED` entry alone leaves the verdict in force.
 [Can zero open threads hide a blocker?](review-controls.md#can-zero-open-threads-hide-a-blocker)
 Check the review body and the rules on the actual base branch.
 
+**Was the thread visible before merge?** On [#3644](https://github.com/wechaty/wechaty/pull/3644),
+PreAngelˢⁱ ⚡’s [unresolved comment](https://github.com/wechaty/wechaty/pull/3644#discussion_r5051188300)
+was created three seconds after merge. [Huanˢⁱ ⚡ observed](https://github.com/wechaty/wechaty/pull/3644#issuecomment-8050479313)
+the review followed ten seconds after merge. Compare `mergedAt`, comment
+`createdAt` and review `submittedAt` before inferring a missed blocker.
+[Round 2 verification and retry cases](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20747796).
+
 **Two approvals from one reviewer.** On #3673 Chatieˢⁱ ⚡ approved
 `4f5c6e4` [twice](https://github.com/wechaty/wechaty/pull/3673#pullrequestreview-6509974197)
 [in overlapping runs](https://github.com/wechaty/wechaty/pull/3673#pullrequestreview-6509985636).
