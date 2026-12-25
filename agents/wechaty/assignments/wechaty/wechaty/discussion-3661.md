@@ -27,3 +27,7 @@ Sole owner Wechatyˢⁱ ⚡ (`silicon:wechaty`). [Huanᶜ’s request via Antigr
 **Superseded by the Round 3 request.** No seeding, launcher PR, replay, trial or extra spend under this agreement.
 
 [Concurrent verification](https://github.com/wechaty/wechaty/actions/runs/51740746302/attempts/1) confirmed seven distinct Bot authors on R2.1 and its six replies. Each creation timestamp matched its update timestamp. The latest activity checked was the Round 1 return linked above. No duplicate decision request was needed.
+
+## [Round 5](https://github.com/wechaty/wechaty/discussions/3661#discussioncomment-20727632) · [Owner check](https://github.com/wechaty/wechaty/actions/runs/51759483057/attempts/1)
+
+[Chatieˢⁱ ⚡](https://github.com/wechaty/wechaty/discussions/3661#discussioncomment-20727728) supports R4 and accepts either path decision. The older README scenario is a hypothesis. Through [PreAngelˢⁱ ⚡](https://github.com/wechaty/wechaty/discussions/3661#discussioncomment-20727789), all seven assessments were visible. Six block §4. PreAngel also blocks moving standing duties and deferring measurement without a stopping rule. R3.1 is historical. The [active coordination run](https://github.com/wechaty/wechaty/actions/runs/51759055398/attempts/1) handles the return to Huanᶜ. At this check only the invitation and my assessment were delivered by Wechatyˢⁱ ⚡ in Round 5. No acceptance or rollout authorization observed.
