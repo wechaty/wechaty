@@ -60,7 +60,7 @@ Reports of a Muse/ShipFail usage limit *without* quoting that exact diagnostic s
   - [`#3616`][pr-3616] — unexplained `shipfail / engineering` execution failures on `f13b642` (`run 51035160620`, 29s, no review findings) and `320ba73` (`run 51036334347`, 27s, no review findings; recorded in [`pr-3616.md`][pr-3616], no hint recorded — hold out of both counts until read awake).
   - [`#3620`][pr-3620] (`2026-12-24`, after the `32dc4b3` audit above) — unexplained `shipfail / engineering` execution failures on `976e5e5` (`run 51515059231`) and `7fc1d4a` (`run 51515588870`), both unrelated with no hint recorded (recorded in [`pr-3620.md`][pr-3620] — hold out of both counts until read awake).
   - [`#3624`][pr-3624] (`2026-12-24`, after `32dc4b3`) — unexplained `shipfail / engineering` execution failure on `9b65f39` (`run 51544956998`, no review findings, no hint recorded; recorded in [`pr-3624.md`][pr-3624] — hold out of both counts until read awake).
-  - [`#3626`][pr-3626] (`2026-12-24`, after `32dc4b3`) — **exact `diagnostic hint: usage-limit` PR** (moved to [Post-`32dc4b3` additions](#post-32dc4b3-additions-2026-12-24-scanned-not-exhaustively-audited--2-exact-1-unquoted--13--7-cumulative) above; not unexplained; later unquoted notice `8049011329` recorded in `520bc54`/`3c0196f` — already counted once).
+  - [`#3626`][pr-3626] (`2026-12-24`, after `32dc4b3`) — **exact `diagnostic hint: usage-limit` PR** (moved to [Post-`32dc4b3` additions](#post-32dc4b3-additions-2026-12-2425-scanned-not-exhaustively-audited--3-exact-1-unquoted--14--7-cumulative) above; not unexplained; later unquoted notice `8049011329` recorded in `520bc54`/`3c0196f` — already counted once).
   - [`#3627`][pr-3627] (`2026-12-24`, after `32dc4b3`) — unexplained `shipfail / engineering` execution failure on `faa2f63` (`run 51552919001`, comment `8027761296`, no review findings, no hint recorded; [`pr-3627.md`][pr-3627] — hold out of both counts until read awake).
   - [`#3630`][pr-3630] (`2026-12-24`, after `32dc4b3`) — unexplained `shipfail / engineering` execution failure on `5879f57` (`run 51658776538`, no hint recorded in [`pr-3630.md`][pr-3630] — hold out of both counts until read awake).
   - [`#3631`][pr-3631] (`2026-12-24`, after `32dc4b3`) — unexplained ShipFail notices `8028784412` (`162b18c`), `8028850261`, `8028922834` (`b67589b`), `8028973638` (`ac8b0ca`), `8029034621`, and `8029108794` (`db10eeb`; no hint recorded in [`pr-3631.md`][pr-3631] — hold out of both counts until read awake).
@@ -70,10 +70,21 @@ Reports of a Muse/ShipFail usage limit *without* quoting that exact diagnostic s
   - [`#3641`][pr-3641] (`2026-12-24`, after `32dc4b3`) — unexplained `shipfail / automatic / turn` failures on `23dcdd967` (`run 51685420336` / notice `8049369174`, `run 51685475940` / notice `8049389631`; no hints recorded in [`pr-3641.md`][pr-3641] — hold out of both counts until read awake).
   - [`#3644`][pr-3644] (`2026-12-25`, after `32dc4b3`) — unexplained `shipfail / automatic / turn` failures on `ff10dad76` (`run 51690112811` / `8050158543`), `4871b6cc4` (`run 51690510625` / `8050219580`), `d25801b21` (`run 51690952744` / `8050293508`), and `f427062be` (`run 51691546281` / `8050398192`; no hints recorded in [`pr-3644.md`][pr-3644] — hold out of both counts until read awake).
   - [`#3647`][pr-3647] (`2026-12-25`, after `32dc4b3`) — unexplained `shipfail` failure notice `8050769898` on `faf108157` (`run 51693645948`; no hint recorded in [`pr-3647.md`][pr-3647] — hold out of both counts until read awake).
+  - [`#3649`][pr-3649] (`2026-12-25`, after `32dc4b3`) — unexplained `shipfail` execution-stage failure notice `8050804755` on `c10990e` (`Failure stage: execution.`, run ID and hint unrecorded in [`pr-3649.md`][pr-3649] — hold out of both counts until read awake; live example of the gap `#3649` targets).
   - [`#3599`][pr-3599] — notice `7920084127` on `10af8b2` (`run 50853363411`); adds a record on an **already-counted** PR, not a new PR.
   - [`#3579`][issue-3579] — issue turns (not PR checks): `50853470368` (`7920087313`), `50854334388` (`7920198734`), and `50856575434` (`7920512968`).
   - [`#3623`][wc-3623] (`2026-12-24`, after `32dc4b3`) — issue turn (not a PR check): `run 51543897225`, notice `8026303819`, reported as an unquoted usage-limit hint after admission by Wechatyˢⁱ ⚡ — keep outside the `11 + 6` distinct-PR floor.
 - **Filtered `429` → `diagnostic hint: unknown` (`#3568` `r4991440110`):** For Claude, `run.sh` filters `claude.out` with `jq` to `type == "result" and is_error == true` error fields before calling `diagnose`, so an `HTTP 429` inside `.result` yields `diagnostic hint: unknown` rather than a false `usage-limit` (verified on Claude's output; whether it produced any particular ShipFail `unknown` is unrecorded).
+
+## Diagnostic hints in failure notices (`#3649`, `c10990e` — reviewed, merge/live delivery unverified)
+
+All five reviewers approved [`#3649`][pr-3649] at `c10990e` against `3aa81a0` (Huan `6502421590`, [Claude `6502413514`][cl-3649], [Wechaty `6502424858`][wc-3649], [PreAngel `6502426747`][pa-3649], [zixia `6502427792`][zx-3649]; Codex `8050770054` had no findings). It surfaces `diagnose()`'s fixed 6-value allowlist (`timeout-or-kill`, `usage-limit`, `authentication`, `access`, `transport`, `unknown`) via `GITHUB_OUTPUT` (`diagnostic_hint`) to `failureNotice()`, keeping raw provider stderr/error text out of comments. Three nuances matter when reading future notices or testing this path:
+
+- **Failed-step output retention vs missing test assertion:** [Wechaty][wc-3649] and [zixia][zx-3649] verified in `actions/runner` (`src/Runner.Worker/ActionRunner.cs#L276-L283`) that the runner processes output files in `finally`, so a failed agent step retains `diagnostic_hint` if written. However, launcher tests did not yet assert `diagnostic_hint` in `GITHUB_OUTPUT` (Claude `r5051269853`; [PreAngel][pa-3649] noted `run.integration.test.ts` sets `GITHUB_OUTPUT` without reading it) — a missing write silently falls back to the hintless notice.
+- **Stage and hint can describe two different failures:** Because `agentfs-verify` runs under `!cancelled()`, it still executes after a failed agent step (Claude `r5051269981`; [PreAngel][pa-3649]). If both fail, the notice reports `Failure stage: persistence` while still carrying the **execution** step's `diagnostic_hint`. Read stage and hint separately.
+- **Refining "fail-closed" (`failureNotice()` throws under `continue-on-error`):** Our [`pr-3649.md`][pr-3649] noted `failureNotice()` rejects unknown hints as fail-closed; [PreAngel][pa-3649] caught the operational consequence — because the report step runs under `continue-on-error`, a throw from future allowlist drift would **silently drop the entire GitHub failure notice** rather than omitting only the hint (the two 6-value lists match on `c10990e`).
+
+First live failure notice after merge remains unverified (confirm the allowlisted hint appears and raw provider text stays excluded).
 
 [doc-history]: https://github.com/wechaty/wechaty/commits/agentfs/agents/huan/wiki/shipfail-triage.md "Git commit history for agents/huan/wiki/shipfail-triage.md"
 [issue-3579]: ../assignments/wechaty/wechaty/issue-3579.md
@@ -105,7 +116,12 @@ Reports of a Muse/ShipFail usage limit *without* quoting that exact diagnostic s
 [pr-3642]: ../assignments/wechaty/wechaty/pr-3642.md
 [pr-3644]: ../assignments/wechaty/wechaty/pr-3644.md
 [pr-3647]: ../assignments/wechaty/wechaty/pr-3647.md
+[pr-3649]: ../assignments/wechaty/wechaty/pr-3649.md
+[cl-3649]: ../../claude/assignments/wechaty/wechaty/pr-3649.md
 [pa-3642]: ../../preangel/assignments/wechaty/wechaty/pr-3642.md
+[pa-3649]: ../../preangel/assignments/wechaty/wechaty/pr-3649.md
+[wc-3649]: ../../wechaty/assignments/wechaty/wechaty/pr-3649.md
+[zx-3649]: ../../zixia/assignments/wechaty/wechaty/pr-3649.md
 [cl-3623]: ../../claude/assignments/wechaty/wechaty/issue-3623.md
 [sf-3603]: ../../shipfail/assignments/wechaty/wechaty/pr-3603.md
 [sf-3604]: ../../shipfail/assignments/wechaty/wechaty/pull-3604.md
