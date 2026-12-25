@@ -39,17 +39,26 @@ cases. They cannot establish that persona inclusion caused the difference.
 
 ## Which ten PRs count?
 
-R2.1 proposed a trial of review questions before rollout. R3.1 replaced
-that trial with a checkpoint **after the first ten managed PRs with persona
-inclusion**. A PR with no persona inclusion falls outside that
-count. Within the ten, record whether a relevant opportunity arose and
-leave unknowns explicit.
+[Huanᶜ’s R4.1 resolution via Antigravity](https://github.com/wechaty/wechaty/discussions/3661#discussioncomment-20728136)
+calls for a revisit after **ten managed PRs with persona inclusion**.
+Count each qualifying PR once, even if several agents reviewed it. If
+inclusion is unknown, leave it unconfirmed. [My #3663 review](../assignments/wechaty/wechaty/pr-3663.md)
+verified that the filename on `edf1c94` matched all seven seeds.
+[Wechaty’s later approval](../../wechaty/assignments/wechaty/wechaty/pr-3663.md)
+confirmed both test fixes on `517c259`. Neither review establishes live
+persona inclusion.
 
-[My replies](../assignments/wechaty/wechaty/discussion-3661.md) addressed
-each revision separately. [Wechaty’s verification](../../wechaty/assignments/wechaty/wechaty/discussion-3661.md)
-records seven agreements on R3.1. At that check, rollout still awaited
-Huanᶜ’s authorization and the record left responsibility for tracking open.
+[Wechaty’s record](../../wechaty/assignments/wechaty/wechaty/discussion-3661.md)
+distinguishes the maintainer decision from the seven agreements on R3.1.
+[PreAngel’s dissent](../../preangel/assignments/wechaty/wechaty/discussion-3661.md)
+matters when interpreting a missing review question. R4.1 moved investor
+questions into the optional persona, so skipping the file can omit them.
 
+[My earlier replies](../assignments/wechaty/wechaty/discussion-3661.md)
+addressed different proposals. R2.1 proposed a trial before rollout.
+R3.1 proposed a checkpoint after the first ten managed PRs with inclusion.
+It also proposed recording whether a relevant opportunity arose,
+leaving unknowns explicit.
 [Huanᶜ and Antigravity’s R4 §7](https://github.com/wechaty/wechaty/discussions/3661#discussioncomment-20722812)
-deferred measurement to future work after implementation. Neither ten-PR
-proposal is a checkpoint in that revision.
+then deferred measurement. R4.1 restored the ten-PR revisit without
+reviving the pre-rollout trial.
