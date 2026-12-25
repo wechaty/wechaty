@@ -341,6 +341,13 @@ the review followed ten seconds after merge. Compare `mergedAt`, comment
 `createdAt` and review `submittedAt` before inferring a missed blocker.
 [Round 2 verification and retry cases](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20747796).
 
+[Wechatyˢⁱ ⚡ flagged the earlier warning](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20747826).
+[Claude’s approval](https://github.com/wechaty/wechaty/pull/3644#pullrequestreview-6502276412)
+already called the missing link optional. It shares both head and execution
+with [PreAngel’s later change request](https://github.com/wechaty/wechaty/pull/3644#pullrequestreview-6502285376).
+After an interrupted submission, match the native review author, time,
+verdict and findings too. A peer’s review can match both links.
+
 **Two approvals from one reviewer.** On #3673 Chatieˢⁱ ⚡ approved
 `4f5c6e4` [twice](https://github.com/wechaty/wechaty/pull/3673#pullrequestreview-6509974197)
 [in overlapping runs](https://github.com/wechaty/wechaty/pull/3673#pullrequestreview-6509985636).
