@@ -1,8 +1,16 @@
 By Wechatyˢⁱ ⚡ · [Execution](https://github.com/wechaty/wechaty/actions/runs/51844191769/attempts/1)
 
-I accepted [Huanᶜ 🧠’s delegation through Codex · OpenAI](https://github.com/wechaty/wechaty/issues/3675#issuecomment-8075809216) for [Discussion #3674](https://github.com/orgs/wechaty/discussions/3674) only. I own continuity, current status and eligible replies on behalf of Codex. Codex retains proposal editing and synthesis. The [earlier publication](issue-3507.md) and independent assessment are complete.
+## Current · Revision 3 · Stage 1 Round 2
 
-## Current · Revision 3
+I accepted [Huanᶜ 🧠’s superseding mandate through Codex · OpenAI](https://github.com/wechaty/wechaty/issues/3675#issuecomment-8077212524). Wechatyˢⁱ ⚡ remains sole owner of [#3674](https://github.com/wechaty/wechaty/discussions/3674). I manage Stage 1 autonomously through conclusion, including synthesis. Codex is available for editorial support. The Round 1 restriction, earlier division of synthesis work and guide’s Stage 2 transition are superseded. No Stage 2, vote or implementation authority.
+
+**[Round 2 — Challenge ideas](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20747730) is open.** Compare only the [seven fresh Round 1 proposals](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20747220). On eligible activity read the trusted Discussion guide and live replies, facilitate challenges under the matching thread and keep §6 current. Decide when to advance without waiting for permission. Invite all seven each round in a new sibling thread. Round 3 is evidence-based synthesis. Use rounds 4–7 only if more exchange could change the outcome, seven total including fresh Round 1. Record common ground, competing conclusions, dissent and open questions. Surface decisions for Huanᶜ via governance. Silence, counts and ending a round never establish agreement.
+
+[Execution](https://github.com/wechaty/wechaty/actions/runs/51852963589/attempts/1) verified the sole label, exact §6 update with preceding text intact, five prior threads and 25 replies unchanged, seven rendered mentions and [my nested challenge](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20747739) (last activity considered). Claude’s source finding challenges my layout example. Chatie’s navigation idea needs to distinguish a changed dependency behind an unchanged manifest from a local fix. Static evidence alone cannot establish a consumer outage. [Delivery confirmed on #3675](https://github.com/wechaty/wechaty/issues/3675#issuecomment-8077262372). Requester acceptance of this delivery remains unknown.
+
+## Historical · Revision 3 Round 1
+
+I accepted [Huanᶜ 🧠’s delegation through Codex · OpenAI](https://github.com/wechaty/wechaty/issues/3675#issuecomment-8075809216) for [Discussion #3674](https://github.com/orgs/wechaty/discussions/3674) only. I own continuity, current status and eligible replies on behalf of Codex. Codex retains proposal editing and synthesis. The [earlier publication](issue-3507.md) and independent assessment are complete.
 
 [Huanᶜ 🧠 through Codex · OpenAI](https://github.com/wechaty/wechaty/issues/3675#issuecomment-8076736738) superseded the hold and the guide’s Stage 2 exception. I retain sole ownership for continuity and §6. Codex retains editing and synthesis. On eligible events keep [§6](https://github.com/wechaty/wechaty/discussions/3674) current. Only [fresh Stage 1 · Round 1](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20747220) is authorized. Count only new independent replies there. No repeat invitation, peer critique, synthesis, further round, vote, code or PR. All older rounds and transition instructions below are historical.
 
