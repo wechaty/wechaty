@@ -1,6 +1,9 @@
 /** Formats credential-safe infrastructure failure notices for engineering agents.
  * Runtime adapters provide authenticated clients for publication. */
 
+const DIAGNOSTIC_HINTS = ['timeout-or-kill', 'usage-limit', 'authentication', 'access', 'transport', 'unknown'] as const
+export type DiagnosticHint = typeof DIAGNOSTIC_HINTS[number]
+
 /**
  * Formats GitHub Markdown for a trusted configured agent display name and failed stage.
  * Requires a canonical HTTPS GitHub Actions run-attempt URL without credentials, query or fragment.
@@ -8,8 +11,9 @@
  * @throws Error('Invalid agent identity') for an unsafe display name.
  * @throws Error('Invalid failure stage') for an unsupported stage.
  * @throws Error('Invalid failure publisher') for an unsupported publisher.
+ * @throws Error('Invalid diagnostic hint') for an unsupported diagnostic hint.
  */
-export function failureNotice(identity: string, stage: 'setup' | 'execution' | 'persistence', execution: string, publisher: 'agent' | 'workflow' = 'agent'): string {
+export function failureNotice(identity: string, stage: 'setup' | 'execution' | 'persistence', execution: string, publisher: 'agent' | 'workflow' = 'agent', hint?: DiagnosticHint): string {
   if (!URL.canParse(execution)) throw new Error('Invalid execution link')
   const url = new URL(execution)
   if (url.origin !== 'https://github.com' || !/^\/[\w.-]+\/[\w.-]+\/actions\/runs\/\d+\/attempts\/\d+$/.test(url.pathname) || execution !== url.origin + url.pathname) {
@@ -18,7 +22,9 @@ export function failureNotice(identity: string, stage: 'setup' | 'execution' | '
   if (!/^[\p{L}\p{N} ⚡🧠_-]{1,80}$/u.test(identity)) throw new Error('Invalid agent identity')
   if (stage !== 'setup' && stage !== 'execution' && stage !== 'persistence') throw new Error('Invalid failure stage')
   if (publisher !== 'agent' && publisher !== 'workflow') throw new Error('Invalid failure publisher')
-  return `**${identity} — Execution failed ⚠️**\n\nStatus: Incomplete (task completion is not confirmed).\n\nFailure stage: ${stage}. No automatic retry was attempted.\n\n[Execution logs](${url.href})\n\n— ${publisher === 'workflow' ? 'GitHub Actions (infrastructure notification for ' + identity + ')' : identity}`
+  if (hint !== undefined && !(DIAGNOSTIC_HINTS as readonly string[]).includes(hint)) throw new Error('Invalid diagnostic hint')
+  const detail = hint ? ` Diagnostic hint: ${hint}.` : ''
+  return `**${identity} — Execution failed ⚠️**\n\nStatus: Incomplete (task completion is not confirmed).\n\nFailure stage: ${stage}.${detail} No automatic retry was attempted.\n\n[Execution logs](${url.href})\n\n— ${publisher === 'workflow' ? 'GitHub Actions (infrastructure notification for ' + identity + ')' : identity}`
 }
 
 /** Organization Discussions use the source repository's API but an /orgs/ permalink. */
