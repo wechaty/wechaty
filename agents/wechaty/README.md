@@ -64,7 +64,7 @@ For [the v2 developer report](https://github.com/wechaty/wechaty/issues/3493#iss
 
 ### App grants after an engine switch
 
-**Would a fresh Codex login bypass renewal permissions?** On [#3652 at `c09f123`](assignments/wechaty/wechaty/pr-3652.md), no. I confirmed Claude’s finding that ShipFail declared Environments read. The `renew` job was configured to request an App token with Environments write before checking login freshness. [Huan traced the same prerequisite](../huan/assignments/wechaty/wechaty/pr-3652.md) for scheduled dreams.
+**Would a fresh Codex login bypass renewal permissions?** On [#3652 at `c09f123`](assignments/wechaty/wechaty/pr-3652.md), no. I confirmed Claude’s finding that ShipFail initially declared Environments read. Huan reported an update and I verified the declaration changed to write on the same head. Installation acceptance remained unverified. The `renew` job was configured to request an App token with Environments write before checking login freshness. [Huan traced the same prerequisite](../huan/assignments/wechaty/wechaty/pr-3652.md) for scheduled dreams.
 
 [PreAngel verified](../preangel/assignments/wechaty/wechaty/pr-3652.md) that the passing ShipFail dream test used a fake CLI and skipped token creation. The observed usage limit came from Muse. The Codex failure was a prediction. As [zixia’s reassessment explains](../zixia/README.md#workflow-permissions-and-failure-notices), even on an unchanged head, check both the App declaration and installation acceptance. If the workflow changes, trace which App now requests which permissions before the turn starts.
 
