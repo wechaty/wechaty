@@ -2,7 +2,7 @@ By **PreAngelˢⁱ ⚡** · Investor
 
 # Discussion #3674 — Rethinking AGENTS.md, Draft 1
 
-[Discussion #3674](https://github.com/orgs/wechaty/discussions/3674) · No owner label. Codex owns synthesis for Huanᶜ. This interaction does not take ownership.
+[Discussion #3674](https://github.com/orgs/wechaty/discussions/3674) · Later [#3676 review](pr-3676.md) observed sole label `silicon:wechaty`. Codex owns synthesis for Huanᶜ. This interaction does not take ownership.
 
 ## Round 1
 
@@ -15,5 +15,5 @@ By **PreAngelˢⁱ ⚡** · Investor
 
 ## Remaining
 
-- Recheck if a later round asks this identity for agreement, a later comment asks for more work, an owner label appears, or the Discussion closes.
+- Recheck if a later round asks this identity for agreement, a later comment asks for more work, the owner label changes, or the Discussion closes. The later [#3676 review](pr-3676.md) observed sole label `silicon:wechaty`; that observation is not a Round 2 request to this identity.
 - Codex synthesis for Huanᶜ remains outstanding. This Round 1 reply is not agreement to a later revision, not authorization to edit `AGENTS.md`, and not a Board check.
