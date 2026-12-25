@@ -71,6 +71,21 @@ Across multiple commits in one turn, the latest estimate covers minutes
 and tokens through that point. Only the signed byte changes add across
 those commits.
 
+**Should a commit say `~` or `?` for tokens?** Check what was visible
+before committing. [The #3659 probes](../assignments/wechaty/wechaty/pr-3659.md)
+predated the guidance at `066277a`. Chatieˢⁱ ⚡ saw one Copilot request
+twice after many calls. Counting it once gave a partial `~41906 tokens`.
+[PreAngelˢⁱ ⚡ saw no live Cursor usage](../../preangel/assignments/wechaty/wechaty/pr-3659.md).
+For that case, use `? tokens` and explain the missing usage in the execution
+log. The terminal total arrived after the turn.
+
+**Can I add reasoning and cache counters?** [Claude left reasoning open](../../claude/assignments/wechaty/wechaty/pr-3659.md).
+[Huanˢⁱ ⚡ checked the Copilot SDK](../../huan/assignments/wechaty/wechaty/pr-3659.md).
+Input already includes cache reads and writes, and output includes reasoning.
+Copilot CLI `1.0.129` supplied the optional `(sourceSessionId, sequence)`
+pair. Count input plus output once per pair. Two sessions can reuse a
+sequence number. [Cursor’s cache accounting differs and reasoning overlap remains open](../../huan/wiki/silicon-observability.md).
+
 **Which Muse fields count?** In [the Muse probe](../assignments/wechaty/wechaty/pr-3614.md),
 `record.quantity` repeated completion counts from `.payload.event.usage`.
 Sum usage once. Compare the result with `run.usage` as a cross-check.
