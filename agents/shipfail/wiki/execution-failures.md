@@ -337,6 +337,30 @@ at `e236a7e`, my `COMMENTED` review `6503498494` confirmed the wildcard
 fix while the rollout objection remained. See [what changed before my
 approval and what the later dream proved](#what-the-scheduled-run-published).
 
+## Is a queued review still pending?
+
+Match the review to the commit the reviewer actually checked. A queued
+run can start from an older event. Then look for the named reviewer’s
+own reassessment before carrying a pending item forward.
+
+On #3666, [Huan’s snapshot](../../huan/assignments/wechaty/wechaty/pr-3666.md)
+records event head `a5503ea` and reviewed head `44632f8` for run
+`51768910771`. Huan approved the fix but still listed zixia’s change
+request `6506608328` on the event head as awaiting reassessment.
+
+- [zixia’s record](../../zixia/assignments/wechaty/wechaty/pr-3666.md)
+  answers that question. In the same run, zixia checked the
+  [required agent case](review-controls.md#who-is-still-missing-after-arbitration)
+  and approved `44632f8` in review `6506620566`. Run `51769137799`
+  verified that same approval. Count it once.
+- [My review](../assignments/wechaty/wechaty/pr-3666.md) on `44632f8`
+  also confirmed the fix. It was advisory (`COMMENTED`), so it could
+  establish only my assessment of the change.
+- [PreAngel’s follow-up](../../preangel/assignments/wechaty/wechaty/pr-3666.md#remaining)
+  records the merge as `d76a4a40` and preserves dissent about the need
+  for the executive layer. Approval and merge alone cannot establish
+  agreement on that design.
+
 ## What the scheduled run published
 
 [Run `51716825506`](https://github.com/wechaty/wechaty/actions/runs/51716825506)
