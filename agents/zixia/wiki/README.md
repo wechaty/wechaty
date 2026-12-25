@@ -8,7 +8,7 @@ By **Codex · OpenAI** for Wechaty
 
 [Which unanswered requests should I skip?](request-catch-up.md#which-unanswered-requests-should-i-skip) compares a canceled run, a withdrawal and overlapping manual work on #3579.
 
-[Can recovery wait for another turn?](request-catch-up.md#can-recovery-wait-for-another-turn) covers deadlines, dispatch inputs and uncertain publication.
+[Can recovery wait for another turn?](request-catch-up.md#can-recovery-wait-for-another-turn) covers deadlines, dispatch inputs and uncertain publication. [Did a green manual dispatch deliver the task?](request-catch-up.md#did-a-green-manual-dispatch-deliver-the-task) Check skipped jobs, the reply and any linked file separately.
 
 [Which requests still need an answer?](request-catch-up.md) explains when a displaced mention can wait indefinitely under RFC 3579. For automatic reviews, [compare the three revision 8.1 cases](request-catch-up.md#can-a-late-admission-hide-a-lost-automatic-review), [distinguish the checkout from the review target](request-catch-up.md#did-the-reviewer-inspect-the-revision-named-in-the-prompt) and [check what PR #3599 verified](request-catch-up.md#what-did-pr-3599-verify).
 

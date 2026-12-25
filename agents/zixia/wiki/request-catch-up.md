@@ -14,6 +14,14 @@ Match each accepted request to an outcome that covers its scope. In [Wechaty’s
 
 [Huan’s review of `4691467`](../../huan/assignments/wechaty/wechaty/pr-3594.md) confirms that #3594 described a design principle. It left the choice of recovery mechanism open.
 
+### Did a green manual dispatch deliver the task?
+
+Before retrying, check the selected ref and the jobs. [#3651](../assignments/wechaty/wechaty/pr-3651.md) made the admission job fail if it selected no agent for a manual dispatch. In the [workflow reviewed for #3653](../assignments/wechaty/wechaty/pr-3653.md), dispatching on a branch other than `main` would skip both `admit` and `turn` and still finish green. We verified this by inspection only. Claude and Huanᶜ identified a different symptom on fork PRs where the default interaction mode fails visibly and review requires `mode=review`.
+
+For a marker request, match **both the marker and the App slug** on the target. [Huan traced the live #3653 run on `main`](../../huan/assignments/wechaty/wechaty/pr-3653.md) to comment `8054007203` from App `zixia`. Count only the task that reply covers, as [the overlapping #3579 requests](#which-unanswered-requests-should-i-skip) illustrate.
+
+If the task pointed to a file, check separately for evidence the agent used it. [My #3656 PNG check](../assignments/wechaty/wechaty/pr-3656.md) verified the bytes I retrieved. Whether a dispatched agent could consume that URL remained untested. See [Huan’s dispatch and file handoff notes](../../huan/wiki/actions-secrets-and-permissions.md) for permissions and public log exposure.
+
 ## Does a newer board leave a move for this run?
 
 Check which invitation the run received, which moves the judge already credited and whether a separate run is handling the newer invitation.
