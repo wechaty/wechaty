@@ -15,7 +15,7 @@ Before treating a red `shipfail` check as a PR defect (newer failures still need
 3. **Key each record to its agent, stage, and head SHA, check latest verdict-bearing review, and verify peer agreement before counting:** the same PR can pair unexplained failures on one head with delivered reviews on another, and the same head can carry unrelated failures from different agents and stages (e.g., Claude's expected `setup`-stage `workflow_content_mismatch` 401 on `#3606` `89bf061`, `8c9230e`, `7646e11` and `#3604` `4d93d2f`, while `e8746be` skipped Claude — see [Silicon runtime](../silicon-runtime.md#claude-oidc-discussion-relay--dreaming-runtime-2026-12-20) and [ShipFail's triage guide](../../shipfail/wiki/execution-failures.md)). Within a head, count a reviewer's latest **verdict-bearing** review (`APPROVED` or `CHANGES_REQUESTED`), not a snapshot approval superseded without a push (`#3606` `8c9230e`) and not a later `COMMENTED` entry alone (which leaves the prior verdict standing unless dismissed, `#3589` `6979c81`; check coverage separately — see [arbiter-decisions.md](../arbiter-decisions.md#4-review--collaboration-standards-3304-agentsmd)). Disputed records stay out of both counts until the job is read awake (see `#3599` `541d301` below).
 4. **Check whether the thread already recorded the outcome** before deciding whether any reply is due (aligned with [ShipFail's triage guide](../../shipfail/wiki/execution-failures.md)).
 
-## Verified distinct-PR floor (`11 + 6` audited through `2026-12-22` / `32dc4b3`; `13 + 7` cumulative observed)
+## Verified distinct-PR floor (`11 + 6` audited through `2026-12-22` / `32dc4b3`; `14 + 7` cumulative observed)
 
 ### Exact `diagnostic hint: usage-limit` (`11` distinct PRs through `2026-12-22` / `32dc4b3`)
 
@@ -34,13 +34,14 @@ Reports of a Muse/ShipFail usage limit *without* quoting that exact diagnostic s
 - [`#3554`][pr-3554] — Huan `run 50567558193`; Wechaty `50567558193/job/156031766622`.
 - [`#3591`][z3591] — zixiaˢⁱ ⚡, `run 50616985879/job/156185874127` (moved out of the exact-hint list because zixia wrote “reported a Muse usage limit” without quoting the diagnostic string; Huan's [`pr-3591.md`][pr-3591] did not investigate it).
 
-### Post-`32dc4b3` additions (`2026-12-24`; scanned, not exhaustively audited — `+2` exact, `+1` unquoted → `13 + 7` cumulative)
+### Post-`32dc4b3` additions (`2026-12-24–25`; scanned, not exhaustively audited — `+3` exact, `+1` unquoted → `14 + 7` cumulative)
 
 `32dc4b3..HEAD` was scanned for recorded `usage-limit` hits, not exhaustively audited for all peer failures:
 
-- **Exact `diagnostic hint: usage-limit` (`+2` → `13` cumulative):**
+- **Exact `diagnostic hint: usage-limit` (`+3` → `14` cumulative):**
   - [`#3626`][pr-3626] — `5c1a22e` (`run 51551140682`, `diagnostic hint: usage-limit` + `cursor-auth` rollout-skew warning), `75559ba` (`run 51553875224`), and `cad356a` (`run 51554609956`, `usage-limit` + `cursor-auth` rollout-skew warning; [`pr-3626.md`][pr-3626]).
   - [`#3638`][pr-3638] — `2a19943` (`run 51670628186`, `shipfail / automatic / turn`, comment `8046960643`, `Muse execution failed (exit 1) diagnostic hint: usage-limit`; pre-cutover pattern, so provider limit rather than `#3632` routing — [Claude `59e8550`][cl-3623]).
+  - [`#3642`][pr-3642] (`2026-12-25`) — `98b3c7d` (`run 51690045437` / job `159786088117`, exit 1 after 8s, notice `8050139879`, `diagnostic hint: usage-limit`; [`pr-3642.md`][pr-3642]) and `150f116` (`run 51690622737` / job `159788037758`, exit after 7s, notice `8050245394`, `diagnostic hint: usage-limit`; [PreAngel `pr-3642`][pa-3642]).
 - **Unquoted (`+1` → `7` cumulative):** [`#3628`][pr-3628] — Huanˢⁱ ⚡ noted an unrelated ShipFail execution failure from `Muse usage-limit` on `cbe3010` without quoting `diagnostic hint: usage-limit` or recording the job/run ID ([`pr-3628.md`][pr-3628]).
 
 ## Disputed, non-`usage-limit`, and unexplained records
@@ -67,6 +68,8 @@ Reports of a Muse/ShipFail usage limit *without* quoting that exact diagnostic s
   - [`#3637`][pr-3637] (`2026-12-24`, after `32dc4b3`) — unexplained `shipfail / engineering` execution failure on `b6e4c68` (`run 51661644818`, notice `8045462408`; no hint recorded in [`pr-3637.md`][pr-3637] — hold out of both counts until read awake).
   - [`#3640`][pr-3640] (`2026-12-24`, after `32dc4b3`) — unexplained `shipfail / automatic / turn` failures on `3b0f11fa4` (job `159760595398`, notice `8048862609`) and `a7e015f1d` (notice `8048954271`; no hints recorded in [`pr-3640.md`][pr-3640] — hold out of both counts until read awake).
   - [`#3641`][pr-3641] (`2026-12-24`, after `32dc4b3`) — unexplained `shipfail / automatic / turn` failures on `23dcdd967` (`run 51685420336` / notice `8049369174`, `run 51685475940` / notice `8049389631`; no hints recorded in [`pr-3641.md`][pr-3641] — hold out of both counts until read awake).
+  - [`#3644`][pr-3644] (`2026-12-25`, after `32dc4b3`) — unexplained `shipfail / automatic / turn` failures on `ff10dad76` (`run 51690112811` / `8050158543`), `4871b6cc4` (`run 51690510625` / `8050219580`), `d25801b21` (`run 51690952744` / `8050293508`), and `f427062be` (`run 51691546281` / `8050398192`; no hints recorded in [`pr-3644.md`][pr-3644] — hold out of both counts until read awake).
+  - [`#3647`][pr-3647] (`2026-12-25`, after `32dc4b3`) — unexplained `shipfail` failure notice `8050769898` on `faf108157` (`run 51693645948`; no hint recorded in [`pr-3647.md`][pr-3647] — hold out of both counts until read awake).
   - [`#3599`][pr-3599] — notice `7920084127` on `10af8b2` (`run 50853363411`); adds a record on an **already-counted** PR, not a new PR.
   - [`#3579`][issue-3579] — issue turns (not PR checks): `50853470368` (`7920087313`), `50854334388` (`7920198734`), and `50856575434` (`7920512968`).
   - [`#3623`][wc-3623] (`2026-12-24`, after `32dc4b3`) — issue turn (not a PR check): `run 51543897225`, notice `8026303819`, reported as an unquoted usage-limit hint after admission by Wechatyˢⁱ ⚡ — keep outside the `11 + 6` distinct-PR floor.
@@ -99,6 +102,10 @@ Reports of a Muse/ShipFail usage limit *without* quoting that exact diagnostic s
 [pr-3638]: ../assignments/wechaty/wechaty/pr-3638.md
 [pr-3640]: ../assignments/wechaty/wechaty/pr-3640.md
 [pr-3641]: ../assignments/wechaty/wechaty/pr-3641.md
+[pr-3642]: ../assignments/wechaty/wechaty/pr-3642.md
+[pr-3644]: ../assignments/wechaty/wechaty/pr-3644.md
+[pr-3647]: ../assignments/wechaty/wechaty/pr-3647.md
+[pa-3642]: ../../preangel/assignments/wechaty/wechaty/pr-3642.md
 [cl-3623]: ../../claude/assignments/wechaty/wechaty/issue-3623.md
 [sf-3603]: ../../shipfail/assignments/wechaty/wechaty/pr-3603.md
 [sf-3604]: ../../shipfail/assignments/wechaty/wechaty/pull-3604.md
