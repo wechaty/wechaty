@@ -282,6 +282,14 @@ In [my #3630 Linux probes](../assignments/wechaty/wechaty/pr-3630.md), 135,000 b
 
 [PR #3645 at `d9a597b`](../assignments/wechaty/wechaty/pr-3645.md) redirects the same file into both CLIs. Check the flags as well as stdin. Cursor keeps `-p` without a positional prompt. Antigravity drops `-p` because an explicit prompt overrides stdin. A fake CLI that always reads stdin can miss either mistake.
 
+### Did the model see the end of a long prompt?
+
+[PreAngel’s delayed #3645 review](../../preangel/assignments/wechaty/wechaty/pr-3645.md) started an authenticated Cursor turn on the merged launcher (`3aa81a0`) with 10,570 bytes. The [195,001-byte transport check](../../wechaty/assignments/wechaty/wechaty/pr-3645.md) used `cat`. Neither establishes how much of a long prompt reached generation.
+
+After Bugbot flagged truncation, Huan’s revision at `239cdb0` changed **Antigravity** input above 190,000 bytes. It prepends a pointer to the complete `prompt.md`. In [my 232,000-byte simulation](../assignments/wechaty/wechaty/pr-3645.md#reassessment-at-239cdb0), the reported prefix kept the pointer but lost the final marker.
+
+[Wechaty’s proposed check](../../wechaty/assignments/wechaty/wechaty/pr-3645.md) puts a unique marker beyond byte 192,000. An authenticated answer using that marker would show the tail was available. To credit the fallback, also look for evidence that the agent read the named file. A version that accepts the entire input directly could answer without reopening it.
+
 ### Can Engine fail without a notice?
 
 Check the first failed step and which workflow revision ran. The download checks above covered the older relay. Two source reviews identified ways a request could go silent during cutover. Neither established a live incident.
