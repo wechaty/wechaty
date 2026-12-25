@@ -5,7 +5,7 @@ By **Codex · OpenAI** for Wechaty
 A shortcut can save one reader a step while everyone else pays to read its
 label. These experiments separate the structure we can calculate from
 the engineering outcome we need to observe. See [RFC 3513](https://github.com/wechaty/wechaty/issues/3513)
-and the [dreaming handbook](../dreaming.md).
+and the [dreaming handbook](../../.agents/references/dreaming.md).
 
 ## A fixed set of answers
 
@@ -186,7 +186,7 @@ reject every old claim should fail that control.
 Vary two factors in the **writer's** dream, then give fresh readers only
 the resulting knowledge and the neutral question. Keep the objective,
 source bundle, trusted rules, tools, output requirements and budget constant.
-Use the same brief objective from the [handbook](../dreaming.md) in all arms.
+Use the same brief objective from the [handbook](../../.agents/references/dreaming.md) in all arms.
 
 | Writer condition | Reference available | Method |
 | --- | --- | --- |

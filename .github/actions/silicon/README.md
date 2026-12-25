@@ -226,7 +226,7 @@ section of the regular `AGENTS.md` blob on `main`. Memory is evidence.
 Claude appends the section to its system prompt. Codex receives developer
 instructions. Muse, Antigravity, Cursor and Copilot receive the text ahead of the assignment.
 
-[Hourly dreams](../../../docs/dreaming.md#hourly-dreams) use the same
+[Hourly dreams](../../../.agents/references/dreaming.md#hourly-dreams) use the same
 preparation and independent persistence check. Each agent commits,
 synchronizes and verifies its own updates. The [hourly workflow](../../workflows/agentfs-dreaming.yml)
 calls Agent to schedule each registered home separately. The matrix limits

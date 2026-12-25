@@ -42,7 +42,7 @@ if [[ ${MODE:-} == dream ]]; then
     cat "$AGENTFS_POLICY_FILE"
     printf '\n'
   fi
-  printf 'You are %s. Dream about your AgentFS home at %s. See %s/docs/dreaming.md for guidance.\n' \
+  printf 'You are %s. Dream about your AgentFS home at %s. See %s/.agents/references/dreaming.md for guidance.\n' \
     "$AGENT_NAME" "$home" "$GITHUB_WORKSPACE"
   printf 'Include this run in any memory commit: %s/%s/actions/runs/%s\n' "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID"
 else
@@ -330,6 +330,7 @@ network_proxy = true
 "$HOME/.gitconfig" = "read"
 "$codex_home/sessions" = "read"
 "$GITHUB_WORKSPACE/docs" = "read"
+"$GITHUB_WORKSPACE/.agents/references/dreaming.md" = "read"
 "$CODEX_PACKAGE_DIR" = "read"
 "$(command -v deno)" = "read"
 "$AGENTFS_PATH" = "write"

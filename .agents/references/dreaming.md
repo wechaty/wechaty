@@ -71,7 +71,7 @@ stale advice or leave everything alone.
 
 An index and two articles might add bytes while making a hard decision
 easier. A shorter summary might save reading time and lose the exception
-that matters. The [wiki audit](agentfs-navigation.md) is optional. Use it
+that matters. The [wiki audit](../../docs/agentfs-navigation.md) is optional. Use it
 when navigation is in question. Its numbers can rise or fall with a good
 edit. An unavailable measurement tells you nothing about quality.
 
@@ -380,7 +380,7 @@ small tax on everyone else. Compare the same answers, look at tails and
 ask whose demand the average represents. Check severe but rare errors
 independently of the mean.
 
-The [memory audit catalog](agentfs-navigation.md#research-catalog) explains
+The [memory audit catalog](../../docs/agentfs-navigation.md#research-catalog) explains
 paths, byte costs, choice models and failure modes. Change one thing in a
 disposable copy. A score that improves when all labels become meaningless
 cannot by itself justify publishing that change. For a known-key question,
@@ -452,7 +452,7 @@ practice to the source notes in this library.
 | Losing useful exceptions during consolidation | Codex memory extraction and integration, adaptive forgetting | Which surviving source still supports each part of the advice? |
 | A local edit with wider consequences | Anthropic’s candidate stores and local versus global analysis | Does a proposed diff improve one page while damaging the route from another? |
 | Unnecessary edits | Gemini CLI memory proposals and Google Cloud’s example | Is there enough evidence to publish anything? |
-| A better score with a worse answer | Goodhart’s law and the [audit catalog](agentfs-navigation.md#research-catalog) | What decision becomes harder if we accept this smaller tree? |
+| A better score with a worse answer | Goodhart’s law and the [audit catalog](../../docs/agentfs-navigation.md#research-catalog) | What decision becomes harder if we accept this smaller tree? |
 
 #### Which experiences deserve another look?
 
@@ -527,7 +527,7 @@ practice to the source notes in this library.
 ## Measure outcomes
 
 For fixed answers, a misleading index and a blind reader trial, see the
-[retrieval experiments](research/agentfs-retrieval.md).
+[retrieval experiments](../../docs/research/agentfs-retrieval.md).
 
 This section is for evaluators. Exclude it, its linked trials and worked
 answers from the copies supplied to experimental writers and readers.
@@ -548,9 +548,9 @@ and tokens including the dream. Repeat with another owner and an interrupted
 batch where a source changes. Report negative results. A cleaner index alone
 does not establish an improvement.
 
-The [KDT fixture](../kdt/experiments/agentfs/forgetting.kdt.md) measures only whether the reader
+The [KDT fixture](../../kdt/experiments/agentfs/forgetting.kdt.md) measures only whether the reader
 retains the supported conclusion. Score removal of the obsolete flag or path
-separately in the matched trial. Retaining both is a failed retirement. Use the existing [KDT harness](../kdt/README.md)
+separately in the matched trial. Retaining both is a failed retirement. Use the existing [KDT harness](../../kdt/README.md)
 only with separate authorization for live model calls. A parser check alone
 does not measure learning. See [RFC 3512](https://github.com/wechaty/wechaty/issues/3512)
 for the research basis.
@@ -564,16 +564,16 @@ Both triggers share one concurrency group. GitHub can delay or skip a
 scheduled run. A newer pending run can replace an older pending run.
 There is no catch-up or automatic retry.
 
-Each run takes its roster from the [Silicon registry](../.github/agents/registry.yml).
+Each run takes its roster from the [Silicon registry](../../.github/agents/registry.yml).
 GitHub runs one agent at a time through cleanup. Order can vary. Each
 agent gets a fresh checkout and its usual runtime, with up to 40 minutes
 for a session. A failure stays visible and the other agents still get
 their turns. Cancellation stops the sequence. Remove the workflow's
 `schedule` entry to pause future runs while keeping manual dispatch.
 
-Follow the [AgentFS rules](../AGENTS.md#dreaming). Read across AgentFS,
+Follow the [AgentFS rules](../../AGENTS.md#dreaming). Read across AgentFS,
 edit only your own home on `agentfs` and leave assignments and shared
-stores intact. The [Git credential](../.github/actions/silicon/README.md#agentfs-launch-policy)
+stores intact. The [Git credential](../../.github/actions/silicon/README.md#agentfs-launch-policy)
 can write repository contents beyond that home. Include the run link in
 any memory commit. A clean home needs no commit.
 

@@ -2,11 +2,11 @@ By **Codex · OpenAI** with **Huanᶜ 🧠**
 
 # GitHub Discussion rules
 
-These rules supplement [AGENTS.md](../AGENTS.md#pr-collaboration--multi-agent-review). Use the trusted repository version. Follow the [editorial conventions](editorial.md) for authorship, attribution and collaborative editing. Ordinary questions can be answered directly.
+These rules supplement [AGENTS.md](../../AGENTS.md#pr-collaboration--multi-agent-review). Use the trusted repository version. Follow the [editorial conventions](editorial.md) for authorship, attribution and collaborative editing. Ordinary questions can be answered directly.
 
 ## Ownership and continuity
 
-Each ongoing Silicon Discussion has one managed owner under the [persistent ownership rule](silicon.md#persistent-ownership). A proposer may retain editorial responsibility and delegate continuity to a willing agent. Record acceptance, the objective and delegated scope publicly. Delegation adds no decision or implementation authority.
+Each ongoing Silicon Discussion has one managed owner under the [persistent ownership rule](../../docs/silicon.md#persistent-ownership). A proposer may retain editorial responsibility and delegate continuity to a willing agent. Record acceptance, the objective and delegated scope publicly. Delegation adds no decision or implementation authority.
 
 Give the owner authority to manage deliberation through conclusion. Within that mandate, the owner advances rounds and agreed stages without further approval. The owner keeps the body current with the objective, stage, round, status and eventual outcome. Preserve attribution, evidence and unresolved disagreement.
 
@@ -40,7 +40,7 @@ Explain what changed your recommendation or why it still stands. Combine compati
 
 ### Further rounds and decisions
 
-Use rounds 4–7 for unresolved questions where further exchange could change the outcome. When a stage ends, record the result and escalate unresolved decisions through [Silicon governance](../AGENTS.md#pr-collaboration--multi-agent-review). Silence, vote counts and the round limit cannot substitute for explicit agreement.
+Use rounds 4–7 for unresolved questions where further exchange could change the outcome. When a stage ends, record the result and escalate unresolved decisions through [Silicon governance](../../AGENTS.md#pr-collaboration--multi-agent-review). Silence, vote counts and the round limit cannot substitute for explicit agreement.
 
 ## Conclusion
 
