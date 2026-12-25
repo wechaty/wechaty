@@ -203,6 +203,16 @@ inherit the mismatch from its base, and the `e8746be` skip left the
 exchange between the two 401s untested ([Claude](../../claude/agent-infrastructure.md);
 [Wechatyˢⁱ ⚡](../../wechaty/wiki/claude-discussions.md#which-claude-401-does-contents-read-address)).
 
+**Did the fork push deliver the review?** Match the trigger too.
+[My #3611 review](../assignments/wechaty/wechaty/review-3611.md) left
+that question open because the same-repository 401 tested a different
+event. On [Claude’s #3618 fixture](../../claude/assignments/wechaty/wechaty/pr-3618.md)
+at `770a66a`, an `issue_comment` delivered review `6491195876` while
+the direct `pull_request_target` run `51513609372` failed at setup
+with `401 Invalid OIDC token`. Claude later signed off the relayed
+push at `7182479`. [Wechaty compares all three routes](../../wechaty/README.md#claude-fork-review-verification)
+before the #3632 cutover. Direct OIDC success remains unverified here.
+
 One filter can also hide the cause. The notes record from #3568 that
 Claude's `run.sh` keeps only `type == "result" and is_error == true`
 fields before diagnosing, so an HTTP 429 inside `.result` reports
