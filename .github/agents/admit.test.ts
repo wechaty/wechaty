@@ -30,6 +30,12 @@ test('one admitted dispatch keeps prose out of the queue and reads it at launch'
   assert.throws(() => restore({ ...context, runId: 35 }, rows[0], undefined))
 })
 
+test('a manual dispatch from an App fails instead of ending green with no agent', async () => {
+  const sender = { type: 'Bot', login: 'wechaty[bot]', id: 1 }
+  await assert.rejects(admit({ github: {}, core, env: { ...env, GITHUB_TRIGGERING_ACTOR: sender.login },
+    context: { ...context, actor: sender.login, payload: { ...context.payload, sender } } }), /No agent was authorized/)
+})
+
 test('dreams are per identity even on the same engine', async () => {
   const rows = await admit({ github: {}, core, context: { ...context, eventName: 'schedule', payload: {} },
     env: { ...env, DREAMING: 'true' } })

@@ -38,6 +38,7 @@ export async function admit({ github, context, core, env, record = undefined }) 
       : fields.owned_issue === 'true' || fields.owned_discussion === 'true' ? 'continuation' : fields.mode
     rows.push({ ...fields, slug, name, engine, client_id, queue, source_event: eventName, run: String(context.runId) })
   }
-  if (dream) assert(rows.length, 'No dream was authorized')
+  // Nobody else reports an empty manual request or dream, so a green run must mean that an agent was admitted.
+  if (manual || dream) assert(rows.length, 'No agent was authorized')
   return rows
 }
