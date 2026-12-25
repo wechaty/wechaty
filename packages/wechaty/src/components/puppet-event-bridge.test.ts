@@ -40,6 +40,7 @@ function createBridgeTestContext (
   const dependencies: Dependencies = {
     contactFind: async () => undefined,
     contactReady: async () => {},
+    logoutContact: () => undefined,
     contactSelfFind: async () => undefined,
     friendshipLoad: () => ({} as unknown as Friendship),
     messageFind: async () => undefined,
@@ -339,4 +340,40 @@ test('room membership changes and post taps emit no bot error events', { timeout
     [],
     'no bot error events should be emitted',
   )
+})
+
+test('retiring the bridge ignores an in-flight message lookup', async () => {
+  const puppet = new PuppetMock()
+  const controller = new AbortController()
+  const context = createBridgeTestContext()
+  registerPuppetEventBridge(puppet, context.dependencies, controller.signal)
+
+  puppet.emit('message', { messageId: 'late' })
+  controller.abort()
+  await flushEvents()
+
+  assert.deepEqual(context.dispatchedList, [])
+  assert.deepEqual(context.errorList, [], 'a late miss must not report an error after disposal')
+})
+
+test('logout supersedes a pending login without suppressing the next session', async () => {
+  const puppet = new PuppetMock()
+  const contact = { id: 'self' } as ContactSelf
+  const lookup = Promise.withResolvers<ContactSelf>()
+  const context = createBridgeTestContext({
+    contactSelfFind: () => lookup.promise,
+    logoutContact: () => contact,
+  })
+  registerPuppetEventBridge(puppet, context.dependencies)
+
+  puppet.emit('login', { contactId: contact.id })
+  puppet.emit('logout', { contactId: contact.id, data: 'logout' })
+  lookup.resolve(contact)
+  await flushEvents()
+  assert.deepEqual(context.dispatchedList.map(event => event.type), ['logout'])
+  assert.deepEqual(context.errorList, [])
+
+  puppet.emit('login', { contactId: contact.id })
+  await flushEvents()
+  assert.deepEqual(context.dispatchedList.map(event => event.type), ['logout', 'login'])
 })

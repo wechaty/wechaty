@@ -1,7 +1,7 @@
 /**
  * Translates puppet events into Wechaty events through the dependencies supplied
  * by `PuppetManager`. Provider setup, memory, and lifecycle supervision remain
- * owned by `PuppetManager` / `Wechaty`; this module registers persistent event
+ * owned by `PuppetManager` / `Wechaty`; this module registers generation-scoped event
  * listeners and forwards hydrated single-payload CustomEvents.
  */
 import * as PUPPET from 'wechaty-puppet'
@@ -35,6 +35,7 @@ import { timestampToDate } from '../pure-functions/timestamp-to-date.ts'
 interface PuppetEventBridgeDependencies {
   contactFind: (id: string) => Promise<undefined | Contact>
   contactReady: (id: string) => Promise<void>
+  logoutContact: (id: string) => undefined | ContactSelf
   contactSelfFind: (id: string) => Promise<undefined | ContactSelf>
   friendshipLoad: (id: string) => Friendship
   messageFind: (id: string) => Promise<undefined | Message>
@@ -63,20 +64,29 @@ function dispatchBridgeEvent<E extends keyof WechatyEventDetailMap> (
  *
  * Adds listeners for keys in `PUPPET_EVENT_DICT`; `reset` remains intentionally
  * unhandled, and unknown runtime keys throw to preserve startup failure behavior.
- * This function does not deduplicate or remove listeners, so its caller must
- * ensure it is invoked at most once per puppet; those listeners persist across
- * service lifecycle cycles. If registration throws, listeners added before the
- * failure remain attached. Handler failures caught by the bridge are normalized
- * to `GError` and passed to `emitError`.
+ * The bot supplies its generation signal so retirement removes only this
+ * bridge, including partial registrations on startup failure. A lookup can
+ * outlive its listener, so discard late results before publishing them.
  *
  * @param puppet - Provider whose events are translated.
  * @param dependencies - Entity lookups, bot emission, readiness, and error callbacks.
+ * @param signal - Lifetime of this bridge. Standalone callers may use the puppet lifetime.
  * @throws If listener registration fails or the dictionary contains an unknown event.
  */
 function registerPuppetEventBridge (
   puppet: PUPPET.Puppet,
   dependencies: PuppetEventBridgeDependencies,
+  signal?: AbortSignal,
 ): void {
+  // Each Puppet has one current session. A later login or matching logout
+  // supersedes a pending lookup, including a new session for the same ID.
+  let pendingLogin: { contactId: string } | undefined
+  const reportError = (error: unknown) => {
+    if (!signal?.aborted) {
+      dependencies.emitError(GError.from(error))
+    }
+  }
+
   const eventNameList: PUPPET.types.PuppetEventName[] = Object.keys(PUPPET.types.PUPPET_EVENT_DICT) as PUPPET.types.PuppetEventName[]
   for (const eventName of eventNameList) {
     log.verbose('PuppetEventBridge',
@@ -88,7 +98,7 @@ function registerPuppetEventBridge (
       puppet.addEventListener(eventName, ((event: Event) => {
         const payload = (event as any).detail !== undefined ? (event as any).detail : event
         void handler(payload)
-      }) as EventListener)
+      }) as EventListener, { signal })
     }
 
     switch (eventName) {
@@ -131,33 +141,52 @@ function registerPuppetEventBridge (
           const friendship = dependencies.friendshipLoad(payload.friendshipId)
           try {
             await friendship.ready()
+            if (signal?.aborted) {
+              return
+            }
             dispatchBridgeEvent(dependencies, 'friendship', friendship)
             friendship.contact().emit('friendship', friendship)
           } catch (e) {
-            dependencies.emitError(GError.from(e))
+            reportError(e)
           }
         })
         break
 
       case 'login':
         addListener(async (payload: PUPPET.payloads.EventLogin) => {
+          const login = { contactId: payload.contactId }
+          pendingLogin = login
           try {
             const contact = await dependencies.contactSelfFind(payload.contactId)
+            if (signal?.aborted || pendingLogin !== login) {
+              return
+            }
             if (!contact) {
               throw new GError('no contact found for id: ' + payload.contactId, { code: Code.NotFound })
             }
             dispatchBridgeEvent(dependencies, 'login', contact)
           } catch (e) {
-            dependencies.emitError(GError.from(e))
+            if (pendingLogin === login) {
+              reportError(e)
+            }
+          } finally {
+            if (pendingLogin === login) {
+              pendingLogin = undefined
+            }
           }
         })
         break
 
       case 'logout':
-        addListener(async (payload: PUPPET.payloads.EventLogout) => {
+        addListener((payload: PUPPET.payloads.EventLogout) => {
           try {
+            if (pendingLogin?.contactId === payload.contactId) {
+              pendingLogin = undefined
+            }
             dependencies.setReady?.('inactive')
-            const contact = await dependencies.contactSelfFind(payload.contactId)
+            // Puppet clears currentUserId as soon as dispatch returns. An async
+            // ContactSelf.find would recheck login after the session is gone.
+            const contact = dependencies.logoutContact(payload.contactId)
             if (contact) {
               dispatchBridgeEvent(dependencies, 'logout', { contact, data: payload.data, reason: payload.data })
             } else {
@@ -167,7 +196,7 @@ function registerPuppetEventBridge (
               )
             }
           } catch (e) {
-            dependencies.emitError(GError.from(e))
+            reportError(e)
           }
         })
         break
@@ -176,6 +205,9 @@ function registerPuppetEventBridge (
         addListener(async (payload: PUPPET.payloads.EventMessage) => {
           try {
             const msg = await dependencies.messageFind(payload.messageId)
+            if (signal?.aborted) {
+              return
+            }
             if (!msg) {
               dependencies.emitError(new GError('message not found for id: ' + payload.messageId, { code: Code.NotFound }))
               return
@@ -194,7 +226,7 @@ function registerPuppetEventBridge (
               dependencies.emitError(new GError('message without room and listener', { code: Code.Internal }))
             }
           } catch (e) {
-            dependencies.emitError(GError.from(e))
+            reportError(e)
           }
         })
         break
@@ -203,6 +235,9 @@ function registerPuppetEventBridge (
         addListener(async (payload: PUPPET.payloads.EventPost) => {
           try {
             const post = await dependencies.postFind(payload.postId)
+            if (signal?.aborted) {
+              return
+            }
             if (!post) {
               dependencies.emitError(new GError('post not found for id: ' + payload.postId, { code: Code.NotFound }))
               return
@@ -210,7 +245,7 @@ function registerPuppetEventBridge (
 
             dispatchBridgeEvent(dependencies, 'post', post)
           } catch (e) {
-            dependencies.emitError(GError.from(e))
+            reportError(e)
           }
         })
         break
@@ -247,6 +282,9 @@ function registerPuppetEventBridge (
             const inviteeList = inviteeListAll.filter(c => !!c) as Contact[]
 
             const inviter = await dependencies.contactFind(payload.inviterId)
+            if (signal?.aborted) {
+              return
+            }
             if (!inviter) {
               throw new GError('no inviter found for id: ' + payload.inviterId, { code: Code.NotFound })
             }
@@ -256,7 +294,7 @@ function registerPuppetEventBridge (
             dispatchBridgeEvent(dependencies, 'room-join', { room, inviteeList, inviter, date })
             room.emit('join', inviteeList, inviter, date)
           } catch (e) {
-            dependencies.emitError(GError.from(e))
+            reportError(e)
           }
         })
         break
@@ -280,6 +318,9 @@ function registerPuppetEventBridge (
             const leaverList = leaverListAll.filter(c => !!c) as Contact[]
 
             const remover = await dependencies.contactFind(payload.removerId)
+            if (signal?.aborted) {
+              return
+            }
             if (!remover) {
               throw new GError('no remover found for id: ' + payload.removerId, { code: Code.NotFound })
             }
@@ -294,7 +335,7 @@ function registerPuppetEventBridge (
               await puppet.roomMemberPayloadDirty(payload.roomId)
             }
           } catch (e) {
-            dependencies.emitError(GError.from(e))
+            reportError(e)
           }
         })
         break
@@ -309,6 +350,9 @@ function registerPuppetEventBridge (
             await room.sync()
 
             const changer = await dependencies.contactFind(payload.changerId)
+            if (signal?.aborted) {
+              return
+            }
             if (!changer) {
               throw new GError('no changer found for id: ' + payload.changerId, { code: Code.NotFound })
             }
@@ -317,7 +361,7 @@ function registerPuppetEventBridge (
             dispatchBridgeEvent(dependencies, 'room-topic', { room, newTopic: payload.newTopic, oldTopic: payload.oldTopic, changer, date })
             room.emit('topic', payload.newTopic, payload.oldTopic, changer, date)
           } catch (e) {
-            dependencies.emitError(GError.from(e))
+            reportError(e)
           }
         })
         break
@@ -376,7 +420,7 @@ function registerPuppetEventBridge (
               }
             }
           } catch (e) {
-            dependencies.emitError(GError.from(e))
+            reportError(e)
           }
         })
         break

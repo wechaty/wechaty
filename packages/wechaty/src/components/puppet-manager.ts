@@ -21,13 +21,14 @@
  * Puppet lifecycle, provider resolution, and event bridge manager for Wechaty bot instances.
  *
  * Why this module exists:
- * Encapsulates puppet resolution, memory multiplexing, persistent event bridging,
+ * Encapsulates puppet resolution, memory multiplexing, per-start event bridging,
  * and start/stop/ready lifecycle coordination, replacing the legacy `puppetMixin`.
  *
  * Architectural boundaries:
  * Owned by `Wechaty`. Internal to `packages/wechaty/src/components/`.
  */
 import { Code, GError } from 'gerror'
+import type { LifecycleScope } from 'scopelet'
 import * as PUPPET from 'wechaty-puppet'
 import { log, WechatyEvent } from 'wechaty-puppet'
 
@@ -59,7 +60,7 @@ export class PuppetManager {
     this.#options = options
     this.#setReady = setReady
     if (options.puppet && typeof options.puppet === 'object') {
-      this.#bindPuppet(options.puppet)
+      this.#puppet = options.puppet
     }
   }
 
@@ -78,20 +79,8 @@ export class PuppetManager {
     return this.#initialized
   }
 
-  #bindPuppet (puppetInstance: PUPPET.Puppet): void {
-    this.#puppet = puppetInstance
-    log.verbose('PuppetManager', 'setting up events ...')
-    this.#setupPuppetEvents(puppetInstance)
-    log.verbose('PuppetManager', 'setting up events ... done')
-  }
-
-  async init (): Promise<void> {
+  async init (scope: LifecycleScope): Promise<void> {
     log.verbose('PuppetManager', 'init()')
-    if (this.#initialized) {
-      log.verbose('PuppetManager', 'init() skipped: already initialized.')
-      return
-    }
-
     if (!this.#puppet) {
       const puppet = this.#options.puppet || config.systemPuppetName()
       if (!puppet) {
@@ -106,7 +95,16 @@ export class PuppetManager {
           : undefined,
       })
       log.verbose('PuppetManager', 'init() instantiating puppet instance ... done')
-      this.#bindPuppet(puppetInstance)
+      this.#puppet = puppetInstance
+    }
+
+    // Install before exposing the Puppet to synchronous startup callbacks.
+    // LIFO cleanup runs after the child stops and emits its final logout.
+    const controller = new AbortController()
+    scope.defer(() => controller.abort())
+    this.#bindEvents(controller.signal)
+    if (this.#initialized) {
+      return
     }
 
     if (!this.#memoryBound) {
@@ -139,13 +137,16 @@ export class PuppetManager {
     await this.#puppet.stop()
   }
 
-  #setupPuppetEvents (puppet: PUPPET.Puppet): void {
-    registerPuppetEventBridge(puppet, {
+  #bindEvents (signal: AbortSignal): void {
+    registerPuppetEventBridge(this.puppet, {
       contactFind: id => this.#wechaty.Contact.find({ id }),
       contactReady: async id => {
         const contact = await this.#wechaty.Contact.find({ id }) as unknown as undefined | ContactImpl
         await contact?.ready(true)
       },
+      logoutContact: id => this.puppet.isLoggedIn && this.puppet.currentUserId === id
+        ? this.#wechaty.currentUser
+        : undefined,
       contactSelfFind: id => this.#wechaty.ContactSelf.find({ id }),
       friendshipLoad: id => this.#wechaty.Friendship.load(id),
       messageFind: id => this.#wechaty.Message.find({ id }),
@@ -159,7 +160,7 @@ export class PuppetManager {
       setReady: this.#setReady,
       dispatchEvent: this.#wechaty.dispatchEvent.bind(this.#wechaty),
       emitError: error => this.#wechaty.emitError(error),
-    })
+    }, signal)
   }
 
 }

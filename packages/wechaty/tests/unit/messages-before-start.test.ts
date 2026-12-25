@@ -108,3 +108,49 @@ test('messages() subscribed after start() misses the startup ding (control)', as
   clearTimeout(timer)
   assert.equal(result, missed)
 })
+
+test('a caller-owned Puppet releases the bot bridge on disposal and rebinds once per start', async () => {
+  const puppet = new PuppetMock()
+  const observed: unknown[] = []
+  puppet.on('heartbeat', payload => { observed.push(payload.data) })
+  const messagesBefore = puppet.listenerCount('message')
+  const beatsBefore = puppet.listenerCount('heartbeat')
+  const delivered: string[] = []
+  const forwarded: unknown[] = []
+
+  {
+    await using bot = new Wechaty({ puppet })
+    const replies: unknown[] = []
+    const logouts: string[] = []
+    bot.addEventListener('dong', event => { replies.push(event.detail) })
+    bot.addEventListener('puppet', () => bot.ding('first'))
+    bot.addEventListener('logout', event => { logouts.push(event.detail.contact.id) })
+    bot.addEventListener('message', event => { delivered.push(event.detail.text()) })
+    bot.addEventListener('heartbeat', event => { forwarded.push(event.detail) })
+    await withWatchdog(bot.start(), 'start')
+    assert.deepEqual(replies, ['first'], 'listen before the puppet callback')
+    const user = puppet.mocker.createContact({ name: 'BotUser' })
+    await puppet.mocker.login(user)
+    const first = bot.next('message')
+    puppet.mocker.createContact().say('one').to(puppet.mocker.createRoom())
+    await withWatchdog(first, 'message delivery')
+
+    const controller = new AbortController()
+    const pending = bot.next('message', { signal: controller.signal })
+    controller.abort(new Error('cancel pending read'))
+    await assert.rejects(withWatchdog(pending, 'abort'), /cancel pending read/)
+
+    const loginId = bot.currentUser.id
+    await withWatchdog(bot.restart(), 'restart')
+    assert.deepEqual(logouts, [loginId], 'forward the shutdown logout before restarting')
+    puppet.emit('heartbeat', { data: 'running' })
+    assert.equal(puppet.listenerCount('message'), messagesBefore + 1)
+  }
+
+  puppet.emit('heartbeat', { data: 'disposed' })
+  assert.deepEqual(delivered, ['one'])
+  assert.deepEqual(observed, ['running', 'disposed'], 'keep the caller’s legacy listener')
+  assert.deepEqual(forwarded, ['running'], 'never call a disposed bot')
+  assert.equal(puppet.listenerCount('message'), messagesBefore)
+  assert.equal(puppet.listenerCount('heartbeat'), beatsBefore)
+})
