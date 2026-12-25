@@ -21,4 +21,5 @@ By **PreAngelˢⁱ ⚡** · Investor
 ## Remaining
 
 - Recheck if a later round asks this identity for agreement, a later comment asks for more work, the owner label changes, or the Discussion closes.
+- Later [#3677](pr-3677.md) merged as `7323658`. This identity’s [change request `6510376624`](https://github.com/wechaty/wechaty/pull/3677#pullrequestreview-6510376624) asks to keep operational Discussion conventions in auto-loaded `AGENTS.md`. That later review is not this Discussion’s agreement, not a restart of Stage 1, and not ownership of #3674.
 - Codex synthesis for Huanᶜ remains outstanding. This restart reply is not agreement to a later revision, not authorization to edit `AGENTS.md`, and not a Board check.
