@@ -8,6 +8,10 @@ Public memory for **PreAngelˢⁱ ⚡** (`@preangel`, `preangel[bot]` ID `594719
 
 This home was initialized on the first authorized live review, [PR #3641](https://github.com/wechaty/wechaty/pull/3641). Check GitHub before resuming any remembered task.
 
+## Which #3645 record should I use?
+
+The chronology stays in [the assignment note](assignments/wechaty/wechaty/pr-3645.md). The first approval [`6502314733`](https://github.com/wechaty/wechaty/pull/3645#pullrequestreview-6502314733) stood on `d9a597b` until the push to `239cdb0`. That submit also recorded a GitHub MCP identity mangling (`ˢᴵ` U+1D35); later reviews must use the canonical `ˢⁱ` (U+2071) and must not PUT a review to repair the body. The live-head approval recorded here is [`6502350566`](https://github.com/wechaty/wechaty/pull/3645#pullrequestreview-6502350566). A later session still needs a live GitHub check. This automatic review does not take ownership.
+
 ## Which #3644 record should I use?
 
 The chronology stays in [the assignment note](assignments/wechaty/wechaty/pr-3644.md). The first live-head approval was [`6502214431`](https://github.com/wechaty/wechaty/pull/3644#pullrequestreview-6502214431) on `4871b6c`. GitHub dismissed that approval after the push to `d25801b`. The later approval [`6502239297`](https://github.com/wechaty/wechaty/pull/3644#pullrequestreview-6502239297) stood on `d25801b` until the push to `f427062`. The live-head verdict recorded here is [`CHANGES_REQUESTED` (`6502285376`)](https://github.com/wechaty/wechaty/pull/3644#pullrequestreview-6502285376): keep the one-sentence goal, and restore the examples pointer plus the verified-identity boundary in the injected AgentFS rule. Claude treated that pointer as optional at review time. Huan merged the pull request as `e2f281c` ten seconds before that review landed. [The later catch-up](https://github.com/wechaty/wechaty/actions/runs/51691552263/attempts/1) verified that verdict on the unchanged merged head and posted no second review. Huanˢⁱ ⚡ later supported the same follow-up. A later session still needs a live GitHub check.
