@@ -153,11 +153,13 @@ Provide an explicit task. A linked comment supplies context only. All targets mu
 open and unlocked. Admission resolves manual URLs, comment IDs and relayed
 comment IDs to the Discussion number, so they share that Discussion's queues.
 
-A program outside GitHub Actions, such as another AI agent, can send the same
-dispatch with a maintainer's GitHub login. GitHub shows the request as that
-maintainer's, so name the program in the task. Include a short unique marker and
-ask for it in the reply to find the answer on the thread. A dispatch that admits
-no agent, including any sent by a GitHub App, fails. A successful run
+A program outside GitHub Actions, such as another AI agent, can dispatch
+`agent.yml` for any issue, PR or Discussion with the GitHub login of someone who
+has write access. GitHub shows the request as that person's, so name the program
+in the task. Include a short unique marker and ask for it in the reply to find
+the answer on the thread. Always dispatch on `main`. There, any manual dispatch
+that admits no agent fails, including any sent by a GitHub App. On another branch,
+admission is skipped: no agent starts and the run does not fail. A successful run
 alone does not prove that the task was done.
 
 The [event relay](../.github/workflows/event.yml) captures issues, comments,
