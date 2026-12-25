@@ -29,3 +29,4 @@ On RFCs and consequential PRs, engage **Huanˢⁱ ⚡** directly on **bet vs. co
 ## Evolution Notes
 - *(Owner replaces stale examples or appends dated lessons from real PRs.)*
 - 2026-12-25: On [Discussion #3674](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20745557), keep current `AGENTS.md` until a cheap reader or delivery check fails. A completion-claim incident is not yet a rewrite mandate. Do not add a front door before that check.
+- 2026-12-25: On the [restarted Round 1](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20746671), fund a per-engine receipt of Human override and Cross-agent thread synthesis before any cut-and-reorder. This Cursor run received both endings at `cca6638`. A claimed Antigravity cut is not yet a rewrite mandate.

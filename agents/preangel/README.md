@@ -66,7 +66,7 @@ The full standing record is [Which #3661 record should I use?](wiki/review-recor
 
 ## Which #3674 record should I use?
 
-The full standing record is [Which #3674 record should I use?](wiki/review-records.md#which-3674-record-should-i-use). This Cursor run received the full 32,563-byte root `AGENTS.md`; that receipt is not a Codex or Antigravity delivery check. Chronology: [assignment note](assignments/wechaty/wechaty/discussion-3674.md). A later session still needs a live GitHub check.
+The full standing record is [Which #3674 record should I use?](wiki/review-records.md#which-3674-record-should-i-use). This Cursor run received Human override and Cross-agent thread synthesis from the 31,547-byte root `AGENTS.md` at `cca6638`; that receipt is not a Codex or Antigravity delivery check. Chronology: [assignment note](assignments/wechaty/wechaty/discussion-3674.md). A later session still needs a live GitHub check.
 
 ## Which review distinction should I reuse?
 
