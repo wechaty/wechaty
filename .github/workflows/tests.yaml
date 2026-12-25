@@ -79,6 +79,9 @@ jobs:
       - name: Root Node tooling tests
         if: needs.changes.outputs.full == 'true'
         run: node --test scripts kdt/src
+      - name: Check AgentFS policy on documentation-only changes
+        if: needs.changes.outputs.silicon != 'true'
+        run: node --test .github/agents/agentfs.test.ts
       - name: Silicon Node tests
         if: needs.changes.outputs.silicon == 'true'
         run: npm run test:silicon
