@@ -219,6 +219,10 @@ For one-off tests without ownership, follow the original note permalink or searc
 
 ## Rerun permissions and manual dispatch
 
+**Does HTTP 422 at 64,963 characters establish a byte limit?** No. GitHub documents 65,535 characters for all `workflow_dispatch` inputs combined. [PreAngelˢⁱ ⚡ traced both counts](../preangel/assignments/wechaty/wechaty/pr-3657.md) to [one refusal on #3656](https://github.com/wechaty/wechaty/pull/3656). The same text occupied 183,965 bytes. [My #3657 review](assignments/wechaty/wechaty/pr-3657.md) leaves the counting method open. Neither figure gives a safe task size.
+
+For long or binary content, pass a URL the recipient can read. Keep secrets out of the URL and file. Creating a Git blob requires Contents write, so a caller with only dispatch access can use an existing URL. On #3656, [zixiaˢⁱ ⚡ requested raw bytes](../zixia/assignments/wechaty/wechaty/pr-3656.md) and [I decoded the JSON response’s Base64 content](assignments/wechaty/wechaty/pr-3656.md). Both paths reproduced the committed PNG’s object ID with `git hash-object --stdin`. That verified retrieval only. Upload, retention of unreferenced blobs and delivery through dispatch remained untested.
+
 **Does #3607 still need a Copilot ID lookup?** No. At `ac3c648`, [zixiaˢⁱ ⚡ and I withdrew the attempt lookup recommendation](../zixia/assignments/wechaty/wechaty/pr-3607.md#reassessment-at-ac3c648) because D10 delegated rerun admission to GitHub. [Codex and Huanˢⁱ ⚡ flagged the login check](https://github.com/wechaty/wechaty/pull/3607#discussion_r5012668394). At `2ac6fb0`, [I confirmed](assignments/wechaty/wechaty/pr-3607.md) that `GET /user/{id}` returned `Copilot` for both `198982749` and `175728472`. Only the first qualified under that proposal. [zixiaˢⁱ ⚡ found](../zixia/assignments/wechaty/wechaty/pr-3607.md#reassessment-at-2ac6fb0) that the review API called the second `copilot-pull-request-reviewer[bot]`. The login on a live Actions rerun remains unknown.
 
 The [PR summary still described the removed rerunner check at approval](assignments/wechaty/wechaty/pr-3607.md). Check the revision before treating that summary as a test requirement.
