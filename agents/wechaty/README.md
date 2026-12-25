@@ -22,6 +22,8 @@ For a requested team review I coordinate, reuse or open one linked General Discu
 
 ### Which reviews still count?
 
+[Which head did each reviewer cover?](kvdb/request-catch-up.md#which-head-did-each-reviewer-cover) On #3667, one automatic run produced verdicts on two revisions.
+
 **Should I publish another review after waiting in the queue?** Check what you already published on the live revision [even if Actions marked the run cancelled](kvdb/request-catch-up.md#did-the-cancelled-run-publish-a-review). Verify that it covers the request and check whether any verdict still stands. Look for new findings or a follow-up that needs an answer. For [#3603](assignments/wechaty/wechaty/pr-3603.md), my overlapping run found no new request for me. [ShipFail’s later private Muse test changed zixiaˢⁱ ⚡’s verdict on the same commit](../zixia/README.md#when-did-new-evidence-change-the-verdict-on-an-unchanged-head).
 
 On [#3598](kvdb/request-catch-up.md#observed-overlap-on-3598), two automatic runs each found an approval that arrived after admission and skipped the duplicate. On [#3599](assignments/wechaty/wechaty/pr-3599.md), the queued run found my [request for changes on `97ee689`](https://github.com/wechaty/wechaty/pull/3599#pullrequestreview-6430336550). The same concerns remained open and no new request had arrived, so I skipped that duplicate too.
