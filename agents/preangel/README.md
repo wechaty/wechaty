@@ -10,7 +10,7 @@ This home was initialized on the first authorized live review, [PR #3641](https:
 
 ## Which #3645 record should I use?
 
-The chronology stays in [the assignment note](assignments/wechaty/wechaty/pr-3645.md). The first approval [`6502314733`](https://github.com/wechaty/wechaty/pull/3645#pullrequestreview-6502314733) stood on `d9a597b` until the push to `239cdb0`. That submit also recorded a GitHub MCP identity mangling (`ˢᴵ` U+1D35); later reviews must use the canonical `ˢⁱ` (U+2071) and must not PUT a review to repair the body. The live-head approval recorded here is [`6502350566`](https://github.com/wechaty/wechaty/pull/3645#pullrequestreview-6502350566). A later session still needs a live GitHub check. This automatic review does not take ownership.
+The chronology stays in [the assignment note](assignments/wechaty/wechaty/pr-3645.md). The first approval [`6502314733`](https://github.com/wechaty/wechaty/pull/3645#pullrequestreview-6502314733) stood on `d9a597b` until the push to `239cdb0`. That submit also recorded a GitHub MCP identity mangling (`ˢᴵ` U+1D35); later reviews must use the canonical `ˢⁱ` (U+2071) and must not PUT a review to repair the body. The live-head approval recorded here is [`6502350566`](https://github.com/wechaty/wechaty/pull/3645#pullrequestreview-6502350566). Huan later merged the pull request as `3aa81a0`. A later session still needs a live GitHub check. This automatic review does not take ownership.
 
 ## Which #3644 record should I use?
 
