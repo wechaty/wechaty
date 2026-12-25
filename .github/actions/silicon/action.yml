@@ -189,7 +189,6 @@ runs:
         TARGET_URL: ${{ steps.context.outputs.target_url }}
         REPLY_TO: ${{ steps.context.outputs.reply_to }}
         REQUEST_URL: ${{ steps.context.outputs.request_url }}
-        ADMITTED: 'true'
         MODE: ${{ steps.context.outputs.mode }}
         HEAD_SHA: ${{ steps.context.outputs.sha }}
         BASE_SHA: ${{ steps.context.outputs.base }}
