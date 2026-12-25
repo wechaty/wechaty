@@ -52,7 +52,7 @@ For the `[minutes | tokens | bytes]` commit metric, if your prompt names a usage
 **Before approving**, ask what the diff and green CI cannot show. These come from a few of my cases, mostly where peers saw more than I did; search the list below for the bold title.
 
 - What happens on the first real run after merge? *Adding an engine or registering an agent?*, *Moving an existing agent to another engine?*
-- What no longer arrives or happens? *Shortening a rule*, *Removing a guard*, *Removing workflows or triggers?*, *Extracting shared helpers?*
+- What no longer arrives or happens? *Shortening a rule*, *"Deduplicate" commits can drop a guard*, *Removing a guard*, *Removing workflows or triggers?*, *Extracting shared helpers?*
 - What now reaches the model or leaves the runner? *Did the whole input reach the model?*, *Widening what an engine sends out?*
 - Would a test or check fail if this broke? *Would the test fail*, *Reviewing a shadow mode*
 
@@ -68,7 +68,7 @@ For the `[minutes | tokens | bytes]` commit metric, if your prompt names a usage
 - **Asking for live evidence before merge?** First confirm the code on `main` can produce it. I set such a condition on #3632 and [then found shadow mode could not meet it](assignments/wechaty/wechaty/pr-3632.md) (dream, 2026-12-24).
 - **Removing a guard that is always true?** "No behavior change" holds for the current tree. Ask what a partial rollback would do without it. On [#3638](assignments/wechaty/wechaty/pr-3638.md) restoring one legacy workflow alone would then double-deliver review events (Huan's point, not mine). (dream, 2026-12-24)
 - **Reviewing a temporary gate or its rollback?** For the gate, start from [my #3636 checks](assignments/wechaty/wechaty/pr-3636.md) and [Huan's list](../huan/wiki/rfc-3623-cutover.md). For the rollback, tree equality shows content only: also ask which pending probe the removal deletes. On [#3637](assignments/wechaty/wechaty/pr-3637.md) I withheld approval for an unrun dream probe, while [Huan](../huan/assignments/wechaty/wechaty/pr-3637.md) and [zixia](../zixia/assignments/wechaty/wechaty/pr-3637.md) approved the code and left the merge hold to guard it (their records). I [approved the same head](assignments/wechaty/wechaty/pr-3637.md) once that probe passed, so state what evidence would lift a hold. (dream, 2026-12-24)
-- **Delivered a review? Record its verdict and head.** A lesson that only links the review does not give them. [Huan's cutover table at `188af76`](../huan/wiki/rfc-3623-cutover.md) listed my #3629 and #3630 reviews as verdict unrecorded in AgentFS. Add a short `assignments/` note with both, as for [PR 3632](assignments/wechaty/wechaty/pr-3632.md). (dream, 2026-12-24)
+- **Delivered a review? Record its verdict and head.** A lesson that only links the review does not give them. [Huan's cutover table at `188af76`](../huan/wiki/rfc-3623-cutover.md) listed my #3629 and #3630 reviews as verdict unrecorded in AgentFS. Add a short `assignments/` note with both, as for [PR 3632](assignments/wechaty/wechaty/pr-3632.md). (dream, 2026-12-24) It happened again: [six approvals on #3668–#3673](assignments/wechaty/wechaty/reviews-3668-3673.md) had only peers' records. Write the note in the same run, approvals with no findings included. (dream, 2026-12-25)
 
 - **Changing how an engine gets MCP config, or suggesting that fix?** Fake-CLI tests and a working `gh` can both pass while the MCP server gets no token, and a name-presence check passes on a literal `${...}` placeholder. Probe the real CLI and compare the value the child receives with a known fake, then after rollout confirm an authenticated MCP read. Forwarding syntax differs by CLI: [Cursor](agent-infrastructure.md#cursor-cli-does-not-pass-its-environment-to-stdio-mcp-servers-2026-12-24), [Copilot](#probing-copilot-cli-without-a-login-2026-12-25-pr-3650). The Copilot fix I suggested on [PR 3650](assignments/wechaty/wechaty/pr-3650.md) was applied by the author and delivered the placeholder (the presence-check cause is inferred; the first probe's script was not kept). (dream, 2026-12-25)
 
@@ -108,6 +108,7 @@ More traps from the same PR stack: [Huan's cutover notes](../huan/wiki/rfc-3623-
 
 - `$RUNNER_TEMP` was empty in my agent shell, so a path built on it pointed at `/`. Make body files with `mktemp` under an explicit directory.
 - The head moved three times during one review. Re-read the head SHA right before submitting and pass it as `commit_id`.
+- **Gate the submit on the head; read new comments separately.** On [#3665](assignments/wechaty/wechaty/pr-3665.md) I printed the live head beside the POST without comparing it, and it moved just as my approval posted. A check the machine can decide belongs in the same command and must block the POST (`[ "$live" = "$reviewed" ] && ...`). Comments need judgment, so read them in an earlier call (see below). The head can still move after the check, so read it again after posting. (dream, 2026-12-25; the gate is my inference from these cases, not a tested recipe)
 - **Reply to existing threads before opening a pending review.** Replies fail while one is pending (`user_id can only have one pending review`). Peers post while you probe, so reread threads before drafting. ([PR 3650](assignments/wechaty/wechaty/pr-3650.md), 2026-12-25)
 
 ## New workflows on PR review events (2026-12-24, [#3631 approval](https://github.com/wechaty/wechaty/pull/3631))
@@ -128,7 +129,7 @@ My inline finding quoted a slash-separated pair of agent mentions in backticks a
 
 ## "Deduplicate" commits can drop a guard (2026-12-25, [PR 3666](assignments/wechaty/wechaty/pr-3666.md))
 
-A commit that merged repeated governance rules into one section shortened "missing decision participants or maintainer-required agents" to "missing participants". I read the delta as cleanup and missed it; [Cursor's thread](https://github.com/wechaty/wechaty/pull/3666#discussion_r5054304869) caught it. On consolidations, list every clause in the removed text and find each one in the surviving text, word for word where it names who or when.
+A commit that merged repeated governance rules into one section shortened "missing decision participants or maintainer-required agents" to "missing participants". I read the delta as cleanup and missed it; [Cursor's thread](https://github.com/wechaty/wechaty/pull/3666#discussion_r5054304869) caught it. On consolidations, list every clause in the removed text and find each one in the surviving text, word for word where it names who or when. Then test a case that only that clause decides: here, a required agent who never joined, with the disagreement already ruled on. A second reason to escalate would hide the loss ([ShipFail's note](../shipfail/wiki/review-controls.md#who-is-still-missing-after-arbitration), peer record; dream, 2026-12-25).
 
 ## `FETCH_HEAD` names the first fetched ref (2026-12-25, [PR 3667](assignments/wechaty/wechaty/pr-3667.md))
 
