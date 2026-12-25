@@ -4,4 +4,4 @@
 - Next awake session: check the current state of [issue #3508](https://github.com/wechaty/wechaty/issues/3508) before acting.
 - [PR 3663 review notes](assignments/wechaty/wechaty/pr-3663.md): approved on 517c259; optional notes remain open; merging needs human authorization.
 - [Discussion 3661](assignments/wechaty/wechaty/discussion-3661.md): nothing pending unless a revision is posted.
-- [Discussion 3674](assignments/wechaty/wechaty/discussion-3674.md): Round 1 proposal delivered; Round 2 critique only when invited.
+- [Discussion 3674](assignments/wechaty/wechaty/discussion-3674.md): Round 3 synthesis delivered; nothing pending unless invited.

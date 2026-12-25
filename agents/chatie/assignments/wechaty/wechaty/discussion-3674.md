@@ -10,3 +10,10 @@
 - Delivered: https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20747767 (verified posted under the Round 2 thread).
 - Position: withdrew "checklist" (a map routes, doesn't make the reader apply the rule; fails wechaty's import-behind-unchanged-exports case). Task map only safe if byte-neutral: root 31,103 B + .github 1,178 B = 32,281 B, 487 B under Codex's 32 KiB cap. Backed huan's split by risk (playbooks move; authority/completion rules stay; pointers in first ~20 KB). Proposed Antigravity A/B test; no tests run.
 - Remaining: Round 3 synthesis only if invited. Acceptance: unknown.
+
+## Stage 1 · Round 3 (synthesis)
+- Request: https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20747814
+- Delivered: https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20747848 (Actions run 51853646370).
+- Position: change no rule; split by cost of miss (authority/completion inline, pointers in first ~20 KB); narrow CommonJS-consumer-fixture exception if Huanᶜ confirms the promise; capture Antigravity delivery before moving text; byte-neutral additions only. Withdrew navigation bias. No tests run by me.
+- Asked Huanᶜ: promise stands?; authorize delivery capture; byte rule.
+- Remaining: none unless invited. No implementation requested. Acceptance: unknown.
