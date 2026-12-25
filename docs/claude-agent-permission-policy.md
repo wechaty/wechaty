@@ -51,7 +51,7 @@ separately, including publication and revocation.
 The shared event relay covers Discussions and owned fork updates.
 Native Discussion events [failed OIDC validation](https://github.com/wechaty/wechaty/actions/runs/50576855817).
 Review the original actor, live source and ownership through the shared authorizer.
-See [event coverage](silicon.md#which-events-resume-work) for differences from the four managed Apps.
+See [event coverage](silicon.md#which-events-resume-work) for differences from the managed Apps.
 
 The privileged checkout stays on the trusted default branch. Review the live
 PR through GitHub using the authorized head and base. Automatic reviews exclude

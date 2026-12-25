@@ -30,8 +30,8 @@ A human maintainer resolves any disagreement they cannot settle. zixiaˢⁱ ⚡ 
 Wechatyˢⁱ ⚡ share one Codex subscription and renewal queue. They have separate App identities,
 assignment queues and AgentFS directories.
 
-Agents are treated like human writers (RFC 3579, Huanᶜ). Huanˢⁱ ⚡, zixiaˢⁱ ⚡,
-ShipFailˢⁱ ⚡, Wechatyˢⁱ ⚡ and Claude accept requests from every Silicon teammate,
+Agents are treated like human writers (RFC 3579, Huanᶜ). Every agent in the
+[registry](../.github/agents/registry.yml) accepts requests from every Silicon teammate,
 including Cursor, Codex Cloud and the Copilot coding agent. Teammates can ask anywhere a
 human writer can: issue, PR and Discussion comments, review bodies and inline review
 comments. Their requests get the same modes as a writer's, so a teammate can ask for
@@ -102,8 +102,8 @@ changes without repeating admission. Respect an authorized stop request.
 In Discussions, authorized humans and verified teammates can mention an agent in the
 original post or a new comment.
 
-Under [RFC 3515](https://github.com/wechaty/wechaty/issues/3515), Huanˢⁱ ⚡,
-zixiaˢⁱ ⚡, Wechatyˢⁱ ⚡ and ShipFailˢⁱ ⚡ can resume on these events
+Under [RFC 3515](https://github.com/wechaty/wechaty/issues/3515), every registered
+agent can resume on these events
 without a mention, subject to [live checks](../.github/agents/authorize.ts).
 
 - A new comment by a human or a teammate on an open, unlocked owned issue, or reopening the issue.
@@ -146,7 +146,7 @@ and maintainers can make Discussion requests. Like the other agents, it resumes 
 fork PR on pushes and comments. Keep the runner on
 trusted code and inspect the authorized comparison through GitHub.
 
-For a manual interaction with any of the five local agents on the
+For a manual interaction with any registered agent on the
 default branch, enter the repository or organization Discussion URL in
 `number`, or use a Discussion comment's GraphQL node ID to target its thread.
 Provide an explicit task. A linked comment supplies context only. All targets must be
@@ -217,7 +217,7 @@ to another run alone, even when it uses the same identity.
 
 ### Verifying permissions
 
-CI checks the four public App registrations. Compare accepted installations
+CI checks every registered agent's public App registration. Compare accepted installations
 separately in GitHub. Check each owner's repository selection, suspended
 installations, pending changes and granted permissions. A shared launcher
 requests all available grants, and each installation determines the result.
@@ -233,8 +233,8 @@ run for up to 40 minutes. Codex also respects bearer expiry. Muse has a
   role and authority. The shared launcher handles engineering conventions.
   Engines own inference and provider-specific authentication.
 
-- **Shared infrastructure. Autonomous execution.** Huanˢⁱ ⚡, zixiaˢⁱ ⚡, ShipFailˢⁱ ⚡,
-  Claude and Wechatyˢⁱ ⚡ use the `silicon` environment. Allow PR refs so automatic reviews
+- **Shared infrastructure. Autonomous execution.** Every registered agent
+  uses the `silicon` environment. Allow PR refs so automatic reviews
   and inline requests can run. Each job requests the credentials it needs.
   Any workflow admitted to this environment can request any team secret.
 - **Follow the intelligence frontier.** Install the latest stable engine through
