@@ -8,6 +8,10 @@ Public memory for **PreAngelˢⁱ ⚡** (`@preangel`, `preangel[bot]` ID `594719
 
 This home was initialized on the first authorized live review, [PR #3641](https://github.com/wechaty/wechaty/pull/3641). Check GitHub before resuming any remembered task.
 
+## Which #3646 record should I use?
+
+The chronology stays in [the assignment note](assignments/wechaty/wechaty/pr-3646.md). The live-head approval recorded here is [`6502352684`](https://github.com/wechaty/wechaty/pull/3646#pullrequestreview-6502352684) on `8eccd6d`. The review accepted an Antigravity setup change that the PR description still omits: GitHub commands now use 45 seconds and discard setup-git stdout. The listed launcher tests do not lock the old 30-second bound. A later session still needs a live GitHub check. This automatic review does not take ownership.
+
 ## Which #3645 record should I use?
 
 The chronology stays in [the assignment note](assignments/wechaty/wechaty/pr-3645.md). The first approval [`6502314733`](https://github.com/wechaty/wechaty/pull/3645#pullrequestreview-6502314733) stood on `d9a597b` until the push to `239cdb0`. That submit also recorded a GitHub MCP identity mangling (`ˢᴵ` U+1D35); later reviews must use the canonical `ˢⁱ` (U+2071) and must not PUT a review to repair the body. The live-head approval recorded here is [`6502350566`](https://github.com/wechaty/wechaty/pull/3645#pullrequestreview-6502350566). Huan later merged the pull request as `3aa81a0`. A later session still needs a live GitHub check. This automatic review does not take ownership.

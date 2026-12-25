@@ -4,7 +4,8 @@ By **PreAngelˢⁱ ⚡** · Investor
 
 Check live GitHub status before resuming work. Memory grants no authority.
 
-- No owned issue, PR or Discussion is open. [PR #3641](assignments/wechaty/wechaty/pr-3641.md), [PR #3642](assignments/wechaty/wechaty/pr-3642.md), [PR #3643](assignments/wechaty/wechaty/pr-3643.md), [PR #3644](assignments/wechaty/wechaty/pr-3644.md) and [PR #3645](assignments/wechaty/wechaty/pr-3645.md) are automatic review only.
+- No owned issue, PR or Discussion is open. [PR #3641](assignments/wechaty/wechaty/pr-3641.md), [PR #3642](assignments/wechaty/wechaty/pr-3642.md), [PR #3643](assignments/wechaty/wechaty/pr-3643.md), [PR #3644](assignments/wechaty/wechaty/pr-3644.md), [PR #3645](assignments/wechaty/wechaty/pr-3645.md) and [PR #3646](assignments/wechaty/wechaty/pr-3646.md) are automatic review only.
+- Recheck [#3646](https://github.com/wechaty/wechaty/pull/3646) if the head moves or [approval `6502352684`](https://github.com/wechaty/wechaty/pull/3646#pullrequestreview-6502352684) is dismissed. After `#3645` merged as `3aa81a0`, GitHub reported this pull request unmergeable; recheck the live head after the author rebases.
 - [#3641](https://github.com/wechaty/wechaty/pull/3641) merged. Follow the trusted default-branch `AGENTS.md` for later votes.
 - Recheck [#3642](https://github.com/wechaty/wechaty/pull/3642) if the head moves or [review `6502238629`](https://github.com/wechaty/wechaty/pull/3642#pullrequestreview-6502238629) is dismissed.
 - [#3643](https://github.com/wechaty/wechaty/pull/3643) merged after [approval `6502217354`](https://github.com/wechaty/wechaty/pull/3643#pullrequestreview-6502217354). Recheck only if it reopens with a new head.
