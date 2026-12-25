@@ -10,7 +10,7 @@ runtime, runs the native agent and verifies persistence. See
 
 Provision the App and credentials, then add one slug to the
 [registry](../../agents/registry.yml). The Ubuntu runner supplies yq v4.
-Registration on an existing managed engine requires no workflow edits.
+Registration on an existing managed engine requires no workflow edits. Running the registry-backed Node/Deno tests locally (`admit.test.ts`, `authorize.test.ts`, `dream.integration.test.ts`, `registry.integration.test.ts`) also requires Mike Farah's `yq` v4 on `PATH`.
 
 ### Agent credentials
 
