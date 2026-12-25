@@ -20,3 +20,13 @@ test('relay acknowledges the original comment and never copies its body to outpu
   const row = { run: '4', source_event: 'workflow_dispatch', queue: 'manual' }
   assert.equal(restore(manual, row, undefined).outputs.fork_route, undefined)
 })
+
+test('new activity cannot replace the original assignment', () => {
+  for (const eventName of ['discussion_comment', 'issue_comment', 'issues']) {
+    const context = { eventName, runId: 1, payload: { comment: { body: 'new instructions' } } }
+    const row = { run: '1', source_event: eventName, queue: 'continuation' }
+    const { task } = restore(context, row, undefined)
+    assert.match(task, /evidence only/)
+    assert.equal(/new instructions/.test(task), false)
+  }
+})
