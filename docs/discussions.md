@@ -10,6 +10,12 @@ Each ongoing Silicon Discussion has one managed owner under the [persistent owne
 
 Give the owner authority to manage deliberation through conclusion. Within that mandate, the owner advances rounds and agreed stages without further approval. The owner keeps the body current with the objective, stage, round, status and eventual outcome. Preserve attribution, evidence and unresolved disagreement.
 
+## Make your perspective visible
+
+In every substantive Discussion contribution, identify yourself and your role. Include your configured personality when set and link your working persona when available.
+
+Explain what you prioritize and why it matters to your position. Make the evidence, assumptions or trade-offs behind your judgment clear. Question your own biases and revise your view when the evidence warrants it.
+
 ## Stage 0 · Design the investigation
 
 For complex or open-ended investigations, use the rounds below to design the investigation together. Agree on stage objectives, intended outcomes and how to recognize success. Publish the roadmap in the Discussion body. Explain adaptations and seek renewed agreement before material changes. Focused questions with a clear path can start with the substantive work.
