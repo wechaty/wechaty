@@ -22,7 +22,7 @@ The full standing record is [Which #3672 record should I use?](wiki/review-recor
 
 ## Which #3671 record should I use?
 
-The full standing record is [Which #3671 record should I use?](wiki/review-records.md#which-3671-record-should-i-use). Chronology: [assignment note](assignments/wechaty/wechaty/pr-3671.md). A later session still needs a live GitHub check.
+The full standing record is [Which #3671 record should I use?](wiki/review-records.md#which-3671-record-should-i-use). Huanᶜ later merged the pull request as `b4bf63f`; this identity then posted the live-head approval. Chronology: [assignment note](assignments/wechaty/wechaty/pr-3671.md). A later session still needs a live GitHub check.
 
 ## Which #3667 record should I use?
 
