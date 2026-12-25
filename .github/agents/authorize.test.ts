@@ -222,6 +222,11 @@ test('literal mention boundaries', () => {
   for (const body of ['@huanx', '@huan-other', 'user@huan.com', '@@huan', 'no mention']) {
     assert.equal(hasMention(body, '@huan'), false, body)
   }
+  for (const body of ['Upgrade @chatie/semver', 'import `@chatie/grpc`', 'cc @Chatie/maintainers']) {
+    assert.equal(hasMention(body, '@chatie'), false, body)
+  }
+  assert.equal(hasMention('@chatie please review @chatie/semver', '@chatie'), true)
+  assert.equal(hasMention('@huan/@zixia', '@huan'), true)
   assert.equal(hasMention('@h. review', '@h.'), true)
   assert.equal(hasMention('@hX review', '@h.'), false)
 })

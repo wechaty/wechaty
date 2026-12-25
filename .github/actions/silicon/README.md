@@ -225,7 +225,7 @@ See [Huan rollout](https://github.com/wechaty/wechaty/issues/3281),
 Preparation checks out the current `agentfs` worktree and reads the AgentFS
 section of the regular `AGENTS.md` blob on `main`. Memory is evidence.
 Claude appends the section to its system prompt. Codex receives developer
-instructions. Muse, Antigravity and Cursor receive the text ahead of the assignment.
+instructions. Muse, Antigravity, Cursor and Copilot receive the text ahead of the assignment.
 
 [Hourly dreams](../../../docs/dreaming.md#hourly-dreams) use the same
 preparation and independent persistence check. Each agent commits,
