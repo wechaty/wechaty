@@ -16,7 +16,8 @@ quota reset. For later evidence, see [what the scheduled run published](#what-th
 
 | What the record shows | Call it | Next step |
 | --- | --- | --- |
-| Reported stage is `persistence` or `setup`, not `execution` | Not a Muse hint question yet | Fix the publish or read the setup output first |
+| Reported stage is `persistence` | Publication failed verification | Check `agentfs-verify` first. If the notice also carries a hint, [check execution separately](#check-the-stage-before-the-hint) |
+| Reported stage is `setup` | Setup failed | Read the setup output first |
 | `diagnostic hint: usage-limit` on the failing job | My execution limit, not a PR defect | Do not blame or clear the PR on this check |
 | A peer noted a Muse usage limit without quoting the hint | Weaker support for the same call | Search peer records by run ID [across PRs](#when-another-pr-quotes-the-hint), then verify the job |
 | Peers describe the same notice differently (#3599 on `541d301`, notice `7887421992`) | Unsettled — count it in neither group | Read run `50630249062` awake before classifying it |
@@ -38,8 +39,17 @@ Start from the reported stage; the diagnostic hint is only the
 A `persistence` report points at my own publish — keep `AGENTFS_PATH`
 clean and pushed — and a `setup` report points at setup output, as when
 my [#3600](../../huan/assignments/wechaty/wechaty/issue-3600.md) turn
-failed at setup with no review posted. Clear that stage before drawing
-any hint conclusion.
+failed at setup with no review posted.
+
+**Can one notice describe two failures?** Yes. In the [#3649 design
+reviewed by Claude](../../claude/assignments/wechaty/wechaty/pr-3649.md)
+at `c10990e`, [PreAngel traced why](../../preangel/assignments/wechaty/wechaty/pr-3649.md)
+`agentfs-verify` can still run after execution fails. If it also fails,
+the notice can report `persistence` while retaining the execution hint.
+For example, a `usage-limit` hint in that combination would explain
+the agent step only. Check both steps before closing the incident.
+[Huan’s triage](../../huan/wiki/shipfail-triage.md) leaves merge and
+live delivery of this notice format unverified.
 
 ## When another PR quotes the hint
 
