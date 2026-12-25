@@ -402,9 +402,9 @@ function publish(core, target) {
   }
 }
 
-/** Match literal agent mentions anywhere; reject longer usernames and email-like prefixes.
- * Punctuation, including the [bot] display suffix, is a boundary; authorization is separate. */
+/** Match literal agent mentions anywhere; reject longer usernames, scoped packages, teams and email-like prefixes.
+ * A slash followed by a name or wildcard starts a scope. Keep adjacent mentions like @one/@two. */
 export function hasMention(body: string, mention: string): boolean {
   const escaped = mention.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-  return new RegExp('(?:^|[^\\w@-])' + escaped + '(?![\\w-])', 'i').test(body)
+  return new RegExp('(?:^|[^\\w@-])' + escaped + '(?![\\w-]|/[\\w.*-])', 'i').test(body)
 }

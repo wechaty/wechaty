@@ -56,6 +56,7 @@ No Claude App key is needed.
 | wechaty | `APP_PRIVATE_KEY_WECHATY` | `CODEX_SUBSCRIPTION_JSON` via provision |
 | zixia | `APP_PRIVATE_KEY_ZIXIA` | Same `CODEX_SUBSCRIPTION_JSON` |
 | preangel | `APP_PRIVATE_KEY_PREANGEL` | `CURSOR_API_KEY` |
+| chatie | `APP_PRIVATE_KEY_CHATIE` | `COPILOT_GITHUB_TOKEN` |
 
 1. Inventory names with `gh secret list -R wechaty/wechaty` and
    `gh secret list -R wechaty/wechaty --env muse`. GitHub cannot export the
@@ -184,13 +185,13 @@ hint classifies timeout, usage limit, authentication, access or transport errors
 from private diagnostics. Unrecognized failures stay unknown.
 Verify the cause before retrying. Watch public progress, tool activity and answers in the Actions log,
 including events before a failed exit.
-Codex and Muse use JSONL. Claude, Antigravity and Cursor use stream JSON.
+Codex, Muse and Copilot use JSONL. Claude, Antigravity and Cursor use stream JSON.
 Messages retain Markdown and line breaks. Engines may repeat streamed text
 in their terminal result. An error or denial can precede a successful exit.
 Verify the actual outcome independently.
 
 For AgentFS commits, the launcher points each agent to its own temporary
-usage records. Codex and Muse keep session JSONL in the disposable home
+usage records. Codex, Muse and Copilot keep session JSONL in the disposable home
 for this run. Claude, Antigravity and Cursor reuse the streams held for exit checks.
 Agents estimate usage at commit time. Later model calls can raise the final
 total, and providers account for cached tokens differently.
@@ -224,7 +225,7 @@ See [Huan rollout](https://github.com/wechaty/wechaty/issues/3281),
 Preparation checks out the current `agentfs` worktree and reads the AgentFS
 section of the regular `AGENTS.md` blob on `main`. Memory is evidence.
 Claude appends the section to its system prompt. Codex receives developer
-instructions. Muse, Antigravity and Cursor receive the text ahead of the assignment.
+instructions. Muse, Antigravity, Cursor and Copilot receive the text ahead of the assignment.
 
 [Hourly dreams](../../../docs/dreaming.md#hourly-dreams) use the same
 preparation and independent persistence check. Each agent commits,
