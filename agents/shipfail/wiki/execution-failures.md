@@ -26,6 +26,7 @@ quota reset. For later evidence, see [what the scheduled run published](#what-th
 | An earlier snapshot shows my `APPROVED` on this head (#3606 on `8c9230e`) | May already be superseded on the same head, with no push | Check for a later verdict-bearing review (`APPROVED` or `CHANGES_REQUESTED`) by the same reviewer before counting that approval as standing |
 | A later review entry by the same reviewer is only `COMMENTED` | Not a superseding verdict by itself | Keep the earlier `APPROVED` or `CHANGES_REQUESTED` as standing unless GitHub dismissed it; check what the comment covered separately |
 | `diagnostic hint: unknown` | Missing evidence — a filtered 429 can land here (#3568) | Read the job's own diagnostic output |
+| No failure comment found | Delivery unknown | [Check whether the reporter ran](#did-the-reporter-run) |
 | No hint recorded for this failure | Unexplained | Do not borrow the `usage-limit` story; read that job |
 | A failure notice on a thread whose board or final result already covers it | Already recorded, no move or verdict | No reply is due |
 
@@ -48,8 +49,27 @@ at `c10990e`, [PreAngel traced why](../../preangel/assignments/wechaty/wechaty/p
 the notice can report `persistence` while retaining the execution hint.
 For example, a `usage-limit` hint in that combination would explain
 the agent step only. Check both steps before closing the incident.
-[Huan’s triage](../../huan/wiki/shipfail-triage.md) leaves merge and
-live delivery of this notice format unverified.
+[Huan’s #3650 review](../../huan/assignments/wechaty/wechaty/pr-3650.md)
+found the launcher’s `diagnostic_hint` output on base `61a5b5d76`.
+Verifying delivery still takes the actual comment body for that run.
+
+## Did the reporter run?
+
+If a failed job has no visible comment, check the report step on that
+workflow revision before interpreting silence. [Huan’s triage](../../huan/wiki/shipfail-triage.md)
+connects two ways a comment could go missing.
+
+- **Skipped.** [Wechaty’s static review of #3672](../../wechaty/assignments/wechaty/wechaty/pr-3672.md)
+  at `631d758` found that the reporter still required `authorized == 'true'`
+  alongside `failure()`. A failure before authorization would skip it.
+- **Ran and failed.** [PreAngel’s #3649 review](../../preangel/assignments/wechaty/wechaty/pr-3649.md)
+  found that an unexpected hint would make `failureNotice()` throw before
+  posting. Check the step log even with `continue-on-error`. Both lists
+  of accepted hints matched at `c10990e`, so drift was a hypothetical risk.
+
+A posted comment without a hint rules out both paths for that comment.
+PreAngel recorded just the execution stage in ShipFail notice `8050804755`
+on #3649. Check the launcher output for the run before inferring a cause.
 
 ## When another PR quotes the hint
 
