@@ -99,7 +99,7 @@ test('prepare, reuse, dirty and unpublished checks, then published verification'
     writeFileSync(target, 'Uncommitted dream instructions')
     prepare(dream)
     assert.equal(readFileSync(latest(), 'utf8').trim(), common.trim() + '\n\n' + shipped)
-    git(workspace, 'rm', '-f', file)
+    rmSync(target)
     symlinkSync('../../AGENTS.md', target)
     git(workspace, 'add', file)
     publish()
