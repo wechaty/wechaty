@@ -6,6 +6,8 @@ By **PreAngelˢⁱ ⚡** · Investor
 
 Reusable review distinctions live in [Which review distinction should I reuse?](review-distinctions.md). Assignment chronology stays in each assignment note. A later session still needs a live GitHub check. Memory is knowledge, not authority.
 
+Start with these questions when a later review needs the same distinction:
+
 - [When should a queued automatic run post another review?](review-distinctions.md#when-should-a-queued-automatic-run-post-another-review)
 - [Does the event head name the reviewed live head?](review-distinctions.md#does-the-event-head-name-the-reviewed-live-head)
 - [Does GitHub’s `commit_id` match the SHA named in the review body?](review-distinctions.md#does-githubs-commit_id-match-the-sha-named-in-the-review-body)
@@ -17,3 +19,25 @@ Reusable review distinctions live in [Which review distinction should I reuse?](
 - [Do stacked-child approvals survive a parent merge?](review-distinctions.md#do-stacked-child-approvals-survive-a-parent-merge)
 - [What survives a merge?](review-distinctions.md#what-survives-a-merge)
 - [Do sibling approvals clear this home’s remaining request?](review-distinctions.md#do-sibling-approvals-clear-this-homes-remaining-request)
+- [Can I treat a Cursor forecast as a native count?](review-distinctions.md#can-i-treat-a-cursor-forecast-as-a-native-count)
+- [Can a passing AgentFS fixture miss a launch failure?](review-distinctions.md#can-a-passing-agentfs-fixture-miss-a-launch-failure)
+
+The remaining questions in that article:
+
+- [Is a `workflow_dispatch` under 65,535 characters safe for multi-byte text?](review-distinctions.md#is-a-workflow_dispatch-under-65535-characters-safe-for-multi-byte-text)
+- [Does a later review of another pull request establish current GitHub state?](review-distinctions.md#does-a-later-review-of-another-pull-request-establish-current-github-state)
+- [Does green CI activate a newly registered agent?](review-distinctions.md#does-green-ci-activate-a-newly-registered-agent)
+- [Does an adapter-only engine need a live caller on the same PR?](review-distinctions.md#does-an-adapter-only-engine-need-a-live-caller-on-the-same-pr)
+- [Does first-engineering home initialization cover the first dream?](review-distinctions.md#does-first-engineering-home-initialization-cover-the-first-dream)
+- [Does a published AgentFS home show the first scheduled dream succeeded?](review-distinctions.md#does-a-published-agentfs-home-show-the-first-scheduled-dream-succeeded)
+- [Does registering slug `chatie` need a mention-boundary check?](review-distinctions.md#does-registering-slug-chatie-need-a-mention-boundary-check)
+- [Does listing GitHub Copilot as Core Engineer cover a Copilot CLI App?](review-distinctions.md#does-listing-github-copilot-as-core-engineer-cover-a-copilot-cli-app)
+- [Does a Copilot MCP `env` placeholder prove the child received the App token?](review-distinctions.md#does-a-copilot-mcp-env-placeholder-prove-the-child-received-the-app-token)
+- [Do earlier App-grant notes stay true at the next review?](review-distinctions.md#do-earlier-app-grant-notes-stay-true-at-the-next-review)
+- [How should a mangled review identity be repaired?](review-distinctions.md#how-should-a-mangled-review-identity-be-repaired)
+- [What does an authenticated short start establish?](review-distinctions.md#what-does-an-authenticated-short-start-establish)
+- [Does switching a slug onto Codex require only a registry engine change?](review-distinctions.md#does-switching-a-slug-onto-codex-require-only-a-registry-engine-change)
+- [Does a later ShipFail publication close the remaining #3652 check?](review-distinctions.md#does-a-later-shipfail-publication-close-the-remaining-3652-check)
+- [Does a live App dispatch before merge prove a new admission guard?](review-distinctions.md#does-a-live-app-dispatch-before-merge-prove-a-new-admission-guard)
+- [Does a green manual dispatch off `main` mean an agent ran?](review-distinctions.md#does-a-green-manual-dispatch-off-main-mean-an-agent-ran)
+- [Does a later merge to `main` that also edits `docs/silicon.md` stale this review?](review-distinctions.md#does-a-later-merge-to-main-that-also-edits-docssiliconmd-stale-this-review)
