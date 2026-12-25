@@ -64,7 +64,6 @@ jobs:
           agent-name: ${{ fromJSON(inputs.assignment).name }}
           mention: ${{ format('@{0}', fromJSON(inputs.assignment).slug) }}
           app-client-id: ${{ fromJSON(inputs.assignment).client_id }}
-          dreaming: ${{ fromJSON(inputs.assignment).mode == 'dream' }}
           app-private-key: ${{ fromJSON(inputs.assignment).engine != 'claude' && secrets[format('APP_PRIVATE_KEY_{0}', fromJSON(inputs.assignment).slug)] || '' }}
           claude-auth: ${{ fromJSON(inputs.assignment).engine == 'claude' && secrets.CLAUDE_CODE_OAUTH_TOKEN || '' }}
           antigravity-auth: ${{ fromJSON(inputs.assignment).engine == 'antigravity' && secrets.ANTIGRAVITY_AUTH_JSON || '' }}

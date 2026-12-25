@@ -55,14 +55,10 @@ else
     "$AGENT_NAME" "$AGENT_MENTION" "${AGENT_ROLE:?Missing registered role}" "$MODE" "$TARGET_URL" "$REQUEST_URL" "$HEAD_SHA" "$BASE_SHA"
   if [[ -n ${REPLY_TO:-} ]]; then printf 'Discussion replyToId: %s\n' "$REPLY_TO"; fi
   printf 'Trigger: %s\n' "${SOURCE_EVENT:-${GITHUB_EVENT_NAME:-unknown}}"
-  if [[ ${ADMITTED:-} == true ]]; then
-    printf 'Task/focus: '
-    cat "$RUNNER_TEMP/silicon-task"
-    rm -f "$RUNNER_TEMP/silicon-task"
-  else
-    printf 'Task/focus: %s' "$TASK"
-  fi
-  printf '\nAdditional trusted policy: %s\n' "$EXTRA_PROMPT"
+  printf 'Task/focus: '
+  cat "$RUNNER_TEMP/silicon-task"
+  rm -f "$RUNNER_TEMP/silicon-task"
+  printf '\n'
   # Include the agent's optional self-evolving working perspective from AgentFS.
   # Reuse dream mode's canonical-path check so symlinks cannot pull unrelated
   # host files (such as /proc/self/environ) into the prompt before a model runs.

@@ -65,6 +65,7 @@ for (const scenario of ['success', ...Object.keys(failures)]) {
       const policy = join(root, 'policy.md')
       // Linux caps one argument at 128 KiB, so an oversized prompt must arrive on stdin.
       writeFileSync(policy, 'Keep fixture evidence.\n' + 'x'.repeat(200_000))
+      writeFileSync(join(temp, 'silicon-task'), 'inspect $(false)')
       const result = spawnSync('bash', [join(action, 'run.sh')], {
         timeout: 20000,
         encoding: 'utf8',
@@ -92,8 +93,6 @@ for (const scenario of ['success', ...Object.keys(failures)]) {
           MODE: 'review',
           TARGET_URL: 'target',
           REQUEST_URL: '',
-          TASK: 'inspect $(false)',
-          EXTRA_PROMPT: '',
           HEAD_SHA: 'head',
           BASE_SHA: 'base',
         },

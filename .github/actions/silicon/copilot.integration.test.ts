@@ -74,6 +74,7 @@ for (const scenario of ['success', 'no-usage', 'conflicting-usage', ...Object.ke
       }
       const policy = join(root, 'policy.md')
       writeFileSync(policy, 'Keep fixture evidence.\n' + 'x'.repeat(200_000) + '\n')
+      writeFileSync(join(temp, 'silicon-task'), 'inspect $(false)')
       const result = spawnSync('bash', [join(action, 'run.sh')], {
         timeout: 20000,
         encoding: 'utf8',
@@ -102,8 +103,6 @@ for (const scenario of ['success', 'no-usage', 'conflicting-usage', ...Object.ke
           MODE: 'review',
           TARGET_URL: 'target',
           REQUEST_URL: '',
-          TASK: 'inspect $(false)',
-          EXTRA_PROMPT: '',
           HEAD_SHA: 'head',
           BASE_SHA: 'base',
         },

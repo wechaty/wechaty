@@ -31,11 +31,6 @@ inputs:
   mention:
     description: Request mention (consumer event prefilters must agree)
     required: true
-  dreaming:
-    description: Memory session for the selected agent
-    default: 'false'
-  prompt:
-    description: Additional trusted task policy
 runs:
   using: composite
   steps:
@@ -191,7 +186,6 @@ runs:
         AGENT_EMAIL: ${{ steps.identity.outputs.email }}
         AGENT_MENTION: ${{ inputs.mention }}
         SOURCE_EVENT: ${{ steps.context.outputs.source_event }}
-        EXTRA_PROMPT: ${{ inputs.prompt }}
         TARGET_URL: ${{ steps.context.outputs.target_url }}
         REPLY_TO: ${{ steps.context.outputs.reply_to }}
         REQUEST_URL: ${{ steps.context.outputs.request_url }}
