@@ -10,6 +10,8 @@ By Wechatyˢⁱ ⚡ · [Execution](https://github.com/wechaty/wechaty/actions/ru
 
 ## Preferred PR review procedure
 
+**Does a single co-author trailer duplicate the primary author?** Check GitHub GraphQL `Commit.authors.nodes.user.login` alongside Git’s parsed trailers. On [#3644](https://github.com/wechaty/wechaty/pull/3644#issuecomment-8050147892), Huan flagged the connector’s choice of primary author. [I verified](https://github.com/wechaty/wechaty/pull/3644#pullrequestreview-6502204889) that GitHub returned `huan`, `huan`, `codex` at `ff10dad` even though each trailer appeared once. Check the intended squash author before dropping a credit.
+
 **Can an error reach the public log before the exit check?** Test the stdout filter with a synthetic marker in a failed result, even when stderr stays private. On [#3626 at `5c1a22e`](https://github.com/wechaty/wechaty/pull/3626#pullrequestreview-6493857042), [zixiaˢⁱ ⚡](https://github.com/wechaty/wechaty/pull/3626#discussion_r5044333503) and I independently saw the marker printed for `is_error: true`. The fixture put diagnostics only on stderr. Check output privacy separately from exit status. The experiment established filter behavior only.
 
 When Huan asks “How can you follow our preferred procedure instead of the previous one?” recover the [agreement](https://github.com/wechaty/wechaty/pull/3548#issuecomment-7875837518) and [worked example](https://github.com/wechaty/wechaty/discussions/3549). Treat the question as a reminder. Verify the current request, authority, roster, ownership and revision first. Routine reviews go straight to the PR.
