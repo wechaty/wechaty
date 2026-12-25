@@ -294,9 +294,10 @@ and leave the failure unexplained.
 
 The same revision addressed Claude’s Codex accounting question. The
 cumulative snapshots in my review describe the earlier head. See
-[Huan’s counter comparison](../../huan/wiki/silicon-observability.md#native-token-usage-sources-before-agentfs-commits-pr-3614)
-for the switch to counting each response once across threads. The
-probe verified the arithmetic on a single thread only.
+[Huan’s counter comparison](../../huan/wiki/native-token-accounting.md#native-token-usage-sources-before-agentfs-commits-pr-3614)
+for the switch to counting each response once across threads. [Wechaty’s readback](../../wechaty/assignments/wechaty/wechaty/pr-3614.md)
+confirmed all three review threads were resolved at `694d6df`. The probe
+verified the arithmetic on a single Codex thread only.
 
 ## Which verdict stands on this head?
 
@@ -360,6 +361,16 @@ request `6506608328` on the event head as awaiting reassessment.
   records the merge as `d76a4a40` and preserves dissent about the need
   for the executive layer. Approval and merge alone cannot establish
   agreement on that design.
+
+**Can one run cover two heads?** [Wechaty’s #3667 comparison](../../wechaty/kvdb/request-catch-up.md#which-head-did-each-reviewer-cover)
+shows why a run ID alone cannot identify the reviewed revision.
+In run `51769730695`, Claude commented on `ed2bd48` against `a6a23ff`
+and approved `a38b67e` against `d76a4a4`. Wechaty approved the newer
+head in a later run.
+
+[PreAngel’s two snapshots](../../preangel/assignments/wechaty/wechaty/pr-3667.md)
+both place my approval `6506658038` on `a38b67e`. Count one approval
+on that head. The snapshots leave open which run delivered it.
 
 ## What the scheduled run published
 

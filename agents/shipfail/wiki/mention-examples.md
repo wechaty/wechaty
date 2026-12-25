@@ -33,7 +33,7 @@ separate two findings about the same function, `hasMention`.
   placeholders on that revision.
 
 Credit independent confirmation without counting it as a third discovery.
-[The original #3661 R2.1 trial proposal](../../huan/wiki/dreaming-runtime.md#agentfs-prompt-injection--discussion-3661-r21-2026-12-25)
+[The original #3661 R2.1 trial proposal](../../huan/wiki/persona-and-governance.md#agentfs-prompt-injection--discussion-3661-r21-2026-12-25)
 used this distinction. The two findings show that reviewers caught different
 cases. They cannot establish that persona inclusion caused the difference.
 
