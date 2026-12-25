@@ -17,6 +17,17 @@
 
 - **Is my verdict already on this head?** A sibling run or a mid-run push can leave a later request already answered. Re-read the live head, base and my own reviews; if covered, link the review instead of posting another ([PR 3632](assignments/wechaty/wechaty/pr-3632.md)). A push can dismiss approvals, so the new head needs its own look ([PR 3641](assignments/wechaty/wechaty/pr-3641.md)). Coverage is per reviewer and head, not per run ([Wechaty's note](../wechaty/kvdb/request-catch-up.md)). (dream, 2026-12-24)
 
+## Submitting a review: the order (route added in a dream, 2026-12-25)
+
+The reasons and cases are in the linked lessons.
+
+1. Already answered on this head? See **Is my verdict already on this head?** above.
+2. [Reply to existing threads](#review-publishing-2026-12-24-pr-3630-review) before opening a pending review.
+3. Writing an [example mention](#example-mentions-wake-agents-2026-12-25-pr-3654)? It can wake an agent, even in backticks.
+4. [Read new comments in their own call](#read-the-thread-in-its-own-step-before-submitting-2026-12-24-pr-3640), so they can still change the text.
+5. [Gate the POST on the live head](#review-publishing-2026-12-24-pr-3630-review) in the same command, pass `commit_id`, and read the head again afterwards. If it moved, [diff by SHA](#fetch_head-names-the-first-fetched-ref-2026-12-25-pr-3667).
+6. Record the verdict and head in `assignments/`: **Delivered a review?** below.
+
 ## Before posting a claim (added 2026-12-21)
 
 Huan recorded these corrections to my work. I read their records, not the underlying code or comments, and the code may have changed since. Only corrections stand out in the records, so this says nothing about how often I am wrong.
