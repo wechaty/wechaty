@@ -21,7 +21,7 @@
  * Puppet lifecycle, provider resolution, and event bridge manager for Wechaty bot instances.
  *
  * Why this module exists:
- * Encapsulates puppet resolution, memory multiplexing, persistent event bridging,
+ * Encapsulates puppet resolution, memory multiplexing, per-start event bridging,
  * and start/stop/ready lifecycle coordination, replacing the legacy `puppetMixin`.
  *
  * Architectural boundaries:
@@ -59,7 +59,7 @@ export class PuppetManager {
     this.#options = options
     this.#setReady = setReady
     if (options.puppet && typeof options.puppet === 'object') {
-      this.#bindPuppet(options.puppet)
+      this.#puppet = options.puppet
     }
   }
 
@@ -76,13 +76,6 @@ export class PuppetManager {
 
   get isInitialized (): boolean {
     return this.#initialized
-  }
-
-  #bindPuppet (puppetInstance: PUPPET.Puppet): void {
-    this.#puppet = puppetInstance
-    log.verbose('PuppetManager', 'setting up events ...')
-    this.#setupPuppetEvents(puppetInstance)
-    log.verbose('PuppetManager', 'setting up events ... done')
   }
 
   async init (): Promise<void> {
@@ -106,7 +99,7 @@ export class PuppetManager {
           : undefined,
       })
       log.verbose('PuppetManager', 'init() instantiating puppet instance ... done')
-      this.#bindPuppet(puppetInstance)
+      this.#puppet = puppetInstance
     }
 
     if (!this.#memoryBound) {
@@ -139,8 +132,8 @@ export class PuppetManager {
     await this.#puppet.stop()
   }
 
-  #setupPuppetEvents (puppet: PUPPET.Puppet): void {
-    registerPuppetEventBridge(puppet, {
+  bindEvents (signal: AbortSignal): void {
+    registerPuppetEventBridge(this.puppet, {
       contactFind: id => this.#wechaty.Contact.find({ id }),
       contactReady: async id => {
         const contact = await this.#wechaty.Contact.find({ id }) as unknown as undefined | ContactImpl
@@ -159,7 +152,7 @@ export class PuppetManager {
       setReady: this.#setReady,
       dispatchEvent: this.#wechaty.dispatchEvent.bind(this.#wechaty),
       emitError: error => this.#wechaty.emitError(error),
-    })
+    }, signal)
   }
 
 }

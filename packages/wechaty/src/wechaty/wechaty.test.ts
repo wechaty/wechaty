@@ -321,7 +321,9 @@ test('Wechaty startup failure: emits single error event and rejects ready() wait
     }
   }
 
-  const bot = new Wechaty({ puppet: new FailPuppet() })
+  const puppet = new FailPuppet()
+  const before = puppet.listenerCount('message')
+  const bot = new Wechaty({ puppet })
   const errors: any[] = []
   bot.addEventListener('error', (event) => {
     errors.push((event.detail as any)?.gerror || event.detail)
@@ -331,6 +333,7 @@ test('Wechaty startup failure: emits single error event and rejects ready() wait
   await assert.rejects(bot.start(), /deliberate startup failure/)
   await bot.whenState(s => s.kind === 'failed' || s.kind === 'stopped')
 
+  assert.equal(puppet.listenerCount('message'), before, 'failed startup must release the bridge')
   assert.equal(errors.length, 1, 'should emit startup error exactly once')
   assert.match(String(errors[0]), /deliberate startup failure/)
 

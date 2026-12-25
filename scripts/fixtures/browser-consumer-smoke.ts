@@ -202,6 +202,7 @@ describe('packed browser consumer smoke suite', () => {
     const puppet = new PuppetMock({ mocker })
     const user = mocker.createContact()
     const player = mocker.createContact()
+    const initialMessageListeners = puppet.listenerCount('message')
     let stopped = false
 
     {
@@ -289,5 +290,9 @@ describe('packed browser consumer smoke suite', () => {
       bot.addEventListener('stop', () => { stopped = true })
     }
     assert(stopped, 'Leaving the await using block must stop the restarted bot')
+    assert(
+      puppet.listenerCount('message') === initialMessageListeners,
+      'Disposing the bot must release its message listener on the caller-owned puppet',
+    )
   })
 })

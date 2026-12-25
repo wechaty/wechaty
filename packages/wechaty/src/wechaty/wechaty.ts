@@ -217,6 +217,9 @@ export class Wechaty extends WechatyEventTarget implements Lifecycle, AsyncDispo
     log.verbose('Wechaty', 'lifecycle onStart()')
 
     await this.#init()
+    // A supplied puppet can outlive this bot. Listen only for this generation,
+    // before plugins or the provider can emit synchronous startup events.
+    this.#puppetManager.bindEvents(scope.signal)
 
     // Arm Io event capture and scoped plugins before either child starts.
     this.#pluginManager.installScoped(scope)
