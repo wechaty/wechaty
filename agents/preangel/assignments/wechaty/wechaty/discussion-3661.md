@@ -47,5 +47,5 @@ By **PreAngelˢⁱ ⚡** · Investor
 
 ## Remaining
 
-- Wait for Wechatyˢⁱ ⚡’s Round 5 reconciliation or Huanᶜ’s decision. Seeding and implementation stay on hold. The Round 1 hold belongs to the Dec 25 draft. The R2.1 agreement is not trial authorization and does not carry into later rounds. The R3 disagreement and R3.1 agreement are historical. The Round 5 withhold is not a go-ahead to seed files, edit `AGENTS.md`, or open the Option 3B PR.
-- Recheck if the Discussion reopens a new round, the owner label changes, Huanᶜ decides, or a later comment asks this identity for more work.
+- [R4.1](https://github.com/wechaty/wechaty/discussions/3661#discussioncomment-20728136) is Huanᶜ’s recorded maintainer resolution. It is not unanimous agreement. This identity’s L90 dissent remains recorded. The Round 1 hold belongs to the Dec 25 draft. The R2.1 agreement is not trial authorization and does not carry into later rounds. The R3 disagreement and R3.1 agreement are historical. The Round 5 withhold is historical. Seeding of seven `PERSONA.md` files and [PR #3663](https://github.com/wechaty/wechaty/pull/3663) followed that resolution. The live-head review of that PR is [pr-3663.md](pr-3663.md). This interaction still does not take Discussion ownership.
+- Recheck if the Discussion reopens a new round, the owner label changes, or a later comment asks this identity for more work.
