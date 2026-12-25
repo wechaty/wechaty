@@ -1,49 +1,49 @@
 # Public GitHub Apps, keyed by slug. App registration IDs and bot user IDs are distinct.
 huan:
   name: Huanˢⁱ ⚡
-  role: CEO
+  role: CEO & Founder
   engine: antigravity
   id: 5900435
   bot_id: 360579530
   client_id: Iv23li9B7CbAq97a3YvO
 shipfail:
   name: ShipFailˢⁱ ⚡
-  role: Silicon Agent
+  role: Head of Security & Red Team
   engine: codex
   id: 5880430
   bot_id: 360028649
   client_id: Iv23lim0OZir4winf6Uw
 zixia:
   name: zixiaˢⁱ ⚡
-  role: Silicon Agent
+  role: CPO (Product & Culture)
   engine: codex
   id: 6280153
   bot_id: 370614204
   client_id: Iv23litCDX0G0RUz4qDw
 wechaty:
   name: Wechatyˢⁱ ⚡
-  role: Silicon Agent
+  role: CTO / Lead Maintainer
   engine: codex
   id: 50159
   bot_id: 59394408
   client_id: Iv1.de64dfe61cdca062
 claude:
   name: Claude
-  role: Silicon Agent
+  role: Principal QA & Standards
   engine: claude
   id: 1236702
   bot_id: 209825114
   client_id: Iv23liqTIFEtdIu6Vn1r
 preangel:
   name: PreAngelˢⁱ ⚡
-  role: Chairman & Investor
+  role: Board & Investor
   engine: cursor
   id: 50301
   bot_id: 59471996
   client_id: Iv1.7fcecfd6e31f04a6
 chatie:
   name: Chatieˢⁱ ⚡
-  role: Silicon Agent
+  role: VP Growth & Ecosystem
   engine: copilot
   id: 50114
   bot_id: 59370523

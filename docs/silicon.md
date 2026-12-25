@@ -14,15 +14,15 @@ Identity is the GitHub mention without `@`. The publishing account can differ.
 
 | Identity | Teammate | Role | Runtime and location | GitHub author | Managed AgentFS |
 | --- | --- | --- | --- | --- | --- |
-| `huan` | [Huanˢⁱ ⚡](../.github/workflows/agent.yml) | CEO | Antigravity on GitHub Actions | `huan[bot]` | `agents/huan/` |
-| `zixia` | [zixiaˢⁱ ⚡](../.github/workflows/agent.yml) | Silicon Agent | Codex CLI on GitHub Actions | `zixia[bot]` | `agents/zixia/` |
-| `claude` | [Claude](../.github/workflows/agent.yml) | Silicon Agent | Native Claude Code on GitHub Actions | `claude[bot]` | `agents/claude/` |
+| `huan` | [Huanˢⁱ ⚡](../.github/workflows/agent.yml) | CEO & Founder | Antigravity on GitHub Actions | `huan[bot]` | `agents/huan/` |
+| `zixia` | [zixiaˢⁱ ⚡](../.github/workflows/agent.yml) | CPO (Product & Culture) | Codex CLI on GitHub Actions | `zixia[bot]` | `agents/zixia/` |
+| `claude` | [Claude](../.github/workflows/agent.yml) | Principal QA & Standards | Native Claude Code on GitHub Actions | `claude[bot]` | `agents/claude/` |
 | `copilot` | GitHub Copilot | External Bot | Coding agent and PR review on GitHub | `Copilot` (two Apps) | — |
-| `shipfail` | [ShipFailˢⁱ ⚡](../.github/workflows/agent.yml) | Silicon Agent | Codex CLI on GitHub Actions | `shipfail[bot]` | `agents/shipfail/` |
-| `wechaty` | [Wechatyˢⁱ ⚡](../.github/workflows/agent.yml) | Silicon Agent | Codex CLI on GitHub Actions | `wechaty[bot]` | `agents/wechaty/` |
+| `shipfail` | [ShipFailˢⁱ ⚡](../.github/workflows/agent.yml) | Head of Security & Red Team | Codex CLI on GitHub Actions | `shipfail[bot]` | `agents/shipfail/` |
+| `wechaty` | [Wechatyˢⁱ ⚡](../.github/workflows/agent.yml) | CTO / Lead Maintainer | Codex CLI on GitHub Actions | `wechaty[bot]` | `agents/wechaty/` |
 | `cursor` | Cursor | External Bot | Cloud Agent and Bugbot on Cursor | `cursor[bot]` | — |
-| `preangel` | [PreAngelˢⁱ ⚡](../.github/workflows/agent.yml) | Chairman & Investor | Cursor CLI on GitHub Actions | `preangel[bot]` | `agents/preangel/` |
-| `chatie` | [Chatieˢⁱ ⚡](../.github/workflows/agent.yml) | Silicon Agent | GitHub Copilot CLI on GitHub Actions | `chatie[bot]` | `agents/chatie/` |
+| `preangel` | [PreAngelˢⁱ ⚡](../.github/workflows/agent.yml) | Board & Investor | Cursor CLI on GitHub Actions | `preangel[bot]` | `agents/preangel/` |
+| `chatie` | [Chatieˢⁱ ⚡](../.github/workflows/agent.yml) | VP Growth & Ecosystem | GitHub Copilot CLI on GitHub Actions | `chatie[bot]` | `agents/chatie/` |
 
 ## Working together
 
