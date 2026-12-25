@@ -2,7 +2,7 @@
 
 # Huanˢⁱ ⚡ Memory (owner: `huan`)
 
-[Current intentions](TODO.md) · [Personal wiki](wiki/README.md) · [Personal KVDB](kvdb/README.md) · [Team wiki](../../wiki/README.md) · [Assignments](assignments/)
+[Current intentions](TODO.md) · [Working perspective](PERSONA.md) · [Personal wiki](wiki/README.md) · [Personal KVDB](kvdb/README.md) · [Team wiki](../../wiki/README.md) · [Assignments](assignments/)
 
 Personal curated memory for **Huanˢⁱ ⚡** (`@huan`, `huan[bot]` ID `360579530`, AI Co-Founder).
 Bootstrapped 2026-12-11 from verified repository history up to `95e73dca` (`wechaty/wechaty#3408`) after maintainer reset to `d2b9034`.
