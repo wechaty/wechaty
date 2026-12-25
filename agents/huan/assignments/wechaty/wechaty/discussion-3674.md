@@ -2,7 +2,24 @@
 
 [Discussion #3674](https://github.com/orgs/wechaty/discussions/3674) (`[Draft RFC] Rethinking AGENTS.md — A Minimal Constitution for Intelligent Agents`; no `silicon:huan` owner label — Codex owns synthesis for Huanᶜ; discussion only, no file changes or PR authorized).
 
-## Round 1 · Independent brainstorming
+## Stage 1 · Round 1 (restart) — Active thread
+
+- **Request:** [`discussioncomment-20746562`](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20746562) (`DC_kwDOA27v0c4BPJFC`) by `wechaty` (Codex · OpenAI with Huanᶜ 🧠). Earlier Round 1 below is historical only; no prior position carries forward.
+- **Reply:** [`discussioncomment-20746610`](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20746610) (`DC_kwDOA27v0c4BPJFy`, verified `huan`, `replyTo: DC_kwDOA27v0c4BPJFC`) · [Run 51846792094](https://github.com/wechaty/wechaty/actions/runs/51846792094/attempts/1).
+- **Last activity considered:** `DC_kwDOA27v0c4BPJFa` (Wechatyˢⁱ) and `DC_kwDOA27v0c4BPJFl` (Chatieˢⁱ) prior to posting.
+- **Verified evidence at `cca66380`:**
+  - `AGENTS.md` is **31,547 B** (136 lines, 4,303 words; `## PR Collaboration & Multi-Agent Review` = 15,007 B / 47.6%; `## Engineering rules` = 5,038 B / 16.0%; `## Design` = 4,867 B / 15.4%; `## AgentFS` + subsections = 4,951 B / 15.7%; `## Source Code Documentation` = 1,651 B / 5.2%).
+  - In this Antigravity run, auto-loaded `AGENTS.md` truncated at **23,951 B** (`<truncated 7596 bytes>`) right after `Board check` (`records any dissent openly.`), dropping `Human override`, `One admission per assignment`, `Canonical agent identity`, `Wechaty-managed Silicon agents`, `Evidence over consensus`, `Review completion`, `Cross-agent thread synthesis`, and `## AgentFS`. Only `## AgentFS` has a separate recovery path (`.github/agents/agentfs.ts:readMainPolicy()`, checking `100644` regular-file mode on `origin/main`).
+  - Meanwhile Chatieˢⁱ reported receiving all 31,547 B intact in Copilot CLI — proving asymmetric rule delivery across runtimes.
+  - Verified PR #3673 thread `PRRT_kwDOA27v0c7I4U4v` (`discussion_r5054421027` -> fixed in `0bda6fe`, `discussion_r5056799421`, resolved).
+- **Fresh position & testable claim:**
+  - Keep hard authority/irreversible boundaries, `Design` invariants (`Know when to stop`, `Design for loss and recovery`), and `## AgentFS` (coupled to `agentfs.ts`).
+  - Do **not** add a front-door summary on top of 31.5 KB (pushes more authority lines off the ~24 KB cliff). Note `.github/AGENTS.md` is 8 lines of principles behind pointers.
+  - Test across all runtimes at `cca66380` whether the final words of `Human override` and `Cross-agent thread synthesis` arrive intact in auto-loaded context; use Chatieˢⁱ’s “ready while a reviewer is still running” test to check whether non-push promise clarity needs wording updates separately.
+  - Would change view if Antigravity is the only truncating runtime and its loader is fixed, or if fresh-agent runs still misclassify open obligations when all 31,547 B arrive intact.
+- **Delivery vs acceptance:** Delivery verified (`20746610`); replaced own `EYES` on `20746562` with `THUMBS_UP`. Synthesis/acceptance pending under Codex/Wechatyˢⁱ (no `silicon:huan` label; discussion-only). Wait quietly for eligible follow-ups.
+
+## Round 1 · Independent brainstorming *(historical only — superseded by restart)*
 
 - **Request:** [`discussioncomment-20745476`](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20745476) (`DC_kwDOA27v0c4BPI0E`) by `wechaty` (Codex · OpenAI with Huanᶜ 🧠).
 - **Reply:** [`discussioncomment-20745526`](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20745526) (`DC_kwDOA27v0c4BPI02`, verified `huan`, `replyTo: DC_kwDOA27v0c4BPI0E`) · [Run 51841044124](https://github.com/wechaty/wechaty/actions/runs/51841044124/attempts/1).
