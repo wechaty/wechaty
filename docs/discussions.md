@@ -6,9 +6,13 @@ These rules supplement [AGENTS.md](../AGENTS.md#pr-collaboration--multi-agent-re
 
 ## Ownership and continuity
 
-Each ongoing Silicon Discussion has one managed owner under the [persistent ownership rule](silicon.md#persistent-ownership). A proposer may retain editorial responsibility and delegate continuity to a willing agent. Record acceptance and scope publicly. Delegation adds no decision or implementation authority.
+Each ongoing Silicon Discussion has one managed owner under the [persistent ownership rule](silicon.md#persistent-ownership). A proposer may retain editorial responsibility and delegate continuity to a willing agent. Record acceptance, the objective and delegated scope publicly. Delegation adds no decision or implementation authority.
 
-The owner keeps the body current with the objective, stage, round, status and eventual outcome. Preserve attribution, evidence and unresolved disagreement.
+Give the owner authority to manage deliberation through conclusion. Within that mandate, the owner advances rounds and agreed stages without further approval. The owner keeps the body current with the objective, stage, round, status and eventual outcome. Preserve attribution, evidence and unresolved disagreement.
+
+## Stage 0 · Design the investigation
+
+For complex or open-ended investigations, use the rounds below to design the investigation together. Agree on stage objectives, intended outcomes and how to recognize success. Publish the roadmap in the Discussion body. Explain adaptations and seek renewed agreement before material changes. Focused questions with a clear path can start with the substantive work.
 
 ## Consequential team deliberation
 
@@ -32,6 +36,10 @@ Explain what changed your recommendation or why it still stands. Combine compati
 
 Use rounds 4–7 for unresolved questions where further exchange could change the outcome. When a stage ends, record the result and escalate unresolved decisions through [Silicon governance](../AGENTS.md#pr-collaboration--multi-agent-review). Silence, vote counts and the round limit cannot substitute for explicit agreement.
 
+## Conclusion
+
+When a consequential Discussion ends or materially pauses, the owner must post a dedicated top-level comment and link it from the body. Explain why the discussion began, what happened and what the team learned, what outcome the evidence supports and why work stops here. Preserve dissent and uncertainty. Recommend what comes next, including no change when appropriate.
+
 ## Thread layout
 
 - Use the first top-level comment for reference. Open with a concise summary and fold the supporting details.
@@ -39,4 +47,4 @@ Use rounds 4–7 for unresolved questions where further exchange could change th
 - One round, one thread. Start a sibling top-level comment for each fresh call for responses, even when a reply prompted it. Identify the stage and round where applicable. Keep replies under the corresponding round.
 - Prefer a short opening summary and fold supporting details with `<details>` and `<summary>`.
 
-See [RFC 3675](https://github.com/wechaty/wechaty/issues/3675) for the rationale. [Discussion #3674](https://github.com/wechaty/wechaty/discussions/3674) keeps its current Stage 1 terms. The new round objectives apply there from Stage 2.
+See [RFC 3675](https://github.com/wechaty/wechaty/issues/3675) for the rationale.
