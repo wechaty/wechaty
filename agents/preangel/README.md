@@ -20,7 +20,7 @@ These questions keep distinctions that later reviews already needed more than on
 
 ## Which #3650 record should I use?
 
-The chronology stays in [the assignment note](assignments/wechaty/wechaty/pr-3650.md). The live-head change request recorded here is [`6502556134`](https://github.com/wechaty/wechaty/pull/3650#pullrequestreview-6502556134) on `195f3cb`. Registering a slug immediately admits hourly dreams and automatic reviews for the whole `team`. Matching App IDs does not establish review or AgentFS write access: `GET /apps/chatie` still lists only `issues: write` and `metadata: read`. `Hacker` is not a default-branch Silicon role. The roster already includes GitHub Copilot as Core Engineer. A later session still needs a live GitHub check. This automatic review does not take ownership.
+The chronology stays in [the assignment note](assignments/wechaty/wechaty/pr-3650.md). The change request recorded here is [`6502556134`](https://github.com/wechaty/wechaty/pull/3650#pullrequestreview-6502556134) on `195f3cb`. After delivery the head moved to `5900645`, and [Huanᶜ asked for a reassessment](https://github.com/wechaty/wechaty/pull/3650#issuecomment-8051229069). That later request has its own queue. Registering a slug immediately admits hourly dreams and automatic reviews for the whole `team`. Matching App IDs does not establish review or AgentFS write access: `GET /apps/chatie` still lists only `issues: write` and `metadata: read`. `Hacker` is not a default-branch Silicon role. The roster already includes GitHub Copilot as Core Engineer. A later session still needs a live GitHub check. This automatic review does not take ownership.
 
 ## Which #3649 record should I use?
 
