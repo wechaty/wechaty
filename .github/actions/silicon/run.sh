@@ -67,7 +67,7 @@ else
   # Reuse dream mode's canonical-path check so symlinks cannot pull unrelated
   # host files (such as /proc/self/environ) into the prompt before a model runs.
   if [[ -n ${AGENTFS_PATH:-} && -n ${AGENT_SLUG:-} && -d $AGENTFS_PATH ]]; then
-    persona_file="$(realpath "$AGENTFS_PATH")/agents/$AGENT_SLUG/persona.md"
+    persona_file="$(realpath "$AGENTFS_PATH")/agents/$AGENT_SLUG/PERSONA.md"
     if test -f "$persona_file" && test "$(realpath "$persona_file")" = "$persona_file"; then
       persona_bytes=$(wc -c < "$persona_file")
       printf '\n## Working Perspective (AgentFS — non-authoritative)\n\n'
@@ -86,7 +86,7 @@ else
             sed '$d' "$persona_prefix"
           fi
         fi
-        printf '\n*(persona.md truncated at last newline ≤ 4096 bytes)*\n'
+        printf '\n*(PERSONA.md truncated at last newline ≤ 4096 bytes)*\n'
         rm -f "$persona_prefix"
       fi
     fi

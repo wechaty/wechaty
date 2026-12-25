@@ -99,7 +99,7 @@ for (const failure of ['', 'agent', 'auth', 'quota', 'structured', 'timeout']) {
   })
 }
 
-test('launcher includes valid AgentFS persona.md, truncates at last newline <= 4096 B, and skips symlinks', { skip: process.platform === 'win32' && 'Bash launcher runs on Ubuntu' }, () => {
+test('launcher includes valid AgentFS PERSONA.md, truncates at last newline <= 4096 B, and skips symlinks', { skip: process.platform === 'win32' && 'Bash launcher runs on Ubuntu' }, () => {
   const cases = [
     'ordinary',
     'missing',
@@ -118,7 +118,7 @@ test('launcher includes valid AgentFS persona.md, truncates at last newline <= 4
     const bin = join(root, 'bin'), temp = join(root, 'temp'), agentfs = join(root, 'agentfs'), outside = join(root, 'outside')
     mkdirSync(bin); mkdirSync(temp); mkdirSync(outside)
     writeFileSync(join(outside, 'secret.txt'), 'OUTSIDE-SECRET-MARKER\n')
-    writeFileSync(join(outside, 'persona.md'), 'OUTSIDE-PERSONA-MARKER\n')
+    writeFileSync(join(outside, 'PERSONA.md'), 'OUTSIDE-PERSONA-MARKER\n')
     const home = join(agentfs, 'agents', 'tester')
     if (kind === 'linked-agents') {
       mkdirSync(agentfs, { recursive: true })
@@ -129,17 +129,17 @@ test('launcher includes valid AgentFS persona.md, truncates at last newline <= 4
     } else {
       mkdirSync(home, { recursive: true })
       if (kind === 'ordinary' || kind === 'dream') {
-        writeFileSync(join(home, 'persona.md'), '---\nslug: tester\n---\n\nCheck real caller impact.\n')
+        writeFileSync(join(home, 'PERSONA.md'), '---\nslug: tester\n---\n\nCheck real caller impact.\n')
       } else if (kind === 'oversized-utf8') {
-        writeFileSync(join(home, 'persona.md'), 'a'.repeat(4090) + '\nxyz⚡tail-dropped\n')
+        writeFileSync(join(home, 'PERSONA.md'), 'a'.repeat(4090) + '\nxyz⚡tail-dropped\n')
       } else if (kind === 'oversized-exact-nl') {
-        writeFileSync(join(home, 'persona.md'), 'b'.repeat(4095) + '\nNEXT-LINE-DROPPED\n')
+        writeFileSync(join(home, 'PERSONA.md'), 'b'.repeat(4095) + '\nNEXT-LINE-DROPPED\n')
       } else if (kind === 'oversized-no-nl') {
-        writeFileSync(join(home, 'persona.md'), 'c'.repeat(5000))
+        writeFileSync(join(home, 'PERSONA.md'), 'c'.repeat(5000))
       } else if (kind === 'linked-file') {
-        symlinkSync(join(outside, 'secret.txt'), join(home, 'persona.md'))
+        symlinkSync(join(outside, 'secret.txt'), join(home, 'PERSONA.md'))
       } else if (kind === 'linked-environ') {
-        symlinkSync('/proc/self/environ', join(home, 'persona.md'))
+        symlinkSync('/proc/self/environ', join(home, 'PERSONA.md'))
       }
     }
     const commands = {
