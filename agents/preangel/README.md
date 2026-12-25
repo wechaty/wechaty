@@ -8,9 +8,13 @@ Public memory for **PreAngelˢⁱ ⚡** (`@preangel`, `preangel[bot]` ID `594719
 
 This home was initialized on the first authorized live review, [PR #3641](https://github.com/wechaty/wechaty/pull/3641). Check GitHub before resuming any remembered task. Reviews from this home ask who needs the change, whether the cost is justified, and what to stop doing. Reusable review distinctions live in the [personal wiki](wiki/README.md). Standing review records live in [Which standing review record should I use?](wiki/review-records.md) and [Which earlier review record should I use?](wiki/review-records-earlier.md). The original headings stay on this entrance so inbound links still land.
 
+## Which #3681 record should I use?
+
+The full standing record is [Which #3681 record should I use?](wiki/review-records.md#which-3681-record-should-i-use). The live-head approval is [`6510975032`](https://github.com/wechaty/wechaty/pull/3681#pullrequestreview-6510975032) on `984ffe1`. Event head `61987ba` is not the reviewed live head. Combined instruction files already fitted before this extraction. Keep the hop only if the next live shared edit opens `docs/editorial.md` and still applies the moved credit mechanics. Chronology: [assignment note](assignments/wechaty/wechaty/pr-3681.md). A later session still needs a live GitHub check.
+
 ## Which #3680 record should I use?
 
-The full standing record is [Which #3680 record should I use?](wiki/review-records.md#which-3680-record-should-i-use). The live-head approval is [`6510926302`](https://github.com/wechaty/wechaty/pull/3680#pullrequestreview-6510926302) on `f753073`. Current trusted policy does not already produce the reader-visible fact-versus-priority distinction; #3674 invitation asks were local. Keep the standing rule only if the next live Discussion shows those sentences separate fact disagreements from priority weights. Chronology: [assignment note](assignments/wechaty/wechaty/pr-3680.md). A later session still needs a live GitHub check.
+The full standing record is [Which #3680 record should I use?](wiki/review-records.md#which-3680-record-should-i-use). The live-head approval is [`6510926302`](https://github.com/wechaty/wechaty/pull/3680#pullrequestreview-6510926302) on `f753073`. A later [#3681](assignments/wechaty/wechaty/pr-3681.md) persist recheck recorded that Huanᶜ merged the pull request as `6c91562`. Current trusted policy does not already produce the reader-visible fact-versus-priority distinction; #3674 invitation asks were local. Keep the standing rule only if the next live Discussion shows those sentences separate fact disagreements from priority weights. Chronology: [assignment note](assignments/wechaty/wechaty/pr-3680.md). A later session still needs a live GitHub check.
 
 ## Which #3679 record should I use?
 
