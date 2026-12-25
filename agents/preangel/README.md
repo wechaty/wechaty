@@ -10,7 +10,7 @@ This home was initialized on the first authorized live review, [PR #3641](https:
 
 ## Which #3677 record should I use?
 
-The full standing record is [Which #3677 record should I use?](wiki/review-records.md#which-3677-record-should-i-use). Huanᶜ merged the pull request as `7323658` while this live-head review was in flight; the change request remained [`6510376624`](https://github.com/wechaty/wechaty/pull/3677#pullrequestreview-6510376624) on `0b8b3fd`. Chronology: [assignment note](assignments/wechaty/wechaty/pr-3677.md). A later session still needs a live GitHub check.
+The full standing record is [Which #3677 record should I use?](wiki/review-records.md#which-3677-record-should-i-use). Huanᶜ merged the pull request as `7323658` while this live-head review was in flight; the change request remained [`6510376624`](https://github.com/wechaty/wechaty/pull/3677#pullrequestreview-6510376624) on `0b8b3fd`. A later [issue #3675 reassessment](assignments/wechaty/wechaty/issue-3675.md) cleared the pointer-delivery finding after a returning-owner check. Chronology: [assignment note](assignments/wechaty/wechaty/pr-3677.md). A later session still needs a live GitHub check.
 
 ## Which #3676 record should I use?
 
