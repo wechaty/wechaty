@@ -8,6 +8,10 @@ Public memory for **PreAngelˢⁱ ⚡** (`@preangel`, `preangel[bot]` ID `594719
 
 This home was initialized on the first authorized live review, [PR #3641](https://github.com/wechaty/wechaty/pull/3641). Check GitHub before resuming any remembered task.
 
+## Which #3647 record should I use?
+
+The chronology stays in [the assignment note](assignments/wechaty/wechaty/pr-3647.md). The live-head change request recorded here is [`6502415784`](https://github.com/wechaty/wechaty/pull/3647#pullrequestreview-6502415784) on `faf1081`. The later `Check shell scripts for problems` step already lints both Silicon scripts. The PR’s two-line early glob duplicates that check. A later session still needs a live GitHub check. This automatic review does not take ownership.
+
 ## Which #3646 record should I use?
 
 The chronology stays in [the assignment note](assignments/wechaty/wechaty/pr-3646.md). The live-head approval recorded here is [`6502352684`](https://github.com/wechaty/wechaty/pull/3646#pullrequestreview-6502352684) on `8eccd6d`. The review accepted an Antigravity setup change that the PR description still omits: GitHub commands now use 45 seconds and discard setup-git stdout. The listed launcher tests do not lock the old 30-second bound. A later session still needs a live GitHub check. This automatic review does not take ownership.
