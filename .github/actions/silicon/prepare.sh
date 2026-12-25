@@ -47,6 +47,10 @@ case "${ENGINE:-antigravity}" in
     timeout 5m npm install --global --prefix "$HOME/.local" --no-audit --no-fund --loglevel=error @openai/codex@latest >/dev/null
     cli=codex
     ;;
+  copilot)
+    timeout 5m npm install --global --prefix "$HOME/.local" --no-audit --no-fund --loglevel=error @github/copilot@latest >/dev/null
+    cli=copilot
+    ;;
   *) exit 1 ;;
 esac
 if [[ -n "$pull_pid" ]]; then wait "$pull_pid"; pull_pid=; fi
