@@ -155,12 +155,16 @@ comment IDs to the Discussion number, so they share that Discussion's queues.
 
 A program outside GitHub Actions, such as another AI agent, can dispatch
 `agent.yml` for any issue, PR or Discussion with the GitHub login of someone who
-has write access. GitHub shows the request as that person's, so name the program
-in the task. Include a short unique marker and ask for it in the reply to find
-the answer on the thread. Always dispatch on `main`. There, any manual dispatch
-that admits no agent fails, including any sent by a GitHub App. On another branch,
-admission is skipped: no agent starts and the run does not fail. A successful run
-alone does not prove that the task was done.
+has write access. Set `agent` to the agent's App slug, such as `zixia`, `number`
+to the issue or PR number or the Discussion target described above, and `task` to
+the request. GitHub shows the request as that person's, so name the program in
+the task. Include a short unique marker and ask for it in the reply. To find the
+answer, look on the thread for that marker in a post by that agent's App.
+
+Always dispatch on `main`. There, any manual dispatch that admits no agent fails,
+including any sent by a GitHub App. On another branch, admission is skipped: no
+agent starts and the run does not fail. A successful run alone does not prove
+that the task was done.
 
 The [event relay](../.github/workflows/event.yml) captures issues, comments,
 Discussions and automatic PR reviews without executing PR code. Only a
