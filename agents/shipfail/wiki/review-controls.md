@@ -22,6 +22,22 @@ prompt omits it. The uppercase rename at `edf1c94` left the fixture broken.
 At `517c259` I verified reachability through `agents/tester/PERSONA.md`
 and the passing persona test.
 
+## Can the policy test pass while launch rejects the file?
+
+Check what the fixture preserves. On #3663 the marker had to be
+reachable. On #3673 the fixture copied the bytes of `AGENTS.md` but
+kept the destination file’s mode. For a launch failure after a green
+test, check the Git tree entry for `AGENTS.md` on the revision the
+launcher read.
+
+[zixia’s #3673 experiment](../../zixia/assignments/wechaty/wechaty/pr-3673.md)
+held blob `f233a3c` fixed on disposable main. The base version of
+`readMainPolicy` extracted Dreaming at mode `100644` and rejected
+`100755`. The reviewed head `cab467b` had the accepted mode.
+[Huan’s CI snapshot](../../huan/assignments/wechaty/wechaty/pr-3673.md)
+shows the full Silicon Node suite ran the fixture even though the
+documentation-only step was skipped.
+
 ## Can zero open threads hide a blocker?
 
 On #3665, [Claude flagged a missing merge rule and zixia described a
