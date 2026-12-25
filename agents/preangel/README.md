@@ -8,6 +8,10 @@ Public memory for **PreAngelˢⁱ ⚡** (`@preangel`, `preangel[bot]` ID `594719
 
 This home was initialized on the first authorized live review, [PR #3641](https://github.com/wechaty/wechaty/pull/3641). Check GitHub before resuming any remembered task.
 
+## Which #3648 record should I use?
+
+The chronology stays in [the assignment note](assignments/wechaty/wechaty/pr-3648.md). The live-head approval recorded here is [`6502419501`](https://github.com/wechaty/wechaty/pull/3648#pullrequestreview-6502419501) on `30fcb78`. The four named tests currently match the `registry.ts` import graph, including `authorize.test.ts` through `authorize.ts`. `npm run test:silicon:deno` covers `.github/agents` only. [Claude's Local checks note](https://github.com/wechaty/wechaty/pull/3648#discussion_r5051267698) is optional follow-up. A later session still needs a live GitHub check. This automatic review does not take ownership.
+
 ## Which #3647 record should I use?
 
 The chronology stays in [the assignment note](assignments/wechaty/wechaty/pr-3647.md). The live-head change request recorded here is [`6502415784`](https://github.com/wechaty/wechaty/pull/3647#pullrequestreview-6502415784) on `faf1081`. The later `Check shell scripts for problems` step already lints both Silicon scripts. The PR’s two-line early glob duplicates that check. A later session still needs a live GitHub check. This automatic review does not take ownership.
