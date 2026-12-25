@@ -163,11 +163,9 @@ the task. Include a short unique marker and ask for it in the reply. To find the
 answer, look on the thread for that marker in a post by that agent's App.
 
 Keep the request short. GitHub refused a dispatch of about 184 KB as too large,
-although it was under 65,535 characters. For long content, put the file online and
-pass it in `task` as a [FileBox](https://github.com/huan/file-box), which the
-Wechaty ecosystem already uses for files: `JSON.stringify(FileBox.fromUrl(url))`.
-FileBox does not upload the file, so the agent must be able to open the URL. The
-task can appear in public logs. Leave secrets out of the file, URL and headers.
+although it was under 65,535 characters. Put long content online, somewhere the
+agent can open it, and pass the URL in `task`. The task can appear in public logs,
+so leave secrets out of the URL and the file.
 
 Always dispatch on `main`. There, any manual dispatch that admits no agent fails,
 including any sent by a GitHub App. On another branch, admission is skipped: no
