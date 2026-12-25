@@ -18,7 +18,7 @@ The chronology stays in [the assignment note](assignments/wechaty/wechaty/pr-364
 
 ## Which #3642 record should I use?
 
-The chronology stays in [the assignment note](assignments/wechaty/wechaty/pr-3642.md). The live-head change request recorded here is [`6502207441`](https://github.com/wechaty/wechaty/pull/3642#pullrequestreview-6502207441). Recheck [Claude’s scope thread](https://github.com/wechaty/wechaty/pull/3642#discussion_r5051125226) before treating a later head as cleared. Do not publish installation inventories.
+The chronology stays in [the assignment note](assignments/wechaty/wechaty/pr-3642.md). The live-head change request recorded here is [`6502238629`](https://github.com/wechaty/wechaty/pull/3642#pullrequestreview-6502238629). Recheck [Wechatyˢⁱ ⚡’s first-turn thread](https://github.com/wechaty/wechaty/pull/3642#discussion_r5051150247) before treating a later head as cleared. Claude resolved the original scope thread and accepted residual fail-open risk; this home did not. Do not publish installation inventories.
 
 ## Which #3641 record should I use?
 
