@@ -101,12 +101,8 @@ export class PuppetManager {
     // Install before exposing the Puppet to synchronous startup callbacks.
     // LIFO cleanup runs after the child stops and emits its final logout.
     const controller = new AbortController()
-    let drainLogout: (() => Promise<void>) | undefined
-    scope.defer(async () => {
-      controller.abort()
-      await drainLogout?.()
-    })
-    drainLogout = this.#bindEvents(controller.signal)
+    scope.defer(() => controller.abort())
+    this.#bindEvents(controller.signal)
     if (this.#initialized) {
       return
     }
@@ -141,13 +137,16 @@ export class PuppetManager {
     await this.#puppet.stop()
   }
 
-  #bindEvents (signal: AbortSignal): () => Promise<void> {
-    return registerPuppetEventBridge(this.puppet, {
+  #bindEvents (signal: AbortSignal): void {
+    registerPuppetEventBridge(this.puppet, {
       contactFind: id => this.#wechaty.Contact.find({ id }),
       contactReady: async id => {
         const contact = await this.#wechaty.Contact.find({ id }) as unknown as undefined | ContactImpl
         await contact?.ready(true)
       },
+      logoutContact: id => this.puppet.isLoggedIn && this.puppet.currentUserId === id
+        ? this.#wechaty.currentUser
+        : undefined,
       contactSelfFind: id => this.#wechaty.ContactSelf.find({ id }),
       friendshipLoad: id => this.#wechaty.Friendship.load(id),
       messageFind: id => this.#wechaty.Message.find({ id }),

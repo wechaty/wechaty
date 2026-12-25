@@ -40,6 +40,7 @@ function createBridgeTestContext (
   const dependencies: Dependencies = {
     contactFind: async () => undefined,
     contactReady: async () => {},
+    logoutContact: () => undefined,
     contactSelfFind: async () => undefined,
     friendshipLoad: () => ({} as unknown as Friendship),
     messageFind: async () => undefined,
