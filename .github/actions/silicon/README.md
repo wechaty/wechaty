@@ -12,13 +12,15 @@ Provision the App and credentials, then add one slug to the
 [registry](../../agents/registry.yml). The Ubuntu runner supplies yq v4.
 Registration on an existing managed engine requires no workflow edits. Running the registry-backed Node/Deno tests locally (`admit.test.ts`, `authorize.test.ts`, `dream.integration.test.ts`, `registry.integration.test.ts`) also requires Mike Farah's `yq` v4 on `PATH`.
 
-ShipFail runs Muse Code with [Contributor mode](https://dev.meta.ai/docs/muse-code/subscriptions#contributor-mode)
+### Muse Code
+
+The Muse adapter runs with [Contributor mode](https://dev.meta.ai/docs/muse-code/subscriptions#contributor-mode)
 on for engineering and dreams. For additional subscription usage, Meta may
 train on prompts, code, files, context sent to Muse and its responses.
 Prior context sent again is included. Switching off affects future submissions
 only. This per-run flag leaves saved settings unchanged.
 
-Before installing ShipFail or extending its access, confirm that all work
+Before assigning Muse to an agent or extending its access, confirm that all work
 is public and authorized for this use. Engineering can reach private material
 in the source installation and across other owners' installations through
 `silicon-owner`. A public trigger does not restrict that access. Keep sensitive,
@@ -46,35 +48,25 @@ denial or `startup_failure` before debugging agent admission.
 Allow `id-token: write` for [Claude engineering](../../../docs/claude-agent-permission-policy.md).
 No Claude App key is needed.
 
-### Migrate before merging
+### Provision an agent
 
-| Identity | App key | Engine credential |
-| --- | --- | --- |
-| huan | `APP_PRIVATE_KEY_HUAN` | `ANTIGRAVITY_AUTH_JSON` |
-| shipfail | `APP_PRIVATE_KEY_SHIPFAIL` | `MUSE_AUTH_JSON` |
-| claude | Anthropic OIDC exchange | `CLAUDE_CODE_OAUTH_TOKEN` |
-| wechaty | `APP_PRIVATE_KEY_WECHATY` | `CODEX_SUBSCRIPTION_JSON` via provision |
-| zixia | `APP_PRIVATE_KEY_ZIXIA` | Same `CODEX_SUBSCRIPTION_JSON` |
-| preangel | `APP_PRIVATE_KEY_PREANGEL` | `CURSOR_API_KEY` |
-| chatie | `APP_PRIVATE_KEY_CHATIE` | `COPILOT_GITHUB_TOKEN` |
+Look up the agent's engine in the [registry](../../agents/registry.yml).
+Set its App key and the engine credential in the `silicon` environment.
+Claude uses OIDC for App authentication. Agents using Codex share one
+[subscription](#codex-subscription) with a single writer for the rotating grant.
 
-1. Inventory names with `gh secret list -R wechaty/wechaty` and
-   `gh secret list -R wechaty/wechaty --env muse`. GitHub cannot export the
-   values. Use original files or the password manager, or issue fresh credentials.
-2. Copy each value into `silicon` under the same name. **Verify the Muse login
-   is available before switching ShipFail**. Existing repository secrets remain available
-   to jobs until a same-named environment secret takes precedence. A secret
-   scoped to `muse` has no such fallback. Keep old bindings for rollback.
-3. Confirm the names in `silicon`, verify each agent on a disposable request
-   and verify automatic PR reviews for the existing reviewers. Check for other
-   consumers before retiring old secrets. Never share rotating grants across
-   active writers. Verify [Muse terms](https://dev.meta.ai/legal/terms-of-service),
-   subscription usage and billing.
+| Engine | Credential |
+| --- | --- |
+| Antigravity | `ANTIGRAVITY_AUTH_JSON` |
+| Claude | `CLAUDE_CODE_OAUTH_TOKEN` |
+| Codex | `CODEX_SUBSCRIPTION_JSON` via provision |
+| Copilot | `COPILOT_GITHUB_TOKEN` |
+| Cursor | `CURSOR_API_KEY` |
+| [Muse](#muse-code) | `MUSE_AUTH_JSON` |
 
-```sh
-gh secret set MUSE_AUTH_JSON -R wechaty/wechaty --env silicon < /path/to/muse/auth.json
-gh secret list -R wechaty/wechaty --env silicon
-```
+Check names with `gh secret list -R wechaty/wechaty --env silicon`.
+Verify the agent on a disposable request and check automatic reviews for
+reviewers. Check for other consumers before retiring old secrets.
 
 ## Codex subscription
 
