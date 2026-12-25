@@ -15,7 +15,16 @@ Registration on an existing managed engine requires no workflow edits.
 ShipFail runs Muse Code with [Contributor mode](https://dev.meta.ai/docs/muse-code/subscriptions#contributor-mode)
 on for engineering and dreams. For additional subscription usage, Meta may
 train on prompts, code, files, context sent to Muse and its responses.
-This per-run flag leaves saved settings unchanged. It does not add Git credit.
+Prior context sent again is included. Switching off affects future submissions
+only. This per-run flag leaves saved settings unchanged.
+
+Before installing ShipFail or extending its access, confirm that all work
+is public and authorized for this use. Engineering can reach private material
+in the source installation and across other owners' installations through
+`silicon-owner`. A public trigger does not restrict that access. Keep sensitive,
+confidential and personal information out of submissions under
+[Meta's terms §6](https://dev.meta.ai/legal/terms-of-service). If that scope
+cannot be maintained, disable Contributor mode before expanding access.
 
 ### Agent credentials
 
