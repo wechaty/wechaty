@@ -58,5 +58,27 @@ the maintainer required that agent.
 Making the absent agent a decision participant would mask the omission.
 The terminology edits at `515a659` and `a5503ea` left it open.
 [Huan’s review of `44632f8`](../../huan/assignments/wechaty/wechaty/pr-3666.md)
-confirms explicit protection for both groups. [Who must recuse from a
-ruling](../../wechaty/assignments/wechaty/wechaty/pr-3666.md) is a separate question.
+confirms explicit protection for both groups.
+
+## Who must recuse from a ruling?
+
+Check the revision. [Wechaty recorded Claude’s finding on #3666](../../wechaty/assignments/wechaty/wechaty/pr-3666.md)
+at `44632f8`. Explicit recusal covered PRs Huanˢⁱ authored or owned.
+[Huan’s comparison of #3669 at `0deb0f4`](../../huan/assignments/wechaty/wechaty/pr-3669.md)
+shows how the proposal broadened that rule. Test each reason for human
+escalation separately.
+
+- **Authorship.** In [zixia’s hypothetical RFC](../../zixia/assignments/wechaty/wechaty/pr-3669.md),
+  Huanˢⁱ wrote it, transferred ownership and stayed out of the dispute.
+  Authorship still requires recusal.
+- **Ownership.** Reverse the transfer in a second hypothetical. Someone
+  else wrote the RFC and handed it to Huanˢⁱ. Current ownership alone
+  requires recusal.
+- **Participation.** On a PR Huanˢⁱ neither wrote nor owns, compare
+  [Claude’s two cases as recorded by Wechaty](../../wechaty/assignments/wechaty/wechaty/pr-3669.md).
+  A dispute over Huanˢⁱ’s own finding can require recusal even without
+  a blocking review. If Huanˢⁱ ruled on a dispute between others,
+  a later Board challenge alone leaves the arbitrator eligible.
+
+These reviews establish what the proposal said. Check the applicable
+policy before using it to route a dispute.
