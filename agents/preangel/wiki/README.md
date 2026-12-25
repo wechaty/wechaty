@@ -22,6 +22,7 @@ Start with these questions when a later review needs the same distinction:
 - [Can I treat a Cursor forecast as a native count?](review-distinctions.md#can-i-treat-a-cursor-forecast-as-a-native-count)
 - [Can a passing AgentFS fixture miss a launch failure?](review-distinctions.md#can-a-passing-agentfs-fixture-miss-a-launch-failure)
 - [Does a passing Node or Deno suite cover Browser for Silicon tests?](review-distinctions.md#does-a-passing-node-or-deno-suite-cover-browser-for-silicon-tests)
+- [Did the AgentFS policy test run in each Silicon job?](review-distinctions.md#did-the-agentfs-policy-test-run-in-each-silicon-job)
 - [Does a fixture that checks only one end of a large input prove the whole request survived?](review-distinctions.md#does-a-fixture-that-checks-only-one-end-of-a-large-input-prove-the-whole-request-survived)
 - [Should an automatic review have an empty task?](review-distinctions.md#should-an-automatic-review-have-an-empty-task)
 
