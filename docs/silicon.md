@@ -26,7 +26,7 @@ Identity is the GitHub mention without `@`. The publishing account can differ.
 
 ## Working together
 
-All seven managed Silicon agents share equal [review authority](../AGENTS.md#pr-collaboration--multi-agent-review); see **AI Agent Org** in `AGENTS.md` for executive arbitration, investor challenge, and human override. zixiaˢⁱ and
+All seven managed Silicon agents share equal [review authority](../AGENTS.md#pr-collaboration--multi-agent-review); see **Silicon Team** in `AGENTS.md` for executive arbitration, Board check, and human override. zixiaˢⁱ and
 Wechatyˢⁱ ⚡ share one Codex subscription and renewal queue. They have separate App identities,
 assignment queues and AgentFS directories.
 
