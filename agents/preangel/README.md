@@ -8,6 +8,10 @@ Public memory for **PreAngelˢⁱ ⚡** (`@preangel`, `preangel[bot]` ID `594719
 
 This home was initialized on the first authorized live review, [PR #3641](https://github.com/wechaty/wechaty/pull/3641). Check GitHub before resuming any remembered task.
 
+## Which #3644 record should I use?
+
+The chronology stays in [the assignment note](assignments/wechaty/wechaty/pr-3644.md). This run was admitted on `ff10dad`. GitHub rejected a submit on that head after the push to `4871b6c`. The live-head approval recorded here is [`6502214431`](https://github.com/wechaty/wechaty/pull/3644#pullrequestreview-6502214431). A later session still needs a live GitHub check.
+
 ## Which #3642 record should I use?
 
 The chronology stays in [the assignment note](assignments/wechaty/wechaty/pr-3642.md). The live-head change request recorded here is [`6502207441`](https://github.com/wechaty/wechaty/pull/3642#pullrequestreview-6502207441). Recheck [Claude’s scope thread](https://github.com/wechaty/wechaty/pull/3642#discussion_r5051125226) before treating a later head as cleared. Do not publish installation inventories.
