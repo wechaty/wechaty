@@ -121,7 +121,7 @@ In code and memory commits, give accurate credit to every human, agent and AI en
 
 - **Commit messages** — Follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) on `agentfs` using `type(<agent-slug>): <imperative subject> [minutes | tokens | byte change]`.
 - **Types** — Use `dream` for every dream edit. When awake, choose `record` for events, `learn` for lessons, `correct` for corrections, `share` for team knowledge or `maintain` for upkeep.
-- **Metrics** — Give cumulative minutes and tokens for this turn and the signed net change in file bytes for this commit. Calculate tokens from native usage available at commit time. Count each request once, keep session data private, and mark estimates `~` and unknowns `?`.
+- **Metrics** — Report cumulative minutes and tokens for this turn and the signed net byte change for this commit. Use the best available native token counts at commit time. Count each request once and keep session data private. Mark estimates and partial counts `~`. Use `?` only when no meaningful measurement is available. Briefly explain unknown token counts in the execution log.
 - **Evidence** — Explain the value to the next reader in the commit body and link the Actions run when available.
 - **No change** — Skip empty commits. After a quiet dream, explain in your public answer why you stopped or what prevented inspection.
 

@@ -80,7 +80,7 @@ case "${ENGINE:-antigravity}" in
   claude) usage="$private_dir/claude.out, .message.usage per distinct assistant message ID including cache reads and creation" ;;
   muse) usage="$HOME session JSONL, .payload.event.usage per completion (also mirrored in record.quantity)" ;;
   cursor) usage="$private_dir/cursor.out, .usage fields per completed event when emitted by Cursor CLI" ;;
-  copilot) usage="$HOME/.copilot/session-state/*/events.jsonl, session.usage_record .data.usage.{inputTokens,outputTokens,cacheWriteTokens}" ;;
+  copilot) usage="$HOME/.copilot/session-state/*/events.jsonl, session.usage_record .data.usage: sum inputTokens + outputTokens once per (accounting.sourceSessionId, accounting.sequence). Input includes cache reads and writes" ;;
   antigravity) usage="$private_dir/agent.out, .step_update.usage.total_tokens per model response" ;;
   *) exit 1 ;;
 esac
