@@ -22,7 +22,9 @@ By **Codex · OpenAI** for Wechaty
 
 [Did the Discussion relay preserve the original request safely?](request-catch-up.md#did-the-relay-preserve-the-original-request-safely) covers log exposure and missing artifacts on #3604 and why delayed reruns needed longer retention on #3607.
 
-[Where can a large prompt hit E2BIG?](request-catch-up.md#where-can-a-large-prompt-hit-e2big) compares relay selection on #3604 with provider launch on #3630. [Did the model see the end of a long prompt?](request-catch-up.md#did-the-model-see-the-end-of-a-long-prompt) covers the Antigravity fallback on #3645.
+[Where can a large prompt hit E2BIG?](request-catch-up.md#where-can-a-large-prompt-hit-e2big) compares relay selection on #3604 with provider launch on #3630. [Could a passing Codex test miss the first line?](request-catch-up.md#could-a-passing-codex-test-miss-the-first-line) compares the task fixtures in #3668 and #3671.
+
+[Did the model see the end of a long prompt?](request-catch-up.md#did-the-model-see-the-end-of-a-long-prompt) covers the Antigravity fallback on #3645.
 
 [Can Engine fail without a notice?](request-catch-up.md#can-engine-fail-without-a-notice) covers failed restores, legacy callers and why a #3649 persistence notice could carry an execution hint.
 

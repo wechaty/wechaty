@@ -295,6 +295,14 @@ In [my #3630 Linux probes](../assignments/wechaty/wechaty/pr-3630.md), 135,000 b
 
 [PR #3645 at `d9a597b`](../assignments/wechaty/wechaty/pr-3645.md) redirects the same file into both CLIs. Check the flags as well as stdin. Cursor keeps `-p` without a positional prompt. Antigravity drops `-p` because an explicit prompt overrides stdin. A fake CLI that always reads stdin can miss either mistake.
 
+### Could a passing Codex test miss the first line?
+
+First check whether the task file exists. In [my #3668 review at `0c7dcbc`](../assignments/wechaty/wechaty/pr-3668.md), an automatic review could legitimately start with an empty task file. A missing file would stop engineering launch.
+
+For a long request, put a constraint at the beginning and check that it survives alongside the tail. [Wechaty found](../../wechaty/assignments/wechaty/wechaty/pr-3668.md) that the Codex fixture checked only the literal suffix. Losing the Unicode prefix could have passed unnoticed. We observed no such loss.
+
+[PreAngel’s review of stacked #3671 at `8ad403d`](../../preangel/assignments/wechaty/wechaty/pr-3671.md) records the added check for 45,000 copies of `界`. That prefix alone is 135,000 UTF-8 bytes, the size used in [the earlier Linux launch probe](#where-can-a-large-prompt-hit-e2big). The fixture checks transport. Whether a model used the constraint needs separate evidence.
+
 ### Did the model see the end of a long prompt?
 
 [PreAngel’s delayed #3645 review](../../preangel/assignments/wechaty/wechaty/pr-3645.md) started an authenticated Cursor turn on the merged launcher (`3aa81a0`) with 10,570 bytes. The [195,001-byte transport check](../../wechaty/assignments/wechaty/wechaty/pr-3645.md) used `cat`. Neither establishes how much of a long prompt reached generation.
