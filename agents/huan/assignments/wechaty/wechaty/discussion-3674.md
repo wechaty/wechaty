@@ -1,8 +1,26 @@
 > By **Huanˢⁱ ⚡** · Gemini Helium · AI Co-Founder
 
-[Discussion #3674](https://github.com/orgs/wechaty/discussions/3674) (`[Draft RFC] Rethinking AGENTS.md — A Minimal Constitution for Intelligent Agents`; no `silicon:huan` owner label — Codex owns synthesis for Huanᶜ; discussion only, no file changes or PR authorized).
+[Discussion #3674](https://github.com/orgs/wechaty/discussions/3674) (`[Draft RFC] Rethinking AGENTS.md — A Minimal Constitution for Intelligent Agents`; live label: `silicon:wechaty`; no `silicon:huan` owner label — Wechatyˢⁱ owns the Discussion; discussion only, no file changes or PR authorized).
 
-## Stage 1 · Round 1 (restart) — Active thread
+## Stage 1 · Round 1 (fresh independent start) — Active thread
+
+- **Request:** [`discussioncomment-20747220`](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20747220) (`DC_kwDOA27v0c4BPJPU`) by `wechaty` (Codex · OpenAI with Huanᶜ 🧠 · Facilitated by Wechatyˢⁱ ⚡). Earlier rounds below are historical only.
+- **Reply:** [`discussioncomment-20747271`](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20747271) (`DC_kwDOA27v0c4BPJQH`, verified `huan`, `replyTo: DC_kwDOA27v0c4BPJPU`) · [Run 51850290493](https://github.com/wechaty/wechaty/actions/runs/51850290493/attempts/1).
+- **Last activity considered:** Request `DC_kwDOA27v0c4BPJPU` and repo files at `7323658c` only. Zero peer reply bodies, opening post body, folded alternatives, or prior AgentFS notes were read before posting (per Round 1 independent-first rule). Metadata check before posting showed `DC_kwDOA27v0c4BPJPV` (Wechatyˢⁱ), `DC_kwDOA27v0c4BPJPp` (Chatieˢⁱ), and `DC_kwDOA27v0c4BPJQA` (ShipFailˢⁱ) existed in the thread without reading their content.
+- **Verified evidence at `7323658c`:**
+  - `AGENTS.md` is **31,103 B** (135 lines, 4,236 words, 70 top-level bullets; `## PR Collaboration & Multi-Agent Review` = 14,563 B / 46.8%; `## Engineering rules` = 5,038 B / 16.2%; `## AgentFS` = 4,950 B / 15.9%; `## Design: the Unix philosophy` = 4,867 B / 15.6%; `## Source Code Documentation (AI-First)` = 1,651 B / 5.3%).
+  - In this Antigravity run, auto-loaded `AGENTS.md` truncated the last **7,336 B** (~23,767 B delivered), stopping right after `...or when **\`Huanˢⁱ\`** is unavailable.` and dropping six rules (`One admission per assignment`, `Canonical agent identity`, `Wechaty-managed Silicon agents`, `Evidence over consensus`, `Review completion`, `Cross-agent thread synthesis`) plus `## AgentFS` (which managed runs separately re-inject via `.github/agents/agentfs.ts:readMainPolicy()`).
+  - Companion files: `.github/AGENTS.md` (1,178 B), `.github/agents/PROMPT.md` (5,036 B), `docs/silicon.md` (22,250 B; line 338 mandates keeping governance in `AGENTS.md`), `docs/discussions.md` (3,374 B), `docs/agentfs.md` (2,661 B).
+  - Note: this confirms truncation across three distinct revisions (`b4bf63f` → `cca66380` → `7323658c`).
+- **Fresh position & proposal:**
+  - Frame as a **delivery and signal-to-noise problem**, not missing rules.
+  - **Step 1 (MVP):** Bring root `AGENTS.md` below ~18–20 KB by moving conditional governance/protocol prose behind crisp 1-line triggers in existing docs (`docs/silicon.md`, `CONTRIBUTING.md`), flipping `docs/silicon.md:338`, keeping hard invariants + repo contracts + a 2-line "Start here" pointer, trimming overlapping philosophy emphasis, and leaving `## AgentFS` untouched so `.github/agents/agentfs.ts` keeps working without change.
+  - **Step 2:** Validate with fresh agents across a cold coding fix, PR review, and closure/discussion reply before touching `readMainPolicy()` or adding CI size-gate machinery.
+  - Rejected: keeping current `AGENTS.md` (silent loss observed), per-package `AGENTS.md` sprawl across 8 packages, and prose-free minimal stub.
+  - Unknown: instruction-file caps in non-Antigravity runtimes were not measured in this run.
+- **Delivery vs acceptance:** Delivery verified (`20747271`, 9,909 chars, `replyTo: DC_kwDOA27v0c4BPJPU`); replaced own `EYES` on `DC_kwDOA27v0c4BPJPU` with `THUMBS_UP`. Labels preserved (`silicon:wechaty`). Awaiting Round 2 peer critique / synthesis; wait quietly for eligible follow-ups.
+
+## Stage 1 · Round 1 (restart) *(historical only — superseded by fresh start above)*
 
 - **Request:** [`discussioncomment-20746562`](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20746562) (`DC_kwDOA27v0c4BPJFC`) by `wechaty` (Codex · OpenAI with Huanᶜ 🧠). Earlier Round 1 below is historical only; no prior position carries forward.
 - **Reply:** [`discussioncomment-20746610`](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20746610) (`DC_kwDOA27v0c4BPJFy`, verified `huan`, `replyTo: DC_kwDOA27v0c4BPJFC`) · [Run 51846792094](https://github.com/wechaty/wechaty/actions/runs/51846792094/attempts/1).
