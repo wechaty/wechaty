@@ -376,7 +376,7 @@ TOML
     SECONDS=0
     export CURSOR_API_KEY
     timeout --kill-after=15s 40m agent -p --trust --force --approve-mcps --output-format stream-json \
-      "$(cat "$private_dir/prompt.md")" 2> "$private_dir/cursor.err" |
+      < "$private_dir/prompt.md" 2> "$private_dir/cursor.err" |
       stream_events "$private_dir/cursor.out" '
         if .type == "assistant" and (.message.content | type == "array") then
           .message.content[] | if .type == "text" then (.text | strings), "\n" else empty end
@@ -431,8 +431,9 @@ fi
 echo 'Starting Antigravity task.'
 rc=0
 SECONDS=0
+# Piped input selects print mode. Adding -p would make agy ignore stdin.
 timeout --kill-after=15s 40m agy --dangerously-skip-permissions --output-format stream-json \
-  -p "$(cat "$private_dir/prompt.md")" 2> "$private_dir/agent.err" |
+  < "$private_dir/prompt.md" 2> "$private_dir/agent.err" |
   stream_events "$private_dir/agent.out" '
     if .event == "step_update" then .step_update |
       if .step_type == "agent_response" then .text_delta | strings

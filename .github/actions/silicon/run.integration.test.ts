@@ -27,6 +27,7 @@ for (const failure of ['', 'agent', 'auth', 'quota', 'structured', 'timeout']) {
         test "$GITHUB_PERSONAL_ACCESS_TOKEN" = "$GH_TOKEN" || exit 12
         if [ "$1" = mcp ]; then exit 0; fi
         printf '%s\\n' "$@" > "$root/arguments"
+        cat > "$root/prompt"
         mkdir -p "$HOME/.gemini"; printf private > "$HOME/.gemini/private"
         echo '{"event":"step_update","step_update":{"step_type":"agent_response","text_delta":"Starting"}}'
         echo '{"event":"step_update","step_update":{"step_type":"thinking","text_delta":"sensitive-session-output"}}'
@@ -46,7 +47,8 @@ for (const failure of ['', 'agent', 'auth', 'quota', 'structured', 'timeout']) {
     try {
       writeFileSync(join(root, 'failure'), failure)
       const policy = join(root, 'policy.md')
-      writeFileSync(policy, 'Keep fixture evidence.\n')
+      // Linux caps one argument at 128 KiB, so an oversized prompt must arrive on stdin.
+      writeFileSync(policy, 'Keep fixture evidence.\n' + 'x'.repeat(200_000))
       const result = spawnSync('bash', [fileURLToPath(new URL('./run.sh', import.meta.url))], {
         timeout: 20000, encoding: 'utf8', env: {
           PATH: `${bin}:/usr/bin:/bin`, USER: 'test', RUNNER_TEMP: temp,
@@ -74,19 +76,20 @@ for (const failure of ['', 'agent', 'auth', 'quota', 'structured', 'timeout']) {
         assert.match(result.stdout, /Starting.*run_command.*ERROR[\s\S]*"denied_actions":1[\s\S]*## Review\n\n- Done/)
         assert.match(result.stdout, /Antigravity execution duration/)
         const args = readFileSync(join(root, 'arguments'), 'utf8')
-        assert.match(args, /--dangerously-skip-permissions/)
-        assert.match(args, /--output-format\nstream-json/)
-        assert.doesNotMatch(args, /--print-timeout|--model/)
+        // A prompt flag would make the CLI ignore stdin.
+        assert.equal(args, '--dangerously-skip-permissions\n--output-format\nstream-json\n')
+        const prompt = readFileSync(join(root, 'prompt'), 'utf8')
+        assert.ok(prompt.includes('x'.repeat(200_000)))
         assert.match(result.stdout, failure === 'agent' || failure === 'structured' ? /"native_events":8/ : /"native_events":7/)
         assert.match(result.stdout, /"result_events":3/)
         assert.match(result.stdout, /Still visible/)
         assert.match(result.stdout, /"tool_count":1/)
         assert.match(result.stdout, /"duration_seconds":1/)
-        assert.match(args, /Keep fixture evidence\.[\s\S]*Identity:/)
-        assert.match(args, /Role: AI Co-Founder/)
-        assert.match(args, /Original HEAD: head/)
-        assert.match(args, /https:\/\/github\.com\/owner\/repo\/actions\/runs\/123\/attempts\/1/)
-        assert.match(args, /review \$\(false\)/)
+        assert.match(prompt, /Keep fixture evidence\.[\s\S]*Identity:/)
+        assert.match(prompt, /Role: AI Co-Founder/)
+        assert.match(prompt, /Original HEAD: head/)
+        assert.match(prompt, /https:\/\/github\.com\/owner\/repo\/actions\/runs\/123\/attempts\/1/)
+        assert.match(prompt, /review \$\(false\)/)
         assert.match(readFileSync(log, 'utf8'), /timeout --kill-after=15s/)
       }
     } finally { rmSync(root, { recursive: true, force: true }) }
