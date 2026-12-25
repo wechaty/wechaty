@@ -24,7 +24,7 @@ inputs:
   claude-auth:
     description: Claude Code subscription OAuth token for the native CLI only
   codex-access:
-    description: Short-lived subscription bearer for this Codex run only
+    description: Shared short-lived Codex subscription access and expiry
   agent-name:
     description: Agent identity
     required: true
@@ -58,10 +58,8 @@ runs:
           const { task, outputs } = restore(context, JSON.parse(process.env.ASSIGNMENT), record)
           writeFileSync(process.env.RUNNER_TEMP + '/silicon-task', task, { mode: 0o600 })
           for (const [key, value] of Object.entries(outputs)) core.setOutput(key, String(value))
-    # restore throws on a mismatched source. Ordinary steps require success by default.
-    # Failure reporting and cleanup below have explicit conditions.
     - id: app-token
-      if: steps.context.outputs.mode != 'dream' && inputs.engine != 'claude'
+      if: steps.context.outputs.authorized == 'true' && steps.context.outputs.mode != 'dream' && inputs.engine != 'claude'
       uses: actions/create-github-app-token@v3
       with:
         client-id: ${{ inputs.app-client-id }}
@@ -69,7 +67,7 @@ runs:
         owner: ${{ github.repository_owner }}
         # Owner alone selects the full source installation for engineering tasks.
     - id: claude-token
-      if: inputs.engine == 'claude' && steps.context.outputs.mode != 'dream'
+      if: steps.context.outputs.authorized == 'true' && inputs.engine == 'claude' && steps.context.outputs.mode != 'dream'
       uses: actions/github-script@v8
       env:
         ACTION_PATH: ${{ github.action_path }}
@@ -79,7 +77,7 @@ runs:
           const { issueClaudeToken } = await import(pathToFileURL(process.env.ACTION_PATH + '/../../agents/claude.ts').href)
           await issueClaudeToken(core)
     - id: memory-token
-      if: steps.context.outputs.mode == 'dream' && inputs.engine != 'claude'
+      if: steps.context.outputs.authorized == 'true' && steps.context.outputs.mode == 'dream' && inputs.engine != 'claude'
       uses: actions/create-github-app-token@v3
       with:
         client-id: ${{ inputs.app-client-id }}
@@ -90,6 +88,7 @@ runs:
     - name: Verify the registered identity before launch
       # Like authorize.ts, the trusted registry uses native TypeScript stripping in github-script v8 (Node 24).
       id: identity
+      if: steps.context.outputs.authorized == 'true'
       uses: actions/github-script@v8
       env:
         ACTION_PATH: ${{ github.action_path }}
@@ -108,9 +107,10 @@ runs:
           core.setOutput('slug', agent.slug)
           core.setOutput('email', agent.botId + '+' + agent.bot + '@users.noreply.github.com')
     # Manual tasks have no reaction target (RFC 3579 I6), so a failed dispatch never clears an event run's 👀.
+    # Confirm receipt before slow tool installation.
     - name: Acknowledge authorized request 👀
       id: ack
-      if: (inputs.engine != 'claude' || steps.context.outputs.owned_issue != 'true') && steps.context.outputs.owned_discussion != 'true' && github.event_name != 'workflow_dispatch' && (steps.context.outputs.discussion_route || steps.context.outputs.fork_route || github.event_name == 'discussion' || github.event_name == 'discussion_comment' || github.event_name == 'issue_comment' || github.event_name == 'pull_request_review_comment' || github.event_name == 'issues' || github.event_name == 'pull_request' || github.event_name == 'pull_request_target')
+      if: steps.context.outputs.authorized == 'true' && (inputs.engine != 'claude' || steps.context.outputs.owned_issue != 'true') && steps.context.outputs.owned_discussion != 'true' && github.event_name != 'workflow_dispatch' && (steps.context.outputs.discussion_route || steps.context.outputs.fork_route || github.event_name == 'discussion' || github.event_name == 'discussion_comment' || github.event_name == 'issue_comment' || github.event_name == 'pull_request_review_comment' || github.event_name == 'issues' || github.event_name == 'pull_request' || github.event_name == 'pull_request_target')
       continue-on-error: true
       uses: actions/github-script@v8
       env:
@@ -126,13 +126,16 @@ runs:
           const id = await acknowledge(github, route, process.env.APP_SLUG)
           if (id) core.setOutput('eyes', String(id))
     - uses: actions/setup-node@v5
+      if: steps.context.outputs.authorized == 'true'
       with:
         node-version: '26'
     - uses: denoland/setup-deno@v2
+      if: steps.context.outputs.authorized == 'true'
       with:
         deno-version: v2.x
     - name: Prepare engineering tools
       id: prepare
+      if: steps.context.outputs.authorized == 'true'
       shell: bash
       env:
         ACTION_PATH: ${{ github.action_path }}
@@ -140,6 +143,7 @@ runs:
         MODE: ${{ steps.context.outputs.mode }}
       run: bash "$ACTION_PATH/prepare.sh"
     - name: Prepare mandatory AgentFS worktree
+      if: steps.context.outputs.authorized == 'true'
       id: agentfs
       shell: bash
       env:
@@ -149,7 +153,7 @@ runs:
         node "$ACTION_PATH/../../agents/agentfs.ts" prepare
     - name: Prepare other App installations
       id: installations
-      if: steps.context.outputs.mode != 'dream' && inputs.engine != 'claude'
+      if: steps.context.outputs.authorized == 'true' && steps.context.outputs.mode != 'dream' && inputs.engine != 'claude'
       uses: actions/github-script@v8
       env:
         ACTION_PATH: ${{ github.action_path }}
@@ -163,6 +167,7 @@ runs:
           await prepare(core)
     - name: Run agent
       id: agent
+      if: steps.context.outputs.authorized == 'true'
       shell: bash
       env:
         ACTION_PATH: ${{ github.action_path }}
