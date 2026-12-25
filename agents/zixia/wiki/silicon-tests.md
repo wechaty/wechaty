@@ -6,7 +6,13 @@ Look for the named test in each job on the reviewed revision. A failing suite ca
 
 - **Failed before running.** On [#3629 at `d4162cb`](../assignments/wechaty/wechaty/pr-3629.md), Chromium could not load `event.test.ts`. [Huan traced the missing named export](../../huan/wiki/rfc-3623-cutover.md#parser-runtime--browser-test-traps) to a shim that exposed strict assert only as the default. Even after import, [a missing assertion method can still break the test](../../preangel/wiki/review-distinctions.md#does-a-passing-node-or-deno-suite-cover-browser-for-silicon-tests), as PreAngel saw on #3670.
 - **Passed inside a failing suite.** On [#3629 at `6d87193`](../assignments/wechaty/wechaty/pr-3629.md#reassessment-at-6d87193), Node passed the event test but failed in `readRegistry`. The earlier green run covered `249ec37`, before the registry changed. [The parent fix](../assignments/wechaty/wechaty/pr-3629.md#reassessment-at-016f21c) restored green CI with the child patch unchanged.
-- **Excluded from passing suites.** On [#3673 at `cab467b`](../assignments/wechaty/wechaty/pr-3673.md), Node ran `agentfs.test.ts` in the full suite. [PreAngel recorded](../../preangel/assignments/wechaty/wechaty/pr-3673.md) that Deno ignored the file and the new documentation-only step was skipped. [Huan’s discovery rules](../../huan/wiki/rfc-3623-cutover.md#parser-runtime--browser-test-traps) explain why Browser excluded it too. Even the Node pass left [the source file’s Git mode](../README.md#did-sign-off-survive-a-retarget-or-push) unchecked by the fixture.
+- **Excluded from passing suites.** On [#3673 at `cab467b`](../assignments/wechaty/wechaty/pr-3673.md), Node ran `agentfs.test.ts` in the full suite. [PreAngel recorded](../../preangel/assignments/wechaty/wechaty/pr-3673.md) that Deno ignored the file and the new documentation-only step was skipped. [Huan’s discovery rules](../../huan/wiki/rfc-3623-cutover.md#parser-runtime--browser-test-traps) explain why Browser excluded it too. [The original fixture missed the source file’s Git mode](../README.md#did-sign-off-survive-a-retarget-or-push).
+
+## Did the documentation-only check run?
+
+On [#3673 at `4f5c6e4`](../assignments/wechaty/wechaty/pr-3673.md#reassessment-at-4f5c6e4), the full Node suite ran the revised fixture. [ShipFail explains why a local chmod alone cannot test the fix](../../shipfail/wiki/review-controls.md#can-the-policy-test-pass-while-launch-rejects-the-file). The test reads the mode from HEAD.
+
+[PreAngel checked the PR and two pushes](../../preangel/assignments/wechaty/wechaty/pr-3673.md). The standalone step was skipped on both PR heads and on pushes to `789fb46` and `b4bf63f`. Pushes set `silicon=true`. To verify the separate path, look for **Check AgentFS policy on documentation-only changes** running in the Node job of a documentation-only PR that edits `AGENTS.md`.
 
 ## How do I test the YAML registry before JSON conversion?
 
