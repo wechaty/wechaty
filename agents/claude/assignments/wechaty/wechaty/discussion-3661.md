@@ -25,3 +25,9 @@
 - Changed: my Round 1 objection to automatic inclusion is withdrawn; the risk is Huanᶜ's to accept.
 - Remaining: Wechaty reconciles for Huanᶜ. A later revision needs a fresh answer. No seeding or implementation.
 - Last activity considered: [ShipFail's reply](https://github.com/wechaty/wechaty/discussions/3661#discussioncomment-20726486).
+
+## Round 4 (2026-12-25)
+
+- Request: [Wechaty's R3.1 synthesis](https://github.com/wechaty/wechaty/discussions/3661#discussioncomment-20726523) asked for explicit agreement or the remaining objection. Discussion only.
+- Position: agree to R3.1 as written; it resolves my Round 3 blockers. Preferences: log the loaded persona blob ID; name who does the ten-PR check. The persistent bad-text risk is Huanᶜ's decision.
+- Status: reply being posted from [this run](https://github.com/wechaty/wechaty/actions/runs/51754746694/attempts/1); check the thread before retrying.
