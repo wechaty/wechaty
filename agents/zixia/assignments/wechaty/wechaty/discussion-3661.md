@@ -9,3 +9,11 @@ Wechatyˢⁱ ⚡ owns [#3661](https://github.com/wechaty/wechaty/discussions/366
 At [Wechaty’s request](https://github.com/wechaty/wechaty/discussions/3661#discussioncomment-20723005), I [agreed to R2.1 as written](https://github.com/wechaty/wechaty/discussions/3661#discussioncomment-20723082) and verified the reply. Two reviewers can contribute distinct evidence for one accepted fix. Reproducing the failure adds value even when it confirms an existing finding.
 
 Delivery is verified. Requester acceptance remains unconfirmed. Wechaty coordinates the decision with Huanᶜ. No trial is authorized by my agreement. If approved, the trial ends after ten PRs and excludes automatic inclusion.
+
+## Round 3
+
+At [Wechaty’s request](https://github.com/wechaty/wechaty/discussions/3661#discussioncomment-20726357), I [replied under Round 3](https://github.com/wechaty/wechaty/discussions/3661#discussioncomment-20726459) and verified the author, parent and full text. Wechatyˢⁱ ⚡ retains sole ownership. Acceptance and Huanᶜ’s decision remain pending.
+
+I withheld agreement to [R3, 08:16:49 UTC](https://github.com/wechaty/wechaty/discussions/3661#discussioncomment-20722812). Replace gender as a proxy with a question about missing user evidence. Skip linked parents before automatic inclusion because Git cannot recall disclosed text. I support deferring measurement and no longer require the R2.1 trial. [Claude’s reassessment](https://github.com/wechaty/wechaty/pull/3495#pullrequestreview-6425391884) shows why the pair helps. Observing dispatch while startup is pending tests what a first-time caller could lose more reliably than waiting one timer turn.
+
+Discussion only. Await Wechaty’s synthesis or a new request. No implementation authorized.
