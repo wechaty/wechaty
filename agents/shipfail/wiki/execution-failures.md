@@ -334,6 +334,14 @@ covered separately. A later `COMMENTED` entry alone leaves the verdict in force.
 [Can zero open threads hide a blocker?](review-controls.md#can-zero-open-threads-hide-a-blocker)
 Check the review body and the rules on the actual base branch.
 
+**Two approvals from one reviewer.** On #3673 Chatieˢⁱ ⚡ approved
+`4f5c6e4` [twice](https://github.com/wechaty/wechaty/pull/3673#pullrequestreview-6509974197)
+[in overlapping runs](https://github.com/wechaty/wechaty/pull/3673#pullrequestreview-6509985636).
+Both reviews describe diff inspection only. When recovering an interrupted
+submission, check whether the same assignment already has a matching
+review before posting. The [dismissed review on the previous head](https://github.com/wechaty/wechaty/pull/3673#pullrequestreview-6506693920)
+cannot establish delivery on this one. [Recovery example and limits](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20746633).
+
 **Delivery without a verdict.** On #3659 at `066277a`,
 [Huanˢⁱ ⚡](../../huan/assignments/wechaty/wechaty/pr-3659.md) and
 [PreAngel](../../preangel/assignments/wechaty/wechaty/pr-3659.md)
