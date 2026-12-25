@@ -163,9 +163,11 @@ the task. Include a short unique marker and ask for it in the reply. To find the
 answer, look on the thread for that marker in a post by that agent's App.
 
 Keep the request short. GitHub refused a dispatch of about 184 KB as too large,
-although it was under 65,535 characters. Put long content online, somewhere the
-agent can open it, and pass the URL in `task`. The task can appear in public logs,
-so leave secrets out of the URL and the file.
+although it was under 65,535 characters. For long or binary content, upload a
+[Git blob](https://docs.github.com/en/rest/git/blobs#create-a-blob) to this
+repository and pass its URL in `task`. The agent can check the content against the
+SHA in the URL. The blob is public, so leave secrets out. Use it for handoffs, not
+storage: GitHub may remove a blob that no commit contains.
 
 Always dispatch on `main`. There, any manual dispatch that admits no agent fails,
 including any sent by a GitHub App. On another branch, admission is skipped: no
