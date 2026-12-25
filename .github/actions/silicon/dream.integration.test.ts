@@ -37,9 +37,9 @@ for (const agent of team) {
       repo('config', '--global', 'user.name', 'Fixture')
       repo('config', '--global', 'user.email', 'test@example.invalid')
       repo('remote', 'add', 'origin', remote)
-      mkdirSync(join(workspace, 'docs'))
+      mkdirSync(join(workspace, '.agents/references'), { recursive: true })
       writeFileSync(join(workspace, 'AGENTS.md'), readFileSync(new URL('../../../AGENTS.md', import.meta.url)))
-      writeFileSync(join(workspace, 'docs/dreaming.md'), 'Reference material.')
+      writeFileSync(join(workspace, '.agents/references/dreaming.md'), 'Reference material.')
       repo('add', '.')
       repo('commit', '-m', 'main')
       repo('push', 'origin', 'main')
@@ -122,12 +122,13 @@ codex)
   [[ "$*" == *'default_permissions="dream"'* && "$*" != *dangerously* ]]
   prompt=$(cat)
   [[ "$*" != *--ephemeral* && "$prompt" == *"$CODEX_HOME/sessions"* ]]
+  grep -Fq "$GITHUB_WORKSPACE/.agents"'" = "read"' "$CODEX_HOME/config.toml"
   grep -Fq '/sessions" = "read"' "$CODEX_HOME/config.toml"
   ;;
 esac
 [[ "$PWD" != "$AGENTFS_PATH"* ]]
 [[ "$prompt" == *"$AGENTFS_PATH/agents/${slug}."* ]]
-[[ "$prompt" == *"docs/dreaming.md"* && "$prompt" != *"Reference material"* ]]
+[[ "$prompt" == *"$GITHUB_WORKSPACE/.agents/references/dreaming.md"* && "$prompt" != *"Reference material"* ]]
 [[ "$prompt" == *"actions/runs/42"* ]]
 cd "$AGENTFS_PATH"
 page=agents/${slug}/wiki/README.md
