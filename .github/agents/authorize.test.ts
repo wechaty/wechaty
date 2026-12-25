@@ -1,6 +1,7 @@
 /** Public authorization contracts: direct requests and current ownership are distinct grants. */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { restore } from './turn.ts'
 import { admit } from './admit.ts'
 import { authorize, hasMention } from './authorize.ts'
 import { failureNotice } from './failure.ts'
@@ -35,7 +36,7 @@ for (const event of ['issue_comment', 'issues', 'pull_request_review_comment', '
   test(`${event}: human mention preserves natural-language request`, async () => {
     const f = fixture(event); await authorize(f.args)
     assert.equal(f.output.authorized, 'true'); assert.equal(f.output.mode, 'interaction')
-    assert.equal(f.output.task, '@huan review focus'); assert.equal(f.output.sha, 'head')
+    assert.equal('task' in f.output, false); assert.equal(f.output.sha, 'head')
     assert.deepEqual(f.checked, ['human', 'rerunner'])
   })
 }
@@ -49,7 +50,6 @@ test('case and whitespace preserve intent for the agent', async () => {
   for (const body of ['@HUAN\nReViEw focus', '@huan reviewer task', 'Hey @huan, please assess this PR', '@claude @huan review', 'Please review, @huan', 'line one\n@huan review', '  @huan: review', 'I agree with @huan’s analysis']) {
     const f = fixture('issue_comment', { source: { body } }); await authorize(f.args)
     assert.equal(f.output.mode, 'interaction')
-    assert.equal(f.output.task, body)
   }
 })
 test('custom mention is literal', async () => {
@@ -236,7 +236,6 @@ test('Claude uses the same literal mention and human authorization contract', as
     const f = fixture('issue_comment', { source: { body }, env: { MENTION: '@claude' } })
     await authorize(f.args)
     assert.equal(f.output.authorized, 'true')
-    assert.equal(f.output.task, body)
   }
   for (const body of ['@claude-other', 'user@claude.com', '@huan review']) {
     const f = fixture('issue_comment', { source: { body }, env: { MENTION: '@claude' } })
@@ -259,8 +258,7 @@ for (const event of ['issues', 'issue_comment', 'pull_request_review_comment', '
       const f = fixture(event, { env: shipfail, source: { body } })
       await authorize(f.args)
       assert.equal(f.output.authorized, allowed ? 'true' : undefined)
-      if (allowed) assert.equal(f.output.task, body)
-      else assert.deepEqual(f.checked, [])
+      if (!allowed) assert.deepEqual(f.checked, [])
     }
     const denied = fixture(event, { env: shipfail, source: { body: '@shipfail' }, denied: 'rerunner' })
     await assert.rejects(authorize(denied.args), /write permission/)
@@ -414,8 +412,6 @@ for (const slug of ['huan', 'shipfail', 'zixia', 'wechaty']) {
       assert.equal(f.output.mode, 'interaction')
       assert.equal(f.output.sha, 'main')
       assert.equal(f.output.request_url, f.issue.html_url + '#issuecomment-42')
-      assert.match(f.output.task, /evidence only/)
-      assert.equal(f.output.task.includes('private input'), false)
       assert.deepEqual(f.checked, [])
     }
     const own = ownedIssue(slug, bots[slug])
@@ -476,15 +472,12 @@ for (const slug of ['huan', 'shipfail', 'zixia', 'wechaty', 'claude']) {
       assert.equal(f.output.sha, 'head')
       assert.equal(f.output.base, 'base')
       assert.equal(f.output.request_url, f.issue.html_url + '#issuecomment-42')
-      assert.match(f.output.task, /owned pull request.*evidence only/)
-      assert.equal(f.output.task.includes('private input'), false)
     }
     const fork = ownedConversation(slug, reporter, { head: { sha: 'external', repo: { full_name: 'fork/repo' } } })
     await authorize(fork.args)
     // Claude follows the same fork rules as every agent (RFC 3579 rev. 8.9).
     assert.equal(fork.output.mode, 'review')
     assert.equal(fork.output.sha, 'external')
-    assert.match(fork.output.task, /fork review/)
   })
 }
 
@@ -534,7 +527,6 @@ test('Claude resumes owned issues like every agent, without replaying their inst
     await authorize(f.args)
     if (sender !== helper && sender !== bots.claude) {
       assert.equal(f.output.owned_issue, 'true')
-      assert.match(f.output.task, /evidence only/)
     } else assert.deepEqual(f.output, {})
   }
   for (const locked of [false, true]) {
@@ -562,7 +554,6 @@ test('reopening never replays the issue body and requires retained ownership', a
     if (!retained) assert.deepEqual(f.output, {})
     else {
       assert.equal(f.output.owned_issue, 'true')
-      assert.equal(f.output.task.includes('old instructions'), false)
       assert.equal(f.output.request_url, f.issue.html_url)
     }
   }
@@ -575,7 +566,7 @@ test('direct requests still require a writer or verified peer and take a single 
     f.args.github.paginate = async () => { throw new Error('unexpected ownership fallback') }
     await authorize(f.args)
     assert.equal(f.output.owned_issue, undefined)
-    assert.equal(f.output.task, sender === helper ? undefined : '@huan explicit task')
+    assert.equal(f.output.authorized, sender === helper ? undefined : 'true')
   }
   const denied = ownedIssue()
   denied.context.payload.comment.body = '@huan do more'
@@ -653,8 +644,6 @@ test('owned forks resume on new revisions or readiness without trusting the cont
     assert.equal(f.output.sha, 'external')
     assert.equal(f.output.base, 'base')
     assert.equal(f.output.target_url, 'target')
-    assert.match(f.output.task, /AgentFS/)
-    assert.equal(f.output.task.includes('run this code'), false)
     assert.deepEqual(f.checked, [])
   }
 })
@@ -673,7 +662,6 @@ for (const slug of localTargets) {
       assert.equal(f.output.authorized, 'true')
       assert.equal(f.output.sha, 'external')
       assert.deepEqual(f.checked, [])
-      assert.match(f.output.task, /existing verdicts/)
     }
   })
 }
@@ -758,7 +746,6 @@ for (const target of localTargets) {
     const f = fixture('issue_comment', { env, source: { body }, pr: forkPR })
     await authorize(f.args)
     assert.equal(f.output.mode, 'review')
-    assert.equal(f.output.task, body)
     assert.equal(f.output.sha, 'external')
     assert.deepEqual(f.notices, [])
 
@@ -796,7 +783,6 @@ for (const target of localTargets) {
       f.args.context.actor = sender.login
       await authorize(f.args)
       assert.equal(f.output.mode, 'interaction', event)
-      assert.equal(f.output.task, '@' + target + ' please fix')
       assert.deepEqual(f.checked, [])
       const spoofed = fixture(event, { env: { MENTION: '@' + target, GITHUB_TRIGGERING_ACTOR: sender.login },
         source: { user: { ...sender, id: 1 }, body: '@' + target + ' please fix' }, payload: { sender } })
@@ -859,7 +845,6 @@ for (const order of [['claude', 'shipfail'], ['shipfail', 'claude']]) {
       assert.equal(fresh.output.mode, 'interaction')
       assert.equal(fresh.output.request_url, reply.html_url)
       assert.equal(fresh.output.target_url, 'target')
-      assert.equal(fresh.output.task, reply.body)
       assert.deepEqual(fresh.checked, [])
     }
   })
@@ -947,8 +932,6 @@ for (const slug of ['huan', 'shipfail', 'wechaty', 'zixia']) {
       assert.equal(f.output.request_url, 'thread')
       assert.equal(f.output.target_url, 'target')
       assert.equal(f.output.sha, 'main')
-      assert.match(f.output.task, /evidence only/)
-      assert.equal(/private|stale/.test(f.output.task), false)
       assert.deepEqual(f.checked, [])
     }
     const self = discussionRequest(slug, bots[slug])
@@ -966,7 +949,6 @@ test('Discussion creation requires a direct mention. Ignore an unauthorized ment
     f.discussion.labels.nodes = []
     await authorize(f.args)
     if (body.startsWith('@')) {
-      assert.equal(f.output.task, body)
       assert.equal(f.output.request_url, 'target')
       assert.deepEqual(f.checked, [reporter.login])
     } else assert.deepEqual(f.output, {})
@@ -982,7 +964,6 @@ test('Discussion peer requests use verified identities and never fall back to ow
     const f = discussionRequest('huan', sender, '@huan investigate')
     await authorize(f.args)
     if (sender === bots.wechaty) {
-      assert.equal(f.output.task, '@huan investigate')
       assert.equal(f.output.owned_discussion, undefined)
     } else assert.deepEqual(f.output, {})
   }
@@ -1133,7 +1114,9 @@ test('Discussions follow the issue thread rules: closing or locking stops every 
   deleted.result.node = null
   await authorize(deleted.args)
   assert.equal(deleted.output.authorized, 'true', 'deleting a comment does not withdraw its request')
-  assert.equal(deleted.output.task, '@huan investigate')
+  const { context } = deleted.args
+  const [row] = (await admit(deleted.args)).filter(r => r.slug === 'huan')
+  assert.equal(restore(context, row, undefined).task, '@huan investigate')
   assert.equal(deleted.output.reply_to, '', 'a deleted source gets a top-level reply')
 })
 
@@ -1155,8 +1138,6 @@ test('Discussion reopening follows live ownership without replaying a mention or
       assert.equal(f.output.authorized, 'true')
       assert.equal(f.output.owned_discussion, 'true')
       assert.equal(f.output.request_url, 'target')
-      assert.match(f.output.task, /evidence only/)
-      assert.equal(f.output.task.includes('stale instructions'), false)
       assert.deepEqual(f.checked, [])
     } else assert.deepEqual(f.output, {}, change)
   }
@@ -1188,7 +1169,6 @@ for (const slug of localTargets) {
       assert.equal(f.output.authorized, 'true')
       assert.equal(f.output.subject, 'DC_source')
       assert.equal(f.output.reply_to, 'DC_parent')
-      assert.equal(f.output.task, 'answer here')
       assert.equal(f.output.sha, 'trusted')
       assert.equal(JSON.parse(f.output.discussion_route).payload.discussion.node_id, 'D_target')
     }
@@ -1279,7 +1259,14 @@ test('one PR separates automatic, explicit and owner requests before queueing', 
     [fixture('issue_comment', { source }), 'interaction', 'interaction'],
   ] as const) {
     const rows = await admit(request.args)
-    assert.deepEqual(rows.filter(row => row.slug === 'zixia').map(row =>
-      [row.number, row.mode, row.queue]), [['1', mode, queue]])
+    const matches = rows.filter(row => row.slug === 'zixia')
+    assert.deepEqual(matches.map(row => [row.number, row.mode, row.queue]), [['1', mode, queue]])
+    const [row] = matches
+    assert.equal('task' in row, false)
+    const { task } = restore(request.args.context, row, undefined)
+    if (queue === 'automatic' || queue === 'continuation') {
+      assert.match(task, /evidence only/)
+      assert.doesNotMatch(task, /private input|run this code/)
+    } else assert.equal(task, source.body)
   }
 })

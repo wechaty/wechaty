@@ -17,9 +17,7 @@ export async function admit({ github, context, core, env, record = undefined }) 
   const rows = []
   for (const { slug, name, engine, client_id } of agents) {
     const fields: Record<string, string> = {}
-    const output = { notice: core.notice, warning: core.warning, setOutput(key, value) {
-      if (key !== 'task') fields[key] = value
-    } }
+    const output = { notice: core.notice, warning: core.warning, setOutput(key, value) { fields[key] = value } }
     try {
       await authorize({ github, context: event, core: output, env: {
         MENTION: '@' + slug, ENGINE: engine, DREAMING: String(dream),
