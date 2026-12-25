@@ -225,6 +225,7 @@ runs:
         APP_SLUG: ${{ steps.identity.outcome == 'success' && steps.identity.outputs.slug || 'github-actions' }}
         SOURCE_ROUTE: ${{ steps.context.outputs.discussion_route || steps.context.outputs.fork_route }}
         FAILURE_STAGE: ${{ steps.agentfs-verify.outcome == 'failure' && 'persistence' || steps.agent.outcome == 'failure' && 'execution' || 'setup' }}
+        DIAGNOSTIC_HINT: ${{ steps.agent.outputs.diagnostic_hint }}
         TARGET_URL: ${{ steps.context.outputs.target_url }}
       with:
         github-token: ${{ steps.identity.outcome == 'success' && (steps.app-token.outputs.token || steps.claude-token.outputs.token) || github.token }}
@@ -241,7 +242,7 @@ runs:
           const number = failureTarget(route, process.env.TARGET_URL)
           const execution = `https://github.com/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}/attempts/${process.env.GITHUB_RUN_ATTEMPT}`
           const publisher = process.env.APP_SLUG === 'github-actions' ? 'workflow' : 'agent'
-          const body = failureNotice(process.env.AGENT_NAME, process.env.FAILURE_STAGE, execution, publisher)
+          const body = failureNotice(process.env.AGENT_NAME, process.env.FAILURE_STAGE, execution, publisher, process.env.DIAGNOSTIC_HINT || undefined)
           const published = await publishFailure(github, route, number, body, process.env.APP_SLUG + '[bot]')
           if (!process.env.EYES || !published) return
           const { removeAcknowledgment } = await loadTrusted('.github/agents/acknowledge.ts')

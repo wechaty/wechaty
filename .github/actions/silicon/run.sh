@@ -12,20 +12,23 @@ trap 'exit 143' TERM
 # directory, never matched text. A match is a hint, never a retry decision.
 diagnose() {
   local rc=$1
+  local hint=''
   shift
   if (( rc == 124 || rc == 137 )); then
-    echo timeout-or-kill
+    hint='timeout-or-kill'
   elif grep -Eiqs 'rate.limit|quota|usage limit|too many requests|HTTP(/[0-9]+([.][0-9]+)?)?[^0-9]+429([^0-9]|$)' "$@"; then
-    echo usage-limit
+    hint='usage-limit'
   elif grep -Eiqs 'unauthorized|unauthenticated|invalid.grant|refresh.token|login required|log in again|sign in again|token expired|expired token|authentication failed|HTTP(/[0-9]+([.][0-9]+)?)?[^0-9]+401([^0-9]|$)' "$@"; then
-    echo authentication
+    hint='authentication'
   elif grep -Eiqs 'forbidden|permission denied|subscription required|HTTP(/[0-9]+([.][0-9]+)?)?[^0-9]+403([^0-9]|$)' "$@"; then
-    echo access
+    hint='access'
   elif grep -Eiqs 'timed out|connection refused|connection reset|network error|HTTP(/[0-9]+([.][0-9]+)?)?[^0-9]+5[0-9]{2}([^0-9]|$)' "$@"; then
-    echo transport
+    hint='transport'
   else
-    echo unknown
+    hint='unknown'
   fi
+  if [[ -n ${GITHUB_OUTPUT:-} ]]; then printf 'diagnostic_hint=%s\n' "$hint" >> "$GITHUB_OUTPUT"; fi
+  echo "$hint"
 }
 test -s "${AGENTFS_POLICY_FILE:?Missing AgentFS policy from main}"
 dream=false

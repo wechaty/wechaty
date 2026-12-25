@@ -43,6 +43,14 @@ test('persistence failure is explicitly identified', () => {
 test('failure notice rejects invalid stage or publisher at runtime', () => {
   assert.throws(() => failureNotice('Claude', 'unknown' as never, execution), /Invalid failure stage/)
   assert.throws(() => failureNotice('Claude', 'execution', execution, 'other' as never), /Invalid failure publisher/)
+  assert.throws(() => failureNotice('Claude', 'execution', execution, 'agent', 'raw-secret' as never), /Invalid diagnostic hint/)
+})
+
+test('failure notice includes only allowlisted diagnostic hints', () => {
+  for (const hint of ['timeout-or-kill', 'usage-limit', 'authentication', 'access', 'transport', 'unknown'] as const) {
+    const notice = failureNotice('Wechatyˢⁱ ⚡', 'execution', execution, 'agent', hint)
+    assert.ok(notice.includes(`Failure stage: execution. Diagnostic hint: ${hint}. No automatic retry`))
+  }
 })
 
 test('Discussion failures stay in the source thread and verify the returned author', async () => {
