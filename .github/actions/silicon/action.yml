@@ -24,7 +24,7 @@ inputs:
   claude-auth:
     description: Claude Code subscription OAuth token for the native CLI only
   codex-access:
-    description: Short-lived subscription bearer for this Codex run only
+    description: Shared short-lived Codex subscription access and expiry
   agent-name:
     description: Agent identity
     required: true
