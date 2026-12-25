@@ -11,7 +11,7 @@ inputs:
     description: App key used only during token setup
     required: false
   engine:
-    description: antigravity, muse, codex, claude or cursor
+    description: antigravity, muse, codex, claude, cursor or copilot
     required: true
   antigravity-auth:
     description: Subscription login for Antigravity only
@@ -19,6 +19,8 @@ inputs:
     description: Subscription device login for Muse only
   cursor-auth:
     description: API key for Cursor CLI only
+  copilot-auth:
+    description: Copilot Requests token for GitHub Copilot CLI only (kept separate from the App GH_TOKEN)
   claude-auth:
     description: Claude Code subscription OAuth token for the native CLI only
   codex-access:
@@ -180,6 +182,7 @@ runs:
         CLAUDE_CODE_OAUTH_TOKEN: ${{ inputs.claude-auth }}
         MUSE_AUTH_JSON: ${{ inputs.muse-auth }}
         CURSOR_API_KEY: ${{ inputs.cursor-auth }}
+        COPILOT_GITHUB_TOKEN: ${{ inputs.copilot-auth }}
         ANTIGRAVITY_AUTH_JSON: ${{ inputs.antigravity-auth }}
         CODEX_ACCESS_JSON: ${{ inputs.codex-access }}
         AGENT_NAME: ${{ steps.identity.outputs.name }}

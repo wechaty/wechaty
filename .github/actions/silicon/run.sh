@@ -80,6 +80,7 @@ case "${ENGINE:-antigravity}" in
   claude) usage="$private_dir/claude.out, .message.usage per distinct assistant message ID including cache reads and creation" ;;
   muse) usage="$HOME session JSONL, .payload.event.usage per completion (also mirrored in record.quantity)" ;;
   cursor) usage="$private_dir/cursor.out, .usage fields per completed event when emitted by Cursor CLI" ;;
+  copilot) usage="$HOME/.copilot/session-state/*/events.jsonl, session.usage_record .data.usage.{inputTokens,outputTokens,cacheWriteTokens}" ;;
   antigravity) usage="$private_dir/agent.out, .step_update.usage.total_tokens per model response" ;;
   *) exit 1 ;;
 esac
@@ -427,8 +428,56 @@ TOML
     fi
     finish_engine Cursor "$rc" 'Cursor process completed. Verify native GitHub publication separately.' "$private_dir/cursor.err" "$private_dir/cursor.errors"
     ;;
+  copilot)
+    : "${COPILOT_GITHUB_TOKEN:?Missing Copilot Requests token}"
+    mkdir -p "$HOME/.copilot"
+    # Pre-trust the working directory so headless runs never stall on a trust prompt.
+    jq -n --arg dir "$PWD" '{trustedFolders: [$dir]}' > "$HOME/.copilot/config.json"
+    if [[ $dream == true ]]; then
+      printf '%s\n' '{"mcpServers":{}}' > "$HOME/.copilot/mcp-config.json"
+    else
+      setup_github_git "${AGENT_EMAIL:?Missing registered email}"
+      # Keep COPILOT_GITHUB_TOKEN for inference only; Copilot withholds GITHUB_PERSONAL_ACCESS_TOKEN
+      # from stdio MCP expansion, so reference ${GH_TOKEN} (the App installation token) instead.
+      jq -n --arg image "${MCP_IMAGE:?Missing MCP image}" '{
+        mcpServers: {github: {type: "stdio", command: "docker", args: ["run","-i","--rm",
+          "-e","GITHUB_PERSONAL_ACCESS_TOKEN","-e","GITHUB_TOOLSETS=all","-e","GITHUB_INSIDERS=true",$image],
+          env: {GITHUB_PERSONAL_ACCESS_TOKEN: "${GH_TOKEN}"},
+          tools: ["*"]}}
+      }' > "$HOME/.copilot/mcp-config.json"
+    fi
+    rc=0
+    SECONDS=0
+    # Pass prompt on stdin to avoid Linux's 128 KiB single-argument limit.
+    # Disable built-in MCP servers so only the App-authenticated server (or none in dream mode) is active.
+    export COPILOT_GITHUB_TOKEN
+    timeout --kill-after=15s 40m copilot --allow-all --no-ask-user --disable-builtin-mcps \
+      --output-format json -s \
+      < "$private_dir/prompt.md" 2> "$private_dir/copilot.err" |
+      stream_events "$private_dir/copilot.out" '
+        if .type == "assistant.message" then (.data.content | strings), "\n"
+        elif .type == "tool.execution_start" or .type == "tool.execution_complete" then
+          ({type, tool: ((.data.toolName | strings) // null), toolCallId: ((.data.toolCallId | strings) // null)} | with_entries(select(.value != null and .value != ""))), "\n"
+        elif .type == "session.error" or .type == "error" then {type}, "\n"
+        elif .type == "result" then
+          ({exitCode: (.exitCode | numbers), usage: (.usage | objects | with_entries(select(.value | type == "number")))} | with_entries(select(.value != null))), "\n"
+        else empty end' || rc=$?
+    unset COPILOT_GITHUB_TOKEN
+    echo "Copilot execution duration (seconds) $SECONDS"
+    echo "Copilot process exit $rc"
+    if (( rc == 0 )) && ! jq -Rne '[inputs | fromjson? | objects] as $e |
+      ($e | all(.type != "error" and .type != "session.error")) and
+      ([$e[] | select(.type == "result")] | length == 1 and (.[0].exitCode == 0))' "$private_dir/copilot.out" >/dev/null 2>&1; then
+      rc=1
+    fi
+    if (( rc != 0 )); then
+      jq -Rc 'fromjson? | objects | select(.type == "error" or .type == "session.error" or (.type == "result" and (.exitCode != 0)))' \
+        "$private_dir/copilot.out" > "$private_dir/copilot.errors" 2>/dev/null || true
+    fi
+    finish_engine Copilot "$rc" 'Copilot process completed. Verify native GitHub publication separately.' "$private_dir/copilot.err" "$private_dir/copilot.errors"
+    ;;
   antigravity)
-    unset MUSE_AUTH_JSON CODEX_ACCESS_JSON CURSOR_API_KEY
+    unset MUSE_AUTH_JSON CODEX_ACCESS_JSON CURSOR_API_KEY COPILOT_GITHUB_TOKEN
     export AGY_CLI_DISABLE_AUTO_UPDATE=true
     session_dir="$HOME/.gemini/antigravity-cli"
     mkdir -p "$session_dir"

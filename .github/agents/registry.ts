@@ -17,7 +17,7 @@ export function readRegistry(input: string) {
     assert(/^[a-z][a-z0-9-]*$/.test(slug), 'Invalid App slug')
     assert([name, role, client_id].every(s => typeof s === 'string' && s.trim() && !/[\r\n]/.test(s)), slug)
     assert([id, botId].every(n => Number.isSafeInteger(n) && n > 0), slug)
-    assert(['antigravity', 'muse', 'codex', 'claude', 'cursor'].includes(engine), 'Unknown engine for ' + slug)
+    assert(['antigravity', 'muse', 'codex', 'claude', 'cursor', 'copilot'].includes(engine), 'Unknown engine for ' + slug)
     assert.equal(engine === 'claude', slug === 'claude', 'Claude uses its external App exchange')
     return { slug, id, botId, name, client_id, role, engine }
   })

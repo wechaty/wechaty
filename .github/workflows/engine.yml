@@ -70,6 +70,7 @@ jobs:
           antigravity-auth: ${{ fromJSON(inputs.assignment).engine == 'antigravity' && secrets.ANTIGRAVITY_AUTH_JSON || '' }}
           muse-auth: ${{ fromJSON(inputs.assignment).engine == 'muse' && secrets.MUSE_AUTH_JSON || '' }}
           cursor-auth: ${{ fromJSON(inputs.assignment).engine == 'cursor' && secrets.CURSOR_API_KEY || '' }}
+          copilot-auth: ${{ fromJSON(inputs.assignment).engine == 'copilot' && secrets.COPILOT_GITHUB_TOKEN || '' }}
           codex-access: ${{ fromJSON(inputs.assignment).engine == 'codex' && secrets.CODEX_ACCESS || '' }}
 
   claude:

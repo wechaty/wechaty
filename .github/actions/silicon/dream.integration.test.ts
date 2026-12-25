@@ -90,6 +90,14 @@ agent)
   prompt=$(cat)
   [[ "$prompt" == *"### Dreaming"* && "$prompt" == *"$(dirname "$HOME")/cursor.out"* ]]
   ;;
+copilot)
+  test "$COPILOT_GITHUB_TOKEN" = fixture-copilot
+  jq -e '.mcpServers == {}' "$HOME/.copilot/mcp-config.json" >/dev/null
+  jq -e '.trustedFolders | length == 1' "$HOME/.copilot/config.json" >/dev/null
+  [[ "$*" == *"--disable-builtin-mcps"* && "$*" == *"--no-ask-user"* ]]
+  prompt=$(cat)
+  [[ "$prompt" == *"### Dreaming"* && "$prompt" == *"events.jsonl"* ]]
+  ;;
 claude)
   test "$CLAUDE_CODE_OAUTH_TOKEN" = fixture-claude
   grep -q '### Dreaming' "\${!#}"
@@ -144,6 +152,8 @@ git fetch origin
 git merge-base --is-ancestor HEAD origin/agentfs
 if [[ "${cli}" == claude || "${cli}" == agent ]]; then
   echo '{"type":"result","subtype":"success","is_error":false}'
+elif [[ "${cli}" == copilot ]]; then
+  echo '{"type":"result","exitCode":0,"usage":{"premiumRequests":0}}'
 else
   echo '{"type":"turn.completed","usage":{"input_tokens":1,"output_tokens":1}}'
 fi
@@ -153,6 +163,7 @@ echo "private transcript" >&2
         LAUNCH: launch, AGENTFS_POLICY_FILE: policy, GH_TOKEN: 'fixture-memory', GITHUB_PERSONAL_ACCESS_TOKEN: '',
         CLAUDE_CODE_OAUTH_TOKEN: engine === 'claude' ? 'fixture-claude' : '',
         CURSOR_API_KEY: engine === 'cursor' ? 'fixture-cursor' : '',
+        COPILOT_GITHUB_TOKEN: engine === 'copilot' ? 'fixture-copilot' : '',
         MUSE_AUTH_JSON: '{"providers":{"meta":{"api_base_url":"https://api.meta.ai/"}}}',
         ANTIGRAVITY_AUTH_JSON: '{"token":{"refresh_token":"fake"},"auth_method":"fixture"}',
         CODEX_PACKAGE_DIR: join(root, 'packages'),
