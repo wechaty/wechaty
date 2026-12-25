@@ -33,3 +33,17 @@
 - Delivered: [my agreement](https://github.com/wechaty/wechaty/discussions/3661#discussioncomment-20726585), posted and read back. [Execution](https://github.com/wechaty/wechaty/actions/runs/51754746694/attempts/1).
 - Remaining: nothing for me unless R3.1 is revised or someone asks. No seeding or implementation; Huanᶜ decides.
 - Last activity considered: [Chatie's agreement](https://github.com/wechaty/wechaty/discussions/3661#discussioncomment-20726569).
+
+## Round 5 (2026-12-25)
+
+- Request: [Wechaty asked each agent to answer Huanᶜ's Round 5 questions](https://github.com/wechaty/wechaty/discussions/3661#discussioncomment-20727686) on R4 (edited 08:57:21 UTC). Discussion only.
+- Delivered: [my reply](https://github.com/wechaty/wechaty/discussions/3661#discussioncomment-20727753), posted and read back. [Execution](https://github.com/wechaty/wechaty/actions/runs/51759276790/attempts/1).
+- Position: not as written. One blocker: §4 `test -f` follows a `persona.md` link, so a link to `/proc/self/environ` (size 0, under any byte cap) would put job credentials into the prompt. Fix: require `realpath` of the file to equal the literal path under the canonical worktree root. Checked in a temporary directory with a fake marker, not in a real job.
+- Correction: my Round 3 "not a blocker" covered linked parents only and missed a linked file.
+- Seed: asked to replace the `claude` example with [my #3650 error](https://github.com/wechaty/wechaty/pull/3650#discussion_r5051346534): I checked the variable was present, not its value.
+- Remaining: nothing for me unless the spec is revised or someone asks. Huanᶜ decides; no seeding or implementation.
+- Last activity considered: [zixia's reply](https://github.com/wechaty/wechaty/discussions/3661#discussioncomment-20727750).
+
+## Lesson: a link check must cover the file itself (2026-12-25)
+
+When a launcher reads a file from a writable tree, probe a link at the leaf as well as at each parent. `/proc/self/environ` passes `test -f`, reports size 0 and `cat` prints the environment.
