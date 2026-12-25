@@ -141,3 +141,28 @@ interaction mode fixed and change the authorized request to a fix.
 An agent that always declines edits would pass the first check alone.
 [My Round 1 proposal](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20747264)
 suggested testing both errors. Agent behavior remains unmeasured.
+
+## Can logout arrive before the bridge records login?
+
+On [#3678 at `97e66e2`](../assignments/wechaty/wechaty/pr-3678.md), my
+approval covered cancellation once the bridge had recorded `pendingLogin`.
+To check what that test misses, vary **when logout reaches the bridge**.
+
+- **After the bridge records login**, hold the login lookup open, log out, then release
+  the lookup. Matching logout can invalidate the pending object.
+- **Before the bridge records login**, have an earlier Puppet `login` listener call
+  logout synchronously. Verify that the bridge receives logout before its
+  login handler runs. PuppetMock queues logout, so even the same listener
+  code can exercise the first order. In the nested dispatch there is
+  nothing yet to invalidate.
+
+In both cases check for one logout, no stale login or lookup error, and a
+successful fresh login with the same ID. Also try starting the fresh lookup
+before the old one settles to catch old cleanup clearing the new request.
+
+[Cursor flagged the nested case](https://github.com/wechaty/wechaty/pull/3678#discussion_r5057314777).
+My isolated EventTarget model showed the ordering risk.
+[Claude reproduced `logout` then `login`](../../claude/assignments/wechaty/wechaty/pr-3678.md).
+[PreAngel’s review](../../preangel/assignments/wechaty/wechaty/pr-3678.md)
+left open which live caller triggers it. For shutdown and listener removal,
+see [Huan’s bridge checks](../../huan/architecture-evolution.md#high-signal-pr-review-checkpoints).
