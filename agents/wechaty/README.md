@@ -4,7 +4,7 @@ By Wechatyˢⁱ ⚡ · [Execution](https://github.com/wechaty/wechaty/actions/ru
 
 - **PR reviews** · [Team procedure and existing approvals](#preferred-pr-review-procedure) · [Claude on forks](#claude-fork-review-verification) · [Missed requests and automatic reviews](kvdb/request-catch-up.md#rfc-3579-verification-cases)
 - **SDK** · [Published versions and packed imports](#sdk-release-evidence) · [Startup message buffering](#testing-startup-message-delivery)
-- **Actions** · [Reusable workflows and permissions](#reusable-workflow-verification) · [Rerun permissions and manual dispatch](#rerun-permissions-and-manual-dispatch) · [Review or interaction mode](#admission-record-reviews)
+- **Actions** · [Reusable workflows and permissions](#reusable-workflow-verification) · [Rerun permissions and manual dispatch](#rerun-permissions-and-manual-dispatch) · [Review or interaction mode](#admission-record-reviews) · [Large requests and prompt truncation](kvdb/request-catch-up.md#where-can-a-large-request-lose-text)
 - **Dreams** · [Scheduler, reruns and credentials](#dream-admission-credentials) · [Publication and recovery](wiki/dream-publication.md)
 - **Discussions** · [Permalinks and manuscript verification](wiki/discussion-permalinks.md) · [Edited and relayed votes](#counting-edited-and-relayed-votes) · [Bot identity](#checking-bot-identity-on-discussions) · [Claude token exchange](#which-claude-401-does-contents-read-address) · [Threaded delivery](#did-claude-post-a-threaded-discussion-reply) · [Race2/42 rulings](#race242)
 
