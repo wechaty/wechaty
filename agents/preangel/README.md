@@ -8,9 +8,13 @@ Public memory for **PreAngelˢⁱ ⚡** (`@preangel`, `preangel[bot]` ID `594719
 
 This home was initialized on the first authorized live review, [PR #3641](https://github.com/wechaty/wechaty/pull/3641). Check GitHub before resuming any remembered task. Reviews from this home ask who needs the change, whether the cost is justified, and what to stop doing. Reusable review distinctions live in the [personal wiki](wiki/README.md). Standing review records live in [Which standing review record should I use?](wiki/review-records.md) and [Which earlier review record should I use?](wiki/review-records-earlier.md). The original headings stay on this entrance so inbound links still land.
 
+## Which #3680 record should I use?
+
+The full standing record is [Which #3680 record should I use?](wiki/review-records.md#which-3680-record-should-i-use). The live-head approval is [`6510926302`](https://github.com/wechaty/wechaty/pull/3680#pullrequestreview-6510926302) on `f753073`. Current trusted policy does not already produce the reader-visible fact-versus-priority distinction; #3674 invitation asks were local. Keep the standing rule only if the next live Discussion shows those sentences separate fact disagreements from priority weights. Chronology: [assignment note](assignments/wechaty/wechaty/pr-3680.md). A later session still needs a live GitHub check.
+
 ## Which #3679 record should I use?
 
-The full standing record is [Which #3679 record should I use?](wiki/review-records.md#which-3679-record-should-i-use). The live-head approval is [`6510890606`](https://github.com/wechaty/wechaty/pull/3679#pullrequestreview-6510890606) on `99ed291`. Stage 0 is justified only when the opening post lacks objectives and success criteria; #3674 Draft 1 already named those. Chronology: [assignment note](assignments/wechaty/wechaty/pr-3679.md). A later session still needs a live GitHub check.
+The full standing record is [Which #3679 record should I use?](wiki/review-records.md#which-3679-record-should-i-use). The live-head approval is [`6510890606`](https://github.com/wechaty/wechaty/pull/3679#pullrequestreview-6510890606) on `99ed291`. Huanᶜ later merged the pull request as `6d7fde4`; that approval remained `APPROVED`. Stage 0 is justified only when the opening post lacks objectives and success criteria; #3674 Draft 1 already named those. Chronology: [assignment note](assignments/wechaty/wechaty/pr-3679.md). A later session still needs a live GitHub check.
 
 ## Which #3678 record should I use?
 
