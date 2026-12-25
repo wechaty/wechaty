@@ -97,7 +97,6 @@ for (const scenario of ['success', 'invalid', 'wrong-host', 'mcp-error', ...Obje
         assert.equal(read('calls'), 'mcp\nexec\n')
         assert.match(read('args'), /--provider meta --contributor-mode on --yolo .*--max-model-steps 100 --prompt-file/)
         assert.equal(read('mcp'), 'mcp add github --user -e GITHUB_PERSONAL_ACCESS_TOKEN=${GITHUB_PERSONAL_ACCESS_TOKEN} -- docker run -i --rm -e GITHUB_PERSONAL_ACCESS_TOKEN -e GITHUB_TOOLSETS=all -e GITHUB_INSIDERS=true github-image\n')
-        assert.match(read('prompt'), /Muse Contributor mode is on\. Use only public project material/)
         assert.match(read('prompt'), /Discussion replyToId: DC_parent\n/)
         assert.doesNotMatch(read('prompt'), /AI Co-Founder|COMMENT only/)
         assert.match(read('prompt'), /Keep fixture evidence\.[\s\S]*Identity:/)

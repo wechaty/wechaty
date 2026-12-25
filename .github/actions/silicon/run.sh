@@ -162,7 +162,6 @@ case "${ENGINE:-antigravity}" in
     exit 0
     ;;
   muse)
-    printf '\nMuse Contributor mode is on. Use only public project material authorized for training across all installations. Do not retrieve sensitive, confidential or personal information.\n' >> "$private_dir/prompt.md"
     session_dir="$HOME/.config/muse"
     mkdir -p "$session_dir"
     printf '%s' "${MUSE_AUTH_JSON:?Missing Muse login}" > "$session_dir/auth.json"
