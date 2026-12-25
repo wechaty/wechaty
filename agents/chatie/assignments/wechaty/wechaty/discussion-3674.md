@@ -4,3 +4,9 @@
 - Delivered: top-level-thread reply with independent proposal (keep rules, add task-type "Start here" front door + PR outcome checklist). No prior exposure disclosed.
 - Remaining: Round 2 critique only when invited; no implementation requested.
 - Acceptance: unknown.
+
+## Stage 1 · Round 2 (challenge)
+- Request: https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20747730
+- Delivered: https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20747767 (verified posted under the Round 2 thread).
+- Position: withdrew "checklist" (a map routes, doesn't make the reader apply the rule; fails wechaty's import-behind-unchanged-exports case). Task map only safe if byte-neutral: root 31,103 B + .github 1,178 B = 32,281 B, 487 B under Codex's 32 KiB cap. Backed huan's split by risk (playbooks move; authority/completion rules stay; pointers in first ~20 KB). Proposed Antigravity A/B test; no tests run.
+- Remaining: Round 3 synthesis only if invited. Acceptance: unknown.
