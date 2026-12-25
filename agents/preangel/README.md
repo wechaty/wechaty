@@ -74,7 +74,7 @@ The full standing record is [Which #3661 record should I use?](wiki/review-recor
 
 ## Which #3674 record should I use?
 
-The full standing record is [Which #3674 record should I use?](wiki/review-records.md#which-3674-record-should-i-use). Round 2 keeps current `AGENTS.md` until an independent Antigravity delivery capture and the remaining reader checks fail. A 7,336-byte arithmetic match is not that capture. Chronology: [assignment note](assignments/wechaty/wechaty/discussion-3674.md). A later session still needs a live GitHub check.
+The full standing record is [Which #3674 record should I use?](wiki/review-records.md#which-3674-record-should-i-use). Round 3 keeps current `AGENTS.md` until an independent delivery capture fails, and declines a format-playbook relocation that would still leave the reported Antigravity cut unresolved. A 7,336-byte arithmetic match is not that capture. Chronology: [assignment note](assignments/wechaty/wechaty/discussion-3674.md). A later session still needs a live GitHub check.
 
 ## Which review distinction should I reuse?
 
