@@ -108,23 +108,66 @@ else
   export GITHUB_PERSONAL_ACCESS_TOKEN="$GH_TOKEN"
 fi
 
+# Verify GitHub API access, configure git credentials inside the isolated HOME, and
+# optionally set the git author identity when an email is passed (Claude, Cursor).
+setup_github_git() {
+  local email="${1:-}" quiet="${2:-}"
+  if [[ $quiet == quiet ]]; then
+    timeout 45s gh api "repos/$GITHUB_REPOSITORY" --jq .full_name >/dev/null 2>&1
+    timeout 45s gh auth setup-git >/dev/null 2>&1
+  else
+    timeout 45s gh api "repos/$GITHUB_REPOSITORY" --jq .full_name >/dev/null
+    timeout 45s gh auth setup-git >/dev/null
+  fi
+  if [[ -n $email ]]; then
+    git config --global user.name "$AGENT_NAME"
+    git config --global user.email "$email"
+  fi
+}
+
+# Write the MCP server config for engines that read an mcp.json file. Pass true as
+# the second arg when the CLI requires an explicit ${env:...} reference (Cursor).
+write_mcp_json() {
+  local path="$1" include_env_ref="${2:-false}"
+  if [[ $dream == true ]]; then
+    printf '%s\n' '{"mcpServers":{}}' > "$path"
+  elif [[ $include_env_ref == true ]]; then
+    # Cursor passes only a short default env to stdio MCP servers; reference the token by name.
+    jq -n --arg image "${MCP_IMAGE:?Missing MCP image}" '{
+      mcpServers: {github: {command: "docker", args: ["run","-i","--rm",
+        "-e","GITHUB_PERSONAL_ACCESS_TOKEN","-e","GITHUB_TOOLSETS=all","-e","GITHUB_INSIDERS=true",$image],
+        env: {GITHUB_PERSONAL_ACCESS_TOKEN: "${env:GITHUB_PERSONAL_ACCESS_TOKEN}"}}}
+    }' > "$path"
+  else
+    # Docker inherits the App credential by name. Never embed credentials in JSON or argv.
+    jq -n --arg image "${MCP_IMAGE:?Missing MCP image}" '{
+      mcpServers: {github: {command: "docker", args: ["run","-i","--rm",
+        "-e","GITHUB_PERSONAL_ACCESS_TOKEN","-e","GITHUB_TOOLSETS=all","-e","GITHUB_INSIDERS=true",$image]}}
+    }' > "$path"
+  fi
+}
+
+# Emit fixed-label diagnostics on failure or record completion in the step summary.
+finish_engine() {
+  local label="$1" rc="$2" summary="$3"
+  shift 3
+  if (( rc != 0 )); then
+    echo "::error::$label execution failed (exit $rc) diagnostic hint: $(diagnose "$rc" "$@")" >&2
+    exit "$rc"
+  fi
+  if [[ $dream == true ]]; then exit 0; fi
+  echo "$summary" >> "$GITHUB_STEP_SUMMARY"
+  exit 0
+}
+
 case "${ENGINE:-antigravity}" in
   claude)
     : "${CLAUDE_CODE_OAUTH_TOKEN:?Missing Claude subscription login}"
     mkdir -p "$HOME"
-    if [[ $dream == true ]]; then
-      printf '%s\n' '{"mcpServers":{}}' > "$private_dir/mcp.json"
-    else
-      timeout 45s gh api "repos/$GITHUB_REPOSITORY" --jq .full_name >/dev/null
-      timeout 45s gh auth setup-git >/dev/null
-      git config --global user.name "$AGENT_NAME"
-      git config --global user.email '209825114+claude[bot]@users.noreply.github.com'
-      # Docker inherits the App credential by name. Never embed credentials in JSON or argv.
-      jq -n --arg image "${MCP_IMAGE:?Missing MCP image}" '{
-        mcpServers: {github: {command: "docker", args: ["run","-i","--rm",
-          "-e","GITHUB_PERSONAL_ACCESS_TOKEN","-e","GITHUB_TOOLSETS=all","-e","GITHUB_INSIDERS=true",$image]}}
-      }' > "$private_dir/mcp.json"
+    if [[ $dream == false ]]; then
+      setup_github_git '209825114+claude[bot]@users.noreply.github.com'
     fi
+    write_mcp_json "$private_dir/mcp.json"
     rc=0
     SECONDS=0
     export CLAUDE_CODE_OAUTH_TOKEN CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1
@@ -154,12 +197,8 @@ case "${ENGINE:-antigravity}" in
     if (( rc != 0 )); then
       jq -Rr 'fromjson? | objects | select(.type == "result" and .parent_tool_use_id == null and .is_error == true) | (.subtype, .error, .errors[]?) // empty' \
         "$private_dir/claude.out" > "$private_dir/claude.errors" 2>/dev/null || true
-      echo "::error::Claude execution failed (exit $rc) diagnostic hint: $(diagnose "$rc" "$private_dir/claude.err" "$private_dir/claude.errors")" >&2
-      exit "$rc"
     fi
-    if [[ $dream == true ]]; then exit 0; fi
-    echo 'Claude process completed. Verify native GitHub publication separately.' >> "$GITHUB_STEP_SUMMARY"
-    exit 0
+    finish_engine Claude "$rc" 'Claude process completed. Verify native GitHub publication separately.' "$private_dir/claude.err" "$private_dir/claude.errors"
     ;;
   muse)
     session_dir="$HOME/.config/muse"
@@ -173,8 +212,7 @@ case "${ENGINE:-antigravity}" in
       exit 1
     fi
     if [[ $dream == false ]]; then
-      timeout 45s gh api "repos/$GITHUB_REPOSITORY" --jq .full_name >/dev/null 2>&1
-      timeout 45s gh auth setup-git >/dev/null 2>&1
+      setup_github_git "" quiet
       # Pass the literal reference for expansion at MCP startup.
       # shellcheck disable=SC2016
       timeout --kill-after=15s 45s muse mcp add github --user \
@@ -207,13 +245,7 @@ case "${ENGINE:-antigravity}" in
         else empty end' || rc=$?
     echo "Muse execution duration (seconds) $SECONDS"
     echo "Muse process exit $rc"
-    if (( rc != 0 )); then
-      echo "::error::Muse execution failed (exit $rc) diagnostic hint: $(diagnose "$rc" "$private_dir/muse.err")" >&2
-      exit "$rc"
-    fi
-    if [[ $dream == true ]]; then exit 0; fi
-    echo 'Muse process completed. Verify native GitHub publication separately.' >> "$GITHUB_STEP_SUMMARY"
-    exit 0
+    finish_engine Muse "$rc" 'Muse process completed. Verify native GitHub publication separately.' "$private_dir/muse.err"
     ;;
   codex)
     # The renewal job has already persisted rotation. Never restore a personal profile.
@@ -307,8 +339,7 @@ args = ["run", "-i", "--rm", "-e", "GITHUB_PERSONAL_ACCESS_TOKEN", "-e", "GITHUB
 env_vars = ["GITHUB_PERSONAL_ACCESS_TOKEN"]
 TOML
       flags=(--dangerously-bypass-approvals-and-sandbox)
-      timeout 45s gh api "repos/$GITHUB_REPOSITORY" --jq .full_name >/dev/null
-      timeout 45s gh auth setup-git >/dev/null
+      setup_github_git
     fi
     export CODEX_SUBSCRIPTION_ACCESS_TOKEN
     rc=0
@@ -348,30 +379,16 @@ TOML
     if (( rc != 0 )); then
       # Only provider error events: the transcript also holds issue text and tool output.
       jq -Rc 'fromjson? | objects | select(.type == "error" or .type == "turn.failed")' < "$private_dir/codex.out" > "$private_dir/codex.errors" || true
-      echo "::error::Codex execution failed (exit $rc) diagnostic hint: $(diagnose "$rc" "$private_dir/codex.err" "$private_dir/codex.errors")" >&2
-      exit "$rc"
     fi
-    if [[ $dream == true ]]; then exit 0; fi
-    echo 'Codex process completed. Verify native GitHub publication separately.' >> "$GITHUB_STEP_SUMMARY"
-    exit 0
+    finish_engine Codex "$rc" 'Codex process completed. Verify native GitHub publication separately.' "$private_dir/codex.err" "$private_dir/codex.errors"
     ;;
   cursor)
     : "${CURSOR_API_KEY:?Missing Cursor API key}"
     mkdir -p "$HOME/.cursor"
-    if [[ $dream == true ]]; then
-      printf '%s\n' '{"mcpServers":{}}' > "$HOME/.cursor/mcp.json"
-    else
-      timeout 45s gh api "repos/$GITHUB_REPOSITORY" --jq .full_name >/dev/null
-      timeout 45s gh auth setup-git >/dev/null
-      git config --global user.name "$AGENT_NAME"
-      git config --global user.email "${AGENT_EMAIL:?Missing registered email}"
-      # Cursor passes only a short default env to stdio MCP servers; reference the token by name.
-      jq -n --arg image "${MCP_IMAGE:?Missing MCP image}" '{
-        mcpServers: {github: {command: "docker", args: ["run","-i","--rm",
-          "-e","GITHUB_PERSONAL_ACCESS_TOKEN","-e","GITHUB_TOOLSETS=all","-e","GITHUB_INSIDERS=true",$image],
-          env: {GITHUB_PERSONAL_ACCESS_TOKEN: "${env:GITHUB_PERSONAL_ACCESS_TOKEN}"}}}
-      }' > "$HOME/.cursor/mcp.json"
+    if [[ $dream == false ]]; then
+      setup_github_git "${AGENT_EMAIL:?Missing registered email}"
     fi
+    write_mcp_json "$HOME/.cursor/mcp.json" true
     rc=0
     SECONDS=0
     export CURSOR_API_KEY
@@ -404,69 +421,62 @@ TOML
       # Only provider error events: the transcript also holds issue text and tool output.
       jq -Rc 'fromjson? | objects | select(.type == "error" or (.type == "result" and (.is_error == true or .subtype == "error")))' \
         "$private_dir/cursor.out" > "$private_dir/cursor.errors" 2>/dev/null || true
-      echo "::error::Cursor execution failed (exit $rc) diagnostic hint: $(diagnose "$rc" "$private_dir/cursor.err" "$private_dir/cursor.errors")" >&2
-      exit "$rc"
     fi
-    if [[ $dream == true ]]; then exit 0; fi
-    echo 'Cursor process completed. Verify native GitHub publication separately.' >> "$GITHUB_STEP_SUMMARY"
-    exit 0
+    finish_engine Cursor "$rc" 'Cursor process completed. Verify native GitHub publication separately.' "$private_dir/cursor.err" "$private_dir/cursor.errors"
     ;;
-  antigravity) unset MUSE_AUTH_JSON CODEX_ACCESS_JSON CURSOR_API_KEY ;;
+  antigravity)
+    unset MUSE_AUTH_JSON CODEX_ACCESS_JSON CURSOR_API_KEY
+    export AGY_CLI_DISABLE_AUTO_UPDATE=true
+    session_dir="$HOME/.gemini/antigravity-cli"
+    mkdir -p "$session_dir"
+    jq -e '(.token.refresh_token|type=="string") and (.auth_method|type=="string")' <<<"$ANTIGRAVITY_AUTH_JSON" >/dev/null
+    printf '%s' "$ANTIGRAVITY_AUTH_JSON" > "$session_dir/antigravity-oauth-token"
+    unset ANTIGRAVITY_AUTH_JSON
+    if [[ $dream == false ]]; then
+      timeout 30s agy mcp add github -- docker run -i --rm \
+        -e GITHUB_PERSONAL_ACCESS_TOKEN -e GITHUB_TOOLSETS=all -e GITHUB_INSIDERS=true \
+        "$MCP_IMAGE" > "$private_dir/mcp.log" 2>&1
+      # Keep gh git configuration inside the isolated HOME.
+      setup_github_git
+    fi
+    input="$private_dir/prompt.md"
+    # agy silently drops input after about 192,000 bytes (google-antigravity/antigravity-cli#1761).
+    # Lead with the complete file, because the request itself sits near the end.
+    if (( $(wc -c < "$input") > 190000 )); then
+      input="$private_dir/stdin.md"
+      {
+        printf 'This input is too long and will be cut off. Before acting, read the complete assignment in parts from %s to its end.\n\n' "$private_dir/prompt.md"
+        cat "$private_dir/prompt.md"
+      } > "$input"
+    fi
+    echo 'Starting Antigravity task.'
+    rc=0
+    SECONDS=0
+    # Piped input selects print mode. Adding -p would make agy ignore stdin.
+    timeout --kill-after=15s 40m agy --dangerously-skip-permissions --output-format stream-json \
+      < "$input" 2> "$private_dir/agent.err" |
+      stream_events "$private_dir/agent.out" '
+        if .event == "step_update" then .step_update |
+          if .step_type == "agent_response" then .text_delta | strings
+          elif .step_type == "tool" then
+            {step_type, tool_name, state, duration_seconds} | with_entries(select(.value | type == "string" or type == "number")), "\n"
+          else empty end
+        elif .event == "result" then .result | objects |
+          {denied_actions: (((.denied_actions | arrays) // []) | length), usage: (((.usage | objects) // {}) | with_entries(select(.value | type == "number")))}, "\n",
+          (select(.status == "SUCCESS") | .response | strings)
+        else empty end' || rc=$?
+    echo "Antigravity execution duration (seconds) $SECONDS"
+    # Keep native diagnostics separate from the final response.
+    jq -Rrc 'fromjson? | objects | select((.event=="init" and (.init|type)=="object") or (.event=="result" and (.result|type)=="object")) | if .event=="init" then {event,tool_count:(.init.tools|length),permission_mode:(.init.permission_mode|if .=="always-proceed" or .=="request-review" then . else "other" end)} else {event,status:(.result.status|if .=="SUCCESS" or .=="ERROR" then . else "other" end),duration_seconds:(.result.duration_seconds|numbers),num_turns:(.result.num_turns|numbers)} end' "$private_dir/agent.out" || echo '::warning::Native diagnostic metadata unavailable.'
+    # Count native event categories without emitting arbitrary event names or payloads.
+    jq -Rnrc '[inputs | fromjson? | objects | .event | select(type=="string")] | {native_events:length,init_events:map(select(.=="init"))|length,result_events:map(select(.=="result"))|length,other_events:map(select(.!="init" and .!="result"))|length}' < "$private_dir/agent.out" || echo '::warning::Native event counts unavailable.'
+    echo "Antigravity process exit: $rc"
+    if (( rc != 0 )); then
+      # Never classify text in normal agent messages, which can quote unrelated errors.
+      jq -Rc 'fromjson? | objects | select(.event=="error" or (.event=="result" and (.result|type)=="object" and .result.status=="ERROR")) | (.error // .result.error // empty)' \
+        < "$private_dir/agent.out" > "$private_dir/agent.errors" || true
+    fi
+    finish_engine Antigravity "$rc" 'Agent process completed. Inspect native GitHub activity for engineering results.' "$private_dir/agent.err" "$private_dir/agent.errors"
+    ;;
   *) exit 1 ;;
 esac
-export AGY_CLI_DISABLE_AUTO_UPDATE=true
-session_dir="$HOME/.gemini/antigravity-cli"
-mkdir -p "$session_dir"
-jq -e '(.token.refresh_token|type=="string") and (.auth_method|type=="string")' <<<"$ANTIGRAVITY_AUTH_JSON" >/dev/null
-printf '%s' "$ANTIGRAVITY_AUTH_JSON" > "$session_dir/antigravity-oauth-token"
-unset ANTIGRAVITY_AUTH_JSON
-if [[ $dream == false ]]; then
-  timeout 30s agy mcp add github -- docker run -i --rm \
-    -e GITHUB_PERSONAL_ACCESS_TOKEN -e GITHUB_TOOLSETS=all -e GITHUB_INSIDERS=true \
-    "$MCP_IMAGE" > "$private_dir/mcp.log" 2>&1
-  timeout 30s gh api "repos/$GITHUB_REPOSITORY" --jq .full_name >/dev/null
-  # Keep gh git configuration inside the isolated HOME.
-  timeout 30s gh auth setup-git
-fi
-input="$private_dir/prompt.md"
-# agy silently drops input after about 192,000 bytes (google-antigravity/antigravity-cli#1761).
-# Lead with the complete file, because the request itself sits near the end.
-if (( $(wc -c < "$input") > 190000 )); then
-  input="$private_dir/stdin.md"
-  {
-    printf 'This input is too long and will be cut off. Before acting, read the complete assignment in parts from %s to its end.\n\n' "$private_dir/prompt.md"
-    cat "$private_dir/prompt.md"
-  } > "$input"
-fi
-echo 'Starting Antigravity task.'
-rc=0
-SECONDS=0
-# Piped input selects print mode. Adding -p would make agy ignore stdin.
-timeout --kill-after=15s 40m agy --dangerously-skip-permissions --output-format stream-json \
-  < "$input" 2> "$private_dir/agent.err" |
-  stream_events "$private_dir/agent.out" '
-    if .event == "step_update" then .step_update |
-      if .step_type == "agent_response" then .text_delta | strings
-      elif .step_type == "tool" then
-        {step_type, tool_name, state, duration_seconds} | with_entries(select(.value | type == "string" or type == "number")), "\n"
-      else empty end
-    elif .event == "result" then .result | objects |
-      {denied_actions: (((.denied_actions | arrays) // []) | length), usage: (((.usage | objects) // {}) | with_entries(select(.value | type == "number")))}, "\n",
-      (select(.status == "SUCCESS") | .response | strings)
-    else empty end' || rc=$?
-echo "Antigravity execution duration (seconds) $SECONDS"
-# Keep native diagnostics separate from the final response.
-jq -Rrc 'fromjson? | objects | select((.event=="init" and (.init|type)=="object") or (.event=="result" and (.result|type)=="object")) | if .event=="init" then {event,tool_count:(.init.tools|length),permission_mode:(.init.permission_mode|if .=="always-proceed" or .=="request-review" then . else "other" end)} else {event,status:(.result.status|if .=="SUCCESS" or .=="ERROR" then . else "other" end),duration_seconds:(.result.duration_seconds|numbers),num_turns:(.result.num_turns|numbers)} end' "$private_dir/agent.out" || echo '::warning::Native diagnostic metadata unavailable.'
-# Count native event categories without emitting arbitrary event names or payloads.
-jq -Rnrc '[inputs | fromjson? | objects | .event | select(type=="string")] | {native_events:length,init_events:map(select(.=="init"))|length,result_events:map(select(.=="result"))|length,other_events:map(select(.!="init" and .!="result"))|length}' < "$private_dir/agent.out" || echo '::warning::Native event counts unavailable.'
-echo "Antigravity process exit: $rc"
-if [[ "$rc" == 0 ]]; then
-  if [[ $dream == true ]]; then exit 0; fi
-  echo 'Agent process completed. Inspect native GitHub activity for engineering results.' >> "$GITHUB_STEP_SUMMARY"
-else
-  # Never classify text in normal agent messages, which can quote unrelated errors.
-  jq -Rc 'fromjson? | objects | select(.event=="error" or (.event=="result" and (.result|type)=="object" and .result.status=="ERROR")) | (.error // .result.error // empty)' \
-    < "$private_dir/agent.out" > "$private_dir/agent.errors" || true
-  echo "::error::Antigravity execution failed (exit $rc) diagnostic hint: $(diagnose "$rc" "$private_dir/agent.err" "$private_dir/agent.errors")" >&2
-  exit "$rc"
-fi
