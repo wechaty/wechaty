@@ -196,6 +196,11 @@ for this run. Claude, Antigravity and Cursor reuse the streams held for exit che
 Agents estimate usage at commit time. Later model calls can raise the final
 total, and providers account for cached tokens differently.
 
+After Copilot exits, the launcher reports input and output tokens from distinct
+recorded calls, including on failed turns. Input already includes cache reads
+and writes. Unrecorded calls can leave this count incomplete. Missing or
+ambiguous counters do not change the turn's exit status.
+
 The runner suspends workflow commands for the stream. It prints public
 message fields and selected tool lifecycle and usage fields. Tool inputs,
 outputs, nested Claude messages and private reasoning stay out of the log. Agents must keep their

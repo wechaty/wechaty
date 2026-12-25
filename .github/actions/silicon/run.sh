@@ -474,6 +474,19 @@ TOML
       jq -Rc 'fromjson? | objects | select(.type == "error" or .type == "session.error" or (.type == "result" and (.exitCode != 0)))' \
         "$private_dir/copilot.out" > "$private_dir/copilot.errors" 2>/dev/null || true
     fi
+    # Copilot's terminal result reports requests and time. Count recorded calls before HOME is removed.
+    timeout 10s jq -Rnec '
+      def count: type == "number" and . >= 0 and floor == .;
+      [inputs | fromjson | objects | select(.type == "session.usage_record") | .data.usage
+       | {key: [.accounting.sourceSessionId, .accounting.sequence], inputTokens, outputTokens}]
+      | unique
+      | select(length > 0 and all(
+          (.key[0] | type == "string" and length > 0) and (.key[1] | count) and
+          (.inputTokens | count) and (.outputTokens | count)))
+      | select(length == (unique_by(.key) | length))
+      | {copilotRecordedCalls: length, inputTokens: (map(.inputTokens) | add),
+         outputTokens: (map(.outputTokens) | add)}' \
+      "$HOME"/.copilot/session-state/*/events.jsonl 2>/dev/null || echo 'Copilot token counts unavailable.'
     finish_engine Copilot "$rc" 'Copilot process completed. Verify native GitHub publication separately.' "$private_dir/copilot.err" "$private_dir/copilot.errors"
     ;;
   antigravity)

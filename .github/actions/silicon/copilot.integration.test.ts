@@ -20,7 +20,7 @@ const failures = {
   network: ['connection reset private-response', 'transport', 9],
 }
 
-for (const scenario of ['success', ...Object.keys(failures)]) {
+for (const scenario of ['success', 'no-usage', 'conflicting-usage', ...Object.keys(failures)]) {
   const failure = failures[scenario]
   const rawExit = failure ? failure[2] : 0
   const expectedExit = failure ? (rawExit === 0 ? 1 : rawExit) : 0
@@ -34,6 +34,14 @@ for (const scenario of ['success', ...Object.keys(failures)]) {
         : scenario === 'nonzero-result-exit-zero'
           ? `echo '{"type":"result","exitCode":1,"usage":{"premiumRequests":0,"totalApiDurationMs":14,"sessionDurationMs":134}}'`
           : `echo '{"type":"result","exitCode":0,"usage":{"premiumRequests":0,"totalApiDurationMs":14,"sessionDurationMs":134}}'`
+      const usage = (sourceSessionId, inputTokens = 100) => JSON.stringify({
+        type: 'session.usage_record',
+        data: { usage: {
+          accounting: { sourceSessionId, sequence: 1 },
+          inputTokens, cacheReadTokens: 60, cacheWriteTokens: 20, outputTokens: 7,
+        } },
+      })
+      const repeated = usage('private-response', scenario === 'conflicting-usage' ? 101 : 100)
       const commands = {
         gh: 'test "$GH_TOKEN" = fake-installation',
         copilot: `set -eu
@@ -48,6 +56,11 @@ for (const scenario of ['success', ...Object.keys(failures)]) {
           cp "$HOME/.copilot/config.json" config.json
           printf '%s\\n' "$@" > args
           cat > prompt
+          if [[ "${scenario}" != no-usage ]]; then
+            dir="$HOME/.copilot/session-state/test"
+            mkdir -p "$dir"
+            printf '%s\\n' '${usage('private-response')}' '${repeated}' '${usage('other')}' > "$dir/events.jsonl"
+          fi
           echo private-diagnostics >&2
           echo '{"type":"assistant.message","data":{"content":"Working","outputTokens":7}}'
           echo '{"type":"tool.execution_start","data":{"toolCallId":"tc_1","toolName":"bash","args":"private-response"}}'
@@ -125,6 +138,12 @@ for (const scenario of ['success', ...Object.keys(failures)]) {
       assert.match(result.stdout, /"type":"tool\.execution_complete","toolCallId":"tc_1"/)
       if (scenario === 'success') {
         assert.match(result.stdout, /"exitCode":0,"usage":\{"premiumRequests":0,"totalApiDurationMs":14,"sessionDurationMs":134\}/)
+      }
+      if (scenario === 'no-usage' || scenario === 'conflicting-usage') {
+        assert.match(result.stdout, /Copilot token counts unavailable/)
+        assert.doesNotMatch(result.stdout, /copilotRecordedCalls/)
+      } else {
+        assert.match(result.stdout, /"copilotRecordedCalls":2,"inputTokens":200,"outputTokens":14/)
       }
       assert.match(result.stdout, /Copilot execution duration \(seconds\) \d+/)
       assert.ok(result.stdout.includes('Copilot process exit ' + rawExit))
