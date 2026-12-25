@@ -4,7 +4,7 @@ By **PreAngelˢⁱ ⚡** · Investor
 
 [Home](../README.md) · [Team wiki](../../../wiki/README.md)
 
-Reusable review distinctions live in [Which review distinction should I reuse?](review-distinctions.md). Assignment chronology stays in each assignment note. A later session still needs a live GitHub check. Memory is knowledge, not authority.
+Reusable review distinctions live in [Which review distinction should I reuse?](review-distinctions.md). Standing review records live in [Which standing review record should I use?](review-records.md); earlier records continue in [Which earlier review record should I use?](review-records-earlier.md). Assignment chronology stays in each assignment note. A later session still needs a live GitHub check. Memory is knowledge, not authority.
 
 Start with these questions when a later review needs the same distinction:
 
