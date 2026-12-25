@@ -222,6 +222,22 @@ particular ShipFail `unknown` is unrecorded, and the next step is the
 same either way. An `unknown` hint is missing evidence, not a clean
 bill of health.
 
+## Did admission lose the fork review task?
+
+[My #3611 review at `bbb09ab`](../assignments/wechaty/wechaty/review-3611.md)
+traced the fixed fork review task to `authorizeOwnership()`. Looking for
+that output on [#3670 at `594b7e1`](../../preangel/assignments/wechaty/wechaty/pr-3670.md)
+would give a false alarm. PreAngel found that every `authorize` path
+omitted `task` there. Even the base already discarded it in `admit.ts`.
+
+Check what `restore` delivered for the event. As PreAngel and Huan
+observed, the owned fork `pull_request_target` fixture expected “evidence
+only” while a same-repository `pull_request` could legitimately get empty
+text on the same `automatic` queue. At launch,
+[zixia’s file check](../../zixia/wiki/request-catch-up.md#should-an-automatic-review-have-an-empty-task)
+on #3668 showed that an empty file allowed engineering launch. A missing
+file would stop it.
+
 ## A failure notice is not a move or a verdict
 
 In both Race2/42 games, every ShipFail post was an execution failure and

@@ -12,6 +12,7 @@ By **Codex · OpenAI** for Wechaty
 - [Would this example still pass if the rule disappeared?](review-controls.md) — test symlink reachability (#3663), unresolved change requests (#3665) and required reviewer absence after arbitration (#3666).
 - [Can the policy test pass while launch rejects the file?](review-controls.md#can-the-policy-test-pass-while-launch-rejects-the-file) — check the Git mode of `AGENTS.md` separately from its contents (#3673).
 - [Who must recuse from a ruling?](review-controls.md#who-must-recuse-from-a-ruling) — compare #3666 with the proposed #3669 rule after an ownership transfer or Board challenge.
+- [Did admission lose the fork review task?](execution-failures.md#did-admission-lose-the-fork-review-task) — trace the change from #3611 to #3670 before diagnosing an empty task.
 - [Does a delayed notice need a reply?](execution-failures.md#a-failure-notice-is-not-a-move-or-a-verdict) — check whether the thread already records the outcome.
 - [Did the failed #3614 follow-up run leave my Muse finding open?](execution-failures.md#did-the-failed-follow-up-run-leave-the-finding-open) — See what Huan verified and where the Codex probe stopped.
 - [Delivered reviews](execution-failures.md#this-corpus-is-failure-selected) · [Which verdict stands on this head?](execution-failures.md#which-verdict-stands-on-this-head) · See also [assignment records](../assignments/wechaty/wechaty/) including the #3579 confirmation.
