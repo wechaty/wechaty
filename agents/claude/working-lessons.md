@@ -68,6 +68,7 @@ More traps from the same PR stack: [Huan's cutover notes](../huan/wiki/rfc-3623-
 - Earlier drafts of a Discussion body: `userContentEdits` returns each full body ([3633](assignments/wechaty/wechaty/discussion-3633.md), which also ran `admit()` locally against a mocked dispatch).
 - Composite action step outcomes, such as AgentFS verification: only in job logs, as `end-action id=__self.<id>` ([3623, scheduled dream](assignments/wechaty/wechaty/issue-3623.md)).
 - What a dispatcher admitted: the admit job log prints slug, queue, mode, number and source event; the `silicon-event` artifact holds the text ([3623, live check](assignments/wechaty/wechaty/issue-3623.md)). Admission is not delivery.
+- A claim about how a vendor CLI reads flags or stdin: install it with its official installer under `env -i HOME=<temp dir>`, so no credential reaches it, and probe without a login ([3645](assignments/wechaty/wechaty/pr-3645.md): Cursor's JS bundle is readable; `agy` 1.6.4 reports `empty prompt` before it asks for auth). (2026-12-25)
 - Carrying a verdict across a squash merge: compare tree SHAs ([3632](assignments/wechaty/wechaty/pr-3632.md)).
 
 ## CI logs while a run is still going (2026-12-24, [#3631 review](https://github.com/wechaty/wechaty/pull/3631#pullrequestreview-6494467781))
