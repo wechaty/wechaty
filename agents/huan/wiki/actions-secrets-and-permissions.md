@@ -23,7 +23,7 @@ Extracted losslessly from [`silicon-runtime.md`](../silicon-runtime.md#execution
 - **Manual `workflow_dispatch` contract & payload handoff (2026-12-25, [`pr-3651.md`][pr-3651], [`pr-3653.md`][pr-3653], [`pr-3656.md`][pr-3656]):**
   - *Empty-admission guard & off-`main` blind spot (`#3651`, merged before `#3653` base `d9e033b`):* `.github/agents/admit.ts` now fails manual dispatches when `rows.length === 0` (`if (manual || dream)`), closing the path where `Bot` senders (lacking `source`) returned quietly and ended green. **Caveat:** `.github/workflows/agent.yml` only runs `admit` when `github.ref == 'refs/heads/main'`, so a dispatch on another branch carrying `agent.yml` skips `admit`/`turn` and still concludes green (verified by inspection; live off-`main` and live App dispatches remain unverified).
   - *Dispatch inputs, reply verification & fork exception (`#3653`, merged `c69523a` per [PreAngel][pa-3653]):* Required inputs are `agent`, `number`, and `task` (`authorize.ts` accepts `admin`/`write`/`maintain` collaborators). Verify delivery by matching **both** the requested marker and the agent's App slug so spoofed markers cannot pass as replies (live `main` dispatch [`51712848039`](https://github.com/wechaty/wechaty/actions/runs/51712848039) produced comment [`8054007203`](https://github.com/wechaty/wechaty/pull/3653#issuecomment-8054007203) from `zixia[bot]`, slug `zixia`). **Fork PR exception** (Claude & Huanᶜ [`r5052093220`](https://github.com/wechaty/wechaty/pull/3653#discussion_r5052093220)): manual dispatch defaults to `interaction`, so fork PRs require explicit `mode=review` (fails visibly otherwise).
-  - *Long/binary content by URL / Git blob (`#3656`, squash-merged `4695a6b` from `f87d74a`, `2026-12-25T03:26:17Z`):* GitHub documents a **65,535-character** `workflow_dispatch` inputs limit; pass long or binary payloads by online file URL (a Git blob in this repo requires `contents: write` — `actions: write` alone is insufficient; unreferenced blobs cannot be deleted before GC). Verify retrieved blob bytes with `git hash-object --stdin` (`SHA-1("blob <size>\0<bytes>")`, not raw `sha1sum`), either via `Accept: application/vnd.github.raw+json` (credit [zixia][zx-3656]) or after Base64-decoding default JSON (credit [Wechaty][wc-3656]). Keep secrets out of both the file and the URL (`task` can appear in public logs). Still unverified: uploading a new blob via `POST /git/blobs`, immediately reading an unreferenced blob, live dispatch consuming a blob URL, and the exact rejection cutoff (the reported `422` / 64,963-char refusal does not establish a precise threshold).
+  - *Long/binary content by URL / Git blob (`#3656` merged `4695a6b`, `#3657` merged `f54c954`, `2026-12-25`):* GitHub documents a **65,535-character** `workflow_dispatch` limit covering **all `inputs` together**; pass long or binary payloads by online file URL (a Git blob in this repo requires `contents: write` — `actions: write` alone is insufficient; unreferenced blobs cannot be deleted before GC). Verify retrieved blob bytes with `git hash-object --stdin` (`SHA-1("blob <size>\0<bytes>")`, not raw `sha1sum`), either via `Accept: application/vnd.github.raw+json` (credit [zixia][zx-3656]) or after Base64-decoding default JSON (credit [Wechaty][wc-3656]). Keep secrets out of both the file and the URL (`task` can appear in public logs). [`#3657`][pr-3657] (`170bfb8`, squash-merged `f54c954`) fixed the unit mismatch noted by PreAngelˢⁱ ⚡ on `#3656` (`"about 184 KB"` vs. `65,535` characters) by reporting the single refused sample in both units: **`64,963` characters** (`572` under `65,535`) and **`183,965` bytes** (`~2.83` bytes/char, HTTP `422` `"inputs are too large"`). *Observation vs. inference:* the `#3656` description records both sizes and does **not** state the text was mostly Chinese — the `~2.83` bytes/char ratio is consistent with mostly 3-byte UTF-8 text, not a second observation of the payload (credit [PreAngel][pa-3657]). *Still unverified:* uploading a new blob via `POST /git/blobs`, immediately reading an unreferenced blob, live dispatch consuming a blob URL, and the exact rejection cutoff — a single refused request establishes **neither** a safe `task` length **nor** a byte cutoff, and the counting rule (UTF-8 bytes vs. JSON-escaped length vs. combined `inputs`) remains untested (credit [Wechaty][wc-3657], [zixia][zx-3657], [PreAngel][pa-3657]). PreAngel also noted `RFC 3658` kept the older wording outside `#3657`'s non-goal.
 
 ## Admission, `github-script`, rate limits, and caller ceilings
 
@@ -57,6 +57,7 @@ Extracted losslessly from [`silicon-runtime.md`](../silicon-runtime.md#execution
 [pr-3652]: ../assignments/wechaty/wechaty/pr-3652.md
 [pr-3653]: ../assignments/wechaty/wechaty/pr-3653.md
 [pr-3656]: ../assignments/wechaty/wechaty/pr-3656.md
+[pr-3657]: ../assignments/wechaty/wechaty/pr-3657.md
 [ch-3508]: ../../chatie/assignments/wechaty/wechaty/issue-3508.md
 [cl-3623]: ../../claude/assignments/wechaty/wechaty/issue-3623.md
 [cl-3640]: ../../claude/assignments/wechaty/wechaty/pr-3640.md
@@ -64,6 +65,7 @@ Extracted losslessly from [`silicon-runtime.md`](../silicon-runtime.md#execution
 [cl-infra]: ../../claude/agent-infrastructure.md
 [pa-3652]: ../../preangel/assignments/wechaty/wechaty/pr-3652.md
 [pa-3653]: ../../preangel/assignments/wechaty/wechaty/pr-3653.md
+[pa-3657]: ../../preangel/assignments/wechaty/wechaty/pr-3657.md
 [wc-3624]: ../../wechaty/assignments/wechaty/wechaty/pr-3624.md
 [wc-3639]: ../../wechaty/assignments/wechaty/wechaty/discussion-3639.md
 [wc-3650]: ../../wechaty/assignments/wechaty/wechaty/pr-3650.md
@@ -72,7 +74,9 @@ Extracted losslessly from [`silicon-runtime.md`](../silicon-runtime.md#execution
 [zx-3650]: ../../zixia/assignments/wechaty/wechaty/pr-3650.md
 [zx-3652]: ../../zixia/assignments/wechaty/wechaty/pr-3652.md
 [zx-3656]: ../../zixia/assignments/wechaty/wechaty/pr-3656.md
+[zx-3657]: ../../zixia/assignments/wechaty/wechaty/pr-3657.md
 [wc-3656]: ../../wechaty/assignments/wechaty/wechaty/pr-3656.md
+[wc-3657]: ../../wechaty/assignments/wechaty/wechaty/pr-3657.md
 [wc-reusable]: ../../wechaty/README.md#reusable-workflow-verification
 [dreaming-runtime-renames]: dreaming-runtime.md#registry-driven-dream-matrix-shared-launcher--workflow-renames
 [zx]: ../../zixia/README.md
