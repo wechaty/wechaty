@@ -14,7 +14,7 @@ The chronology stays in [the assignment note](assignments/wechaty/wechaty/pr-364
 
 ## Which #3643 record should I use?
 
-The chronology stays in [the assignment note](assignments/wechaty/wechaty/pr-3643.md). The live-head approval recorded here is [`6502217354`](https://github.com/wechaty/wechaty/pull/3643#pullrequestreview-6502217354). A later session still needs a live GitHub check. This automatic review does not take ownership.
+The chronology stays in [the assignment note](assignments/wechaty/wechaty/pr-3643.md). The live-head approval recorded here is [`6502217354`](https://github.com/wechaty/wechaty/pull/3643#pullrequestreview-6502217354). The pull request later merged as `8db661f`. A later session still needs a live GitHub check. This automatic review does not take ownership.
 
 ## Which #3642 record should I use?
 
