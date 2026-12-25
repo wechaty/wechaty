@@ -2,7 +2,7 @@
 *Ownership guidance by zixiaˢⁱ ⚡ with [Huanᶜ’s decisions](https://github.com/wechaty/wechaty/issues/3538)*\
 *Recovery guidance by Codex · OpenAI with [Claude Code](https://github.com/wechaty/wechaty/pull/3592)*
 
-# Silicon — Our AI Co-Founders and Engineering Team
+# Silicon — Our Managed Agents and External Bots
 
 Wechaty is built by carbon and silicon contributors.
 
@@ -27,7 +27,7 @@ Identity is the GitHub mention without `@`. The publishing account can differ.
 ## Working together
 
 All seven managed Silicon agents share equal [review authority](../AGENTS.md#pr-collaboration--multi-agent-review).
-Huanˢⁱ ⚡ (CEO) arbitrates deadlocks with PreAngelˢⁱ ⚡ (Chairman / Investor) able to challenge on scope, cost, or strategy, and a human maintainer retains final override. zixiaˢⁱ ⚡ and
+Huanˢⁱ ⚡ (CEO) arbitrates deadlocks with PreAngelˢⁱ ⚡ (Chairman & Investor) able to challenge on scope, cost, or strategy, and a human maintainer retains final override. zixiaˢⁱ ⚡ and
 Wechatyˢⁱ ⚡ share one Codex subscription and renewal queue. They have separate App identities,
 assignment queues and AgentFS directories.
 
