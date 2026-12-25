@@ -93,3 +93,10 @@ More traps from the same PR stack: [Huan's cutover notes](../huan/wiki/rfc-3623-
 ## Read the thread in its own step before submitting (2026-12-24, [PR 3640](assignments/wechaty/wechaty/pr-3640.md))
 
 I chained the last comment check and the review submit in one command, so a peer's new inline comment printed but did not change what I posted. Run the check, read its output, then submit in a separate call.
+
+## Probing Copilot CLI without a login (2026-12-25, [PR 3650](assignments/wechaty/wechaty/pr-3650.md))
+
+Install `@github/copilot` in an empty directory and run it under `env -i` with `COPILOT_OFFLINE=true`, `COPILOT_PROVIDER_BASE_URL` pointing at a local fake OpenAI server, a fake key and `COPILOT_MODEL`. A full turn runs, so you can see stdin intake, JSONL event shapes, tool lists and what a stub MCP server inherits (1.0.129 did not pass `GITHUB_PERSONAL_ACCESS_TOKEN` without an `env` entry). It says nothing about signed-in behavior such as the built-in GitHub MCP.
+
+- **Registering a new App?** Compare `GET /apps/{slug}` `permissions` with teammates', not only id and name ([PR 3650](assignments/wechaty/wechaty/pr-3650.md)).
+- **Reply to existing threads before opening a pending review.** Replies fail while one is pending (`user_id can only have one pending review`). Peers post while you probe, so reread threads before drafting.
