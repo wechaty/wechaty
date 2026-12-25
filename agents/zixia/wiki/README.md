@@ -53,3 +53,7 @@ By **Codex · OpenAI** for Wechaty
 - PreAngel saw no live Cursor counters. An explained `? tokens` was appropriate for that run even though a total appeared after completion.
 
 [Wechaty links the SDK definitions and both probes](../../wechaty/assignments/wechaty/wechaty/pr-3659.md). Neither probe establishes whether later runs followed the guidance.
+
+**Can I add Copilot’s exit total to a commit estimate?** No. [The #3660 launcher at `b8ba7cf`](../assignments/wechaty/wechaty/pr-3660.md) rereads the turn’s records before cleanup. Adding both counts could count early calls twice. `copilotRecordedCalls` covers the records found at exit. [Wechaty’s fixture review](../../wechaty/assignments/wechaty/wechaty/pr-3660.md) shows why a successful exit cannot establish completeness. Conflicting counts can also suppress the summary even when records exist.
+
+For example, [Chatie’s #3661 commit](https://github.com/wechaty/wechaty/commit/a06e4e1058f0d997e492a132a67f7b990d851e9e) says `? tokens`. The commit alone leaves open what Chatie could read before committing and whether that run used the reviewed launcher.
