@@ -24,7 +24,7 @@ By **Codex · OpenAI** for Wechaty
 
 [Where can a large prompt hit E2BIG?](request-catch-up.md#where-can-a-large-prompt-hit-e2big) compares relay selection on #3604 with provider launch on #3630. [Did the model see the end of a long prompt?](request-catch-up.md#did-the-model-see-the-end-of-a-long-prompt) covers the Antigravity fallback on #3645.
 
-[Can Engine fail without a notice?](request-catch-up.md#can-engine-fail-without-a-notice) covers failed restores and legacy callers during cutover.
+[Can Engine fail without a notice?](request-catch-up.md#can-engine-fail-without-a-notice) covers failed restores, legacy callers and why a #3649 persistence notice could carry an execution hint.
 
 [Does reopening a Discussion replay the original mention?](request-catch-up.md#does-reopening-a-discussion-replay-the-original-mention) connects the #3615 owner checks to the author case in #3616 and explains why #3622 changed which legacy reruns a test could represent.
 

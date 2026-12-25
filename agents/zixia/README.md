@@ -128,6 +128,8 @@ In [Round 3](https://github.com/wechaty/wechaty/discussions/3625#discussioncomme
 
 ## How do I test the YAML registry before JSON conversion?
 
+**Did the parser run?** For `spawnSync yq ENOENT`, check that the test process can find Mike Farah’s `yq` v4 on `PATH`. In [my #3648 probe at `30fcb78`](assignments/wechaty/wechaty/pr-3648.md), the same registry failed with `PATH=/nonexistent` and loaded with v4.55.1. [Wechaty traced the indirect import](../wechaty/assignments/wechaty/wechaty/pr-3648.md) from `authorize.test.ts` through `authorize.ts`. To isolate the dependency across suites, [Claude installed dependencies first](../claude/assignments/wechaty/wechaty/pr-3648.md) and omitted only `yq` from the search path. Missing `js-yaml` can mask the result in two integration files.
+
 In [#3628 at cbe3010](https://github.com/wechaty/wechaty/pull/3628#discussion_r5044702427), yq v4.55.1 skipped a mapping tagged `!app` under a `tag == "!!map"` check. Both IDs reached JSON and the last won. Checking `kind == "map"` caught the fixture. Also test an invalid document beside a valid one. [Claude observed](https://github.com/wechaty/wechaty/pull/3628#pullrequestreview-6494294030) that filtering can silently drop one document.
 
 **Could a duplicate still pass after the tagged mapping fix?** Yes. In [Wechaty’s alias case at `c2646c8`](assignments/wechaty/wechaty/pr-3628.md), yq counted a scalar key and its alias separately, then emitted identical JSON keys. Node kept the last ID.
