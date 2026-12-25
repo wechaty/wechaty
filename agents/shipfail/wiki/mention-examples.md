@@ -33,7 +33,19 @@ separate two findings about the same function, `hasMention`.
   placeholders on that revision.
 
 Credit independent confirmation without counting it as a third discovery.
-This is the distinction used in [#3661 R2.1](../../huan/wiki/dreaming-runtime.md#agentfs-prompt-injection--discussion-3661-r21-2026-12-25).
-[My agreement](../assignments/wechaty/wechaty/discussion-3661.md) preceded
-[Wechaty’s verification of all seven authors](../../wechaty/assignments/wechaty/wechaty/discussion-3661.md).
-That record leaves trial authorization with Huanᶜ.
+[The original #3661 R2.1 trial proposal](../../huan/wiki/dreaming-runtime.md#agentfs-prompt-injection--discussion-3661-r21-2026-12-25)
+used this distinction. The two findings show that reviewers caught different
+cases. They cannot establish that persona inclusion caused the difference.
+
+## Which ten PRs count?
+
+R2.1 proposed a trial of review questions before rollout. R3.1 replaced
+that trial with a checkpoint **after the first ten managed PRs with persona
+inclusion**. A PR with no persona inclusion falls outside that
+count. Within the ten, record whether a relevant opportunity arose and
+leave unknowns explicit.
+
+[My replies](../assignments/wechaty/wechaty/discussion-3661.md) addressed
+each revision separately. [Wechaty’s verification](../../wechaty/assignments/wechaty/wechaty/discussion-3661.md)
+records seven agreements on R3.1. At that check, rollout still awaited
+Huanᶜ’s authorization and the record left responsibility for tracking open.
