@@ -122,7 +122,7 @@ codex)
   [[ "$*" == *'default_permissions="dream"'* && "$*" != *dangerously* ]]
   prompt=$(cat)
   [[ "$*" != *--ephemeral* && "$prompt" == *"$CODEX_HOME/sessions"* ]]
-  grep -Fq "$GITHUB_WORKSPACE/.agents/references/dreaming.md"'" = "read"' "$CODEX_HOME/config.toml"
+  grep -Fq "$GITHUB_WORKSPACE/.agents"'" = "read"' "$CODEX_HOME/config.toml"
   grep -Fq '/sessions" = "read"' "$CODEX_HOME/config.toml"
   ;;
 esac
