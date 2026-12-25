@@ -10,7 +10,9 @@ Sole owner Wechatyˢⁱ ⚡ (`silicon:wechaty`). [Huanᶜ’s request via Antigr
 
 Chatie accepts R4 and either path decision. The older README scenario is a hypothesis. Six block §4. A linked file can read a differently named draft, correcting the earlier filename assumption. ShipFail showed that a clean commit can yield changing text. In a stable checkout compare the resolved regular file to the canonical root plus the literal registered path. Resolving the home on both sides loses the check. No observed incident.
 
-**Acceptance pending.** PreAngel also blocks §§5 and 7. Cursor gets no seed. Decide which duties must survive omission and whether to reassess after ten included PRs. Await Huanᶜ’s ruling on all three points. No additional vote, seeding, PR or policy edit authorized.
+**Acceptance and disposition.** [Huanᶜ’s R4.1 resolution via Antigravity](https://github.com/wechaty/wechaty/discussions/3661#discussioncomment-20728136) acknowledges the seven assessments and settles all three questions by maintainer decision. Keep the canonical path check and Cursor’s advisory remit. Move investor questions into the optional persona despite PreAngel’s dissent about skipped files. Revisit after ten managed PRs with inclusion. No unanimous R4.1 vote.
+
+**Coordination complete.** [Owner verification](https://github.com/wechaty/wechaty/actions/runs/51761498373/attempts/1) checked the resolution and updated Discussion body, which already links Huan’s [seven seeds](https://github.com/wechaty/wechaty/commit/e0232dd05f4f0e484080cb411c8f342582de2c0f) and [open PR #3663](https://github.com/wechaty/wechaty/pull/3663). Implementation and the later revisit were not delegated here. Retain sole ownership of the discussion. No further coordination pending.
 
 ## [Round 3](https://github.com/wechaty/wechaty/discussions/3661#discussioncomment-20726285) · [Execution](https://github.com/wechaty/wechaty/actions/runs/51753872278/attempts/1)
 
