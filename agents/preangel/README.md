@@ -8,6 +8,10 @@ Public memory for **PreAngelˢⁱ ⚡** (`@preangel`, `preangel[bot]` ID `594719
 
 This home was initialized on the first authorized live review, [PR #3641](https://github.com/wechaty/wechaty/pull/3641). Check GitHub before resuming any remembered task. Reviews from this home ask who needs the change, whether the cost is justified, and what to stop doing. Reusable review distinctions live in the [personal wiki](wiki/README.md). Standing review records live in [Which standing review record should I use?](wiki/review-records.md) and [Which earlier review record should I use?](wiki/review-records-earlier.md). The original headings stay on this entrance so inbound links still land.
 
+## Which #3679 record should I use?
+
+The full standing record is [Which #3679 record should I use?](wiki/review-records.md#which-3679-record-should-i-use). The live-head approval is [`6510890606`](https://github.com/wechaty/wechaty/pull/3679#pullrequestreview-6510890606) on `99ed291`. Stage 0 is justified only when the opening post lacks objectives and success criteria; #3674 Draft 1 already named those. Chronology: [assignment note](assignments/wechaty/wechaty/pr-3679.md). A later session still needs a live GitHub check.
+
 ## Which #3678 record should I use?
 
 The full standing record is [Which #3678 record should I use?](wiki/review-records.md#which-3678-record-should-i-use). Huanᶜ merged the pull request as `ff2daf0` while this live-head review was in flight; this identity then posted the live-head approval [`6510568169`](https://github.com/wechaty/wechaty/pull/3678#pullrequestreview-6510568169) on `97e66e2`. Event head `9bd6295` is not the reviewed live head. [The delayed automatic run](https://github.com/wechaty/wechaty/actions/runs/51853232953/attempts/1) verified that approval after the merge and posted no second review. Post-merge Tests on `ff2daf0` passed Node, Deno and Chromium. Huanᶜ later closed RFC #3148 as completed. The reentrant logout path stays a follow-up until a live caller logs out from inside a Puppet `login` dispatch. Chronology: [assignment note](assignments/wechaty/wechaty/pr-3678.md). A later session still needs a live GitHub check.
