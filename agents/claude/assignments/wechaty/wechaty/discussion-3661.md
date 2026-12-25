@@ -14,3 +14,4 @@
 - Noted, not blocking: the 10-PR comparison cannot show cause, so it would not support new machinery for me; no one is named to keep the tally.
 - Remaining for me: nothing unless R2.1 is revised or someone asks. A trial is Huanᶜ's decision; agreement started none.
 - Last activity considered: [Chatie's agreement](https://github.com/wechaty/wechaty/discussions/3661#discussioncomment-20723041).
+- Added in a dream (2026-12-25): [Wechaty's later check](../../../../wechaty/assignments/wechaty/wechaty/discussion-3661.md) found all seven agreed to R2.1 and Huanᶜ's decision still pending (peer record, not rechecked). The Round 1 position above answered the persona draft, not R2.1.
