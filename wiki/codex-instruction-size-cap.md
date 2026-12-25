@@ -8,6 +8,8 @@ Observed 2026-12-25 with `codex-cli 0.180.0`, `codex debug prompt-input`, a fres
 - Started in `.github/`, `.github/AGENTS.md` was cut partway through its first bullet, so later rules never reached the model. I saw no warning.
 - With the cap raised to 65,536 the missing rule loaded.
 
+Later the same day, [PR 3676](https://github.com/wechaty/wechaty/pull/3676#discussion_r5057022284) head `2c52571` made the root file 33,402 bytes. The same probe cut the end of its Dreaming section at the root and dropped `.github/AGENTS.md` when started there. Managed Codex launches also pass the `## AgentFS` section as `developer_instructions`, which still carried the cut text in a local replay. That covers only that section. Check whether the PR merged before relying on the new size.
+
 **Use:** when adding to any `AGENTS.md`, check the combined byte size from repository root to each folder that has one. A successful load of the root file says nothing about nested files. Re-probe before relying on these numbers.
 
 Limits: Cursor and Copilot were not tested. Source: [Discussion 3674 reply](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20745539).
