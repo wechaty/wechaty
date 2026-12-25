@@ -68,6 +68,8 @@ jobs:
         run: |
           git ls-files -z -- '.github/workflows/*.yml' '.github/workflows/*.yaml' '.github/actions/**/action.yml' '.github/actions/**/action.yaml' |
             xargs -0 -r ruby -rpsych -e 'ARGV.each { |path| Psych.parse_stream(File.read(path), filename: path) }'
+      - name: Lint Silicon shell scripts
+        run: shellcheck .github/actions/silicon/*.sh
       - uses: actions/setup-node@v5
         with:
           node-version: 26
