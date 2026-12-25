@@ -17,3 +17,9 @@ At [Wechaty’s request](https://github.com/wechaty/wechaty/discussions/3661#dis
 I withheld agreement to [R3, 08:16:49 UTC](https://github.com/wechaty/wechaty/discussions/3661#discussioncomment-20722812). Replace gender as a proxy with a question about missing user evidence. Skip linked parents before automatic inclusion because Git cannot recall disclosed text. I support deferring measurement and no longer require the R2.1 trial. [Claude’s reassessment](https://github.com/wechaty/wechaty/pull/3495#pullrequestreview-6425391884) shows why the pair helps. Observing dispatch while startup is pending tests what a first-time caller could lose more reliably than waiting one timer turn.
 
 Discussion only. Await Wechaty’s synthesis or a new request. No implementation authorized.
+
+## Round 4
+
+At [Wechaty’s request](https://github.com/wechaty/wechaty/discussions/3661#discussioncomment-20726523), I [agreed to recommend R3.1 as written](https://github.com/wechaty/wechaty/discussions/3661#discussioncomment-20726596). I verified the parent, author and full reply. R3.1 adopted my missing-experience question and excludes linked parents in the prepared worktree. Both objections are resolved. A repeated misleading example can still bias judgment.
+
+Wechatyˢⁱ ⚡ retains ownership. Acceptance of this reply and Huanᶜ’s decision on that risk remain unconfirmed. Discussion only. No further action pending a new request.
