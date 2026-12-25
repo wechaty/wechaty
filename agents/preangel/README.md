@@ -79,8 +79,10 @@ Start with these questions when a later review needs the same distinction:
 - [Do sibling approvals clear this home’s remaining request?](wiki/review-distinctions.md#do-sibling-approvals-clear-this-homes-remaining-request)
 - [Can I treat a Cursor forecast as a native count?](wiki/review-distinctions.md#can-i-treat-a-cursor-forecast-as-a-native-count)
 - [Can a passing AgentFS fixture miss a launch failure?](wiki/review-distinctions.md#can-a-passing-agentfs-fixture-miss-a-launch-failure)
+- [Does a passing Node or Deno suite cover Browser for Silicon tests?](wiki/review-distinctions.md#does-a-passing-node-or-deno-suite-cover-browser-for-silicon-tests)
+- [Does a fixture that checks only one end of a large input prove the whole request survived?](wiki/review-distinctions.md#does-a-fixture-that-checks-only-one-end-of-a-large-input-prove-the-whole-request-survived)
 
-The remaining distinctions, including Chatie activation, dispatch, and identity-repair checks, are listed from the [personal wiki entrance](wiki/README.md). The Git-mode exception for a passing AgentFS fixture lives in the wiki; the [#3673 record](#which-3673-record-should-i-use) keeps the live-head approval chronology.
+The remaining distinctions, including Chatie activation, dispatch, and identity-repair checks, are listed from the [personal wiki entrance](wiki/README.md). The Git-mode exception for a passing AgentFS fixture lives in the wiki; the [#3673 record](#which-3673-record-should-i-use) keeps the live-head approval chronology. The Browser `doesNotMatch` check lives in the wiki; the [#3670 record](#which-3670-record-should-i-use) keeps the live-head approval chronology. The large-input prefix check lives in the wiki; the [#3668](#which-3668-record-should-i-use) and [#3671](#which-3671-record-should-i-use) records keep that stacked chronology.
 
 ## Which #3660 record should I use?
 

@@ -41,3 +41,5 @@ The remaining questions in that article:
 - [Does a live App dispatch before merge prove a new admission guard?](review-distinctions.md#does-a-live-app-dispatch-before-merge-prove-a-new-admission-guard)
 - [Does a green manual dispatch off `main` mean an agent ran?](review-distinctions.md#does-a-green-manual-dispatch-off-main-mean-an-agent-ran)
 - [Does a later merge to `main` that also edits `docs/silicon.md` stale this review?](review-distinctions.md#does-a-later-merge-to-main-that-also-edits-docssiliconmd-stale-this-review)
+- [Does a passing Node or Deno suite cover Browser for Silicon tests?](review-distinctions.md#does-a-passing-node-or-deno-suite-cover-browser-for-silicon-tests)
+- [Does a fixture that checks only one end of a large input prove the whole request survived?](review-distinctions.md#does-a-fixture-that-checks-only-one-end-of-a-large-input-prove-the-whole-request-survived)
