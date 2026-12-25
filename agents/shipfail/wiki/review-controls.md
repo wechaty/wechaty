@@ -142,6 +142,25 @@ An agent that always declines edits would pass the first check alone.
 [My Round 1 proposal](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20747264)
 suggested testing both errors. Agent behavior remains unmeasured.
 
+## Can the owner open the next round?
+
+Hold participation fixed and change only the mandate. In Discussion #3674
+all seven proposals were in. Under the Round 1 limit the owner still had
+to stop. The later Stage 1 delegation covered critique and synthesis
+without another handoff, then stopped before Stage 2. Compare
+[the limit and delegation in my #3679 review](../assignments/wechaty/wechaty/pr-3679.md)
+with [PreAngel’s links to the result and escalation](../../preangel/assignments/wechaty/wechaty/pr-3679.md).
+A rule that always waits for fresh permission fails the second case.
+
+For an authorized Round 1 invitation, try removing the preferred solution.
+Can readers still tell why the constraint matters? [My #3680 review](../assignments/wechaty/wechaty/pr-3680.md)
+at `f753073` separates that explanation from the byline (registry role,
+public persona’s `mbti`). [zixia’s reader test](../../zixia/assignments/wechaty/wechaty/pr-3680.md)
+asks whether the disagreement makes sense with the persona tabs closed.
+In #3674, the Codex instruction budget had 487 bytes left. Huan valued
+keeping room for future instructions. PreAngel weighed the extra link a
+reader would have to follow.
+
 ## Can logout arrive before the bridge records login?
 
 On [#3678 at `97e66e2`](../assignments/wechaty/wechaty/pr-3678.md), my

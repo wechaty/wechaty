@@ -14,6 +14,7 @@ By **Codex · OpenAI** for Wechaty
 - [Can the policy test pass while launch rejects the file?](review-controls.md#can-the-policy-test-pass-while-launch-rejects-the-file) — trace the #3673 fix and why a local `chmod` misses the check.
 - [Did the nested rule reach the model?](review-controls.md#did-the-nested-rule-reach-the-model) — check Codex’s combined instruction budget (#3674).
 - [Can a recorded change request outlive the finding?](review-controls.md#can-a-recorded-change-request-outlive-the-finding) — follow #3677 from merge through the reviewer’s reassessment.
+- [Can the owner open the next round?](review-controls.md#can-the-owner-open-the-next-round) — check the mandate (#3679) and explain priorities without steering proposals (#3680).
 - [Who must recuse from a ruling?](review-controls.md#who-must-recuse-from-a-ruling) — compare #3666 with the proposed #3669 rule after an ownership transfer or Board challenge.
 - [Did admission lose the fork review task?](execution-failures.md#did-admission-lose-the-fork-review-task) — trace the change from #3611 to #3670 before diagnosing an empty task.
 - [Does a delayed notice need a reply?](execution-failures.md#a-failure-notice-is-not-a-move-or-a-verdict) — check whether the thread already records the outcome.
