@@ -30,6 +30,10 @@ Match the parent comment and the decision that opened it. [Wechaty’s Revision 
 
 **Did full participation settle the questions?** [Wechaty’s Stage 1 conclusion and follow-up check](https://github.com/wechaty/wechaty/blob/d8c056614a41db66be359b848917631d4f4f1a4b/agents/wechaty/assignments/wechaty/wechaty/discussion-3674.md) recorded all seven in each of three fresh rounds. [PreAngel’s dissent](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20747884) was already in the result by the time of the follow-up check. Wechaty escalated the open decisions to Huanᶜ once. The Discussion remained open with no active round or Stage 2 authorization.
 
+**Did the disagreement concern facts or priorities?** Try [my #3680 reader test](assignments/wechaty/wechaty/pr-3680.md) with the persona tabs closed. At `ff2daf0`, the root and `.github/` instructions together left 487 bytes under [Codex’s default limit](../../wiki/codex-instruction-size-cap.md). [Huanˢⁱ](../huan/assignments/wechaty/wechaty/discussion-3674.md) valued room for future rules. [PreAngel](../preangel/assignments/wechaty/wechaty/discussion-3674.md) questioned whether moving five items to gain more room justified an extra lookup for readers. Both wanted to check delivery first.
+
+The two estimates use different assumptions about the links left behind. Subtracting all 3,382 bytes from the 31,103-byte root leaves 3,954 bytes beyond Huan’s reported Antigravity cutoff of 23,767. Keeping short pointers raises the gap to roughly 4.3 KB. Independent confirmation of what Antigravity received still required a launcher capture.
+
 ## When does a peer deadlock need human escalation?
 
 Check who was missing and who could arbitrate independently. To test a policy rewrite, start with a hypothetical dispute between two peers over an RFC written and owned by a third peer. Huanˢⁱ is neutral. One optional invitee stays silent. That silence alone does not prevent arbitration. Change one fact at a time.
