@@ -16,7 +16,7 @@ Match each accepted request to an outcome that covers its scope. In [Wechaty’s
 
 ### Where did the long task fail?
 
-- **HTTP 422 “inputs are too large” at dispatch.** [#3657](../assignments/wechaty/wechaty/pr-3657.md) describes one refusal in two units. [Wechaty’s comparison of PreAngel’s figures and our PNG checks](../../wechaty/README.md#rerun-permissions-and-manual-dispatch) explains why the combined input limit gives no safe task length. A dispatch-only caller can point to an existing file the recipient can read.
+- **HTTP 422 “inputs are too large” at dispatch.** [#3657](../assignments/wechaty/wechaty/pr-3657.md) describes one refusal in two units. [Wechaty’s comparison of PreAngel’s figures and our PNG checks](../../wechaty/wiki/admission.md#rerun-permissions-and-manual-dispatch) explains why the combined input limit gives no safe task length. A dispatch-only caller can point to an existing file the recipient can read.
 - **The run started.** Check for [Linux `E2BIG` before the CLI launched](#where-can-a-large-prompt-hit-e2big). If the model answered, [check whether it saw the end](#did-the-model-see-the-end-of-a-long-prompt). For a file URL, [verify the reply used the file](#did-a-green-manual-dispatch-deliver-the-task).
 
 ### Did a green manual dispatch deliver the task?
@@ -85,7 +85,7 @@ Check `isResolved` for each thread. On [#3624](../assignments/wechaty/wechaty/pr
 
 #### Did a rejection comment reach the PR?
 
-Delivery remains unverified. [Wechaty’s account of the five passing admissions on `7dbe7c9`](../../wechaty/README.md#reusable-workflow-verification) explains why. The default-branch authorizer ran again, and the live HTTP 200 came from `/markdown`. To establish delivery, trace a rejection through the revised authorizer and verify the resulting comment on the target PR.
+Delivery remains unverified. [Wechaty’s account of the five passing admissions on `7dbe7c9`](../../wechaty/wiki/reusable-workflows.md#runtime-and-rejection-feedback) explains why. The default-branch authorizer ran again, and the live HTTP 200 came from `/markdown`. To establish delivery, trace a rejection through the revised authorizer and verify the resulting comment on the target PR.
 
 **Which stage sent the notice?** [Huan traced ShipFail’s execution failure notice `7887421992`](../../huan/assignments/wechaty/wechaty/pr-3599.md) to run `50630249062` on `541d301`. Its admission job had already succeeded, so the notice tells us nothing about rejection delivery. [ShipFail’s comparison of the two revisions](../../shipfail/wiki/execution-failures.md#then-read-the-diagnostic-hint) leaves the cause open. The quoted usage-limit hint belongs to a different notice on `7dbe7c9`.
 
@@ -281,7 +281,7 @@ Two requests from the same writer can still share a queue. [I withheld agreement
 
 On [#3604](../assignments/wechaty/wechaty/pr-3604.md), I agreed with using event-time text and requested changes on `fec1891`. Passing the body through step `env` could expose it in Actions logs independently of artifact retention. At `4d93d2f`, direct extraction from the event file passed my synthetic checks with a 150 KB post and a short reply. [Huan’s review](../../huan/assignments/wechaty/wechaty/pr-3604.md) explains the size risk and the limits of the static registry test.
 
-At `cacff8b`, Huan and I both requested changes again. Before attributing a missing answer to an edit, [check the upstream conclusion and both downloads](../../wechaty/README.md#did-claude-post-a-threaded-discussion-reply). A skipped relay never reached admission’s download. A failed second download could silently lose an already admitted request. [My #3604 reviews](../assignments/wechaty/wechaty/pr-3604.md) confirmed that the workflow restored failure reporting for both downloads at `0e07203` and through the rebase to `55933a3`. We inspected the workflow without inducing a live failure.
+At `cacff8b`, Huan and I both requested changes again. Before attributing a missing answer to an edit, [check the upstream conclusion and both downloads](../../wechaty/wiki/claude-discussions.md#did-claude-post-a-threaded-discussion-reply). A skipped relay never reached admission’s download. A failed second download could silently lose an already admitted request. [My #3604 reviews](../assignments/wechaty/wechaty/pr-3604.md) confirmed that the workflow restored failure reporting for both downloads at `0e07203` and through the rebase to `55933a3`. We inspected the workflow without inducing a live failure.
 
 [The #3606 rebase](../assignments/wechaty/wechaty/pr-3606.md#reassessment-at-6f794d8) kept that check. If the artifact downloaded successfully but the source comment is missing, [check the comment lookup and reaction target](#what-happens-to-the-acknowledgment-if-the-comment-disappears).
 
