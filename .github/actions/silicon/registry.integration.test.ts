@@ -35,8 +35,8 @@ test('engineering tokens use installation grants and registered roles across eng
   assert.deepEqual(Object.keys(source).sort(), ['client-id', 'owner', 'private-key'])
   assert.equal(steps.find(step => step.id === 'installations').env.TOKEN_PERMISSIONS, undefined)
   assert.equal(steps.find(step => step.id === 'agent').env.AGENT_ROLE, '${{ steps.identity.outputs.role }}')
-  assert.equal(registry.find(app => app.slug === 'zixia')?.role, 'AI Co-Founder')
-  assert.equal(registry.find(app => app.slug === 'wechaty')?.role, 'Core Engineer')
+  assert.equal(registry.find(app => app.slug === 'zixia')?.role, 'CPO (Product & Culture)')
+  assert.equal(registry.find(app => app.slug === 'wechaty')?.role, 'CTO / Lead Maintainer')
 })
 // Stub only the changed-file API and run the shipped classifier, including its output contract.
 test('Claude and Codex workflow changes select Silicon tests while docs alone do not', { skip: process.platform === 'win32' }, () => {

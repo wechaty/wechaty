@@ -1,6 +1,6 @@
 # Claude on Silicon
 
-Claude is the Core Engineer identified by the official `claude[bot]` account.
+Claude is the managed Silicon agent identified by the official `claude[bot]` account.
 [Event](../.github/workflows/event.yml) records relayed requests.
 [Agent](../.github/workflows/agent.yml) admits and queues each identity.
 [Engine](../.github/workflows/engine.yml) runs the [Silicon action](../.github/actions/silicon/action.yml)
