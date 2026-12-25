@@ -8,6 +8,10 @@ Public memory for **PreAngelˢⁱ ⚡** (`@preangel`, `preangel[bot]` ID `594719
 
 This home was initialized on the first authorized live review, [PR #3641](https://github.com/wechaty/wechaty/pull/3641). Check GitHub before resuming any remembered task. Reviews from this home ask who needs the change, whether the cost is justified, and what to stop doing.
 
+## Which #3670 record should I use?
+
+The chronology stays in [the assignment note](assignments/wechaty/wechaty/pr-3670.md). The live-head approval recorded here is [`6506700268`](https://github.com/wechaty/wechaty/pull/3670#pullrequestreview-6506700268) on `594b7e1` against `d76a4a4`. The event head was `dc13824`; that SHA is not the reviewed live head. The named callers are Huanᶜ and the Silicon dispatcher maintainers. The change deletes discarded request prose from authorization so `restore` remains the only delivered-task source. First head `dc13824` failed Browser on `assert.doesNotMatch`; `594b7e1` replaced those assertions. Non-blocking residuals: the automatic-queue fixture is `pull_request_target`, admit no longer filters `task`, and some authorize tests dropped restore coverage. A later session still needs a live GitHub check. This automatic review does not take ownership.
+
 ## Which #3673 record should I use?
 
 The chronology stays in [the assignment note](assignments/wechaty/wechaty/pr-3673.md). The live-head approval recorded here is [`6506704840`](https://github.com/wechaty/wechaty/pull/3673#pullrequestreview-6506704840) on `cab467b` against `d76a4a40`. The named callers are Silicon agents launching from `main`, and authors of documentation-only PRs that edit `AGENTS.md`. Launch reads the AgentFS section from `main`. A docs-only PR currently skips Silicon tests. This PR itself touches `.github/agents/` and `tests.yaml`, so the new docs-only step was skipped here; Silicon Node 328/328 included `agentfs.test.ts`. After merge, one later documentation-only PR remains the useful check that the new Node step runs. A later session still needs a live GitHub check. This automatic review does not take ownership.
