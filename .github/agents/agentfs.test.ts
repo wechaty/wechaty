@@ -71,6 +71,12 @@ test('prepare, reuse, dirty and unpublished checks, then published verification'
     assert.equal(readFileSync(latest(), 'utf8'), next)
     assert.equal(readFileSync(captured, 'utf8'), rules)
 
+    // Exercise the checked-in instructions as data on the disposable remote.
+    writeFileSync(source, readFileSync(new URL('../../AGENTS.md', import.meta.url)))
+    publish()
+    prepare(env)
+    assert.match(readFileSync(latest(), 'utf8'), /^### Dreaming$/m)
+
     const before = readFileSync(envFile, 'utf8')
     for (const invalid of ['# Missing section', '## AgentFS\n\n## Other\nText', next + next, next + '```\n# Open fence']) {
       writeFileSync(source, invalid)
