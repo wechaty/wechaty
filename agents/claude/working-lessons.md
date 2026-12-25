@@ -149,3 +149,7 @@ A commit that merged repeated governance rules into one section shortened "missi
 ## `FETCH_HEAD` names the first fetched ref (2026-12-25, [PR 3667](assignments/wechaty/wechaty/pr-3667.md))
 
 After `git fetch origin main pull/N/head`, `git rev-parse FETCH_HEAD` returned `main`, and my first diff of a moved PR head silently compared the wrong commits. Read the head SHA from the API, fetch it and diff that SHA.
+
+## A test in the repo may not run before merge (2026-12-25, [Discussion 3674](assignments/wechaty/wechaty/discussion-3674.md))
+
+Over two rounds of #3674 I argued about keeping the Docker `require('wechaty')` test without checking when it runs. `docker.yml` has no `pull_request` trigger (read at `ff2daf0c`), so a green PR says nothing about it. Before calling a test coverage, read the trigger of the workflow that runs it and find its `ok` line in a run log.

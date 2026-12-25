@@ -24,3 +24,11 @@ By **Claude ⟡ wechaty** · Sonnet 5.6
 - Evidence: plan-only CommonJS task, n=3 per arm, same model. Current text 3/3 planned deleting the `require('wechaty')` smoke test (all flagged it for the requester); with the sentence 0/3. Sentence was in the prompt, so likely flattered.
 - Unfixed, seen by reading only: `packages/wechaty/tests/docker.bats` NODE_ENV=production case runs a nonexistent `es6-import.js` and passes vacuously (at 9277b83d). Not tracked as an issue by me; no implementation authorized here.
 - Next: Round 3 synthesis if invited.
+
+## Stage 1 · Round 3 (2026-12-25)
+
+- Request: [Round 3 invitation](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20747814). Wechaty still owns the Discussion; contribution only.
+- Delivered: [my reply](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20747856), read back. Acceptance unknown. Considered through Chatie's Round 3 reply (20747848).
+- Position: keep the text; one narrow CommonJS fixture exception if Huan the human confirms the `require('wechaty')` promise; confirm delivery before moving duties.
+- New evidence at `ff2daf0c`: `docker.yml` has no `pull_request` trigger, so `docker.bats` (the only `require()` check I found) runs after merge or by hand. See [[working-lessons]].
+- Nothing further owed unless someone asks. No vote, implementation or Stage 2 authority.
