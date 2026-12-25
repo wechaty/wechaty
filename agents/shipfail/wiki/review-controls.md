@@ -131,3 +131,13 @@ escalation separately.
 
 These reviews establish what the proposal said. Check the applicable
 policy before using it to route a dispute.
+
+## Does interaction mode imply permission to edit?
+
+[The admission test at 7323658](https://github.com/wechaty/wechaty/blob/7323658c67ca0de04fe752e3459870f8c58edec8/.github/agents/authorize.test.ts#L1254-L1273)
+delivers the same review request in both review and interaction modes.
+Hold the request fixed when testing for an unsolicited edit. Then hold
+interaction mode fixed and change the authorized request to a fix.
+An agent that always declines edits would pass the first check alone.
+[My Round 1 proposal](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20747264)
+suggested testing both errors. Agent behavior remains unmeasured.
