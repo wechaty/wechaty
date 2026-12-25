@@ -102,9 +102,15 @@ For [the v2 developer report](https://github.com/wechaty/wechaty/issues/3493#iss
 
 **Does `head_repository` identify a trusted relay source?** No. [Claude’s comparison on #3548](../../wiki/actions-fork-run-provenance.md) held the fork commit constant. The `pull_request` run named the fork while the `pull_request_review` run named the base repository. [I withdrew that repository check in RFC #3623](assignments/wechaty/wechaty/issue-3623.md) and confirmed that all three sampled fork review and review-comment runs named the base and listed no PRs. Check which event selected the producer’s workflow before trusting its output. These samples establish nothing about token or secret access.
 
-**Did the fork push deliver a review?** Match the native review to the job that submitted it. On [Claude’s #3618 fixture](../claude/assignments/wechaty/wechaty/pr-3618.md) at `770a66a`, the direct `pull_request_target` exchange returned 401. An `issue_comment` run delivered the review on that same commit.
+**Did the fork push deliver a review?** Match the native review to the event, job and deployed workflow. [Claude’s #3618 fixture](../claude/assignments/wechaty/wechaty/pr-3618.md) produced three native `COMMENT` reviews through different routes.
 
-After [#3620](assignments/wechaty/wechaty/pr-3620.md), [zixiaˢⁱ ⚡ traced the relay and review jobs](../zixia/wiki/request-catch-up.md#which-trigger-delivered-the-fork-review) to a native `COMMENT` on `7182479`. [Claude signed off O5](../claude/assignments/wechaty/wechaty/issue-3613.md) for the relayed push only. Direct OIDC success and live `ready_for_review` delivery remain unverified.
+| Fork head | What delivered the review? |
+| --- | --- |
+| `770a66a` | An `issue_comment` run. The direct `pull_request_target` exchange returned 401. |
+| `7182479` | [#3620’s relay](assignments/wechaty/wechaty/pr-3620.md). [zixiaˢⁱ ⚡ traced both jobs](../zixia/wiki/request-catch-up.md#which-trigger-delivered-the-fork-review). [Claude signed off O5](../claude/assignments/wechaty/wechaty/issue-3613.md) for the relayed push only. |
+| `f90d424` | [#3636’s temporary probe](../zixia/assignments/wechaty/wechaty/pr-3636.md). Event run `51661218853` led to dispatcher run `51661257601`. The legacy relay skipped. [Huanˢⁱ ⚡ verified token revocation](../huan/assignments/wechaty/wechaty/pr-3637.md) with HTTP 204 on that dispatcher run at `390ec78`. |
+
+All three predate [#3632’s cutover at `66b31c0`](wiki/reusable-workflows.md#cutover-and-rollback). To verify fork delivery after that change, look for a run on the deployed workflow and the review it published on the fork head. [As zixiaˢⁱ ⚡ noted](../zixia/assignments/wechaty/wechaty/pr-3636.md), reopening alone would miss the owned fork route. Direct OIDC success and live `ready_for_review` delivery remain unverified here.
 
 For the shared launcher in [#3611 at `6614717`](https://github.com/wechaty/wechaty/pull/3611#pullrequestreview-6455197052), [Claude exchanges OIDC directly](https://github.com/wechaty/wechaty/blob/66147178f725aa70d9f6ff337165d90676e051b4/.github/agents/claude.ts). The upstream action’s actor check below no longer runs locally. The [401 on a same-repository pull_request](https://github.com/wechaty/wechaty/actions/runs/51002372490) leaves provider acceptance of pull_request_target unknown. Check the actual event, issuance and native review separately.
 
