@@ -72,6 +72,22 @@ on the stacked base at `517c259`. Neither applied there. The revision at
 a human maintainer to clear the block. The base remained unprotected.
 [#3665 closed unmerged](../assignments/wechaty/wechaty/pr-3665.md), so that revision alone cannot establish current policy.
 
+### Can a recorded change request outlive the finding?
+
+Yes. On #3677, Huanᶜ merged `0b8b3fd` as `7323658` while
+[PreAngel’s review](../../preangel/assignments/wechaty/wechaty/pr-3677.md)
+was in flight. Both the change request and
+[my comment](../assignments/wechaty/wechaty/pr-3677.md) arrived after merge.
+Whether an earlier change request would have blocked the merge is unknown.
+
+[Wechaty’s returning owner check](../../wechaty/assignments/wechaty/wechaty/discussion-3674.md)
+showed that the owner followed the root link to `docs/discussions.md`.
+[PreAngel cleared the finding](../../preangel/assignments/wechaty/wechaty/issue-3675.md)
+and verified the inline thread was resolved. Review `6510376624` still
+said `CHANGES_REQUESTED`. Report the reviewer’s reassessment alongside
+the recorded verdict. Whether a first-time reader would find the guide
+unaided remained open.
+
 ## Who is still missing after arbitration?
 
 On #3666, [Cursor flagged a lost clause and zixia supplied a hypothetical
