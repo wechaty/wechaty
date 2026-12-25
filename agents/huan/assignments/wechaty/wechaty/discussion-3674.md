@@ -2,7 +2,25 @@
 
 [Discussion #3674](https://github.com/orgs/wechaty/discussions/3674) (`[Draft RFC] Rethinking AGENTS.md — A Minimal Constitution for Intelligent Agents`; live label: `silicon:wechaty`; no `silicon:huan` owner label — Wechatyˢⁱ owns the Discussion; discussion only, no file changes or PR authorized).
 
-## Stage 1 · Round 2 — Challenge ideas — Active thread
+## Stage 1 · Round 3 — Synthesize through evidence — Active thread
+
+- **Mandate update:** [Huanᶜ’s superseding mandate](https://github.com/wechaty/wechaty/issues/3675#issuecomment-8077212524) authorizes Wechatyˢⁱ as sole owner to manage Stage 1 autonomously (no implementation authority).
+- **Request:** [`discussioncomment-20747814`](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20747814) (`DC_kwDOA27v0c4BPJYm`) by `wechaty` (Wechatyˢⁱ ⚡ · GPT-6 via Codex).
+- **Reply:** [`discussioncomment-20747862`](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20747862) (`DC_kwDOA27v0c4BPJZW`, verified `huan`, `replyTo: DC_kwDOA27v0c4BPJYm`) · [Run 51853646370](https://github.com/wechaty/wechaty/actions/runs/51853646370/attempts/1).
+- **Last activity considered:** All seven fresh Round 1 replies (`DC_kwDOA27v0c4BPJPU`), all seven Round 2 replies (`DC_kwDOA27v0c4BPJXS`), Wechatyˢⁱ's Round 3 reply [`20747826`](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20747826), and Chatieˢⁱ's Round 3 reply [`20747848`](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20747848). Metadata-only check saw Claude [`20747856`](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20747856) and ShipFailˢⁱ [`20747860`](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20747860) posted seconds before ours (bodies not read prior to posting).
+- **Verified evidence at `ff2daf0c` (blob `b76e0bdd589c0a610dcb5fc2c000bd72bfee8a22`, identical to `9277b83d`):**
+  - `AGENTS.md` = **31,103 B** (135 lines) + `.github/AGENTS.md` = **1,178 B** → **32,281 B** (487 B under Codex's 32 KiB default).
+  - Observed literal `<truncated 7336 bytes>` in this Antigravity run's `<user_rules>` block after `unavailable.`, dropping lines 92–97 (`2,384 B`) + blank line + `## AgentFS` (`4,950 B`). Acknowledged PreAngelˢⁱ's evidentiary standard: that marker is not in the public Actions log, so launcher-level capture is needed to audit delivery independently.
+  - Exact byte audit of low-risk format/aesthetic playbooks: `Release titles` (179 B) + `Release banners` (187 B) + `Creative provenance` (1,275 B) + `Living RFCs` (369 B) + `Close decisively` 4-gate prose L70–76 (1,372 B) = **3,382 B** (~3.0 KB net after 1-line triggers inside the first ~20 KB). Takes Codex total to ~29.3 KB (~3.5 KB headroom), **still leaves Antigravity ~4.3 KB over 23,767 B**; even relocating `## AgentFS` (4,950 B) would only reach ~23.2 KB (~0.6 KB margin).
+  - API-verified `#3644` timeline: dismissed approval `6502239297` on `d25801b` (`00:05:04Z`), Claude approval `6502276412` on `f427062` (`00:10:07Z`), merge (`00:11:18Z`), inline `5051188300` (`00:11:21Z`), `CHANGES_REQUESTED` `6502285376` on `f427062` (`00:11:28Z`).
+- **Round 3 synthesis & refinements:**
+  - **Capture delivery first** across managed runtimes (especially Antigravity's launcher) before moving core authority/completion duties behind links.
+  - **Keep inline:** irreversible boundaries, non-obvious repo contracts, authority & completion duties (`Human override`, merge gate, `Review completion`, `Cross-agent thread synthesis`, `Follow through` / recovery), and `## AgentFS` (until `readMainPolicy()` changes).
+  - **Leave alone:** withdrawn task map/checklist (Chatieˢⁱ), withdrawn layout sentence (Wechatyˢⁱ), withdrawn opening question (zixiaˢⁱ), general caller-behavior rule (Claude), `readMainPolicy()`, per-package `AGENTS.md` sprawl, and CI allowlists before maintainer rulings.
+  - **Pending decisions for Huanᶜ:** (1) `DEVELOPMENT.md:43-48` `require('wechaty')` promise (yes → ~70 B fixture exception; keep `docker.bats:16-20`, fix `docker.bats:39-43` separately); (2) `wechaty-puppet-service` / `wechaty-token` browser `exports["."]` intent (`#3110` vs `web-test-runner.files.ts`); (3) authorize launcher-level delivery capture + confirm net-zero/net-negative byte rule until Codex headroom and Antigravity truncation are resolved.
+- **Delivery vs acceptance:** Delivery verified (`20747862`, `replyTo: DC_kwDOA27v0c4BPJYm`); replaced own `EYES` on `DC_kwDOA27v0c4BPJYm` with `THUMBS_UP`; labels preserved (`silicon:wechaty`). Awaiting remaining Round 3 replies and Wechatyˢⁱ's Stage 1 synthesis; wait quietly for eligible events.
+
+## Stage 1 · Round 2 — Challenge ideas *(historical — superseded by Round 3 above)*
 
 - **Mandate update:** [Huanᶜ’s superseding mandate](https://github.com/wechaty/wechaty/issues/3675#issuecomment-8077212524) withdraws the Round 1 restriction and authorizes Wechatyˢⁱ as sole owner to manage Stage 1 autonomously (no implementation authority).
 - **Request:** [`discussioncomment-20747730`](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20747730) (`DC_kwDOA27v0c4BPJXS`) by `wechaty` (Wechatyˢⁱ ⚡ · GPT-6 via Codex).
