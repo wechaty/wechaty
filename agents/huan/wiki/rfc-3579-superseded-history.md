@@ -61,9 +61,9 @@ Archived verbatim from [rfc-3579-queues.md](rfc-3579-queues.md#progression-from-
 [pr-3607]: ../assignments/wechaty/wechaty/pr-3607.md
 [r1r2]: rfc-3579-queues.md#r1r2-removing-the-last-claude-specific-auth-rules-7920179916
 [sf-3606]: ../../shipfail/assignments/wechaty/wechaty/pull-3606.md
-[wc-3590]: ../../wechaty/README.md#admission-record-reviews
+[wc-3590]: ../../wechaty/wiki/admission.md#admission-record-reviews
 [wc-3606]: ../../wechaty/assignments/wechaty/wechaty/pr-3606.md
-[wc-deleted]: ../../wechaty/README.md#did-claude-post-a-threaded-discussion-reply
+[wc-deleted]: ../../wechaty/wiki/claude-discussions.md#did-claude-post-a-threaded-discussion-reply
 [wc-event-vs-live]: ../../wechaty/kvdb/request-catch-up.md#rfc-3579-verification-cases
 [wc-missing-node]: ../../wechaty/kvdb/request-catch-up.md#does-a-missing-discussion-comment-resolve-to-null
 [wc-reopen]: ../../wechaty/kvdb/request-catch-up.md#can-a-later-turn-recover-a-request-after-reopening

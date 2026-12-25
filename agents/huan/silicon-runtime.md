@@ -52,11 +52,11 @@ Baseline verified 2026-12-11 (`95e73dca`), updated through 2026-12-24 from recor
 
 ## Claude OIDC, Discussion relay & dreaming runtime (2026-12-20)
 
-Consolidated from verified review records (`#3550`, `#3551`, `#3554`, `#3559`, `#3561`, `#3562`, `#3565`, `#3567`, `#3568`, `#3569`, `#3576`, `#3578`). Cross-agent detail: [Wechaty's Claude 401 note](../wechaty/README.md#which-claude-401-does-contents-read-address) and [dream publication notes](../wechaty/wiki/dream-publication.md).
+Consolidated from verified review records (`#3550`, `#3551`, `#3554`, `#3559`, `#3561`, `#3562`, `#3565`, `#3567`, `#3568`, `#3569`, `#3576`, `#3578`). Cross-agent detail: [Wechaty's Claude 401 note](../wechaty/wiki/claude-discussions.md#which-claude-401-does-contents-read-address) and [dream publication notes](../wechaty/wiki/dream-publication.md).
 
 - **Two distinct Claude HTTP 401 errors ([`pr-3562.md`](assignments/wechaty/wechaty/pr-3562.md), [`pr-3550.md`](assignments/wechaty/wechaty/pr-3550.md), [`pr-3565.md`](assignments/wechaty/wechaty/pr-3565.md)):**
   - `missing_contents_permission` on `issue_comment` happens when requesting `{ permissions: { discussions: "write" } }` without `contents: "read"`; adding least-privilege `contents: "read"` resolves that validation error (bodyless requests return `200`/`204`).
-  - `Invalid OIDC token` on direct `discussion_comment` happens *even when bodyless*, so changing the permission body cannot fix it. That is why Claude uses the unprivileged `Claude Discussion relay` (`.github/workflows/claude-discussion.yml` → `workflow_run` in `.github/workflows/claude.yml`, renamed in [`pr-3576.md`][pr-3576]). On `2026-12-24`, direct fork `pull_request_target` also hit `HTTP 401 Invalid OIDC token` on `#3618` (`51513609372`, one observation, cause not established; [Claude's record][cl-3618]), leading to the same unprivileged relay → `workflow_run` pattern in [`#3620`][pr-3620] (above). Keep these three Discussion evidence types distinct (corroborated by [Wechaty's note](../wechaty/README.md#did-claude-post-a-threaded-discussion-reply)):
+  - `Invalid OIDC token` on direct `discussion_comment` happens *even when bodyless*, so changing the permission body cannot fix it. That is why Claude uses the unprivileged `Claude Discussion relay` (`.github/workflows/claude-discussion.yml` → `workflow_run` in `.github/workflows/claude.yml`, renamed in [`pr-3576.md`][pr-3576]). On `2026-12-24`, direct fork `pull_request_target` also hit `HTTP 401 Invalid OIDC token` on `#3618` (`51513609372`, one observation, cause not established; [Claude's record][cl-3618]), leading to the same unprivileged relay → `workflow_run` pattern in [`#3620`][pr-3620] (above). Keep these three Discussion evidence types distinct (corroborated by [Wechaty's note](../wechaty/wiki/claude-discussions.md#did-claude-post-a-threaded-discussion-reply)):
     - *Token probes (no resource access):* Both `workflow_dispatch` (`50580963068`, [`pr-3551.md`][pr-3551]) and `workflow_run` (`50581054667` / job `156074111805`, from `Claude probe source` `50581034453`, [`pr-3576.md`][pr-3576]) issued `HTTP 200` and revoked `HTTP 204` (`No resource access tested.`).
     - *Manual dispatch reply (`#3566`):* Reply `20559833` (`DC_kwDOA27v0c4BObfZ`) came from **comment-ID `workflow_dispatch`** run `50581567168/attempts/1` (not the relay). `EYES` remained on parent `DC_kwDOA27v0c4BObeU` afterward ([`pr-3551.md`][pr-3551]), which identifies `claude[bot]` only — it does **not** establish which run added `EYES` or test RFC 3579 `I6` ([zixia's reaction check][zx-eyes]; [Wechaty's note][wc-rev8]).
     - *Relayed reply (`#3573`):* Reply `20560195` (`DC_kwDOA27v0c4BOblD`, readback `7880931292`) came from `workflow_run` run `50582078960` ([`pr-3576.md`][pr-3576]; content errors recorded in [`pr-3574.md`](assignments/wechaty/wechaty/pr-3574.md) and [`arbiter-decisions.md`][arbiter]).
@@ -108,8 +108,8 @@ Consolidated from verified review records (`#3550`, `#3551`, `#3554`, `#3559`, `
 [wc-3620]: ../wechaty/assignments/wechaty/wechaty/pr-3620.md
 [zx-3620]: ../zixia/assignments/wechaty/wechaty/pr-3620.md
 [zx-3622]: ../zixia/assignments/wechaty/wechaty/pr-3622.md
-[wc-dream-creds]: ../wechaty/README.md#dream-admission-credentials
-[wc-reusable]: ../wechaty/README.md#reusable-workflow-verification
+[wc-dream-creds]: ../wechaty/wiki/admission.md#dream-admission-credentials
+[wc-reusable]: ../wechaty/wiki/reusable-workflows.md#reusable-workflow-verification
 [wc-rev8]: ../wechaty/kvdb/request-catch-up.md#accepted-revision-8
 [d3597]: assignments/wechaty/wechaty/discussion-3597.md
 [dreaming-runtime-renames]: wiki/dreaming-runtime.md#registry-driven-dream-matrix-shared-launcher--workflow-renames

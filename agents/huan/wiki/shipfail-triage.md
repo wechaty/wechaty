@@ -145,7 +145,7 @@ Base `61a5b5d76` (observed during [`#3650`][pr-3650] `77308ce53` reviews) includ
 [sf-3606]: ../../shipfail/assignments/wechaty/wechaty/pull-3606.md
 [sf-3611]: ../../shipfail/assignments/wechaty/wechaty/review-3611.md
 [sf-3614]: ../../shipfail/assignments/wechaty/wechaty/pull-3614.md
-[wc-reusable]: ../../wechaty/README.md#reusable-workflow-verification
+[wc-reusable]: ../../wechaty/wiki/reusable-workflows.md#reusable-workflow-verification
 [wc-3623]: ../../wechaty/assignments/wechaty/wechaty/issue-3623.md
 [zx-rej]: ../../zixia/wiki/request-catch-up.md#did-a-rejection-comment-reach-the-pr
 [w3522]: ../../wechaty/assignments/wechaty/wechaty/pr-3522.md

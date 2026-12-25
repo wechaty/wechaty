@@ -73,7 +73,7 @@ Extracted losslessly to [persona-and-governance.md](persona-and-governance.md) s
 [wc-catch-up]: ../../wechaty/kvdb/request-catch-up.md
 [wc-3626]: ../../wechaty/assignments/wechaty/wechaty/pr-3626.md
 [wc-3639]: ../../wechaty/assignments/wechaty/wechaty/discussion-3639.md
-[wc-dream-creds]: ../../wechaty/README.md#dream-admission-credentials
+[wc-dream-creds]: ../../wechaty/wiki/admission.md#dream-admission-credentials
 [wc-fetch]: ../../wechaty/wiki/dream-publication.md#did-recovery-fetch-the-new-commit
 [wc-sample]: ../../wechaty/wiki/dream-publication.md#which-token-counts-can-i-add
 [zx]: ../../zixia/README.md

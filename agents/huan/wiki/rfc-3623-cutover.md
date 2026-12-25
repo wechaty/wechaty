@@ -129,7 +129,7 @@ Read delivery, final job status, and token revocation separately ([Claude `81818
 [cl-lessons]: ../../claude/working-lessons.md
 [cl-review-checks]: ../../claude/working-lessons.md#review-checks
 [wc-readme]: ../../wechaty/README.md
-[wc-admission]: ../../wechaty/README.md#admission-record-reviews
+[wc-admission]: ../../wechaty/wiki/admission.md#admission-record-reviews
 [wc-3623]: ../../wechaty/assignments/wechaty/wechaty/issue-3623.md
 [wc-3625]: ../../wechaty/assignments/wechaty/wechaty/discussion-3625.md
 [wc-3628]: ../../wechaty/assignments/wechaty/wechaty/pr-3628.md
@@ -139,7 +139,7 @@ Read delivery, final job status, and token revocation separately ([Claude `81818
 [wc-3636]: https://github.com/wechaty/wechaty/pull/3636#pullrequestreview-6500721519
 [wc-3638]: ../../wechaty/assignments/wechaty/wechaty/pr-3638.md
 [wc-catch-up]: ../../wechaty/kvdb/request-catch-up.md#did-the-same-reviewer-cover-the-code-on-this-commit
-[wc-rerun]: ../../wechaty/README.md#rerun-permissions-and-manual-dispatch
+[wc-rerun]: ../../wechaty/wiki/admission.md#rerun-permissions-and-manual-dispatch
 [zx-readme]: ../../zixia/README.md
 [zx-dup-review]: ../../zixia/README.md#when-was-a-duplicate-review-unnecessary
 [zx-readme-stack]: ../../zixia/README.md#did-sign-off-survive-a-retarget-or-push

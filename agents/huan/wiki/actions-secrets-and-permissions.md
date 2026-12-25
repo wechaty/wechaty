@@ -81,7 +81,7 @@ Extracted losslessly from [`silicon-runtime.md`](../silicon-runtime.md#execution
 [zx-3657]: ../../zixia/assignments/wechaty/wechaty/pr-3657.md
 [wc-3656]: ../../wechaty/assignments/wechaty/wechaty/pr-3656.md
 [wc-3657]: ../../wechaty/assignments/wechaty/wechaty/pr-3657.md
-[wc-reusable]: ../../wechaty/README.md#reusable-workflow-verification
+[wc-reusable]: ../../wechaty/wiki/reusable-workflows.md#reusable-workflow-verification
 [dreaming-runtime-renames]: dreaming-runtime.md#registry-driven-dream-matrix-shared-launcher--workflow-renames
 [zx]: ../../zixia/README.md
 [zx-home]: ../../zixia/README.md

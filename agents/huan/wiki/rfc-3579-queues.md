@@ -137,10 +137,10 @@ Superseded `rev. 2 → rev. 7.1` history, the `#3590` invariants, and the archiv
 [wc-3579]: ../../wechaty/assignments/wechaty/wechaty/issue-3579.md
 [wc-3606]: ../../wechaty/assignments/wechaty/wechaty/pr-3606.md
 [sf-3606]: ../../shipfail/assignments/wechaty/wechaty/pull-3606.md
-[wc-deleted]: ../../wechaty/README.md#did-claude-post-a-threaded-discussion-reply
+[wc-deleted]: ../../wechaty/wiki/claude-discussions.md#did-claude-post-a-threaded-discussion-reply
 [wc-missing-node]: ../../wechaty/kvdb/request-catch-up.md#does-a-missing-discussion-comment-resolve-to-null
 [wc-reopen]: ../../wechaty/kvdb/request-catch-up.md#can-a-later-turn-recover-a-request-after-reopening
-[wc-rerun]: ../../wechaty/README.md#rerun-permissions-and-manual-dispatch
+[wc-rerun]: ../../wechaty/wiki/admission.md#rerun-permissions-and-manual-dispatch
 [superseded-3606]: rfc-3579-superseded-history.md#superseded-rev-8788-closure-trail-and-pr-3606-rounds-15
 [superseded-ledger]: rfc-3579-superseded-history.md#archived-rev-8892-reviewer-id--verdict-ledger
 [wc-catchup]: ../../wechaty/kvdb/request-catch-up.md
