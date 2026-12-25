@@ -73,10 +73,10 @@ test('prepare, reuse, dirty and unpublished checks, then published verification'
 
     // Exercise the checked-in instructions as data on the disposable remote.
     // Copying bytes into the fixture would hide an executable or symlink mode.
-    const root = new URL('../../', import.meta.url)
-    const entry = execFileSync('git', ['ls-tree', 'HEAD', '--', 'AGENTS.md'], { cwd: root, encoding: 'utf8' })
+    const checkout = new URL('../../', import.meta.url)
+    const entry = execFileSync('git', ['ls-tree', 'HEAD', '--', 'AGENTS.md'], { cwd: checkout, encoding: 'utf8' })
     assert.match(entry, /^100644 blob /)
-    writeFileSync(source, readFileSync(new URL('AGENTS.md', root)))
+    writeFileSync(source, readFileSync(new URL('AGENTS.md', checkout)))
     publish()
     prepare(env)
     assert.match(readFileSync(latest(), 'utf8'), /^### Dreaming$/m)
