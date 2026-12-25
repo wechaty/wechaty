@@ -63,6 +63,34 @@ else
     printf 'Task/focus: %s' "$TASK"
   fi
   printf '\nAdditional trusted policy: %s\n' "$EXTRA_PROMPT"
+  # Include the agent's optional self-evolving working perspective from AgentFS.
+  # Reuse dream mode's canonical-path check so symlinks cannot pull unrelated
+  # host files (such as /proc/self/environ) into the prompt before a model runs.
+  if [[ -n ${AGENTFS_PATH:-} && -n ${AGENT_SLUG:-} && -d $AGENTFS_PATH ]]; then
+    persona_file="$(realpath "$AGENTFS_PATH")/agents/$AGENT_SLUG/persona.md"
+    if test -f "$persona_file" && test "$(realpath "$persona_file")" = "$persona_file"; then
+      persona_bytes=$(wc -c < "$persona_file")
+      printf '\n## Working Perspective (AgentFS — non-authoritative)\n\n'
+      if (( persona_bytes <= 4096 )); then
+        cat "$persona_file"
+        printf '\n'
+      else
+        # In UTF-8, 0x0A (\n) never appears inside a multi-byte sequence, so
+        # cutting at the last newline within 4096 bytes never splits characters.
+        persona_prefix="$(mktemp "$private_dir/persona.XXXXXX")"
+        head -c 4096 "$persona_file" > "$persona_prefix"
+        if (( $(wc -l < "$persona_prefix") > 0 )); then
+          if (( $(LC_ALL=C tail -c 1 "$persona_prefix" | wc -l) == 1 )); then
+            cat "$persona_prefix"
+          else
+            sed '$d' "$persona_prefix"
+          fi
+        fi
+        printf '\n*(persona.md truncated at last newline ≤ 4096 bytes)*\n'
+        rm -f "$persona_prefix"
+      fi
+    fi
+  fi
   printf '\nExecution: %s/%s/actions/runs/%s/attempts/%s\n' \
     "${GITHUB_SERVER_URL:-https://github.com}" "$GITHUB_REPOSITORY" "${GITHUB_RUN_ID:-}" "${GITHUB_RUN_ATTEMPT:-}"
   if [[ ${ENGINE:-} == claude ]]; then
