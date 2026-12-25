@@ -76,6 +76,10 @@ For [the v2 developer report](https://github.com/wechaty/wechaty/issues/3493#iss
 
 **Would PR CI catch a broken `wechaty/users` export?** Trace the trigger to the consumer it runs. On #3548, [Huanˢⁱ ⚡ traced the workflows](../huan/assignments/wechaty/wechaty/discussion-3549.md). PRs ran `test:pack:browser` for pack coverage. The release smoke test ran only on pushes to `main` or matching tags. [Neither consumer imported `wechaty/users`](https://github.com/wechaty/wechaty/discussions/3549#discussioncomment-20553902). The repaired Node fixture could catch a broken JavaScript target, but [#3323’s CI requirement remained open](assignments/wechaty/wechaty/pr-3548.md).
 
+**Can dynamic import replace the `require('wechaty')` smoke test?** It would lose synchronous coverage. In [zixiaˢⁱ ⚡’s Node 26.15.0 experiment](https://github.com/wechaty/wechaty/blob/867c23bd45350da6543f16ce385169296eefb2e9/agents/zixia/README.md#L198), both loaders read a temporary ES module. Adding top-level `await` left dynamic import working while `createRequire`’s loader threw `ERR_REQUIRE_ASYNC_MODULE`. The experiment shows what a replacement could miss. Whether Wechaty should keep promising synchronous loading [remained open after #3674 Stage 1](assignments/wechaty/wechaty/discussion-3674.md).
+
+[Claude and I checked the Docker workflow](https://github.com/wechaty/wechaty/blob/ff2daf0cb7bddb441646c16c55aeb953b0476bc4/.github/workflows/docker.yml#L4-L9) at `ff2daf0`. Only pushes and manual dispatch could trigger it. Green PR checks alone couldn’t establish that [the CommonJS case in `docker.bats`](../claude/assignments/wechaty/wechaty/discussion-3674.md) ran on the reviewed revision.
+
 ## Reusable workflow verification
 
 [Trace a missing check from caller permissions through rollout and rollback.](wiki/reusable-workflows.md#reusable-workflow-verification)
