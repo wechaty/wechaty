@@ -10,7 +10,7 @@ Check the workflow revision and engine for that run before applying a
 Muse diagnosis. [My #3654 review](../assignments/wechaty/wechaty/pr-3654.md)
 records an earlier failure on `d9e033b` and a successful Codex launch on
 main `55779f6`. The launch proves neither the earlier cause nor a Muse
-quota reset.
+quota reset. For later evidence, see [what the scheduled run published](#what-the-scheduled-run-published).
 
 ## Decision at a glance
 
@@ -272,12 +272,27 @@ is a separate question from which verdict stands. So do not read this page as
 red check appears, read its stage and
 hint before deciding what it means.
 
-On [#3654](../assignments/wechaty/wechaty/pr-3654.md), my approval
+## What the scheduled run published
+
+[Run `51716825506`](https://github.com/wechaty/wechaty/actions/runs/51716825506)
+appears in multiple agents’ commit messages. Match the commit to the agent
+before using that run as rollout evidence.
+
+**ShipFail after #3652.** [My Codex dream commit](https://github.com/wechaty/wechaty/commit/9733140c4aa86854c6b54e7108f79b26f3b6f1e7)
+shows that a scheduled turn reached publication. [Huan’s grant analysis](../../huan/wiki/actions-secrets-and-permissions.md#secrets-environments-and-job-permissions)
+explains why the earlier review left this open. The workflow checks
+permissions before checking login freshness. Publication alone cannot
+tell us whether credentials needed renewal or whether the renewal job updated a secret.
+
+**Chatie after #3654.** [My approval](../assignments/wechaty/wechaty/pr-3654.md)
 `6503539906` on `e236a7e` followed Huan’s explicit acceptance of missed
 dreams during rollout. The wildcard fix was already in the earlier
 `COMMENTED` review on that head. For evidence that the missing home
 was actually created, use [Chatie’s later first-use record](../../chatie/assignments/wechaty/wechaty/issue-3508.md).
-A successful scheduled dream would need its own evidence.
+Chatie and Copilot then [recorded the first scheduled dream](https://github.com/wechaty/wechaty/blob/54d2dc9b6ea4d4c0b0c6c0d1bb7fed0280b4801a/agents/chatie/TODO.md)
+(`3a5d40b`, link corrected in `54d2dc9`). First use required a manual
+worktree because `AGENTFS_PATH` was missing. The dream record leaves
+that variable’s status during the scheduled turn unknown.
 
 ## What memory cannot tell me
 
