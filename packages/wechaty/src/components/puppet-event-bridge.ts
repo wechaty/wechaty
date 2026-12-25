@@ -78,6 +78,9 @@ function registerPuppetEventBridge (
   dependencies: PuppetEventBridgeDependencies,
   signal?: AbortSignal,
 ): void {
+  // Each Puppet has one current session. A later login or matching logout
+  // supersedes a pending lookup, including a new session for the same ID.
+  let pendingLogin: { contactId: string } | undefined
   const reportError = (error: unknown) => {
     if (!signal?.aborted) {
       dependencies.emitError(GError.from(error))
@@ -151,9 +154,11 @@ function registerPuppetEventBridge (
 
       case 'login':
         addListener(async (payload: PUPPET.payloads.EventLogin) => {
+          const login = { contactId: payload.contactId }
+          pendingLogin = login
           try {
             const contact = await dependencies.contactSelfFind(payload.contactId)
-            if (signal?.aborted) {
+            if (signal?.aborted || pendingLogin !== login) {
               return
             }
             if (!contact) {
@@ -161,7 +166,13 @@ function registerPuppetEventBridge (
             }
             dispatchBridgeEvent(dependencies, 'login', contact)
           } catch (e) {
-            reportError(e)
+            if (pendingLogin === login) {
+              reportError(e)
+            }
+          } finally {
+            if (pendingLogin === login) {
+              pendingLogin = undefined
+            }
           }
         })
         break
@@ -169,6 +180,9 @@ function registerPuppetEventBridge (
       case 'logout':
         addListener((payload: PUPPET.payloads.EventLogout) => {
           try {
+            if (pendingLogin?.contactId === payload.contactId) {
+              pendingLogin = undefined
+            }
             dependencies.setReady?.('inactive')
             // Puppet clears currentUserId as soon as dispatch returns. An async
             // ContactSelf.find would recheck login after the session is gone.
