@@ -120,9 +120,15 @@ test('a caller-owned Puppet releases the bot bridge on disposal and rebinds once
 
   {
     await using bot = new Wechaty({ puppet })
+    const replies: unknown[] = []
+    let logouts = 0
+    bot.addEventListener('dong', event => { replies.push(event.detail) })
+    bot.addEventListener('puppet', () => bot.ding('first'))
+    bot.addEventListener('logout', () => { logouts++ })
     bot.addEventListener('message', event => { delivered.push(event.detail.text()) })
     bot.addEventListener('heartbeat', event => { forwarded.push(event.detail) })
     await withWatchdog(bot.start(), 'start')
+    assert.deepEqual(replies, ['first'], 'listen before the puppet callback')
     const user = puppet.mocker.createContact({ name: 'BotUser' })
     await puppet.mocker.login(user)
     const first = bot.next('message')
@@ -135,6 +141,7 @@ test('a caller-owned Puppet releases the bot bridge on disposal and rebinds once
     await assert.rejects(withWatchdog(pending, 'abort'), /cancel pending read/)
 
     await withWatchdog(bot.restart(), 'restart')
+    assert.equal(logouts, 1, 'forward the shutdown logout before restarting')
     puppet.emit('heartbeat', { data: 'running' })
     assert.equal(puppet.listenerCount('message'), messagesBefore + 1)
   }

@@ -216,10 +216,7 @@ export class Wechaty extends WechatyEventTarget implements Lifecycle, AsyncDispo
   async #lifecycleStart (scope: LifecycleScope): Promise<void> {
     log.verbose('Wechaty', 'lifecycle onStart()')
 
-    await this.#init()
-    // A supplied puppet can outlive this bot. Listen only for this generation,
-    // before plugins or the provider can emit synchronous startup events.
-    this.#puppetManager.bindEvents(scope.signal)
+    await this.#init(scope)
 
     // Arm Io event capture and scoped plugins before either child starts.
     this.#pluginManager.installScoped(scope)
@@ -333,7 +330,7 @@ export class Wechaty extends WechatyEventTarget implements Lifecycle, AsyncDispo
    * tolerating `'already loaded'` across restarts/retries) and delegates puppet
    * initialization to `this.#puppetManager.init()`.
    */
-  async #init (): Promise<void> {
+  async #init (scope: LifecycleScope): Promise<void> {
     log.verbose('Wechaty', '#init()')
     if (!this.#memory) {
       const isBrowser = typeof (globalThis as any).process?.cwd !== 'function'
@@ -354,7 +351,7 @@ export class Wechaty extends WechatyEventTarget implements Lifecycle, AsyncDispo
       }
       log.silly('Wechaty', '#init() memory.load() had already loaded')
     }
-    await this.#puppetManager.init()
+    await this.#puppetManager.init(scope)
   }
 
   /**

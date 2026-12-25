@@ -70,13 +70,15 @@ function dispatchBridgeEvent<E extends keyof WechatyEventDetailMap> (
  * @param puppet - Provider whose events are translated.
  * @param dependencies - Entity lookups, bot emission, readiness, and error callbacks.
  * @param signal - Lifetime of this bridge. Standalone callers may use the puppet lifetime.
+ * @returns A drain for logout events already received during shutdown.
  * @throws If listener registration fails or the dictionary contains an unknown event.
  */
 function registerPuppetEventBridge (
   puppet: PUPPET.Puppet,
   dependencies: PuppetEventBridgeDependencies,
   signal?: AbortSignal,
-): void {
+): () => Promise<void> {
+  const pendingLogout = new Set<Promise<void>>()
   const reportError = (error: unknown) => {
     if (!signal?.aborted) {
       dependencies.emitError(GError.from(error))
@@ -93,7 +95,11 @@ function registerPuppetEventBridge (
     const addListener = (handler: (payload: any) => void | Promise<void>) => {
       puppet.addEventListener(eventName, ((event: Event) => {
         const payload = (event as any).detail !== undefined ? (event as any).detail : event
-        void handler(payload)
+        const result = handler(payload)
+        if (eventName === 'logout' && result) {
+          pendingLogout.add(result)
+          void result.finally(() => pendingLogout.delete(result))
+        }
       }) as EventListener, { signal })
     }
 
@@ -170,9 +176,7 @@ function registerPuppetEventBridge (
           try {
             dependencies.setReady?.('inactive')
             const contact = await dependencies.contactSelfFind(payload.contactId)
-            if (signal?.aborted) {
-              return
-            }
+            // Shutdown awaits logout hydration even after detaching the listeners.
             if (contact) {
               dispatchBridgeEvent(dependencies, 'logout', { contact, data: payload.data, reason: payload.data })
             } else {
@@ -419,6 +423,9 @@ function registerPuppetEventBridge (
   }
 
   log.verbose('PuppetEventBridge', 'registerPuppetEventBridge() ... done')
+  return async () => {
+    await Promise.all(pendingLogout)
+  }
 }
 
 export type {

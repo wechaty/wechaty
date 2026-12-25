@@ -28,6 +28,7 @@
  * Owned by `Wechaty`. Internal to `packages/wechaty/src/components/`.
  */
 import { Code, GError } from 'gerror'
+import type { LifecycleScope } from 'scopelet'
 import * as PUPPET from 'wechaty-puppet'
 import { log, WechatyEvent } from 'wechaty-puppet'
 
@@ -78,13 +79,8 @@ export class PuppetManager {
     return this.#initialized
   }
 
-  async init (): Promise<void> {
+  async init (scope: LifecycleScope): Promise<void> {
     log.verbose('PuppetManager', 'init()')
-    if (this.#initialized) {
-      log.verbose('PuppetManager', 'init() skipped: already initialized.')
-      return
-    }
-
     if (!this.#puppet) {
       const puppet = this.#options.puppet || config.systemPuppetName()
       if (!puppet) {
@@ -100,6 +96,19 @@ export class PuppetManager {
       })
       log.verbose('PuppetManager', 'init() instantiating puppet instance ... done')
       this.#puppet = puppetInstance
+    }
+
+    // Install before exposing the Puppet to synchronous startup callbacks.
+    // LIFO cleanup runs after the child stops and emits its final logout.
+    const controller = new AbortController()
+    let drainLogout: (() => Promise<void>) | undefined
+    scope.defer(async () => {
+      controller.abort()
+      await drainLogout?.()
+    })
+    drainLogout = this.#bindEvents(controller.signal)
+    if (this.#initialized) {
+      return
     }
 
     if (!this.#memoryBound) {
@@ -132,8 +141,8 @@ export class PuppetManager {
     await this.#puppet.stop()
   }
 
-  bindEvents (signal: AbortSignal): void {
-    registerPuppetEventBridge(this.puppet, {
+  #bindEvents (signal: AbortSignal): () => Promise<void> {
+    return registerPuppetEventBridge(this.puppet, {
       contactFind: id => this.#wechaty.Contact.find({ id }),
       contactReady: async id => {
         const contact = await this.#wechaty.Contact.find({ id }) as unknown as undefined | ContactImpl
