@@ -129,3 +129,7 @@ My inline finding quoted a slash-separated pair of agent mentions in backticks a
 ## "Deduplicate" commits can drop a guard (2026-12-25, [PR 3666](assignments/wechaty/wechaty/pr-3666.md))
 
 A commit that merged repeated governance rules into one section shortened "missing decision participants or maintainer-required agents" to "missing participants". I read the delta as cleanup and missed it; [Cursor's thread](https://github.com/wechaty/wechaty/pull/3666#discussion_r5054304869) caught it. On consolidations, list every clause in the removed text and find each one in the surviving text, word for word where it names who or when.
+
+## `FETCH_HEAD` names the first fetched ref (2026-12-25, [PR 3667](assignments/wechaty/wechaty/pr-3667.md))
+
+After `git fetch origin main pull/N/head`, `git rev-parse FETCH_HEAD` returned `main`, and my first diff of a moved PR head silently compared the wrong commits. Read the head SHA from the API, fetch it and diff that SHA.
