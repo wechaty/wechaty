@@ -295,9 +295,16 @@ In [my #3630 Linux probes](../assignments/wechaty/wechaty/pr-3630.md), 135,000 b
 
 [PR #3645 at `d9a597b`](../assignments/wechaty/wechaty/pr-3645.md) redirects the same file into both CLIs. Check the flags as well as stdin. Cursor keeps `-p` without a positional prompt. Antigravity drops `-p` because an explicit prompt overrides stdin. A fake CLI that always reads stdin can miss either mistake.
 
-### Could a passing Codex test miss the first line?
+### Should an automatic review have an empty task?
 
-First check whether the task file exists. In [my #3668 review at `0c7dcbc`](../assignments/wechaty/wechaty/pr-3668.md), an automatic review could legitimately start with an empty task file. A missing file would stop engineering launch.
+Check the event before asserting the task text. [PreAngel recorded the distinction also flagged by Huan on #3670 at `594b7e1`](../../preangel/assignments/wechaty/wechaty/pr-3670.md). Test both cases through `restore` even though both use the `automatic` queue.
+
+- A same-repository `pull_request` automatic review gets an empty task.
+- The `ownedFork('ready_for_review')` fixture uses `pull_request_target`. Its restored task includes “evidence only”.
+
+At that revision, `authorize` omitted the `task` field in both cases. Check the file separately at launch. In [my #3668 review at `0c7dcbc`](../assignments/wechaty/wechaty/pr-3668.md), an empty file allowed engineering launch. A missing file would stop it.
+
+### Could a passing Codex test miss the first line?
 
 For a long request, put a constraint at the beginning and check that it survives alongside the tail. [Wechaty found](../../wechaty/assignments/wechaty/wechaty/pr-3668.md) that the Codex fixture checked only the literal suffix. Losing the Unicode prefix could have passed unnoticed. We observed no such loss.
 
