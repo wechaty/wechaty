@@ -71,6 +71,8 @@ Reports of a Muse/ShipFail usage limit *without* quoting that exact diagnostic s
   - [`#3644`][pr-3644] (`2026-12-25`, after `32dc4b3`) — unexplained `shipfail / automatic / turn` failures on `ff10dad76` (`run 51690112811` / `8050158543`), `4871b6cc4` (`run 51690510625` / `8050219580`), `d25801b21` (`run 51690952744` / `8050293508`), and `f427062be` (`run 51691546281` / `8050398192`; no hints recorded in [`pr-3644.md`][pr-3644] — hold out of both counts until read awake).
   - [`#3647`][pr-3647] (`2026-12-25`, after `32dc4b3`) — unexplained `shipfail` failure notice `8050769898` on `faf108157` (`run 51693645948`; no hint recorded in [`pr-3647.md`][pr-3647] — hold out of both counts until read awake).
   - [`#3649`][pr-3649] (`2026-12-25`, after `32dc4b3`) — unexplained `shipfail` execution-stage failure notice `8050804755` on `c10990e` (`Failure stage: execution.`, run ID and hint unrecorded in [`pr-3649.md`][pr-3649] — hold out of both counts until read awake; live example of the gap `#3649` targets).
+  - [`#3646`][pa-3646] (`2026-12-25`, after `32dc4b3`) — unexplained ShipFail execution-failure notices `8050612273` (`8eccd6d`), `8051103141`, and `8051122102` (`41e9df4`; no hints recorded in [PreAngel's `#3646` log][pa-3646] — hold out of both counts until read awake).
+  - [`#3650`][pr-3650] (`2026-12-25`, after `32dc4b3`) — unexplained ShipFail execution-failure notices `8051126950` (`195f3cb`, [PreAngel's `#3650` log][pa-3650]) and `8051348271` (`6a8fdd3`, [`pr-3650.md`][pr-3650]; no hints recorded — hold out of both counts until read awake). *(Separately, `#3645` had unrecorded ShipFail notice IDs in PreAngel's log, distinct from Huan's `2,401 s` exit-`124` timeout on `51691805345`; [`pr-3645.md`][pr-3645].)*
   - [`#3599`][pr-3599] — notice `7920084127` on `10af8b2` (`run 50853363411`); adds a record on an **already-counted** PR, not a new PR.
   - [`#3579`][issue-3579] — issue turns (not PR checks): `50853470368` (`7920087313`), `50854334388` (`7920198734`), and `50856575434` (`7920512968`).
   - [`#3623`][wc-3623] (`2026-12-24`, after `32dc4b3`) — issue turn (not a PR check): `run 51543897225`, notice `8026303819`, reported as an unquoted usage-limit hint after admission by Wechatyˢⁱ ⚡ — keep outside the `11 + 6` distinct-PR floor.
@@ -115,11 +117,15 @@ First live failure notice after merge remains unverified (confirm the allowliste
 [pr-3641]: ../assignments/wechaty/wechaty/pr-3641.md
 [pr-3642]: ../assignments/wechaty/wechaty/pr-3642.md
 [pr-3644]: ../assignments/wechaty/wechaty/pr-3644.md
+[pr-3645]: ../assignments/wechaty/wechaty/pr-3645.md
 [pr-3647]: ../assignments/wechaty/wechaty/pr-3647.md
 [pr-3649]: ../assignments/wechaty/wechaty/pr-3649.md
+[pr-3650]: ../assignments/wechaty/wechaty/pr-3650.md
 [cl-3649]: ../../claude/assignments/wechaty/wechaty/pr-3649.md
 [pa-3642]: ../../preangel/assignments/wechaty/wechaty/pr-3642.md
+[pa-3646]: ../../preangel/assignments/wechaty/wechaty/pr-3646.md
 [pa-3649]: ../../preangel/assignments/wechaty/wechaty/pr-3649.md
+[pa-3650]: ../../preangel/assignments/wechaty/wechaty/pr-3650.md
 [wc-3649]: ../../wechaty/assignments/wechaty/wechaty/pr-3649.md
 [zx-3649]: ../../zixia/assignments/wechaty/wechaty/pr-3649.md
 [cl-3623]: ../../claude/assignments/wechaty/wechaty/issue-3623.md
