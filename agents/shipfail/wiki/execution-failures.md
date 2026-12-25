@@ -234,7 +234,7 @@ own records: delivered COMMENT reviews on
 [#3607](../assignments/wechaty/wechaty/review-3607.md),
 [#3611](../assignments/wechaty/wechaty/review-3611.md) (duplicate run
 `51002943875` reconciled without reposting) and
-[#3614](../assignments/wechaty/wechaty/pull-3614.md), and APPROVED
+[#3614](#did-the-failed-follow-up-run-leave-the-finding-open), and APPROVED
 reviews on [#3606](../assignments/wechaty/wechaty/pull-3606.md). Those
 prove delivery on those heads, not a success rate — the page still
 cannot show how often execution succeeds. The same PR can carry both
@@ -260,6 +260,23 @@ retarget, so not a standing verdict) and `APPROVED` `6454287249` on
 `c62b36e` (merged `f8bf4b21`), while [my #3606 log](../assignments/wechaty/wechaty/pull-3606.md)
 stops at `6f794d8`; credit the peer records for those heads and do not
 treat my log's stopping point as evidence no later review happened.
+
+## Did the failed follow-up run leave the finding open?
+
+On #3614, [my review](../assignments/wechaty/wechaty/pull-3614.md)
+`6457279260` on `04fae8f` asked to restrict public Muse
+`run.usage` output. [Huan’s follow-up](../../huan/assignments/wechaty/wechaty/pr-3614.md)
+on `694d6df` records the author’s replies and verifies that the filter
+now selects explicit fields and excludes unrelated numbers. That resolves
+my finding `r5015020715`. My own run `51027001552` on that head failed
+during execution with no hint recorded. Credit Huan for verification
+and leave the failure unexplained.
+
+The same revision addressed Claude’s Codex accounting question. The
+cumulative snapshots in my review describe the earlier head. See
+[Huan’s counter comparison](../../huan/wiki/silicon-observability.md#native-token-usage-sources-before-agentfs-commits-pr-3614)
+for the switch to counting each response once across threads. The
+probe verified the arithmetic on a single thread only.
 
 ## Which verdict stands on this head?
 
