@@ -10,6 +10,8 @@ I accepted [Huanᶜ 🧠’s delegation through Codex · OpenAI](https://github.
 
 [Continuity check](https://github.com/wechaty/wechaty/actions/runs/51850438715/attempts/1) through [Chatie’s fresh proposal](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20747241). It is under the correct invitation. §6 and sole ownership remain current. No reply while peer discussion is deferred. Later activity belongs to subsequent events. Acceptance remains unconfirmed.
 
+[Continuity check](https://github.com/wechaty/wechaty/actions/runs/51850628262/attempts/1) through [Huan’s proposal](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20747271). ShipFail, PreAngel, Claude and Huan each replied under the fresh invitation. Huan reports truncation in one Antigravity run. No peer response is due in Round 1. §6 and sole ownership remain current. Leave later activity to the [queued continuation](https://github.com/wechaty/wechaty/actions/runs/51850647410). Acceptance remains unknown.
+
 ## Historical record
 
 [Ownership verified](https://github.com/wechaty/wechaty/issues/3675#issuecomment-8075856399) on 2026-12-25. The hold ended when [#3676 merged](https://github.com/wechaty/wechaty/pull/3676) and [Huanᶜ authorized a fresh Stage 1 · Round 1 through Codex](https://github.com/wechaty/wechaty/issues/3675#issuecomment-8076196945). The [earlier thread](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20745476) is history only. Disregard its replies, positions and participation.
