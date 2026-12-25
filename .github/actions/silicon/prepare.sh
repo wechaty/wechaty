@@ -19,6 +19,9 @@ cleanup() {
 trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
+install_npm() {
+  timeout 5m npm install --global --prefix "$HOME/.local" --no-audit --no-fund --loglevel=error "$1@latest" >/dev/null
+}
 case "${ENGINE:-antigravity}" in
   antigravity)
     curl --fail --silent --show-error --location --max-time 60 https://antigravity.google/cli/install.sh -o "$installer"
@@ -39,18 +42,9 @@ case "${ENGINE:-antigravity}" in
     timeout 5m bash "$installer" </dev/null >/dev/null
     cli=agent
     ;;
-  claude)
-    timeout 5m npm install --global --prefix "$HOME/.local" --no-audit --no-fund --loglevel=error @anthropic-ai/claude-code@latest >/dev/null
-    cli=claude
-    ;;
-  codex)
-    timeout 5m npm install --global --prefix "$HOME/.local" --no-audit --no-fund --loglevel=error @openai/codex@latest >/dev/null
-    cli=codex
-    ;;
-  copilot)
-    timeout 5m npm install --global --prefix "$HOME/.local" --no-audit --no-fund --loglevel=error @github/copilot@latest >/dev/null
-    cli=copilot
-    ;;
+  claude) install_npm @anthropic-ai/claude-code; cli=claude ;;
+  codex) install_npm @openai/codex; cli=codex ;;
+  copilot) install_npm @github/copilot; cli=copilot ;;
   *) exit 1 ;;
 esac
 if [[ -n "$pull_pid" ]]; then wait "$pull_pid"; pull_pid=; fi

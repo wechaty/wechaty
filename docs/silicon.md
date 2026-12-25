@@ -50,8 +50,8 @@ For Copilot coding work, assign the issue.
 
 Each Wechaty-managed App uses its installation grants for engineering work,
 including any installed workflow or credential-management permissions. The
-[Codex pilot](https://github.com/wechaty/wechaty/issues/3448) uses separate
-jobs for subscription renewal and cleanup. See [setup and recovery](../.github/actions/silicon/README.md#codex-subscription).
+[Codex pilot](https://github.com/wechaty/wechaty/issues/3448) serializes subscription renewal in a dedicated
+job. Concurrent turns receive only access and expiry through `CODEX_ACCESS`. See [setup and recovery](../.github/actions/silicon/README.md#codex-subscription).
 
 ## Persistent ownership
 

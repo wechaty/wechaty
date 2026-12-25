@@ -167,7 +167,7 @@ echo "private transcript" >&2
         MUSE_AUTH_JSON: '{"providers":{"meta":{"api_base_url":"https://api.meta.ai/"}}}',
         ANTIGRAVITY_AUTH_JSON: '{"token":{"refresh_token":"fake"},"auth_method":"fixture"}',
         CODEX_PACKAGE_DIR: join(root, 'packages'),
-        CODEX_ACCESS_JSON: JSON.stringify({ run: '42', attempt: '1', expires: Date.now() + 3600000, access: 'fixture-bearer' }),
+        CODEX_ACCESS_JSON: JSON.stringify({ expires: Date.now() + 3600000, access: 'fixture-bearer' }),
       })
       assert.ifError(session.error)
       assert.doesNotMatch(session.stdout + session.stderr, /fixture-bearer|fixture-memory|private transcript/)

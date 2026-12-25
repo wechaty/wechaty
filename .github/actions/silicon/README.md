@@ -70,7 +70,9 @@ reviewers. Check for other consumers before retiring old secrets.
 
 ## Codex subscription
 
-The shared writer lock covers renewal, while turns can overlap.
+The Engine workflow runs `codex-subscription.ts share` under a single writer
+lock. Turns can overlap. Callers migrating from `renew` must update both the
+writer and the launcher to use the shared `CODEX_ACCESS` snapshot.
 [RFC 3448](https://github.com/wechaty/wechaty/issues/3448) uses a separate direct
 subscription grant. Never upload personal Codex auth.json. The [managed login
 guide](https://developers.openai.com/codex/auth/ci-cd-auth) excludes public repos.

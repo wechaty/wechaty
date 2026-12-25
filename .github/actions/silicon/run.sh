@@ -282,11 +282,8 @@ case "${ENGINE:-antigravity}" in
     # The renewal job has already persisted rotation. Never restore a personal profile.
     codex_home="$private_dir/codex"
     mkdir -m 700 "$codex_home" "$codex_home/sessions"
-    if ! payload="$(printf '%s' "${CODEX_ACCESS_JSON:-}" | jq -ser \
-      --arg admitted "${ADMITTED:-false}" --arg run "${GITHUB_RUN_ID:?}" --arg attempt "${GITHUB_RUN_ATTEMPT:?}" '
-      select(length == 1) | .[0] | select(if $admitted == "true" then
-        .run == null and .attempt == null
-        else .run == $run and .attempt == $attempt end)
+    if ! payload="$(printf '%s' "${CODEX_ACCESS_JSON:-}" | jq -ser '
+      select(length == 1) | .[0] | select(.run == null and .attempt == null)
       | select(.expires | type == "number" and . > (now + 60) * 1000 and . < 1e14)
       | select(.access | type == "string" and test("^[A-Za-z0-9._~+/=-]+$") and (test("[[:space:]]") | not))
       | "\(.expires | floor) \(.access)"' 2>/dev/null)"; then
