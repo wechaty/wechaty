@@ -68,7 +68,7 @@ else
   # host files (such as /proc/self/environ) into the prompt before a model runs.
   if [[ -n ${AGENTFS_PATH:-} && -n ${AGENT_SLUG:-} && -d $AGENTFS_PATH ]]; then
     persona_file="$(realpath "$AGENTFS_PATH")/agents/$AGENT_SLUG/PERSONA.md"
-    if test -f "$persona_file" && test "$(realpath "$persona_file")" = "$persona_file"; then
+    if test -f "$persona_file" && test -s "$persona_file" && test -r "$persona_file" && test "$(realpath "$persona_file")" = "$persona_file"; then
       persona_bytes=$(wc -c < "$persona_file")
       printf '\n## Working Perspective (AgentFS — non-authoritative)\n\n'
       if (( persona_bytes <= 4096 )); then
@@ -89,6 +89,9 @@ else
         printf '\n*(PERSONA.md truncated at last newline ≤ 4096 bytes)*\n'
         rm -f "$persona_prefix"
       fi
+      # Explicitly close the non-authoritative section so trusted launcher lines
+      # (Execution, token counters, privacy warning, Codex budget) sit outside it.
+      printf '\n## Execution & Trusted Guidance\n'
     fi
   fi
   printf '\nExecution: %s/%s/actions/runs/%s/attempts/%s\n' \

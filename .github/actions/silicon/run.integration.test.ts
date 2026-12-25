@@ -122,14 +122,17 @@ test('launcher includes valid AgentFS PERSONA.md, truncates at last newline <= 4
     const home = join(agentfs, 'agents', 'tester')
     if (kind === 'linked-agents') {
       mkdirSync(agentfs, { recursive: true })
+      mkdirSync(join(outside, 'tester'), { recursive: true })
+      writeFileSync(join(outside, 'tester', 'PERSONA.md'), 'OUTSIDE-PERSONA-MARKER\n')
       symlinkSync(outside, join(agentfs, 'agents'))
+      assert.equal(readFileSync(join(home, 'PERSONA.md'), 'utf8'), 'OUTSIDE-PERSONA-MARKER\n')
     } else if (kind === 'linked-home') {
       mkdirSync(join(agentfs, 'agents'), { recursive: true })
       symlinkSync(outside, home)
     } else {
       mkdirSync(home, { recursive: true })
       if (kind === 'ordinary' || kind === 'dream') {
-        writeFileSync(join(home, 'PERSONA.md'), '---\nslug: tester\n---\n\nCheck real caller impact.\n')
+        writeFileSync(join(home, 'PERSONA.md'), '---\nslug: tester\n---\n\nCheck real caller impact.\n\n## Evolution Notes\n- Lesson.\n')
       } else if (kind === 'oversized-utf8') {
         writeFileSync(join(home, 'PERSONA.md'), 'a'.repeat(4090) + '\nxyz⚡tail-dropped\n')
       } else if (kind === 'oversized-exact-nl') {
@@ -178,8 +181,14 @@ test('launcher includes valid AgentFS PERSONA.md, truncates at last newline <= 4
       assert.doesNotMatch(prompt, /OUTSIDE-SECRET-MARKER|OUTSIDE-PERSONA-MARKER|super-secret-env-marker|installation-test-token/)
 
       if (kind === 'ordinary') {
-        assert.match(prompt, /## Working Perspective \(AgentFS — non-authoritative\)\n\n---\nslug: tester\n---\n\nCheck real caller impact\./)
+        assert.match(prompt, /## Working Perspective \(AgentFS — non-authoritative\)\n\n---\nslug: tester\n---\n\nCheck real caller impact\.\n\n## Evolution Notes\n- Lesson\./)
         assert.doesNotMatch(prompt, /truncated at last newline/)
+        const evoIdx = prompt.indexOf('## Evolution Notes')
+        const execHeadingIdx = prompt.indexOf('## Execution & Trusted Guidance')
+        const execIdx = prompt.indexOf('\nExecution: ')
+        const tokenIdx = prompt.indexOf('Private native token counters')
+        const privacyIdx = prompt.indexOf('Keep sensitive information private.')
+        assert.ok(evoIdx > 0 && execHeadingIdx > evoIdx && execIdx > execHeadingIdx && tokenIdx > execHeadingIdx && privacyIdx > execHeadingIdx, 'trusted launcher lines must follow ## Execution & Trusted Guidance after persona headings')
       } else if (kind === 'oversized-utf8') {
         assert.match(prompt, /## Working Perspective \(AgentFS — non-authoritative\)/)
         assert.ok(prompt.includes('a'.repeat(4090) + '\n'))
@@ -195,7 +204,7 @@ test('launcher includes valid AgentFS PERSONA.md, truncates at last newline <= 4
         assert.doesNotMatch(prompt, /cccc/)
         assert.match(prompt, /truncated at last newline ≤ 4096 bytes/)
       } else {
-        assert.doesNotMatch(prompt, /## Working Perspective|Check real caller impact/, `${kind} should omit persona.md`)
+        assert.doesNotMatch(prompt, /## Working Perspective|Check real caller impact/, `${kind} should omit PERSONA.md`)
       }
     } finally { rmSync(root, { recursive: true, force: true }) }
   }
