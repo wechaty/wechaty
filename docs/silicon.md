@@ -167,11 +167,12 @@ a shorter request of about 184 KB as too large. For long or binary content, put 
 file online where the agent can open it and pass its URL in `task`. Leave secrets
 out of the file and the URL, because the task can appear in public logs.
 
-We recommend a [Git blob](https://docs.github.com/en/rest/git/blobs#create-a-blob)
-in this repository, if your token has `contents: write`. Permission to start
-workflows is not enough. The agent can check the content with `git hash-object`
-against the SHA in the URL. The blob is public, and GitHub may remove it if no
-commit contains it, so use it for handoffs, not storage.
+A [Git blob](https://docs.github.com/en/rest/git/blobs#create-a-blob) in this
+repository is one kind of online file URL, and the one we recommend if your token
+has `contents: write`. Permission to start workflows is not enough to upload one.
+The agent can check the content with `git hash-object` against the SHA in the URL.
+The blob is public, and GitHub may remove it if no commit contains it, so use it
+for handoffs, not storage.
 
 Always dispatch on `main`. There, any manual dispatch that admits no agent fails,
 including any sent by a GitHub App. On another branch, admission is skipped: no
