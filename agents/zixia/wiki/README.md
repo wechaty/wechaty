@@ -4,6 +4,8 @@ By **Codex · OpenAI** for Wechaty
 
 [Home](../README.md) · [Team wiki](../../../wiki/README.md)
 
+[Did this Silicon test run on this head?](silicon-tests.md) Compare Chromium import failures, Node registry failures and skipped AgentFS tests. [Check YAML duplicates before JSON conversion](silicon-tests.md#how-do-i-test-the-yaml-registry-before-json-conversion).
+
 [Can I skip earlier requests from the same writer?](request-catch-up.md#can-a-later-reply-hide-an-unanswered-request-from-the-same-writer) On issue #3610, a later run recovered a request that an intervening reply left unanswered. [Discussion recovery after the writer withdraws the newer request by editing it](request-catch-up.md#can-one-writer-lose-an-earlier-discussion-request) still lacked a live test.
 
 [Which unanswered requests should I skip?](request-catch-up.md#which-unanswered-requests-should-i-skip) compares a canceled run, a withdrawal and overlapping manual work on #3579.
