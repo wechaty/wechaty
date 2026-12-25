@@ -52,6 +52,7 @@ for (const failure of ['', 'agent', 'auth', 'quota', 'structured', 'timeout']) {
       const policy = join(root, 'policy.md')
       // Linux caps one argument at 128 KiB, so an oversized prompt must arrive on stdin.
       writeFileSync(policy, 'Keep fixture evidence.\n' + 'x'.repeat(200_000))
+      writeFileSync(join(temp, 'silicon-task'), 'review $(false)')
       const result = spawnSync('bash', [fileURLToPath(new URL('./run.sh', import.meta.url))], {
         timeout: 20000, encoding: 'utf8', env: {
           PATH: `${bin}:/usr/bin:/bin`, USER: 'test', RUNNER_TEMP: temp,
@@ -60,7 +61,7 @@ for (const failure of ['', 'agent', 'auth', 'quota', 'structured', 'timeout']) {
           GH_TOKEN: 'installation-test-token', GITHUB_PERSONAL_ACCESS_TOKEN: 'installation-test-token',
           ANTIGRAVITY_AUTH_JSON: failure === 'auth' ? '{}' : '{"token":{"refresh_token":"subscription-test-secret"},"auth_method":"test"}',
           AGENT_ROLE: 'AI Co-Founder', AGENT_NAME: 'Test agent', AGENT_MENTION: '@test', MODE: 'review', TARGET_URL: 'https://github.com/owner/repo/pull/1',
-          REQUEST_URL: '', TASK: 'review $(false)', EXTRA_PROMPT: '', HEAD_SHA: 'head', BASE_SHA: 'base',
+          REQUEST_URL: '', HEAD_SHA: 'head', BASE_SHA: 'base',
           MCP_IMAGE: 'ghcr.io/github/github-mcp-server:latest', GITHUB_REPOSITORY: 'owner/repo', GITHUB_RUN_ID: '123', GITHUB_RUN_ATTEMPT: '1', GITHUB_OUTPUT: join(root, 'outputs'),
           GITHUB_STEP_SUMMARY: join(root, 'summary'),
         },
@@ -157,6 +158,7 @@ test('launcher includes valid AgentFS PERSONA.md, truncates at last newline <= 4
     try {
       const policy = join(root, 'policy.md')
       writeFileSync(policy, 'AgentFS policy.\n')
+      writeFileSync(join(temp, 'silicon-task'), 'review')
       const result = spawnSync('bash', [fileURLToPath(new URL('./run.sh', import.meta.url))], {
         timeout: 20000, encoding: 'utf8', env: {
           PATH: `${bin}:/usr/bin:/bin`, USER: 'test', RUNNER_TEMP: temp,
@@ -166,7 +168,7 @@ test('launcher includes valid AgentFS PERSONA.md, truncates at last newline <= 4
           ANTIGRAVITY_AUTH_JSON: '{"token":{"refresh_token":"super-secret-env-marker"},"auth_method":"test"}',
           AGENT_ROLE: 'Core Engineer', AGENT_NAME: 'Test agent', AGENT_EMAIL: 'test@example.com', AGENT_MENTION: '@test',
           MODE: kind === 'dream' ? 'dream' : 'review', TARGET_URL: 'https://github.com/owner/repo/pull/1',
-          REQUEST_URL: '', TASK: 'review', EXTRA_PROMPT: '', HEAD_SHA: 'head', BASE_SHA: 'base',
+          REQUEST_URL: '', HEAD_SHA: 'head', BASE_SHA: 'base',
           MCP_IMAGE: 'ghcr.io/github/github-mcp-server:latest', GITHUB_REPOSITORY: 'owner/repo',
           GITHUB_WORKSPACE: root, GITHUB_SERVER_URL: 'https://github.com', GITHUB_RUN_ID: '123', GITHUB_RUN_ATTEMPT: '1',
           GITHUB_OUTPUT: join(root, 'outputs'), GITHUB_STEP_SUMMARY: join(root, 'summary'),

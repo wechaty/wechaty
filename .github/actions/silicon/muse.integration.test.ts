@@ -64,6 +64,7 @@ for (const scenario of ['success', 'invalid', 'wrong-host', 'mcp-error', ...Obje
       for (const [name, body] of Object.entries(commands)) writeFileSync(join(root, name), '#!/bin/bash\n' + body, { mode: 0o700 })
       const policy = join(root, 'policy.md')
       writeFileSync(policy, 'Keep fixture evidence.\n')
+      writeFileSync(join(temp, 'silicon-task'), 'inspect $(false)')
       const result = spawnSync('bash', [join(action, 'run.sh')], {
         timeout: 20000, encoding: 'utf8', env: {
           PATH: root + ':' + process.env.PATH, AGENTFS_POLICY_FILE: policy, ACTION_PATH: action, RUNNER_TEMP: temp, ENGINE: 'muse',
@@ -71,7 +72,7 @@ for (const scenario of ['success', 'invalid', 'wrong-host', 'mcp-error', ...Obje
           MUSE_AUTH_JSON: scenario === 'invalid' ? '{invalid' : JSON.stringify({ providers: { meta: provider } }),
           GITHUB_ENV: 'blocked', GITHUB_REPOSITORY: 'wechaty/wechaty', GITHUB_RUN_ID: '42', GITHUB_STEP_SUMMARY: join(root, 'summary'),
           MCP_IMAGE: 'github-image', AGENT_ROLE: 'Specialist', AGENT_NAME: 'ShipFailˢⁱ ⚡', AGENT_MENTION: '@shipfail', MODE: 'review',
-          TARGET_URL: 'target', REPLY_TO: 'DC_parent', REQUEST_URL: '', TASK: 'inspect $(false)', EXTRA_PROMPT: '', HEAD_SHA: 'head', BASE_SHA: 'base',
+          TARGET_URL: 'target', REPLY_TO: 'DC_parent', REQUEST_URL: '', HEAD_SHA: 'head', BASE_SHA: 'base',
         },
       })
       assert.ifError(result.error)

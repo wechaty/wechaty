@@ -81,6 +81,7 @@ case "$(cat "$root/scenario")" in
       echo '{"type":"result","subtype":"success","is_error":false,"result":"## Review\\n\\n::error::example\\n- Done"}' ;;
 esac
 `, { mode: 0o755 })
+      writeFileSync(join(temp, 'silicon-task'), 'literal $(false)')
       const result = spawnSync('bash', [join(path, 'run.sh')], { timeout: 20000, encoding: 'utf8', env: {
         PATH: bin + ':/usr/bin:/bin', RUNNER_TEMP: temp, ACTION_PATH: path, AGENTFS_POLICY_FILE: policy,
         GITHUB_REPOSITORY: 'owner/repo', GITHUB_RUN_ID: '13', GITHUB_RUN_ATTEMPT: '1',
@@ -89,7 +90,7 @@ esac
         CLAUDE_CODE_OAUTH_TOKEN: scenario === 'missing' ? '' : 'private-subscription',
         UNRELATED_SECRET: 'blocked', ACTIONS_ID_TOKEN_REQUEST_TOKEN: 'blocked', MODE: 'interaction',
         TARGET_URL: 'target', REQUEST_URL: 'request', REPLY_TO: 'DC_parent', HEAD_SHA: 'head', BASE_SHA: 'base',
-        TASK: 'literal $(false)', EXTRA_PROMPT: '', GITHUB_EVENT_NAME: 'workflow_dispatch',
+        GITHUB_EVENT_NAME: 'workflow_dispatch',
       } })
       assert.ifError(result.error)
       assert.equal(result.status, scenario === 'ok' ? 0 : scenario === 'denied' ? 7 : 1, result.stderr)

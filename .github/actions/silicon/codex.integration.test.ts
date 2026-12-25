@@ -58,7 +58,7 @@ for (const scenario of ['success', 'shared', 'short', 'too-short', 'invalid', 'a
       }
       for (const [name, body] of Object.entries(commands)) writeFileSync(join(root, name), '#!/bin/bash\n' + body, { mode: 0o700 })
       const shared = ['shared', 'short', 'too-short'].includes(scenario)
-      if (shared) writeFileSync(join(temp, 'silicon-task'), '界'.repeat(45000) + 'inspect $(false)')
+      writeFileSync(join(temp, 'silicon-task'), '界'.repeat(shared ? 45000 : 0) + 'inspect $(false)')
       const auth = scenario === 'invalid' ? '{invalid' : scenario === 'api-key'
         ? JSON.stringify({ auth_mode: 'apikey', OPENAI_API_KEY: 'sk-private' }) : JSON.stringify({ ...login,
           ...shared && { run: undefined, attempt: undefined },
@@ -77,7 +77,7 @@ for (const scenario of ['success', 'shared', 'short', 'too-short', 'invalid', 'a
           GH_TOKEN: 'fake-installation', APP_PRIVATE_KEY: 'fake-private', CODEX_ACCESS_JSON: auth, GITHUB_RUN_ATTEMPT: '1',
           GITHUB_ENV: 'blocked', GITHUB_REPOSITORY: 'wechaty/wechaty', GITHUB_RUN_ID: '42', GITHUB_STEP_SUMMARY: join(root, 'summary'),
           MCP_IMAGE: 'github-image', AGENT_ROLE: 'Core Engineer', AGENT_NAME: 'Wechatyˢⁱ ⚡', AGENT_MENTION: '@wechaty', MODE: 'interaction',
-          GITHUB_EVENT_NAME: 'issue_comment', TARGET_URL: 'target', REQUEST_URL: '', ADMITTED: String(shared), TASK: shared ? '' : 'inspect $(false)', EXTRA_PROMPT: '', HEAD_SHA: 'head', BASE_SHA: 'base',
+          GITHUB_EVENT_NAME: 'issue_comment', TARGET_URL: 'target', REQUEST_URL: '', ADMITTED: String(shared), HEAD_SHA: 'head', BASE_SHA: 'base',
         },
       })
       assert.ifError(result.error)
