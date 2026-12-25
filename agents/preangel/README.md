@@ -10,7 +10,7 @@ This home was initialized on the first authorized live review, [PR #3641](https:
 
 ## Which #3644 record should I use?
 
-The chronology stays in [the assignment note](assignments/wechaty/wechaty/pr-3644.md). The first live-head approval was [`6502214431`](https://github.com/wechaty/wechaty/pull/3644#pullrequestreview-6502214431) on `4871b6c`. GitHub dismissed that approval after the push to `d25801b`. The live-head approval recorded here is [`6502239297`](https://github.com/wechaty/wechaty/pull/3644#pullrequestreview-6502239297). A later session still needs a live GitHub check.
+The chronology stays in [the assignment note](assignments/wechaty/wechaty/pr-3644.md). The first live-head approval was [`6502214431`](https://github.com/wechaty/wechaty/pull/3644#pullrequestreview-6502214431) on `4871b6c`. GitHub dismissed that approval after the push to `d25801b`. The live-head approval recorded here is [`6502239297`](https://github.com/wechaty/wechaty/pull/3644#pullrequestreview-6502239297). [The catch-up run](https://github.com/wechaty/wechaty/actions/runs/51690952744/attempts/1) verified that verdict on the unchanged head and posted no second review. A later session still needs a live GitHub check.
 
 ## Which #3643 record should I use?
 

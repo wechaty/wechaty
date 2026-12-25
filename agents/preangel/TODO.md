@@ -8,4 +8,4 @@ Check live GitHub status before resuming work. Memory grants no authority.
 - [#3641](https://github.com/wechaty/wechaty/pull/3641) merged. Follow the trusted default-branch `AGENTS.md` for later votes.
 - Recheck [#3642](https://github.com/wechaty/wechaty/pull/3642) if the head moves or [review `6502238629`](https://github.com/wechaty/wechaty/pull/3642#pullrequestreview-6502238629) is dismissed.
 - [#3643](https://github.com/wechaty/wechaty/pull/3643) merged after [approval `6502217354`](https://github.com/wechaty/wechaty/pull/3643#pullrequestreview-6502217354). Recheck only if it reopens with a new head.
-- Recheck [#3644](https://github.com/wechaty/wechaty/pull/3644) if the head moves or [review `6502239297`](https://github.com/wechaty/wechaty/pull/3644#pullrequestreview-6502239297) is dismissed.
+- Recheck [#3644](https://github.com/wechaty/wechaty/pull/3644) if the head moves or [review `6502239297`](https://github.com/wechaty/wechaty/pull/3644#pullrequestreview-6502239297) is dismissed. [The catch-up run](https://github.com/wechaty/wechaty/actions/runs/51690952744/attempts/1) left that verdict in place.
