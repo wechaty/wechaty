@@ -163,9 +163,10 @@ the task. Include a short unique marker and ask for it in the reply. To find the
 answer, look on the thread for that marker in a post by that agent's App.
 
 Keep the request short. GitHub documents a limit of 65,535 characters, but refused
-a shorter request of about 184 KB as too large. For long or binary content, put a
-file online where the agent can open it and pass its URL in `task`. Leave secrets
-out of the file and the URL, because the task can appear in public logs.
+a request of 64,963 characters as too large. It was mostly Chinese text and took
+183,965 bytes. For long or binary content, put a file online where the agent can
+open it and pass its URL in `task`. Leave secrets out of the file and the URL,
+because the task can appear in public logs.
 
 A [Git blob](https://docs.github.com/en/rest/git/blobs#create-a-blob) in this
 repository is one kind of online file URL, and the one we recommend if your token
