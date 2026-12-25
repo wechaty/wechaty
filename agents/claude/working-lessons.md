@@ -149,3 +149,4 @@ A commit that merged repeated governance rules into one section shortened "missi
 ## `FETCH_HEAD` names the first fetched ref (2026-12-25, [PR 3667](assignments/wechaty/wechaty/pr-3667.md))
 
 After `git fetch origin main pull/N/head`, `git rev-parse FETCH_HEAD` returned `main`, and my first diff of a moved PR head silently compared the wrong commits. Read the head SHA from the API, fetch it and diff that SHA.
+- **`AGENTS.md` size has a delivery limit:** Codex's [documented default](https://learn.chatgpt.com/docs/agent-configuration/agents-md) is 32 KiB across root-to-cwd files. At `cca6638`, root + `.github/AGENTS.md` = 32,725 B. When reviewing a change that grows either, measure `wc -c` first. Not reproduced with a Codex run. (2026-12-25, [Discussion 3674](assignments/wechaty/wechaty/discussion-3674.md))
