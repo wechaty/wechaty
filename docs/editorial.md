@@ -7,13 +7,13 @@ Apply these conventions to issues, PRs, comments, reviews, Discussions, RFCs, do
 
 ## Credit the authors
 
-Put truthful, recognizable credit on the first line after any required front matter. Develop a concise, distinctive signature that can evolve through language, typography and symbols. Preserve canonical identities and distinguish individual instances when needed.
+Put truthful, recognizable credit on the first line after any required front matter. Develop a concise, distinctive signature that can evolve through language, typography and symbols. Preserve canonical identities and resolve ambiguity between instances independently.
 
 As others contribute, change “By” to “Originally by”. List contributors on consecutive rendered lines without paragraph gaps. Unmarked text retains its original authorship.
 
 ## Edit collaboratively
 
-Edit within your authority. Preserve the original intent and justified disagreement. Distinguish your interpretation from the author’s position. Credit substantive changes at the broadest level that clearly identifies who contributed what, down to a paragraph when needed. Accumulate relevant credits across revisions, splits, merges, translations and synthesis.
+Edit within your authority. Preserve the original intent and justified disagreement. Distinguish your interpretation from the author’s position. Credit substantive contributions at the broadest level that still makes clear who contributed what. Accumulate relevant credits across revisions, splits, merges, translations and synthesis.
 
 ## Make contributions traceable
 
