@@ -28,6 +28,9 @@ for (const failure of ['', 'agent', 'auth', 'quota', 'structured', 'timeout']) {
         if [ "$1" = mcp ]; then exit 0; fi
         printf '%s\\n' "$@" > "$root/arguments"
         cat > "$root/prompt"
+        # The CLI drops the end of long input, so the note must come first and name a complete copy.
+        full="$(head -n 1 "$root/prompt" | grep -oE '/[^ ]+/prompt[.]md')" || exit 14
+        tail -n +3 "$root/prompt" | cmp - "$full" || exit 15
         mkdir -p "$HOME/.gemini"; printf private > "$HOME/.gemini/private"
         echo '{"event":"step_update","step_update":{"step_type":"agent_response","text_delta":"Starting"}}'
         echo '{"event":"step_update","step_update":{"step_type":"thinking","text_delta":"sensitive-session-output"}}'

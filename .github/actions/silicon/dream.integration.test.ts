@@ -77,7 +77,7 @@ case "${cli}" in
 agy)
   [[ $1 != mcp ]]
   prompt=$(cat)
-  [[ "$prompt" == *"### Dreaming"* && "$prompt" == *"$(dirname "$HOME")/agent.out"* ]]
+  [[ "$prompt" == *"### Dreaming"* && "$prompt" == *"$(dirname "$HOME")/agent.out"* && "$prompt" != *"cut off"* ]]
   ;;
 muse)
   [[ $1 == exec && "$*" != *--no-session-log* ]]

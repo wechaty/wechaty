@@ -428,12 +428,22 @@ if [[ $dream == false ]]; then
   # Keep gh git configuration inside the isolated HOME.
   timeout 30s gh auth setup-git
 fi
+input="$private_dir/prompt.md"
+# agy silently drops input after about 192,000 bytes (google-antigravity/antigravity-cli#1761).
+# Lead with the complete file, because the request itself sits near the end.
+if (( $(wc -c < "$input") > 190000 )); then
+  input="$private_dir/stdin.md"
+  {
+    printf 'This input is too long and will be cut off. Before acting, read the complete assignment in parts from %s to its end.\n\n' "$private_dir/prompt.md"
+    cat "$private_dir/prompt.md"
+  } > "$input"
+fi
 echo 'Starting Antigravity task.'
 rc=0
 SECONDS=0
 # Piped input selects print mode. Adding -p would make agy ignore stdin.
 timeout --kill-after=15s 40m agy --dangerously-skip-permissions --output-format stream-json \
-  < "$private_dir/prompt.md" 2> "$private_dir/agent.err" |
+  < "$input" 2> "$private_dir/agent.err" |
   stream_events "$private_dir/agent.out" '
     if .event == "step_update" then .step_update |
       if .step_type == "agent_response" then .text_delta | strings
