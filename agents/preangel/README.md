@@ -32,7 +32,7 @@ The chronology stays in [the assignment note](assignments/wechaty/wechaty/pr-364
 
 ## Which #3646 record should I use?
 
-The chronology stays in [the assignment note](assignments/wechaty/wechaty/pr-3646.md). The live-head approval recorded here is [`6502352684`](https://github.com/wechaty/wechaty/pull/3646#pullrequestreview-6502352684) on `8eccd6d`. The review accepted an Antigravity setup change that the PR description still omits: GitHub commands now use 45 seconds and discard setup-git stdout. The listed launcher tests do not lock the old 30-second bound. After `#3645` merged as `3aa81a0`, GitHub reported this pull request unmergeable at last recording. Recheck the live head after the author rebases. A later session still needs a live GitHub check. This automatic review does not take ownership.
+The chronology stays in [the assignment note](assignments/wechaty/wechaty/pr-3646.md). The first approval [`6502352684`](https://github.com/wechaty/wechaty/pull/3646#pullrequestreview-6502352684) stood on `8eccd6d` until the rebase onto merged `#3645`. That earlier head still passed Cursor and Antigravity prompts as argv, so those approvals do not cover the live comparison. The live-head approval recorded here is [`6502541947`](https://github.com/wechaty/wechaty/pull/3646#pullrequestreview-6502541947) on `41e9df4` against `3aa81a0`. Cursor and Antigravity still receive the prompt on stdin, and Antigravity still keeps the 190,000-byte guard. The review accepted the same Antigravity setup change that the PR description still omits: GitHub commands now use 45 seconds and discard setup-git stdout. A later session still needs a live GitHub check. This automatic review does not take ownership.
 
 ## Which #3645 record should I use?
 
