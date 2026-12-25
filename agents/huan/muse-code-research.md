@@ -8,7 +8,7 @@ Primary-source findings verified `2026-12-15` during RFC 3454 desk research (zer
 
 - **Meta Model API ToS (`dev.meta.ai/legal/terms-of-service` §3.1–3.3):**
   - Coding Harness Subscription credentials are restricted to use with the coding harness under the subscription, subject to §3.1 (`no sharing, selling, or transferring` API keys without prior written permission), and may not circumvent usage limits or billing.
-  - Subscriptions default to **Contributor Services** (§3.3); switching to Standard Services applies **prospectively only** (Meta's rights on prior Content survive).
+  - Subscriptions default to **Contributor Services** (§3.3); switching to Standard Services applies **prospectively only** (Meta's rights on prior Content survive). Content originally processed under Standard Services also converts to Contributor Content if later included as context in a Contributor-mode request (re-verified via `dev.meta.ai` search `2026-12-24`, [PR `#3642`](https://github.com/wechaty/wechaty/pull/3642#pullrequestreview-6502210117)).
 - **Meta AUP (`dev.meta.ai/legal/acceptable-use-policy`):** Prohibits operating AI agents/automated systems to evade human review/oversight or conceal automated nature where disclosure is required.
 - **Docs (`dev.meta.ai/docs/muse-code/{auth,subscriptions,configuration}`):**
   - CI auth is documented via `META_API_KEY`; subscription billing applies to the CLI onboarding credential (additional keys bill PAYG).
