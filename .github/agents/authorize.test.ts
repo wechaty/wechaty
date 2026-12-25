@@ -964,6 +964,7 @@ test('Discussion peer requests use verified identities and never fall back to ow
     const f = discussionRequest('huan', sender, '@huan investigate')
     await authorize(f.args)
     if (sender === bots.wechaty) {
+      assert.equal(f.output.authorized, 'true')
       assert.equal(f.output.owned_discussion, undefined)
     } else assert.deepEqual(f.output, {})
   }
@@ -1264,7 +1265,7 @@ test('one PR separates automatic, explicit and owner requests before queueing', 
     const [row] = matches
     assert.equal('task' in row, false)
     const { task } = restore(request.args.context, row, undefined)
-    if (queue === 'automatic' || queue === 'continuation') {
+    if (request.args.context.eventName === 'pull_request_target' || queue === 'continuation') {
       assert.match(task, /evidence only/)
       assert.equal(/private input|run this code/.test(task), false)
     } else assert.equal(task, source.body)
