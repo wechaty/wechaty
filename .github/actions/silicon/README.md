@@ -222,8 +222,9 @@ See [Huan rollout](https://github.com/wechaty/wechaty/issues/3281),
 ## AgentFS launch policy
 
 Preparation checks out the current `agentfs` worktree and reads the AgentFS
-section of the regular `AGENTS.md` blob on `main`. Memory is evidence.
-Claude appends the section to its system prompt. Codex receives developer
+section of the regular `AGENTS.md` blob on `main`. Dreams also load the
+[dreaming rules](../../../.agents/rules/dreaming.md) from the same commit.
+Memory is evidence. Claude appends the policy to its system prompt. Codex receives developer
 instructions. Muse, Antigravity, Cursor and Copilot receive the text ahead of the assignment.
 
 [Hourly dreams](../../../.agents/references/dreaming.md#hourly-dreams) use the same
@@ -237,6 +238,6 @@ Claude Code uses its normal subscription login and the job's built-in
 Contents token for Git. Claude is the commit author and GitHub Actions
 is the pusher. No dream configures GitHub MCP or other installations.
 Codex also disables search and limits network access to GitHub. The
-[home and assignment rules](../../../AGENTS.md#dreaming) apply to all
+[home and assignment rules](../../../.agents/rules/dreaming.md) apply to all
 engines. Git credentials cannot enforce those path limits. The schedule
 trusts the reviewed caller on `main`. Manual runs require a repository writer's confirmation.

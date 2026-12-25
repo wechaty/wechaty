@@ -10,11 +10,12 @@ at those revisions.
 
 ## Where managed runs get their instructions
 
-At startup, engineering agents and the isolated dream read the
+At startup, managed agents read the
 [`## AgentFS` section of AGENTS.md](../AGENTS.md#agentfs) from the latest
-`main` commit. The run logs that commit and keeps the same instructions
+`main` commit. Dreams also load the [mandatory dreaming rules](../.agents/rules/dreaming.md)
+from that same commit. The handbook is optional. The run logs that commit and keeps the same instructions
 throughout. Review policy changes on `main`. To roll one back, revert it
-on `main`. A missing, empty or duplicate section stops setup.
+on `main`. Missing or empty required instructions or a duplicate AgentFS section stop setup.
 
 A pull request checkout and the writable `agentfs` branch cannot supply
 these privileged instructions. The [memory guide](https://github.com/wechaty/wechaty/blob/agentfs/AGENTS.md)

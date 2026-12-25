@@ -9,9 +9,8 @@ function runGit(env: NodeJS.ProcessEnv, cwd: string, ...args: string[]): string 
 }
 
 /**
- * Read the single AgentFS section at the tip of main, even when the runner
- * checked out a PR. Read the committed regular file by object ID so neither
- * a worktree edit nor a later push can change this run's instructions.
+ * Capture the AgentFS section and, for dreams, the mandatory rules from
+ * one main commit. Never follow links in a PR checkout or in memory.
  * Git failures propagate. Missing, empty or ambiguous policy returns undefined.
  */
 export function readMainPolicy(env = process.env): string | undefined {
@@ -20,14 +19,18 @@ export function readMainPolicy(env = process.env): string | undefined {
   const git = (...args: string[]) => runGit(env, workspace, '--no-replace-objects', ...args)
   git('fetch', '--no-tags', 'origin', 'refs/heads/main:refs/remotes/origin/main')
   const commit = git('show-ref', '--verify', '--hash', 'refs/remotes/origin/main')
-  const entry = git('ls-tree', commit, '--', 'AGENTS.md')
-  const blob = /^100644 blob ([a-f0-9]+)\tAGENTS\.md$/.exec(entry)?.[1]
-  if (!blob) return
+  const read = (path: string) => {
+    const entry = git('ls-tree', commit, '--', path)
+    const blob = /^100644 blob ([a-f0-9]+)\t/.exec(entry)?.[1]
+    return blob ? git('cat-file', 'blob', blob) : undefined
+  }
+  const root = read('AGENTS.md')
+  if (!root) return
   // Headings in fenced examples are data. Only a matching fence of at
   // least the opening length can resume heading detection.
   const lines: string[] = []
   let inside = false, fence = ''
-  for (const line of git('cat-file', 'blob', blob).split(/\r?\n/)) {
+  for (const line of root.split(/\r?\n/)) {
     const marker = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(line)
     if (marker) {
       if (!fence) fence = marker[1]!
@@ -39,6 +42,11 @@ export function readMainPolicy(env = process.env): string | undefined {
     if (inside) lines.push(line)
   }
   if ((inside && fence) || !lines.slice(1).join('\n').trim()) return
+  if (env.MODE === 'dream') {
+    const rules = read('.agents/rules/dreaming.md')
+    if (!rules) return
+    lines.push('', rules)
+  }
   console.log('AgentFS instructions from main', commit)
   return lines.join('\n').trimEnd() + '\n'
 }

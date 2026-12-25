@@ -38,6 +38,9 @@ for (const agent of team) {
       repo('config', '--global', 'user.email', 'test@example.invalid')
       repo('remote', 'add', 'origin', remote)
       mkdirSync(join(workspace, '.agents/references'), { recursive: true })
+      mkdirSync(join(workspace, '.agents/rules'))
+      const rules = '.agents/rules/dreaming.md'
+      writeFileSync(join(workspace, rules), readFileSync(new URL('../../../' + rules, import.meta.url)))
       writeFileSync(join(workspace, 'AGENTS.md'), readFileSync(new URL('../../../AGENTS.md', import.meta.url)))
       writeFileSync(join(workspace, '.agents/references/dreaming.md'), 'Reference material.')
       repo('add', '.')
@@ -47,6 +50,7 @@ for (const agent of team) {
       mkdirSync(join(workspace, 'agents', slug, 'wiki'), { recursive: true })
       for (const path of ['README.md', 'TODO.md', 'wiki/README.md']) writeFileSync(join(workspace, 'agents', slug, path), 'Original')
       writeFileSync(join(workspace, 'AGENTS.md'), 'Untrusted instructions.')
+      writeFileSync(join(workspace, rules), 'Untrusted instructions.')
       repo('add', '.')
       repo('commit', '-m', 'initial memory')
       repo('push', 'origin', 'HEAD:agentfs')
@@ -77,18 +81,18 @@ case "${cli}" in
 agy)
   [[ $1 != mcp ]]
   prompt=$(cat)
-  [[ "$prompt" == *"### Dreaming"* && "$prompt" == *"$(dirname "$HOME")/agent.out"* && "$prompt" != *"cut off"* ]]
+  [[ "$prompt" == *"# Dreaming rules"* && "$prompt" == *"$(dirname "$HOME")/agent.out"* && "$prompt" != *"cut off"* ]]
   ;;
 muse)
   [[ $1 == exec && "$*" == *"--contributor-mode on "* && "$*" != *--no-session-log* ]]
   prompt=$(cat "\${!#}")
-  [[ "$prompt" == *"### Dreaming"* && "$prompt" == *"$HOME session JSONL"* ]]
+  [[ "$prompt" == *"# Dreaming rules"* && "$prompt" == *"$HOME session JSONL"* ]]
   ;;
 agent)
   test "$CURSOR_API_KEY" = fixture-cursor
   jq -e '.mcpServers == {}' "$HOME/.cursor/mcp.json" >/dev/null
   prompt=$(cat)
-  [[ "$prompt" == *"### Dreaming"* && "$prompt" == *"$(dirname "$HOME")/cursor.out"* ]]
+  [[ "$prompt" == *"# Dreaming rules"* && "$prompt" == *"$(dirname "$HOME")/cursor.out"* ]]
   ;;
 copilot)
   test "$COPILOT_GITHUB_TOKEN" = fixture-copilot
@@ -96,11 +100,11 @@ copilot)
   jq -e '.trustedFolders | length == 1' "$HOME/.copilot/config.json" >/dev/null
   [[ "$*" == *"--disable-builtin-mcps"* && "$*" == *"--no-ask-user"* ]]
   prompt=$(cat)
-  [[ "$prompt" == *"### Dreaming"* && "$prompt" == *"events.jsonl"* ]]
+  [[ "$prompt" == *"# Dreaming rules"* && "$prompt" == *"events.jsonl"* ]]
   ;;
 claude)
   test "$CLAUDE_CODE_OAUTH_TOKEN" = fixture-claude
-  grep -q '### Dreaming' "\${!#}"
+  grep -q '# Dreaming rules' "\${!#}"
   while [[ $1 != --mcp-config ]]; do shift; done
   jq -e '.mcpServers == {}' "$2" >/dev/null
   prompt=$(cat)
@@ -114,7 +118,7 @@ codex)
     exit 0
   fi
   test "$CODEX_SUBSCRIPTION_ACCESS_TOKEN" = fixture-bearer
-  grep -q '### Dreaming' "$CODEX_HOME/config.toml"
+  grep -q '# Dreaming rules' "$CODEX_HOME/config.toml"
   ! grep -Eq 'Untrusted instructions|mcp_servers' "$CODEX_HOME/config.toml" || exit 10
   grep -q 'web_search = "disabled"' "$CODEX_HOME/config.toml"
   grep -Fxq 'network_proxy = true' "$CODEX_HOME/config.toml"

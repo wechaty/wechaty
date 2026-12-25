@@ -173,7 +173,7 @@ Group competing edits under one authorized editor. Split a crowded index by
 reader questions or collapse a sparse one. Keep canonical paths. Recheck
 evidence if the source changed. Audit before and after each change, verify
 remote publication and leave each revision usable. An authorized
-[dream](../.agents/references/dreaming.md) chooses its own focus from AgentFS and its history.
+[dream](dreaming.md) chooses its own focus from AgentFS and its history.
 External investigation and reader trials belong in separate awake work.
 
 Try one minute, 10,000 tokens and a longer budget on disposable copies.

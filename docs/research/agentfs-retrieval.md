@@ -12,7 +12,7 @@ and the [dreaming handbook](../../.agents/references/dreaming.md).
 The [shared Node and Deno tests](../../scripts/agentfs-memory-audit.test.ts) construct
 100 articles named `0.md` through `99.md`. The flat entrance links to each
 number in order. A grouped entrance links to pages labeled by the last number
-in each group. The tests pass the original 100 paths to [cost](../agentfs-navigation.md#measurements)
+in each group. The tests pass the original 100 paths to [cost](../../.agents/references/agentfs-memory-audit.md#measurements)
 in every layout. New routing pages count toward effort and menu width.
 They never become extra answers.
 
@@ -74,7 +74,7 @@ Ten surviving articles lose reachability. Add a direct link to answer 0
 and nine remain orphaned. Both damaged copies retain one broken index link.
 The tests use lint for this comparison. Cost correctly refuses a damaged
 wiki. For a larger study compare lost answers with the [catalog's graph
-hypotheses](../agentfs-navigation.md#investigations-beyond-the-report).
+hypotheses](../../.agents/references/agentfs-memory-audit.md#investigations-beyond-the-report).
 A shortcut can affect resilience even when its daily reading cost is high.
 
 ## When an apparent improvement is a regression

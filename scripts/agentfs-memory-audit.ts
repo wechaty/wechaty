@@ -367,7 +367,7 @@ export function cost(wiki: Wiki, scope = '', explain = false, answers?: readonly
     },
     method: 'Nearest-rank percentiles, population standard deviation. Headline hops and bytes use distinct answers. Null means no observations. Structure cannot judge meaning.',
     methods,
-    reference: 'https://github.com/wechaty/wechaty/blob/HEAD/docs/agentfs-navigation.md#measurements',
+    reference: 'https://github.com/wechaty/wechaty/blob/HEAD/.agents/references/agentfs-memory-audit.md#measurements',
   }
 }
 

@@ -147,6 +147,7 @@ runs:
       id: agentfs
       shell: bash
       env:
+        MODE: ${{ steps.context.outputs.mode }}
         ACTION_PATH: ${{ github.action_path }}
       run: |
         echo "AGENTFS_TRUSTED_SHA=$(git -C "$GITHUB_WORKSPACE" rev-parse HEAD)" >> "$GITHUB_ENV"
