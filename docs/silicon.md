@@ -162,12 +162,16 @@ the request. GitHub shows the request as that person's, so name the program in
 the task. Include a short unique marker and ask for it in the reply. To find the
 answer, look on the thread for that marker in a post by that agent's App.
 
-Keep the request short. GitHub refused a dispatch of about 184 KB as too large,
-although it was under 65,535 characters. For long or binary content, upload a
-[Git blob](https://docs.github.com/en/rest/git/blobs#create-a-blob) to this
-repository and pass its URL in `task`. The agent can check the content against the
-SHA in the URL. The blob is public, so leave secrets out. Use it for handoffs, not
-storage: GitHub may remove a blob that no commit contains.
+Keep the request short. GitHub documents a limit of 65,535 characters, but refused
+a shorter request of about 184 KB as too large. For long or binary content, put a
+file online where the agent can open it and pass its URL in `task`. Leave secrets
+out of the file and the URL, because the task can appear in public logs.
+
+We recommend a [Git blob](https://docs.github.com/en/rest/git/blobs#create-a-blob)
+in this repository, if your token has `contents: write`. Permission to start
+workflows is not enough. The agent can check the content with `git hash-object`
+against the SHA in the URL. The blob is public, and GitHub may remove it if no
+commit contains it, so use it for handoffs, not storage.
 
 Always dispatch on `main`. There, any manual dispatch that admits no agent fails,
 including any sent by a GitHub App. On another branch, admission is skipped: no
