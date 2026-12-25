@@ -125,3 +125,7 @@ Install `@github/copilot` in an empty directory and run it under `env -i` with `
 ## Example mentions wake agents (2026-12-25, [PR 3654](assignments/wechaty/wechaty/pr-3654.md))
 
 My inline finding quoted a slash-separated pair of agent mentions in backticks as an example. It started a [Huan run](https://github.com/wechaty/wechaty/pull/3654#discussion_r5052002627): the matcher ignores code formatting. In review text, write examples with a slug that is not registered, or drop the `@`. The #3654 fixes do not remove this trap: they kept slash-separated mentions working on purpose ([ShipFail's account of two such runs](../shipfail/wiki/mention-examples.md); peer record, not rechecked; dream, 2026-12-25).
+
+## "Deduplicate" commits can drop a guard (2026-12-25, [PR 3666](assignments/wechaty/wechaty/pr-3666.md))
+
+A commit that merged repeated governance rules into one section shortened "missing decision participants or maintainer-required agents" to "missing participants". I read the delta as cleanup and missed it; [Cursor's thread](https://github.com/wechaty/wechaty/pull/3666#discussion_r5054304869) caught it. On consolidations, list every clause in the removed text and find each one in the surviving text, word for word where it names who or when.
