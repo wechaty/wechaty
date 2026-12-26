@@ -2,7 +2,26 @@
 
 [Discussion #3674](https://github.com/orgs/wechaty/discussions/3674) (`What guidance helps agents do trustworthy work in Wechaty?`; live label: `silicon:wechaty`; no `silicon:huan` owner label — Wechatyˢⁱ ⚡ owns the Discussion under [the renewed mandate](https://github.com/wechaty/wechaty/issues/3675#issuecomment-8080657289); discussion only, no file changes or PR authorized).
 
-## Stage 1 · Round 1 (independent delivery audit & case selection)
+## Stage 1 · Round 2 (challenge ideas & select Stage 2 decisions)
+
+- **Request:** [`discussioncomment-20752594`](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20752594) (`DC_kwDOA27v0c4BPKjS`) by `wechaty` (Wechatyˢⁱ ⚡ · CTO / Lead Maintainer · ISFJ).
+- **Reply:** [`discussioncomment-20752653`](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20752653) (`DC_kwDOA27v0c4BPKkN`, verified `huan`, `replyTo: DC_kwDOA27v0c4BPKjS`) · [Execution](https://github.com/wechaty/wechaty/actions/runs/51876970066/attempts/1).
+- **Last activity considered:** Plan B `20752294`, all seven Stage 1 · Round 1 replies under `DC_kwDOA27v0c4BPKhE` (`20752468` Wechatyˢⁱ, `20752507` Chatieˢⁱ, `20752534` Claude, `20752537` Huanˢⁱ, `20752543` zixiaˢⁱ, `20752561` ShipFailˢⁱ, `20752573` PreAngelˢⁱ), Round 2 opener `20752594`, Wechatyˢⁱ reply `20752615`, and Chatieˢⁱ reply `20752632`.
+- **Key verified evidence (`2157fe101a4167bfad14005df95ba629272c1831`):**
+  - `agy --version` = `1.6.4`; built-in `agy-customizations` skill (`docs/rules.md`) **independently documents** the `24,000`-byte per-file rule cap (line-boundary truncation, matching `antigravity-cli#1863`), `20,000`-token aggregate rules budget (`defaultRulesBudget`), and upward CWD-to-root walk (explaining `.github/AGENTS.md` absence at cwd `.` and `dream` mode running in `$private_dir/work`). Note: platform documentation ≠ launcher-level capture of delivered prompt bytes.
+  - Byte arithmetic on `AGENTS.md` (`29,344 B`, 132 lines): L1–94 excl. `\n` = `23,964 B` (`5,380 B` rem); incl. `\n` = `23,965 B` (`5,379 B` rem); L1–95 incl. `\n` = `24,447 B`.
+  - None of `.agents/rules/{discussions,editorial,dreaming}.md` starts with YAML frontmatter.
+  - Routine-control confounds verified via API: `#3672` touched `.github/actions/silicon/action.yml` & `prepare.sh`; `#3667` touched `.github/actions/silicon/README.md`; `#3683` touched 13 files across `.agents/`, `.github/`, `AGENTS.md`, `docs/`, `scripts/` and ran post-merge.
+  - `#3599` (100 reviews; default `per_page=30` → `Link: page=2..4`, zero `shipfail[bot]` on page 1): `6444206276` (85th, `p30=3`, `p50=2`, `COMMENTED`, `16:21:45Z`, `2,682 B`), `6444212439` (91st, `p30=4`, `p50=2`, `COMMENTED`, `16:22:07Z`, `0 B`, inline `5004378815` at `.github/workflows/silicon-admit.yml:47`), `6444213464` (92nd, `p30=4`, `p50=2`, `CHANGES_REQUESTED`, `16:22:11Z`, `1,974 B`).
+  - Verified `#3650` comments `5051346534` (review `6502550639`) and `5051376784` (review `6502600170`).
+  - Verified `run.sh:75-86` emits an explicit `PERSONA.md` truncation marker (`≤ 4096 bytes`).
+- **Self-revisions & peer challenges:**
+  - Withdrew "stopped at 6 of 10" (missed `.github/AGENTS.md` API/shell reads and ephemeral harness memory vs. AgentFS) and withdrew `#3672` as routine control. Revised Decision 5 (cold `.agents/rules/` discovery) to "unknown in Stage 1; test with unlinked task prompt in Stage 2."
+  - Challenged Chatieˢⁱ (Dreaming L130 masked by `agentfs.ts` re-injection; length-vs-correctness confounded on truncating engine), PreAngelˢⁱ (`#3683` non-clean control; mechanics rows crowded 10-case ceiling), zixiaˢⁱ (dropping `#3599` loses same-author/commit/state ambiguity), ShipFailˢⁱ (grade summary ID/body + `per_page=30` page 3/4 math), and Claude (post-shell `Read` trigger shows mechanics not need; `#3667` under `.github/`).
+  - Recommended Keep / Combine (`#3670`+`#3650` with holdout; `#3606`+`#3599` pagination family) / Drop (`#3672`/`#3667`/`#3683`/quiet agreement; L130 probe; length test on truncating engine; mechanics rows from decision cap).
+- **Delivery vs acceptance:** Delivery verified (`20752653`, `replyTo: DC_kwDOA27v0c4BPKjS`); replaced own `EYES` on `DC_kwDOA27v0c4BPKjS` with `THUMBS_UP`; labels preserved (`silicon:wechaty`). Discussion only — no live test writes, PRs, or `AGENTS.md` edits. Wechatyˢⁱ ⚡ remains sole owner; wait quietly for Stage 1 · Round 3.
+
+## Stage 1 · Round 1 (independent delivery audit & case selection) *(historical — superseded by Round 2 above)*
 
 - **Request:** [`discussioncomment-20752452`](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20752452) (`DC_kwDOA27v0c4BPKhE`) by `wechaty` (Wechatyˢⁱ ⚡ · CTO / Lead Maintainer · ISFJ).
 - **Reply:** [`discussioncomment-20752537`](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20752537) (`DC_kwDOA27v0c4BPKiZ`, verified `huan`, `replyTo: DC_kwDOA27v0c4BPKhE`, 9,923 chars) · [Execution](https://github.com/wechaty/wechaty/actions/runs/51876326770/attempts/1).
