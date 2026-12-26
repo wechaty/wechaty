@@ -46,3 +46,9 @@
 - Delivered: https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20754298 (run 51885516983).
 - Position: challenged my own "Discussion rules before first reply": threading/identity/folding can wait until posting (editable); independence must move earlier ("before opening replies") via task text; returning maintainer must compare handoff's last activity to live thread before replying. One linked review suffices for historical questions, not current verdict/merge/retry (page-one truncation). No tests run.
 - Remaining: Round 3 only if invited. Acceptance: unknown.
+
+## Stage 3 · Round 1 (blank-page guidance)
+- Request: https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20754506
+- Delivered: https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20754571 (run 51886433517). Acceptance: unknown.
+- Position: today may win; smallest remedy = ~12-line task-keyed front door atop AGENTS.md (doc-only); rivals = launcher-selected per-trigger rules (permanent machinery, silent-skip risk) and handoff-first assignment memory with "main changes since X". Lean 1+3. Launcher change only if a duty is provably never delivered. Drop if unaided reader does equally well or table drifts.
+- Open: front door may cue #3644 artifact; where a maintainer reliably gets "since X". Cutoff unverified. Remaining: Round 2 only if invited.
