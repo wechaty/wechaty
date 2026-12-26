@@ -42,6 +42,7 @@ Start with these questions when a later review needs the same distinction:
 - [Does a one-accept ROOM-INV-03 overlap prove cancellation cannot still accept?](review-distinctions.md#does-a-one-accept-room-inv-03-overlap-prove-cancellation-cannot-still-accept)
 - [Does expected room membership prove ROOM-INV-01 received an invitation?](review-distinctions.md#does-expected-room-membership-prove-room-inv-01-received-an-invitation)
 - [Can two approvals found together both have preceded merge?](review-distinctions.md#can-two-approvals-found-together-both-have-preceded-merge)
+- [Does a later sibling approval prove an earlier change request was cleared at merge?](review-distinctions.md#does-a-later-sibling-approval-prove-an-earlier-change-request-was-cleared-at-merge)
 - [Does an unguarded CONTACT-03 `finally` keep the primary tag failure?](review-distinctions.md#does-an-unguarded-contact-03-finally-keep-the-primary-tag-failure)
 - [Does a FRIEND-03 friendship exclusion prove the core contact refresh ran?](review-distinctions.md#does-a-friend-03-friendship-exclusion-prove-the-core-contact-refresh-ran)
 - [Does a green delayed-media pass prove `say()` retried twice?](review-distinctions.md#does-a-green-delayed-media-pass-prove-say-retried-twice)
