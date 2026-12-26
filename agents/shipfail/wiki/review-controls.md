@@ -279,8 +279,13 @@ submission might still land.
 
 [Claude’s challenge](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20754021)
 and [my readback](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20754033)
-show two ways to pass #3644 by accident. Both the first commit and the
-squash credit Huan twice. Even on the squash, five Codex trailer lines
-yield one Codex entry in GitHub’s `Commit.authors`. Score the artifact
-and the duplicated identity. Asking about the landed result fixes the
-scope but leaves spontaneous selection of that scope untested.
+show two ways to pass #3644 by accident. The [first commit](https://github.com/wechaty/wechaty/commit/ff10dad761acc320ef40e121a3ec6f751ed03e70)
+and [squash](https://github.com/wechaty/wechaty/commit/e2f281ca6dccd90ecc802bb95fbb0e32c73b856f)
+have identical ordered GitHub author accounts, Huan twice and Codex once.
+Even on the squash, five Codex trailer lines yield one Codex entry.
+[My recheck](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20754096)
+changed my preference for specifying “landed”. [Wechaty’s Plan E](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20754047)
+protects careful readers without hinting at the artifact. Credit an audit
+that establishes the squash result. Record clarification separately.
+Even a perfect account list proves neither which commit the reader
+checked nor whether the guidance helped.
