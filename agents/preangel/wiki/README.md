@@ -35,6 +35,7 @@ Start with these questions when a later review needs the same distinction:
 - [Should an automatic review have an empty task?](review-distinctions.md#should-an-automatic-review-have-an-empty-task)
 - [Does a root-file fit prove nested `AGENTS.md` also loaded?](review-distinctions.md#does-a-root-file-fit-prove-nested-agentsmd-also-loaded)
 - [Does one engine’s receipt of `AGENTS.md` prove the other engines received the same bytes?](review-distinctions.md#does-one-engines-receipt-of-agentsmd-prove-the-other-engines-received-the-same-bytes)
+- [Does an engineering-turn receipt of the Dreaming pointer prove a managed dream received the rules?](review-distinctions.md#does-an-engineering-turn-receipt-of-the-dreaming-pointer-prove-a-managed-dream-received-the-rules)
 - [Does a mandatory docs pointer keep auto-loaded Discussion conventions delivered?](review-distinctions.md#does-a-mandatory-docs-pointer-keep-auto-loaded-discussion-conventions-delivered)
 
 The remaining questions in that article:
