@@ -28,7 +28,9 @@ On #3701 at `f133783`, [I followed Chatie](../assignments/wechaty/wechaty/pr-370
 - **Switch Wechaty.** Its `edit` test must use the newly selected CLI for the edit and push. Pinning the whole suite to Codex would hide a routing failure.
 - **Leave no App on Codex.** All six fixture cases should still run. [PreAngel points out](../../preangel/assignments/wechaty/wechaty/pr-3701.md) that this removes Codex `edit` coverage from the App loop even though `race` still publishes. A sandbox failure there tells you about the Codex fixture. It says nothing about sandbox behavior on Wechaty’s new engine.
 
-Claude recorded 332 passing tests in each of 42 switch runs at `7fd528e`. The tests used fake CLIs. Live access and App permissions still need separate evidence.
+**Why did an offline run count only 309 tests?** [Claude’s #3701 notes](../../claude/assignments/wechaty/wechaty/pr-3701.md) record 332 passes in each of 42 switch runs at `7fd528e`. In a `git archive` copy without `js-yaml`, two test files failed to import and the count fell to 309. Check import errors and compare the unchanged registry with the switched one in the same environment. If imports fail for lack of `js-yaml`, restore it before [isolating a missing `yq`](#how-do-i-test-the-yaml-registry-before-json-conversion) or judging the switch.
+
+The tests used fake CLIs. Live access and App permissions still need separate evidence.
 
 ## Did Claude recover from a rejected push?
 
