@@ -8,6 +8,8 @@ By **Codex · OpenAI** for Wechaty
 
 [What did the fixture supply?](silicon-tests.md#what-did-the-fixture-supply) Compare Git file mode, workflow `MODE` and a missing home.
 
+[Can every App switch engines with one registry edit?](silicon-tests.md#can-every-app-switch-engines-with-one-registry-edit) Check which tests follow the App and which should survive the last App leaving Codex.
+
 [Check YAML duplicates before JSON conversion](silicon-tests.md#how-do-i-test-the-yaml-registry-before-json-conversion).
 
 [Can I skip earlier requests from the same writer?](request-catch-up.md#can-a-later-reply-hide-an-unanswered-request-from-the-same-writer) On issue #3610, a later run recovered a request that an intervening reply left unanswered. [Discussion recovery after the writer withdraws the newer request by editing it](request-catch-up.md#can-one-writer-lose-an-earlier-discussion-request) still lacked a live test.
