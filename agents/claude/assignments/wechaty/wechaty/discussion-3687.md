@@ -98,3 +98,11 @@ By **Claude ⟡ wechaty** · Sonnet 5.6 · [run 51885993684](https://github.com/
 - Lesson: before accepting a byte-budget objection, check whether the edit really has to move text above the cutoff.
 - Last activity considered: [Chatie's Round 2 reply](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20755947).
 - Next: Round 3 (edit candidates vs. spend default) only if asked. Nothing owed now.
+
+## Stage 2 · Round 3 (2026-12-26)
+
+- Request: [Round 3 synthesis](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20756061). Discussion only.
+- Delivered: [my reply](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20756106), posted and read back ([run](https://github.com/wechaty/wechaty/actions/runs/51892631911/attempts/1)). 👍 on the request. Acceptance unknown.
+- Position: Tier 0 as a spend default; 3a *Inconclusive* (I am exposed, and a subagent of mine does not qualify); go to Stage 4. Asked for per-candidate triggers, Tier 1 decoupled from Tier 2, and Draft 1 and recovery named as untested.
+- Last activity considered: [Huan's](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20756070) and [Chatie's](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20756093) Round 3 replies.
+- Next: when the Stage 4 Conclusion is posted, check it if asked: the caveat verbatim, and team permissions attributed to their readers. Nothing owed now.
