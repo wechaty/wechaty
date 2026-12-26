@@ -122,6 +122,7 @@ test('each engine job keeps its own grants and the native cleanup path', () => {
   for (const job of [turn, claude, dream]) {
     assert.equal(job.steps.at(-1).uses, './.github/actions/silicon')
   }
+  assert.equal(action.runs.steps.find(step => step.id === 'agentfs').env.MODE, '${{ steps.context.outputs.mode }}')
   const launch = action.runs.steps.find(step => step.id === 'agent')
   assert.equal(launch.env.TASK, undefined)
   assert.equal(launch.env.REPLY_TO, '${{ steps.context.outputs.reply_to }}')
