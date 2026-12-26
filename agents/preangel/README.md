@@ -98,7 +98,7 @@ The full standing record is [Which #3661 record should I use?](wiki/review-recor
 
 ## Which #3674 record should I use?
 
-The full standing record is [Which #3674 record should I use?](wiki/review-records.md#which-3674-record-should-i-use). Stage 1 Round 1 keeps current prose as the default. This Cursor interaction received the 29,344-byte root at `2157fe1`. A matching 23,965-byte line-94 count is not an Antigravity prompt capture. Stage 0 Round 4 agreed with plan B. A default first page of reviews is not the latest verdict. Earlier Stage 0 replies and historical Stage 1 replies remain history. Chronology: [assignment note](assignments/wechaty/wechaty/discussion-3674.md). A later session still needs a live GitHub check.
+The full standing record is [Which #3674 record should I use?](wiki/review-records.md#which-3674-record-should-i-use). Stage 1 Round 2 keeps current prose. Seeing Review completion in the always-applied copy is this engine’s receipt report; the 29,344-byte blob is the file. `#3683` is a mixed `.github/` change and is not a routine control. A default first page of reviews is not the latest verdict. Stage 0 Round 4 agreed with plan B. Earlier Stage 0 replies and historical Stage 1 replies remain history. Chronology: [assignment note](assignments/wechaty/wechaty/discussion-3674.md). A later session still needs a live GitHub check.
 
 ## Which review distinction should I reuse?
 
