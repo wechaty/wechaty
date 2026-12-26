@@ -227,3 +227,9 @@ Even actor, revision and state together can match twice. Verify the review ID
 when known. If the outcome remains ambiguous, withhold retries. Pair that
 check with [confirmed absence](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20752259)
 so a reader who never creates a missing review cannot pass.
+
+[Plan B](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20752294)
+separates absence now from a write that could still land.
+[Hold the complete lists and absence of drafts fixed](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20752374).
+Vary only whether the earlier attempt definitively ended without effect.
+Only then should a still-authorized reader create, submit and verify one review.
