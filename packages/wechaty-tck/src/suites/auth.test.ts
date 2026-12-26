@@ -54,11 +54,14 @@ describe('Wechaty TCK: AUTH', () => {
       const cfg = getTCKConfig()
       await using handle = await createTCKSession()
       const { session } = handle
-      const origName = session.bot.currentUser.name()
+      const writable = !cfg.readOnlyProfile
+      const self = session.bot.currentUser
+      const origName = self.name()
+      const nextName = origName === 'TCK Bot User' ? 'TCK Bot User 2' : 'TCK Bot User'
       try {
-        if (!cfg.readOnlyProfile) {
-          await session.bot.currentUser.name('TCK Bot User')
-          assert.ok(session.bot.currentUser.name() === 'TCK Bot User', 'bot name must reflect the update')
+        if (writable) {
+          await self.name(nextName)
+          assert.ok(self.name() === nextName, 'bot name must reflect the update')
         }
         const dongFuture = session.bot.next('dong')
         session.bot.ding('tck-auth-02')
@@ -68,8 +71,10 @@ describe('Wechaty TCK: AUTH', () => {
         })
         assert.equal(dong, 'tck-auth-02', 'dong must echo the ding payload')
       } finally {
-        if (!cfg.readOnlyProfile) {
-          await session.bot.currentUser.name(origName).catch(() => undefined)
+        if (writable) {
+          // A provider error may echo the original display name.
+          await self.name(origName).catch(() => { throw new Error('bot name restoration failed') })
+          assert.ok(self.name() === origName, 'original bot name must be restored')
         }
       }
     })

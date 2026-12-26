@@ -93,6 +93,21 @@ The coverage check compares the IDs exercised by these controls with the full in
 `CONTACT-02` refreshes the contact after writes and verifies restoration of the original alias and phones. `CONTACT-03` adds and removes a tag absent from the responder's initial tag list.
 `ROOM-META-01` requires a matching topic event from the bot and reads back both changed values. `ROOM-MOD-01` checks membership before and after removal and quit. Providers must allow `room.has(bot.currentUser)` after quit for this check. A rejected read cannot establish that the bot left.
 
+## Upgrading an adapter
+
+A previously passing adapter can now fail when a selected case lacks a peer observer. The scorecard lists that case as `not run (no peer observer)`. Add the following hooks to each session for the capabilities you claim.
+
+| Session hook | Cases requiring the hook |
+| --- | --- |
+| `responderMessages` | MSG-MEDIA-01 and 02, MSG-CARD-01 and 02, MSG-ACT-02 |
+| `accepterMessages` | MSG-ACT-01 |
+| `responderRoomMessages` | ROOM-MSG-01 |
+| `accepterInvitations` | ROOM-INV-01 |
+| `declinerInvitations` | ROOM-INV-02 |
+| `observeFriendRequest` | FRIEND-04 |
+
+Import the `DirectMessageReceipt` type from `wechaty-tck` for direct message observers. For FRIEND-03, provide a phone or handle on `inboundFriendTarget` or its fallback `friendSearchTarget`. A display name alone results in a not-run case.
+
 ## Writing an Adapter
 
 Implement `WechatyTCKAdapter` (`src/types.ts`):

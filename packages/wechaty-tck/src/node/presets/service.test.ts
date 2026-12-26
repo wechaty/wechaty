@@ -361,6 +361,34 @@ describe('wechaty-tck service preset', () => {
       assert.match(auth, /Dropped ready/)
 
       await checkControls(`
+        await bot.currentUser.name('TCK Bot User')
+        p.contactSelfName = async () => {}
+      `, { 'AUTH-02': /bot name must reflect the update/ })
+      for (const reject of [false, true]) {
+        const restore = await checkControls(`
+          await bot.currentUser.name('PrivateSynthetic')
+          const write = p.contactSelfName.bind(p)
+          p.contactSelfName = async name => {
+            if (name !== 'PrivateSynthetic') return write(name)
+            if (${reject}) throw new Error(name)
+          }
+        `, { 'AUTH-02': reject ? /bot name restoration failed/ : /original bot name must be restored/ })
+        assert.doesNotMatch(restore, /PrivateSynthetic/)
+      }
+      const readOnly = await runNode([cli, '--config', '-', '--grep', 'AUTH-02'], pkgRoot, {
+        stdin: `
+          import { mockPreset } from 'wechaty-tck'
+          export default { ...mockPreset, readOnlyProfile: true, async createSession(options) {
+            const session = await mockPreset.createSession(options)
+            session.bot.puppet.contactSelfName = async () => { throw new Error('unexpected profile write') }
+            return session
+          } }
+        `,
+        timeoutMs: 30_000,
+      })
+      assert.match(readOnly, /Passed: 1 [|] Failed: 0/)
+
+      await checkControls(`
         // Keep role lookups intact. Only the unfiltered list loses the responder.
         const search = p.contactSearch.bind(p)
         p.contactSearch = async query => query ? search(query) : []
