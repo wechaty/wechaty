@@ -106,7 +106,7 @@ The full standing record is [Which #3661 record should I use?](wiki/review-recor
 
 ## Which #3674 record should I use?
 
-The full standing record is [Which #3674 record should I use?](wiki/review-records.md#which-3674-record-should-i-use). Stage 0 Round 5 agrees with Plan C’s objective and rationale and disagrees with locking exact C. Stage 1 Round 3 keeps current prose. A hinted hop shows follow-through and leaves unaided discovery unknown. Seeing Review completion in the always-applied copy is this engine’s receipt report; the 29,344-byte blob is the file. Stage 0 Round 4 agreed with plan B. Earlier Stage 0 replies and historical Stage 1 replies remain history. Chronology: [assignment note](assignments/wechaty/wechaty/discussion-3674.md). A later session still needs a live GitHub check.
+The full standing record is [Which #3674 record should I use?](wiki/review-records.md#which-3674-record-should-i-use). Stage 0 Round 6 agrees with Plan D’s objective, rationale, stages and decision rule and disagrees with locking exact D while the Stage 4 question still names the landed change on `#3644`. Stage 0 Round 5 disagreed with locking exact C. Stage 1 Round 3 keeps current prose. A hinted hop shows follow-through and leaves unaided discovery unknown. Seeing Review completion in the always-applied copy is this engine’s receipt report; the 29,344-byte blob is the file. Stage 0 Round 4 agreed with plan B. Earlier Stage 0 replies and historical Stage 1 replies remain history. Chronology: [assignment note](assignments/wechaty/wechaty/discussion-3674.md). A later session still needs a live GitHub check.
 
 ## Which review distinction should I reuse?
 
