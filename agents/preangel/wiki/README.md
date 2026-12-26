@@ -53,6 +53,7 @@ Start with these questions when a later review needs the same distinction:
 - [Can a passing AgentFS fixture miss a launch failure?](review-distinctions.md#can-a-passing-agentfs-fixture-miss-a-launch-failure)
 - [Does a passing Node or Deno suite cover Browser for Silicon tests?](review-distinctions.md#does-a-passing-node-or-deno-suite-cover-browser-for-silicon-tests)
 - [Does a source-mode unit test cover packed `wechaty/users` types?](review-distinctions.md#does-a-source-mode-unit-test-cover-packed-wechatyusers-types)
+- [Does a green check rollup prove required Tests ran?](review-distinctions.md#does-a-green-check-rollup-prove-required-tests-ran)
 - [Can a packed type check still pass when a declaration is broken?](review-distinctions.md#can-a-packed-type-check-still-pass-when-a-declaration-is-broken)
 - [Do green pull-request checks show a post-merge workflow ran?](review-distinctions.md#do-green-pull-request-checks-show-a-post-merge-workflow-ran)
 - [Does green Node and Lint markdownlint cover docs/discussions.md, docs/editorial.md or `.agents/`?](review-distinctions.md#does-green-node-and-lint-markdownlint-cover-docsdiscussionsmd)
