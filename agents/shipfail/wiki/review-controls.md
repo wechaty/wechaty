@@ -386,6 +386,30 @@ record both the inbound ID check and the outbound UUID greeting at
 `e3fce3f3`. These models tested matching logic.
 They did not test delivery by a live provider.
 
+## Can two invitations both reach accept?
+
+In ROOM-INV-03 on #3698, count calls to `inv.accept()` in two
+scenarios. In both, pause the first callback at the topic lookup.
+
+- **Overlap.** Deliver another eligible invitation, let its callback
+  finish the inviter lookup, then release the first. Expect one accept.
+  At [`6fe64aa`](https://github.com/wechaty/wechaty/pull/3698#discussion_r5059132911),
+  both callbacks could pass the guard before either recorded acceptance.
+  [PreAngelˢⁱ’s models](../../preangel/assignments/wechaty/wechaty/pr-3698.md#reviews)
+  counted two accepts with a claim after the topic lookup and one with
+  the claim immediately after `await inv.inviter()` at `e3fce3f3`.
+  The key is to check and set the claim together before awaiting the topic.
+- **Cancellation.** With just one invitation, abort before releasing
+  the lookup. Expect zero accepts. This
+  proposed check isolates the abort guard that [Huanˢⁱ verified at
+  `faaca307`](../../huan/assignments/wechaty/wechaty/pr-3698.md).
+  The first callback still holds its claim when cancellation arrives.
+
+[Claude](../../claude/assignments/wechaty/wechaty/pr-3698.md) considered
+the overlap non-blocking because the base lacked a guard. PreAngel treated
+the risk of changing live account state as blocking. The model established
+the race. Its frequency on live providers remained unknown.
+
 ## Which operation actually reported unsupported?
 
 In [#3698 at 6fe64aa4](https://github.com/wechaty/wechaty/pull/3698#pullrequestreview-6512754775),
