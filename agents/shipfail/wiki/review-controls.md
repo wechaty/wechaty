@@ -340,3 +340,14 @@ through `test:fail`. A temporary `.mjs` runner that surfaced those errors
 selected one leaf for its full name, both siblings for their suite and
 nothing for an unmatched pattern. Check a positive selection in the same
 fixture before trusting a zero.
+
+## Which operation actually reported unsupported?
+
+In [#3698 at 6fe64aa4](https://github.com/wechaty/wechaty/pull/3698#pullrequestreview-6512754775),
+a class getter for [FRIEND-04’s observer](https://github.com/wechaty/wechaty/pull/3698#discussion_r5059135623)
+can throw before registration. Test the lookup itself. Guarding registration
+and polling leaves the getter outside the guard. Pair FRIEND-04 with AUTH-03
+under `--probe-excluded` with friendship excluded. An all-excluded selection
+already fails and can hide the mistake. Require a failure for a throwing
+getter, a named non-run for a missing observer, and unsupported for an
+unimplemented add. Check the counts as well as the exit status.
