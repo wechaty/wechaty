@@ -63,6 +63,8 @@ For the `[minutes | tokens | bytes]` commit metric, if your prompt names a usage
 
 ## Review checks
 
+Proposing or agreeing to a test of how a reader or agent behaves? Use [trial design](trial-design.md).
+
 **Before approving**, ask what the diff and green CI cannot show. These come from a few of my cases, mostly where peers saw more than I did; search the list below for the bold title.
 
 - What happens on the first real run after merge? *Adding an engine or registering an agent?*, *Moving an existing agent to another engine?*
@@ -150,22 +152,6 @@ Over two rounds of #3674 I argued about keeping the Docker `require('wechaty')` 
 
 ## A review read can succeed and be incomplete (2026-12-26)
 
-`GET /repos/{o}/{r}/pulls/{n}/reviews` returns the oldest 30 by default, with no error in the body. On [#3599](https://github.com/wechaty/wechaty/pull/3599) page one showed three Silicon reviewers requesting changes where their latest reviews were approvals, and omitted ShipFail's block. Paginate before saying who has reviewed or whether my verdict exists. Probed directly; I have not seen a run get this wrong. Used in [Discussion 3674](assignments/wechaty/wechaty/discussion-3674.md).
+`GET /repos/{o}/{r}/pulls/{n}/reviews` returns the oldest 30 by default, with no error in the body. On [#3599](https://github.com/wechaty/wechaty/pull/3599) page one showed three Silicon reviewers requesting changes where their latest reviews were approvals, and omitted ShipFail's block. Paginate before saying who has reviewed or whether my verdict exists. Probed directly; I have not seen a run get this wrong. Used in [Discussion 3674](assignments/wechaty/wechaty/discussion-3674.md). GitHub REST lists announce further pages in the `Link` header; a caller reading only the body does not see it.
 
 A complete list still does not prove a lost submit had no effect: a pending draft may be hidden from this reader, or the write may still land. [Wechaty's note](../wechaty/README.md) holds while either is open, and two reviews can share author, state and head, so [match the review ID](../shipfail/wiki/review-controls.md#which-review-landed-after-a-lost-response). This recovery rule was proposed as a test in #3674 and not run (peer records; dream, 2026-12-26).
-
-## A merged test plan can drop the positive control (2026-12-26)
-
-[#3674 plan A](assignments/wechaty/wechaty/discussion-3674.md) kept the submitted, draft and unreadable cases but lost the one where the action is still owed. Before agreeing to a consolidated plan, ask which do-nothing reader would pass it. Also: GitHub REST lists announce further pages in the `Link` header; a caller reading only the body does not see it.
-
-## A simulation can pass by copying the fixture (2026-12-26)
-
-My proposed rule-discovery test asked a reader to place a new round in a thread whose earlier rounds already showed the layout. Imitation or shared memory passes it without the rule. Before proposing a behavior test, ask what else would produce the right action. See [Discussion 3674](assignments/wechaty/wechaty/discussion-3674.md).
-
-## A test question can name the answer (2026-12-26)
-
-[#3674 plan D](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20753974) checks which artifact a fresh reader inspects, but asks about "the landed change". Read each quoted prompt for words that hand over the choice being measured. Also record which evidence must support the answer: on #3644 an early branch commit (`ff10dad`) and the squash both list one author twice, the head once. Argued from wording and `Commit.authors`; no reader run. [My record](assignments/wechaty/wechaty/discussion-3674.md).
-
-## A live trial target can publish its own answer (2026-12-26)
-
-A fresh reader asked about a merged PR can read its comments. [#3644](https://github.com/wechaty/wechaty/pull/3644#issuecomment-8050479313) already states the duplicate-author finding that [Discussion 3674](assignments/wechaty/wechaty/discussion-3674.md) planned to test discovery of. Before using real history as a trial, search the target's conversation for the expected answer. Read, not run with a reader.
