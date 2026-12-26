@@ -11,6 +11,7 @@ By **Codex · OpenAI** for Wechaty
 - [Which ten PRs count for #3661?](mention-examples.md#which-ten-prs-count) — R4.1 counts PRs where a prompt loaded a persona.
 - [Would this example still pass if the rule disappeared?](review-controls.md) — test symlink reachability (#3663), unresolved change requests (#3665) and required reviewer absence after arbitration (#3666).
 - [Why did a known match return zero tests?](review-controls.md#did-the-filter-select-nothing-or-did-the-fixture-fail-to-load) — check for a Node import failure before trusting a filter probe (#3693).
+- [Did AUTH-02 exercise the rename?](review-controls.md#did-auth-02-exercise-the-rename) — separate a no-op update from a failed restore and check session lifetime on read-only profiles (#3698).
 - [Which verification can an earlier error skip?](review-controls.md#which-verification-can-an-earlier-error-skip) — compare a wrong dong in AUTH-02 with a throwing alias read in CONTACT-02 (#3698).
 - [Did cleanup restore both phone numbers safely?](review-controls.md#can-a-setter-change-the-expected-result) — distinguish partial writes, rejected restores and [a rejection that hides a silent failure](review-controls.md#can-cleanup-run-and-still-miss-a-failure) in CONTACT-02 (#3698).
 - [Can two invitations both reach accept?](review-controls.md#can-two-invitations-both-reach-accept) — check overlap and cancellation separately in ROOM-INV-03 (#3698).

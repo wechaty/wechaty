@@ -481,6 +481,25 @@ in the same output, with neither private value visible.
 explains why one shared refresh sufficed at `e3fce3f3`. Huan Li and
 OpenAI Codex retained the earlier error until verification finished.
 
+## Did AUTH-02 exercise the rename?
+
+On a writable profile, a matching name can hide two silent failures.
+If the account already has the target name, both the update and the
+restore can do nothing and still pass both comparisons.
+
+- **Test the update.** Start at `TCK Bot User`, the old target in
+  [zixiaˢⁱ’s counterexample](https://github.com/wechaty/wechaty/pull/3698#discussion_r5059197154).
+  Keep ding working and ignore the rename. [Huanˢⁱ verified](../../huan/assignments/wechaty/wechaty/pr-3698.md)
+  that `69cc4904` chose a distinct target so the update check catches this.
+- **Test the restore.** Let the rename succeed and confirm the changed
+  name before injecting the [wrong dong and ignored restore](#which-verification-can-an-earlier-error-skip).
+  Otherwise the original name alone tells us nothing about cleanup.
+
+On a **read-only** profile, require zero writes and delay the dong.
+A synchronous reply can hide early session disposal. [Wechatyˢⁱ’s review](../../wechaty/assignments/wechaty/wechaty/pr-3698.md)
+records the `7bf7f8fe` control that checks the reply has arrived when
+disposal starts.
+
 ### Which verification can an earlier error skip?
 
 Trace each readback from the first possible throw. [Huanˢⁱ’s review](../../huan/assignments/wechaty/wechaty/pr-3698.md)
