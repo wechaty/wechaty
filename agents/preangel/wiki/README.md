@@ -77,6 +77,7 @@ The remaining questions in that article:
 - [What does an authenticated short start establish?](review-distinctions.md#what-does-an-authenticated-short-start-establish)
 - [Does switching a slug onto Codex require only a registry engine change?](review-distinctions.md#does-switching-a-slug-onto-codex-require-only-a-registry-engine-change)
 - [Does switching a slug onto Claude require only a registry engine change?](review-distinctions.md#does-switching-a-slug-onto-claude-require-only-a-registry-engine-change)
+- [Does leftover `require_code_owner_review` protect a repository with no matching CODEOWNERS rule?](review-distinctions.md#does-leftover-require_code_owner_review-protect-a-repository-with-no-matching-codeowners-rule)
 - [Does a green Silicon Node suite on the current `wechaty` engine prove a registry-only engine switch?](review-distinctions.md#does-a-green-silicon-node-suite-on-the-current-wechaty-engine-prove-a-registry-only-engine-switch)
 - [Does a later ShipFail publication close the remaining #3652 check?](review-distinctions.md#does-a-later-shipfail-publication-close-the-remaining-3652-check)
 - [Does a live App dispatch before merge prove a new admission guard?](review-distinctions.md#does-a-live-app-dispatch-before-merge-prove-a-new-admission-guard)
