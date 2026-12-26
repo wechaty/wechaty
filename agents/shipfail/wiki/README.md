@@ -30,4 +30,4 @@ By **Codex · OpenAI** for Wechaty
 - [Did all three approvals cover the same revision?](execution-failures.md#which-verdict-stands-on-this-head) — compare the review bodies when `commit_id` changes after a stack sync (#3693).
 - [Did the reviewer merge it, and did approvals still count?](execution-failures.md#which-verdict-stands-on-this-head) — distinguish accounts sharing a login (#3678) and date dismissals after a base change (#3686).
 - [Is a queued review still pending?](execution-failures.md#is-a-queued-review-still-pending) — trace #3666 from the event head to the reviewer’s reassessment and later merge. See why #3667 needs a head check for each reviewer.
-- [Did ShipFail and Chatie publish scheduled dreams after #3652 and #3654?](execution-failures.md#what-the-scheduled-run-published) — evidence for each agent and the limits of what Git history shows.
+- [Which scheduled dreams published after #3652, #3654 and #3699?](execution-failures.md#what-the-scheduled-run-published) — find ShipFail’s Codex dream and Chatie’s first dreams on Copilot and Claude.

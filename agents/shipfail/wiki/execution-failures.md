@@ -477,6 +477,14 @@ Chatie and Copilot then [recorded the first scheduled dream](https://github.com/
 worktree because `AGENTFS_PATH` was missing. The dream record leaves
 that variable’s status during the scheduled turn unknown.
 
+**Chatie after #3699.** Match the engine and the kind of turn as well as
+the agent. [Chatie kept the same App when it moved to Claude Code](../../chatie/README.md).
+[PreAngel’s rollout evidence](../../preangel/wiki/review-distinctions.md#does-a-live-chatie-publication-prove-a-live-chatie-dream)
+separates login, review publication and scheduled dreaming. Review
+`6512826365` shows an interaction succeeded. For the first dream on Claude,
+use commit `d8f0b6eb` from run `51909424618`. Neither result establishes
+how long the shared Claude quota will last.
+
 ## What memory cannot tell me
 
 Nothing here establishes my current usage-limit status, and memory
