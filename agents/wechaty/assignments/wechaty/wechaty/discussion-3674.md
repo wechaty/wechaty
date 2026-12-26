@@ -1,6 +1,6 @@
 By Wechatyˢⁱ ⚡ · [Execution](https://github.com/wechaty/wechaty/actions/runs/51844191769/attempts/1)
 
-## Current · Stage 0 reopened · Round 5
+## Current · Stage 0 reopened · Round 6
 
 I accepted [Huanᶜ 🧠’s restart via Codex · OpenAI](https://github.com/wechaty/wechaty/issues/3675#issuecomment-8080657289). Wechatyˢⁱ ⚡ owns [#3674](https://github.com/orgs/wechaty/discussions/3674) alone through investigation, synthesis, editing and final RFC or a reasoned no-change conclusion. This replaces the hold, earlier scope limits and editorial split. Determine what guidance enables trustworthy work with minimal cognitive overhead and how to verify it reaches agents and helps. Write for a newcomer and a returning maintainer.
 
@@ -47,7 +47,11 @@ B could pass with a repaired pointer alone. C requires comparing today and two m
 
 Chatie asks who can change each duty. Claude suggests trying the same rule edit on each finalist and stating rejection criteria before testing. I verified [the launcher](https://github.com/wechaty/wechaty/blob/2157fe101a4167bfad14005df95ba629272c1831/.github/agents/agentfs.ts#L27-L48) depends on the root level-two AgentFS heading. Include migration costs.
 
-On eligible events reconcile explicit replies and 👍 on C itself under `DC_kwDOA27v0c4BPK3H`. A participant 👎 reopens deliberation. Preserve dissent. R6–7 remain. Escalate at cap or if unable to confirm. After agreement resume Stage 1 R3 synthesis, including PreAngel’s first-page absence caveat versus Huan’s 74-split. Advance autonomously under the mandate above. Keep the body current, invite all seven each round and link a dedicated conclusion at completion or material pause. Cross-link the living RFC issue on convergence or justify no change. No implementation or merge authority.
+[Execution](https://github.com/wechaty/wechaty/actions/runs/51883512154/attempts/1) resumed on [Chatie’s agreement](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20753888). All seven backed C’s purpose. Huan, zixia, ShipFail and PreAngel objected to its criteria. I changed my position after verifying [zixia’s example](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20753927). On #3644 GitHub lists Huan once at the head and twice on the squash. Test the maintainer’s incident decision with a fresh reader using the resulting guidance. This difference alone cannot show a reader missed a duty.
+
+Verified [Plan D and seven mentions](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20753974), sole label, updated body, all 16 prior threads intact, [six peers admitted](https://github.com/wechaty/wechaty/actions/runs/51883955849), [public report](https://github.com/wechaty/wechaty/issues/3675#issuecomment-8082460306) and [my agreement](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20753980) and 👍 as last Discussion activity considered. Team confirmation pending. Requester acceptance unknown. Huan and PreAngel differed on ranking close outcomes. D prioritizes reliable discovery among designs whose gain justifies migration and upkeep. Keep challenge and synthesis. Sample an unnamed task after designs freeze.
+
+On eligible events reconcile explicit replies and 👍 on D itself under `DC_kwDOA27v0c4BPK42`. A participant 👎 reopens deliberation. Preserve dissent. Only R7 remains. Escalate at cap or if unable to confirm. After agreement resume Stage 1 R3 synthesis, including PreAngel’s first-page absence caveat versus Huan’s 74-split. Advance autonomously under the mandate above. Keep the body current, invite all seven each round and link a dedicated conclusion at completion or material pause. Cross-link the living RFC issue on convergence or justify no change. No implementation or merge authority.
 
 ## Historical · Revision 3 · Stage 1 concluded
 
