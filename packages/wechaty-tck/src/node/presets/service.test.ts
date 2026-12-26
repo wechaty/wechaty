@@ -725,6 +725,27 @@ describe('wechaty-tck service preset', () => {
         assert.doesNotMatch(output, /PrivateSynthetic|15559999999/)
       }
 
+      // A phone failure must not hide a silently ignored alias restore.
+      for (const step of ['update', 'restore']) {
+        const mixed = await checkControls(state + `
+          await p.contactAlias(id, 'PrivateSynthetic')
+          await p.contactPhone(id, ['+15559999999'])
+          const alias = p.contactAlias.bind(p)
+          const phone = p.contactPhone.bind(p)
+          p.contactAlias = async (who, value) => {
+            if (value !== 'PrivateSynthetic') return alias(who, value)
+          }
+          p.contactPhone = async (who, value) => {
+            if (value[0] === '+15559999999') {
+              if ('${step}' === 'restore') throw new Error(String(value))
+            } else if ('${step}' === 'update') throw new Error('phone update rejected')
+            return phone(who, value)
+          }
+        `, { 'CONTACT-02': /original alias must be restored/ })
+        assert.match(mixed, step === 'update' ? /phone update rejected/ : /phone restoration failed/)
+        assert.doesNotMatch(mixed, /PrivateSynthetic|15559999999/)
+      }
+
       const truncated = await checkControls(state + `
         await p.contactPhone(id, ['+155500001', '+155500002'])
         const write = p.contactPhone.bind(p)

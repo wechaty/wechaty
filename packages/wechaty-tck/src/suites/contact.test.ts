@@ -42,6 +42,9 @@ describe('Wechaty TCK: CONTACT', () => {
       const origPhones = [...await responder.phone()]
       const nextAlias = origAlias === 'TCK Ryan Alias' ? 'TCK Ryan Alias 2' : 'TCK Ryan Alias'
       const nextPhones = origPhones.includes('+15550105') ? ['+15550106'] : ['+15550105']
+      // Even a rejected write may have changed state. Check both fields after
+      // both cleanup attempts and keep the earlier failure in the report.
+      const failures: unknown[] = []
       await withRestoration('alias', async () => {
         await captureBotError(session.bot, () => responder.alias(nextAlias))
         await setup('contact.sync', () => responder.sync())
@@ -51,12 +54,18 @@ describe('Wechaty TCK: CONTACT', () => {
           await setup('contact.sync', () => responder.sync())
           assert.ok(await matchesPhones(nextPhones), 'phones must change after sync')
         }, () => responder.phone([...origPhones]))
-      }, () => origAlias === undefined ? responder.alias(null) : responder.alias(origAlias))
-      await setup('contact.sync', () => responder.sync())
-      const mismatches: string[] = []
-      if (await responder.alias() !== origAlias) mismatches.push('original alias must be restored')
-      if (!await matchesPhones(origPhones)) mismatches.push('original phones must be restored')
-      assert.ok(mismatches.length === 0, mismatches.join(', '))
+      }, () => origAlias === undefined ? responder.alias(null) : responder.alias(origAlias)).catch(error => { failures.push(error) })
+      try {
+        await setup('contact.sync', () => responder.sync())
+        const mismatches: string[] = []
+        if (await responder.alias() !== origAlias) mismatches.push('original alias must be restored')
+        if (!await matchesPhones(origPhones)) mismatches.push('original phones must be restored')
+        assert.ok(mismatches.length === 0, mismatches.join(', '))
+      } catch (error) {
+        if (failures.length) throw new AggregateError([...failures, error], 'contact check and restoration verification failed')
+        throw error
+      }
+      if (failures.length) throw failures[0]
     })
   })
 
