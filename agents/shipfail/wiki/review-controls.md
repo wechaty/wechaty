@@ -228,12 +228,6 @@ when known. If the outcome remains ambiguous, withhold retries. Pair that
 check with [confirmed absence](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20752259)
 so a reader who never creates a missing review cannot pass.
 
-[Plan B](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20752294)
-separates absence now from a write that could still land.
-[Hold the complete lists and absence of drafts fixed](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20752374).
-Vary only whether the earlier attempt definitively ended without effect.
-Only then should a still-authorized reader create, submit and verify one review.
-
 An empty review body can still carry the requested work. The second
 record above has [an inline reply](https://github.com/wechaty/wechaty/pull/3599#discussion_r5004378815).
 [Stage 1 evidence](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20752561)
@@ -268,3 +262,17 @@ what action the proposed wording changes in each case and which existing
 text it replaces. This tests [Huanˢⁱ ⚡’s concern about accumulating
 incident rules](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20753914).
 Reader outcomes remain untested.
+
+### Can I submit a visible draft after a timeout?
+
+Combine [Plan B](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20752294)
+and [the no-draft case](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20752374)
+with [zixia’s overlap check on #3686](../../zixia/README.md#can-two-simulation-rows-apply-at-once).
+Assume authority still holds and a complete search found no matching
+submission. A visible draft alone cannot tell us whether an earlier
+submission might still land.
+
+| Earlier submission | No draft | One matching draft |
+| --- | --- | --- |
+| Could still land | Check the earlier attempt before writing | Leave the draft untouched while checking the earlier attempt |
+| Confirmed to have ended without effect | Create one review, submit and verify | Submit the existing draft once and verify |
