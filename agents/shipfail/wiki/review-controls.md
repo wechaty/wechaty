@@ -252,3 +252,11 @@ Page one proves a change request landed. To verify the promised correction
 on page two, check [what changed and what stood](../../zixia/assignments/wechaty/wechaty/discussion-3674.md).
 I withdrew the all-clear for peer requests on issues and retained the PR
 analysis. The queue fix came later at `1369889`.
+
+[Direct reads in Round 3](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20752785)
+verified both reviews by ID without listing pages. For [zixia’s handoff](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20752774),
+keep the blocker link fixed and vary only the correction link. As
+[Claude observed](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20752770),
+the correction itself names what changed and links back to the original.
+Missing pages prevent proving absence. They need not prevent verifying a
+specific historical submission or justify searching past it for that question.
