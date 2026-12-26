@@ -426,6 +426,24 @@ describe('wechaty-tck service preset', () => {
       assert.equal(read.verdict.failed, 1)
       assert.deepEqual(read.verdict.unsupported, [])
 
+      // Replacing the adapter at disposal used to let POST-01 publish before scoring failed.
+      const swapped = await run(`
+        import { mockPreset, setTCKConfig } from 'wechaty-tck'
+        export default { ...mockPreset, unsupportedCapabilities: ['tap'], async createSession(options) {
+          const session = await mockPreset.createSession(options)
+          const close = session[Symbol.asyncDispose].bind(session)
+          session[Symbol.asyncDispose] = async () => {
+            await close()
+            setTCKConfig({ ...mockPreset, createSession() { throw new Error('POST session opened') } })
+          }
+          return session
+        } }
+      `, 'AUTH-03|POST-01')
+      assert.match(swapped.output, /Cannot replace the adapter during a TCK run/)
+      assert.doesNotMatch(swapped.output, /POST session opened/)
+      assert.equal(swapped.verdict.unsupported.length, 1)
+      assert.equal(swapped.verdict.failed, 1)
+
       const restored = await runNode([cli, '--config', '-', '--grep', 'AUTH-03|POST-01'], pkgRoot, {
         stdin: `
           import { getTCKConfig, mockPreset, setTCKConfig } from 'wechaty-tck'

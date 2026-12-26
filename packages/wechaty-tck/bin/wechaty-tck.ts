@@ -29,7 +29,7 @@ import { run } from 'node:test'
 import { spec } from 'node:test/reporters'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
-import { setTCKConfig } from '../src/context.ts'
+import { lockTCKConfig, setTCKConfig } from '../src/context.ts'
 import { withWatchdog } from '../src/helpers.ts'
 import { inventoryErrors } from '../src/inventory.ts'
 import { parseCliArgs, TCKUsageError, USAGE, type TCKPresetName } from '../src/node/cli-args.ts'
@@ -203,6 +203,7 @@ async function main (): Promise<void> {
   let runError: unknown
 
   try {
+    using _lock = lockTCKConfig()
     const stream = run({
       files: invalid ? [] : files,
       isolation: 'none',
@@ -250,7 +251,6 @@ async function main (): Promise<void> {
   } catch (err) {
     runError = err
   } finally {
-    if (profile !== activeProfile) profileErrors.push('Adapter changed during the run')
     if (adapter.teardown) {
       const teardownTimeoutMs = Math.max(adapter.timeoutSeconds * 1000, 10_000)
       try {
