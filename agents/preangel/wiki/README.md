@@ -19,6 +19,8 @@ Start with these questions when a later review needs the same distinction:
 - [Does a merge-gate approval settle Align dissent?](review-distinctions.md#does-a-merge-gate-approval-settle-align-dissent)
 - [Do earlier approvals cover a rebase?](review-distinctions.md#do-earlier-approvals-cover-a-rebase)
 - [Do stacked-child approvals survive a parent merge?](review-distinctions.md#do-stacked-child-approvals-survive-a-parent-merge)
+- [Does a DISMISSED review’s `submitted_at` name the dismissal time?](review-distinctions.md#does-a-dismissed-reviews-submitted_at-name-the-dismissal-time)
+- [Does a recorded rule-suite `bypass` show why a merge succeeded?](review-distinctions.md#does-a-recorded-rule-suite-bypass-show-why-a-merge-succeeded)
 - [Does an unresolved review thread show a missed pre-merge conversation?](review-distinctions.md#does-an-unresolved-review-thread-show-a-missed-pre-merge-conversation)
 - [Does a passing PuppetMock matrix cover nested logout?](review-distinctions.md#does-a-passing-puppetmock-matrix-cover-nested-logout)
 - [What survives a merge?](review-distinctions.md#what-survives-a-merge)
