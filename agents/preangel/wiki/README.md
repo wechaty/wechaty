@@ -22,6 +22,7 @@ Start with these questions when a later review needs the same distinction:
 - [Does a DISMISSED review’s `submitted_at` name the dismissal time?](review-distinctions.md#does-a-dismissed-reviews-submitted_at-name-the-dismissal-time)
 - [Does a recorded rule-suite `bypass` show why a merge succeeded?](review-distinctions.md#does-a-recorded-rule-suite-bypass-show-why-a-merge-succeeded)
 - [Does an unresolved review thread show a missed pre-merge conversation?](review-distinctions.md#does-an-unresolved-review-thread-show-a-missed-pre-merge-conversation)
+- [Does a green delayed-media pass prove `say()` retried twice?](review-distinctions.md#does-a-green-delayed-media-pass-prove-say-retried-twice)
 - [Does a passing PuppetMock matrix cover nested logout?](review-distinctions.md#does-a-passing-puppetmock-matrix-cover-nested-logout)
 - [Does a green mock TCK FRIEND-04 pass prove a real provider emits Verify?](review-distinctions.md#does-a-green-mock-tck-friend-04-pass-prove-a-real-provider-emits-verify)
 - [Does a sender Verify cache prove peer delivery?](review-distinctions.md#does-a-sender-verify-cache-prove-peer-delivery)
