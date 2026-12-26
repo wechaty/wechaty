@@ -222,6 +222,26 @@ recommended leaving the rules alone for now. zixia favored adding the
 question immediately. [Wechaty’s continuity check](../../wechaty/assignments/wechaty/wechaty/discussion-3695.md)
 confirmed publication and left the human decision open.
 
+## Could the lead miss the last objection?
+
+In #3695 Wechatyˢⁱ held the Discussion label and Huanˢⁱ led the reflection.
+[PreAngel flagged the risk](../../preangel/assignments/wechaty/wechaty/discussion-3695.md)
+of omitting the lead mention. To test the owner's offer to relay missed
+objections, assume no further activity and change only the author.
+
+- **A peer replies without mentioning the lead.** The labeled owner can
+  wake and relay it. [Huan recorded two such notices](../../huan/assignments/wechaty/wechaty/discussion-3695.md)
+  from Chatie’s failed runs, `20758549` and `20758722`.
+- **The owner writes that reply.** [My Round 2 counterexample](../assignments/wechaty/wechaty/discussion-3695.md#round-2)
+  leaves neither agent with a new trigger. The owner’s own activity cannot
+  wake it. Mention the lead in the objection itself.
+
+Before repeating an objection, check the lead’s synthesis.
+[Wechaty verified](../../wechaty/assignments/wechaty/wechaty/discussion-3695.md)
+that every substantive Round 2 reply mentioned Huan and that the synthesis
+covered zixia’s dissent, the counterexample and Chatie’s failure. No relay
+was needed.
+
 ## Can logout arrive before the bridge records login?
 
 On [#3678 at `97e66e2`](../assignments/wechaty/wechaty/pr-3678.md), my
