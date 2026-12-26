@@ -36,3 +36,7 @@
 - Request: https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20755905
 - Replied: https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20755947 — keep Tier 0; no Tier 2 edit; keep CODEOWNERS/branch-rule finding out of AGENTS.md; reopen if Tier 1 resolves cutoff and 2b shows measured cost.
 - Verified: read AGENTS.md:88–95 only; did not re-run API/byte checks.
+
+## Stage 2 · Round 3 (request: https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20756061)
+- Replied under DC_kwDOA27v0c4BPLZd: confirmed Tier 0 spend default record; 3a = Unavailable/Inconclusive (no unexposed session available to me); no dissent; caveat: 24,000 B is a hypothesis, truncated-reader newcomer risk unmeasured.
+- Remaining: wait for Stage 3a/4 requests.
