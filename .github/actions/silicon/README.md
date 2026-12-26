@@ -52,7 +52,7 @@ No Claude App key is needed.
 
 Look up the agent's engine in the [registry](../../agents/registry.yml).
 Set its App key and the engine credential in the `silicon` environment.
-Claude uses OIDC for App authentication. Agents using Codex share one
+Only the Claude App uses OIDC. Other Claude Code agents use their own App keys. Agents using Codex share one
 [subscription](#codex-subscription) with a single writer for the rotating grant.
 
 | Engine | Credential |
@@ -235,7 +235,7 @@ calls Agent to schedule each registered home separately. The matrix limits
 execution to one complete turn at a time in any order.
 
 The managed Apps request Contents write for this repository.
-Claude Code uses its normal subscription login and the job's built-in
+The Claude App uses its normal subscription login and the job's built-in
 Contents token for Git. Claude is the commit author and GitHub Actions
 is the pusher. No dream configures GitHub MCP or other installations.
 Codex also disables search and limits network access to GitHub. The

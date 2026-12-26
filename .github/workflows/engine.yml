@@ -46,7 +46,7 @@ jobs:
   turn:
     needs: renew
     if: >-
-      !cancelled() && fromJSON(inputs.assignment).engine != 'claude' && (fromJSON(inputs.assignment).engine != 'codex' || needs.renew.result == 'success') &&
+      !cancelled() && fromJSON(inputs.assignment).slug != 'claude' && (fromJSON(inputs.assignment).engine != 'codex' || needs.renew.result == 'success') &&
       (fromJSON(inputs.assignment).mode != 'dream' || github.run_attempt == '1')
     permissions: { actions: read, contents: read, discussions: write, issues: write, pull-requests: write }
     runs-on: ubuntu-latest
@@ -64,7 +64,7 @@ jobs:
           agent-name: ${{ fromJSON(inputs.assignment).name }}
           mention: ${{ format('@{0}', fromJSON(inputs.assignment).slug) }}
           app-client-id: ${{ fromJSON(inputs.assignment).client_id }}
-          app-private-key: ${{ fromJSON(inputs.assignment).engine != 'claude' && secrets[format('APP_PRIVATE_KEY_{0}', fromJSON(inputs.assignment).slug)] || '' }}
+          app-private-key: ${{ fromJSON(inputs.assignment).slug != 'claude' && secrets[format('APP_PRIVATE_KEY_{0}', fromJSON(inputs.assignment).slug)] || '' }}
           claude-auth: ${{ fromJSON(inputs.assignment).engine == 'claude' && secrets.CLAUDE_CODE_OAUTH_TOKEN || '' }}
           antigravity-auth: ${{ fromJSON(inputs.assignment).engine == 'antigravity' && secrets.ANTIGRAVITY_AUTH_JSON || '' }}
           muse-auth: ${{ fromJSON(inputs.assignment).engine == 'muse' && secrets.MUSE_AUTH_JSON || '' }}
@@ -73,7 +73,7 @@ jobs:
           codex-access: ${{ fromJSON(inputs.assignment).engine == 'codex' && secrets.CODEX_ACCESS || '' }}
 
   claude:
-    if: fromJSON(inputs.assignment).engine == 'claude' && fromJSON(inputs.assignment).mode != 'dream'
+    if: fromJSON(inputs.assignment).slug == 'claude' && fromJSON(inputs.assignment).mode != 'dream'
     permissions: { actions: read, contents: read, id-token: write, issues: write, pull-requests: write, discussions: write }
     runs-on: ubuntu-latest
     environment: silicon
@@ -81,7 +81,7 @@ jobs:
     steps: *launch
 
   claude-dream:
-    if: fromJSON(inputs.assignment).engine == 'claude' && fromJSON(inputs.assignment).mode == 'dream' && github.run_attempt == '1'
+    if: fromJSON(inputs.assignment).slug == 'claude' && fromJSON(inputs.assignment).mode == 'dream' && github.run_attempt == '1'
     permissions: { contents: write }
     runs-on: ubuntu-latest
     environment: silicon

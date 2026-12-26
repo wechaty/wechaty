@@ -44,8 +44,13 @@ test('failure notices use the same verified identity for credentials and attribu
   }
 })
 
-for (const scenario of ['ok', 'missing', 'denied', 'incomplete', 'duplicate', 'empty']) {
-  test('Claude CLI ' + scenario, { skip: process.platform === 'win32' }, () => {
+for (const variant of ['ok', 'chatie', 'missing', 'denied', 'incomplete', 'duplicate', 'empty']) {
+  test('Claude CLI ' + variant, { skip: process.platform === 'win32' }, () => {
+    const managed = variant === 'chatie'
+    const scenario = managed ? 'ok' : variant
+    const slug = managed ? 'chatie' : 'claude'
+    const name = managed ? 'Chatieˢⁱ ⚡' : 'Claude'
+    const email = (managed ? '59370523' : '209825114') + '+' + slug + '[bot]@users.noreply.github.com'
     const root = mkdtempSync(join(tmpdir(), 'silicon-claude-'))
     try {
       const bin = join(root, 'bin'), temp = join(root, 'tmp'), policy = join(root, 'policy.md')
@@ -58,6 +63,7 @@ set -eu
 root="$(dirname "$0")/.."
 test "$CLAUDE_CODE_OAUTH_TOKEN" = private-subscription
 test "$GH_TOKEN" = private-app
+test "$(git config --global user.email)" = '${email}'
 test "$GITHUB_PERSONAL_ACCESS_TOKEN" = private-app
 test "$CLAUDE_CODE_DISABLE_BACKGROUND_TASKS" = 1
 test -z "\${ACTIONS_ID_TOKEN_REQUEST_TOKEN:-}\${UNRELATED_SECRET:-}"
@@ -86,7 +92,7 @@ esac
         PATH: bin + ':/usr/bin:/bin', RUNNER_TEMP: temp, ACTION_PATH: path, AGENTFS_POLICY_FILE: policy,
         GITHUB_REPOSITORY: 'owner/repo', GITHUB_RUN_ID: '13', GITHUB_RUN_ATTEMPT: '1',
         GITHUB_STEP_SUMMARY: join(root, 'summary'), GH_TOKEN: 'private-app', ENGINE: 'claude',
-        AGENT_NAME: 'Claude', AGENT_MENTION: '@claude', AGENT_ROLE: 'Core Engineer', MCP_IMAGE: 'fixture',
+        AGENT_NAME: name, AGENT_SLUG: slug, AGENT_EMAIL: email, AGENT_MENTION: '@' + slug, AGENT_ROLE: 'Core Engineer', MCP_IMAGE: 'fixture',
         CLAUDE_CODE_OAUTH_TOKEN: scenario === 'missing' ? '' : 'private-subscription',
         UNRELATED_SECRET: 'blocked', ACTIONS_ID_TOKEN_REQUEST_TOKEN: 'blocked', MODE: 'interaction',
         TARGET_URL: 'target', REQUEST_URL: 'request', REPLY_TO: 'DC_parent', HEAD_SHA: 'head', BASE_SHA: 'base',
@@ -111,10 +117,11 @@ esac
       assert.doesNotMatch(config, /private-/)
       assert.ok(JSON.parse(config).mcpServers.github.args.includes('GITHUB_PERSONAL_ACCESS_TOKEN'))
       const prompt = readFileSync(join(root, 'prompt'), 'utf8')
-      for (const part of ['Identity: Claude', 'Role: Core Engineer', 'Discussion replyToId: DC_parent',
+      for (const part of ['Identity: ' + name, 'Role: Core Engineer', 'Discussion replyToId: DC_parent',
         'literal $(false)', 'Original HEAD: head', 'actions/runs/13/attempts/1']) assert.ok(prompt.includes(part))
       assert.match(prompt, /^Trigger: workflow_dispatch$/m)
-      assert.doesNotMatch(prompt, /silicon-owner|private-/)
+      assert.equal(prompt.includes('silicon-owner'), managed)
+      assert.doesNotMatch(prompt, /private-/)
     } finally { rmSync(root, { recursive: true, force: true }) }
   })
 }

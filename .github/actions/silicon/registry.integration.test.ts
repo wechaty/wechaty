@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
+import { runInNewContext } from 'node:vm'
 import { load } from 'js-yaml'
 import { readRegistry, identity, registry, team, resolveAgent, verifyMetadata } from '../../agents/registry.ts'
 
@@ -100,13 +101,34 @@ test('admission stays outside every queue and dreams serialize whole calls', () 
   assert.equal(schedule.on.workflow_dispatch.inputs.confirm.default, false)
 })
 
+test('Chatie and Claude share a CLI but use distinct GitHub credentials', () => {
+  const chatie = registry.find(app => app.slug === 'chatie')
+  assert.equal(chatie?.engine, 'claude')
+  assert.ok(!registry.some(app => app.slug === 'claude'))
+  const launch = engine.jobs.turn.steps.at(-1).with
+  assert.match(launch['app-private-key'], /fromJSON\(inputs.assignment\).slug != 'claude'/)
+  assert.match(launch['claude-auth'], /fromJSON\(inputs.assignment\).engine == 'claude'/)
+  for (const slug of ['chatie', 'claude']) {
+    for (const mode of ['interaction', 'dream']) {
+      const enabled = (id: string) => runInNewContext(action.runs.steps.find(step => step.id === id).if, {
+        inputs: { assignment: JSON.stringify({ slug, engine: 'claude' }), engine: 'claude' },
+        fromJSON: JSON.parse, steps: { context: { outputs: { authorized: 'true', mode } } },
+      }, { timeout: 1000 })
+      assert.equal(enabled('claude-token'), slug === 'claude' && mode === 'interaction')
+      assert.equal(enabled('app-token'), slug === 'chatie' && mode === 'interaction')
+      assert.equal(enabled('installations'), slug === 'chatie' && mode === 'interaction')
+      assert.equal(enabled('memory-token'), slug === 'chatie' && mode === 'dream')
+    }
+  }
+})
+
 test('each engine job keeps its own grants and the native cleanup path', () => {
   const { renew, turn, claude, 'claude-dream': dream } = engine.jobs
   const field = 'fromJSON(inputs.assignment).'
-  assert.ok(turn.if.includes(field + "engine != 'claude'"))
+  assert.ok(turn.if.includes(field + "slug != 'claude'"))
   assert.ok(turn.if.includes(field + "engine != 'codex' || needs.renew.result == 'success'"))
-  assert.equal(claude.if, field + "engine == 'claude' && " + field + "mode != 'dream'")
-  assert.equal(dream.if, field + "engine == 'claude' && " + field + "mode == 'dream' && github.run_attempt == '1'")
+  assert.equal(claude.if, field + "slug == 'claude' && " + field + "mode != 'dream'")
+  assert.equal(dream.if, field + "slug == 'claude' && " + field + "mode == 'dream' && github.run_attempt == '1'")
   assert.equal(engine.jobs.notify.if, "failure() && needs.renew.result == 'failure' && " + field + "mode != 'dream'")
   assert.equal(renew.concurrency.group, 'silicon-codex-renewal')
   assert.equal(renew.concurrency.queue, 'max')

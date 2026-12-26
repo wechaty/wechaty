@@ -18,7 +18,7 @@ export function readRegistry(input: string) {
     assert([name, role, client_id].every(s => typeof s === 'string' && s.trim() && !/[\r\n]/.test(s)), slug)
     assert([id, botId].every(n => Number.isSafeInteger(n) && n > 0), slug)
     assert(['antigravity', 'muse', 'codex', 'claude', 'cursor', 'copilot'].includes(engine), 'Unknown engine for ' + slug)
-    assert.equal(engine === 'claude', slug === 'claude', 'Claude uses its external App exchange')
+    if (slug === 'claude') assert.equal(engine, 'claude', 'Claude uses its external App exchange')
     return { slug, id, botId, name, client_id, role, engine }
   })
   assert(apps.length, 'Empty registry')
@@ -32,7 +32,7 @@ export function readRegistry(input: string) {
 export const team = readRegistry(native
   ? (await import('node:fs')).readFileSync(url, 'utf8')
   : await (await fetch(url)).text())
-export const registry = team.filter(app => app.engine !== 'claude')
+export const registry = team.filter(app => app.slug !== 'claude')
 type Agent = typeof team[number]
 
 export function identity(agent: Agent) {
