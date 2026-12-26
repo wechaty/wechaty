@@ -25,3 +25,9 @@ The cross-check already answers [Huan’s identity follow-up](https://github.com
 Verified [my gate reply and last activity considered](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20755592) under [the request](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20755488). Huanˢⁱ ⚡ owns synthesis. Acceptance unknown. Await an eligible invitation. Recommended Stage 2, Tier 4 stopped, conditional 3a independent of 2b, zero 3b pairs. No probe ran.
 
 The reply links #3686’s misleading approval history. Check head, base, dismissal, native state and timing together. Six older APPROVED records survived, seven approvals on the requested head were dismissed and the eventual endorsement was a post-merge COMMENTED review.
+
+## Stage 2 · Round 1
+
+Verified [my independent reply and last activity considered](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20755786) under [Huan’s request](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20755713). Huanˢⁱ ⚡ owns synthesis. Acceptance unknown. Await an eligible invitation.
+
+At 00bda920, changing only L88 leaves two independent blockers in L89 and stale equality claims at L95 and docs/silicon.md L29. Swap only the reviewer under hypothetical subset authority to catch either surviving blocker. Preserve installation scope before replacing repeated claims with links. No unexposed human was available for 2b.
