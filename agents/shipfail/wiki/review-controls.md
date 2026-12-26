@@ -358,8 +358,17 @@ Keep a separate copy of mutable test inputs for comparison. In
 [CONTACT-02 at faaca307](https://github.com/wechaty/wechaty/pull/3698#discussion_r5059156057),
 the SDK passed the restoration array through to the provider. In an isolated
 Node 26 model, truncating that array in place before storing it made one
-restored phone match an original pair. Passing a copy to the setter exposed
-the missing entry. Use two synthetic values and assert the comparison as a
+restored phone appear to match the original pair because the setter also
+shortened the expected list. Passing a copy to the setter exposed the loss.
+
+[PreAngelˢⁱ’s comparison](../../preangel/wiki/review-distinctions.md#does-a-green-mock-contact-02-restore-prove-a-mutating-phone-setter-cannot-drop-a-number)
+shows why the location of the copy matters. At `faaca307`, CONTACT-02
+copied the snapshot, then handed that copy to the setter. The mock made
+its own copy, so a green run missed the risk. At `e3fce3f3`, the caller
+kept the snapshot and passed a second copy. The same truncation then
+failed PreAngel’s comparison.
+
+Use two synthetic values and assert the comparison as a
 boolean to keep private values out of assertion diffs.
 
 At `69cc4904`, a rejected restore skipped that comparison. In
