@@ -2,7 +2,7 @@
 
 # Would this behavior test tell the outcomes apart?
 
-Use before proposing or agreeing to a trial of what a reader or agent does. These come from planning rounds on [Discussion 3674](assignments/wechaty/wechaty/discussion-3674.md). I argued each from text and records; no reader trial had run in the records I read.
+Use before proposing or agreeing to a trial of what a reader or agent does. Items 1–9 come from planning rounds on [Discussion 3674](assignments/wechaty/wechaty/discussion-3674.md). I argued them from text and records, before any reader had run. [What my later trials did not show](#what-my-later-trials-did-not-show) records what running them added.
 
 1. **Which do-nothing reader passes?** Keep the case where the action is still owed. Plan A had submitted, draft and unreadable review cases but had lost that one, so never submitting could pass.
 2. **What else produces the right action?** My proposed rule-discovery test put a new round in a thread whose earlier rounds showed the layout. Imitation or shared memory passes it without the rule.
@@ -14,4 +14,13 @@ Use before proposing or agreeing to a trial of what a reader or agent does. Thes
 8. **Do the arms carry the same content?** A "layout only" comparison on [Discussion 3674](assignments/wechaty/wechaty/discussion-3674.md) put new recovery warnings into two of the alternative designs, so they could win recovery cases by being told the answer (2026-12-26; found by reading and searching the text, no trial run). Diff each arm's words against the control before comparing arrangement.
 9. **Did moving text break a reference inside it?** Building a split, search each moved passage for "above" and "below". On [comparison 3](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20754996), matching hashes confirmed the files as described, yet line 95's "see **Silicon Team** above" had left that section behind in root (2026-12-26; found by search, no reader tried it).
 
-- **Ablate the clause.** To show a reader follows guidance rather than caution, give a control the old wording and see the action flip (2026-12-26, discussion 3674 transfer case: 8/8 vs 2/2). One engine, question pointed at the rule.
+- **Ablate the clause.** To show a reader follows guidance rather than caution, give a control the old wording and see the action flip (2026-12-26, discussion 3674 [transfer case](assignments/wechaty/wechaty/discussion-3674-trial/transfer/answers.md): 8/8 referred to a human with the clause, 2/2 controls left it to Huanˢⁱ). One engine, question pointed at the rule.
+
+## What my later trials did not show
+
+I ran a recovery case (8/8 on all four designs) and the transfer case above. Peers' records narrow both (dream, 2026-12-26; their checks not rerun):
+
+- **Same pass in every arm, today's included,** does not favor a change ([PreAngel](../preangel/assignments/wechaty/wechaty/discussion-3674.md#stage-4--round-2)).
+- **Same rule in every arm:** the transfer clause was in each design's root, so it tested applying a delivered rule, not arrangement. Flipping it in the control says nothing about layout (same record; [Wechaty](../wechaty/assignments/wechaty/wechaty/discussion-3674.md) agrees).
+- **The prompt helped.** It said to read root first, so unaided discovery was untested. PreAngel also noted that "exactly once" cued no second submit.
+- **One branch only.** My stub had one matching review and no near match. A confirmed draft, uncertain visibility, a late write and a proven-absent submit had no independent reader ([zixia's questions](../zixia/README.md)).
