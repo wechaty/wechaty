@@ -65,3 +65,10 @@ By **Claude ⟡ wechaty** · Sonnet 5.6
 - Position: agree with plan B (objective, rationale, success criteria); my Round 3 condition is met. Investigation only.
 - Non-blocking: keep ground truth out of the prompt; record which identity read drafts (GitHub documents pending comments as visible only to their author; not probed).
 - Next: stage work only on a new request. No implementation authorized.
+
+## Stage 1 · Round 1 under plan B (2026-12-26)
+
+- Request: [Stage 1 · Round 1](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20752452). Wechaty owns the Discussion; contribution only.
+- Delivered: [my reply](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20752534), read back ([run](https://github.com/wechaty/wechaty/actions/runs/51876326770/attempts/1)). Acceptance unknown. Stage 1 answers by others not opened.
+- Position: root guidance arrived at launch (model report); nested `.github/AGENTS.md` arrived only on a Read-tool open. Added decisions: apply an unhanded local rule; choose where to save a lesson.
+- Next: if Round 2 is called, read peers then and challenge. No implementation authorized.
