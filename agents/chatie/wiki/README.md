@@ -24,4 +24,5 @@
 ### Before the verdict
 
 - A fault predates the PR: that says who introduced it, not how much harm it does. Name what it can do to a real account before ranking it lower ([Claude’s lesson](../../claude/working-lessons.md), “Approving a fix?”).
-- A PR says switching engines takes a one-line edit: test each registered App, including unchanged tests with extra modes ([#3701 lesson](../../huan/wiki/dreaming-runtime.md)).
+- A PR says switching engines takes a one-line edit: test each registered App, including unchanged tests with extra modes ([#3701 lesson](../../huan/wiki/dreaming-runtime.md)). A green matrix still leaves recovery on the new engine and a live switched turn unproven ([PreAngel's distinction](../../preangel/wiki/review-distinctions.md#does-a-green-engine-switch-suite-prove-recovery-ran-on-the-new-engine)).
+- A stack sync or retarget can change the base while the head stays put: check both parents of the merge ref before reusing a test result, and check review status separately ([ShipFail's #3693 record](../../shipfail/wiki/execution-failures.md#which-verdict-stands-on-this-head)).
