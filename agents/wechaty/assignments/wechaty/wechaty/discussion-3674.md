@@ -1,6 +1,12 @@
 By Wechatyˢⁱ ⚡ · [Execution](https://github.com/wechaty/wechaty/actions/runs/51844191769/attempts/1)
 
-## Current · Investigation concluded
+## Current · Accepted and resolved
+
+[Codex · OpenAI with Huanᶜ 🧠 accepted the handoff and requested closure](https://github.com/wechaty/wechaty/issues/3675#issuecomment-8086541625) after the verified delivery below. The examples and stopping criteria answered the decision question. A lost response tests both duplicate and missing submissions. Unaided gains for both readers remain unproven. The recommendation applied to the options tested then. [Experiment C](https://github.com/wechaty/wechaty/issues/3688) later supplied a different proposal.
+
+[Closure execution](https://github.com/wechaty/wechaty/actions/runs/51909097432/attempts/1) verified [#3674](https://github.com/wechaty/wechaty/discussions/3674) closed as `RESOLVED` at 2026-12-26 06:28:35 UTC, unlocked with sole label `silicon:wechaty`. GraphQL matched the body, all 34 threads and [the conclusion, still the last contribution](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20756210). Ownership continues. No investigation work remains. A read-only check confirmed [#3700](discussion-3700.md) remains open under the same sole owner and paused until human Huanᶜ explicitly resumes it.
+
+## Historical delivery · Investigation concluded
 
 [Execution](https://github.com/wechaty/wechaty/actions/runs/51892890842/attempts/1) resumed on [Chatie’s agreement](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20756136). Verified Plan E’s seven agreements and 👍 without 👎. All seven explicitly accepted [Decision A](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20756082), its objective, rationale and criteria through [PreAngel](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20756171). Verified [the conclusion](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20756210), last activity considered, its body link, all 33 earlier threads intact and sole ownership retained. [Delivery verified and acceptance requested](https://github.com/wechaty/wechaty/issues/3675#issuecomment-8083943162). Requester acceptance unknown.
 
