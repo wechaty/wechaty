@@ -12,10 +12,11 @@ import { describe, test } from 'node:test'
 
 import { createTCKSession, getTCKConfig } from '../context.ts'
 import { setup, skipIfUnsupported } from '../helpers.ts'
+import { testName } from '../inventory.ts'
 import { notRun } from '../outcomes.ts'
 
 describe('Wechaty TCK: ROOM', () => {
-  test('[ROOM-LIFE-01] Room.create() creates room and squad replies tck:squad-pong', async (t) => {
+  test(testName('ROOM-LIFE-01'), async (t) => {
     await skipIfUnsupported(t, async () => {
       const cfg = getTCKConfig()
       const findAccepter = cfg.findAccepter
@@ -55,7 +56,7 @@ describe('Wechaty TCK: ROOM', () => {
     })
   })
 
-  test('[ROOM-INV-01] Room invite -> accepter (Anna) joins room', async (t) => {
+  test(testName('ROOM-INV-01'), async (t) => {
     await skipIfUnsupported(t, async () => {
       const cfg = getTCKConfig()
       const { findAccepter, findInitiator, inviteToRoom } = cfg
@@ -95,7 +96,7 @@ describe('Wechaty TCK: ROOM', () => {
     })
   })
 
-  test('[ROOM-INV-02] Room invite -> decliner (Dave) does not join', async (t) => {
+  test(testName('ROOM-INV-02'), async (t) => {
     await skipIfUnsupported(t, async () => {
       const cfg = getTCKConfig()
       const { findDecliner, inviteToRoom } = cfg
@@ -143,7 +144,7 @@ describe('Wechaty TCK: ROOM', () => {
     })
   })
 
-  test('[ROOM-INV-03] Initiator invites bot -> bot accepts room-invite', async (t) => {
+  test(testName('ROOM-INV-03'), async (t) => {
     await skipIfUnsupported(t, async () => {
       const cfg = getTCKConfig()
       const findInitiator = cfg.findInitiator

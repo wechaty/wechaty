@@ -14,6 +14,7 @@ import { types } from 'wechaty'
 
 import { createTCKSession, getTCKConfig } from '../context.ts'
 import { setup, skipIfUnsupported, waitForFriendshipConfirm } from '../helpers.ts'
+import { testName } from '../inventory.ts'
 import { notRun } from '../outcomes.ts'
 
 function toSingleSearchQuery (target: { phone?: string; handle?: string }): { phone: string } | { handle: string } {
@@ -23,7 +24,7 @@ function toSingleSearchQuery (target: { phone?: string; handle?: string }): { ph
 }
 
 describe('Wechaty TCK: FRIEND', () => {
-  test('[FRIEND-01] Friendship.search() finds target stranger', async (t) => {
+  test(testName('FRIEND-01'), async (t) => {
     await skipIfUnsupported(t, async () => {
       const cfg = getTCKConfig()
       if (!cfg.friendSearchTarget) {
@@ -39,7 +40,7 @@ describe('Wechaty TCK: FRIEND', () => {
     })
   })
 
-  test('[FRIEND-02] Bot adds stranger -> Confirm', async (t) => {
+  test(testName('FRIEND-02'), async (t) => {
     await skipIfUnsupported(t, async () => {
       const cfg = getTCKConfig()
       if (!cfg.friendSearchTarget) {
@@ -74,7 +75,7 @@ describe('Wechaty TCK: FRIEND', () => {
     })
   })
 
-  test('[FRIEND-03] Stranger sends friend request -> bot accepts', async (t) => {
+  test(testName('FRIEND-03'), async (t) => {
     await skipIfUnsupported(t, async () => {
       const cfg = getTCKConfig()
       const inboundTarget = cfg.inboundFriendTarget ?? cfg.friendSearchTarget
@@ -115,7 +116,7 @@ describe('Wechaty TCK: FRIEND', () => {
     })
   })
 
-  test('[FRIEND-04] Decliner ignores/declines friend request without Confirm', async (t) => {
+  test(testName('FRIEND-04'), async (t) => {
     await skipIfUnsupported(t, async () => {
       const cfg = getTCKConfig()
       const findDecliner = cfg.findDecliner

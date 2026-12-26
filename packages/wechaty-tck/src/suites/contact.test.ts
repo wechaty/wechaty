@@ -11,9 +11,10 @@ import { describe, test } from 'node:test'
 
 import { createTCKSession, getTCKConfig } from '../context.ts'
 import { captureBotError, setup, skipIfUnsupported } from '../helpers.ts'
+import { testName } from '../inventory.ts'
 
 describe('Wechaty TCK: CONTACT', () => {
-  test('[CONTACT-01] Contact.find() & Contact.findAll() locate responder', async (t) => {
+  test(testName('CONTACT-01'), async (t) => {
     await skipIfUnsupported(t, async () => {
       await using session = await createTCKSession()
       const responder = await setup('findResponder', () => getTCKConfig().findResponder(session.bot))
@@ -25,7 +26,7 @@ describe('Wechaty TCK: CONTACT', () => {
     })
   })
 
-  test('[CONTACT-02] Contact alias & phone read/write', async (t) => {
+  test(testName('CONTACT-02'), async (t) => {
     await skipIfUnsupported(t, async () => {
       await using session = await createTCKSession()
       const responder = await setup('findResponder', () => getTCKConfig().findResponder(session.bot))
@@ -44,7 +45,7 @@ describe('Wechaty TCK: CONTACT', () => {
     })
   })
 
-  test('[CONTACT-03] Tag CRUD (get, add, tags, remove)', async (t) => {
+  test(testName('CONTACT-03'), async (t) => {
     await skipIfUnsupported(t, async () => {
       await using session = await createTCKSession()
       const responder = await setup('findResponder', () => getTCKConfig().findResponder(session.bot))

@@ -12,10 +12,11 @@ import { describe, test } from 'node:test'
 
 import { createTCKSession, getTCKConfig } from '../context.ts'
 import { setup, skipIfUnsupported, waitForMessage } from '../helpers.ts'
+import { testName } from '../inventory.ts'
 import { notRun } from '../outcomes.ts'
 
 describe('Wechaty TCK: MSG-TEXT', () => {
-  test('[MSG-TEXT-01] Bot sends tck:ding -> responder replies tck:dong', async (t) => {
+  test(testName('MSG-TEXT-01'), async (t) => {
     await skipIfUnsupported(t, async () => {
       const cfg = getTCKConfig()
       await using session = await createTCKSession()
@@ -44,7 +45,7 @@ describe('Wechaty TCK: MSG-TEXT', () => {
     })
   })
 
-  test('[MSG-TEXT-02] Initiator sends inbound DM tck:inbound-dm -> bot receives', async (t) => {
+  test(testName('MSG-TEXT-02'), async (t) => {
     await skipIfUnsupported(t, async () => {
       const cfg = getTCKConfig()
       const findInitiator = cfg.findInitiator

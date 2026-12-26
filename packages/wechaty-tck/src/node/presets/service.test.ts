@@ -209,7 +209,7 @@ describe('wechaty-tck service preset', () => {
     }
   })
 
-  test('CLI rejects missing peers, unimplemented setup, dropped actions and unavailable operations, naming each cause', async (t) => {
+  test('CLI names missing tests, missing peers, setup failures and broken provider actions', async (t) => {
     if ('Deno' in globalThis) {
       t.skip('execFile node CLI check runs under Node.js')
       return
@@ -233,6 +233,24 @@ describe('wechaty-tck service preset', () => {
       return { output, verdict: JSON.parse(fs.readFileSync(jsonPath, 'utf8')) }
     }
     try {
+      // Remove a registration only in this child. Another selected test
+      // passes, so neither zero matches nor a provider error can explain FAIL.
+      const missing = await run([
+        "import { registerHooks } from 'node:module'",
+        "import { mockPreset } from 'wechaty-tck'",
+        'registerHooks({ load(url, context, next) {',
+        "  if (url.endsWith('/suites/post.test.ts')) return { format: 'module', source: '', shortCircuit: true }",
+        '  return next(url, context)',
+        '} })',
+        'export default mockPreset',
+      ].join('\n'), 'AUTH-03|POST-01')
+      assert.match(missing.output, /Missing test ID: POST-01/)
+      assert.equal(missing.verdict.verdict, 'FAIL')
+      assert.equal(missing.verdict.passed, 1)
+      assert.equal(missing.verdict.failed, 0)
+      assert.deepEqual(missing.verdict.notRun, [])
+      assert.deepEqual(missing.verdict.inventoryErrors, ['Missing test ID: POST-01'])
+
       // Every test that runs passes, but one could not run: not green (RFC #3344 I1).
       const noPeer = await run([
         "import { mockPreset } from 'wechaty-tck'",
@@ -242,6 +260,7 @@ describe('wechaty-tck service preset', () => {
       assert.match(noPeer.output, /Passed: 1 \| Failed: 0 \| Unsupported: 0 \| Not run: 1\n/)
       assert.match(noPeer.output, /not run \(missing peer\): \[MSG-TEXT-02\][^\n]*: findInitiator not configured/)
       assert.equal(noPeer.verdict.verdict, 'FAIL')
+      assert.deepEqual(noPeer.verdict.inventoryErrors, [])
       assert.deepEqual(noPeer.verdict.notRun.map((entry: { cause: string }) => entry.cause), [ 'missing peer' ])
 
       // UNIMPLEMENTED from a precondition fails the test; it is not an unsupported feature (I2).
@@ -278,6 +297,7 @@ describe('wechaty-tck service preset', () => {
         assert.match(output, trigger)
         assert.match(output, failure)
         assert.equal(verdict.verdict, 'FAIL')
+        assert.deepEqual(verdict.inventoryErrors, [])
         assert.equal(verdict.failed, 1)
         assert.equal(verdict.passed, 0)
         assert.deepEqual(verdict.unsupported, [])

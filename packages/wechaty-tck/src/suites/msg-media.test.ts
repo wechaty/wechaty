@@ -15,12 +15,13 @@ import { types } from 'wechaty'
 
 import { createTCKSession, getTCKConfig } from '../context.ts'
 import { setup, skipIfUnsupported } from '../helpers.ts'
+import { testName } from '../inventory.ts'
 import { notRun } from '../outcomes.ts'
 
 const PNG_1X1_BASE64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII='
 
 describe('Wechaty TCK: MSG-MEDIA & ACTIONS', () => {
-  test('[MSG-MEDIA-01] Send FileBox attachment and verify downloaded bytes', async (t) => {
+  test(testName('MSG-MEDIA-01'), async (t) => {
     await skipIfUnsupported(t, async () => {
       await using session = await createTCKSession()
       const responder = await setup('findResponder', () => getTCKConfig().findResponder(session.bot))
@@ -40,7 +41,7 @@ describe('Wechaty TCK: MSG-MEDIA & ACTIONS', () => {
     })
   })
 
-  test('[MSG-MEDIA-02] Send FileBox image and verify non-empty artwork bytes', async (t) => {
+  test(testName('MSG-MEDIA-02'), async (t) => {
     await skipIfUnsupported(t, async () => {
       await using session = await createTCKSession()
       const responder = await setup('findResponder', () => getTCKConfig().findResponder(session.bot))
@@ -60,7 +61,7 @@ describe('Wechaty TCK: MSG-MEDIA & ACTIONS', () => {
     })
   })
 
-  test('[MSG-CARD-01] Send UrlLink card', async (t) => {
+  test(testName('MSG-CARD-01'), async (t) => {
     await skipIfUnsupported(t, async () => {
       await using session = await createTCKSession()
       const responder = await setup('findResponder', () => getTCKConfig().findResponder(session.bot))
@@ -77,7 +78,7 @@ describe('Wechaty TCK: MSG-MEDIA & ACTIONS', () => {
     })
   })
 
-  test('[MSG-CARD-02] Send Location card', async (t) => {
+  test(testName('MSG-CARD-02'), async (t) => {
     await skipIfUnsupported(t, async () => {
       await using session = await createTCKSession()
       const responder = await setup('findResponder', () => getTCKConfig().findResponder(session.bot))
@@ -95,7 +96,7 @@ describe('Wechaty TCK: MSG-MEDIA & ACTIONS', () => {
     })
   })
 
-  test('[MSG-ACT-01] msg.forward() forwards message to target peer', async (t) => {
+  test(testName('MSG-ACT-01'), async (t) => {
     await skipIfUnsupported(t, async () => {
       const cfg = getTCKConfig()
       const findAccepter = cfg.findAccepter
@@ -152,7 +153,7 @@ describe('Wechaty TCK: MSG-MEDIA & ACTIONS', () => {
     })
   })
 
-  test('[MSG-ACT-02] msg.recall() + toRecalled()', async (t) => {
+  test(testName('MSG-ACT-02'), async (t) => {
     await skipIfUnsupported(t, async () => {
       const cfg = getTCKConfig()
       await using session = await createTCKSession()

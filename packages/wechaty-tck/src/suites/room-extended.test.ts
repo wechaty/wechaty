@@ -11,10 +11,11 @@ import { describe, test } from 'node:test'
 
 import { createTCKSession, getTCKConfig } from '../context.ts'
 import { setup, skipIfUnsupported } from '../helpers.ts'
+import { testName } from '../inventory.ts'
 import { notRun } from '../outcomes.ts'
 
 describe('Wechaty TCK: ROOM EXTENDED', () => {
-  test('[ROOM-MSG-01] Room @mention delivery', async (t) => {
+  test(testName('ROOM-MSG-01'), async (t) => {
     await skipIfUnsupported(t, async () => {
       const cfg = getTCKConfig()
       const findAccepter = cfg.findAccepter
@@ -39,7 +40,7 @@ describe('Wechaty TCK: ROOM EXTENDED', () => {
     })
   })
 
-  test('[ROOM-META-01] Room topic() and announce()', async (t) => {
+  test(testName('ROOM-META-01'), async (t) => {
     await skipIfUnsupported(t, async () => {
       const cfg = getTCKConfig()
       const findAccepter = cfg.findAccepter
@@ -83,7 +84,7 @@ describe('Wechaty TCK: ROOM EXTENDED', () => {
     })
   })
 
-  test('[ROOM-MOD-01] Room remove() and quit()', async (t) => {
+  test(testName('ROOM-MOD-01'), async (t) => {
     await skipIfUnsupported(t, async () => {
       const cfg = getTCKConfig()
       const findAccepter = cfg.findAccepter

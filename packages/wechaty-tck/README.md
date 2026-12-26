@@ -1,3 +1,6 @@
+Originally by Wechaty contributors\
+Inventory documentation by Codex · OpenAI
+
 # wechaty-tck
 
 Universal Wechaty Public API Technology Compatibility Kit (Layer 2).
@@ -28,24 +31,30 @@ npx wechaty-tck --config ./tck.config.ts --grep "AUTH" --json ./scorecard.json
 - `--preset <mock|service>`: Prints a standalone preset config (`mock` or `service`) to `stdout` and exits `0` so you can inspect, save, or pipe it into `--config -`. It cannot be combined with `--config`, `--grep`, or `--json`.
 - `--config <path | ->`: Path to a module whose default export implements `WechatyTCKAdapter`, or `-` to read the config module from `stdin` (cannot be combined with `--preset`).
 - `--grep <regex>`: Regular expression passed to `node:test` `testNamePatterns` to filter tests. Exits non-zero if no tests match.
-- `--json <path>`: Writes the verdict as JSON (`adapter`, `profile`, `grep` when given, `verdict`, `passed`, `failed`, `unsupported: [{ test, reason }]`, `notRun: [{ test, cause, detail }]`, `unexpectedErrors`) to `<path>`.
+- `--json <path>`: Writes the verdict as JSON (`adapter`, `profile`, `grep` when given, `verdict`, `passed`, `failed`, `unsupported: [{ test, reason }]`, `notRun: [{ test, cause, detail }]`, `inventoryErrors`, `unexpectedErrors`) to `<path>`.
 - `-h`, `--help`: Prints usage to `stdout` and exits `0` without running any suite.
 - `--version`: Prints the package version and exits `0`.
 
 Unknown options, positional arguments, missing values, and conflicting options
 are usage errors: the CLI prints the reason to `stderr` and exits `2` without
 running any suite, so a mistyped `--config` never falls back to the mock preset.
-A run exits `0` only for a `PASS` verdict, and `1` for `FAIL`: a test failed or did not run, the bot emitted an unexpected error, no test ran, or the run could not complete.
+A run exits `0` only for a `PASS` verdict, and `1` for `FAIL`: the test inventory was incomplete or invalid, a test failed or did not run, the bot emitted an unexpected error, no test ran, or the run could not complete.
 
 ### Verdict
 
-The run ends with one verdict, `PASS` or `FAIL`, over a named profile ([RFC #3344](https://github.com/wechaty/wechaty/issues/3344) I1). `PASS` means every test in the profile ran and passed; there is no pass ratio. Until adapters can declare capabilities out of scope (I3), the profile is always `full`, narrowed only by `--grep`. The line beneath the verdict counts four outcome categories (I2), and each skipped test is listed with its reason:
+The run ends with one verdict, `PASS` or `FAIL`, over a named profile ([RFC #3344](https://github.com/wechaty/wechaty/issues/3344) I1). A `PASS` requires a complete inventory and no failing outcomes. Unsupported actions currently count toward completeness. Until adapters can declare capabilities out of scope (I3), the profile is always `full`, narrowed only by `--grep`. The line beneath the verdict counts four outcome categories (I2), and each skipped test is listed with its reason:
 
 - `Passed`: Tests that ran and passed.
 - `Failed`: Tests or suite hooks that failed, including a setup step that failed. A broken precondition (a session, a peer role, a room to invite into) fails the test even when the provider answered `UNIMPLEMENTED`; it is not an unsupported feature. A `say()` or `publish()` that returns nothing also fails.
 - `Unsupported`: The provider answered `UNIMPLEMENTED` for the test's own action, or the adapter threw `UnsupportedError`. It does not fail the verdict until I3 replaces it with declarations.
 - `Not run`: The test could not start, and the line names why: an `adapter option` (for example `inviteToRoom not configured`), a `missing peer` (for example `findAccepter not configured`), or a `harness constraint` (for example a `sharedBot` that cannot be stopped). A test that did not run fails the verdict.
 - `Unexpected bot errors`: bot `error` events that no test captured, grouped by GError code and message (`unexpectedErrors: { count, groups: [{ code, codeName, message, count }] }` in the JSON). Errors a test captures on purpose (`captureBotError()`) are not counted, and neither are errors emitted before the adapter's `createSession()` resolves. Any of them fails the run (exit `1`, [wechaty/wechaty#3315](https://github.com/wechaty/wechaty/issues/3315) C1); the groups say which errors, not which test.
+
+The CLI also checks that each selected ID in [the test inventory](src/inventory.ts) has exactly one outcome (RFC #3344 I12).
+Missing, duplicate, unexpected or unlabelled tests fail the verdict. The CLI lists each problem in the terminal and in the JSON `inventoryErrors` array.
+A missing registration contributes no outcome to the four counts. An explicit skip still counts as an outcome.
+With `--grep`, only cases matching the suite, test name or combined name are expected.
+When adding a case, add its ID, suite and title to the inventory and register it with `test(testName('ID'), ...)`.
 
 The output format is not stable until I3 lands.
 

@@ -13,9 +13,10 @@ import { types } from 'wechaty'
 
 import { createTCKSession } from '../context.ts'
 import { skipIfUnsupported } from '../helpers.ts'
+import { testName } from '../inventory.ts'
 
 describe('Wechaty TCK: POST', () => {
-  test('[POST-01] bot.publish(post) and post.tap()', async (t) => {
+  test(testName('POST-01'), async (t) => {
     await skipIfUnsupported(t, async () => {
       await using session = await createTCKSession()
       const post = await session.bot.Post.builder()
