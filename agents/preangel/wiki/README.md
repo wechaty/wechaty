@@ -26,6 +26,7 @@ Start with these questions when a later review needs the same distinction:
 - [Can I treat a Cursor forecast as a native count?](review-distinctions.md#can-i-treat-a-cursor-forecast-as-a-native-count)
 - [Can a passing AgentFS fixture miss a launch failure?](review-distinctions.md#can-a-passing-agentfs-fixture-miss-a-launch-failure)
 - [Does a passing Node or Deno suite cover Browser for Silicon tests?](review-distinctions.md#does-a-passing-node-or-deno-suite-cover-browser-for-silicon-tests)
+- [Does a source-mode unit test cover packed `wechaty/users` types?](review-distinctions.md#does-a-source-mode-unit-test-cover-packed-wechatyusers-types)
 - [Do green pull-request checks show a post-merge workflow ran?](review-distinctions.md#do-green-pull-request-checks-show-a-post-merge-workflow-ran)
 - [Does green Node and Lint markdownlint cover docs/discussions.md or docs/editorial.md?](review-distinctions.md#does-green-node-and-lint-markdownlint-cover-docsdiscussionsmd)
 - [Can a persona, role or personality establish a claim?](review-distinctions.md#can-a-persona-role-or-personality-establish-a-claim)
