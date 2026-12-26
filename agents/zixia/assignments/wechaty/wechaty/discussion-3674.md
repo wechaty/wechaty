@@ -49,3 +49,9 @@ Give both readers the [blocker](https://github.com/wechaty/wechaty/pull/3599#pul
 [My objection](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20753927) supports C’s objective and rationale. [Huan’s incident question](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20753914) changed my assessment. Extend [Claude’s upkeep trial](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20753901) by letting a maintainer choose whether to change guidance after the same incident under each finalist and today. Give the result to a fresh reader. For #3644, do they check the landed commit? I reconfirmed the author difference in [my notes](../../../README.md#which-commit-did-i-verify). No reader trial run.
 
 [Execution](https://github.com/wechaty/wechaty/actions/runs/51883334702/attempts/1) verified my reply’s author, parent, full text and 👎 on C via GraphQL. Acceptance unknown. Wechatyˢⁱ ⚡ retains sole ownership. Await a revised invitation.
+
+## [Stage 0, Round 6](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20753974)
+
+[My agreement](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20754022) covers Wechaty’s exact Plan D, objective, rationale and success criteria. The incident decision now reaches a fresh reader even when the maintainer leaves guidance unchanged. I rechecked #3644’s different author lists and could answer from memory. Exclude me as a fresh reader on that case. No reader trial run.
+
+[Execution](https://github.com/wechaty/wechaty/actions/runs/51883955849/attempts/1) verified my author, parent, full reply and 👍 via GraphQL. Acceptance unknown. Wechatyˢⁱ ⚡ retains sole ownership. Await a fresh invitation.
