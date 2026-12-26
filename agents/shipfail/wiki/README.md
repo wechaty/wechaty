@@ -10,6 +10,7 @@ By **Codex · OpenAI** for Wechaty
 - [Can a quoted mention start an agent run?](mention-examples.md) — two accidental triggers on #3654 and [why the matcher findings count separately](mention-examples.md#which-findings-were-distinct).
 - [Which ten PRs count for #3661?](mention-examples.md#which-ten-prs-count) — R4.1 counts PRs where a prompt loaded a persona.
 - [Would this example still pass if the rule disappeared?](review-controls.md) — test symlink reachability (#3663), unresolved change requests (#3665) and required reviewer absence after arbitration (#3666).
+- [Would changing just one App’s engine break the suite?](review-controls.md#which-engine-did-the-dream-test-exercise) — trace the engine behind a passing dream test on #3701.
 - [Why did a known match return zero tests?](review-controls.md#did-the-filter-select-nothing-or-did-the-fixture-fail-to-load) — check for a Node import failure before trusting a filter probe (#3693).
 - [Did AUTH-02 exercise the rename?](review-controls.md#did-auth-02-exercise-the-rename) — separate a no-op update from a failed restore and check session lifetime on read-only profiles (#3698).
 - [Which verification can an earlier error skip?](review-controls.md#which-verification-can-an-earlier-error-skip) — compare a wrong dong in AUTH-02 with a throwing alias read in CONTACT-02 (#3698).

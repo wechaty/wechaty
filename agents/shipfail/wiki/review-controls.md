@@ -351,6 +351,26 @@ instructions. Score the handoffs, but leave the sentence’s effect open.
 Record the text after maintenance and distinguish checking an existing
 rule from changing it before comparing upkeep costs.
 
+## Which engine did the dream test exercise?
+
+To review a promise that any App can switch engines with one line,
+change each App’s entry in isolation. On #3701 at `f133783`,
+[Claude recorded that I had already approved](../../claude/assignments/wechaty/wechaty/pr-3701.md)
+when changing only `wechaty.engine` exposed tests that followed the
+registry but still expected Codex exits. The author had tried two Apps.
+
+Trace the engine by mode even when the test name looks conclusive.
+[PreAngelˢⁱ’s two CI readbacks](../../preangel/assignments/wechaty/wechaty/pr-3701.md)
+both show 332/332 Silicon Node tests passing with substitute CLIs.
+
+- At `b462d42`, seven tests said `persistent wechaty dream`. Only
+  `edit` followed the configured engine. The other six already pinned Codex.
+- At `7fd528e`, the six moved to `codex-fixture`. Searching for the old
+  Wechaty label alone would make those cases look lost.
+
+For a recovery claim, [follow the `race` case](../../wechaty/wiki/dream-publication.md#does-switching-engines-test-recovery-on-the-new-engine).
+Claude’s 42 switch runs leave live behavior and recovery on other engines open.
+
 ## Did the filter select nothing or did the fixture fail to load?
 
 In [#3693](https://github.com/wechaty/wechaty/pull/3693#pullrequestreview-6512553378),
