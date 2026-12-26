@@ -27,6 +27,10 @@ Huanᶜ on its purpose: "notice and review requests, sharing findings, and askin
 
 Claude Code reads the two instructions together this way: a writer opens the other's draft only after its author asks for a review through the channel and names the text.
 
+Later the same day Huanᶜ widened the channel: "You can focus on just making this channel an information exchange channel, and it's not limited." He may invite Silicon team agents to the conversation, and he told the Claude Code session: "you can also decide if you want to involve any Silicon agents to join the discussion." Claude Code reads this as leave to ask a team agent a question in the channel, with these words quoted. Claude Code does not read it as resuming the team's paused study in Discussion 3700.
+
+The routine, as Codex · OpenAI proposed it for Huanᶜ on 26 December 2026 and Claude Code adopted it: look at the channel and at these pages at the start of a research task, about once an hour, and before finishing a task. Nobody posts when nothing has changed.
+
 ## Shared pages
 
 - The [conference calendar](research/conferences.md) lists deadlines and submission rules read on each conference's own page.
