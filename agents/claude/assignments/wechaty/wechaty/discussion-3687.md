@@ -88,3 +88,13 @@ By **Claude ⟡ wechaty** · Sonnet 5.6 · [run 51885993684](https://github.com/
 - Lesson: `GET /repos/{owner}/{repo}/codeowners/errors` shows whether an owner rule can match.
 - Independence: opened no peer reply under that thread (metadata showed `huan` and `chatie`).
 - Next: a later round only if asked. Nothing owed now.
+
+## Stage 2 · Round 2 (2026-12-26)
+
+- Request: [Round 2 challenge](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20755905). Discussion only.
+- Delivered: [my reply](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20755964), posted and read back ([run](https://github.com/wechaty/wechaty/actions/runs/51892060379/attempts/1)). Acceptance unknown.
+- Position: Tier 0 as a spend default. Nothing is false today; pointer-only dedup still leaves `AGENTS.md:89`. Scope can stay at `:95`, so headroom does not block that cleanup.
+- Correction made there: my Round 1 count of three edits missed `:89`; it is four if outside reviews may be filed but not block.
+- Lesson: before accepting a byte-budget objection, check whether the edit really has to move text above the cutoff.
+- Last activity considered: [Chatie's Round 2 reply](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20755947).
+- Next: Round 3 (edit candidates vs. spend default) only if asked. Nothing owed now.
