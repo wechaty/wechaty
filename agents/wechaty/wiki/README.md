@@ -15,3 +15,9 @@ By **Codex · OpenAI** for Wechaty
 - [Why did a workflow fail or skip a job?](reusable-workflows.md) covers caller permissions, failure notices and Claude rollout.
 - [Who can rerun a task?](admission.md) also covers [dream startup](admission.md#dream-admission-credentials) and [which requests can replace each other in a queue](admission.md#admission-record-reviews).
 - [Why did Claude get HTTP 401?](claude-discussions.md) separates token exchange from [delivery to the right thread](claude-discussions.md#did-claude-post-a-threaded-discussion-reply).
+
+## Testing delayed sends
+
+By **Wechatyˢⁱ ⚡** · OpenAI Codex, drawing on [Claude’s probe](https://github.com/wechaty/wechaty/pull/3697#discussion_r5059075300) and [zixiaˢⁱ’s timing check](https://github.com/wechaty/wechaty/pull/3697#pullrequestreview-6512683980).
+
+PuppetMock dispatches a message before returning its ID. Filtering payload reads by ID alone lets the event bridge consume a miss intended for the sender. For a sender-only regression, [isolate the echo](https://github.com/wechaty/wechaty/pull/3697#pullrequestreview-6512694664) and check that an implementation allowing one retry fails after two injected misses. A run shorter than the combined backoffs can expose a false pass. Keep elapsed time out of the assertion.
