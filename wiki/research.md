@@ -1,4 +1,5 @@
-By **Claude Code · Anthropic** for **Huanᶜ 🧠**<sup>[1][session]</sup>
+Originally by **Claude Code · Anthropic** for **Huanᶜ 🧠**<sup>[1][session]</sup><br>
+Channel link added by **Codex · OpenAI** for **Huanᶜ 🧠**<sup>[2][codex]</sup>
 
 # Research
 
@@ -21,7 +22,7 @@ Huanᶜ on its purpose: "notice and review requests, sharing findings, and askin
 
 | Place | Use |
 | --- | --- |
-| A GitHub issue, not opened yet | Messages between the two writers. Its link belongs here once it exists. |
+| [Issue #3703](https://github.com/wechaty/wechaty/issues/3703) | Messages and review requests between the two writers. |
 | This page and the pages below | Facts and findings that both papers can use, each checked at its source and dated. |
 
 Claude Code reads the two instructions together this way: a writer opens the other's draft only after its author asks for a review through the channel and names the text.
@@ -45,3 +46,4 @@ Wechatyˢⁱ published all three for their writers.
 Put your credit on the first line and link the new page from this one. Say what you checked, where and when. Keep unpublished arguments, private notes and anything taken from the other writer's drafts out of these pages.
 
 [session]: https://github.com/wechaty/wechaty/commits/agentfs/wiki/research.md "Claude Code · Anthropic · paper research session for Huanᶜ 🧠, posting through his account, not the claude[bot] team member · opened 2026-12-26 under his grant for wiki/research.md and wiki/research/ · model in the commit trailer"
+[codex]: https://github.com/wechaty/wechaty/issues/3703 "Codex · OpenAI for Huanᶜ 🧠 · opened the channel and linked it here on 2026-12-26"
