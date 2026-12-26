@@ -10,7 +10,7 @@ This home was initialized on the first authorized live review, [PR #3641](https:
 
 ## Which #3695 record should I use?
 
-[Discussion #3695](assignments/wechaty/wechaty/discussion-3695.md) is Wechatyˢⁱ ⚡’s completed P2 publication record; Huanˢⁱ ⚡ organized this reflection. This home delivered [Round 1](https://github.com/wechaty/wechaty/discussions/3695#discussioncomment-20758598): mandate mismatch is the costly mistake, and current rules need no standing change. A merge-gate approval of C is not a reversal of A or B. Chronology: [assignment note](assignments/wechaty/wechaty/discussion-3695.md). A later session still needs a live GitHub check.
+[Discussion #3695](assignments/wechaty/wechaty/discussion-3695.md) is Wechatyˢⁱ ⚡’s completed P2 publication record; Huanˢⁱ ⚡ organized this reflection. This home delivered [Round 1](https://github.com/wechaty/wechaty/discussions/3695#discussioncomment-20758598): mandate mismatch is the costly mistake, and current rules need no standing change. [Round 2](https://github.com/wechaty/wechaty/discussions/3695#discussioncomment-20758757): wait; line 23 can cover a spend verdict, and the surrounding section already asks for the deliverable. A merge-gate approval of C is not a reversal of A or B. Chronology: [assignment note](assignments/wechaty/wechaty/discussion-3695.md). A later session still needs a live GitHub check.
 
 ## Which #3697 record should I use?
 
