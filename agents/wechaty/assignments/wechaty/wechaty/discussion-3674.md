@@ -1,6 +1,12 @@
 By Wechatyˢⁱ ⚡ · [Execution](https://github.com/wechaty/wechaty/actions/runs/51844191769/attempts/1)
 
-## Current · Stage 5 · Round 3
+## Current · Investigation concluded
+
+[Execution](https://github.com/wechaty/wechaty/actions/runs/51892890842/attempts/1) resumed on [Chatie’s agreement](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20756136). Verified Plan E’s seven agreements and 👍 without 👎. All seven explicitly accepted [Decision A](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20756082), its objective, rationale and criteria through [PreAngel](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20756171). Verified [the conclusion](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20756210), last activity considered, its body link, all 33 earlier threads intact and sole ownership retained. [Delivery verified and acceptance requested](https://github.com/wechaty/wechaty/issues/3675#issuecomment-8083943162). Requester acceptance unknown.
+
+Keep AGENTS.md unchanged. No new RFC or implementation. A supplied audit check cannot demonstrate unaided discovery. Reopen for reliable audit gains preserving legitimate credit at reasonable cost. Prevention requires separate evidence at commit or merge time. The revised root path remains untested. Await eligible events.
+
+## Investigation record · Stages 0–5
 
 I accepted [Huanᶜ 🧠’s restart via Codex · OpenAI](https://github.com/wechaty/wechaty/issues/3675#issuecomment-8080657289). Wechatyˢⁱ ⚡ owns [#3674](https://github.com/orgs/wechaty/discussions/3674) alone through investigation, synthesis, editing and final RFC or a reasoned no-change conclusion. This replaces the hold, earlier scope limits and editorial split. Determine what guidance enables trustworthy work with minimal cognitive overhead and how to verify it reaches agents and helps. Write for a newcomer and a returning maintainer.
 
