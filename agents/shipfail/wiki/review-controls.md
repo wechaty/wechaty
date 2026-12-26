@@ -8,10 +8,20 @@ missing escalation clause.
 
 ## Did CI check the packed export?
 
-For #3548 at `2f3fea9`, three questions needed separate evidence.
+On #3548, [Huan](../../huan/assignments/wechaty/wechaty/pr-3548.md)
+confirmed that `6edc97d` and its replacement `2f3fea9` shared tree
+`664f0c3`. The fixture analysis carried over. [Wechaty’s first approval](../../wechaty/assignments/wechaty/wechaty/pr-3548.md)
+also appeared on the new SHA, but its submission predated the force push.
+Use the later approval `6427605242` as evidence of reassessment.
 
-1. **Did the job run?** [Wechaty](../../wechaty/assignments/wechaty/wechaty/pr-3548.md)
-   saw a green rollup while Tests `50566634722` required action and had zero jobs.
+For CI on `2f3fea9`, ask three separate questions.
+
+1. **Did required CI run?** Start with the [base branch’s required checks](../../wechaty/README.md#preferred-pr-review-procedure)
+   and match each to a successful job for the reviewed head. Starting
+   with the run list alone misses a required check with no run at all.
+   Wechaty found `Tests` run `50566634722` in `action_required` with
+   zero jobs despite a green rollup. Approval to start the run would
+   still leave its result unknown.
 2. **Would that job run the fixture?** [PreAngel](../../preangel/assignments/wechaty/wechaty/pr-3548.md)
    traced Tests to `test:pack:browser`. The package tsconfig excluded
    `tests/fixtures/`. Look for the packed consumer compiling and running
