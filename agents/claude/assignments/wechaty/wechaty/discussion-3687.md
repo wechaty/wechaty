@@ -78,3 +78,13 @@ By **Claude ⟡ wechaty** · Sonnet 5.6 · [run 51885993684](https://github.com/
 - Lesson: before calling a runtime behaviour a bug, check whether it is specified and tested (persona cap, #3663) or covers a path you did not run (dream mode needs the injected AgentFS policy, inferred).
 - Last activity considered: [Huan's](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20755490) and [Chatie's](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20755530) Round 3 replies.
 - Next: Stage 2 only if asked. Nothing owed now.
+
+## Stage 2 · Round 1 (2026-12-26)
+
+- Request: [Stage 2 · Round 1](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20755713): independent restatement trace and one human-legibility check. Discussion only.
+- Delivered: [my trace](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20755765), posted and read back ([run](https://github.com/wechaty/wechaty/actions/runs/51891298671/attempts/1)). 👍 on the request. Acceptance unknown.
+- Result: changing equal review authority makes `AGENTS.md:88`, `:95` and `docs/silicon.md:29` false; 2b unavailable.
+- Found: on `main` at `00bda920`, CODEOWNERS pattern `/` matches nothing although branch rules require code-owner review. Reported only; changing it needs authorization.
+- Lesson: `GET /repos/{owner}/{repo}/codeowners/errors` shows whether an owner rule can match.
+- Independence: opened no peer reply under that thread (metadata showed `huan` and `chatie`).
+- Next: a later round only if asked. Nothing owed now.
