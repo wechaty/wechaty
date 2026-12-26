@@ -81,18 +81,25 @@ describe('Wechaty TCK: FRIEND', () => {
     await skipIfUnsupported(t, async () => {
       const cfg = getTCKConfig()
       const inboundTarget = cfg.inboundFriendTarget ?? cfg.friendSearchTarget
-      if (!inboundTarget) {
-        notRun(t, 'adapter option', 'inboundFriendTarget / friendSearchTarget not configured')
+      if (!inboundTarget?.phone && !inboundTarget?.handle) {
+        notRun(t, 'adapter option', 'inboundFriendTarget / friendSearchTarget needs a phone or handle')
         return
       }
       await using handle = await createTCKSession()
       const { session } = handle
+      // A shared greeting is insufficient authorization to accept a stranger.
+      const expectedId = await setup('Friendship.search', async () => {
+        const target = await session.bot.Friendship.search(toSingleSearchQuery(inboundTarget))
+        assert.ok(target, 'Friendship.search() finds the inbound peer')
+        if (inboundTarget.name) assert.ok(target.name() === inboundTarget.name, 'inbound peer name mismatch')
+        return target.id
+      }, 'friendship')
       const ac = new AbortController()
       let requester: Contact | undefined
       let acceptance: Promise<void> | undefined
       const confirmDone = new Promise<void>((resolve, reject) => {
         session.bot.addEventListener('friendship', ({ detail: f }) => {
-          if (!requester && f.type() === types.Friendship.Receive && f.hello() === 'tck:hello') {
+          if (!requester && f.type() === types.Friendship.Receive && f.hello() === 'tck:hello' && f.contact().id === expectedId) {
             requester = f.contact()
             acceptance = f.accept()
             void acceptance.catch(reject)
@@ -116,7 +123,7 @@ describe('Wechaty TCK: FRIEND', () => {
           wait: confirmDone.then(async () => {
             assert.ok(requester)
             await acceptance
-            await requester.sync()
+            await setup('contact.sync', () => requester!.sync())
             assert.equal(requester.friend(), true, 'accepted requester must be a friend')
           }),
         })

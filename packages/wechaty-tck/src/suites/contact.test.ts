@@ -47,11 +47,11 @@ describe('Wechaty TCK: CONTACT', () => {
         await setup('contact.sync', () => responder.sync())
         assert.ok(await responder.alias() === nextAlias, 'alias must change after sync')
         try {
-          await captureBotError(session.bot, () => responder.phone(nextPhones))
+          await captureBotError(session.bot, () => responder.phone([...nextPhones]))
           await setup('contact.sync', () => responder.sync())
           assert.ok(await matchesPhones(nextPhones), 'phones must change after sync')
         } finally {
-          await responder.phone(origPhones)
+          await responder.phone([...origPhones])
         }
       } finally {
         await (origAlias === undefined ? responder.alias(null) : responder.alias(origAlias))
@@ -76,9 +76,12 @@ describe('Wechaty TCK: CONTACT', () => {
       try {
         await tag.add(responder)
         assert.ok((await tags()).some(item => item.id === tag.id), 'tag must appear after add')
-      } finally {
-        await tag.remove(responder)
+      } catch (err) {
+        // A cleanup rejection must not replace the add or read-back failure.
+        await tag.remove(responder).catch(() => undefined)
+        throw err
       }
+      await tag.remove(responder)
       assert.equal((await tags()).some(item => item.id === tag.id), false, 'tag must disappear after remove')
     })
   })

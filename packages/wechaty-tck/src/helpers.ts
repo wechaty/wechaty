@@ -10,6 +10,7 @@
  * Node.js 26, Deno 2.9.8, and Chromium browsers.
  */
 
+import { AssertionError } from 'node:assert'
 import { Code, GError } from 'gerror'
 import { types, type Contact, type Message, type Wechaty } from 'wechaty'
 
@@ -109,6 +110,7 @@ export async function setup<T> (step: string, fn: () => Promise<T>, domain?: typ
   try {
     return await fn()
   } catch (err) {
+    if (err instanceof AssertionError) throw err
     // Only a setup operation belonging to an excluded domain can
     // confirm the declaration. Session, peer and cleanup errors still fail.
     if (probing && domain && !profile.capabilities[domain]) throw err

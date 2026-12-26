@@ -364,7 +364,6 @@ describe('wechaty-tck service preset', () => {
         // Keep role lookups intact. Only the unfiltered list loses the responder.
         const search = p.contactSearch.bind(p)
         p.contactSearch = async query => query ? search(query) : []
-        p.friendshipSearchPhone = async () => world.responder.id
         p.friendshipAccept = async () => {
           world.mocker.receiveFriendship(world.stranger, 'tck:hello', types.Friendship.Confirm)
         }
@@ -381,7 +380,6 @@ describe('wechaty-tck service preset', () => {
         }
       `, {
         'CONTACT-01': /contact list must include responder/,
-        'FRIEND-01': /search must return the named stranger/,
         'FRIEND-03': /accepted requester must be a friend/,
         'MSG-TEXT-01': /direct message must address the bot/,
         'MSG-TEXT-02': /direct message must address the bot/,
@@ -418,6 +416,36 @@ describe('wechaty-tck service preset', () => {
         /Dropped friendshipAdd/,
         /Decliner friend request receipt timed out/,
       )
+
+      await checkControls('p.friendshipSearchPhone = async () => world.responder.id', {
+        'FRIEND-01': /search must return the named stranger/,
+      })
+
+      // A different sender copies the greeting before the intended request.
+      const inbound = await runNode([cli, '--config', '-', '--grep', 'FRIEND-03'], pkgRoot, {
+        stdin: `
+          import { mockPreset } from 'wechaty-tck'
+          import { types } from 'wechaty'
+          export default { ...mockPreset, async createSession(options) {
+            const session = await mockPreset.createSession(options)
+            const { bot } = session
+            const other = await mockPreset.findResponder(bot)
+            bot.addEventListener('friendship', ({ detail: request }) => {
+              const accept = request.accept.bind(request)
+              request.accept = () => { console.log('Accepted expected peer'); return accept() }
+              const send = type => bot.dispatchEvent(new CustomEvent('friendship', { detail: {
+                type: () => type, hello: () => request.hello(), contact: () => other,
+                accept: async () => { console.log('Accepted wrong peer'); send(types.Friendship.Confirm) },
+              } }))
+              send(types.Friendship.Receive)
+            }, { once: true })
+            return session
+          } }
+        `,
+        timeoutMs: 30_000,
+      })
+      assert.equal(inbound.match(/Accepted expected peer/g)?.length, 1)
+      assert.doesNotMatch(inbound, /Accepted wrong peer/)
 
       // A real provider can deliver to the peer without emitting Verify.
       const peerOnly = [
@@ -510,7 +538,7 @@ describe('wechaty-tck service preset', () => {
         'MSG-CARD-02': /received location/,
       })
 
-      assert.doesNotMatch(corrupt, /PrivateMedia|PrivateLink|PrivateLocation/)
+      assert.doesNotMatch(corrupt, /PrivateMedia|PrivateLink|PrivateLocation|setup step Responder message receipt failed/)
 
       // Preserve the bot's copy. Suppress only the destination event for
       // each action, including the recall notice after a delivered original.
@@ -627,6 +655,16 @@ describe('wechaty-tck service preset', () => {
         assert.doesNotMatch(output, /PrivateSynthetic|15559999999/)
       }
 
+      const truncated = await checkControls(state + `
+        await p.contactPhone(id, ['+155500001', '+155500002'])
+        const write = p.contactPhone.bind(p)
+        p.contactPhone = async (who, phones) => {
+          phones.splice(1)
+          return write(who, phones)
+        }
+      `, { 'CONTACT-02': /original phones must be restored/ })
+      assert.doesNotMatch(truncated, /155500001|155500002/)
+
       const quit = await checkControls(`
         const leave = p.roomQuit.bind(p)
         p.roomQuit = async roomId => {
@@ -732,6 +770,36 @@ describe('wechaty-tck service preset', () => {
         assert.equal(observer.verdict.failed, 1)
         assert.deepEqual(observer.verdict.unsupported, [])
       }
+
+      const failures = await run(`
+        import { mockPreset } from 'wechaty-tck'
+        import { types } from 'wechaty'
+        import { Code, GError } from 'gerror'
+        export default { ...mockPreset, unsupportedCapabilities: ['tag', 'friendship'], async createSession(options) {
+          const session = await mockPreset.createSession(options)
+          const { bot } = session
+          bot.puppet.tagContactAdd = async () => { throw new GError('add unavailable', { code: Code.Unavailable }) }
+          bot.puppet.tagContactRemove = async () => {
+            console.log('Cleanup attempted')
+            throw new GError('remove unsupported', { code: Code.Unimplemented })
+          }
+          bot.addEventListener('friendship', ({ detail: request }) => {
+            if (request.type() !== types.Friendship.Receive) return
+            const accept = request.accept.bind(request)
+            request.accept = async () => {
+              await accept()
+              request.contact().sync = async () => { throw new GError('refresh unsupported', { code: Code.Unimplemented }) }
+            }
+          })
+          return session
+        } }
+      `, 'AUTH-03|CONTACT-03|FRIEND-03', '--probe-excluded')
+      assert.match(failures.output, /Cleanup attempted/)
+      assert.match(failures.output, /add unavailable/)
+      assert.match(failures.output, /contact.sync failed: .*refresh unsupported/)
+      assert.equal(failures.verdict.passed, 1)
+      assert.equal(failures.verdict.failed, 2)
+      assert.deepEqual(failures.verdict.unsupported, [])
 
       const hook = await run(`
         import { mockPreset } from 'wechaty-tck'
