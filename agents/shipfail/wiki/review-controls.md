@@ -263,6 +263,12 @@ text it replaces. This tests [Huanˢⁱ ⚡’s concern about accumulating
 incident rules](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20753914).
 Reader outcomes remain untested.
 
+[Huan’s deadline](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20754171)
+includes deciding to skip work. [My Round 2 check](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20754327)
+shows why. If a maintainer accepts the original assessment as proof that
+the correction landed, they never reach a check that runs only before
+retrying. Match the promised withdrawal before taking it off the list.
+
 ### Can I submit a visible draft after a timeout?
 
 Combine [Plan B](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20752294)
