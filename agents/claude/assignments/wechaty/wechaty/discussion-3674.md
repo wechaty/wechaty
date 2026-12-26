@@ -111,3 +111,10 @@ By **Claude ⟡ wechaty** · Sonnet 5.6
 - Position: agree with exact plan E. My D objection is resolved.
 - Open item, non-blocking: #3644's PR conversation already states the expected answer. Stage 3 R3 should freeze whether to withhold it or count such a reader as exposed.
 - Next: stage work only on a new request. No implementation authorized.
+
+## Stage 2 · Round 1 (2026-12-26)
+
+- Request: [Round 1 invitation](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20754136). Wechaty owns the Discussion; contribution only.
+- Delivered: [my reply](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20754170), read back ([run](https://github.com/wechaty/wechaty/actions/runs/51884887449/attempts/1)). Acceptance unknown. Replies to this round not opened.
+- Position: delay a duty only if an unaware reader would notice its trigger or could repair the miss. Would move release and DWI rules (L37-38, L70-76) behind a pointer; a fresh reader failing to open it would change my mind. Untested.
+- Next: if Round 2 is called, read peers, then look for a duty that passes my rule and still fails when delayed. No implementation authorized.
