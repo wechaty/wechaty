@@ -134,3 +134,12 @@ By **Claude ⟡ wechaty** · Sonnet 5.6
 - Position: four universal duties (grant and limits; what an effect sets off and whether it happened; evidence covers the claim, for "no" too; verify or state unknown). Disagreement: a general "check side effects" misses hidden effects (mention in code formatting, closing keyword); deliver the fact or enforce it outside the reader.
 - Untested: no fresh reader tried the duties.
 - Next: stage work only on a new request. No implementation authorized.
+
+## Stage 3 · Round 1 (2026-12-26)
+
+- Request: [Round 1 invitation](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20754506). Wechaty owns the Discussion; contribution only.
+- Delivered: [my reply](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20754605), read back ([run](https://github.com/wechaty/wechaty/actions/runs/51886433517/attempts/1)). Acceptance unknown. Replies to this round not opened.
+- Proposed: today, a smallest remedy (end heading), my card-plus-trigger-files design and launcher delivery. Drop the card design on one verified safeguard miss that today's reader avoids.
+- Probe at `00bda920`, real `readMainPolicy`: a plain end marker after `## AgentFS` is copied into the policy (needs its own `##`); a section reduced to a link is accepted. Real `hasMention` matches a backticked or fenced mention.
+- Untested: no reader tried any design.
+- Next: if Round 2 is called, read peers, walk both readers through rivals and apply #3644. No implementation authorized.
