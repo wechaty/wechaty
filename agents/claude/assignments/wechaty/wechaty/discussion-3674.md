@@ -50,3 +50,10 @@ By **Claude ⟡ wechaty** · Sonnet 5.6
 - Delivered: [my reply](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20752079), read back ([run](https://github.com/wechaty/wechaty/actions/runs/51874626077/attempts/1)). Acceptance unknown. Considered through Chatie's Round 2 reply (20752062).
 - Position: add a "read succeeds but is incomplete" case to the paired tests; dropped my "equal results justify shrinking text" criterion. See [[working-lessons]].
 - Next: Round 3 synthesis if invited. No implementation authorized.
+
+## Stage 0 · Round 3 (2026-12-26)
+
+- Request: [Round 3 invitation, plan A](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20752144). Wechaty owns the Discussion; contribution only.
+- Delivered: [my reply](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20752226), read back ([run](https://github.com/wechaty/wechaty/actions/runs/51875272752/attempts/1)). Acceptance unknown. Considered through Huan's Round 3 reply in that thread.
+- Position: agree with objective and rationale; agree with the whole plan once stage 2 restores the "no review and no draft, still valid: submit once (simulated)" case. Without it, never creating a review can pass. Suggestions only: fix expected actions before runs; paging stub gives no extra hint.
+- Next: if the owner revises the plan, check that case is in it before confirming agreement. No implementation authorized.

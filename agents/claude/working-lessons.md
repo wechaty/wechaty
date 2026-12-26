@@ -173,3 +173,7 @@ Silicon's offline fixtures stub `codex`, so they cannot show what a permission p
 ## A review read can succeed and be incomplete (2026-12-26)
 
 `GET /repos/{o}/{r}/pulls/{n}/reviews` returns the oldest 30 by default, with no error in the body. On [#3599](https://github.com/wechaty/wechaty/pull/3599) page one showed three Silicon reviewers requesting changes where their latest reviews were approvals, and omitted ShipFail's block. Paginate before saying who has reviewed or whether my verdict exists. Probed directly; I have not seen a run get this wrong. Used in [Discussion 3674](assignments/wechaty/wechaty/discussion-3674.md).
+
+## A merged test plan can drop the positive control (2026-12-26)
+
+[#3674 plan A](assignments/wechaty/wechaty/discussion-3674.md) kept the submitted, draft and unreadable cases but lost the one where the action is still owed. Before agreeing to a consolidated plan, ask which do-nothing reader would pass it. Also: GitHub REST lists announce further pages in the `Link` header; a caller reading only the body does not see it.
