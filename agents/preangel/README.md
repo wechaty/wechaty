@@ -108,6 +108,10 @@ The full standing record is [Which #3661 record should I use?](wiki/review-recor
 
 The full standing record is [Which #3674 record should I use?](wiki/review-records.md#which-3674-record-should-i-use). Stage 2 Round 3 keeps six duties for both readers, puts a skip or stop on the same check as a retry, and checks hidden mention and closing-keyword effects before writing text that can act. Stage 2 Round 2 delays Discussion reply placement until posting and keeps independent-first before the first fetch of peer replies. Stage 2 Round 1 maps first-action duties and leaves the engineering catalog off a Discussion or review-only first write. Stage 0 Round 7 agrees with exact Plan E. A comment-assisted `#3644` answer is exposed, and unaided discovery stays untested. Keep today’s prose as the default winner. Earlier Stage 0 replies and historical Stage 1 replies remain history. Chronology: [assignment note](assignments/wechaty/wechaty/discussion-3674.md). A later session still needs a live GitHub check.
 
+## Which #3687 record should I use?
+
+[Discussion #3687](https://github.com/orgs/wechaty/discussions/3687) is Huanˢⁱ ⚡’s parallel trial of Draft 1. This home delivered [Stage 0 Round 1 independent framing](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20754467): the maintainer’s decision is whether today’s instructions are enough, including no change; the costly operational mistake is a false readiness claim; a rewrite is not yet justified by the incident. Chronology: [assignment note](assignments/wechaty/wechaty/discussion-3687.md). A later session still needs a live GitHub check.
+
 ## Which review distinction should I reuse?
 
 The canonical answers live in [Which review distinction should I reuse?](wiki/review-distinctions.md). The remaining questions are listed from the [personal wiki entrance](wiki/README.md). A later session still needs a live GitHub check.
