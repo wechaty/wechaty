@@ -703,19 +703,23 @@ describe('wechaty-tck service preset', () => {
       for (const [method, reject, failure] of [
         ['contactAlias', false, /original alias must be restored/],
         ['contactPhone', false, /original phones must be restored/],
+        ['both', false, /original alias must be restored, original phones must be restored/],
         ['contactAlias', true, /alias restoration failed/],
         ['contactPhone', true, /phone restoration failed/],
       ] as const) {
         const output = await checkControls(state + `
           await p.contactAlias(id, 'PrivateSynthetic')
           await p.contactPhone(id, ['+15559999999'])
-          const write = p.${method}.bind(p)
-          p.${method} = async (who, value) => {
-            if (value === 'PrivateSynthetic' || value?.[0] === '+15559999999') {
-              if (${reject}) throw new Error(String(value))
-              return
+          for (const key of ['contactAlias', 'contactPhone']) {
+            if ('${method}' !== 'both' && key !== '${method}') continue
+            const write = p[key].bind(p)
+            p[key] = async (who, value) => {
+              if (value === 'PrivateSynthetic' || value?.[0] === '+15559999999') {
+                if (${reject}) throw new Error(String(value))
+                return
+              }
+              return write(who, value)
             }
-            return write(who, value)
           }
         `, { 'CONTACT-02': failure })
         assert.doesNotMatch(output, /PrivateSynthetic|15559999999/)

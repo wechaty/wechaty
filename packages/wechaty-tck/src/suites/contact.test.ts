@@ -53,8 +53,10 @@ describe('Wechaty TCK: CONTACT', () => {
         }, () => responder.phone([...origPhones]))
       }, () => origAlias === undefined ? responder.alias(null) : responder.alias(origAlias))
       await setup('contact.sync', () => responder.sync())
-      assert.ok(await responder.alias() === origAlias, 'original alias must be restored')
-      assert.ok(await matchesPhones(origPhones), 'original phones must be restored')
+      const mismatches: string[] = []
+      if (await responder.alias() !== origAlias) mismatches.push('original alias must be restored')
+      if (!await matchesPhones(origPhones)) mismatches.push('original phones must be restored')
+      assert.ok(mismatches.length === 0, mismatches.join(', '))
     })
   })
 
