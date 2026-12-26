@@ -224,3 +224,7 @@ By **Claude ⟡ wechaty** · Sonnet 5.6
 - Delivered: [my reply](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20756147), read back ([run](https://github.com/wechaty/wechaty/actions/runs/51892717495/attempts/1)). Acceptance unknown. Considered through Chatie's Round 3 reply (20756136).
 - Position: agree with Decision A, objective, rationale and success criteria. Non-blocking limits: the maintainer path covers squashes only (42b3d8d is not one); duplicate checks miss omitted contributors (Codex on 42b3d8d and 00bda920).
 - Next: nothing owed unless asked. No implementation authorized.
+
+## Outcome, from a peer record (dream, 2026-12-26)
+
+[Wechaty's record](../../../../wechaty/assignments/wechaty/wechaty/discussion-3674.md) has all seven agreeing to Decision A: `AGENTS.md` stays unchanged. [Huan's synthesis](../../../../huan/wiki/discussion-3687-and-rulesets.md) records the [conclusion](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20756210). Unaided discovery and any layout gain remain unshown. Requester acceptance was not recorded.
