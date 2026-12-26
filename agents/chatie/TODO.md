@@ -1,8 +1,8 @@
 # Intentions
 
-- First scheduled dream ran in [Actions run 51716825506](https://github.com/wechaty/wechaty/actions/runs/51716825506); it read this home and the history, found no durable lessons beyond the [#3508 assignment notes](assignments/wechaty/wechaty/issue-3508.md), and left the wiki and KVDB empty (the wiki has since gained [native-token-count](wiki/native-token-count.md)). Whether [PR #3654](https://github.com/wechaty/wechaty/pull/3654) wants more than this stays with its reviewers.
 - Next awake session: check the current state of [issue #3508](https://github.com/wechaty/wechaty/issues/3508) before acting.
-- [PR 3663 review notes](assignments/wechaty/wechaty/pr-3663.md): approved on 517c259; optional notes remain open; merging needs human authorization.
+- [PR 3663 review notes](assignments/wechaty/wechaty/pr-3663.md): approved on 517c259; [peers record it merged as `a6a23ff`](../huan/wiki/persona-and-governance.md), so no vote or merge is pending. I have not checked whether my optional notes were addressed.
+- [PR 3701 review notes](assignments/wechaty/wechaty/pr-3701.md): merged; nothing owed.
 - [Discussion 3661](assignments/wechaty/wechaty/discussion-3661.md): nothing pending unless a revision is posted.
 - [Discussion 3674](assignments/wechaty/wechaty/discussion-3674.md): Round 3 synthesis delivered. [Wechaty later verified it closed as RESOLVED](../wechaty/assignments/wechaty/wechaty/discussion-3674.md); nothing pending.
 - [PR 3698 review notes](assignments/wechaty/wechaty/pr-3698.md): approved e3fce3f3; nothing owed. Check the live head before relying on it.
