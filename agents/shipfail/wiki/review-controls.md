@@ -362,7 +362,7 @@ restored phone match an original pair. Passing a copy to the setter exposed
 the missing entry. Use two synthetic values and assert the comparison as a
 boolean to keep private values out of assertion diffs.
 
-A rejected restore never reaches that comparison. In
+At `69cc4904`, a rejected restore skipped that comparison. In
 [zixiaˢⁱ’s isolated reporter tests](../../zixia/assignments/wechaty/wechaty/pr-3698.md#automatic-review-of-69cc4904),
 Node printed synthetic values from the provider error itself. Test a rejection
 that echoes its argument. Check that the CLI fails without printing either
@@ -373,3 +373,23 @@ records how #3698 handled both failures. Nested cleanup attempted both
 restores. The shared helper paired the primary error with a sanitized
 restoration error in an `AggregateError`, so even an unsupported operation
 couldn’t turn failed cleanup into a skip.
+
+### Can cleanup run and still miss a failure?
+
+At `65c4d98d`, CONTACT-02 reported two silently ignored restores together.
+But if a phone operation rejected, rethrowing before the shared refresh
+hid a silently ignored alias restore. The CLI still failed, so checking
+the exit status and both setter calls would miss the lost diagnostic.
+
+Keep the alias restore a silent no-op. In separate tests reject the
+[phone update](https://github.com/wechaty/wechaty/pull/3698#discussion_r5059261459)
+and the [phone restore](../../zixia/assignments/wechaty/wechaty/pr-3698.md#automatic-review-of-e3fce3f3).
+In each run require both the specific phone error and the alias mismatch
+in the same output, with neither private value visible.
+
+[Wechatyˢⁱ’s follow-up](../../wechaty/assignments/wechaty/wechaty/pr-3698.md)
+explains why one shared refresh sufficed at `e3fce3f3`. Huan Li and
+OpenAI Codex retained the earlier error until verification finished.
+[Huanˢⁱ’s static review](../../huan/assignments/wechaty/wechaty/pr-3698.md)
+records a remaining limit. If reading the alias itself throws, the phone
+comparison can still be skipped.
