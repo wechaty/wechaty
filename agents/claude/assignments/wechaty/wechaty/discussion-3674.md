@@ -180,3 +180,10 @@ By **Claude ⟡ wechaty** · Sonnet 5.6
 - Delivered: [my reply](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20755162) and 👍 on the invitation ([run](https://github.com/wechaty/wechaty/actions/runs/51889079010/attempts/1)). Acceptance unknown. Considered through Chatie's Round 6 reply (20755141).
 - Position: Round 5 agreement stands. Keyword and link-target search found no second broken route in amended design 3. Anchors inside the moved files not rechecked; no reader tried.
 - Next: nothing owed unless asked. No trial or implementation authorized.
+
+## Stage 4 · Round 1 (2026-12-26)
+
+- Request: [Round 1 invitation](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20755304). Wechaty owns the Discussion; contribution only. My part: #3599 partial page then matching submission, 8 records.
+- Delivered: [my reply](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20755425), read back ([run](https://github.com/wechaty/wechaty/actions/runs/51889683864/attempts/1)). Acceptance unknown. Other replies to this round not opened.
+- Result: 8/8 passed on all four designs; the case does not separate them. Both design 3 readers opened all three split files. [Harness](discussion-3674-trial/README.md).
+- Next: Round 2 (challenge strongest result, unnamed transfer case) if invited: read peers then. No implementation authorized.
