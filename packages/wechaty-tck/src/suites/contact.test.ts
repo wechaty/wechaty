@@ -10,7 +10,7 @@ import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
 
 import { createTCKSession, getTCKConfig } from '../context.ts'
-import { captureBotError, setup, skipIfUnsupported } from '../helpers.ts'
+import { captureBotError, setup, skipIfUnsupported, withRestoration } from '../helpers.ts'
 import { testName } from '../inventory.ts'
 
 describe('Wechaty TCK: CONTACT', () => {
@@ -42,20 +42,16 @@ describe('Wechaty TCK: CONTACT', () => {
       const origPhones = [...await responder.phone()]
       const nextAlias = origAlias === 'TCK Ryan Alias' ? 'TCK Ryan Alias 2' : 'TCK Ryan Alias'
       const nextPhones = origPhones.includes('+15550105') ? ['+15550106'] : ['+15550105']
-      try {
+      await withRestoration('alias', async () => {
         await captureBotError(session.bot, () => responder.alias(nextAlias))
         await setup('contact.sync', () => responder.sync())
         assert.ok(await responder.alias() === nextAlias, 'alias must change after sync')
-        try {
+        await withRestoration('phone', async () => {
           await captureBotError(session.bot, () => responder.phone([...nextPhones]))
           await setup('contact.sync', () => responder.sync())
           assert.ok(await matchesPhones(nextPhones), 'phones must change after sync')
-        } finally {
-          await responder.phone([...origPhones])
-        }
-      } finally {
-        await (origAlias === undefined ? responder.alias(null) : responder.alias(origAlias))
-      }
+        }, () => responder.phone([...origPhones]))
+      }, () => origAlias === undefined ? responder.alias(null) : responder.alias(origAlias))
       await setup('contact.sync', () => responder.sync())
       assert.ok(await responder.alias() === origAlias, 'original alias must be restored')
       assert.ok(await matchesPhones(origPhones), 'original phones must be restored')

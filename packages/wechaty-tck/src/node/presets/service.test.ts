@@ -375,6 +375,19 @@ describe('wechaty-tck service preset', () => {
         `, { 'AUTH-02': reject ? /bot name restoration failed/ : /original bot name must be restored/ })
         assert.doesNotMatch(restore, /PrivateSynthetic/)
       }
+      const dual = await checkControls(`
+        const self = bot.currentUser
+        const sync = self.sync.bind(self)
+        let loaded = false
+        self.sync = async () => { await sync(); loaded = true }
+        p.contactSelfName = async name => {
+          if (name === 'TCK Bot User') throw new Error(loaded ? 'update failed after sync' : 'unloaded')
+          throw new Error('PrivateRestore')
+        }
+      `, { 'AUTH-02': /update failed after sync/ })
+      assert.match(dual, /bot name restoration failed/)
+      assert.doesNotMatch(dual, /PrivateRestore/)
+
       const readOnly = await runNode([cli, '--config', '-', '--grep', 'AUTH-02'], pkgRoot, {
         stdin: `
           import { mockPreset } from 'wechaty-tck'
@@ -671,16 +684,21 @@ describe('wechaty-tck service preset', () => {
         'ROOM-MOD-01': /accepter must be a member before remove/,
       })
 
-      for (const [method, failure] of [
-        ['contactAlias', /original alias must be restored/],
-        ['contactPhone', /original phones must be restored/],
+      for (const [method, reject, failure] of [
+        ['contactAlias', false, /original alias must be restored/],
+        ['contactPhone', false, /original phones must be restored/],
+        ['contactAlias', true, /alias restoration failed/],
+        ['contactPhone', true, /phone restoration failed/],
       ] as const) {
         const output = await checkControls(state + `
           await p.contactAlias(id, 'PrivateSynthetic')
           await p.contactPhone(id, ['+15559999999'])
           const write = p.${method}.bind(p)
           p.${method} = async (who, value) => {
-            if (value === 'PrivateSynthetic' || value?.[0] === '+15559999999') return
+            if (value === 'PrivateSynthetic' || value?.[0] === '+15559999999') {
+              if (${reject}) throw new Error(String(value))
+              return
+            }
             return write(who, value)
           }
         `, { 'CONTACT-02': failure })

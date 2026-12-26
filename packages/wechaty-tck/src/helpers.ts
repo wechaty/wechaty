@@ -68,6 +68,32 @@ export function observationWindow (cfg: Pick<WechatyTCKAdapter, 'negativeObserva
   })
 }
 
+/**
+ * Restore a private value even after a failed check. A provider rejection may
+ * echo the value, so report the field without attaching that rejection.
+ */
+export async function withRestoration (
+  field: string,
+  action: () => Promise<void>,
+  restore: () => Promise<unknown>,
+): Promise<void> {
+  const failures: unknown[] = []
+  try {
+    await action()
+  } catch (error) {
+    failures.push(error)
+    throw error
+  } finally {
+    try {
+      await restore()
+    } catch {
+      const failure = new Error(field + ' restoration failed')
+      if (failures.length) throw new AggregateError([...failures, failure], 'check and ' + failure.message)
+      throw failure
+    }
+  }
+}
+
 /** Keep even lazy receipt accessors inside setup. The caller aborts the stream on timeout. */
 export async function waitForReceipt<T> (
   receipts: AsyncIterable<T>,
