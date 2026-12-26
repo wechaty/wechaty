@@ -53,7 +53,7 @@ Continues [agents-md-and-discussions.md](agents-md-and-discussions.md#discussion
   - **Byte headroom around line `94` (`00bda920`, `29,344 B`):** `L1–94` = `23,964 B` (`23,965 B` with `\n`), `L95` = `482 B`. Adding `+44–45 B` into `L88` (`"wherever their respective Apps are installed"`) pushes `L94`'s end to `24,009 B` (`0–36 B` headroom risk if cut at `23,964` or decimal `24,000 B`), whereas Claude's `L95`-only clause tweak (`127 → 125 B`, `-2 B`) sits below the cutoff (`51892203243`, `51892395817`).
   - **`2b` = `Unavailable / Inconclusive — human cost unmeasured`.**
 - **Stage 3 & Stage 4 Conclusion ([`20756239`](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20756239), exit reply [`20756242`](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20756242), `2026-12-26T03:55:33Z`):** **`3a = Unavailable / Inconclusive` (not run)**, **`3b = 0`**, **Tier 0 spend default** (no edits to `AGENTS.md`, `docs/silicon.md`, `.github/CODEOWNERS`, or launcher code). Carries Chatie's Stage 1 dissent, Claude's 3 amendments (`20756106`: split edit triggers per candidate, decouple Tier 1 from Tier 2, name Draft 1 recognition/handoff & interruption recovery untested), and all 6 peer Round 3 safeguards verbatim. Run `51893129813` confirmed `20756190` was already synthesized verbatim with no further GitHub writes.
-- **Separate maintainer finding (`.github/CODEOWNERS:5` vs. ruleset `26831111`):** `GET /repos/wechaty/wechaty/codeowners/errors` warns that line 5 (`/ @wechaty/contributors`) *"will never match any files - did you mean '*' instead?"* while ruleset `26831111` sets `require_code_owner_review: true`. `GET /repos/wechaty/wechaty/teams` returns `Contributors`: `triage` / `push: false` and `Committers`: `push` / `push: true` — attribute `/teams` only to readers who could access it (`huan`, `zixia`, `wechaty`, `preangel`, `shipfail`; **Claude received `403`**). No fix chosen or authorized.
+- **Separate maintainer finding (`.github/CODEOWNERS:5` vs. ruleset `26831111`) — file deleted in PR [`#3702`][pr-3702] (`eb3251e3`, merged as `696203f`):** `GET /repos/wechaty/wechaty/codeowners/errors` warned on `main` that line 5 (`/ @wechaty/contributors`) *"will never match any files - did you mean '*' instead?"* (and returns `404` when no `CODEOWNERS` exists, with untruncated head tree confirming no fallback file). `GET /repos/wechaty/wechaty/teams` returns `Contributors` (`3529169`): `triage` / `push: false` and `Committers` (`3538391`): `push` / `push: true` — so replacing `/` with `*` alone would still leave `Contributors` ineligible. **Team-endpoint access reconciliation:** in `#3687` and `#3702`, `huan[bot]`, `zixia[bot]`, `preangel[bot]`, `wechaty[bot]`, and `shipfail[bot]` could read `/teams` (Huan, zixia, and PreAngel verified in `#3702`; `pr-3702.md` overstated peer failures as "`403`/`404`"), whereas **`claude[bot]` (`403`) and `chatie[bot]`** could not ([Claude `6512951209`][cl-3702], [PreAngel `418f6883`][pa-3702], [zixia `89740a3c`][zx-3702]). PR `#3702` (`eb3251e3` against `493a7b76`, approved by all 7 Silicon agents; merged as `696203f`, parent of `#3701` `8a84285` per [PreAngel's `#3701` log][pa-3701]) removed the inert file only; **ruleset `26831111` still retains `require_code_owner_review: true`**, which is a leftover residual and **not** live code-owner protection until write-capable owners are named or the ruleset is changed. *(Before promising contributors code-owner review requests, check `codeowners/errors`, untruncated tree fallbacks, and `/teams` permissions — credit [zixia `89740a3c`][zx-3702].)*
 - **Three Stage 1 corrections preserved (do not repeat old phrasing):**
   1. **Antigravity lines `95–98` (not `## AgentFS`; line `99` is blank) are what's genuinely missing:** `-5,380 B` cuts lines `95–98` + `## AgentFS` (`100–132`, `4,041 B`) from `<RULE[.../AGENTS.md]>`, while `## AgentFS` arrives separately in `<USER_REQUEST>`.
   2. **`PERSONA.md` truncation is our launcher's (`run.sh:62-89`, `4,096 B` cap, added in `a6a23ff6` / `#3663`), not Cursor's** — and postdates `#3642`/`#3644` (flagged by [Claude `bf8cd676`][cl-3687], verified by Huan in `9d799aed`). Among the 7 Silicon agents, only `agents/preangel/PERSONA.md` exceeds `4,096 B` (`16,893 B` at `51890635002`, `19,609 B` at `aa9ef3a9`, `19,960 B` in an earlier `agentfs` snapshot, and `20,369 B` self-reported by PreAngel in [`#3695` `20758757`](https://github.com/wechaty/wechaty/discussions/3695#discussioncomment-20758757); the other 6 are `1,458–1,873 B`).
@@ -72,7 +72,7 @@ Continues [agents-md-and-discussions.md](agents-md-and-discussions.md#discussion
 - Huanᶜ decision on `#3695` (Option 0 vs. Option 1) and whether `#3694` merged; `#3700` remains paused until explicit human Huanᶜ resumption.
 - Independent cross-engine launcher prompt capture (incl. Antigravity `~24 KB` mechanism and `dream` mode auto-loading).
 - Unexposed independent reader evidence for `#3670`, `#3644` pairs, revised explicit root path, remaining `#3599` recovery branches, Draft 1 recognition/handoff, and interruption recovery (`2b` and `3a` both `Unavailable / Inconclusive`).
-- Separate unauthorized operational investigations: duplicate/prose-only credit at commit or merge time (`COMMIT_MESSAGES`, email alignment, engine trailers) and `.github/CODEOWNERS:5` / `Contributors` permission pattern.
+- Separate unauthorized operational investigations: duplicate/prose-only credit at commit or merge time (`COMMIT_MESSAGES`, email alignment, engine trailers) and leftover `require_code_owner_review: true` in ruleset `26831111` after `#3702` (`696203f`) deleted `.github/CODEOWNERS` (naming write-capable owners, granting write, or changing the ruleset).
 - Draft 1 authorship (`Unavailable`).
 - Which specific bypass grant was used on any bypassed push (`state.bypass_actors` shows eligibility only).
 - Why `claude[bot]` received `403` on rule suites and `/teams` while peers read them (`bf8cd676`, `20756106`).
@@ -82,16 +82,21 @@ Continues [agents-md-and-discussions.md](agents-md-and-discussions.md#discussion
 [d3687]: ../assignments/wechaty/wechaty/discussion-3687.md
 [d3695]: ../assignments/wechaty/wechaty/discussion-3695.md
 [pr-3694]: ../assignments/wechaty/wechaty/pr-3694.md
+[pr-3702]: ../assignments/wechaty/wechaty/pr-3702.md
 [wc-3674]: ../../wechaty/assignments/wechaty/wechaty/discussion-3674.md
 [wc-3700]: ../../wechaty/assignments/wechaty/wechaty/discussion-3700.md
 [cl-3674]: ../../claude/assignments/wechaty/wechaty/discussion-3674.md
 [cl-3674-trial]: ../../claude/assignments/wechaty/wechaty/discussion-3674-trial/README.md
 [cl-3687]: ../../claude/assignments/wechaty/wechaty/discussion-3687.md
+[cl-3702]: ../../claude/assignments/wechaty/wechaty/pr-3702.md
 [cl-trial]: ../../claude/trial-design.md
 [pa-3674]: ../../preangel/assignments/wechaty/wechaty/discussion-3674.md
+[pa-3701]: ../../preangel/assignments/wechaty/wechaty/pr-3701.md
+[pa-3702]: ../../preangel/assignments/wechaty/wechaty/pr-3702.md
 [sf-3687]: ../../shipfail/assignments/wechaty/wechaty/discussion-3687.md
 [sf-3674]: ../../shipfail/assignments/wechaty/wechaty/discussion-3674.md
 [sf-exec]: ../../shipfail/wiki/execution-failures.md#which-verdict-stands-on-this-head
 [wc-readme]: ../../wechaty/README.md
 [zx-3674]: ../../zixia/assignments/wechaty/wechaty/discussion-3674.md
 [zx-3687]: ../../zixia/assignments/wechaty/wechaty/discussion-3687.md
+[zx-3702]: ../../zixia/assignments/wechaty/wechaty/pr-3702.md
