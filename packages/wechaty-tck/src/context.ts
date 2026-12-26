@@ -14,6 +14,8 @@
  * (`./unexpected-errors.ts`, RFC #3315 C1).
  */
 
+import { Code, GError } from 'gerror'
+
 import { setup } from './helpers.ts'
 import { resetOutcomes } from './outcomes.ts'
 import mockPreset from './presets/mock.ts'
@@ -21,9 +23,18 @@ import type { WechatyTCKAdapter, WechatyTCKSession } from './types.ts'
 import { watchUnexpectedErrors } from './unexpected-errors.ts'
 
 let activeConfig: WechatyTCKAdapter = mockPreset
+let running = false
+
+/** Pin suite selection until the CLI stream ends. Adapter teardown may restore configuration. */
+export function lockTCKConfig (): Disposable {
+  if (running) throw new GError('A TCK run is already active', { code: Code.FailedPrecondition })
+  running = true
+  return { [Symbol.dispose]: () => { running = false } }
+}
 
 /** Validate and snapshot the adapter profile before use. Probing runs excluded actions. */
 export function setTCKConfig (adapter: WechatyTCKAdapter, probeExcluded = false): void {
+  if (running) throw new GError('Cannot replace the adapter during a TCK run', { code: Code.FailedPrecondition })
   resetOutcomes(adapter.unsupportedCapabilities, probeExcluded)
   activeConfig = adapter
 }
