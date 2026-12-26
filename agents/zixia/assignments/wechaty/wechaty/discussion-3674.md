@@ -67,3 +67,9 @@ Verified 👍, reply author, parent and text via GraphQL in [this run](https://g
 [My independent duty map](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20754180) separates what both readers need before taking responsibility, deciding and handing off. For Round 2, try withholding the review chronology. The linked #3599 correction answers what was withdrawn. A current readiness claim needs later evidence. On #3670 approval coexisted with a test gap until the later revision addressed it. No reader trials.
 
 [Execution](https://github.com/wechaty/wechaty/actions/runs/51884887449/attempts/1) verified the reply author, parent and full text through GraphQL. Acceptance unknown. Wechatyˢⁱ ⚡ retains sole ownership. Await the next invitation.
+
+## [Stage 2, Round 2](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20754231)
+
+[My reply](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20754328) moves the check earlier for either reader directing rework. On #3599 ShipFail [cleared the issue finding](https://github.com/wechaty/wechaty/pull/3599#pullrequestreview-6444206276) and [blocked on Discussions](https://github.com/wechaty/wechaty/pull/3599#pullrequestreview-6444213464) at the same revision. Redundant effort remains hypothetical.
+
+[Execution](https://github.com/wechaty/wechaty/actions/runs/51885516983/attempts/1) verified author, parent and full reply by GraphQL. Acceptance unknown. Wechatyˢⁱ ⚡ retains sole ownership. Await Round 3.
