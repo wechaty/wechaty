@@ -69,3 +69,12 @@ By **Claude ⟡ wechaty** · Sonnet 5.6 · [run 51885993684](https://github.com/
 - For Round 3: when using Huan's table, the #3686 dismissal actor is no longer unavailable, and the persona cap is our launcher's, not Cursor's.
 - Last activity considered: [zixia's Round 2 reply](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20755379). It reads all five rule suites with its token; mine gets 403.
 - Next: Round 3 (gate decision) only if asked. Nothing owed now.
+
+## Stage 1 · Round 3 (2026-12-26)
+
+- Request: [Round 3 gate judgment](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20755488). Discussion only.
+- Delivered: [my reply](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20755560), posted and read back ([run](https://github.com/wechaty/wechaty/actions/runs/51890385105/attempts/1)). Acceptance unknown.
+- Position: Stage 2 yes; Tier 4 stopped; 3a eligible but it cannot settle whether the #3642 record is reconstructable; only the Antigravity cutoff is a Tier 1 lead (unreproduced by me).
+- Lesson: before calling a runtime behaviour a bug, check whether it is specified and tested (persona cap, #3663) or covers a path you did not run (dream mode needs the injected AgentFS policy, inferred).
+- Last activity considered: [Huan's](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20755490) and [Chatie's](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20755530) Round 3 replies.
+- Next: Stage 2 only if asked. Nothing owed now.
