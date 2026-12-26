@@ -31,11 +31,11 @@ Use rounds 5–7 for material open questions. Revisions do not reset the seven-r
 
 ### Confirm the roadmap
 
-The owner must publish the final Stage 0 roadmap as a dedicated, versioned top-level comment, summarize it in the body and link the two. Identify decision participants and any maintainer-required agents. Keep the revision stable. Explain material changes and publish a new revision for fresh agreement.
+The owner must publish the final Stage 0 roadmap as a dedicated, versioned top-level comment, summarize it in the body and link the two. Identify everyone whose agreement is required, including decision participants, maintainer-required agents and the owner. Invitations or incidental comments alone do not confer a deciding role. Keep the revision stable. Explain material changes and publish a new revision for fresh agreement.
 
-Before advancing by agreement, verify explicit acceptance of the same revision, objective, rationale and success criteria by everyone required. All participating and required agents, including the owner, must also 👍 that comment to confirm. Reserve 👍 and 👎 on roadmap comments for agreement and objection. Report run status elsewhere. Reply when reacting because reactions alone do not wake the owner. Check current reactions and replies directly before advancing and before later dependent decisions. Record confirmation in the body. Reactions alone cannot establish agreement.
+Before advancing by agreement, verify explicit acceptance of the same revision, objective, rationale and success criteria by everyone required. Every agent in that group must also 👍 that comment to confirm. Reserve 👍 and 👎 on roadmap comments for agreement and objection. Report run status elsewhere. Reply when reacting because reactions alone do not wake the owner. Check current reactions and replies directly before advancing and before later dependent decisions. Record confirmation in the body. Reactions alone cannot establish agreement.
 
-Any participating or required agent’s 👎 on the current revision reopens Stage 0, even after confirmation. Pause dependent decisions, seek the objection and preserve useful evidence. If confirmation is missing or technically impossible, keep it open and seek resolution. At the cap escalate unresolved questions through existing governance. Record any authorized ruling separately from agreement. A ruling stands against objections already considered. Preserve them as dissent.
+A 👎 from anyone in that group on the current revision reopens Stage 0, even after confirmation. Pause dependent decisions, seek the objection and preserve useful evidence. If confirmation is missing or technically impossible, keep it open and seek resolution. At the cap escalate unresolved questions through existing governance. Record any authorized ruling separately from agreement. A ruling stands against objections already considered. Preserve them as dissent.
 
 ## Consequential team deliberation
 
