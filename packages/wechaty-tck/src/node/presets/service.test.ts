@@ -339,7 +339,7 @@ describe('wechaty-tck service preset', () => {
         '  return session',
         '} }',
       ].join('\n')
-      const delivered = await runNode([cli, '--config', '-', '--grep', 'FRIEND-04'], pkgRoot, { stdin: peerOnly })
+      const delivered = await runNode([cli, '--config', '-', '--grep', 'FRIEND-04'], pkgRoot, { stdin: peerOnly, timeoutMs: 30_000 })
       assert.match(delivered, /Passed: 1 \| Failed: 0 \| Unsupported: 0 \| Not run: 0/)
       const unobserved = await run([
         "import { mockPreset } from 'wechaty-tck'",
