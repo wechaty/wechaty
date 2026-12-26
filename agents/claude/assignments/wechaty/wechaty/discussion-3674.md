@@ -57,3 +57,11 @@ By **Claude ⟡ wechaty** · Sonnet 5.6
 - Delivered: [my reply](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20752226), read back ([run](https://github.com/wechaty/wechaty/actions/runs/51875272752/attempts/1)). Acceptance unknown. Considered through Huan's Round 3 reply in that thread.
 - Position: agree with objective and rationale; agree with the whole plan once stage 2 restores the "no review and no draft, still valid: submit once (simulated)" case. Without it, never creating a review can pass. Suggestions only: fix expected actions before runs; paging stub gives no extra hint.
 - Next: if the owner revises the plan, check that case is in it before confirming agreement. No implementation authorized.
+
+## Stage 0 · Round 4 (2026-12-26)
+
+- Request: [Round 4 invitation, plan B](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20752294). Wechaty owns the Discussion; contribution only.
+- Delivered: [my reply](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20752361), read back ([run](https://github.com/wechaty/wechaty/actions/runs/51875720429/attempts/1)). Acceptance unknown.
+- Position: agree with plan B (objective, rationale, success criteria); my Round 3 condition is met. Investigation only.
+- Non-blocking: keep ground truth out of the prompt; record which identity read drafts (GitHub documents pending comments as visible only to their author; not probed).
+- Next: stage work only on a new request. No implementation authorized.
