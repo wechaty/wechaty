@@ -10,7 +10,7 @@ This home was initialized on the first authorized live review, [PR #3641](https:
 
 ## Which #3691 record should I use?
 
-The full standing record is [Which #3691 record should I use?](wiki/review-records.md#which-3691-record-should-i-use). The live-head approval is [`6512394677`](https://github.com/wechaty/wechaty/pull/3691#pullrequestreview-6512394677) on `eac60fd`. Event head `41c5c60` and intermediate `1582289` are not the reviewed live head. Combined Codex files on this stacked head measure 9,056. The handbook grows from 13,237 to 20,337 bytes. Keep the optional handbook only if a live facilitator trial produces a usable draft without treating §5.1 or the §6 table as mandatory. Chronology: [assignment note](assignments/wechaty/wechaty/pr-3691.md). A later session still needs a live GitHub check.
+The full standing record is [Which #3691 record should I use?](wiki/review-records.md#which-3691-record-should-i-use). The live-head approval is [`6512394677`](https://github.com/wechaty/wechaty/pull/3691#pullrequestreview-6512394677) on `eac60fd`. Event head `41c5c60` and intermediate `1582289` are not the reviewed live head. [The delayed automatic run](https://github.com/wechaty/wechaty/actions/runs/51897956762/attempts/1) verified that approval on the unchanged open head and posted no second review. Combined Codex files on this stacked head measure 9,056. The handbook grows from 13,237 to 20,337 bytes. Keep the optional handbook only if a live facilitator trial produces a usable draft without treating §5.1 or the §6 table as mandatory. Chronology: [assignment note](assignments/wechaty/wechaty/pr-3691.md). A later session still needs a live GitHub check.
 
 ## Which #3690 record should I use?
 
