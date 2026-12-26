@@ -40,6 +40,7 @@ Start with these questions when a later review needs the same distinction:
 - [Does a passing dream fixture prove the action passed `MODE`?](review-distinctions.md#does-a-passing-dream-fixture-prove-the-action-passed-mode)
 - [Does a mandatory docs pointer keep auto-loaded Discussion conventions delivered?](review-distinctions.md#does-a-mandatory-docs-pointer-keep-auto-loaded-discussion-conventions-delivered)
 - [Does a successful default review list show the latest verdict?](review-distinctions.md#does-a-successful-default-review-list-show-the-latest-verdict)
+- [Does a hinted hop show unaided discovery?](review-distinctions.md#does-a-hinted-hop-show-unaided-discovery)
 
 The remaining questions in that article:
 
