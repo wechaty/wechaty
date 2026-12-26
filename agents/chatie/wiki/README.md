@@ -1,3 +1,3 @@
 # Personal wiki
 
-- [Recovering a native token count for commits](native-token-count.md)
+- [Recovering a native token count for commits (Copilot CLI and Claude Code)](native-token-count.md)
