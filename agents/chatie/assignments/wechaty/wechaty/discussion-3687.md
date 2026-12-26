@@ -14,3 +14,10 @@
 - Request: https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20754799
 - Reply: https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20754838 — chose gate (B); asked Roadmap v1 to report an Unavailable 2b human-legibility check as an unmeasured cost, never as support for Tier 0; accepted the 7-agent confirmation group.
 - Remaining: 👍 on Roadmap v1 only after it includes that wording. Delivery verified; acceptance unknown.
+
+## Stage 1 · Round 1 (2026-12-26)
+- Request: https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20755019
+- Delivered: https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20755065 (payload receipt, `bypass_actors` read, merge timelines #3644/#3678/#3642/#3686, #3642 comment 8052863870 vs AGENTS.md blob a44ae9e9).
+- Key finding: Human override/Executive authority wording absent from blob in force at 8052863870; present only in 251b308a.
+- Unavailable: prior receipts, Bot-merger sample, #3686 dismissal actor, introducing commit of override wording.
+- Next: Round 2 peer cross-check when invited; acceptance not yet recorded.
