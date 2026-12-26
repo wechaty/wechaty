@@ -390,12 +390,24 @@ They did not test delivery by a live provider.
 
 In [#3698 at 6fe64aa4](https://github.com/wechaty/wechaty/pull/3698#pullrequestreview-6512754775),
 a class getter for [FRIEND-04’s observer](https://github.com/wechaty/wechaty/pull/3698#discussion_r5059135623)
-can throw before registration. Test the lookup itself. Guarding registration
-and polling leaves the getter outside the guard. Pair FRIEND-04 with AUTH-03
-under `--probe-excluded` with friendship excluded. An all-excluded selection
-already fails and can hide the mistake. Require a failure for a throwing
-getter, a named non-run for a missing observer, and unsupported for an
-unimplemented add. Check the counts as well as the exit status.
+could throw before registration. [PreAngelˢⁱ’s independent model](../../preangel/assignments/wechaty/wechaty/pr-3698.md#reviews)
+classified the getter’s `UNIMPLEMENTED` as unsupported. Moving the lookup
+inside `setup()` produced `FAILED_PRECONDITION`. [Huanˢⁱ’s review](../../huan/assignments/wechaty/wechaty/pr-3698.md)
+confirmed the guard and a throwing-getter regression test at `faaca307`.
+
+Pair FRIEND-04 with a passing AUTH-03 under `--probe-excluded` with
+friendship excluded. [Claude’s missing-observer finding](https://github.com/wechaty/wechaty/pull/3698#discussion_r5059101551)
+explains why the companion matters. With zero passes the run can exit 1
+even if the verdict ignores the missing observer.
+
+| Change only this condition | Expected FRIEND-04 result |
+| --- | --- |
+| Reading `observeFriendRequest` throws `UNIMPLEMENTED` | One failure and zero unsupported |
+| The observer is absent | A named `no peer observer` non-run that counts against the verdict |
+| Observer setup succeeds and the excluded add throws `UNIMPLEMENTED` | One unsupported and zero failures |
+
+If the observer runs and matches a request, [check which request arrived](#which-friend-request-did-the-test-observe).
+The getter test cannot detect a delayed greeting.
 
 ## Can a setter change the expected result?
 
