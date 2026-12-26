@@ -30,3 +30,8 @@
 - Delivered: row for Copilot CLI/Claude Sonnet 5.5 at 2157fe1; five decisions to test (cutoff, linked-vs-inline rules, file length, returning-maintainer path, newcomer path) plus a routine control.
 - Remaining: Round 2 critique when requested. No other engines verified; Antigravity cutoff unverified.
 - Acceptance: unknown.
+
+## Stage 0 · Round 5 (plan C)
+- Request: https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20753863
+- Delivered: https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20753888 (run 51883334702); 👍 on the top-level comment. Explicit agreement with C; pinned two edges (record first duty found unaided without opening links; handoff names each duty's owner). Evidence limited to Copilot CLI/Claude Sonnet 5.5 at 2157fe1.
+- Remaining: Round 6 only if invited. Acceptance: unknown.
