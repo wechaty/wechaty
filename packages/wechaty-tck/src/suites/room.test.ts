@@ -93,7 +93,7 @@ describe('Wechaty TCK: ROOM', () => {
             return joinFuture
           })(),
         })
-        assert.equal(await room.has(accepter), true, 'accepter must belong to the invited room')
+        assert.equal(await setup('room.has', () => room.has(accepter), 'room'), true, 'accepter must belong to the invited room')
       } finally {
         ac.abort()
       }
@@ -158,7 +158,7 @@ describe('Wechaty TCK: ROOM', () => {
         t.diagnostic(`Watching for a decliner join for ${observationMs} ms after receipt`)
         await new Promise<void>((resolve) => setTimeout(resolve, observationMs))
         assert.equal(declinerJoined, false)
-        assert.equal(await room.has(decliner), false)
+        assert.equal(await setup('room.has', () => room.has(decliner), 'room'), false)
       } finally {
         ac.abort()
       }
@@ -193,9 +193,9 @@ describe('Wechaty TCK: ROOM', () => {
         session.bot.addEventListener('room-join', ({ detail: { room, inviteeList } }) => {
           void (async () => {
             if (!inviteeList.some((c) => c.id === session.bot.currentUser.id)) return
-            if (invitedTopic === undefined || (await room.topic()) !== invitedTopic) return
+            if (invitedTopic === undefined || (await setup('room.topic', () => room.topic(), 'room')) !== invitedTopic) return
             await acceptance
-            assert.ok(await room.has(session.bot.currentUser), 'bot must belong to the invited room')
+            assert.ok(await setup('room.has', () => room.has(session.bot.currentUser), 'room'), 'bot must belong to the invited room')
             resolve()
           })().catch(reject)
         }, { signal: ac.signal })

@@ -74,7 +74,7 @@ describe('Wechaty TCK: ROOM EXTENDED', () => {
       const room = await setup('Room.create', () => session.bot.Room.create([responder, accepter], 'TCK Meta Room'), 'room')
       const topicAc = new AbortController()
       try {
-        await setup('room.sync', () => room.sync())
+        await setup('room.sync', () => room.sync(), 'room')
         const topic = await room.topic() === 'TCK Renamed Room' ? 'TCK Renamed Room 2' : 'TCK Renamed Room'
         const events = room.events('topic', { signal: topicAc.signal })
         await session.act({
@@ -87,7 +87,7 @@ describe('Wechaty TCK: ROOM EXTENDED', () => {
             assert.fail('Topic observer closed before the requested change')
           })(),
         })
-        await setup('room.sync', () => room.sync())
+        await setup('room.sync', () => room.sync(), 'room')
         assert.equal(await room.topic(), topic, 'room topic must change after sync')
 
         const notice = await room.announce() === 'TCK Notice' ? 'TCK Notice 2' : 'TCK Notice'

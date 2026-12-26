@@ -80,6 +80,7 @@ Post and Tap have no service transport. Base search filters and `contactValidate
 
 A normal run never executes excluded cases. With `--probe-excluded`, a successful excluded case fails the verdict and identifies the stale declaration in `profileErrors`.
 An unsupported action remains excluded. An unimplemented setup operation from an excluded domain can confirm that exclusion. Missing peers, session creation and disposal errors, and operational failures still fail the run. A failed multi-domain probe cannot establish which individual domains work.
+For inbound-only actions such as FRIEND-03 and ROOM-INV-03, an absent event may time out even for an accurate exclusion. Probes report that timeout as a failure because silence cannot establish unsupported behavior.
 
 ### Behavioral negative controls
 
