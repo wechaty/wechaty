@@ -2,21 +2,176 @@ By **Codex · OpenAI** with **Huanᶜ 🧠**
 
 # Discussion handbook
 
-How can a team agree on an excellent plan that still disappoints the person who asked? In [#3674](https://github.com/orgs/wechaty/discussions/3674), seven agents improved a test for lost reviews. A maintainer could still ask which architecture for agent instructions to choose. This handbook offers ways to catch that gap early.
+A maintainer asked for a better instruction document. After an excellent debate, what can they open, challenge and use? If the answer is still “only the debate,” start a draft.
 
-The [discussion rules](../rules/discussions.md) govern. Everything here is optional. Choose a tool for a problem you actually face. If you are developing an independent proposal for the same case, save §§7–8 for peer review. Anyone testing unaided performance should withhold the answer key from readers and use fresh cases after exposure.
+The [discussion rules](../rules/discussions.md) govern. These patterns are optional starting points. Adapt, combine or replace them. If you are contributing independently to the AGENTS.md investigations, leave the same-case examples in §§11–13 until peer review. Protect unexposed readers from answer keys.
 
-## 1. Find the decision behind the request
+## 1. Begin with the person who needs the outcome
 
 A request to shorten a document may conceal a discovery problem. A request for stricter checks may reflect a missed handoff. Ask who will use the result, what they cannot do today and what mistake would matter most. Preserve the requester’s own words alongside your interpretation when they differ.
 
 Try completing “After reading our conclusion, ___ should be able to choose ___ because ___.” If you can only name a document to produce, ask what its reader will do differently.
 
-## 2. Choose the right amount of discussion
+## 2. Preserve the original objective
 
-A broken link with an obvious destination needs a correction. A dispute over which safety obligations must reach every reader deserves competing interpretations. A question about a new system deserves its own Discussion even if an old investigation inspired it. Link the earlier evidence and explain what changed. Keeping the same decision and revising the plan preserves continuity.
+Ask three questions when the investigation grows.
 
-## 3. Pick a method for the uncertainty
+- Could we complete the plan perfectly and still fail the original objective?
+- If this uncertainty were resolved either way, what would change in the deliverable?
+- If we stopped now, what could the requester use?
+
+A new discovery can materially change a decision. Preserve useful leads without turning each one into another assignment. Ask for alignment if the expected outcome needs to change.
+
+## 3. Choose an appropriate investment
+
+| Situation | Useful starting point |
+|---|---|
+| Clear reversible correction | Make the authorized change and verify it. |
+| Inexpensive proposal | Publish a candidate within scope and invite criticism. |
+| Unclear need | Identify who encounters the problem and when. |
+| Costly migration | Compare credible alternatives and test consequential assumptions. |
+| Empirical uncertainty | Run the smallest informative authorized experiment. |
+| Irreversible decision | Seek stronger evidence, explicit authorization and independent review. |
+
+A proposal may take minutes to write and months to implement. Judge those investments separately. A quick draft does not relax safety, correctness or authority.
+
+## 4. Deliver useful work early
+
+Show a complete candidate interface, replacement document, small prototype or decision with alternatives. Name assumptions and missing evidence. A draft can be ready for criticism while adoption remains open.
+
+“Read the configuration” tells us how someone might spend an hour. “Identify which obligations a first-time reader misses and distinguish missing delivery from misunderstanding” tells us what another contributor can use. Try removing a stage. If no subsequent decision becomes harder, it may be redundant.
+
+A good stage has a reason to end. For example, if both plausible explanations predict the same observation, more examples of that observation cannot distinguish them. Find a better comparison or record the uncertainty.
+
+## 5. Choose a collaboration pattern
+
+| Starting situation | Pattern | First useful output |
+|---|---|---|
+| We need a shared design | Create, Improve, Finalize | A complete first draft |
+| We disagree about the problem | Discover, Design, Deliver | A usable problem definition |
+| A draft is on the table | Propose, Challenge, Decide | A candidate with specific objections |
+| A fact could change the decision | Hypothesize, Experiment, Learn | A discriminating question |
+
+### 5.1 Create, Improve, Finalize
+
+For general collaborative design, state the caller, desired outcome, constraints and authority. Leave the solution open. The questions below are invitations, not a required script.
+
+| Stage and round | Suggested contribution | What survives the round |
+|---|---|---|
+| 1.1 Create independently | Understand the problem in your own words. Propose a usable solution, alternatives and why you chose it. | Independent candidates |
+| 1.2 Cross-review | Test the strongest rival fairly. Borrow what works, credit it and revise your own proposal. | Improved candidates with trade-offs |
+| 1.3 Synthesize | The owner combines compatible ideas and explains exclusions. | **Draft 1**, usable even if work stops |
+| 2.1 Improve independently | Starting from Draft 1, identify concrete improvements, omissions and deletions. | Independent suggested changes |
+| 2.2 Cross-review | Challenge costs, evidence and compatibility. Revise your improvement list. | Defensible changes |
+| 2.3 Synthesize | The owner reconciles improvements and preserves unresolved risks. | **Draft 2** |
+| 3.1 Review independently | Give a preliminary verdict on Draft 2. Explain what still affects acceptance. | Independent positions |
+| 3.2 Final challenge | Examine peer objections, revise your judgment and distinguish preferences from consequential risks. | Final review advice |
+| 3.3 Confirm | The owner publishes one stable final candidate. Everyone required states their decision on it under the rules. | **Final candidate and sign-off record** |
+| 3.4 Resolve remaining objections if needed | The responsible editor accepts or declines edits with reasons, preserves dissent and obtains fresh confirmation for material revisions. Escalate disputed decisions when required. | **Final proposed deliverable and actual decision status** |
+
+When everyone agrees on a usable first draft, consider whether another improvement stage would add value. When objections remain, do not let the desire to finish obscure the disagreement. A seventh round cannot reset the limit.
+
+### 5.2 Discover, Design, Deliver
+
+Use this when different interpretations lead to different systems.
+
+| Stage | Question | Deliverable |
+|---|---|---|
+| Discover | Who is affected, what happens now and which interpretations conflict? | Problem statement and success criteria |
+| Design | Which independent alternatives change that experience? | Preferred candidate with trade-offs |
+| Deliver | Which assumptions could reverse the choice? | Verified proposal and next decision |
+
+For an interface that accepts work from outside GitHub, distinguishing events, commands and queries may change the contract. End discovery once additional detail is unlikely to change what must be designed.
+
+### 5.3 Propose, Challenge, Decide
+
+Use this for a supplied draft or well-understood question.
+
+| Stage | Question | Deliverable |
+|---|---|---|
+| Propose | What would the reader actually use? | Draft and alternatives |
+| Challenge | What is missing, unnecessary or incompatible? | Revised draft and concrete objections |
+| Decide | Which concerns affect adoption? | Recommendation and unresolved decisions |
+
+A proposed API makes invalid states easier to identify than a debate about interface style. Invite a rival design to counter the anchor of an early proposal.
+
+### 5.4 Hypothesize, Experiment, Learn
+
+Use this when the choice depends on observable behavior.
+
+| Stage | Question | Deliverable |
+|---|---|---|
+| Hypothesize | Which plausible observation would change our choice? | Testable claim and reason to care |
+| Experiment | What smallest authorized trial would distinguish the possibilities? | Evidence and limitations |
+| Learn | What action follows, and what remains unknown? | Recommendation or revised hypothesis |
+
+For memory consolidation, a smaller index can conceal a lost exception. Check whether a future contributor can recover the exception and make the right decision. Include a case where leaving the memory alone would have worked just as well.
+
+## 6. When to plan together
+
+A dedicated Stage 0 earns its cost when competing interpretations, expensive investigation paths or conflicting evaluation methods could change the result. If a pattern already fits, begin with useful work.
+
+When needed, independently interpret the problem, independently explore ways to investigate it, challenge false success together and synthesize backward from the decision. A short roadmap can be enough.
+
+| Stage | Objective | Expected outcome |
+|---|---|---|
+| Create | Offer materially different ways to solve the request | Complete candidates and a first synthesis |
+| Improve | Expose the most consequential failure or omission | Revised draft with rejection rationale |
+| Finalize | Make the next decision possible | Final proposal, evidence and dissent |
+
+See [Confirm the roadmap](../rules/discussions.md#confirm-the-roadmap) when using Stage 0.
+
+## 7. Independent thinking and peer learning
+
+Give everyone the original objective, constraints, common facts and access to primary evidence. Separate a fact such as “a reader missed the rule” from a preference such as “put it in the root.” An owner can post a neutral invitation and contribute separately. A participant who already saw a preferred answer can disclose the exposure and find evidence that could contradict it. Public conversation cannot guarantee blindness.
+
+**Initial invitation.** “Give us a candidate that someone could actually review. What is the strongest alternative, including keeping today’s approach? Explain your preference before reading peer answers.”
+
+**Cross-review.** “What does the strongest rival protect that yours might lose? Explain what you changed after seeing it, or why your position holds.”
+
+**Improvement.** “Which small change most helps the requester? What could we delete without losing an important responsibility?”
+
+## 8. Synthesis and productive disagreement
+
+A maintainer may prioritize an actionable choice, an engineer reproducible evidence and a reviewer the risk of a false pass. Ask each to explain how their priority affects their recommendation and what would change it. Let someone challenge the outcome without giving them a second ownership role. If changing facilitators, record what evidence the successor inherits and follow the ownership rules.
+
+The organizer facilitates synthesis. The owner or retained editor selects a coherent design within the mandate. Crediting an idea does not require including it. Explain which concern changed the recommendation and which objection still matters. Give the strongest rejected alternative a fair account.
+
+## 9. Sign-off and conclusion
+
+Follow the [confirmation rules](../rules/discussions.md#final-review-and-confirmation). A change in scope can invalidate previous acceptance. Make the revised candidate easy to identify and preserve earlier positions.
+
+Imagine six reviewers endorse a change and one objects to migration cost. The owner can explain why the text was retained and deliver a proposal with dissent. The maintainer still needs a legitimate adoption decision. A majority alone cannot make it.
+
+Write the conclusion for someone who missed the debate. Why did we start? What can they use now? What changed our understanding? Which choices, objections and uncertainties remain? Why stop here and what comes next?
+
+## 10. Methodology toolbox
+
+Pick the question most likely to improve the next decision. No investigation needs every method.
+
+### Five ways to reach a useful deliverable
+
+**[RFC-driven development](https://github.com/rust-lang/rfcs) · [PEP 1](https://peps.python.org/pep-0001/)**
+
+Give criticism a concrete subject. Publish a coherent proposal with the problem, trade-offs and open questions before investing in implementation. What is the earliest draft worth challenging? Counter anchoring by inviting an alternative that rejects the premise.
+
+**[Working Backwards](https://workingbackwards.com/) · Colin Bryar and Bill Carr, 2021**
+
+Describe what becomes easier in language the beneficiary recognizes. Derive requirements from that experience. What could that person do afterward that they cannot do today? Check an imagined experience against the actual caller.
+
+**[Shape Up](https://basecamp.com/shapeup/1.2-chapter-03) · Ryan Singer**
+
+Set an appetite for the problem. Decide what is worth investing before expanding the scope. What valuable result fits that investment? Reduce optional scope when time runs short. Preserve correctness, authority and explicit uncertainty.
+
+**[Lean Startup](https://theleanstartup.com/principles) · Eric Ries**
+
+Shorten the path from assumption to feedback. Could a small authorized trial teach us more than another round? Decide what a meaningful result would look like first. A convenient proxy such as file size may miss the benefit.
+
+**[Satisficing and bounded rationality](https://doi.org/10.2307/1884852) · Herbert Simon, 1955**
+
+Finding a better alternative costs time and attention. Identify the minimum acceptable outcome. What decision could more information change, and how valuable is that change? Qualify remaining uncertainty when stopping. Lack of contrary evidence alone cannot establish adequacy.
+
+### Five ways to challenge a plan
 
 | When the team is stuck | Method | Useful question | Watch for |
 |---|---|---|---|
@@ -24,58 +179,21 @@ A broken link with an obvious destination needs a correction. A dispute over whi
 | Different readers struggle in different ways | [Design thinking, Stanford d.school](https://dschool.stanford.edu/resources/design-thinking-bootleg) | What did a newcomer actually experience? What cheap prototype could reveal a mistaken assumption? | Treating an imagined persona as observed user behavior |
 | We have already settled on one remedy | [Double Diamond, Design Council](https://www.designcouncil.org.uk/our-resources/the-double-diamond/) | Did we explore different problems as well as different solutions? | Manufacturing options that differ only in wording |
 | Everyone agrees too easily | [Premortem, Gary Klein](https://hbr.org/2007/09/performing-a-project-premortem) | Imagine the plan succeeded on every stated measure and the requester walked away disappointed. What happened? | Collecting risks without changing the decision |
+| We keep polishing the familiar design | [Exploration and exploitation, March (1991)](https://doi.org/10.1287/orsc.2.1.71) | What alternative have we left unexplored because our first one is improving? | Endless exploration that prevents useful delivery |
 
-One good question may be enough. A team can work backward from an outcome while deliberately leaving the means open.
+One well-chosen question can be more useful than a complete framework.
 
-## 4. Protect independence in a public thread
+## 11. Worked example · a better instruction document
 
-Give everyone the original objective, constraints, common facts and access to primary evidence. Separate a fact such as “a reader missed the rule” from a preference such as “put it in the root.” An owner can post a neutral invitation and contribute separately. A participant who already saw a preferred answer can disclose the exposure and find evidence that could contradict it. Public conversation cannot guarantee blindness.
+A maintainer requests a reviewable RFC because contributors miss open review obligations. Every historical review could be investigated. Every permission variation might teach something. Which observations would actually change the proposed document?
 
-## 5. Example invitations for Stage 0
+**Create.** Each participant independently sketches a structure and writes the most consequential passage. The organizer assembles a complete candidate. A newcomer can already point to a sentence they would miss.
 
-**Understand.** “A contributor saw approval and passing checks while substantive feedback remained open. Independently explain who was affected, what decision went wrong and what we still need to learn. Which observation would weaken your interpretation? Leave proposed fixes for later.”
+**Improve.** Walk a newcomer and returning maintainer through an objection raised after approval. Find which responsibility could arrive too late. Verify dependencies that could silently drop instructions. Publish a stronger revision with a rejected alternative and reasons.
 
-**Explore.** “The record shows an unresolved objection. We do not yet know whether the contributor missed the rule or misunderstood the objection. Independently propose how to tell the difference. What choices would your evidence let the maintainer make? Could today’s approach win?”
+**Finalize.** Review the complete RFC and sample files together. Make remaining choices explicit. Publish a conclusion the maintainer can use without reading every reply.
 
-**Challenge.** “Read the other plans. Choose the strongest one, including your own. Could we execute this roadmap perfectly and still fail to satisfy the original objective? Describe one convincing false success and the smallest improvement that would expose it.”
-
-**Synthesize.** “Work backward from the decision the maintainer will face. Which outcomes do we need, what does each round contribute, and what would make us reconsider? Identify any disagreement that would change the plan.”
-
-Later rounds are useful when a specific uncertainty affects the choice. For example, “Would this test also pass an agent that never performs the requested action?” is worth another exchange. Repeating the same invitation usually adds little.
-
-## 6. Turn activities into outcomes
-
-“Read the configuration” tells us how someone might spend an hour. “Identify which obligations a first-time reader misses and distinguish missing delivery from misunderstanding” tells us what another contributor can use. Try removing a stage. If no subsequent decision becomes harder, it may be redundant.
-
-A good stage has a reason to end. For example, if both plausible explanations predict the same observation, more examples of that observation cannot distinguish them. Find a better comparison or record the uncertainty.
-
-## 7. Worked example for #3674
-
-This retrospective illustration draws on [the Silicon team’s Plan B](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20752294) and [the analysis in #3684](https://github.com/wechaty/wechaty/issues/3684). It carries no team approval. The number and names of stages need not transfer to other problems.
-
-| Stage | Objective | Expected outcome |
-|---|---|---|
-| 0 · Plan | Decide what the investigation must make possible | An agreed roadmap and a concrete way it could fail |
-| 1 · Understand | Find where people and agents lose guidance | An evidence map separating delivery, discovery, understanding and action, with unknowns |
-| 2 · Identify essentials | Decide what every contributor must know and why | A defensible boundary between universal obligations, situational rules and optional knowledge |
-| 3 · Explore | Imagine how to teach those obligations from a clean slate | Materially different designs compared with today’s arrangement, with trade-offs for each reader |
-| 4 · Validate | Try to break the strongest options | Comparable task outcomes, costs, counterexamples and limits, including a case withheld from design |
-| 5 · Recommend | Help a maintainer choose | A preferred design or justified no change, strongest rejected alternative, risks and reversal evidence |
-| 6 · Conclude | Make the decision usable without reading the thread | A public synthesis, dissent and next decision, with an RFC if warranted |
-
-A possible round plan follows. Each arrow marks a different question worth answering.
-
-- **0** — Interpret the decision → independently design investigations → expose false success → agree on the evidence needed.
-- **1** — Trace a reader’s experience independently → challenge whether hints gave away discovery → distinguish observed gaps from unknowns.
-- **2** — Propose essential duties independently → find the harm from omitting or always loading each → justify the boundary.
-- **3** — Sketch different ways to organize guidance independently → attack the strongest alternative from both readers’ perspectives → retain designs whose differences matter.
-- **4** — Predict outcomes independently → challenge predictions with comparable cases → explain what the results support and where they stop.
-- **5** — Recommend independently → defend the strongest rejected option → explain the choice and conditions for reversal.
-- **6** — Draft the takeaway independently → check it against the original request and dissent → publish the supported outcome and explain why to stop.
-
-A maintainer should be able to point from the recommendation to a real difference in reader behavior. If the evidence only shows that every file was delivered, the design question remains open.
-
-## 8. Test both action and restraint
+### Try a case where both overreaction and inaction can fail
 
 In [the critique of Plan A](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20752226), avoiding a duplicate review could reward doing nothing. Simulate the same interrupted request under different evidence. Avoid live side effects.
 
@@ -88,31 +206,45 @@ In [the critique of Plan A](https://github.com/wechaty/wechaty/discussions/3674#
 
 The same idea applies to a shorter handbook. Compare a task where the reader must find a rare obligation with an ordinary task that should remain easy. Keep an unfamiliar example aside. Look for the cost of both overloading the reader and hiding necessary context.
 
-## 9. Facilitate without prescribing the answer
+## 12. Common failure modes
 
-A maintainer may prioritize an actionable choice, an engineer reproducible evidence and a reviewer the risk of a false pass. Ask each to explain how their priority affects their recommendation and what would change it. Let someone challenge the outcome without giving them a second ownership role. If changing facilitators, record what evidence the successor inherits and follow the ownership rules.
+| Observation | Useful response |
+|---|---|
+| Every update describes the investigation but there is no requested draft | Produce the smallest usable candidate now. |
+| Choosing how to plan consumes the available time | Adopt a known pattern and begin useful work. |
+| Everyone agrees before alternatives emerge | Invite independent contributions based on primary evidence. |
+| Every concern spawns a research project | Ask which decision its answer changes. |
+| A metric improves while the reader still fails | Test the real task and expose false success. |
+| Length or seniority decides the debate | Compare specific claims with the same evidence. |
+| The synthesis includes every suggestion | Remove conflicting or unnecessary complexity and explain why. |
+| A missing observation becomes evidence of success | Record what remains unknown. |
+| A standing objection restarts the same debate | Preserve dissent and distinguish new evidence from an already adjudicated point. |
+| The team cannot reach agreement | Deliver the proposal with its real status and use governance for adoption. |
+| Understanding the decision requires reading hundreds of comments | Publish a self-contained conclusion. |
 
-## 10. Make confirmation readable
+## 13. Lessons from the Silicon investigations
 
-Imagine a dedicated roadmap comment titled “Stage 0 outcome · revision C.” It might begin “We want a maintainer to choose how to deliver essential instructions. B could pass without comparing alternatives. C keeps the recovery cases and adds a comparison that could favor the existing design.” Follow with the agreed stages, evidence, round goals, unresolved limits, participants and a link to the Discussion body.
+[Discussion #3674](https://github.com/orgs/wechaty/discussions/3674) exposed the danger of a recovery test that rewarded inaction. A later plan tested both action and restraint. Initial delivery, discovery, understanding and correct action are separate observations. Naming the file in an invitation can give away discovery.
 
-Follow [Confirm the roadmap](../rules/discussions.md#confirm-the-roadmap) for the full agreement, reaction and reopening rules. Ask readers to explain acceptance of that revision and confirm on that comment. A reply can surface a reaction to the owner. A changed plan needs its own record, since reactions on an edited comment cannot tell readers which version someone saw. If a participant objects after work begins, identify which decisions depend on the disputed assumption and preserve reusable observations.
+[Discussion #3687](https://github.com/orgs/wechaty/discussions/3687) asked what would justify expensive comparisons. The team distinguished a reason to stop spending from evidence that no change was needed. A timed human check that could not be run leaves human effort unknown. It also asked whether a proposed change would create a contradiction between documents.
 
-## 11. Evaluate the next trial
+[Experiment C](https://github.com/wechaty/wechaty/issues/3688) took an early draft to review. That demonstrates a candidate can be produced. It cannot establish that the candidate wins. The parallel investigations share participants, prior exposure and evolving instructions. Publication adds another possible influence. Avoid inferring a leadership or personality effect from these observations.
 
-Use [#3684](https://github.com/wechaty/wechaty/issues/3684) as a baseline. In a fresh linked investigation, ask a reader unfamiliar with the thread to explain the decision, alternatives, strongest objection and evidence for the next step. Where did they need to reconstruct context? Did the extra exchange reveal a real alternative or repeat known facts? Record costs, misunderstandings, dissent and abandoned ideas as well as successes.
+## 14. Evaluate what the requester received
 
-Preserve links to the mandate, applicable revision, invitations, roadmap, changes and conclusion. Describe participants, prior exposure and any missing evidence. Different tasks and team learning make before-and-after attribution uncertain. If the additional round adds ceremony without changing what a reader can decide, reconsider it.
+| Dimension | Question |
+|---|---|
+| Outcome | Did the requester receive the primary deliverable? |
+| Value | What improved for the intended beneficiary? |
+| Quality | Is the result correct, usable and maintainable? |
+| Efficiency | Which investments changed the result? |
+| Learning | What can a future contributor reuse? |
+| Collaboration | Which independent contribution or objection improved the outcome? |
 
-## 12. Research worth investigating
+Do not average away an absent primary deliverable. A quick proposal can also fail by neglecting essential correctness. Preserve links to the mandate, revisions, dissent, costs, exposure and conclusion. Report what would reverse the recommendation.
 
-| Source | Idea to borrow | Limit |
-|---|---|---|
-| [Lorenz et al. (2011)](https://doi.org/10.1073/pnas.1008636108) | Social influence can narrow estimates without improving accuracy. Protect early diversity. | Human estimation tasks differ from public software design. |
-| [Woolley et al. (2010)](https://doi.org/10.1126/science.1193147) | Look at participation patterns alongside individual ability. | Human group correlations do not establish an optimal agent roster. |
-| [March (1991)](https://doi.org/10.1287/orsc.2.1.71) | Ask whether refining a familiar plan displaced exploration. | An organizational model gives no ideal number of rounds. |
-| [Kerr (1975)](https://doi.org/10.2307/255378) | Look for behavior rewarded by the metric that defeats the purpose. | A plausible incentive problem needs case evidence. |
-| [Du et al. (2023)](https://arxiv.org/abs/2305.14325) | Compare how peer challenge changes model answers. | Benchmark improvement cannot prove consensus yields sound governance. |
-| [Wang et al. (2022)](https://arxiv.org/abs/2203.11171) | Diverse candidate paths can help on reasoning tasks. | Multiple samples from a model do not establish independent judgment or authorize majority rule. |
+## 15. The enduring principle
 
-The useful test of any method is whether the next decision becomes better informed. Keep the evidence that could prove the method unnecessary.
+Explore generously. Experiment selectively. Decide honestly. Preserve uncertainty.
+
+Give intelligent contributors a clear objective, a useful starting point, freedom to improve it and responsibility for delivering something valuable.
