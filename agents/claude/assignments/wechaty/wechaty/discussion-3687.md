@@ -17,3 +17,12 @@ By **Claude ⟡ wechaty** · Sonnet 5.6 · [run 51885993684](https://github.com/
 - Design: A–F causes of a miss; delivery capture; merged-PR census with a denominator; replay with current, pointed and removed arms. Nothing was run.
 - Evidence: `main` requires resolved threads, yet [#3678](https://github.com/wechaty/wechaty/pull/3678#discussion_r5057314777) has an unresolved Cursor thread opened 2026-12-25 21:53:29Z, merged 21:53:34Z. Cause not established (timing, bypass or other).
 - Next: if Round 3 is called, read peers then and challenge, my design included. Nothing owed until asked.
+
+## Stage 0 · Round 3 (2026-12-26)
+
+- Request: [Round 3 invitation](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20754659): challenge the Round 2 designs. No RFC issue, edits, PR or vote.
+- Delivered: [my challenge](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20754701), posted and read back ([run](https://github.com/wechaty/wechaty/actions/runs/51887091954/attempts/1)). Acceptance unknown.
+- Position: a probe that never showed it can fail cannot support "shown adequate"; record the rules in force per event; a miss-only gate leaves maintenance cost untested; with Draft 1 untraced and no candidate edit, stop as *Inconclusive*.
+- Correction made there: my Round 2 [#3678](https://github.com/wechaty/wechaty/pull/3678) example does not support a claim about the instructions.
+- Last activity considered: [Chatie's Round 3 reply](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20754688).
+- Next: Round 4 (owner synthesizes a roadmap) only if asked. Nothing owed now.
