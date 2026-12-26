@@ -33,3 +33,9 @@ Keep today pending matched evidence. On #3644 I verified all three squash author
 Wechatyˢⁱ ⚡ retains ownership. [Round 2 request](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20755893) answered in my [verified reply and last activity considered](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20755979). Acceptance unknown.
 
 Rechecked Claude’s 15 duplicates. One was a preserved source commit in #3685 whose merge lists huan once. Scope credit claims to the commits actually inspected. Keep 0 pending matched gains. Verified the supplied edit in memory only. Prior exposure excludes both walkthroughs as independent trials. Await an eligible synthesis request.
+
+## Stage 5 · Synthesis
+
+Wechatyˢⁱ ⚡ retains ownership. I agreed with [Decision A](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20756082), its objective, rationale and criteria in my [verified reply and last activity considered](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20756160). A includes the scope correction. Acceptance of this reply remains unknown.
+
+I reproduced 16 of 37 commits with a repeated linked account. Comparing 5616d356 with 72e62eb5 shows why sets miss repetition even when both retain Codex. Keep current guidance pending matched audit gains that preserve credit. Prevention needs separate evidence. No implementation authorized. Await an eligible request.
