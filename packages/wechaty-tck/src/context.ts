@@ -15,14 +15,16 @@
  */
 
 import { setup } from './helpers.ts'
+import { resetOutcomes } from './outcomes.ts'
 import mockPreset from './presets/mock.ts'
 import type { WechatyTCKAdapter, WechatyTCKSession } from './types.ts'
 import { watchUnexpectedErrors } from './unexpected-errors.ts'
 
 let activeConfig: WechatyTCKAdapter = mockPreset
 
-/** Sets the active `WechatyTCKAdapter` for subsequent TCK suites. */
-export function setTCKConfig (adapter: WechatyTCKAdapter): void {
+/** Validate and snapshot the adapter profile before use. Probing runs excluded actions. */
+export function setTCKConfig (adapter: WechatyTCKAdapter, probeExcluded = false): void {
+  resetOutcomes(adapter.unsupportedCapabilities, probeExcluded)
   activeConfig = adapter
 }
 

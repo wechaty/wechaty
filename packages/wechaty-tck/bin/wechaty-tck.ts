@@ -16,9 +16,8 @@
  * `--help`, `--version`, or a standalone `--preset <mock|service>` config.
  * Argument parsing and the usage text live in `src/node/cli-args.ts`.
  *
- * Until capability declarations land (I3), no adapter can declare a domain
- * out of scope, so the profile is always `full`, and a provider's
- * `UNIMPLEMENTED` for a test's own action still counts as unsupported.
+ * The default profile is full. Only declared optional domains can be
+ * excluded. An exclusion probe that succeeds contradicts the declaration.
  */
 
 import crypto from 'node:crypto'
@@ -34,7 +33,7 @@ import { setTCKConfig } from '../src/context.ts'
 import { withWatchdog } from '../src/helpers.ts'
 import { inventoryErrors } from '../src/inventory.ts'
 import { parseCliArgs, TCKUsageError, USAGE, type TCKPresetName } from '../src/node/cli-args.ts'
-import { skipOutcome } from '../src/outcomes.ts'
+import { profile, skipOutcome } from '../src/outcomes.ts'
 import { packageJson } from '../src/package-json.ts'
 import mockPreset from '../src/presets/mock.ts'
 import type { WechatyTCKAdapter } from '../src/types.ts'
@@ -173,7 +172,14 @@ async function main (): Promise<void> {
   const { configPath, grep, jsonOut } = command
   const adapter = await loadAdapter(configPath)
 
-  setTCKConfig(adapter)
+  const profileErrors: string[] = []
+  try {
+    setTCKConfig(adapter, command.probeExcluded)
+  } catch (error) {
+    profileErrors.push(String(error))
+  }
+  const invalid = profileErrors.length > 0
+  const scope = adapter.scope ?? 'Behavior of the configured provider'
 
   const suitesDir = path.join(pkgRoot, 'src', 'suites')
   const entries = await fs.readdir(suitesDir)
@@ -196,7 +202,7 @@ async function main (): Promise<void> {
 
   try {
     const stream = run({
-      files,
+      files: invalid ? [] : files,
       isolation: 'none',
       timeout: Math.max(adapter.timeoutSeconds * 1000 * 10, 60_000),
       ...(pattern ? { testNamePatterns: [pattern] } : {}),
@@ -207,6 +213,12 @@ async function main (): Promise<void> {
       if (ev.skip === 'test name does not match pattern') return
       observed.push(ev.name)
       if (ev.skip === undefined && ev.todo === undefined) {
+        const excluded = profile.exclusions.get(ev.name)
+        if (excluded) {
+          profileErrors.push(`Stale declaration: ${ev.name} passed despite excluding ${excluded}`)
+          failed++
+          return
+        }
         passed++
         return
       }
@@ -259,23 +271,24 @@ async function main (): Promise<void> {
   const ran = passed + failed + unsupportedTests.length + notRunTests.length
   // Missing registrations have no terminal outcome. Keep them separate
   // from explicit skips and failures in the four outcome counts.
-  const inventory = inventoryErrors(observed, pattern)
-  const matchedZero = grep !== undefined && ran === 0 && inventory.length === 0
+  const inventory = invalid ? [] : inventoryErrors(observed, pattern)
+  const matchedZero = !invalid && grep !== undefined && ran === 0 && inventory.length === 0
   if (matchedZero) {
     process.stderr.write(`No TCK tests matched --grep "${grep}"\n`)
   }
-  // RFC #3344 I1: PASS means every selected ID is accounted for and no failure was recorded. A test
-  // that did not run never turns the verdict green; an unsupported one may,
-  // until declarations (I3) decide what is in scope.
+  // An inventory consisting solely of exclusions certifies nothing.
+  if (ran > 0 && ran === unsupportedTests.length) profileErrors.push('No in-scope tests selected')
   const verdict = failed === 0
     && notRunTests.length === 0
     && unexpectedErrors.count === 0
     && inventory.length === 0
     && summarySuccess
-    && ran > 0
+    && profileErrors.length === 0
+    && passed > 0
     ? 'PASS'
     : 'FAIL'
-  const profile = 'full'
+  const profileName = invalid ? 'invalid' : profile.name
+  const capabilities = invalid ? {} : profile.capabilities
   const scorecard = {
     adapter: adapter.name,
     failed,
@@ -283,7 +296,11 @@ async function main (): Promise<void> {
     inventoryErrors: inventory,
     notRun: notRunTests,
     passed,
-    profile,
+    profile: profileName,
+    capabilities,
+    scope,
+    probeExcluded: command.probeExcluded ?? false,
+    profileErrors,
     unsupported: unsupportedTests,
     unexpectedErrors,
     verdict,
@@ -291,8 +308,11 @@ async function main (): Promise<void> {
 
   const lines = [
     `\n=== Wechaty TCK (${adapter.name}) ===`,
-    `Verdict: ${verdict} (profile: ${profile}${grep === undefined ? '' : `, filtered by --grep "${grep}"`})`,
+    `Verdict: ${verdict} (profile: ${profileName}${grep === undefined ? '' : `, filtered by --grep "${grep}"`})`,
     `Passed: ${passed} | Failed: ${failed} | Unsupported: ${unsupportedTests.length} | Not run: ${notRunTests.length}`,
+    `Scope: ${scope}`,
+    `Capabilities: ${Object.entries(capabilities).map(([domain, enabled]) => `${domain}=${enabled ? 'in' : 'out'}`).join(' ')}`,
+    ...profileErrors,
     ...inventory,
     ...unclassifiedSkips.map((test) => `  failed: ${test} skipped without a category (use notRun() or skipIfUnsupported())`),
     ...unsupportedTests.map(({ reason, test }) => `  unsupported: ${test}: ${reason}`),

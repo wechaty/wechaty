@@ -21,6 +21,7 @@ const CLI = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..
 
 describe('parseCliArgs()', () => {
   test('maps each documented invocation to one command', () => {
+    assert.deepEqual(parseCliArgs(['--probe-excluded']), { kind: 'run', configPath: undefined, grep: undefined, jsonOut: undefined, probeExcluded: true })
     assert.deepEqual(parseCliArgs([]), { kind: 'run', configPath: undefined, grep: undefined, jsonOut: undefined })
     assert.deepEqual(
       parseCliArgs(['--config', './tck.config.ts', '--grep', 'AUTH', '--json', './scorecard.json']),
@@ -49,6 +50,7 @@ describe('parseCliArgs()', () => {
       [['--config'], /argument missing/],
       [['--config', '--grep', 'AUTH'], /ambiguous/],
       [['--config='], /'--config' requires a non-empty value/],
+      [['--preset', 'service', '--probe-excluded'], /cannot be combined/],
       [['--preset', 'puppeteer'], /Invalid --preset "puppeteer"/],
       [['--preset', 'mock', '--config', './a.ts'], /cannot be combined with --config/],
       [['--preset', 'mock', '--grep', 'AUTH', '--json', 'o.json'], /cannot be combined with --grep, --json/],
@@ -64,7 +66,7 @@ describe('parseCliArgs()', () => {
   })
 
   test('USAGE documents every option the parser accepts', () => {
-    for (const flag of ['--config', '--grep', '--json', '--preset', '-h, --help', '--version']) {
+    for (const flag of ['--config', '--grep', '--json', '--probe-excluded', '--preset', '-h, --help', '--version']) {
       assert.ok(USAGE.includes(flag), `USAGE mentions ${flag}`)
     }
   })

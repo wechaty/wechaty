@@ -130,12 +130,13 @@ describe('wechaty-tck service preset', () => {
     assert.match(serviceSource, /export default servicePreset/)
 
     // Feed --preset service into --config - from os.tmpdir() to verify registerHooks bare-specifier resolution.
-    const output = await runNode([cli, '--config', '-', '--grep', 'MSG-TEXT-01'], os.tmpdir(), {
+    const output = await runNode([cli, '--config', '-', '--grep', 'MSG-TEXT-01|POST-01'], os.tmpdir(), {
       stdin: serviceSource,
       timeoutMs: 45_000,
     })
-    assert.match(output, /=== Wechaty TCK \(PuppetService \(ConnectRPC\)\) ===\nVerdict: PASS \(profile: full, filtered by --grep "MSG-TEXT-01"\)/)
-    assert.match(output, /Passed: 1 \| Failed: 0 \| Unsupported: 0 \| Not run: 0\n/)
+    assert.match(output, /=== Wechaty TCK \(PuppetService \(ConnectRPC\)\) ===\nVerdict: PASS \(profile: core\+room\+roomInvitation\+friendship\+tag\+media, filtered by --grep "MSG-TEXT-01\|POST-01"\)/)
+    assert.match(output, /Passed: 1 \| Failed: 0 \| Unsupported: 1 \| Not run: 0\n/)
+    assert.match(output, /unsupported: \[POST-01\].*declared out of scope: post, tap/)
     assert.match(output, /Unexpected bot errors: 0\n/)
 
     // Verify ./ relative imports inside --config - resolve against process.cwd().
@@ -217,13 +218,13 @@ describe('wechaty-tck service preset', () => {
     const pkgRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..')
     const cli = path.join(pkgRoot, 'bin', 'wechaty-tck.ts')
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'wechaty-tck-verdict-'))
-    const run = async (config: string, grep: string) => {
+    const run = async (config: string, grep: string, ...flags: string[]) => {
       // Filters may contain characters forbidden in Windows filenames.
       const jsonPath = path.join(tmpDir, 'scorecard.json')
       fs.rmSync(jsonPath, { force: true })
       let output = ''
       await assert.rejects(
-        runNode([cli, '--config', '-', '--grep', grep, '--json', jsonPath], pkgRoot, { stdin: config, timeoutMs: 30_000 }),
+        runNode([cli, '--config', '-', '--grep', grep, '--json', jsonPath, ...flags], pkgRoot, { stdin: config, timeoutMs: 30_000 }),
         (err: Error & { cause?: { code?: unknown } }) => {
           assert.equal(err.cause?.code, 1, 'exit code')
           output = err.message
@@ -280,7 +281,7 @@ describe('wechaty-tck service preset', () => {
 
       // Break one action on a fresh PuppetMock and require the intended
       // behavioral failure, so a broken setup cannot satisfy the control.
-      const checkBrokenAction = async (grep: string, override: string, trigger: RegExp, failure: RegExp) => {
+      const checkBrokenAction = async (grep: string, override: string, trigger: RegExp, failure: RegExp, passed = 0) => {
         const { output, verdict } = await run([
           "import { Code, GError } from 'gerror'",
           "import { types } from 'wechaty'",
@@ -299,7 +300,7 @@ describe('wechaty-tck service preset', () => {
         assert.equal(verdict.verdict, 'FAIL')
         assert.deepEqual(verdict.inventoryErrors, [])
         assert.equal(verdict.failed, 1)
-        assert.equal(verdict.passed, 0)
+        assert.equal(verdict.passed, passed)
         assert.deepEqual(verdict.unsupported, [])
         assert.deepEqual(verdict.notRun, [])
         assert.equal(verdict.unexpectedErrors.count, 0)
@@ -308,7 +309,7 @@ describe('wechaty-tck service preset', () => {
         'MSG-TEXT-01',
         "messageSendText = async (_, text) => { console.log('Dropped', text); return 'fake-message-id' }",
         /Dropped tck:ding/,
-        /PuppetMock act timed out/,
+        /say\(\) returns the sent direct message/,
       )
       await checkBrokenAction(
         'FRIEND-04',
@@ -354,6 +355,33 @@ describe('wechaty-tck service preset', () => {
       assert.deepEqual(unobserved.verdict.notRun.map((entry: { detail: string }) => entry.detail), [
         'no peer observer for friend requests',
       ])
+      // Before I3 the passing control hid the undeclared failure behind a green verdict.
+      await checkBrokenAction(
+        'AUTH-03|POST-01',
+        "postPublish = async () => { throw new GError('undeclared post failure', { code: Code.Unimplemented }) }",
+        /GError: undeclared post failure/,
+        /code: 12\b/,
+        1,
+      )
+      const excluded = [
+        "import { mockPreset } from 'wechaty-tck'",
+        "export default { ...mockPreset, unsupportedCapabilities: ['tap'] }",
+      ].join('\n')
+      const empty = await run(excluded, 'POST-01')
+      assert.deepEqual(empty.verdict.profileErrors, ['No in-scope tests selected'])
+      assert.equal(empty.verdict.unsupported.length, 1)
+      assert.equal(empty.verdict.capabilities.tap, false)
+      assert.deepEqual(empty.verdict.inventoryErrors, [])
+
+      const stale = await run(excluded, 'POST-01', '--probe-excluded')
+      assert.match(stale.verdict.profileErrors[0], /Stale declaration: .*POST-01.*tap/)
+      assert.equal(stale.verdict.failed, 1)
+
+      const invalid = await run(excluded.replace("'tap'", "'core'"), 'AUTH-01')
+      assert.equal(invalid.verdict.profile, 'invalid')
+      assert.match(invalid.verdict.profileErrors[0], /Core is required/)
+      assert.equal(invalid.verdict.passed, 0)
+
       // A transient provider failure must fail the action even when the
       // same operation can be unsupported on other providers.
       await checkBrokenAction(

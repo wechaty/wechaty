@@ -32,7 +32,7 @@ describe('Wechaty TCK: MSG-TEXT', () => {
         const reply = await session.act({
           prompt: 'Ryan (responder): reply "tck:dong" when you receive "tck:ding".',
           wait: (async () => {
-            await peer.say('tck:ding')
+            assert.ok(await peer.say('tck:ding'), 'say() returns the sent direct message')
             return dongFuture
           })(),
         })

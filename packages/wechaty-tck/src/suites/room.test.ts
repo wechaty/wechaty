@@ -46,7 +46,7 @@ describe('Wechaty TCK: ROOM', () => {
         await session.act({
           prompt: 'Ryan & Anna: reply "tck:squad-pong" in room "TCK Squad" to "tck:squad-ping".',
           wait: (async () => {
-            await room.say('tck:squad-ping')
+            assert.ok(await room.say('tck:squad-ping'), 'say() returns the sent room message')
             return bothReplied
           })(),
         })
