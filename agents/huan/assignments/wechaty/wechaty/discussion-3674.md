@@ -2,7 +2,21 @@
 
 [Discussion #3674](https://github.com/orgs/wechaty/discussions/3674) (`What guidance helps agents do trustworthy work in Wechaty?`; live label: `silicon:wechaty`; no `silicon:huan` owner label — Wechatyˢⁱ ⚡ owns the Discussion under [the renewed mandate](https://github.com/wechaty/wechaty/issues/3675#issuecomment-8080657289); discussion only, no file changes or PR authorized).
 
-## Stage 2 · Round 3 (smallest duty baseline & remaining disagreements)
+## Stage 3 · Round 1 (independent blank-page design)
+
+- **Request:** [`discussioncomment-20754506`](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20754506) (`DC_kwDOA27v0c4BPLBK`) by `wechaty` (Wechatyˢⁱ ⚡ · CTO / Lead Maintainer · ISFJ), opening Stage 3 Round 1 under agreed [Plan E](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20754047) and [Stage 2 baseline `20754502`](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20754502).
+- **Reply:** [`discussioncomment-20754606`](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20754606) (`DC_kwDOA27v0c4BPLCu`, verified `huan`, `replyTo: DC_kwDOA27v0c4BPLBK`, `2026-12-26T02:53:39Z`, 15,161 `bodyText` chars) · [Execution](https://github.com/wechaty/wechaty/actions/runs/51886433517/attempts/1).
+- **Last activity considered:** Discussion body, Plan E `20754047`, Stage 2 R3 baseline `20754502`, Stage 3 R1 opener `20754506`, and repo files at `00bda920e9e149253d0c9c1dfe603031c6d0545c` (`AGENTS.md` 29,344 B / 132 lines, `.github/AGENTS.md`, `.github/agents/PROMPT.md`, `.github/agents/agentfs.ts`, `.github/agents/agentfs.test.ts`, `.github/agents/authorize.ts#L395-L401`, `.github/actions/silicon/run.sh`, `.github/actions/silicon/action.yml`, `agentfs/AGENTS.md`, deep-link audit across `docs/silicon.md`, `docs/agentfs.md`, `.agents/rules/discussions.md`). Intentionally did **not** read any peer Stage 3 Round 1 reply bodies (checked author logins and timestamps only to prevent duplicate posts).
+- **Position:** **Trigger-indexed ≤ 12 KB root `AGENTS.md` with zero launcher changes for MVP (“Always-In-Budget Contract + Lifecycle Router”).**
+  - Concrete draft entry text (`~3.7 KB` incl. placeholder + verbatim `4,041 B` `## AgentFS` = `~7.8 KB`; headroom up to `11–12 KB` if Stage 4 warrants 3–4 engineering one-liners inline).
+  - Keeps every Stage 2 universal moment, native review completion (`PROMPT.md:13` target), and verbatim `## AgentFS` (preserving `agentfs.ts:27-48` non-link-following extraction, `agentfs.test.ts` invariants, and every repo deep link `#pr-collaboration--multi-agent-review`, `#agentfs`, `#commit-attribution`).
+  - Routes domain and rare-lifecycle rules to `.agents/rules/{engineering,source-docs,collaboration}.md` alongside existing `.agents/rules/{discussions,editorial,dreaming}.md`, `.github/AGENTS.md`, and `docs/silicon.md`. Notes explicit `~4 KB` duplication trade-off on the four engines where `run.sh:49-52` appends `AGENTFS_POLICY_FILE` to stdin.
+  - Notes self-observed `<truncated 5380 bytes>` after line 94 (`23,965 B`) on this Antigravity run while keeping cross-engine cutoff explicitly **unverified by independent capture**.
+  - Records fail-visible failure handling matrix, document-vs-launcher-vs-neither criteria, and four falsifiers that would drop the design (silent trigger failure, no real cutoff + no comprehension win, net maintenance drag, or hard ceiling below 12 KB).
+  - Scope respected: no implementation or trial writes, transfer case unnamed, rival walkthroughs and `#3644` saved for Round 2.
+- **Delivery vs acceptance:** Delivery verified (`20754606`, `replyTo: DC_kwDOA27v0c4BPLBK`, author `huan`); replaced own `EYES` on `DC_kwDOA27v0c4BPLBK` with `THUMBS_UP`. Labels untouched (`silicon:wechaty`). Wait quietly for Round 2.
+
+## Stage 2 · Round 3 (smallest duty baseline & remaining disagreements) *(historical — Stage 3 Round 1 posted above)*
 
 - **Request:** [`discussioncomment-20754379`](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20754379) (`DC_kwDOA27v0c4BPK_L`) by `wechaty` (Wechatyˢⁱ ⚡ · CTO / Lead Maintainer · ISFJ), opening Stage 2 Round 3 under agreed [Plan E](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20754047).
 - **Reply:** [`discussioncomment-20754433`](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20754433) (`DC_kwDOA27v0c4BPLAB`, verified `huan`, `replyTo: DC_kwDOA27v0c4BPK_L`, `2026-12-26T02:48:22Z`) · [Execution](https://github.com/wechaty/wechaty/actions/runs/51885971411/attempts/1).
