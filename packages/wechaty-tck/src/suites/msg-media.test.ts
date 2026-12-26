@@ -21,12 +21,17 @@ import type { DirectMessageReceipt, WechatyTCKSession } from '../types.ts'
 
 const PNG_1X1_BASE64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII='
 
+/** Compare a small fixture byte for byte without decoding or logging its contents. */
+function matchesBytes (bytes: Uint8Array | undefined, expected: string): boolean {
+  return bytes?.length === expected.length && bytes.every((byte, i) => byte === expected.charCodeAt(i))
+}
+
 /** Reject unrelated conversations and local copies even if their content matches. */
 function checkDirect (msg: DirectMessageReceipt, sender: string, recipient: string, type: types.Message) {
-  assert.equal(msg.talker().id, sender)
-  assert.equal(msg.listener()?.id, recipient)
-  assert.equal(msg.room(), undefined)
-  assert.equal(msg.type(), type, 'received message type')
+  assert.ok(msg.talker().id === sender, 'msg.talker().id mismatch')
+  assert.ok(msg.listener()?.id === recipient, 'msg.listener()?.id mismatch')
+  assert.ok(msg.room() === undefined, 'msg.room() mismatch')
+  assert.ok(msg.type() === type, 'received message type')
 }
 
 /**
@@ -39,7 +44,8 @@ async function sendToResponder (
   content: Parameters<Contact['say']>[0],
   expected: types.Message,
 ) {
-  if (!session.responderMessages) {
+  const observe = await setup('responderMessages', async () => session.responderMessages)
+  if (!observe) {
     notRun(t, 'no peer observer', 'responderMessages not configured')
     return
   }
@@ -47,26 +53,26 @@ async function sendToResponder (
   const responder = await setup('findResponder', () => cfg.findResponder(session.bot))
   const ac = new AbortController()
   try {
-    const receipts = session.responderMessages(ac.signal)
+    const receipts = await setup('responderMessages', async () => observe.call(session, ac.signal))
     const sent = await withWatchdog(responder.say(content), cfg.timeoutSeconds * 1000, 'Responder send')
     assert.ok(sent, 'say() returns the sent message')
     const msg = await waitForReceipt(receipts, receipt => receipt.id === sent.id, cfg.timeoutSeconds, 'Responder message receipt')
     checkDirect(msg, session.bot.currentUser.id, responder.id, expected)
     if (typeof content === 'string') {
-      assert.equal(sent.listener()?.id, responder.id)
-      assert.equal(msg.text(), content)
+      assert.ok(sent.listener()?.id === responder.id, 'sent.listener()?.id mismatch')
+      assert.ok(msg.text() === content, 'msg.text() mismatch')
     }
     if (expected === types.Message.Attachment) {
-      assert.equal(new TextDecoder().decode(msg.fileBytes), 'tck-attachment', 'received file content')
+      assert.ok(matchesBytes(msg.fileBytes, 'tck-attachment'), 'received file content')
     } else if (expected === types.Message.Image) {
-      assert.deepEqual(Array.from(msg.fileBytes ?? []), Array.from(atob(PNG_1X1_BASE64), c => c.charCodeAt(0)), 'received image content')
+      assert.ok(matchesBytes(msg.fileBytes, atob(PNG_1X1_BASE64)), 'received image content')
     } else if (expected === types.Message.Url) {
-      assert.equal(msg.link?.url, 'https://wechaty.js.org', 'received URL')
-      assert.equal(msg.link.title, 'Wechaty')
+      assert.ok(msg.link?.url === 'https://wechaty.js.org', 'received URL')
+      assert.ok(msg.link.title === 'Wechaty', 'msg.link.title mismatch')
     } else if (expected === types.Message.Location) {
-      assert.equal(msg.location?.name, 'TCK HQ', 'received location')
-      assert.equal(msg.location.latitude, 37.77)
-      assert.equal(msg.location.longitude, -122.41)
+      assert.ok(msg.location?.name === 'TCK HQ', 'received location')
+      assert.ok(msg.location.latitude === 37.77, 'msg.location.latitude mismatch')
+      assert.ok(msg.location.longitude === -122.41, 'msg.location.longitude mismatch')
     }
     return sent
   } finally {
@@ -87,11 +93,11 @@ describe('Wechaty TCK: MSG-MEDIA & ACTIONS', () => {
         prompt: 'Waiting for FileBox attachment download.',
         wait: (async () => {
           const roundTrip = await msg.toFileBox()
-          assert.equal(roundTrip.name, 'tck-doc.txt')
+          assert.ok(roundTrip.name === 'tck-doc.txt', 'roundTrip.name mismatch')
           return roundTrip.toBuffer()
         })(),
       })
-      assert.equal(new TextDecoder().decode(roundTripBytes), 'tck-attachment')
+      assert.ok(matchesBytes(roundTripBytes, 'tck-attachment'), 'downloaded file content')
     })
   })
 
@@ -107,7 +113,7 @@ describe('Wechaty TCK: MSG-MEDIA & ACTIONS', () => {
         prompt: 'Waiting for FileBox image artwork download.',
         wait: (async () => {
           const imgRoundTrip = await imgMsg.toImage().artwork()
-          assert.equal(imgRoundTrip.name, 'tck-pixel.png')
+          assert.ok(imgRoundTrip.name === 'tck-pixel.png', 'imgRoundTrip.name mismatch')
           return imgRoundTrip.toBuffer()
         })(),
       })
@@ -128,7 +134,7 @@ describe('Wechaty TCK: MSG-MEDIA & ACTIONS', () => {
       const urlMsg = await sendToResponder(t, session, urlLink, types.Message.Url)
       if (!urlMsg) return
       const parsedUrl = await urlMsg.toUrlLink()
-      assert.equal(parsedUrl.title(), 'Wechaty')
+      assert.ok(parsedUrl.title() === 'Wechaty', 'parsedUrl.title() mismatch')
     })
   })
 
@@ -146,7 +152,7 @@ describe('Wechaty TCK: MSG-MEDIA & ACTIONS', () => {
       const locMsg = await sendToResponder(t, session, location, types.Message.Location)
       if (!locMsg) return
       const parsedLoc = await locMsg.toLocation()
-      assert.equal(parsedLoc.name(), 'TCK HQ')
+      assert.ok(parsedLoc.name() === 'TCK HQ', 'parsedLoc.name() mismatch')
     })
   })
 
@@ -160,7 +166,8 @@ describe('Wechaty TCK: MSG-MEDIA & ACTIONS', () => {
       }
       await using handle = await createTCKSession()
       const { session } = handle
-      if (!session.accepterMessages) {
+      const observe = await setup('accepterMessages', async () => session.accepterMessages)
+      if (!observe) {
         notRun(t, 'no peer observer', 'accepterMessages not configured')
         return
       }
@@ -176,11 +183,11 @@ describe('Wechaty TCK: MSG-MEDIA & ACTIONS', () => {
 
       const fwdAc = new AbortController()
       try {
-        const receipts = session.accepterMessages(fwdAc.signal)
+        const receipts = await setup('accepterMessages', async () => observe.call(session, fwdAc.signal))
         const forwarded = await withWatchdog(sent.forward(accepter), cfg.timeoutSeconds * 1000, 'Forward')
         if (forwarded) {
-          assert.notEqual(forwarded.id, sent.id)
-          assert.equal(forwarded.text(), text)
+          assert.ok(forwarded.id !== sent.id, 'forward must have its own ID')
+          assert.ok(forwarded.text() === text, 'forwarded.text() mismatch')
           checkDirect(forwarded, session.bot.currentUser.id, accepter.id, types.Message.Text)
         }
         const received = await waitForReceipt(
@@ -190,7 +197,7 @@ describe('Wechaty TCK: MSG-MEDIA & ACTIONS', () => {
           'Forward receipt',
         )
         checkDirect(received, session.bot.currentUser.id, accepter.id, types.Message.Text)
-        assert.equal(received.text(), text)
+        assert.ok(received.text() === text, 'received.text() mismatch')
       } finally {
         fwdAc.abort()
       }
@@ -202,7 +209,8 @@ describe('Wechaty TCK: MSG-MEDIA & ACTIONS', () => {
       const cfg = getTCKConfig()
       await using handle = await createTCKSession()
       const { session } = handle
-      if (!session.responderMessages) {
+      const observe = await setup('responderMessages', async () => session.responderMessages)
+      if (!observe) {
         notRun(t, 'no peer observer', 'responderMessages not configured')
         return
       }
@@ -220,7 +228,7 @@ describe('Wechaty TCK: MSG-MEDIA & ACTIONS', () => {
         }, { signal: ac.signal })
       })
       try {
-        const receipts = session.responderMessages(ac.signal)
+        const receipts = await setup('responderMessages', async () => observe.call(session, ac.signal))
         const recallNotice = await session.act({
           prompt: 'Waiting for recalled message event.',
           wait: (async () => {
@@ -231,9 +239,9 @@ describe('Wechaty TCK: MSG-MEDIA & ACTIONS', () => {
         })
         const notice = await waitForReceipt(receipts, receipt => receipt.id === recallNotice.id, cfg.timeoutSeconds, 'Recall receipt')
         checkDirect(notice, session.bot.currentUser.id, responder.id, types.Message.Recalled)
-        assert.equal(notice.text(), sent.id)
+        assert.ok(notice.text() === sent.id, 'notice.text() mismatch')
         const original = await recallNotice.toRecalled()
-        assert.equal(original?.id, sent.id)
+        assert.ok(original?.id === sent.id, 'original?.id mismatch')
       } finally {
         ac.abort()
       }

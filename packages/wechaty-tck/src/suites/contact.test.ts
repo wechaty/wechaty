@@ -33,6 +33,11 @@ describe('Wechaty TCK: CONTACT', () => {
       const { session } = handle
       const responder = await setup('findResponder', () => getTCKConfig().findResponder(session.bot))
       await setup('contact.sync', () => responder.sync())
+      // Node prints assertion operands on failure. Compare personal data privately.
+      const matchesPhones = async (expected: string[]) => {
+        const current = await responder.phone()
+        return current.length === expected.length && current.every((phone, index) => phone === expected[index])
+      }
       const origAlias = await responder.alias()
       const origPhones = [...await responder.phone()]
       const nextAlias = origAlias === 'TCK Ryan Alias' ? 'TCK Ryan Alias 2' : 'TCK Ryan Alias'
@@ -40,11 +45,11 @@ describe('Wechaty TCK: CONTACT', () => {
       try {
         await captureBotError(session.bot, () => responder.alias(nextAlias))
         await setup('contact.sync', () => responder.sync())
-        assert.equal(await responder.alias(), nextAlias, 'alias must change after sync')
+        assert.ok(await responder.alias() === nextAlias, 'alias must change after sync')
         try {
           await captureBotError(session.bot, () => responder.phone(nextPhones))
           await setup('contact.sync', () => responder.sync())
-          assert.deepEqual(await responder.phone(), nextPhones, 'phones must change after sync')
+          assert.ok(await matchesPhones(nextPhones), 'phones must change after sync')
         } finally {
           await responder.phone(origPhones)
         }
@@ -52,8 +57,8 @@ describe('Wechaty TCK: CONTACT', () => {
         await (origAlias === undefined ? responder.alias(null) : responder.alias(origAlias))
       }
       await setup('contact.sync', () => responder.sync())
-      assert.equal(await responder.alias(), origAlias, 'original alias must be restored')
-      assert.deepEqual(await responder.phone(), origPhones, 'original phones must be restored')
+      assert.ok(await responder.alias() === origAlias, 'original alias must be restored')
+      assert.ok(await matchesPhones(origPhones), 'original phones must be restored')
     })
   })
 

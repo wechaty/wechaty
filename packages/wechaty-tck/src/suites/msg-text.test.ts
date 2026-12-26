@@ -37,9 +37,9 @@ describe('Wechaty TCK: MSG-TEXT', () => {
             return dongFuture
           })(),
         })
-        assert.equal(reply.text(), 'tck:dong')
-        assert.equal(reply.room(), undefined)
-        assert.equal(reply.listener()?.id, session.bot.currentUser.id, 'direct message must address the bot')
+        assert.ok(reply.text() === 'tck:dong', 'reply.text() mismatch')
+        assert.ok(reply.room() === undefined, 'reply.room() mismatch')
+        assert.ok(reply.listener()?.id === session.bot.currentUser.id, 'direct message must address the bot')
       } finally {
         void dongFuture.catch(() => undefined)
         ac.abort()
@@ -73,9 +73,9 @@ describe('Wechaty TCK: MSG-TEXT', () => {
           prompt: 'Iris (initiator): send DM "tck:inbound-dm" to the bot.',
           wait: inboundFuture,
         })
-        assert.equal(received.text(), 'tck:inbound-dm')
-        assert.equal(received.room(), undefined)
-        assert.equal(received.listener()?.id, session.bot.currentUser.id, 'direct message must address the bot')
+        assert.ok(received.text() === 'tck:inbound-dm', 'received.text() mismatch')
+        assert.ok(received.room() === undefined, 'received.room() mismatch')
+        assert.ok(received.listener()?.id === session.bot.currentUser.id, 'direct message must address the bot')
       } finally {
         void inboundFuture.catch(() => undefined)
         ac.abort()

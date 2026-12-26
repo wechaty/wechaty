@@ -61,12 +61,12 @@ export async function waitForReceipt<T> (
   timeoutSeconds: number,
   label: string,
 ): Promise<T> {
-  return withWatchdog((async () => {
+  return setup(label, () => withWatchdog((async () => {
     for await (const receipt of receipts) {
       if (matches(receipt)) return receipt
     }
     throw new GError(label + ' observer closed before receipt', { code: Code.FailedPrecondition })
-  })(), timeoutSeconds * 1000, label)
+  })(), timeoutSeconds * 1000, label))
 }
 
 /**

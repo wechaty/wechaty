@@ -13,7 +13,7 @@ import { describe, test } from 'node:test'
 import { type Contact, types } from 'wechaty'
 
 import { createTCKSession, getTCKConfig } from '../context.ts'
-import { setup, skipIfUnsupported, waitForFriendshipConfirm } from '../helpers.ts'
+import { setup, skipIfUnsupported, waitForFriendshipConfirm, withWatchdog } from '../helpers.ts'
 import { testName } from '../inventory.ts'
 import { notRun } from '../outcomes.ts'
 
@@ -154,13 +154,13 @@ describe('Wechaty TCK: FRIEND', () => {
       try {
         await session.act({
           prompt: 'Dave (decliner): ignore/decline the incoming friend request.',
-          wait: (async () => {
+          wait: withWatchdog((async () => {
             await session.bot.Friendship.add(decliner, { hello })
             // The existing session hook exposes a synchronous inbox check.
             while (!ac.signal.aborted && !await setup('friend request observation', async () => received())) {
               await new Promise<void>(resolve => setTimeout(resolve, 20))
             }
-          })(),
+          })(), cfg.timeoutSeconds * 1000, 'Decliner friend request receipt'),
         })
         t.diagnostic(`Watching for confirmation for ${observationMs} ms after receipt`)
         await new Promise<void>(resolve => setTimeout(resolve, observationMs))

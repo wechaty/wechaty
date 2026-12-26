@@ -27,7 +27,8 @@ describe('Wechaty TCK: ROOM EXTENDED', () => {
       }
       await using handle = await createTCKSession()
       const { session } = handle
-      if (!session.responderRoomMessages) {
+      const observe = await setup('responderRoomMessages', async () => session.responderRoomMessages)
+      if (!observe) {
         notRun(t, 'no peer observer', 'responderRoomMessages not configured')
         return
       }
@@ -36,15 +37,15 @@ describe('Wechaty TCK: ROOM EXTENDED', () => {
       const room = await setup('Room.create', () => session.bot.Room.create([responder, accepter], 'TCK Mention Room'), 'room')
       const ac = new AbortController()
       try {
-        const receipts = session.responderRoomMessages(room.id, ac.signal)
+        const receipts = await setup('responderRoomMessages', async () => observe.call(session, room.id, ac.signal))
         const mentionMsg = await room.say('Hello', responder)
         assert.ok(mentionMsg, 'room.say() returns the sent message')
         const mentions = await mentionMsg.mentionList()
         assert.ok(mentions.some((c) => c.id === responder.id), 'mentionList() must include responder')
         const received = await waitForReceipt(receipts, msg => msg.id === mentionMsg.id, cfg.timeoutSeconds, 'Room mention receipt')
-        assert.equal(received.roomId, room.id)
-        assert.equal(received.talkerId, session.bot.currentUser.id)
-        assert.equal(received.type, types.Message.Text)
+        assert.ok(received.roomId === room.id, 'received.roomId mismatch')
+        assert.ok(received.talkerId === session.bot.currentUser.id, 'received.talkerId mismatch')
+        assert.ok(received.type === types.Message.Text, 'received.type mismatch')
         assert.ok(received.mentionIdList.includes(responder.id), 'received message must mention responder')
       } finally {
         ac.abort()
@@ -88,11 +89,11 @@ describe('Wechaty TCK: ROOM EXTENDED', () => {
           })(),
         })
         await setup('room.sync', () => room.sync(), 'room')
-        assert.equal(await room.topic(), topic, 'room topic must change after sync')
+        assert.ok(await room.topic() === topic, 'room topic must change after sync')
 
         const notice = await room.announce() === 'TCK Notice' ? 'TCK Notice 2' : 'TCK Notice'
         await room.announce(notice)
-        assert.equal(await room.announce(), notice, 'announcement must change')
+        assert.ok(await room.announce() === notice, 'announcement must change')
       } finally {
         topicAc.abort()
         if (!session.world) {
@@ -116,7 +117,7 @@ describe('Wechaty TCK: ROOM EXTENDED', () => {
       const accepter = await setup('findAccepter', () => findAccepter.call(cfg, session.bot))
       const room = await setup('Room.create', () => session.bot.Room.create([responder, accepter], 'TCK Mod Room'), 'room')
 
-      let quitDone = false
+      let quitAttempted = false
       const removeAc = new AbortController()
       const leaveAc = new AbortController()
       try {
@@ -150,16 +151,17 @@ describe('Wechaty TCK: ROOM EXTENDED', () => {
         await session.act({
           prompt: 'Waiting for room-leave after bot quit().',
           wait: (async () => {
+            // A timeout or failed read after the RPC must never trigger a second quit.
+            quitAttempted = true
             await room.quit()
             return selfLeaveFuture
           })(),
         })
         assert.equal(await room.has(session.bot.currentUser), false, 'bot must leave after quit')
-        quitDone = true
       } finally {
         removeAc.abort()
         leaveAc.abort()
-        if (!quitDone) {
+        if (!quitAttempted) {
           await room.quit().catch(() => undefined)
         }
       }

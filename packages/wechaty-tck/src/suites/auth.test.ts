@@ -27,11 +27,12 @@ describe('Wechaty TCK: AUTH', () => {
           if (detail.qrcode) scanned = true
         }, { signal: ac.signal })
         // Contact hydration can finish after ready on the service transport.
-        const login = session.bot.next('login', { signal: ac.signal }).then(() => {
-          assert.ok(scanned, 'scan must provide a QR code before login')
+        // Capture at dispatch. A later scan in this same turn is too late.
+        const login = new Promise<boolean>(resolve => {
+          session.bot.addEventListener('login', () => resolve(scanned), { once: true, signal: ac.signal })
         })
         const started = session.bot.start()
-        await session.act({
+        const [scanBeforeLogin] = await session.act({
           mock: async (w) => {
             await started
             w.mocker.scan('tck:scan')
@@ -40,6 +41,7 @@ describe('Wechaty TCK: AUTH', () => {
           prompt: 'Scan the QR code to log in.',
           wait: Promise.all([login, started.then(() => session.bot.ready())]),
         })
+        assert.ok(scanBeforeLogin, 'scan must provide a QR code before login')
       } finally {
         ac.abort()
       }

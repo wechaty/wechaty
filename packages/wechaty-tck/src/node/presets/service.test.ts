@@ -326,6 +326,20 @@ describe('wechaty-tck service preset', () => {
         const dispatch = p.dispatchEvent.bind(p)
         p.dispatchEvent = event => event.type === 'scan' || dispatch(event)
       `, { 'AUTH-01': /scan must provide a QR code/ })
+      const reversed = await checkControls(`
+        const dispatch = bot.dispatchEvent.bind(bot)
+        let scan
+        bot.dispatchEvent = event => {
+          if (event.type === 'scan') { scan = event; return true }
+          const result = dispatch(event)
+          if (event.type === 'login' && scan) {
+            console.log('Login before scan')
+            dispatch(scan)
+          }
+          return result
+        }
+      `, { 'AUTH-01': /scan must provide a QR code before login/ })
+      assert.match(reversed, /Login before scan/)
       const auth = await checkControls(`
         if (options?.autoLogin === false) {
           const dispatch = p.dispatchEvent.bind(p)
@@ -402,7 +416,7 @@ describe('wechaty-tck service preset', () => {
         'FRIEND-04',
         "friendshipAdd = async () => console.log('Dropped friendshipAdd')",
         /Dropped friendshipAdd/,
-        /PuppetMock act timed out/,
+        /Decliner friend request receipt timed out/,
       )
 
       // A real provider can deliver to the peer without emitting Verify.
@@ -429,7 +443,7 @@ describe('wechaty-tck service preset', () => {
         world.mocker.receiveFriendship(world.mocker.ContactMock.load(id), options.hello, types.Friendship.Verify)
       }`
       await checkBrokenAction('FRIEND-02', verifyOnly, /Local Verify tck:add-friend/, /PuppetMock act timed out/)
-      await checkBrokenAction('FRIEND-04', verifyOnly, /Local Verify tck:decline-me/, /PuppetMock act timed out/)
+      await checkBrokenAction('FRIEND-04', verifyOnly, /Local Verify tck:decline-me/, /Decliner friend request receipt timed out/)
       await checkBrokenAction(
         'ROOM-LIFE-01',
         `messageSendText = async (roomId, text) => {
@@ -473,13 +487,13 @@ describe('wechaty-tck service preset', () => {
       assert.equal(dropped.match(/Dropped receiver message/g)?.length, 4)
 
       // Corrupt only the receiving copy. The sender can still read the original.
-      await checkControls(`
+      const corrupt = await checkControls(`
         const watch = session.responderMessages.bind(session)
         session.responderMessages = signal => {
           const stream = watch(signal)
           return (async function * () {
             for await (const msg of stream) {
-              yield { ...msg, fileBytes: new Uint8Array([1]), link: { title: 'bad' }, location: { name: 'bad' } }
+              yield { ...msg, fileBytes: new TextEncoder().encode('PrivateMedia'), link: { url: 'PrivateLink' }, location: { name: 'PrivateLocation' } }
             }
           })()
         }
@@ -489,6 +503,8 @@ describe('wechaty-tck service preset', () => {
         'MSG-CARD-01': /received URL/,
         'MSG-CARD-02': /received location/,
       })
+
+      assert.doesNotMatch(corrupt, /PrivateMedia|PrivateLink|PrivateLocation/)
 
       // Preserve the bot's copy. Suppress only the destination event for
       // each action, including the recall notice after a delivered original.
@@ -538,8 +554,10 @@ describe('wechaty-tck service preset', () => {
         '  return { ...session, declinerInvitations: undefined, observeFriendRequest: undefined,',
         '    responderMessages: undefined, accepterMessages: undefined, responderRoomMessages: undefined }',
         '} }',
-      ].join('\n'), 'FRIEND-04|ROOM-INV-02|MSG-MEDIA-0|MSG-CARD-0|MSG-ACT-0|ROOM-MSG-01')
+      ].join('\n'), 'AUTH-03|FRIEND-04|ROOM-INV-02|MSG-MEDIA-0|MSG-CARD-0|MSG-ACT-0|ROOM-MSG-01')
       assert.deepEqual(blind.verdict.notRun.map((entry: { cause: string }) => entry.cause), Array(9).fill('no peer observer'))
+      assert.equal(blind.verdict.passed, 1)
+      assert.equal(blind.verdict.verdict, 'FAIL')
       assert.equal(blind.verdict.failed, 0)
       assert.deepEqual(blind.verdict.inventoryErrors, [])
 
@@ -587,9 +605,35 @@ describe('wechaty-tck service preset', () => {
         'ROOM-MOD-01': /accepter must be a member before remove/,
       })
 
+      for (const [method, failure] of [
+        ['contactAlias', /original alias must be restored/],
+        ['contactPhone', /original phones must be restored/],
+      ] as const) {
+        const output = await checkControls(state + `
+          await p.contactAlias(id, 'PrivateSynthetic')
+          await p.contactPhone(id, ['+15559999999'])
+          const write = p.${method}.bind(p)
+          p.${method} = async (who, value) => {
+            if (value === 'PrivateSynthetic' || value?.[0] === '+15559999999') return
+            return write(who, value)
+          }
+        `, { 'CONTACT-02': failure })
+        assert.doesNotMatch(output, /PrivateSynthetic|15559999999/)
+      }
+
+      const quit = await checkControls(`
+        const leave = p.roomQuit.bind(p)
+        p.roomQuit = async roomId => {
+          console.log('Attempting quit')
+          await leave(roomId)
+          bot.Room.prototype.has = async () => { throw new GError('membership read failed', { code: Code.Unavailable }) }
+        }
+      `, { 'ROOM-MOD-01': /membership read failed/ })
+      assert.equal(quit.match(/Attempting quit/g)?.length, 1)
+
       // Echo the alias for the SDK setter's first read only. Also corrupt
       // the topic event and remove a second member alongside the target.
-      await checkControls(state + `
+      const badState = await checkControls(state + `
         const read = p.contactRawPayload.bind(p)
         let echo
         p.contactAlias = async (who, alias) => { echo = alias }
@@ -613,6 +657,8 @@ describe('wechaty-tck service preset', () => {
         'ROOM-META-01': /PuppetMock act timed out/,
         'ROOM-MOD-01': /remove must preserve the responder/,
       })
+
+      assert.match(badState, /Wrong topic event/)
 
       // Setup failures, exclusions and transport errors cannot fill gaps.
       assert.deepEqual(inventoryErrors([...covered]), [], 'missing behavioral negative controls')
@@ -640,9 +686,10 @@ describe('wechaty-tck service preset', () => {
       const honest = `
         import { mockPreset } from 'wechaty-tck'
         import { Code, GError } from 'gerror'
-        export default { ...mockPreset, unsupportedCapabilities: ['tap', 'room', 'friendship'], async createSession(options) {
+        export default { ...mockPreset, unsupportedCapabilities: ['tap', 'room', 'friendship', 'media'], async createSession(options) {
           const session = await mockPreset.createSession(options)
           const absent = async () => { throw new GError('absent', { code: Code.Unimplemented }) }
+          session.bot.puppet.messageSendFile = absent
           session.bot.puppet.tap = absent
           session.bot.puppet.roomCreate = absent
           session.bot.puppet.friendshipSearchPhone = absent
@@ -650,10 +697,26 @@ describe('wechaty-tck service preset', () => {
         } }
       `
       const honestProbe = await runNode(
-        [cli, '--config', '-', '--grep', 'AUTH-03|ROOM-MSG-01|FRIEND-02|POST-01', '--probe-excluded'],
+        [cli, '--config', '-', '--grep', 'AUTH-03|ROOM-MSG-01|FRIEND-02|POST-01|MSG-MEDIA-01', '--probe-excluded'],
         pkgRoot, { stdin: honest, timeoutMs: 30_000 },
       )
-      assert.match(honestProbe, /Passed: 1 \| Failed: 0 \| Unsupported: 3 \| Not run: 0/)
+      assert.match(honestProbe, /Passed: 1 \| Failed: 0 \| Unsupported: 4 \| Not run: 0/)
+
+      const observer = await run(`
+        import { mockPreset } from 'wechaty-tck'
+        import { Code, GError } from 'gerror'
+        export default { ...mockPreset, unsupportedCapabilities: ['media'], async createSession(options) {
+          const session = await mockPreset.createSession(options)
+          session.responderMessages = async function* () {
+            throw new GError('observer unavailable', { code: Code.Unimplemented })
+          }
+          return session
+        } }
+      `, 'AUTH-03|MSG-MEDIA-01', '--probe-excluded')
+      assert.match(observer.output, /Responder message receipt failed: .*observer unavailable/)
+      assert.equal(observer.verdict.passed, 1)
+      assert.equal(observer.verdict.failed, 1)
+      assert.deepEqual(observer.verdict.unsupported, [])
 
       const membership = `
         import { mockPreset } from 'wechaty-tck'

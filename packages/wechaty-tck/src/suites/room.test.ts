@@ -114,7 +114,8 @@ describe('Wechaty TCK: ROOM', () => {
       }
       await using handle = await createTCKSession()
       const { session } = handle
-      if (!session.declinerInvitations) {
+      const observe = await setup('declinerInvitations', async () => session.declinerInvitations)
+      if (!observe) {
         notRun(t, 'no peer observer', 'declinerInvitations not configured')
         return
       }
@@ -144,7 +145,7 @@ describe('Wechaty TCK: ROOM', () => {
           prompt: `Dave (decliner): decline/ignore the room invitation to "${topic}".`,
           wait: Promise.all([
             waitForReceipt(
-              session.declinerInvitations(ac.signal),
+              await setup('declinerInvitations', async () => observe.call(session, ac.signal)),
               ({ invitation }) => invitation.receiverId === decliner.id
                 && invitation.inviterId === session.bot.currentUser.id && invitation.topic === topic,
               cfg.timeoutSeconds,
