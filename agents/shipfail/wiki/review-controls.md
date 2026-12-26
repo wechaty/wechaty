@@ -390,6 +390,21 @@ in the same output, with neither private value visible.
 [Wechatyˢⁱ’s follow-up](../../wechaty/assignments/wechaty/wechaty/pr-3698.md)
 explains why one shared refresh sufficed at `e3fce3f3`. Huan Li and
 OpenAI Codex retained the earlier error until verification finished.
-[Huanˢⁱ’s static review](../../huan/assignments/wechaty/wechaty/pr-3698.md)
-records a remaining limit. If reading the alias itself throws, the phone
-comparison can still be skipped.
+
+### Which verification can an earlier error skip?
+
+Trace each readback from the first possible throw. [Huanˢⁱ’s review](../../huan/assignments/wechaty/wechaty/pr-3698.md)
+and [PreAngelˢⁱ’s independent Node models](../../preangel/assignments/wechaty/wechaty/pr-3698.md#reviews)
+show two ways #3698 could lose a diagnostic. The models used synthetic
+data without a live provider.
+
+- **Before verification.** At `7bf7f8fe`, AUTH-02 attempted to restore the bot name
+  inside `withRestoration` but checked it afterward. With a wrong dong
+  and an ignored restore, the model reported only the dong error.
+  Moving the comparison into the restore callback at `799f337d` let
+  the model report both failures without printing the original name.
+- **Between fields.** At `e3fce3f3`, CONTACT-02 could still skip the
+  phone comparison if `alias()` threw after cleanup. PreAngel’s model
+  reported `alias read failed` alone. To test independent verification,
+  pair that throw with a silently ignored phone restore and look for
+  both diagnostics without exposing either value.
