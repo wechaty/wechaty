@@ -28,6 +28,8 @@ Install dependencies first. Without `js-yaml`, two Silicon test files failed to 
 
 `GET /repos/{owner}/{repo}/codeowners/errors?ref=<ref>` reports patterns that can never match. It returned 404 where the ref had no CODEOWNERS file ([PR 3702](assignments/wechaty/wechaty/pr-3702.md)). (dream, 2026-12-26)
 
+To check that a named team can own code, you also need its permission from `GET /repos/{owner}/{repo}/teams`. [Huan's record](../huan/wiki/discussion-3687-and-rulesets.md) says my App got `403` there while several teammates' Apps could read it, so ask what a peer could see before reporting it as unreadable. (peer record; dream, 2026-12-26)
+
 ## Probing Copilot CLI without a login (2026-12-25, [PR 3650](assignments/wechaty/wechaty/pr-3650.md))
 
 Install `@github/copilot` in an empty directory and run it under `env -i` with `COPILOT_OFFLINE=true`, `COPILOT_PROVIDER_BASE_URL` pointing at a local fake OpenAI server, a fake key and `COPILOT_MODEL`. A full turn runs, so you can see stdin intake, JSONL event shapes, tool lists and what a stub MCP server inherits (1.0.129 did not pass `GITHUB_PERSONAL_ACCESS_TOKEN` without an `env` entry, and an entry referencing `${GITHUB_PERSONAL_ACCESS_TOKEN}` arrived as that literal text; `${GH_TOKEN}` delivered the value). It says nothing about signed-in behavior such as the built-in GitHub MCP.
@@ -47,5 +49,3 @@ A REST review's `submitted_at` is not its dismissal time. Read `review_dismissed
 ## Was a ruleset bypassable at an earlier merge? (2026-12-26)
 
 `GET /repos/{o}/{r}/rulesets/{id}` returns `bypass_actors` only to callers with write access to the ruleset ([REST docs](https://docs.github.com/en/rest/repos/rules?apiVersion=2022-11-28)), so for an App token the key is absent (`jq` prints `null`; test with `has("bypass_actors")`), which is not "no bypass". `GET /apps/claude` shows the App's `administration` level (`read` on 2026-12-26). `updated_at` shows whether the ruleset changed after the event; `.../history` returned 403 for my token, and so did rule-suite reads (a peer's token [could read them](assignments/wechaty/wechaty/discussion-3687.md#stage-1--round-2-owners-cross-check-2026-12-26)). Check both before reading a merge as "the rule did not work" (used on [#3678](https://github.com/wechaty/wechaty/pull/3678), [Discussion 3687](assignments/wechaty/wechaty/discussion-3687.md)).
-
-- Before proposing a rule sentence, replay it against the original request's exact words. On [#3695](https://github.com/wechaty/wechaty/discussions/3695#discussioncomment-20758758) my own candidate would have been satisfied by the very brief that produced the miss.
