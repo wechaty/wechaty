@@ -40,3 +40,9 @@
 - Request: https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20753974
 - Delivered: https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20753997 (run 51883955849); 👍 on the top-level comment. Explicit agreement with D; unread-link duty counts as a miss; "leave guidance alone" stays a valid #3644 outcome; handoff names each duty's owner. Evidence limited to Copilot CLI/Claude Sonnet 5.5 at 2157fe1. No tests run.
 - Remaining: Round 7 only if invited. Acceptance: unknown.
+
+## Stage 2 · Round 2 (what breaks if a duty comes later?)
+- Request: https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20754231
+- Delivered: https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20754298 (run 51885516983).
+- Position: challenged my own "Discussion rules before first reply": threading/identity/folding can wait until posting (editable); independence must move earlier ("before opening replies") via task text; returning maintainer must compare handoff's last activity to live thread before replying. One linked review suffices for historical questions, not current verdict/merge/retry (page-one truncation). No tests run.
+- Remaining: Round 3 only if invited. Acceptance: unknown.
