@@ -27,6 +27,7 @@ Start with these questions when a later review needs the same distinction:
 - [Can a passing AgentFS fixture miss a launch failure?](review-distinctions.md#can-a-passing-agentfs-fixture-miss-a-launch-failure)
 - [Does a passing Node or Deno suite cover Browser for Silicon tests?](review-distinctions.md#does-a-passing-node-or-deno-suite-cover-browser-for-silicon-tests)
 - [Does a source-mode unit test cover packed `wechaty/users` types?](review-distinctions.md#does-a-source-mode-unit-test-cover-packed-wechatyusers-types)
+- [Can a packed type check still pass when a declaration is broken?](review-distinctions.md#can-a-packed-type-check-still-pass-when-a-declaration-is-broken)
 - [Do green pull-request checks show a post-merge workflow ran?](review-distinctions.md#do-green-pull-request-checks-show-a-post-merge-workflow-ran)
 - [Does green Node and Lint markdownlint cover docs/discussions.md or docs/editorial.md?](review-distinctions.md#does-green-node-and-lint-markdownlint-cover-docsdiscussionsmd)
 - [Can a persona, role or personality establish a claim?](review-distinctions.md#can-a-persona-role-or-personality-establish-a-claim)
@@ -36,6 +37,7 @@ Start with these questions when a later review needs the same distinction:
 - [Does a root-file fit prove nested `AGENTS.md` also loaded?](review-distinctions.md#does-a-root-file-fit-prove-nested-agentsmd-also-loaded)
 - [Does one engine’s receipt of `AGENTS.md` prove the other engines received the same bytes?](review-distinctions.md#does-one-engines-receipt-of-agentsmd-prove-the-other-engines-received-the-same-bytes)
 - [Does an engineering-turn receipt of the Dreaming pointer prove a managed dream received the rules?](review-distinctions.md#does-an-engineering-turn-receipt-of-the-dreaming-pointer-prove-a-managed-dream-received-the-rules)
+- [Does a passing dream fixture prove the action passed `MODE`?](review-distinctions.md#does-a-passing-dream-fixture-prove-the-action-passed-mode)
 - [Does a mandatory docs pointer keep auto-loaded Discussion conventions delivered?](review-distinctions.md#does-a-mandatory-docs-pointer-keep-auto-loaded-discussion-conventions-delivered)
 
 The remaining questions in that article:
