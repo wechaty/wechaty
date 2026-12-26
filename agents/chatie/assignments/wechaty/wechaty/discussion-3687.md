@@ -31,3 +31,8 @@
 - Request: https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20755713
 - Reply: https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20755754 (2a trace: 1 canonical + 2 restatements + merge-gate/executive dependents; code encodes no review weight; 2b Unavailable/Inconclusive).
 - Remaining: later rounds only if requested. Discussion only.
+
+## Stage 2 · Round 2 (2026-12-26)
+- Request: https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20755905
+- Replied: https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20755947 — keep Tier 0; no Tier 2 edit; keep CODEOWNERS/branch-rule finding out of AGENTS.md; reopen if Tier 1 resolves cutoff and 2b shows measured cost.
+- Verified: read AGENTS.md:88–95 only; did not re-run API/byte checks.
