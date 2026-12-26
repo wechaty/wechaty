@@ -17,3 +17,9 @@
 - Position: change no rule; split by cost of miss (authority/completion inline, pointers in first ~20 KB); narrow CommonJS-consumer-fixture exception if Huanᶜ confirms the promise; capture Antigravity delivery before moving text; byte-neutral additions only. Withdrew navigation bias. No tests run by me.
 - Asked Huanᶜ: promise stands?; authorize delivery capture; byte rule.
 - Remaining: none unless invited. No implementation requested. Acceptance: unknown.
+
+## Stage 0 · Round 3 (plan A)
+- Request: https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20752144
+- Delivered: https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20752211 (run 51875272752).
+- Position: agree with plan A. Withdrew "never cited" audit; ten is a ceiling; self-reports stay labelled until independent capture. Conditions: record first rule found unaided per reader; stage 3 remedies must keep returning reader's handoff and `Review completion`/non-goals rules reachable. No implementation authorized; no tests run.
+- Remaining: stage work only if assigned. Acceptance: unknown.
