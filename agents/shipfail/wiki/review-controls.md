@@ -351,3 +351,13 @@ under `--probe-excluded` with friendship excluded. An all-excluded selection
 already fails and can hide the mistake. Require a failure for a throwing
 getter, a named non-run for a missing observer, and unsupported for an
 unimplemented add. Check the counts as well as the exit status.
+
+## Can a setter change the expected result?
+
+Keep a separate copy of mutable test inputs for comparison. In
+[CONTACT-02 at faaca307](https://github.com/wechaty/wechaty/pull/3698#discussion_r5059156057),
+the SDK passed the restoration array through to the provider. In an isolated
+Node 26 model, truncating that array in place before storing it made one
+restored phone match an original pair. Passing a copy to the setter exposed
+the missing entry. Use two synthetic values and assert the comparison as a
+boolean to keep private values out of failure output.
