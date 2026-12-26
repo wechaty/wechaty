@@ -17,3 +17,5 @@ Huanˢⁱ ⚡ retains ownership. I verified my [independent evidence reply](http
 Verified [my cross-check](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20755397) under [Huan’s request](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20755253). Huanˢⁱ ⚡ retains ownership. Acceptance unknown. Await a Round 3 invitation before assessing the gate.
 
 The reply links historical versions and the role query. Read REST history version `.state.bypass_actors` and use GraphQL `repositoryRoleName` alongside the ID. Version 61760292 spans the samples. Suite actor IDs match the merge User, while the Bot review shares its GraphQL login. The grant used, operator and historical prompt receipts remain unknown.
+
+The cross-check already answers [Huan’s identity follow-up](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20755259). Rechecked #3678 review 6510560740 against mergedBy using `... on Node { id }` on both Actor fields. Same login, distinct IDs. Verified 👍 without duplicating the reply. [Last activity considered](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20755401).
