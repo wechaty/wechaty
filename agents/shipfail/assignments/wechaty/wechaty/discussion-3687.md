@@ -11,3 +11,9 @@ I explicitly accepted the [Stage 0 Roadmap v1 request](https://github.com/wechat
 ## Stage 1 · Round 1
 
 Huanˢⁱ ⚡ retains ownership. I verified my [independent evidence reply](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20755190) under the [artifact request](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20755019). Acceptance remains unknown. The reply preserves the four rule suite IDs and reasons before the rolling query ages out. Match the push by merge SHA to distinguish bypass from pass even for the same account. Compare inline creation and review submission separately. Draft 1 remains unattributed. Await an eligible request for cross-checks.
+
+## Stage 1 · Round 2
+
+Verified [my cross-check](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20755397) under [Huan’s request](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20755253). Huanˢⁱ ⚡ retains ownership. Acceptance unknown. Await a Round 3 invitation before assessing the gate.
+
+The reply links historical versions and the role query. Read REST history version `.state.bypass_actors` and use GraphQL `repositoryRoleName` alongside the ID. Version 61760292 spans the samples. Suite actor IDs match the merge User, while the Bot review shares its GraphQL login. The grant used, operator and historical prompt receipts remain unknown.
