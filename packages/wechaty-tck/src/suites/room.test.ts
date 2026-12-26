@@ -178,14 +178,17 @@ describe('Wechaty TCK: ROOM', () => {
       const { session } = handle
       const initiator = await setup('findInitiator', () => findInitiator.call(cfg, session.bot))
       const ac = new AbortController()
+      let claimed = false
       let invitedTopic: string | undefined
       let acceptance: Promise<void> | undefined
       const joinFuture = new Promise<void>((resolve, reject) => {
         session.bot.addEventListener('room-invite', ({ detail: inv }) => {
           void (async () => {
             const inviter = await inv.inviter()
-            if (inviter.id !== initiator.id || acceptance) return
+            if (inviter.id !== initiator.id || claimed || ac.signal.aborted) return
+            claimed = true
             invitedTopic = await inv.topic()
+            if (ac.signal.aborted) return
             acceptance = inv.accept()
             await acceptance
           })().catch(reject)

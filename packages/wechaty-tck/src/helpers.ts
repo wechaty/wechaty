@@ -54,16 +54,17 @@ export async function withWatchdog<T> (
   }
 }
 
-/** Match a buffered peer receipt to this action. The caller aborts the stream on timeout. */
+/** Keep even lazy receipt accessors inside setup. The caller aborts the stream on timeout. */
 export async function waitForReceipt<T> (
   receipts: AsyncIterable<T>,
   matches: (receipt: T) => boolean,
   timeoutSeconds: number,
   label: string,
-): Promise<T> {
+  verify?: (receipt: T) => void,
+): Promise<void> {
   return withWatchdog(setup(label, async () => {
     for await (const receipt of receipts) {
-      if (matches(receipt)) return receipt
+      if (matches(receipt)) return verify?.(receipt)
     }
     throw new GError(label + ' observer closed before receipt', { code: Code.FailedPrecondition })
   }), timeoutSeconds * 1000, label)

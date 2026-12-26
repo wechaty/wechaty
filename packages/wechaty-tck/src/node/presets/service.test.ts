@@ -425,13 +425,19 @@ describe('wechaty-tck service preset', () => {
         'export default { ...mockPreset, async createSession(options) {',
         '  const session = await mockPreset.createSession(options)',
         '  const inbox = []',
-        '  session.bot.puppet.friendshipAdd = async (id, opts) => { inbox.push({ id, hello: opts.hello }) }',
+        "  session.bot.puppet.friendshipAdd = async (id, opts) => { console.log('Request', opts.hello); inbox.push({ id, hello: opts.hello }) }",
         '  session.observeFriendRequest = (id, hello) => () => inbox.some(r => r.id === id && r.hello === hello)',
         '  return session',
         '} }',
       ].join('\n')
       const delivered = await runNode([cli, '--config', '-', '--grep', 'FRIEND-04'], pkgRoot, { stdin: peerOnly, timeoutMs: 30_000 })
       assert.match(delivered, /Passed: 1 \| Failed: 0 \| Unsupported: 0 \| Not run: 0/)
+
+      // Replay only the preceding run's delivery after the new subscription.
+      const previous = /Request (tck:decline-me:[a-f0-9-]+)/.exec(delivered)?.[1]
+      assert.ok(previous)
+      const replay = await run(peerOnly.replace('hello: opts.hello', `hello: ${JSON.stringify(previous)}`), 'FRIEND-04')
+      assert.match(replay.output, /Decliner friend request receipt timed out/)
 
       // Prove the sender saw a convincing echo, but do not deliver anything
       // to the room or the recipient. Neither echo may drive peer behavior.
@@ -702,21 +708,72 @@ describe('wechaty-tck service preset', () => {
       )
       assert.match(honestProbe, /Passed: 1 \| Failed: 0 \| Unsupported: 4 \| Not run: 0/)
 
-      const observer = await run(`
+      for (const failure of [
+        'throw unavailable()',
+        'for await (const msg of stream) yield { ...msg, listener() { throw unavailable() } }',
+        'for await (const msg of stream) yield { ...msg, get fileBytes() { throw unavailable() } }',
+      ]) {
+        const observer = await run(`
+          import { mockPreset } from 'wechaty-tck'
+          import { Code, GError } from 'gerror'
+          export default { ...mockPreset, unsupportedCapabilities: ['media'], async createSession(options) {
+            const session = await mockPreset.createSession(options)
+            const watch = session.responderMessages.bind(session)
+            session.responderMessages = signal => {
+              const stream = watch(signal)
+              const unavailable = () => new GError('observer unavailable', { code: Code.Unimplemented })
+              return (async function * () { ${failure} })()
+            }
+            return session
+          } }
+        `, 'AUTH-03|MSG-MEDIA-01', '--probe-excluded')
+        assert.match(observer.output, /Responder message receipt failed: .*observer unavailable/)
+        assert.equal(observer.verdict.passed, 1)
+        assert.equal(observer.verdict.failed, 1)
+        assert.deepEqual(observer.verdict.unsupported, [])
+      }
+
+      const hook = await run(`
         import { mockPreset } from 'wechaty-tck'
         import { Code, GError } from 'gerror'
-        export default { ...mockPreset, unsupportedCapabilities: ['media'], async createSession(options) {
+        export default { ...mockPreset, unsupportedCapabilities: ['friendship'], async createSession(options) {
           const session = await mockPreset.createSession(options)
-          session.responderMessages = async function* () {
-            throw new GError('observer unavailable', { code: Code.Unimplemented })
-          }
-          return session
+          return Object.defineProperty(session, 'observeFriendRequest', {
+            get() { throw new GError('observer unavailable', { code: Code.Unimplemented }) },
+          })
         } }
-      `, 'AUTH-03|MSG-MEDIA-01', '--probe-excluded')
-      assert.match(observer.output, /Responder message receipt failed: .*observer unavailable/)
-      assert.equal(observer.verdict.passed, 1)
-      assert.equal(observer.verdict.failed, 1)
-      assert.deepEqual(observer.verdict.unsupported, [])
+      `, 'AUTH-03|FRIEND-04', '--probe-excluded')
+      assert.match(hook.output, /observeFriendRequest failed: .*observer unavailable/)
+      assert.equal(hook.verdict.passed, 1)
+      assert.equal(hook.verdict.failed, 1)
+      assert.deepEqual(hook.verdict.unsupported, [])
+
+      // Deliver a second invitation while the first topic lookup is pending.
+      const duplicate = await runNode([cli, '--config', '-', '--grep', 'ROOM-INV-03'], pkgRoot, {
+        stdin: `
+          import { mockPreset } from 'wechaty-tck'
+          export default { ...mockPreset, async createSession(options) {
+            const session = await mockPreset.createSession(options)
+            const { bot } = session
+            bot.addEventListener('room-invite', ({ detail: inv }) => {
+              const topic = inv.topic.bind(inv)
+              const accept = inv.accept.bind(inv)
+              inv.accept = () => { console.log('Accepted original'); return accept() }
+              inv.topic = async () => {
+                bot.dispatchEvent(new CustomEvent('room-invite', { detail: {
+                  inviter: () => inv.inviter(), topic, accept: async () => { console.log('Accepted duplicate') },
+                } }))
+                await new Promise(resolve => setTimeout(resolve, 30))
+                return topic()
+              }
+            }, { once: true })
+            return session
+          } }
+        `,
+        timeoutMs: 30_000,
+      })
+      assert.equal(duplicate.match(/Accepted original/g)?.length, 1)
+      assert.doesNotMatch(duplicate, /Accepted duplicate/)
 
       const membership = `
         import { mockPreset } from 'wechaty-tck'

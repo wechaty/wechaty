@@ -56,24 +56,25 @@ async function sendToResponder (
     const receipts = await setup('responderMessages', async () => observe.call(session, ac.signal))
     const sent = await withWatchdog(responder.say(content), cfg.timeoutSeconds * 1000, 'Responder send')
     assert.ok(sent, 'say() returns the sent message')
-    const msg = await waitForReceipt(receipts, receipt => receipt.id === sent.id, cfg.timeoutSeconds, 'Responder message receipt')
-    checkDirect(msg, session.bot.currentUser.id, responder.id, expected)
-    if (typeof content === 'string') {
-      assert.ok(sent.listener()?.id === responder.id, 'sent.listener()?.id mismatch')
-      assert.ok(msg.text() === content, 'msg.text() mismatch')
-    }
-    if (expected === types.Message.Attachment) {
-      assert.ok(matchesBytes(msg.fileBytes, 'tck-attachment'), 'received file content')
-    } else if (expected === types.Message.Image) {
-      assert.ok(matchesBytes(msg.fileBytes, atob(PNG_1X1_BASE64)), 'received image content')
-    } else if (expected === types.Message.Url) {
-      assert.ok(msg.link?.url === 'https://wechaty.js.org', 'received URL')
-      assert.ok(msg.link.title === 'Wechaty', 'msg.link.title mismatch')
-    } else if (expected === types.Message.Location) {
-      assert.ok(msg.location?.name === 'TCK HQ', 'received location')
-      assert.ok(msg.location.latitude === 37.77, 'msg.location.latitude mismatch')
-      assert.ok(msg.location.longitude === -122.41, 'msg.location.longitude mismatch')
-    }
+    await waitForReceipt(receipts, receipt => receipt.id === sent.id, cfg.timeoutSeconds, 'Responder message receipt', msg => {
+      checkDirect(msg, session.bot.currentUser.id, responder.id, expected)
+      if (typeof content === 'string') {
+        assert.ok(sent.listener()?.id === responder.id, 'sent.listener()?.id mismatch')
+        assert.ok(msg.text() === content, 'msg.text() mismatch')
+      }
+      if (expected === types.Message.Attachment) {
+        assert.ok(matchesBytes(msg.fileBytes, 'tck-attachment'), 'received file content')
+      } else if (expected === types.Message.Image) {
+        assert.ok(matchesBytes(msg.fileBytes, atob(PNG_1X1_BASE64)), 'received image content')
+      } else if (expected === types.Message.Url) {
+        assert.ok(msg.link?.url === 'https://wechaty.js.org', 'received URL')
+        assert.ok(msg.link.title === 'Wechaty', 'msg.link.title mismatch')
+      } else if (expected === types.Message.Location) {
+        assert.ok(msg.location?.name === 'TCK HQ', 'received location')
+        assert.ok(msg.location.latitude === 37.77, 'msg.location.latitude mismatch')
+        assert.ok(msg.location.longitude === -122.41, 'msg.location.longitude mismatch')
+      }
+    })
     return sent
   } finally {
     ac.abort()
@@ -190,14 +191,16 @@ describe('Wechaty TCK: MSG-MEDIA & ACTIONS', () => {
           assert.ok(forwarded.text() === text, 'forwarded.text() mismatch')
           checkDirect(forwarded, session.bot.currentUser.id, accepter.id, types.Message.Text)
         }
-        const received = await waitForReceipt(
+        await waitForReceipt(
           receipts,
           msg => forwarded ? msg.id === forwarded.id : msg.id !== sent.id && msg.text() === text,
           cfg.timeoutSeconds,
           'Forward receipt',
+          received => {
+            checkDirect(received, session.bot.currentUser.id, accepter.id, types.Message.Text)
+            assert.ok(received.text() === text, 'received.text() mismatch')
+          },
         )
-        checkDirect(received, session.bot.currentUser.id, accepter.id, types.Message.Text)
-        assert.ok(received.text() === text, 'received.text() mismatch')
       } finally {
         fwdAc.abort()
       }
@@ -237,9 +240,10 @@ describe('Wechaty TCK: MSG-MEDIA & ACTIONS', () => {
             return recalledFuture
           })(),
         })
-        const notice = await waitForReceipt(receipts, receipt => receipt.id === recallNotice.id, cfg.timeoutSeconds, 'Recall receipt')
-        checkDirect(notice, session.bot.currentUser.id, responder.id, types.Message.Recalled)
-        assert.ok(notice.text() === sent.id, 'notice.text() mismatch')
+        await waitForReceipt(receipts, receipt => receipt.id === recallNotice.id, cfg.timeoutSeconds, 'Recall receipt', notice => {
+          checkDirect(notice, session.bot.currentUser.id, responder.id, types.Message.Recalled)
+          assert.ok(notice.text() === sent.id, 'notice.text() mismatch')
+        })
         const original = await recallNotice.toRecalled()
         assert.ok(original?.id === sent.id, 'original?.id mismatch')
       } finally {

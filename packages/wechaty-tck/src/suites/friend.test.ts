@@ -36,7 +36,7 @@ describe('Wechaty TCK: FRIEND', () => {
       const contact = await session.bot.Friendship.search(toSingleSearchQuery(cfg.friendSearchTarget))
       assert.ok(contact, 'Friendship.search() returns matching contact')
       if (cfg.friendSearchTarget.name) {
-        assert.equal(contact.name(), cfg.friendSearchTarget.name, 'search must return the named stranger')
+        assert.ok(contact.name() === cfg.friendSearchTarget.name, 'search must return the named stranger')
       }
     })
   })
@@ -137,8 +137,8 @@ describe('Wechaty TCK: FRIEND', () => {
       await using handle = await createTCKSession()
       const { session } = handle
       const decliner = await setup('findDecliner', () => findDecliner.call(cfg, session.bot))
-      const hello = 'tck:decline-me'
-      const observe = session.observeFriendRequest
+      const hello = `tck:decline-me:${crypto.randomUUID()}`
+      const observe = await setup('observeFriendRequest', async () => session.observeFriendRequest)
       if (!observe) {
         notRun(t, 'no peer observer', 'observeFriendRequest not configured')
         return

@@ -42,11 +42,12 @@ describe('Wechaty TCK: ROOM EXTENDED', () => {
         assert.ok(mentionMsg, 'room.say() returns the sent message')
         const mentions = await mentionMsg.mentionList()
         assert.ok(mentions.some((c) => c.id === responder.id), 'mentionList() must include responder')
-        const received = await waitForReceipt(receipts, msg => msg.id === mentionMsg.id, cfg.timeoutSeconds, 'Room mention receipt')
-        assert.ok(received.roomId === room.id, 'received.roomId mismatch')
-        assert.ok(received.talkerId === session.bot.currentUser.id, 'received.talkerId mismatch')
-        assert.ok(received.type === types.Message.Text, 'received.type mismatch')
-        assert.ok(received.mentionIdList.includes(responder.id), 'received message must mention responder')
+        await waitForReceipt(receipts, msg => msg.id === mentionMsg.id, cfg.timeoutSeconds, 'Room mention receipt', received => {
+          assert.ok(received.roomId === room.id, 'received.roomId mismatch')
+          assert.ok(received.talkerId === session.bot.currentUser.id, 'received.talkerId mismatch')
+          assert.ok(received.type === types.Message.Text, 'received.type mismatch')
+          assert.ok(received.mentionIdList.includes(responder.id), 'received message must mention responder')
+        })
       } finally {
         ac.abort()
         if (!session.world) {

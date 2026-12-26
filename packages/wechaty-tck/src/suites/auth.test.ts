@@ -58,7 +58,7 @@ describe('Wechaty TCK: AUTH', () => {
       try {
         if (!cfg.readOnlyProfile) {
           await session.bot.currentUser.name('TCK Bot User')
-          assert.equal(session.bot.currentUser.name(), 'TCK Bot User')
+          assert.ok(session.bot.currentUser.name() === 'TCK Bot User', 'bot name must reflect the update')
         }
         const dongFuture = session.bot.next('dong')
         session.bot.ding('tck-auth-02')
