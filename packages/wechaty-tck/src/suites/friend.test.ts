@@ -3,8 +3,8 @@
  *
  * Why this module exists:
  * Verifies stranger search (`FRIEND-01`), outbound friend add + confirm
- * (`FRIEND-02`), inbound friend request + accept (`FRIEND-03`), and declined
- * friend requests (`FRIEND-04`) through the Layer 2 `Friendship` API.
+ * (`FRIEND-02`), inbound friend request + accept (`FRIEND-03`), and unconfirmed
+ * outbound requests (`FRIEND-04`) through the Layer 2 `Friendship` API.
  */
 
 import assert from 'node:assert/strict'
@@ -125,22 +125,26 @@ describe('Wechaty TCK: FRIEND', () => {
       }
       await using session = await createTCKSession()
       const decliner = await setup('findDecliner', () => findDecliner.call(cfg, session.bot))
+      const hello = 'tck:decline-me'
+      let verified = false
       let confirmed = false
       const ac = new AbortController()
       session.bot.addEventListener('friendship', ({ detail: f }) => {
-        if (f.type() === types.Friendship.Confirm && f.contact().id === decliner.id) {
-          confirmed = true
-        }
+        if (f.contact().id !== decliner.id) return
+        if (f.type() === types.Friendship.Verify && f.hello() === hello) verified = true
+        if (f.type() === types.Friendship.Confirm) confirmed = true
       }, { signal: ac.signal })
       const observationMs = cfg.negativeObservationMs ?? 200
       try {
         await session.act({
           prompt: 'Dave (decliner): ignore/decline the incoming friend request.',
           wait: (async () => {
-            await session.bot.Friendship.add(decliner, { hello: 'tck:decline-me' })
+            await session.bot.Friendship.add(decliner, { hello })
             await new Promise<void>((resolve) => setTimeout(resolve, observationMs))
           })(),
         })
+        // Silence alone also passes when friendshipAdd drops the request.
+        assert.ok(verified, 'Expected Friendship.Verify for the decliner request')
         assert.equal(confirmed, false)
       } finally {
         ac.abort()

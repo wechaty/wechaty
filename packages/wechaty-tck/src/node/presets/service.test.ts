@@ -209,7 +209,7 @@ describe('wechaty-tck service preset', () => {
     }
   })
 
-  test('CLI fails the verdict when a test did not run or a setup step is UNIMPLEMENTED, naming each cause', async (t) => {
+  test('CLI rejects missing peers, unimplemented setup, dropped actions and unavailable operations, naming each cause', async (t) => {
     if ('Deno' in globalThis) {
       t.skip('execFile node CLI check runs under Node.js')
       return
@@ -218,7 +218,7 @@ describe('wechaty-tck service preset', () => {
     const cli = path.join(pkgRoot, 'bin', 'wechaty-tck.ts')
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'wechaty-tck-verdict-'))
     const run = async (config: string, grep: string) => {
-      const jsonPath = path.join(tmpDir, 'verdict.json')
+      const jsonPath = path.join(tmpDir, `${grep}.json`)
       let output = ''
       await assert.rejects(
         runNode([cli, '--config', '-', '--grep', grep, '--json', jsonPath], pkgRoot, { stdin: config, timeoutMs: 30_000 }),
@@ -256,6 +256,51 @@ describe('wechaty-tck service preset', () => {
       assert.match(brokenSetup.output, /Passed: 0 \| Failed: 1 \| Unsupported: 0 \| Not run: 0\n/)
       assert.match(brokenSetup.output, /setup step findResponder failed: contactValidate\(\) is not supported/)
       assert.deepEqual(brokenSetup.verdict.unsupported, [])
+
+      // Break one action on a fresh PuppetMock and require the intended
+      // behavioral failure, so a broken setup cannot satisfy the control.
+      const checkBrokenAction = async (grep: string, override: string, trigger: RegExp, failure: RegExp) => {
+        const { output, verdict } = await run([
+          "import { Code, GError } from 'gerror'",
+          "import { mockPreset } from 'wechaty-tck'",
+          'export default {',
+          '  ...mockPreset,',
+          '  async createSession(options) {',
+          '    const session = await mockPreset.createSession(options)',
+          `    session.bot.puppet.${override}`,
+          '    return session',
+          '  },',
+          '}',
+        ].join('\n'), grep)
+        assert.match(output, trigger)
+        assert.match(output, failure)
+        assert.equal(verdict.verdict, 'FAIL')
+        assert.equal(verdict.failed, 1)
+        assert.equal(verdict.passed, 0)
+        assert.deepEqual(verdict.unsupported, [])
+        assert.deepEqual(verdict.notRun, [])
+        assert.equal(verdict.unexpectedErrors.count, 0)
+      }
+      await checkBrokenAction(
+        'MSG-TEXT-01',
+        "messageSendText = async (_, text) => { console.log('Dropped', text); return 'fake-message-id' }",
+        /Dropped tck:ding/,
+        /PuppetMock act timed out/,
+      )
+      await checkBrokenAction(
+        'FRIEND-04',
+        "friendshipAdd = async () => console.log('Dropped friendshipAdd')",
+        /Dropped friendshipAdd/,
+        /Expected Friendship.Verify for the decliner request/,
+      )
+      // A transient provider failure must fail the action even when the
+      // same operation can be unsupported on other providers.
+      await checkBrokenAction(
+        'POST-01',
+        "postPublish = async () => { throw new GError('postPublish failed', { code: Code.Unavailable }) }",
+        /GError: postPublish failed/,
+        /code: 14\b/,
+      )
     } finally {
       fs.rmSync(tmpDir, { force: true, recursive: true })
     }
