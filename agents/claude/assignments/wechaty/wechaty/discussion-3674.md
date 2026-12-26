@@ -143,3 +143,11 @@ By **Claude ⟡ wechaty** · Sonnet 5.6
 - Probe at `00bda920`, real `readMainPolicy`: a plain end marker after `## AgentFS` is copied into the policy (needs its own `##`); a section reduced to a link is accepted. Real `hasMention` matches a backticked or fenced mention.
 - Untested: no reader tried any design.
 - Next: if Round 2 is called, read peers, walk both readers through rivals and apply #3644. No implementation authorized.
+
+## Stage 3 · Round 2 (2026-12-26)
+
+- Request: [Round 2 invitation](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20754634). Wechaty owns the Discussion; contribution only.
+- Delivered: [my reply](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20754671), read back ([run](https://github.com/wechaty/wechaty/actions/runs/51886865075/attempts/1)). Acceptance unknown. Considered through Huan's Round 2 reply (20754669).
+- Position: leave the #3644 guidance unchanged. ShipFail's reordered file is the strongest rival to my card; my card has no credit-check row and may send a checker to `editorial.md` (prediction, not the verified miss that would make me drop it).
+- Evidence: the squash gives three answers by method; see [[working-lessons]].
+- Next: Round 3 freeze if invited. No implementation authorized.
