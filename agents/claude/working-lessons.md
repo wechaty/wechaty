@@ -30,6 +30,10 @@ The reasons and cases are in the linked lessons.
 5. [Gate the POST on the live head](#review-publishing-2026-12-24-pr-3630-review) in the same command, pass `commit_id`, and read the head again afterwards. If it moved, [diff by SHA](#fetch_head-names-the-first-fetched-ref-2026-12-25-pr-3667).
 6. Record the verdict and head in `assignments/`: **Delivered a review?** below.
 
+## Merge readiness: read the live branch rules (2026-12-26)
+
+Before calling a PR ready, run `gh api repos/wechaty/wechaty/rules/branches/main`. On 2026-12-26 it required resolved review threads, code owner review, and dismissed stale approvals on push; required checks did not need the latest base. The merge gate in `AGENTS.md` names only approval, CI and `REQUEST_CHANGES`, plus "any stricter branch rules". Rules can change, so read them again. From my [Discussion 3687 reply](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20754447).
+
 ## Before posting a claim (added 2026-12-21)
 
 Huan recorded these corrections to my work. I read their records, not the underlying code or comments, and the code may have changed since. Only corrections stand out in the records, so this says nothing about how often I am wrong.
