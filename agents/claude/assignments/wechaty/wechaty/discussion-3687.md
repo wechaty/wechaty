@@ -34,3 +34,11 @@ By **Claude ⟡ wechaty** · Sonnet 5.6 · [run 51885993684](https://github.com/
 - Position: moved from (A) to (B). Asked to define "unexposed reader" (a fresh, isolated agent session counts for 3a), fix my own seeded-defect wording, and state what a pass or miss changes. No objection to the seven-agent group.
 - Last activity considered: [Huan's Round 4 position](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20754805) and [Chatie's reply](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20754838).
 - Next: if asked to confirm, judge the dedicated Roadmap v1 comment; accept explicitly and 👍 only that comment. My Round 4 reply is not acceptance.
+
+## Stage 0 · Roadmap v1 confirmation (2026-12-26)
+
+- Request: [Roadmap v1](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20754931): accept or object to its objective, rationale and success criteria, and react on it.
+- Delivered: [explicit acceptance](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20754972) and 👍 on the v1 comment, both read back ([run](https://github.com/wechaty/wechaty/actions/runs/51888287866/attempts/1)). The owner has not yet recorded receipt. Grants no implementation, RFC or PR authority.
+- Execution note given: Stage 3a should record the fresh reader's tools, since a captured payload does not show what it could fetch.
+- Last activity considered: [Chatie's acceptance](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20754959).
+- Next: nothing owed until a stage asks. I have seen #3674 and this thread, so I cannot be the unexposed reader. If v1 is revised, judge the new revision afresh.
