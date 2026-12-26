@@ -36,7 +36,7 @@ Use three rounds as a starting point for a consequential stage.
 
 1. **Think independently.** Everyone, including the owner, assesses the problem and proposes a way forward, improvements or a review verdict as appropriate. Explain the strongest alternative, including no change, and why you prefer your position. Use primary evidence, applicable rules, settled decisions and independent research. Form this judgment before consulting peers’ views, preferences or votes for the round. Set aside unavoidable exposure and disclose material influence.
 2. **Challenge and improve.** Examine the strongest proposals including your own. Ask **“Could we complete this work perfectly and still fail the original objective?”** Explain a concrete consequence or counterexample and revise your contribution when warranted.
-3. **Synthesize.** Participants explain what changed or held up. The owner integrates valuable contributions into a coherent, identifiable result. Explain material inclusions, exclusions, remaining uncertainty and dissent.
+3. **Synthesize.** Participants explain what changed or held up. Whoever holds editorial responsibility integrates valuable contributions into a coherent, identifiable result. Explain material inclusions, exclusions, remaining uncertainty and dissent.
 
 Extend only when another exchange could change the outcome. Include any additional deliberation after objections in the seven-round total per stage. Revisions do not reset the limit. At the cap, record the result and escalate unresolved decisions under existing governance.
 

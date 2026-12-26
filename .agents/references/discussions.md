@@ -54,22 +54,22 @@ A good stage has a reason to end. For example, if both plausible explanations pr
 
 ### 5.1 Create, Improve, Finalize
 
-For general collaborative design, state the caller, desired outcome, constraints and authority. Leave the solution open. The questions below are invitations, not a required script.
+Start by asking each contributor for a usable candidate and the strongest alternative. State the caller, desired outcome, constraints and authority. Leave the solution open. The questions below are invitations, not a required script.
 
 | Stage and round | Suggested contribution | What survives the round |
 |---|---|---|
 | 1.1 Create independently | Understand the problem in your own words. Propose a usable solution, alternatives and why you chose it. | Independent candidates |
 | 1.2 Cross-review | Test the strongest rival fairly. Borrow what works, credit it and revise your own proposal. | Improved candidates with trade-offs |
-| 1.3 Synthesize | The owner combines compatible ideas and explains exclusions. | **Draft 1**, usable even if work stops |
+| 1.3 Synthesize | The responsible editor combines compatible ideas and explains exclusions. | **Draft 1**, usable even if work stops |
 | 2.1 Improve independently | Starting from Draft 1, identify concrete improvements, omissions and deletions. | Independent suggested changes |
 | 2.2 Cross-review | Challenge costs, evidence and compatibility. Revise your improvement list. | Defensible changes |
-| 2.3 Synthesize | The owner reconciles improvements and preserves unresolved risks. | **Draft 2** |
+| 2.3 Synthesize | The responsible editor reconciles improvements and preserves unresolved risks. | **Draft 2** |
 | 3.1 Review independently | Give a preliminary verdict on Draft 2. Explain what still affects acceptance. | Independent positions |
 | 3.2 Final challenge | Examine peer objections, revise your judgment and distinguish preferences from consequential risks. | Final review advice |
 | 3.3 Confirm | The owner publishes one stable final candidate. Everyone required states their decision on it under the rules. | **Final candidate and sign-off record** |
 | 3.4 Resolve remaining objections if needed | The responsible editor accepts or declines edits with reasons, preserves dissent and obtains fresh confirmation for material revisions. Escalate disputed decisions when required. | **Final proposed deliverable and actual decision status** |
 
-When everyone agrees on a usable first draft, consider whether another improvement stage would add value. When objections remain, do not let the desire to finish obscure the disagreement. A seventh round cannot reset the limit.
+When everyone agrees on a usable first draft, consider whether another improvement stage would add value. When objections remain, do not let the desire to finish obscure the disagreement. The seventh round reaches the cap. Revisions do not reset it.
 
 ### 5.2 Discover, Design, Deliver
 
@@ -111,7 +111,7 @@ For memory consolidation, a smaller index can conceal a lost exception. Check wh
 
 A dedicated Stage 0 earns its cost when competing interpretations, expensive investigation paths or conflicting evaluation methods could change the result. If a pattern already fits, begin with useful work.
 
-When needed, independently interpret the problem, independently explore ways to investigate it, challenge false success together and synthesize backward from the decision. A short roadmap can be enough.
+When needed, independently interpret the problem, independently explore ways to investigate it, challenge false success together and synthesize backward from the decision. Here is an example of the roadmap that Stage 0 might produce for the work that follows.
 
 | Stage | Objective | Expected outcome |
 |---|---|---|
@@ -135,13 +135,13 @@ Give everyone the original objective, constraints, common facts and access to pr
 
 A maintainer may prioritize an actionable choice, an engineer reproducible evidence and a reviewer the risk of a false pass. Ask each to explain how their priority affects their recommendation and what would change it. Let someone challenge the outcome without giving them a second ownership role. If changing facilitators, record what evidence the successor inherits and follow the ownership rules.
 
-The organizer facilitates synthesis. The owner or retained editor selects a coherent design within the mandate. Crediting an idea does not require including it. Explain which concern changed the recommendation and which objection still matters. Give the strongest rejected alternative a fair account.
+The owner facilitates synthesis. Whoever holds editorial responsibility selects a coherent design within the mandate. Crediting an idea does not require including it. Explain which concern changed the recommendation and which objection still matters. Give the strongest rejected alternative a fair account.
 
 ## 9. Sign-off and conclusion
 
 Follow the [confirmation rules](../rules/discussions.md#final-review-and-confirmation). A change in scope can invalidate previous acceptance. Make the revised candidate easy to identify and preserve earlier positions.
 
-Imagine six reviewers endorse a change and one objects to migration cost. The owner can explain why the text was retained and deliver a proposal with dissent. The maintainer still needs a legitimate adoption decision. A majority alone cannot make it.
+Imagine six reviewers endorse a change and one objects to migration cost. The owner can report why the responsible editor retained the text and deliver a proposal with dissent. The maintainer still needs a legitimate adoption decision. A majority alone cannot make it.
 
 Write the conclusion for someone who missed the debate. Why did we start? What can they use now? What changed our understanding? Which choices, objections and uncertainties remain? Why stop here and what comes next?
 
@@ -163,7 +163,7 @@ Describe what becomes easier in language the beneficiary recognizes. Derive requ
 
 Set an appetite for the problem. Decide what is worth investing before expanding the scope. What valuable result fits that investment? Reduce optional scope when time runs short. Preserve correctness, authority and explicit uncertainty.
 
-**[Lean Startup](https://theleanstartup.com/principles) · Eric Ries**
+**[Lean Startup](https://www.penguinrandomhouse.com/books/210088/the-lean-startup-by-eric-ries/) · Eric Ries**
 
 Shorten the path from assumption to feedback. Could a small authorized trial teach us more than another round? Decide what a meaningful result would look like first. A convenient proxy such as file size may miss the benefit.
 
@@ -187,7 +187,7 @@ One well-chosen question can be more useful than a complete framework.
 
 A maintainer requests a reviewable RFC because contributors miss open review obligations. Every historical review could be investigated. Every permission variation might teach something. Which observations would actually change the proposed document?
 
-**Create.** Each participant independently sketches a structure and writes the most consequential passage. The organizer assembles a complete candidate. A newcomer can already point to a sentence they would miss.
+**Create.** Each participant independently sketches a structure and writes the most consequential passage. The responsible editor assembles a complete candidate. A newcomer can already point to a sentence they would miss.
 
 **Improve.** Walk a newcomer and returning maintainer through an objection raised after approval. Find which responsibility could arrive too late. Verify dependencies that could silently drop instructions. Publish a stronger revision with a rejected alternative and reasons.
 
