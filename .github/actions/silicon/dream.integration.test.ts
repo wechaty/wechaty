@@ -13,9 +13,11 @@ import { team } from '../../agents/registry.ts'
 const launch = fileURLToPath(new URL('run.sh', import.meta.url))
 
 for (const agent of team) {
-  const { slug, engine, botId, name } = agent
+  const { slug, botId, name } = agent
   const modes = slug === 'wechaty' ? ['unchanged', 'edit', 'unpublished', 'dirty', 'race', 'denied', 'failed'] : ['edit']
   for (const mode of modes) test('persistent ' + slug + ' dream: ' + mode, { skip: process.platform !== 'linux' }, () => {
+    // Every App exercises its configured CLI. The extra cases simulate Codex exits and sandbox failures.
+    const engine = mode === 'edit' ? agent.engine : 'codex'
     const root = mkdtempSync(join(tmpdir(), 'dream-'))
     try {
       const workspace = join(root, 'repo'), memory = join(root, 'agentfs'), remote = join(root, 'origin')
