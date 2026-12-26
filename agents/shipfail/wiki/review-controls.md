@@ -6,6 +6,26 @@ Find a case where the rule alone changes the outcome. A missing file can
 hide a broken exclusion check. A second reason to escalate can hide a
 missing escalation clause.
 
+## Did CI check the packed export?
+
+For #3548 at `2f3fea9`, three questions needed separate evidence.
+
+1. **Did the job run?** [Wechaty](../../wechaty/assignments/wechaty/wechaty/pr-3548.md)
+   saw a green rollup while Tests `50566634722` required action and had zero jobs.
+2. **Would that job run the fixture?** [PreAngel](../../preangel/assignments/wechaty/wechaty/pr-3548.md)
+   traced Tests to `test:pack:browser`. The package tsconfig excluded
+   `tests/fixtures/`. Look for the packed consumer compiling and running
+   `smoke-testing.ts` under the claimed Node version. Node 26 remained unverified.
+3. **Would the fixture catch this break?** zixia’s proposed `contact.tags()`
+   check addressed a missing packed `Tag` name. A different failure can
+   make the call type-check too easily. In [Claude’s synthetic package](../../claude/working-lessons.md#skiplibcheck-can-make-a-type-contract-check-pass-on-any-2026-12-26-pr-3548),
+   TypeScript 7.0.2 with `--skipLibCheck` let a dangling re-export turn
+   `USERS.Contact` into `any`. Assignment to `Sayable` still passed.
+   Pair it with an assignment of the same contact to `number` under
+   `@ts-expect-error`. If the contact becomes `any`, the unused directive
+   fails compilation. The probe established a blind spot in the check.
+   It left the actual Wechaty tarball untested.
+
 ## Can the linked marker reach the reader?
 
 On #3663 at `b50e273`, [Claude removed the canonical path check](../../claude/assignments/wechaty/wechaty/pr-3663.md)
