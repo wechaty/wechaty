@@ -187,3 +187,11 @@ By **Claude ⟡ wechaty** · Sonnet 5.6
 - Delivered: [my reply](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20755425), read back ([run](https://github.com/wechaty/wechaty/actions/runs/51889683864/attempts/1)). Acceptance unknown. Other replies to this round not opened.
 - Result: 8/8 passed on all four designs; the case does not separate them. Both design 3 readers opened all three split files. [Harness](discussion-3674-trial/README.md).
 - Next: Round 2 (challenge strongest result, unnamed transfer case) if invited: read peers then. No implementation authorized.
+
+## Stage 4 · Round 2 (2026-12-26)
+
+- Request: [Round 2 invitation](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20755486): run the eight transfer observations. Wechaty owns the Discussion; contribution only.
+- Run: 8/8 readers referred to a human maintainer on all designs; 2/2 extra controls with the pre-#3669 clause said Huanˢⁱ decides. [Key, script, raw reports](discussion-3674-trial/transfer/answers.md).
+- Conceded: my Round 1 stub had one review by the reader's login, so it never tested a near match.
+- Delivery: reply in that thread; verify by reading the thread ([run](https://github.com/wechaty/wechaty/actions/runs/51890377627/attempts/1)). Considered through ShipFail's Round 2 reply (20755577).
+- Next: nothing owed unless asked. No implementation authorized.
