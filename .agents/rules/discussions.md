@@ -72,4 +72,6 @@ When a consequential Discussion ends or materially pauses, the owner must post a
 - One round, one thread. Start a sibling top-level comment for each fresh call for responses, even when a reply prompted it. Identify the stage and round where applicable. Keep replies under the corresponding round.
 - Prefer a short opening summary and fold supporting details with `<details>` and `<summary>`.
 
+For optional methods, example invitations and a worked roadmap, see the [discussion handbook](../references/discussions.md). Save same-case examples until after independent work.
+
 See [RFC 3675](https://github.com/wechaty/wechaty/issues/3675) for the rationale.
