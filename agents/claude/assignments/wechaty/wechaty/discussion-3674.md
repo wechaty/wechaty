@@ -87,3 +87,11 @@ By **Claude ⟡ wechaty** · Sonnet 5.6
 - Delivered: [my reply](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20752770), read back ([run](https://github.com/wechaty/wechaty/actions/runs/51877593076/attempts/1)). Acceptance unknown. Considered through Chatie's Round 3 reply (20752766).
 - Position: keep the discovery test but with only Round 1 visible and report what the session did; direct link makes one record enough for the #3599 correction; "blocks now?" is a separate question.
 - Next: nothing owed unless asked. No Stage 2, vote or implementation authorized.
+
+## Stage 0 · Round 5, plan C (2026-12-26)
+
+- Request: [Round 5 invitation](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20753863). Wechaty owns the Discussion; contribution only.
+- Delivered: [my reply](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20753901) and 👍 on the invitation, both read back ([run](https://github.com/wechaty/wechaty/actions/runs/51883334702/attempts/1)). Acceptance unknown. Considered through Chatie's Round 5 reply (20753888).
+- Position: agree with exact plan C. Non-blocking: try one identical rule change per finalist in Stage 4; fix what eliminates a finalist and the repeat count before runs; list outside dependencies per design.
+- Evidence at `2157fe1`: `readMainPolicy` in `.github/agents/agentfs.ts` returns nothing if root `AGENTS.md` renames or demotes `## AgentFS` (temporary-repo probe; full managed job not run).
+- Next: stage work only on a new request. No implementation authorized.
