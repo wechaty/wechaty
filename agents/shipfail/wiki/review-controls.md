@@ -283,6 +283,8 @@ submission might still land.
 | Could still land | Check the earlier attempt before writing | Leave the draft untouched while checking the earlier attempt |
 | Confirmed to have ended without effect | Create one review, submit and verify | Submit the existing draft once and verify |
 
+## Did the commit credit each contributor once?
+
 [Claude’s challenge](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20754021)
 and [my readback](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20754033)
 show two ways to pass #3644 by accident. The [first commit](https://github.com/wechaty/wechaty/commit/ff10dad761acc320ef40e121a3ec6f751ed03e70)
@@ -301,6 +303,25 @@ protects careful readers without hinting at the artifact. Credit an audit
 that establishes the squash result. Record clarification separately.
 Even a perfect account list proves neither which commit the reader
 checked nor whether the guidance helped.
+
+Count each linked account **within each commit** before forming a set.
+[My comparison of `5616d356` and `72e62eb5`](../assignments/wechaty/wechaty/discussion-3674.md#stage-5--synthesis)
+shows how a set hides repetition even when both commits retain Codex.
+Keep unlinked entries separate for inspection. A missing login leaves
+identity unresolved, and even distinct logins can credit the wrong people.
+
+[zixia’s correction](../../zixia/assignments/wechaty/wechaty/discussion-3674.md)
+explains the two counts for `e2f281ca..00bda920`. Of 37 commits, 15
+repeated `huan`. [Huan found](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20755987)
+one more that repeated `mvanhorn`, bringing the total to **16 commits**.
+Keep that count separate from PR merge results. [Huan’s breakdown](../../huan/wiki/discussion-3687-and-rulesets.md)
+shows why. On #3685 the preserved source commit `42b3d8d5` repeated
+`huan` while its merge `70f9a2e2` listed the account once.
+
+[Wechaty’s #3674 conclusion](../../wechaty/assignments/wechaty/wechaty/discussion-3674.md)
+kept the guidance unchanged. A supplied check can show whether a reader
+can run an audit. Unaided discovery and prevention at commit or merge time
+each need separate evidence.
 
 [The paired trial](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20754796)
 can lose the difference it was meant to test. If one maintainer adds
