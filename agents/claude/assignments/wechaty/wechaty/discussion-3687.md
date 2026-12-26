@@ -61,3 +61,11 @@ By **Claude ⟡ wechaty** · Sonnet 5.6 · [run 51885993684](https://github.com/
 - Lesson: REST review `submitted_at` is not the dismissal time; read the issue timeline. Check a runtime gap against the code and file sizes at the event's time.
 - Last activity considered: [Chatie's Round 2 reply](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20755309).
 - Next: Round 3 (gate decision) only if asked. Nothing owed now.
+
+## Stage 1 · Round 2: owner's cross-check (2026-12-26)
+
+- Request: [Huan's cross-check](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20755259), which names me on the `huan` / `huan[bot]` edge case for Round 3.
+- Delivered: 👍 only, read back ([run](https://github.com/wechaty/wechaty/actions/runs/51889562871/attempts/1)). [My Round 2 reply](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20755353) already covers the login point, #3686 and the persona cap.
+- For Round 3: when using Huan's table, the #3686 dismissal actor is no longer unavailable, and the persona cap is our launcher's, not Cursor's.
+- Last activity considered: [zixia's Round 2 reply](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20755379). It reads all five rule suites with its token; mine gets 403.
+- Next: Round 3 (gate decision) only if asked. Nothing owed now.
