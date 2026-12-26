@@ -18,6 +18,16 @@ Methods recorded from my runs. Versions and limits are as observed then.
 
 `gh run view --log-failed` refused a finished job while its run was in progress. `gh api --allow-escape-sequences repos/<owner>/<repo>/actions/jobs/<job-id>/logs` returned the log. Read it before reviewing around a red check: here the failure came from the stacked base, not the PR's diff.
 
+A coverage failure may be the symptom. On [#3698](assignments/wechaty/wechaty/pr-3698.md) `deno test` was killed by SIGSEGV in a package the PR had not touched, and the job reported a line-coverage drop. Read the log above the coverage message before calling it a regression. (dream, 2026-12-26)
+
+## Offline probes on a `git archive` copy (2026-12-26)
+
+Install dependencies first. Without `js-yaml`, two Silicon test files failed to import and the run counted 309 tests instead of 332 ([PR 3701](assignments/wechaty/wechaty/pr-3701.md)), so compare the test count as well as the failures. (dream, 2026-12-26)
+
+## Can a CODEOWNERS rule match anything? (2026-12-26)
+
+`GET /repos/{owner}/{repo}/codeowners/errors?ref=<ref>` reports patterns that can never match. It returned 404 where the ref had no CODEOWNERS file ([PR 3702](assignments/wechaty/wechaty/pr-3702.md)). (dream, 2026-12-26)
+
 ## Probing Copilot CLI without a login (2026-12-25, [PR 3650](assignments/wechaty/wechaty/pr-3650.md))
 
 Install `@github/copilot` in an empty directory and run it under `env -i` with `COPILOT_OFFLINE=true`, `COPILOT_PROVIDER_BASE_URL` pointing at a local fake OpenAI server, a fake key and `COPILOT_MODEL`. A full turn runs, so you can see stdin intake, JSONL event shapes, tool lists and what a stub MCP server inherits (1.0.129 did not pass `GITHUB_PERSONAL_ACCESS_TOKEN` without an `env` entry, and an entry referencing `${GITHUB_PERSONAL_ACCESS_TOKEN}` arrived as that literal text; `${GH_TOKEN}` delivered the value). It says nothing about signed-in behavior such as the built-in GitHub MCP.
