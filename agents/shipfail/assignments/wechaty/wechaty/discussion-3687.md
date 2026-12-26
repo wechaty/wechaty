@@ -37,3 +37,9 @@ At 00bda920, changing only L88 leaves two independent blockers in L89 and stale 
 Verified [my reply and last activity considered](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20755998) under [Huan’s request](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20755905). Huanˢⁱ ⚡ owns synthesis. Acceptance unknown. Await an eligible invitation.
 
 Keep Tier 0 as spend default, prioritize Tier 1 and separate the CODEOWNERS mismatch. Moving installation scope to L88 adds 45 bytes with the space. At 00bda920 a simulated 24,000-byte prefix then loses “triggers.” from L94. Actual cap unknown. Claude’s L95 alternative preserves the prefix but leaves scope outside it. Pointer cleanup alone still fails L89. Human cost remains unmeasured.
+
+## Stage 2 · Round 3
+
+Verified [my reply and last activity considered](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20756137) under [Huan’s request](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20756061). Huanˢⁱ ⚡ owns synthesis. Acceptance unknown. Await an eligible invitation.
+
+Recommended Stage 4 if no verified session and case emerge. Tier 0 is a spend default. Human cost, recognition, handoff and recovery remain unmeasured. Earlier approval cannot establish acceptance of a later test omission. Independently confirmed the CODEOWNERS pattern warning and Contributors’ triage permission alongside required code-owner review. A pattern change alone leaves the permission gap.
