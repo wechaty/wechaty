@@ -311,6 +311,23 @@ describe('wechaty-tck service preset', () => {
         /Dropped tck:ding/,
         /say\(\) returns the sent direct message/,
       )
+      // A valid local payload must not replace the responder's reply.
+      await checkBrokenAction(
+        'MSG-TEXT-01',
+        `messageSendText = async (listenerId, text) => {
+          const p = session.bot.puppet
+          const id = crypto.randomUUID()
+          const read = p.messageRawPayload.bind(p)
+          p.messageRawPayload = async key => {
+            if (key !== id) return read(key)
+            console.log('Hydrated without delivery', text)
+            return { id, listenerId, talkerId: p.currentUserId, text, type: types.Message.Text, timestamp: Date.now() }
+          }
+          return id
+        }`,
+        /Hydrated without delivery tck:ding/,
+        /PuppetMock act timed out/,
+      )
       await checkBrokenAction(
         'FRIEND-04',
         "friendshipAdd = async () => console.log('Dropped friendshipAdd')",
@@ -372,6 +389,44 @@ describe('wechaty-tck service preset', () => {
       assert.equal(empty.verdict.unsupported.length, 1)
       assert.equal(empty.verdict.capabilities.tap, false)
       assert.deepEqual(empty.verdict.inventoryErrors, [])
+
+      assert.equal(empty.verdict.capabilities.post, false)
+      const honest = `
+        import { mockPreset } from 'wechaty-tck'
+        import { Code, GError } from 'gerror'
+        export default { ...mockPreset, unsupportedCapabilities: ['tap', 'room', 'friendship'], async createSession(options) {
+          const session = await mockPreset.createSession(options)
+          const absent = async () => { throw new GError('absent', { code: Code.Unimplemented }) }
+          session.bot.puppet.tap = absent
+          session.bot.puppet.roomCreate = absent
+          session.bot.puppet.friendshipSearchPhone = absent
+          return session
+        } }
+      `
+      const honestProbe = await runNode(
+        [cli, '--config', '-', '--grep', 'AUTH-03|ROOM-MSG-01|FRIEND-02|POST-01', '--probe-excluded'],
+        pkgRoot, { stdin: honest, timeoutMs: 30_000 },
+      )
+      assert.match(honestProbe, /Passed: 1 \| Failed: 0 \| Unsupported: 3 \| Not run: 0/)
+
+      const cleanup = await run(`
+        import { mockPreset } from 'wechaty-tck'
+        import { Code, GError } from 'gerror'
+        export default { ...mockPreset, unsupportedCapabilities: ['tap'], async createSession(options) {
+          const session = await mockPreset.createSession(options)
+          const close = session[Symbol.asyncDispose].bind(session)
+          session[Symbol.asyncDispose] = async () => {
+            const live = session.bot.isLoggedIn
+            await close()
+            if (live) throw new GError('broken cleanup', { code: Code.Unimplemented })
+          }
+          return session
+        } }
+      `, 'AUTH-03|POST-01', '--probe-excluded')
+      assert.match(cleanup.output, /session disposal failed: broken cleanup/)
+      assert.equal(cleanup.verdict.passed, 1)
+      assert.equal(cleanup.verdict.failed, 1)
+      assert.deepEqual(cleanup.verdict.unsupported, [])
 
       const stale = await run(excluded, 'POST-01', '--probe-excluded')
       assert.match(stale.verdict.profileErrors[0], /Stale declaration: .*POST-01.*tap/)

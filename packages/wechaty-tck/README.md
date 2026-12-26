@@ -60,7 +60,7 @@ When adding a case, add its ID, suite, title and optional dependencies to the in
 ### Capability profiles
 
 An adapter claims `full` unless it declares `unsupportedCapabilities`. For example, the service preset declares `unsupportedCapabilities: ['post', 'tap']`.
-The CLI prints the remaining profile, the declared capability matrix and the adapter's `scope`. The matrix describes claims. A filtered PASS covers only the selected in-scope cases.
+The CLI prints the remaining profile, the declared capability matrix and the adapter's `scope`. The matrix shows effective scope. A domain with no remaining case is out. For example, excluding tap also leaves post untested, and excluding room leaves roomInvitation untested. A filtered PASS covers only the selected in-scope cases.
 
 Puppet defines seven optional domains in `types.optionalCapabilities`. Core is mandatory. Invalid declarations fail before any bot session starts.
 The inventory includes setup dependencies. Excluding any required domain skips the case before setup.
@@ -79,7 +79,7 @@ The mock preset exercises SDK behavior against simulated peers. Service exercise
 Post and Tap have no service transport. Base search filters and `contactValidate` run on the client, so a passing run does not certify a remote implementation of those operations.
 
 A normal run never executes excluded cases. With `--probe-excluded`, a successful excluded case fails the verdict and identifies the stale declaration in `profileErrors`.
-An unsupported action remains excluded. Setup errors, missing peers and operational failures still fail the run. A failed multi-domain probe cannot establish which individual domains work.
+An unsupported action remains excluded. An unimplemented setup operation from an excluded domain can confirm that exclusion. Missing peers, session creation and disposal errors, and operational failures still fail the run. A failed multi-domain probe cannot establish which individual domains work.
 
 ## Writing an Adapter
 

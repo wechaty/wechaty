@@ -84,8 +84,17 @@ export function createProfile (excluded: readonly types.OptionalCapability[] = [
       code: Code.InvalidArgument,
     })
   }
-  const included = types.optionalCapabilities.filter(domain => !excluded.includes(domain))
-  const capabilities = { core: true, ...Object.fromEntries(types.optionalCapabilities.map(domain => [domain, included.includes(domain)])) }
+  // A domain can only be claimed if at least one entire case survives.
+  // Derive this from the inventory before applying any user grep filter.
+  const exercised = new Set<types.OptionalCapability>()
+  for (const id of ids) {
+    const [, , ...required] = cases[id]
+    if (!required.some(domain => excluded.includes(domain))) {
+      for (const domain of required) exercised.add(domain)
+    }
+  }
+  const included = types.optionalCapabilities.filter(domain => exercised.has(domain))
+  const capabilities: Record<string, boolean> = { core: true, ...Object.fromEntries(types.optionalCapabilities.map(domain => [domain, included.includes(domain)])) }
   const exclusions = new Map<string, string>()
   for (const id of ids) {
     const [, , ...required] = cases[id]
