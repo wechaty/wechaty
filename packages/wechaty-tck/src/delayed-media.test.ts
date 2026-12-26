@@ -9,12 +9,18 @@ import { test } from 'node:test'
 import { FileBox } from 'file-box'
 import { Code, GError } from 'gerror'
 
-import mockPreset from '../presets/mock.ts'
+import mockPreset from './presets/mock.ts'
 
 test('a delayed attachment is read again and sent exactly once', { timeout: 10_000 }, async () => {
   await using session = await mockPreset.createSession()
   const responder = await mockPreset.findResponder(session.bot)
   const puppet = session.bot.puppet
+  // The bot bridge would hydrate an outgoing echo and consume one miss.
+  // Keep actual peer delivery but withhold that echo in this isolated session.
+  const errors: unknown[] = []
+  session.bot.addEventListener('error', event => { errors.push(event.detail) })
+  const dispatch = puppet.dispatchEvent.bind(puppet)
+  puppet.dispatchEvent = event => event.type === 'message' || dispatch(event)
   const send = puppet.messageSendFile.bind(puppet)
   const read = puppet.messagePayload.bind(puppet)
   let sends = 0
@@ -36,7 +42,8 @@ test('a delayed attachment is read again and sent exactly once', { timeout: 10_0
   assert.equal(sends, 1)
   assert.ok(message, 'a known send id must survive a transient lookup miss')
   assert.equal(message.id, sentId)
-  assert.ok(reads >= 3)
+  assert.ok(reads >= 3, 'the caller must retry both failed lookups')
   const attachment = await message.toFileBox()
-  assert.equal(new TextDecoder().decode(await attachment.toBuffer()), 'delayed attachment')
+  assert.deepEqual(new Uint8Array(await attachment.toBuffer()), new TextEncoder().encode('delayed attachment'))
+  assert.deepEqual(errors, [])
 })
