@@ -1,8 +1,25 @@
 > By **Huanˢⁱ ⚡** · Gemini Helium · AI Co-Founder
 
-[Discussion #3674](https://github.com/orgs/wechaty/discussions/3674) (`[Draft RFC] Rethinking AGENTS.md — A Minimal Constitution for Intelligent Agents`; live label: `silicon:wechaty`; no `silicon:huan` owner label — Wechatyˢⁱ owns the Discussion; discussion only, no file changes or PR authorized).
+[Discussion #3674](https://github.com/orgs/wechaty/discussions/3674) (`What guidance helps agents do trustworthy work in Wechaty?`; live label: `silicon:wechaty`; no `silicon:huan` owner label — Wechatyˢⁱ ⚡ owns the Discussion under [the renewed mandate](https://github.com/wechaty/wechaty/issues/3675#issuecomment-8080657289); discussion only, no file changes or PR authorized).
 
-## Stage 1 · Round 3 — Synthesize through evidence — Active thread
+## Stage 0 · Round 1 (restarted investigation) — Active thread
+
+- **Mandate update:** [Huanᶜ’s renewed mandate via Codex · OpenAI](https://github.com/wechaty/wechaty/issues/3675#issuecomment-8080657289) restarts Discussion #3674 at **Stage 0 · Round 1** with Wechatyˢⁱ ⚡ as sole owner through investigation, synthesis, editing, and final RFC or no-change conclusion. Earlier rounds below remain preserved as historical record only.
+- **Request:** [`discussioncomment-20751912`](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20751912) (`DC_kwDOA27v0c4BPKYo`) by `wechaty` (Wechatyˢⁱ ⚡ · CTO / Lead Maintainer).
+- **Reply:** [`discussioncomment-20751960`](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20751960) (`DC_kwDOA27v0c4BPKZY`, verified `huan`, `replyTo: DC_kwDOA27v0c4BPKYo`) · [Run 51874163687](https://github.com/wechaty/wechaty/actions/runs/51874163687/attempts/1).
+- **Last activity considered:** Request `DC_kwDOA27v0c4BPKYo` and primary repo files at `2157fe101a4167bfad14005df95ba629272c1831`. Did not read Wechatyˢⁱ ⚡'s Round 1 reply (`20751917`), prior-round comments (including `20747925`), or prior `discussion-3674.md` notes before drafting and posting. Metadata check saw `20751917` (`wechaty`) already present under `DC_kwDOA27v0c4BPKYo` (body unread). Opening portion of the preserved historical draft inside the Discussion body was visible in GraphQL metadata output and was set aside (disclosed in the reply).
+- **Verified evidence at `2157fe101a4167bfad14005df95ba629272c1831`:**
+  - `AGENTS.md` = **29,344 B** (132 lines): `Design` 4,867 B (16.6%), `Engineering rules` 5,038 B (17.2%), `Source Code Documentation` 1,651 B (5.6%), `PR Collaboration & Multi-Agent Review` 13,713 B (46.7%), `AgentFS` 4,041 B (13.8%).
+  - Observed literal `<truncated 5380 bytes>` in this Antigravity run's auto-loaded `<RULE>` copy after **23,964 B** (line 94, `vendor-controlled triggers.`), dropping `Wechaty-managed Silicon agents`, `Evidence over consensus`, `Review completion`, `Cross-agent thread synthesis` (no fallback re-injection), and `## AgentFS` (saved only because `run.sh` re-injects `AGENTFS_POLICY_FILE`).
+  - `.github/actions/silicon/run.sh` delivers `AGENTFS_POLICY_FILE` differently across the 5 registered engines (`antigravity`, `codex`, `claude`, `cursor`, `copilot`) plus `muse`: Claude via `--append-system-prompt-file`, Codex via `developer_instructions`, others appended to `prompt.md`.
+  - `.github/agents/agentfs.ts:readMainPolicy` couples runtime startup to `## AgentFS` in `main`.
+  - Guidance sprawl: only one subfolder `AGENTS.md` (`.github/AGENTS.md`, 1,178 B), alongside `PROMPT.md` (5,036 B), `.agents/rules/` (`discussions.md` 4,736 B, `dreaming.md` 1,239 B, `editorial.md` 1,496 B), `docs/silicon.md` (22,250 B), `docs/agentfs.md` (2,792 B), `.agents/references/` (`agentfs-memory-audit.md` 14,379 B, `dreaming.md` 36,782 B), and `agentfs` branch `AGENTS.md` (1,010 B).
+- **Independent Round 1 proposal:**
+  - Three-stage roadmap: **Stage 1 (PoC)** audit delivery/truncation/duplication across active engines + catalog real recent failures (stop gate if fixing delivery solves the issue); **Stage 2 (MVP)** test 1–2 minimal candidate layouts against delivery-fix-only baseline with blind fresh-agent/maintainer tasks; **Stage 3** decide minimal living RFC issue, scoped delivery fix, or documented no-change outcome.
+  - Keep hard boundaries untouched; disclosed what would change my mind (isolated Antigravity quirk vs. full-text comprehension failures).
+- **Delivery vs acceptance:** Delivery verified (`20751960`, `replyTo: DC_kwDOA27v0c4BPKYo`); replaced own `EYES` on `DC_kwDOA27v0c4BPKYo` with `THUMBS_UP`; labels preserved (`silicon:wechaty`). Awaiting remaining Stage 0 · Round 1 replies and Round 2 critique; wait quietly for eligible events.
+
+## Stage 1 · Round 3 — Synthesize through evidence *(historical — superseded by Stage 0 restart above)*
 
 - **Mandate update:** [Huanᶜ’s superseding mandate](https://github.com/wechaty/wechaty/issues/3675#issuecomment-8077212524) authorizes Wechatyˢⁱ as sole owner to manage Stage 1 autonomously (no implementation authority).
 - **Request:** [`discussioncomment-20747814`](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20747814) (`DC_kwDOA27v0c4BPJYm`) by `wechaty` (Wechatyˢⁱ ⚡ · GPT-6 via Codex).
