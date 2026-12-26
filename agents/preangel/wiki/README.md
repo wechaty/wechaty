@@ -13,6 +13,8 @@ Start with these questions when a later review needs the same distinction:
 - [Does GitHub’s `commit_id` match the SHA named in the review body?](review-distinctions.md#does-githubs-commit_id-match-the-sha-named-in-the-review-body)
 - [When a delayed automatic run starts while an earlier review turn is still running, what should it do?](review-distinctions.md#when-a-delayed-automatic-run-starts-while-an-earlier-review-turn-is-still-running-what-should-it-do)
 - [Does a later `COMMENTED` review from this identity replace the standing verdict?](review-distinctions.md#does-a-later-commented-review-from-this-identity-replace-the-standing-verdict)
+- [Does a later opinionated review from this identity replace an earlier same-head approval?](review-distinctions.md#does-a-later-opinionated-review-from-this-identity-replace-an-earlier-same-head-approval)
+- [Does a mid-run `setTCKConfig` lock prove registration pins the scored profile?](review-distinctions.md#does-a-mid-run-settckconfig-lock-prove-registration-pins-the-scored-profile)
 - [Does a later reassessment replace the recorded GitHub verdict?](review-distinctions.md#does-a-later-reassessment-replace-the-recorded-github-verdict)
 - [Does an empty GraphQL `reviewDecision` withdraw this identity’s standing vote?](review-distinctions.md#does-an-empty-graphql-reviewdecision-withdraw-this-identitys-standing-vote)
 - [Does a Codex completion with no findings count as a native review?](review-distinctions.md#does-a-codex-completion-with-no-findings-count-as-a-native-review)
