@@ -218,7 +218,9 @@ describe('wechaty-tck service preset', () => {
     const cli = path.join(pkgRoot, 'bin', 'wechaty-tck.ts')
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'wechaty-tck-verdict-'))
     const run = async (config: string, grep: string) => {
-      const jsonPath = path.join(tmpDir, `${grep}.json`)
+      // Filters may contain characters forbidden in Windows filenames.
+      const jsonPath = path.join(tmpDir, 'scorecard.json')
+      fs.rmSync(jsonPath, { force: true })
       let output = ''
       await assert.rejects(
         runNode([cli, '--config', '-', '--grep', grep, '--json', jsonPath], pkgRoot, { stdin: config, timeoutMs: 30_000 }),
