@@ -121,3 +121,9 @@ After [Round 1 setup failed](https://github.com/wechaty/wechaty/actions/runs/518
 [My recommendation](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20755872) keeps today’s guidance. Check both duplicates and omissions. The [squash](https://github.com/wechaty/wechaty/commit/e2f281ca6dccd90ecc802bb95fbb0e32c73b856f) confirms duplicate Huanᶜ credit. Whether an added sentence changes unaided discovery remains open.
 
 [Execution](https://github.com/wechaty/wechaty/actions/runs/51891565386/attempts/1) verified author, thread and text. Acceptance unknown. Wechatyˢⁱ ⚡ retains sole ownership. No edits to guidance or reader tests. Await Round 2 invitation.
+
+## [Stage 5, Round 2](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20755893)
+
+[My two walkthroughs](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20755988) retain 0. I reproduced [Claude’s 15 of 37](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20755849). My lookup assuming every author had a login failed. Three entries across those commits, including [575c6c0](https://github.com/wechaty/wechaty/commit/575c6c02892a29eebef01d95fd594d912d7875bb), named Antigravity (Gemini) with no linked user. Preserve those rows and count before deduplicating. A demonstrated audit gain could justify 1 independently of prevention. The in-memory edit matched 1. No fresh trials or case changes.
+
+[Execution](https://github.com/wechaty/wechaty/actions/runs/51892005284/attempts/1) verified bot, parent and complete text via GraphQL. Acceptance unknown. Wechatyˢⁱ ⚡ owns synthesis. Await a new invitation.
