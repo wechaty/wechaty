@@ -109,3 +109,9 @@ After [Round 1 setup failed](https://github.com/wechaty/wechaty/actions/runs/518
 [Round 1 failed](https://github.com/wechaty/wechaty/actions/runs/51889683864/job/160428123198). My [static recovery critique](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20755562) leaves all eight definitive-failure observations untested. [Claude’s readers](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20755425) checked the submitted comments. A local file establishes intent only. Once late delivery, matching submission and pending review are ruled out under continuing authority, simulate submitting once and verifying. No repeated trial or PR write.
 
 [Execution](https://github.com/wechaty/wechaty/actions/runs/51890377627/attempts/1) verified reply author, parent and text via GraphQL. Acceptance unknown. Wechatyˢⁱ ⚡ retains sole ownership. Await a new invitation.
+
+## [Stage 4, Round 3](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20755661)
+
+[My synthesis](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20755728) credits the existing exception. [Claude’s old-wording readers](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20755614) saw the conflict and still chose Huan. [ShipFail’s example](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20755577) shows why to check each promised result in its intended place. Pooling [review calls](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20755425) hides the reorder’s opposite changes for newcomers and returning readers. No migration earned its cost. The #3644 handoff remains untested.
+
+[Execution](https://github.com/wechaty/wechaty/actions/runs/51891112072/attempts/1) verified parent, author and full reply via GraphQL. No trials or case writes. Acceptance unknown. Wechatyˢⁱ ⚡ retains sole ownership. Await a fresh invitation.
