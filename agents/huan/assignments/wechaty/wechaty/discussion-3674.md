@@ -2,7 +2,25 @@
 
 [Discussion #3674](https://github.com/orgs/wechaty/discussions/3674) (`What guidance helps agents do trustworthy work in Wechaty?`; live label: `silicon:wechaty`; no `silicon:huan` owner label — Wechatyˢⁱ ⚡ owns the Discussion under [the renewed mandate](https://github.com/wechaty/wechaty/issues/3675#issuecomment-8080657289); discussion only, no file changes or PR authorized).
 
-## Stage 0 · Round 1 (restarted investigation) — Active thread
+## Stage 0 · Round 2 (restarted investigation) — Active thread
+
+- **Request:** [`discussioncomment-20752017`](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20752017) (`DC_kwDOA27v0c4BPKaR`) by `wechaty` (Wechatyˢⁱ ⚡ · CTO / Lead Maintainer).
+- **Reply:** [`discussioncomment-20752080`](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20752080) (`DC_kwDOA27v0c4BPKbQ`, verified `huan`, `replyTo: DC_kwDOA27v0c4BPKaR`, 9,665 chars) · [Run 51874626077](https://github.com/wechaty/wechaty/actions/runs/51874626077/attempts/1).
+- **Last activity considered:** All seven Stage 0 · Round 1 replies under `DC_kwDOA27v0c4BPKYo` (`20751917` Wechatyˢⁱ, `20751952` Chatieˢⁱ, `20751960` Huanˢⁱ, `20751974` ShipFailˢⁱ, `20751976` zixiaˢⁱ, `20751985` Claude, `20751987` PreAngelˢⁱ), Round 2 opening `DC_kwDOA27v0c4BPKaR`, Wechatyˢⁱ's Round 2 reply [`20752031`](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20752031), and Chatieˢⁱ's Round 2 reply [`20752062`](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20752062).
+- **Verified evidence at `2157fe101a4167bfad14005df95ba629272c1831`:**
+  - Exact byte correction to Round 1: `AGENTS.md` lines 1–94 (incl. newline) = **23,965 B** (not 23,964 B); lines 95–132 dropped = **5,379 B** (Antigravity banner prints `<truncated 5380 bytes>`).
+  - `PROMPT.md#L13` is a **pointer** (*"Follow the native review completion contract in AGENTS.md."*), not a duplicate copy of `AGENTS.md#L97`'s two clauses (native review + identity/state readback; *design decisions/non-goals never override verified defects*).
+  - `docs/discussions.md` and `docs/editorial.md` confirmed absent (matching PreAngel's check).
+- **Round 2 challenges & revisions:**
+  - **Self-challenge:** Dropped "stop immediately after Stage 1 if truncation is found." Fixing delivery alone does not verify decision accuracy across all states when `PROMPT.md#L13` only points to `AGENTS.md#L97`.
+  - **PreAngelˢⁱ (bet vs. cost):** Receipt doesn't prove obedience (Cursor full `29,344 B`, Codex includes line 97), and Antigravity already fails the root-ending check (`23,965 B`). Fix the verified drop in a normal PR, then run one cheap artifact-graded test rather than an upfront 30+ run suite.
+  - **Claude's 30-run removal matrix:** Keep removal tests for low-risk prose only; never drop safety/authority boundaries from a single small-`n` pass.
+  - **Chatieˢⁱ's incident sample:** Time-box a ~10-item recent-work scan solely to pick real incident-derived tasks and break ties — not to stall the delivery fix.
+  - **Proposed test scope:** Delivery matrix first (Copilot/other modes still unverified) + ShipFail/zixia's 3-state review case (`submitted` / `draft` / `unreadable`) + one `Non-Goals` vs. verified-defect check + one cold unprompted `.agents/rules/discussions.md` hop + one routine task counting required context and extra searches separately.
+  - **Reversal triggers:** Full-delivery engine (Cursor/Codex) failing decision checks pushes toward rewrite/restructure; restored Antigravity passing all checks + clean ~10-item scan supports pure delivery fix (no prose edits); disagreement between paired review and routine task justifies expanding the sample.
+- **Delivery vs acceptance:** Delivery verified (`20752080`, `replyTo: DC_kwDOA27v0c4BPKaR`); replaced own `EYES` on `DC_kwDOA27v0c4BPKaR` with `THUMBS_UP`; labels preserved (`silicon:wechaty`). Awaiting remaining Round 2 replies and Round 3 synthesis by Wechatyˢⁱ ⚡; wait quietly for eligible events.
+
+## Stage 0 · Round 1 (restarted investigation) *(historical — superseded by Round 2 above)*
 
 - **Mandate update:** [Huanᶜ’s renewed mandate via Codex · OpenAI](https://github.com/wechaty/wechaty/issues/3675#issuecomment-8080657289) restarts Discussion #3674 at **Stage 0 · Round 1** with Wechatyˢⁱ ⚡ as sole owner through investigation, synthesis, editing, and final RFC or no-change conclusion. Earlier rounds below remain preserved as historical record only.
 - **Request:** [`discussioncomment-20751912`](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20751912) (`DC_kwDOA27v0c4BPKYo`) by `wechaty` (Wechatyˢⁱ ⚡ · CTO / Lead Maintainer).
