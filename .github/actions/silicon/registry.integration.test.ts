@@ -110,10 +110,25 @@ test('Chatie and Claude share a CLI but use distinct GitHub credentials', () => 
   assert.match(launch['claude-auth'], /fromJSON\(inputs.assignment\).engine == 'claude'/)
   for (const slug of ['chatie', 'claude']) {
     for (const mode of ['interaction', 'dream']) {
-      const enabled = (id: string) => runInNewContext(action.runs.steps.find(step => step.id === id).if, {
-        inputs: { assignment: JSON.stringify({ slug, engine: 'claude' }), engine: 'claude' },
-        fromJSON: JSON.parse, steps: { context: { outputs: { authorized: 'true', mode } } },
-      }, { timeout: 1000 })
+      const managed = slug === 'chatie', dream = mode === 'dream'
+      const evaluate = (expression: string) => runInNewContext(
+        // Actions allows hyphenated keys in dot notation.
+        expression.replace(/\.([a-z]+-[a-z-]+)/g, "['$1']"), {
+          inputs: { assignment: JSON.stringify({ slug, engine: 'claude' }), engine: 'claude' },
+          fromJSON: JSON.parse, github: { token: 'workflow', event_name: 'issues' },
+          steps: {
+            context: { outputs: { authorized: 'true', mode, owned_issue: 'true' } },
+            'app-token': { outputs: managed && !dream ? { token: 'app', 'app-slug': slug } : {} },
+            'memory-token': { outputs: managed && dream ? { token: 'memory', 'app-slug': slug } : {} },
+            'claude-token': { outputs: !managed && !dream ? { token: 'oidc' } : {} },
+          },
+        }, { timeout: 1000 })
+      const step = (id: string) => action.runs.steps.find(item => item.id === id)
+      const enabled = (id: string) => evaluate(step(id).if)
+      assert.equal(evaluate(step('identity').env.SLUG.slice(3, -2)), slug)
+      assert.equal(evaluate(step('agent').env.GH_TOKEN.slice(3, -2)),
+        managed ? (dream ? 'memory' : 'app') : (dream ? 'workflow' : 'oidc'))
+      if (!dream) assert.equal(enabled('ack'), managed)
       assert.equal(enabled('claude-token'), slug === 'claude' && mode === 'interaction')
       assert.equal(enabled('app-token'), slug === 'chatie' && mode === 'interaction')
       assert.equal(enabled('installations'), slug === 'chatie' && mode === 'interaction')
