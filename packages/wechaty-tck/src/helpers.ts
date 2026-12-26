@@ -54,6 +54,21 @@ export async function withWatchdog<T> (
   }
 }
 
+/** Match a buffered peer receipt to this action. The caller aborts the stream on timeout. */
+export async function waitForReceipt<T> (
+  receipts: AsyncIterable<T>,
+  matches: (receipt: T) => boolean,
+  timeoutSeconds: number,
+  label: string,
+): Promise<T> {
+  return withWatchdog((async () => {
+    for await (const receipt of receipts) {
+      if (matches(receipt)) return receipt
+    }
+    throw new GError(label + ' observer closed before receipt', { code: Code.FailedPrecondition })
+  })(), timeoutSeconds * 1000, label)
+}
+
 /**
  * Skip declared exclusions before any setup. In scope, propagate every
  * failure. Explicit probes execute excluded cases to expose stale declarations.

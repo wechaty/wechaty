@@ -2,15 +2,17 @@
  * `wechaty-tck` Suite: Extended Room Operations (`ROOM-MSG-01`, `ROOM-META-01`, `ROOM-MOD-01`).
  *
  * Why this module exists:
- * Verifies room `@mention` messaging (`ROOM-MSG-01`), room topic & announcement
- * updates (`ROOM-META-01`), and member removal / `room.quit()` (`ROOM-MOD-01`).
+ * Verifies room `@mention` receipt (`ROOM-MSG-01`), room topic & announcement
+ * updates (`ROOM-META-01`), and membership before and after removal and `room.quit()` (`ROOM-MOD-01`).
  */
 
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
 
+import { types } from 'wechaty'
+
 import { createTCKSession, getTCKConfig } from '../context.ts'
-import { setup, skipIfUnsupported } from '../helpers.ts'
+import { setup, skipIfUnsupported, waitForReceipt } from '../helpers.ts'
 import { testName } from '../inventory.ts'
 import { notRun } from '../outcomes.ts'
 
@@ -24,15 +26,27 @@ describe('Wechaty TCK: ROOM EXTENDED', () => {
         return
       }
       await using session = await createTCKSession()
+      if (!session.responderRoomMessages) {
+        notRun(t, 'no peer observer', 'responderRoomMessages not configured')
+        return
+      }
       const responder = await setup('findResponder', () => cfg.findResponder(session.bot))
       const accepter = await setup('findAccepter', () => findAccepter.call(cfg, session.bot))
       const room = await setup('Room.create', () => session.bot.Room.create([responder, accepter], 'TCK Mention Room'))
+      const ac = new AbortController()
       try {
+        const receipts = session.responderRoomMessages(room.id, ac.signal)
         const mentionMsg = await room.say('Hello', responder)
         assert.ok(mentionMsg, 'room.say() returns the sent message')
         const mentions = await mentionMsg.mentionList()
         assert.ok(mentions.some((c) => c.id === responder.id), 'mentionList() must include responder')
+        const received = await waitForReceipt(receipts, msg => msg.id === mentionMsg.id, cfg.timeoutSeconds, 'Room mention receipt')
+        assert.equal(received.roomId, room.id)
+        assert.equal(received.talkerId, session.bot.currentUser.id)
+        assert.equal(received.type, types.Message.Text)
+        assert.ok(received.mentionIdList.includes(responder.id), 'received message must mention responder')
       } finally {
+        ac.abort()
         if (!session.world) {
           await room.quit().catch(() => undefined)
         }
@@ -57,25 +71,27 @@ describe('Wechaty TCK: ROOM EXTENDED', () => {
       const accepter = await setup('findAccepter', () => findAccepter.call(cfg, session.bot))
       const room = await setup('Room.create', () => session.bot.Room.create([responder, accepter], 'TCK Meta Room'))
       const topicAc = new AbortController()
-      let topicFuture: Promise<unknown> | undefined
       try {
-        // Both syncs only refresh the payload; topic() and announce() are what this test certifies.
         await setup('room.sync', () => room.sync())
-        topicFuture = room.next('topic', { signal: topicAc.signal })
+        const topic = await room.topic() === 'TCK Renamed Room' ? 'TCK Renamed Room 2' : 'TCK Renamed Room'
+        const events = room.events('topic', { signal: topicAc.signal })
         await session.act({
-          prompt: 'Waiting for room-topic update to "TCK Renamed Room".',
+          prompt: `Waiting for room-topic update to "${topic}".`,
           wait: (async () => {
-            await room.topic('TCK Renamed Room')
-            return topicFuture
+            await room.topic(topic)
+            for await (const event of events) {
+              if (event.topic === topic && event.changer.id === session.bot.currentUser.id) return
+            }
+            assert.fail('Topic observer closed before the requested change')
           })(),
         })
         await setup('room.sync', () => room.sync())
-        assert.equal(await room.topic(), 'TCK Renamed Room')
+        assert.equal(await room.topic(), topic, 'room topic must change after sync')
 
-        await room.announce('TCK Notice')
-        assert.equal(await room.announce(), 'TCK Notice')
+        const notice = await room.announce() === 'TCK Notice' ? 'TCK Notice 2' : 'TCK Notice'
+        await room.announce(notice)
+        assert.equal(await room.announce(), notice, 'announcement must change')
       } finally {
-        void topicFuture?.catch(() => undefined)
         topicAc.abort()
         if (!session.world) {
           await room.quit().catch(() => undefined)
@@ -101,6 +117,8 @@ describe('Wechaty TCK: ROOM EXTENDED', () => {
       const removeAc = new AbortController()
       const leaveAc = new AbortController()
       try {
+        assert.ok(await room.has(accepter), 'accepter must be a member before remove')
+        assert.ok(await room.has(responder), 'responder must be a member before remove')
         const removeLeaveFuture = new Promise<void>((resolve) => {
           session.bot.addEventListener('room-leave', ({ detail: { room: leftRoom, leaverList } }) => {
             if (leftRoom.id === room.id && leaverList.some((c) => c.id === accepter.id)) {
@@ -115,7 +133,9 @@ describe('Wechaty TCK: ROOM EXTENDED', () => {
             return removeLeaveFuture
           })(),
         })
-        assert.equal(await room.has(accepter), false)
+        assert.equal(await room.has(accepter), false, 'accepter must leave after remove')
+        assert.ok(await room.has(responder), 'remove must preserve the responder')
+        assert.ok(await room.has(session.bot.currentUser), 'bot must be a member before quit')
 
         const selfLeaveFuture = new Promise<void>((resolve) => {
           session.bot.addEventListener('room-leave', ({ detail: { room: leftRoom, leaverList } }) => {
@@ -128,10 +148,11 @@ describe('Wechaty TCK: ROOM EXTENDED', () => {
           prompt: 'Waiting for room-leave after bot quit().',
           wait: (async () => {
             await room.quit()
-            quitDone = true
             return selfLeaveFuture
           })(),
         })
+        assert.equal(await room.has(session.bot.currentUser), false, 'bot must leave after quit')
+        quitDone = true
       } finally {
         removeAc.abort()
         leaveAc.abort()

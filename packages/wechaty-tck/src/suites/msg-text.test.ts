@@ -3,8 +3,8 @@
  *
  * Why this module exists:
  * Verifies outbound direct text messaging (`MSG-TEXT-01`) and inbound direct
- * text messaging (`MSG-TEXT-02`), asserting `!msg.room()` so room echoes do
- * not satisfy direct-message expectations.
+ * text messaging (`MSG-TEXT-02`), requiring a direct message addressed
+ * to the signed-in bot in both directions.
  */
 
 import assert from 'node:assert/strict'
@@ -38,6 +38,7 @@ describe('Wechaty TCK: MSG-TEXT', () => {
         })
         assert.equal(reply.text(), 'tck:dong')
         assert.equal(reply.room(), undefined)
+        assert.equal(reply.listener()?.id, session.bot.currentUser.id, 'direct message must address the bot')
       } finally {
         void dongFuture.catch(() => undefined)
         ac.abort()
@@ -72,6 +73,7 @@ describe('Wechaty TCK: MSG-TEXT', () => {
         })
         assert.equal(received.text(), 'tck:inbound-dm')
         assert.equal(received.room(), undefined)
+        assert.equal(received.listener()?.id, session.bot.currentUser.id, 'direct message must address the bot')
       } finally {
         void inboundFuture.catch(() => undefined)
         ac.abort()

@@ -26,7 +26,7 @@ describe('Wechaty TCK: POST', () => {
       const published = await session.bot.publish(post)
       assert.ok(published, 'publish() returns the published Post')
       await published.tap(types.Tap.Like, true)
-      assert.equal(await published.tap(types.Tap.Like), true)
+      assert.equal(await published.tap(types.Tap.Like), true, 'like must be visible after tap')
 
       await published.tap(types.Tap.Like, false)
       assert.equal(await published.tap(types.Tap.Like), false)

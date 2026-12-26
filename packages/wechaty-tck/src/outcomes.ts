@@ -21,7 +21,7 @@
 import { createProfile } from './inventory.ts'
 
 /** Why a test did not run. The set is closed: a new cause is a spec change. */
-export type NotRunCause = 'adapter option' | 'missing peer' | 'harness constraint'
+export type NotRunCause = 'adapter option' | 'missing peer' | 'no peer observer' | 'harness constraint'
 
 /** The category of a test that skipped. */
 export type SkipOutcome =

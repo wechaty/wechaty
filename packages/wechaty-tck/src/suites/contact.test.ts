@@ -3,7 +3,7 @@
  *
  * Why this module exists:
  * Verifies contact lookup by ID (`CONTACT-01`), alias & phone mutation with
- * bot-error capture (`CONTACT-02`), and tag CRUD (`CONTACT-03`).
+ * fresh reads and restoration (`CONTACT-02`), and tag CRUD (`CONTACT-03`).
  */
 
 import assert from 'node:assert/strict'
@@ -22,7 +22,7 @@ describe('Wechaty TCK: CONTACT', () => {
       assert.ok(found)
       assert.equal(found.id, responder.id)
       const all = await session.bot.Contact.findAll()
-      assert.ok(all.some((c) => c.id === responder.id))
+      assert.ok(all.some((c) => c.id === responder.id), 'contact list must include responder')
     })
   })
 
@@ -30,18 +30,28 @@ describe('Wechaty TCK: CONTACT', () => {
     await skipIfUnsupported(t, async () => {
       await using session = await createTCKSession()
       const responder = await setup('findResponder', () => getTCKConfig().findResponder(session.bot))
+      await setup('contact.sync', () => responder.sync())
       const origAlias = await responder.alias()
-      const origPhones = await responder.phone()
+      const origPhones = [...await responder.phone()]
+      const nextAlias = origAlias === 'TCK Ryan Alias' ? 'TCK Ryan Alias 2' : 'TCK Ryan Alias'
       const nextPhones = origPhones.includes('+15550105') ? ['+15550106'] : ['+15550105']
       try {
-        await captureBotError(session.bot, () => responder.alias('TCK Ryan Alias'))
-        assert.equal(await responder.alias(), 'TCK Ryan Alias')
-        await captureBotError(session.bot, () => responder.phone(nextPhones))
-        assert.deepEqual(await responder.phone(), nextPhones)
+        await captureBotError(session.bot, () => responder.alias(nextAlias))
+        await setup('contact.sync', () => responder.sync())
+        assert.equal(await responder.alias(), nextAlias, 'alias must change after sync')
+        try {
+          await captureBotError(session.bot, () => responder.phone(nextPhones))
+          await setup('contact.sync', () => responder.sync())
+          assert.deepEqual(await responder.phone(), nextPhones, 'phones must change after sync')
+        } finally {
+          await responder.phone(origPhones)
+        }
       } finally {
-        await (origAlias !== undefined ? responder.alias(origAlias) : responder.alias(null)).catch(() => undefined)
-        await responder.phone(origPhones).catch(() => undefined)
+        await (origAlias === undefined ? responder.alias(null) : responder.alias(origAlias))
       }
+      await setup('contact.sync', () => responder.sync())
+      assert.equal(await responder.alias(), origAlias, 'original alias must be restored')
+      assert.deepEqual(await responder.phone(), origPhones, 'original phones must be restored')
     })
   })
 
@@ -49,22 +59,19 @@ describe('Wechaty TCK: CONTACT', () => {
     await skipIfUnsupported(t, async () => {
       await using session = await createTCKSession()
       const responder = await setup('findResponder', () => getTCKConfig().findResponder(session.bot))
-      const tag = await session.bot.Tag.get('tck-vip')
-      const hadTag = (await captureBotError(session.bot, () => responder.tags())).some((item) => item.id === tag.id)
-      await tag.add(responder)
+      // A pre-existing tag proves neither add nor remove. Leave it untouched.
+      const tags = () => captureBotError(session.bot, () => responder.tags())
+      const existing = new Set((await tags()).map(item => item.id))
+      let name = 'tck-vip'
+      for (let n = 2; existing.has(name); n++) name = 'tck-vip-' + n
+      const tag = await session.bot.Tag.get(name)
       try {
-        const tags = await captureBotError(session.bot, () => responder.tags())
-        assert.ok(tags.some((item) => item.id === tag.id))
-        if (!hadTag) {
-          await tag.remove(responder)
-          const updatedTags = await captureBotError(session.bot, () => responder.tags())
-          assert.equal(updatedTags.some((item) => item.id === tag.id), false)
-        }
+        await tag.add(responder)
+        assert.ok((await tags()).some(item => item.id === tag.id), 'tag must appear after add')
       } finally {
-        if (!hadTag) {
-          await tag.remove(responder).catch(() => undefined)
-        }
+        await tag.remove(responder)
       }
+      assert.equal((await tags()).some(item => item.id === tag.id), false, 'tag must disappear after remove')
     })
   })
 })

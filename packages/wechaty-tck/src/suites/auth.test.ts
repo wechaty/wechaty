@@ -19,15 +19,29 @@ describe('Wechaty TCK: AUTH', () => {
     await skipIfUnsupported(t, async () => {
       await using session = await createTCKSession({ autoLogin: false })
       assert.equal(session.bot.isLoggedIn, false)
-      const started = session.bot.start()
-      await session.act({
-        mock: async (w) => {
-          await started
-          await w.loginReady()
-        },
-        prompt: 'Scan the QR code to log in.',
-        wait: started.then(() => session.bot.ready()),
-      })
+      const ac = new AbortController()
+      try {
+        let scanned = false
+        session.bot.addEventListener('scan', ({ detail }) => {
+          if (detail.qrcode) scanned = true
+        }, { signal: ac.signal })
+        // Contact hydration can finish after ready on the service transport.
+        const login = session.bot.next('login', { signal: ac.signal }).then(() => {
+          assert.ok(scanned, 'scan must provide a QR code before login')
+        })
+        const started = session.bot.start()
+        await session.act({
+          mock: async (w) => {
+            await started
+            w.mocker.scan('tck:scan')
+            await w.loginReady()
+          },
+          prompt: 'Scan the QR code to log in.',
+          wait: Promise.all([login, started.then(() => session.bot.ready())]),
+        })
+      } finally {
+        ac.abort()
+      }
       assert.equal(session.bot.isLoggedIn, true)
     })
   })
@@ -48,7 +62,7 @@ describe('Wechaty TCK: AUTH', () => {
           prompt: 'Waiting for bot dong response.',
           wait: dongFuture,
         })
-        assert.equal(dong, 'tck-auth-02')
+        assert.equal(dong, 'tck-auth-02', 'dong must echo the ding payload')
       } finally {
         if (!cfg.readOnlyProfile) {
           await session.bot.currentUser.name(origName).catch(() => undefined)
@@ -67,7 +81,7 @@ describe('Wechaty TCK: AUTH', () => {
       await using session = await createTCKSession()
       assert.equal(session.bot.isLoggedIn, true)
       await session.bot.stop()
-      assert.equal(session.bot.isLoggedIn, false)
+      assert.equal(session.bot.isLoggedIn, false, 'stop must clear login state')
     })
   })
 })
