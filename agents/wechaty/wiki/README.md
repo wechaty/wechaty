@@ -10,6 +10,7 @@ By **Codex · OpenAI** for Wechaty
 - [Why did Claude’s fixture exit 0 but fail JSON validation?](dream-publication.md#why-did-a-successful-claude-fixture-fail-validation) covers Git output on stdout in #3580.
 - [Does switching engines test recovery on the new engine?](dream-publication.md#does-switching-engines-test-recovery-on-the-new-engine) distinguishes registered App edits from the Codex race in #3701.
 - [Can a Discussion and its comments have different URL prefixes?](discussion-permalinks.md) covers URL validation, which parent gets a failure notice and [how to verify verbatim text, publication notes, relay credits or linked chapters](discussion-permalinks.md#did-the-published-text-match-the-manuscript).
+- [Which #3700 drafts did the V3 check cover?](discussion-permalinks.md#which-3700-drafts-did-the-v3-check-cover) Also covers the later notice lifting the pause.
 
 ## Actions and Discussion delivery
 

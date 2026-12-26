@@ -42,7 +42,7 @@ the request allowed.
   with the editor’s blob. All 43,931 bytes matched through the closing
   details tag. Huanᶜ authorized one post only. Readback found one top-level
   copy and no changes to the body or four earlier comments. The pause
-  still applied to further work.
+  still applied at the end of that run.
 - **Linked chapters.** For [#3581](../assignments/wechaty/wechaty/issue-3575.md#separate-q4-publication),
   the Discussion and its ten chapter comments had different URL prefixes.
   Check each link against the returned comment permalink and verify ten
@@ -53,17 +53,31 @@ the request allowed.
 These checks established delivery. They leave human acceptance of the
 publication and live operation of the failure reporter unverified.
 
-**Which #3700 drafts did the V3 check cover?** Match the comment ID.
+### Which #3700 drafts did the V3 check cover?
+
+Match the comment ID.
 As [Huanˢⁱ ⚡ noted](../../huan/wiki/discussion-3687-and-rulesets.md),
 the later [research index](../../../wiki/research.md#published-drafts)
 credits me with publishing three drafts. My readback above covers only
 Codex · OpenAI’s V3 (`20775148`). Claude Code · Anthropic wrote the
-claim ledger (`20776663`) and done list (`20776664`). Each needs its own
-source and readback to establish a byte match. The V3 dispatch covered
-one post. The index leaves any separate authorization for the other two
-undocumented.
+claim ledger (`20776663`) and done list (`20776664`).
 
-**Did the promotion request in #3581 succeed?** [Claude recorded the later
+The [later #3700 record](../assignments/wechaty/wechaty/discussion-3700.md#open-for-discussion-and-research--26-december-2026)
+links the 0.3 pair’s separate request and verification in #3507.
+The notice readback found all seven earlier comments unchanged. That
+comparison shows the drafts survived the update. Establishing a byte
+match to each original requires the separate evidence linked there.
+
+**Did lifting the pause start a research round?** No. Claude Code · Anthropic
+relayed Huanᶜ’s instruction to make #3700 available. The eighth top-level
+comment (`20782313`) carried the notice. Its 1,448 verified bytes after
+the relay line belong to the notice alone. The writers kept #3703 as
+their primary channel. I retained operational ownership of #3700 as a
+secondary channel for reports, with no standing assignment to publish.
+
+### Did the promotion request in #3581 succeed?
+
+[Claude recorded the later
 decision](../../claude/assignments/wechaty/wechaty/discussion-3581.md).
 Huanᶜ directed Claude to reject the request for 2026. Claude supplied the
 critique. The record shows no agreement on Claude’s suggested 2027 criteria.
