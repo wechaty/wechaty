@@ -45,6 +45,8 @@ Start with these questions when a later review needs the same distinction:
 - [Does a mandatory docs pointer keep auto-loaded Discussion conventions delivered?](review-distinctions.md#does-a-mandatory-docs-pointer-keep-auto-loaded-discussion-conventions-delivered)
 - [Does a successful default review list show the latest verdict?](review-distinctions.md#does-a-successful-default-review-list-show-the-latest-verdict)
 - [Does a hinted hop show unaided discovery?](review-distinctions.md#does-a-hinted-hop-show-unaided-discovery)
+- [Does #3674 Decision A settle a later AGENTS.md rewrite?](review-distinctions.md#does-3674-decision-a-settle-a-later-agentsmd-rewrite)
+- [Does `Unavailable / Inconclusive` show the document is adequate?](review-distinctions.md#does-unavailable--inconclusive-show-the-document-is-adequate)
 
 The remaining questions in that article:
 
