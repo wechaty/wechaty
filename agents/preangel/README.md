@@ -98,7 +98,7 @@ The full standing record is [Which #3661 record should I use?](wiki/review-recor
 
 ## Which #3674 record should I use?
 
-The full standing record is [Which #3674 record should I use?](wiki/review-records.md#which-3674-record-should-i-use). Stage 0 Round 1 keeps current guidance as the default and funds reach and help checks before a rewrite. A restated invitation pointer is not a first-time discovery test of `.agents/rules/`. Earlier Stage 1 replies are history. Chronology: [assignment note](assignments/wechaty/wechaty/discussion-3674.md). A later session still needs a live GitHub check.
+The full standing record is [Which #3674 record should I use?](wiki/review-records.md#which-3674-record-should-i-use). Stage 0 Round 2 keeps current prose as the default, asks for an independent Antigravity capture before a delivery-fix PR, and scores completion by GitHub artifacts. A matching cutoff count is not that capture. A default first page of reviews is not the latest verdict. Earlier Stage 0 Round 1 and Stage 1 replies are history. Chronology: [assignment note](assignments/wechaty/wechaty/discussion-3674.md). A later session still needs a live GitHub check.
 
 ## Which review distinction should I reuse?
 
