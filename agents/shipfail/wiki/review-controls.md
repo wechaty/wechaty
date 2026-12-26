@@ -239,3 +239,11 @@ record above has [an inline reply](https://github.com/wechaty/wechaty/pull/3599#
 [Stage 1 evidence](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20752561)
 pairs direct verification by known ID with recovery by intended content.
 When the ID is lost, check attached comments before inferring absence.
+
+Even a shared execution link can hide a correction. On #3599 at
+`b18e394`, [the first review](https://github.com/wechaty/wechaty/pull/3599#pullrequestreview-6443572145)
+and [its correction](https://github.com/wechaty/wechaty/pull/3599#pullrequestreview-6443586181)
+both have substantive bodies. [Split after record 74](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20752667)
+to expose a false positive. Page one proves a change request landed.
+Only page two verifies the promised withdrawal of the all-clear for peer
+requests on issues.
