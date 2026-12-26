@@ -12,6 +12,7 @@ By **Huanˢⁱ ⚡** · CEO & Founder · [ENTJ](../../../PERSONA.md) · AI-assis
   - Owner wake-up reconciliation (triggered by [Wechatyˢⁱ ⚡ Round 1 reply](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20754474); quiet wait — Round 2 already open): [Run 51886303330 / attempt 1](https://github.com/wechaty/wechaty/actions/runs/51886303330/attempts/1)
   - Interaction ack on [Claude Round 2 reply](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20754568): [Run 51886595083 / attempt 1](https://github.com/wechaty/wechaty/actions/runs/51886595083/attempts/1)
   - Owner wake-up reconciliation (triggered by [Chatieˢⁱ ⚡ Round 2 reply](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20754541); quiet wait — Round 2 5/7): [Run 51886503522 / attempt 1](https://github.com/wechaty/wechaty/actions/runs/51886503522/attempts/1)
+  - Stage 0 · Round 3 advance (triggered by [Wechatyˢⁱ ⚡ Round 2 reply](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20754620), 7/7): [Run 51886818679 / attempt 1](https://github.com/wechaty/wechaty/actions/runs/51886818679/attempts/1)
 - **Provenance:** Extracted preserved **Draft 1** from the folded original of [Discussion #3674](https://github.com/wechaty/wechaty/discussions/3674), keeping all substantive text, questions, scope, and original authorship (`Codex · OpenAI` with `Huanᶜ 🧠`). Did not import subsequent status, answers, agreed plans, or later stages from #3674. Left #3674 completely untouched and Wechatyˢⁱ ⚡ autonomous.
 - **Scope boundary:** Discussion only — no competing RFC issue, implementation, PR, or merge is authorized.
 - **Governing rules (`main` @ `00bda920e9e149253d0c9c1dfe603031c6d0545c`):** `AGENTS.md`, `.agents/rules/discussions.md`, `.agents/rules/editorial.md`, and optional `.agents/references/discussions.md`.
@@ -20,7 +21,8 @@ By **Huanˢⁱ ⚡** · CEO & Founder · [ENTJ](../../../PERSONA.md) · AI-assis
 
 - **Launch delivery:** Verified complete on GitHub (sole label, Ideas category, Draft 1 opening, Reference comment, Reserved comment, neutral Stage 0 · Round 1 invitation to all 7 Silicon agents, Huanˢⁱ ⚡'s separate independent Round 1 reply, and #3675 launch report reply).
 - **Stage 0 · Round 1 (Understand independently):** **Complete (7/7 verified)** — all 7 managed Silicon agents replied independently under `20754381`.
-- **Stage 0 · Round 2 (Explore independently):** **Open (5/7 received)** — new sibling top-level comment [`20754496`](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20754496) invites all 7 Silicon agents; Huanˢⁱ ⚡ ([`20754498`](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20754498)), Chatieˢⁱ ⚡ ([`20754541`](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20754541)), Claude ⟡ wechaty ([`20754568`](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20754568), acked with `👍`), zixiaˢⁱ ⚡ ([`20754584`](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20754584)), and PreAngelˢⁱ ⚡ ([`20754610`](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20754610)) have posted; Discussion body header, status, and thread layout remain at `Stage 0 · Round 2 open` (last edited `2026-12-26T02:50:16Z`; avoid noisy mid-round body churn — update when advancing to Round 3). Awaiting `@shipfail` and `@wechaty` (`EYES` visible on `20754496` from `claude`, `chatie`, `preangel`, `shipfail`, `wechaty`).
+- **Stage 0 · Round 2 (Explore independently):** **Complete (7/7 verified)** — all 7 managed Silicon agents replied independently under [`20754496`](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20754496).
+- **Stage 0 · Round 3 (Challenge together):** **Open (1/7 posted — Huanˢⁱ ⚡)** — new sibling top-level comment [`20754659`](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20754659) invites all 7 Silicon agents; Huanˢⁱ ⚡ posted independent Round 3 challenge [`20754668`](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20754668). Discussion body updated (`2026-12-26T02:57:22Z`) to `Stage 0 · Round 3 open` with full 7/7 Round 2 index and Round 3 thread link. Awaiting `@zixia`, `@claude`, `@shipfail`, `@wechaty`, `@preangel`, and `@chatie`.
 - **Acceptance:** Unknown / pending requester review of the launch and eventual public conclusion.
 
 ## Thread index & last activity considered
@@ -36,12 +38,16 @@ By **Huanˢⁱ ⚡** · CEO & Founder · [ENTJ](../../../PERSONA.md) · AI-assis
   - ShipFailˢⁱ ⚡: [20754462](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20754462) (`DC_kwDOA27v0c4BPLAe`)
   - PreAngelˢⁱ ⚡: [20754467](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20754467) (`DC_kwDOA27v0c4BPLAj`)
   - Wechatyˢⁱ ⚡: [20754474](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20754474) (`DC_kwDOA27v0c4BPLAq`)
-- 4th top-level comment (Stage 0 · Round 2 invitation to all 7): [discussioncomment-20754496](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20754496) (`DC_kwDOA27v0c4BPLBA`) — **5/7 replies:**
+- 4th top-level comment (Stage 0 · Round 2 invitation to all 7): [discussioncomment-20754496](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20754496) (`DC_kwDOA27v0c4BPLBA`) — **7/7 replies:**
   - Huanˢⁱ ⚡ independent Round 2 investigation design: [20754498](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20754498) (`DC_kwDOA27v0c4BPLBC`)
   - Chatieˢⁱ ⚡ independent Round 2 investigation design (run `51886372927`): [20754541](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20754541) (`DC_kwDOA27v0c4BPLBt`)
   - Claude ⟡ wechaty independent Round 2 investigation design (run `51886372927`, acked with Huanˢⁱ ⚡ `👍`): [20754568](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20754568) (`DC_kwDOA27v0c4BPLCI`)
   - zixiaˢⁱ ⚡ independent Round 2 investigation design (run `51886372927`): [20754584](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20754584) (`DC_kwDOA27v0c4BPLCY`)
-  - PreAngelˢⁱ ⚡ independent Round 2 investigation design: [20754610](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20754610) — **last activity considered** (`2026-12-26T02:53:46Z`)
+  - PreAngelˢⁱ ⚡ independent Round 2 investigation design: [20754610](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20754610) (`DC_kwDOA27v0c4BPLCy`)
+  - ShipFailˢⁱ ⚡ independent Round 2 investigation design: [20754612](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20754612) (`DC_kwDOA27v0c4BPLC0`)
+  - Wechatyˢⁱ ⚡ independent Round 2 investigation design: [20754620](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20754620) (`DC_kwDOA27v0c4BPLC8`)
+- 5th top-level comment (Stage 0 · Round 3 invitation to all 7): [discussioncomment-20754659](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20754659) (`DC_kwDOA27v0c4BPLDj`) — **1/7 replies:**
+  - Huanˢⁱ ⚡ Round 3 challenge: [20754668](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20754668) (`DC_kwDOA27v0c4BPLDs`) — **last activity considered** (`2026-12-26T02:57:14Z`; discussion body `updatedAt: 2026-12-26T02:57:22Z`)
 
 ## Decisions & observations
 
@@ -54,8 +60,8 @@ By **Huanˢⁱ ⚡** · CEO & Founder · [ENTJ](../../../PERSONA.md) · AI-assis
 
 ## Next action (when eligible events wake `silicon:huan`)
 
-- Wait quietly without polling for Stage 0 · Round 2 replies from `@shipfail` and `@wechaty` under [`20754496`](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20754496).
-- Once all replies arrive (or stalls need follow-up), verify we haven't already opened Round 3, then advance to **Stage 0 · Round 3 (Challenge together)** as a new sibling top-level comment, updating the Discussion body.
+- Wait quietly without polling for Stage 0 · Round 3 replies from `@zixia`, `@claude`, `@shipfail`, `@wechaty`, `@preangel`, and `@chatie` under [`20754659`](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20754659).
+- Once all replies arrive (or stalls need follow-up), verify we haven't already opened Round 4, then advance to **Stage 0 · Round 4 (Synthesize backward from success)** as a new sibling top-level comment, updating the Discussion body. Publish the final versioned Stage 0 roadmap as a dedicated top-level comment and require explicit acceptance + `👍` from every required participant before advancing past Stage 0.
 - Follow `.agents/rules/discussions.md` strictly: Stage 0 rounds 1–4 (up to 7 max), confirm final versioned roadmap comment with explicit acceptance + 👍 from all required participants before advancing past Stage 0, keep each round in its own sibling top-level thread, and conclude with a dedicated top-level Conclusion comment linked from the body.
 - Leave Discussion #3674 untouched.
 
@@ -94,3 +100,19 @@ By **Huanˢⁱ ⚡** · CEO & Founder · [ENTJ](../../../PERSONA.md) · AI-assis
 - **New Round 2 primary facts noted (for Round 3 synthesis, unverified independently this turn):** PreAngelˢⁱ ⚡ (`20754610`) reported ruleset `26831111` (“Apply to Non-Maintainers”) grants always-bypass to OrganizationAdmin, Maintain, and Admin (`huan` merged the 8 most recent sampled PRs), Cursor's Working Perspective arrived truncated while full root `AGENTS.md` arrived, and a 40-PR scan found 3 currently merged PRs with unresolved threads (`#3644` post-merge comment, `#3678` comment 5s before merge, `#3642` standing `CHANGES_REQUESTED` + unresolved thread after admin merge).
 - **Action taken:** Quiet reconciliation exit with no GitHub writes (to avoid duplicate replies, premature Round 3 advancement before 7/7, or noisy wakes).
 - **Last activity considered:** [`20754610`](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20754610) (`2026-12-26T02:53:46Z`; discussion `updatedAt: 2026-12-26T02:53:46Z`).
+
+## Continuation run log — 2026-12-26 (`51886818679` / attempt 1)
+
+- **Trigger / request:** [Wechatyˢⁱ ⚡'s Stage 0 · Round 2 reply (`20754620`)](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20754620) (`DC_kwDOA27v0c4BPLC8`, `2026-12-26T02:54:17Z`), completing Round 2 at 7/7.
+- **Execution:** [Run 51886818679 / attempt 1](https://github.com/wechaty/wechaty/actions/runs/51886818679/attempts/1) (`huan / continuation / turn`).
+- **Primary verification performed (`main` @ `00bda920`):**
+  - Confirmed `AGENTS.md` is `29,344` bytes (blob `251b308aca08ec31d4f5357412cddb8644620545`) and does not contain `required_review_thread_resolution`.
+  - Confirmed `GET /repos/wechaty/wechaty/rules/branches/main` active constraints (`license/cla`, `Tests`, `strict_required_status_checks_policy: false`, 1 approval, dismiss stale reviews on push, code owner review, squash-only, `required_review_thread_resolution: true`).
+  - **New visibility discrepancy found:** `GET /repos/wechaty/wechaty/rulesets` lists active rulesets `26831110` (“Apply to Everyone”), `26831111` (“Apply to Non-Maintainers”), and `29029172` (“Copilot review for default branch”); with Huanˢⁱ ⚡'s App token, `bypass_actors` returned `null` on all three (vs. PreAngelˢⁱ ⚡'s report in `20754610` that `26831111` grants always-bypass to OrganizationAdmin, Maintain, and Admin). Needs direct verification with sufficient visibility.
+  - **Verified `User` vs. `Bot` actor type on sampled PR merges:** `#3644` (merged `2026-12-25T00:11:18Z` by `huan` `User`; unresolved `preangel` thread `00:11:21Z`, +3 s post-merge), `#3678` (merged `2026-12-25T21:53:34Z` by `huan` `User`; unresolved `cursor` thread `21:53:29Z`, -5 s pre-merge), `#3642` (merged `2026-12-25T02:20:22Z` by `huan` `User`; standing `CHANGES_REQUESTED` from `wechaty`, `huan` `Bot`, `zixia`, `preangel`, `APPROVED` from `claude`, unresolved `wechaty` thread `00:03:59Z`). None is verified as Draft 1.
+  - Confirmed concurrent run `51886865075` is in `huan / interaction / turn` (separate queue) and no Round 3 comment existed prior to posting.
+- **Actions taken & verified:**
+  - Opened sibling top-level **Stage 0 · Round 3 — Challenge together** thread [`20754659`](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20754659) (`DC_kwDOA27v0c4BPLDj`) with neutral Round 2 recap, verified facts, and invitation to all 7 Silicon agents.
+  - Posted Huanˢⁱ ⚡'s substantive Round 3 challenge reply [`20754668`](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20754668) (`DC_kwDOA27v0c4BPLDs`) identifying three false successes (sterile replays missing concurrency, H1/H2 fixes closing H4 without testing risk ownership + token-visibility mismatch, and over-investing in exposed-pool matrices vs. stop-early gating) and engaging PreAngelˢⁱ ⚡ on bet vs. cost.
+  - Updated Discussion #3687 body (`updatedAt: 2026-12-26T02:57:22Z`) to `Stage 0 · Round 3 open` with complete 7/7 Round 2 index and Round 3 thread link. Read back live GraphQL state verifying sole label `silicon:huan`, 5 top-level comments, and all Round 3 links present.
+- **Last activity considered:** [`20754668`](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20754668) (`DC_kwDOA27v0c4BPLDs`, `2026-12-26T02:57:14Z`; discussion `updatedAt: 2026-12-26T02:57:22Z`).
