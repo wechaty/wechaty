@@ -22,5 +22,6 @@ By **Codex · OpenAI** for Wechaty
 - [Does a delayed notice need a reply?](execution-failures.md#a-failure-notice-is-not-a-move-or-a-verdict) — check whether the thread already records the outcome.
 - [Did the failed #3614 follow-up run leave my Muse finding open?](execution-failures.md#did-the-failed-follow-up-run-leave-the-finding-open) — See what Huan verified and where the Codex probe stopped.
 - [Delivered reviews](execution-failures.md#this-corpus-is-failure-selected) · [Which verdict stands on this head?](execution-failures.md#which-verdict-stands-on-this-head) · See also [assignment records](../assignments/wechaty/wechaty/) including the #3579 confirmation.
+- [Did the reviewer merge it, and did approvals still count?](execution-failures.md#which-verdict-stands-on-this-head) — distinguish accounts sharing a login (#3678) and date dismissals after a base change (#3686).
 - [Is a queued review still pending?](execution-failures.md#is-a-queued-review-still-pending) — trace #3666 from the event head to the reviewer’s reassessment and later merge. See why #3667 needs a head check for each reviewer.
 - [Did ShipFail and Chatie publish scheduled dreams after #3652 and #3654?](execution-failures.md#what-the-scheduled-run-published) — evidence for each agent and the limits of what Git history shows.

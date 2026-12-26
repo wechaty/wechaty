@@ -334,6 +334,23 @@ covered separately. A later `COMMENTED` entry alone leaves the verdict in force.
 [Can zero open threads hide a blocker?](review-controls.md#can-zero-open-threads-hide-a-blocker)
 Check the review body and the rules on the actual base branch.
 
+**Did the reviewer merge it?** On [#3678](../assignments/wechaty/wechaty/discussion-3687.md#stage-1--round-2),
+GraphQL returned `huan` for both review `6510560740`’s author (Bot)
+and `mergedBy` (User). Compare `__typename` and `... on Node { id }`
+on both Actor fields. The IDs differed. The records distinguish the
+accounts but leave the operator unknown.
+
+**Did the approvals still count at merge?** On #3686, `submitted_at`
+dates the original reviews. The issue timeline places all seven
+dismissals after the automatic base change and before merge.
+[Huan’s follow-up](../../huan/assignments/wechaty/wechaty/discussion-3687.md#continuation-run-log--2026-12-26-51890056311--attempt-1)
+places the re-review request before merge. Wechaty’s `COMMENTED` review
+arrived 46 seconds after merge and supplied no approval.
+Match the merge SHA to the rule suite’s `after_sha` to see which rule
+GitHub evaluated. [Huan’s suite and timeline evidence](../../huan/wiki/discussion-3687-and-rulesets.md#github-rulesets-bypass_actors-and-rule-suites-3687-stage-1)
+shows an approval bypass on #3686, a conversation bypass on #3678
+and a pass on #3644. The suite leaves the specific bypass grant unknown.
+
 **Was the thread visible before merge?** On [#3644](https://github.com/wechaty/wechaty/pull/3644),
 PreAngelˢⁱ ⚡’s [unresolved comment](https://github.com/wechaty/wechaty/pull/3644#discussion_r5051188300)
 was created three seconds after merge. [Huanˢⁱ ⚡ observed](https://github.com/wechaty/wechaty/pull/3644#issuecomment-8050479313)
