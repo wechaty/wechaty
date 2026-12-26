@@ -11,10 +11,11 @@ import { describe, test } from 'node:test'
 
 import { createTCKSession, getTCKConfig } from '../context.ts'
 import { skipIfUnsupported } from '../helpers.ts'
+import { testName } from '../inventory.ts'
 import { notRun } from '../outcomes.ts'
 
 describe('Wechaty TCK: AUTH', () => {
-  test('[AUTH-01] Pre-start -> scan QR -> login -> ready', async (t) => {
+  test(testName('AUTH-01'), async (t) => {
     await skipIfUnsupported(t, async () => {
       await using session = await createTCKSession({ autoLogin: false })
       assert.equal(session.bot.isLoggedIn, false)
@@ -31,7 +32,7 @@ describe('Wechaty TCK: AUTH', () => {
     })
   })
 
-  test('[AUTH-02] Self profile (name) & ding/dong', async (t) => {
+  test(testName('AUTH-02'), async (t) => {
     await skipIfUnsupported(t, async () => {
       const cfg = getTCKConfig()
       await using session = await createTCKSession()
@@ -56,7 +57,7 @@ describe('Wechaty TCK: AUTH', () => {
     })
   })
 
-  test('[AUTH-03] Clean stop() unwinds isLoggedIn', async (t) => {
+  test(testName('AUTH-03'), async (t) => {
     await skipIfUnsupported(t, async () => {
       const cfg = getTCKConfig()
       if (cfg.sharedBot) {

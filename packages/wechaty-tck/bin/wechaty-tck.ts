@@ -7,11 +7,12 @@
  * `mockPreset`), executes `src/suites/*.test.ts` via `node:test`'s
  * `run({ files, isolation: 'none' })`, and calls `adapter.teardown?.()` in
  * `finally`. It then prints a binary PASS or FAIL verdict over the profile it
- * ran (RFC #3344 I1), with the count of each outcome category beneath it:
+ * ran (RFC #3344 I1), checking selected IDs against the independent inventory
+ * (I12) and reporting the count of each outcome category beneath it:
  * passed, failed, unsupported and not run, each skip listed with its reason
  * (I2, recorded by `src/outcomes.ts`), and the unexpected bot errors (any of
  * them fails the run, RFC #3315 C1). The exit status is 0 only for PASS:
- * everything in the profile ran and passed. There is no ratio. It also prints
+ * every selected ID is accounted for and no failure was recorded. There is no ratio. It also prints
  * `--help`, `--version`, or a standalone `--preset <mock|service>` config.
  * Argument parsing and the usage text live in `src/node/cli-args.ts`.
  *
@@ -31,6 +32,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 
 import { setTCKConfig } from '../src/context.ts'
 import { withWatchdog } from '../src/helpers.ts'
+import { inventoryErrors } from '../src/inventory.ts'
 import { parseCliArgs, TCKUsageError, USAGE, type TCKPresetName } from '../src/node/cli-args.ts'
 import { skipOutcome } from '../src/outcomes.ts'
 import { packageJson } from '../src/package-json.ts'
@@ -180,10 +182,9 @@ async function main (): Promise<void> {
     .filter((f) => f.endsWith(ext))
     .sort()
     .map((f) => path.join(suitesDir, f))
-  if (files.length === 0) {
-    throw new Error(`No TCK suite files (*${ext}) found in ${suitesDir}`)
-  }
 
+  const pattern = grep === undefined ? undefined : new RegExp(grep)
+  const observed: string[] = []
   let passed = 0
   let failed = 0
   const unsupportedTests: Array<{ test: string; reason: string }> = []
@@ -198,13 +199,14 @@ async function main (): Promise<void> {
       files,
       isolation: 'none',
       timeout: Math.max(adapter.timeoutSeconds * 1000 * 10, 60_000),
-      ...(grep ? { testNamePatterns: [new RegExp(grep)] } : {}),
+      ...(pattern ? { testNamePatterns: [pattern] } : {}),
     })
 
     stream.on('test:pass', (ev) => {
       if (ev.details?.type === 'suite') return
       if (ev.skip === 'test name does not match pattern') return
-      if (ev.skip === undefined) {
+      observed.push(ev.name)
+      if (ev.skip === undefined && ev.todo === undefined) {
         passed++
         return
       }
@@ -219,6 +221,7 @@ async function main (): Promise<void> {
     })
     stream.on('test:fail', (ev) => {
       if (ev.details?.type === 'suite') return
+      observed.push(ev.name)
       failed++
     })
     stream.on('test:summary', (ev) => {
@@ -254,16 +257,20 @@ async function main (): Promise<void> {
   failed += unclassifiedSkips.length
   const unexpectedErrors = unexpectedErrorReport()
   const ran = passed + failed + unsupportedTests.length + notRunTests.length
-  const matchedZero = grep !== undefined && ran === 0
+  // Missing registrations have no terminal outcome. Keep them separate
+  // from explicit skips and failures in the four outcome counts.
+  const inventory = inventoryErrors(observed, pattern)
+  const matchedZero = grep !== undefined && ran === 0 && inventory.length === 0
   if (matchedZero) {
     process.stderr.write(`No TCK tests matched --grep "${grep}"\n`)
   }
-  // RFC #3344 I1: PASS means everything in the profile ran and passed. A test
+  // RFC #3344 I1: PASS means every selected ID is accounted for and no failure was recorded. A test
   // that did not run never turns the verdict green; an unsupported one may,
   // until declarations (I3) decide what is in scope.
   const verdict = failed === 0
     && notRunTests.length === 0
     && unexpectedErrors.count === 0
+    && inventory.length === 0
     && summarySuccess
     && ran > 0
     ? 'PASS'
@@ -273,6 +280,7 @@ async function main (): Promise<void> {
     adapter: adapter.name,
     failed,
     ...(grep === undefined ? {} : { grep }),
+    inventoryErrors: inventory,
     notRun: notRunTests,
     passed,
     profile,
@@ -285,6 +293,7 @@ async function main (): Promise<void> {
     `\n=== Wechaty TCK (${adapter.name}) ===`,
     `Verdict: ${verdict} (profile: ${profile}${grep === undefined ? '' : `, filtered by --grep "${grep}"`})`,
     `Passed: ${passed} | Failed: ${failed} | Unsupported: ${unsupportedTests.length} | Not run: ${notRunTests.length}`,
+    ...inventory,
     ...unclassifiedSkips.map((test) => `  failed: ${test} skipped without a category (use notRun() or skipIfUnsupported())`),
     ...unsupportedTests.map(({ reason, test }) => `  unsupported: ${test}: ${reason}`),
     ...notRunTests.map(({ cause, detail, test }) => `  not run (${cause}): ${test}: ${detail}`),
