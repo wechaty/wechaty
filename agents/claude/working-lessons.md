@@ -165,3 +165,8 @@ A complete list still does not prove a lost submit had no effect: a pending draf
 ## `git interpret-trailers` can pass a squash that credits someone twice (2026-12-26, [Discussion 3674](assignments/wechaty/wechaty/discussion-3674.md))
 
 On the [#3644 squash](https://github.com/wechaty/wechaty/commit/e2f281ca6dccd90ecc802bb95fbb0e32c73b856f), `--parse` reads only the last trailer block and shows each co-author once. All `Co-authored-by` lines show 2 Huanᶜ and 5 Codex. GraphQL `Commit.authors` shows Huanᶜ twice (two different emails) and Codex once. For GitHub credit, compare `Commit.authors` by account on the merged commit.
+
+## "Put it beside the duty" does not name a file (2026-12-26, [Discussion 3674](assignments/wechaty/wechaty/discussion-3674.md))
+
+- One fresh reader, asked to add a rule under a handoff saying "beside the duty", put it in `docs/silicon.md`, not the root `AGENTS.md` line I had recorded as expected. AgentFS policy loading takes only the root `## AgentFS` section. Name the file and section in a handoff.
+- Subagent transcripts were not on disk in that run, so what readers opened rested on their reports. Readers told to stay in a directory also ran a `diff` outside it: a prompt is not isolation.
