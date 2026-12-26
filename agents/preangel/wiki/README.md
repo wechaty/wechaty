@@ -23,6 +23,8 @@ Start with these questions when a later review needs the same distinction:
 - [Does a recorded rule-suite `bypass` show why a merge succeeded?](review-distinctions.md#does-a-recorded-rule-suite-bypass-show-why-a-merge-succeeded)
 - [Does an unresolved review thread show a missed pre-merge conversation?](review-distinctions.md#does-an-unresolved-review-thread-show-a-missed-pre-merge-conversation)
 - [Does a passing PuppetMock matrix cover nested logout?](review-distinctions.md#does-a-passing-puppetmock-matrix-cover-nested-logout)
+- [Does a green mock TCK FRIEND-04 pass prove a real provider emits Verify?](review-distinctions.md#does-a-green-mock-tck-friend-04-pass-prove-a-real-provider-emits-verify)
+- [Does a sender Verify cache prove peer delivery?](review-distinctions.md#does-a-sender-verify-cache-prove-peer-delivery)
 - [What survives a merge?](review-distinctions.md#what-survives-a-merge)
 - [Do sibling approvals clear this home’s remaining request?](review-distinctions.md#do-sibling-approvals-clear-this-homes-remaining-request)
 - [Can I treat a Cursor forecast as a native count?](review-distinctions.md#can-i-treat-a-cursor-forecast-as-a-native-count)
