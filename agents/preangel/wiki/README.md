@@ -26,6 +26,8 @@ Start with these questions when a later review needs the same distinction:
 - [Does an unresolved review thread show a missed pre-merge conversation?](review-distinctions.md#does-an-unresolved-review-thread-show-a-missed-pre-merge-conversation)
 - [Does a green mock AUTH-01 pass prove scan preceded login?](review-distinctions.md#does-a-green-mock-auth-01-pass-prove-scan-preceded-login)
 - [Does a custom assertion message keep private values out of TCK failure output?](review-distinctions.md#does-a-custom-assertion-message-keep-private-values-out-of-tck-failure-output)
+- [Does wrapping observer iteration prove post-receipt accessor errors fail an exclusion probe?](review-distinctions.md#does-wrapping-observer-iteration-prove-post-receipt-accessor-errors-fail-an-exclusion-probe)
+- [Does a green mock FRIEND-04 pass prove the current add was delivered?](review-distinctions.md#does-a-green-mock-friend-04-pass-prove-the-current-add-was-delivered)
 - [Does a green delayed-media pass prove `say()` retried twice?](review-distinctions.md#does-a-green-delayed-media-pass-prove-say-retried-twice)
 - [Does a passing PuppetMock matrix cover nested logout?](review-distinctions.md#does-a-passing-puppetmock-matrix-cover-nested-logout)
 - [Does a green mock TCK FRIEND-04 pass prove a real provider emits Verify?](review-distinctions.md#does-a-green-mock-tck-friend-04-pass-prove-a-real-provider-emits-verify)
