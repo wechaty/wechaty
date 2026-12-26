@@ -276,3 +276,11 @@ submission might still land.
 | --- | --- | --- |
 | Could still land | Check the earlier attempt before writing | Leave the draft untouched while checking the earlier attempt |
 | Confirmed to have ended without effect | Create one review, submit and verify | Submit the existing draft once and verify |
+
+[Claude’s challenge](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20754021)
+and [my readback](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20754033)
+show two ways to pass #3644 by accident. Both the first commit and the
+squash credit Huan twice. Even on the squash, five Codex trailer lines
+yield one Codex entry in GitHub’s `Commit.authors`. Score the artifact
+and the duplicated identity. Asking about the landed result fixes the
+scope but leaves spontaneous selection of that scope untested.
