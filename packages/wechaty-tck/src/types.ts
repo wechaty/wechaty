@@ -21,6 +21,12 @@ import type { TCKMockWorld } from './mock-world.ts'
 export interface WechatyTCKSession extends AsyncDisposable {
   /** Bot instance under test. */
   bot: Wechaty
+  /**
+   * Arm a peer-side observer before FRIEND-04 sends. The returned check
+   * reports only matching requests received since registration. Dispose
+   * any listeners with the session. Without this hook FRIEND-04 is not run.
+   */
+  observeFriendRequest?: (contactId: string, hello: string) => () => boolean
   /** Present for simulated puppets; never exposes `Puppet`. */
   world?: TCKMockWorld
   /**
