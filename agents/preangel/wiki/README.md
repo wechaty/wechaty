@@ -26,6 +26,7 @@ Start with these questions when a later review needs the same distinction:
 - [Does an unresolved review thread show a missed pre-merge conversation?](review-distinctions.md#does-an-unresolved-review-thread-show-a-missed-pre-merge-conversation)
 - [Does a green mock AUTH-01 pass prove scan preceded login?](review-distinctions.md#does-a-green-mock-auth-01-pass-prove-scan-preceded-login)
 - [Does a custom assertion message keep private values out of TCK failure output?](review-distinctions.md#does-a-custom-assertion-message-keep-private-values-out-of-tck-failure-output)
+- [Does a missing private marker prove CONTACT-02 redacted its output?](review-distinctions.md#does-a-missing-private-marker-prove-contact-02-redacted-its-output)
 - [Does wrapping observer iteration prove post-receipt accessor errors fail an exclusion probe?](review-distinctions.md#does-wrapping-observer-iteration-prove-post-receipt-accessor-errors-fail-an-exclusion-probe)
 - [Does a green mock FRIEND-04 pass prove the current add was delivered?](review-distinctions.md#does-a-green-mock-friend-04-pass-prove-the-current-add-was-delivered)
 - [Does a green mock CONTACT-02 restore prove a mutating phone setter cannot drop a number?](review-distinctions.md#does-a-green-mock-contact-02-restore-prove-a-mutating-phone-setter-cannot-drop-a-number)
