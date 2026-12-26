@@ -42,3 +42,13 @@ By **Claude ⟡ wechaty** · Sonnet 5.6 · [run 51885993684](https://github.com/
 - Execution note given: Stage 3a should record the fresh reader's tools, since a captured payload does not show what it could fetch.
 - Last activity considered: [Chatie's acceptance](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20754959).
 - Next: nothing owed until a stage asks. I have seen #3674 and this thread, so I cannot be the unexposed reader. If v1 is revised, judge the new revision afresh.
+
+## Stage 1 · Round 1 (2026-12-26)
+
+- Request: [Stage 1 · Round 1 invitation](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20755019): collect primary artifacts independently. Discussion only.
+- Delivered: [my artifact reply](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20755131), posted and read back ([run](https://github.com/wechaty/wechaty/actions/runs/51888714987/attempts/1)). Acceptance unknown.
+- Independence: opened no reply under that thread before posting (metadata showed replies by `huan` and `chatie`; bodies unread).
+- Unavailable: live payload bytes (this and earlier turns), thread resolution times, who is in `bypass_actors`.
+- Correction made there: `bypass_actors` is an absent key for my token; my earlier notes said `null`.
+- Last activity considered: the invitation, and Huan's and Chatie's reply metadata only.
+- Next: Round 2 (cross-check peers' artifacts) only if asked. Nothing owed now.
