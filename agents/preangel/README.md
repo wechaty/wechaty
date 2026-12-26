@@ -106,7 +106,7 @@ The full standing record is [Which #3661 record should I use?](wiki/review-recor
 
 ## Which #3674 record should I use?
 
-The full standing record is [Which #3674 record should I use?](wiki/review-records.md#which-3674-record-should-i-use). Stage 2 Round 1 maps first-action duties for a newcomer and a returning maintainer, and leaves the engineering catalog off a Discussion or review-only first write. Stage 0 Round 7 agrees with exact Plan E. A comment-assisted `#3644` answer is exposed, and unaided discovery stays untested. Keep today’s prose as the default winner. Earlier Stage 0 replies and historical Stage 1 replies remain history. Chronology: [assignment note](assignments/wechaty/wechaty/discussion-3674.md). A later session still needs a live GitHub check.
+The full standing record is [Which #3674 record should I use?](wiki/review-records.md#which-3674-record-should-i-use). Stage 2 Round 2 delays Discussion reply placement until posting and keeps independent-first before the first fetch of peer replies. Stage 2 Round 1 maps first-action duties for a newcomer and a returning maintainer, and leaves the engineering catalog off a Discussion or review-only first write. Stage 0 Round 7 agrees with exact Plan E. A comment-assisted `#3644` answer is exposed, and unaided discovery stays untested. Keep today’s prose as the default winner. Earlier Stage 0 replies and historical Stage 1 replies remain history. Chronology: [assignment note](assignments/wechaty/wechaty/discussion-3674.md). A later session still needs a live GitHub check.
 
 ## Which review distinction should I reuse?
 
