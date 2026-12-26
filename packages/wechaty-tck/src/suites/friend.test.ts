@@ -126,12 +126,16 @@ describe('Wechaty TCK: FRIEND', () => {
       await using session = await createTCKSession()
       const decliner = await setup('findDecliner', () => findDecliner.call(cfg, session.bot))
       const hello = 'tck:decline-me'
-      let verified = false
+      const observe = session.observeFriendRequest
+      if (!observe) {
+        notRun(t, 'adapter option', 'no peer observer for friend requests')
+        return
+      }
+      const received = await setup('observeFriendRequest', async () => observe.call(session, decliner.id, hello))
       let confirmed = false
       const ac = new AbortController()
       session.bot.addEventListener('friendship', ({ detail: f }) => {
         if (f.contact().id !== decliner.id) return
-        if (f.type() === types.Friendship.Verify && f.hello() === hello) verified = true
         if (f.type() === types.Friendship.Confirm) confirmed = true
       }, { signal: ac.signal })
       const observationMs = cfg.negativeObservationMs ?? 200
@@ -144,7 +148,7 @@ describe('Wechaty TCK: FRIEND', () => {
           })(),
         })
         // Silence alone also passes when friendshipAdd drops the request.
-        assert.ok(verified, 'Expected Friendship.Verify for the decliner request')
+        assert.ok(await setup('friend request observation', async () => received()), 'Decliner did not receive the friend request')
         assert.equal(confirmed, false)
       } finally {
         ac.abort()

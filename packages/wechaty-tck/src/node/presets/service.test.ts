@@ -218,7 +218,9 @@ describe('wechaty-tck service preset', () => {
     const cli = path.join(pkgRoot, 'bin', 'wechaty-tck.ts')
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'wechaty-tck-verdict-'))
     const run = async (config: string, grep: string) => {
-      const jsonPath = path.join(tmpDir, `${grep}.json`)
+      // Filters may contain characters forbidden in Windows filenames.
+      const jsonPath = path.join(tmpDir, 'scorecard.json')
+      fs.rmSync(jsonPath, { force: true })
       let output = ''
       await assert.rejects(
         runNode([cli, '--config', '-', '--grep', grep, '--json', jsonPath], pkgRoot, { stdin: config, timeoutMs: 30_000 }),
@@ -291,8 +293,34 @@ describe('wechaty-tck service preset', () => {
         'FRIEND-04',
         "friendshipAdd = async () => console.log('Dropped friendshipAdd')",
         /Dropped friendshipAdd/,
-        /Expected Friendship.Verify for the decliner request/,
+        /Decliner did not receive the friend request/,
       )
+      // A real provider can deliver to the peer without emitting Verify.
+      const peerOnly = [
+        "import { mockPreset } from 'wechaty-tck'",
+        'export default { ...mockPreset, async createSession(options) {',
+        '  const session = await mockPreset.createSession(options)',
+        '  const inbox = []',
+        '  session.bot.puppet.friendshipAdd = async (id, opts) => { inbox.push({ id, hello: opts.hello }) }',
+        '  session.observeFriendRequest = (id, hello) => () => inbox.some(r => r.id === id && r.hello === hello)',
+        '  return session',
+        '} }',
+      ].join('\n')
+      const delivered = await runNode([cli, '--config', '-', '--grep', 'FRIEND-04'], pkgRoot, { stdin: peerOnly })
+      assert.match(delivered, /Passed: 1 \| Failed: 0 \| Unsupported: 0 \| Not run: 0/)
+      const unobserved = await run([
+        "import { mockPreset } from 'wechaty-tck'",
+        'export default { ...mockPreset, async createSession(options) {',
+        '  const session = await mockPreset.createSession(options)',
+        '  delete session.observeFriendRequest',
+        '  return session',
+        '} }',
+      ].join('\n'), 'FRIEND-04')
+      assert.equal(unobserved.verdict.verdict, 'FAIL')
+      assert.equal(unobserved.verdict.failed, 0)
+      assert.deepEqual(unobserved.verdict.notRun.map((entry: { detail: string }) => entry.detail), [
+        'no peer observer for friend requests',
+      ])
       // A transient provider failure must fail the action even when the
       // same operation can be unsupported on other providers.
       await checkBrokenAction(
