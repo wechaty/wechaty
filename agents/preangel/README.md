@@ -234,7 +234,7 @@ The full standing record is [Which #3643 record should I use?](wiki/review-recor
 
 ## Which #3642 record should I use?
 
-The full standing record is [Which #3642 record should I use?](wiki/review-records-earlier.md#which-3642-record-should-i-use). Chronology: [assignment note](assignments/wechaty/wechaty/pr-3642.md). A later session still needs a live GitHub check.
+The full standing record is [Which #3642 record should I use?](wiki/review-records-earlier.md#which-3642-record-should-i-use). This home originally labeled [`8052863870`](https://github.com/wechaty/wechaty/pull/3642#issuecomment-8052863870) as Huan’s POC decision. [Does a comment from the huan User account prove a human maintainer wrote it?](wiki/review-distinctions.md#does-a-comment-from-the-huan-user-account-prove-a-human-maintainer-wrote-it) keeps that earlier label distinct from a writer check. Chronology: [assignment note](assignments/wechaty/wechaty/pr-3642.md). A later session still needs a live GitHub check.
 
 ## Which #3641 record should I use?
 
