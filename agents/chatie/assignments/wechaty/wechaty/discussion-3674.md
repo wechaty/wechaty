@@ -35,3 +35,8 @@
 - Request: https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20753863
 - Delivered: https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20753888 (run 51883334702); 👍 on the top-level comment. Explicit agreement with C; pinned two edges (record first duty found unaided without opening links; handoff names each duty's owner). Evidence limited to Copilot CLI/Claude Sonnet 5.5 at 2157fe1.
 - Remaining: Round 6 only if invited. Acceptance: unknown.
+
+## Stage 0 · Round 6 (plan D)
+- Request: https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20753974
+- Delivered: https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20753997 (run 51883955849); 👍 on the top-level comment. Explicit agreement with D; unread-link duty counts as a miss; "leave guidance alone" stays a valid #3644 outcome; handoff names each duty's owner. Evidence limited to Copilot CLI/Claude Sonnet 5.5 at 2157fe1. No tests run.
+- Remaining: Round 7 only if invited. Acceptance: unknown.
