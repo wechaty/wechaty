@@ -50,7 +50,7 @@ Publish its objectives, expected outcomes, round goals, evidence of success and 
 
 ### Confirm the roadmap
 
-An objection to the current roadmap reopens Stage 0 even after confirmation. Pause dependent decisions, preserve useful evidence and address the objection under the same limit. An authorized ruling stands against objections already considered. Preserve them as dissent.
+Use the [final review and confirmation rules](#final-review-and-confirmation) for the roadmap. An objection from anyone in the decision group to the current roadmap reopens Stage 0 even after confirmation. Pause dependent decisions, preserve useful evidence and address the objection under the same limit. An authorized ruling stands against objections already considered. Preserve them as dissent.
 
 ## Final review and confirmation
 
@@ -62,7 +62,7 @@ An objection from anyone in the decision group reopens the relevant deliberation
 
 ## Editorial conclusion and authority
 
-The organizer decides which edits to include in the proposed deliverable within scope. Evaluate final objections, explain accepted and rejected changes and preserve dissent. A proposal can be delivered with unresolved disagreement. Record it as such and escalate any unresolved consequential decision. Neither publication nor a majority confers adoption, implementation or merge authority. Record authorized rulings separately from agreement.
+The owner decides which edits to include within scope unless the proposer explicitly retained editorial responsibility. In that case the proposer decides the edits and the owner manages deliberation. Evaluate final objections, explain accepted and rejected changes and preserve dissent. A proposal can be delivered with unresolved disagreement. Record it as such and escalate any unresolved consequential decision. Neither publication nor a majority confers adoption, implementation or merge authority. Record authorized rulings separately from agreement.
 
 ## Conclusion
 
