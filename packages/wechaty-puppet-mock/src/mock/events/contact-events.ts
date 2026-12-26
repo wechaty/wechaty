@@ -30,7 +30,15 @@ export interface ContactRoomInviteDetail {
   accept: () => Promise<void>
 }
 
+/** Outbound request delivered to this contact independently of the bot's Verify event. */
+export interface FriendRequestDetail {
+  senderId: string
+  receiverId: string
+  hello: string
+}
+
 export interface ContactEventDetailMap {
+  'friend-request': FriendRequestDetail
   message: MessageMock
   'room-invite': ContactRoomInviteDetail
 }
@@ -45,6 +53,7 @@ export type ContactMessageEventListener = (this: ContactMock, message: MessageMo
 export type ContactRoomInviteEventListener = (this: ContactMock, detail: ContactRoomInviteDetail) => void | Promise<void>
 
 export interface ContactEvents {
+  'friend-request': (this: ContactMock, detail: FriendRequestDetail) => void | Promise<void>
   message: ContactMessageEventListener
   'room-invite': ContactRoomInviteEventListener
 }
@@ -105,6 +114,7 @@ export interface ContactEventEmitterMethods {
   removeListener<E extends keyof ContactEvents> (event: E, listener: ContactEvents[E]): this
 
   emit (event: 'message', message: MessageMock, date?: Date): boolean
+  emit (event: 'friend-request', detail: FriendRequestDetail): boolean
   emit (event: 'room-invite', detail: ContactRoomInviteDetail): boolean
   eventNames (): (keyof ContactEvents | string | symbol)[]
   rawListeners<E extends keyof ContactEvents> (event: E): Function[]

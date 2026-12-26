@@ -105,16 +105,14 @@ export function createSimulatedTCKAdapter (options: SimulatedTCKAdapterOptions):
         ),
         bot: runtime.bot,
         observeFriendRequest: (contactId, hello) => {
-          // PuppetMock records outgoing requests in the simulated world
-          // before dispatching any sender-side event.
-          const requests = runtime.world.mocker.cacheFriendshipPayload
-          const previous = new Set(requests.keys())
-          return () => Array.from(requests.values()).some(request =>
-            !previous.has(request.id)
-            && request.type === types.Friendship.Verify
-            && request.contactId === contactId
-            && request.hello === hello,
-          )
+          const { botUser, decliner } = runtime.world
+          let received = false
+          decliner.addEventListener('friend-request', ({ detail }) => {
+            if (detail.senderId === botUser.id && detail.receiverId === contactId && detail.hello === hello) {
+              received = true
+            }
+          }, { signal: ac.signal })
+          return () => received
         },
         world: runtime.world,
         [Symbol.asyncDispose]: async () => {

@@ -264,6 +264,7 @@ describe('wechaty-tck service preset', () => {
       const checkBrokenAction = async (grep: string, override: string, trigger: RegExp, failure: RegExp) => {
         const { output, verdict } = await run([
           "import { Code, GError } from 'gerror'",
+          "import { types } from 'wechaty'",
           "import { mockPreset } from 'wechaty-tck'",
           'export default {',
           '  ...mockPreset,',
@@ -293,6 +294,18 @@ describe('wechaty-tck service preset', () => {
         'FRIEND-04',
         "friendshipAdd = async () => console.log('Dropped friendshipAdd')",
         /Dropped friendshipAdd/,
+        /Decliner did not receive the friend request/,
+      )
+      await checkBrokenAction(
+        'FRIEND-04',
+        `friendshipAdd = async (id, options) => {
+          const { world } = session
+          session.bot.addEventListener('friendship', ({ detail }) => {
+            if (detail.type() === types.Friendship.Verify) console.log('Local Verify', detail.hello())
+          })
+          world.mocker.receiveFriendship(world.mocker.ContactMock.load(id), options.hello, types.Friendship.Verify)
+        }`,
+        /Local Verify tck:decline-me/,
         /Decliner did not receive the friend request/,
       )
       // A real provider can deliver to the peer without emitting Verify.
