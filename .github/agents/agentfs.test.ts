@@ -2,7 +2,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { prepare, verify } from './agentfs.ts'
@@ -79,7 +79,31 @@ test('prepare, reuse, dirty and unpublished checks, then published verification'
     writeFileSync(source, readFileSync(new URL('AGENTS.md', checkout)))
     publish()
     prepare(env)
-    assert.match(readFileSync(latest(), 'utf8'), /^### Dreaming$/m)
+    const common = readFileSync(latest(), 'utf8')
+    assert.match(common, /^### Dreaming$/m)
+    assert.doesNotMatch(common, /^# Dreaming rules$/m)
+
+    const dream = { ...env, MODE: 'dream' }
+    const file = '.agents/rules/dreaming.md'
+    const target = join(workspace, file)
+    const shipped = readFileSync(new URL(file, checkout), 'utf8').trim()
+    assert.match(execFileSync('git', ['ls-tree', 'HEAD', '--', file], { cwd: checkout, encoding: 'utf8' }), /^100644 blob /)
+    assert.throws(() => prepare(dream), /unapproved/)
+    mkdirSync(join(workspace, '.agents/rules'), { recursive: true })
+    writeFileSync(target, '  ')
+    git(workspace, 'add', file)
+    publish()
+    assert.throws(() => prepare(dream), /unapproved/)
+    writeFileSync(target, shipped)
+    publish()
+    writeFileSync(target, 'Uncommitted dream instructions')
+    prepare(dream)
+    assert.equal(readFileSync(latest(), 'utf8').trim(), common.trim() + '\n\n' + shipped)
+    rmSync(target)
+    symlinkSync('../../AGENTS.md', target)
+    git(workspace, 'add', file)
+    publish()
+    assert.throws(() => prepare(dream), /unapproved/)
 
     const before = readFileSync(envFile, 'utf8')
     for (const invalid of ['# Missing section', '## AgentFS\n\n## Other\nText', next + next, next + '```\n# Open fence']) {
