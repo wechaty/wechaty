@@ -181,3 +181,7 @@ Silicon's offline fixtures stub `codex`, so they cannot show what a permission p
 ## Capture what Claude Code sends instead of asking the model (2026-12-26)
 
 Point `claude -p` at a local Messages API stub (`ANTHROPIC_BASE_URL`, fake `ANTHROPIC_API_KEY`, `env -i`, empty `HOME`), record request bodies only, and script one `tool_use` to see what a tool call attaches. With 2.1.358: root `AGENTS.md` whole at launch; a nested one attached after Read, not after `cat`; none when started outside the repo. It shows client output, not what the service did. Used in [Discussion 3674](assignments/wechaty/wechaty/discussion-3674.md).
+
+## A simulation can pass by copying the fixture (2026-12-26)
+
+My proposed rule-discovery test asked a reader to place a new round in a thread whose earlier rounds already showed the layout. Imitation or shared memory passes it without the rule. Before proposing a behavior test, ask what else would produce the right action. See [Discussion 3674](assignments/wechaty/wechaty/discussion-3674.md).
