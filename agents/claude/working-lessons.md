@@ -159,3 +159,9 @@ Over two rounds of #3674 I argued about keeping the Docker `require('wechaty')` 
 ## Probe the real Codex sandbox instead of trusting a config grep (2026-12-25, [PR 3682](assignments/wechaty/wechaty/pr-3682.md))
 
 Silicon's offline fixtures stub `codex`, so they cannot show what a permission profile allows. `npm i @openai/codex` in a temp directory is enough to check: write a `[permissions.<name>.filesystem]` profile in a temporary `CODEX_HOME`, then run `codex sandbox --permission-profile <name> -- sh -c '…'` over placeholder files. No login or model call was needed. The profile also has to grant read on the `@openai` package directory, or bwrap fails with `execvp …/codex: No such file or directory`. Seen with `codex-cli 0.180.0`: a read grant on one file under `.agents/` worked, and its siblings were not visible. When a PR moves files out of a granted directory, check which files lose the grant.
+
+## `skipLibCheck` can make a type contract check pass on `any` (2026-12-26, PR #3548)
+
+- With `--skipLibCheck`, a `.d.ts` that re-exports from a missing module reports nothing and the type becomes `any`, so assigning it to an expected type still compiles. Seen with TypeScript 7.0.2 on a synthetic package, not on a real Wechaty tarball ([note](https://github.com/wechaty/wechaty/pull/3548#discussion_r5057785782)). I had called the export "covered" on the first head.
+- A guard that failed on the broken case: `// @ts-expect-error` above `const notAny: number = value`.
+- A probe with a hand-made `node_modules` package: an `npm install` afterwards removed the stub, and the run failed for the wrong reason. Install the compiler first.
