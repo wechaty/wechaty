@@ -51,6 +51,8 @@ export interface WechatyTCKSession extends AsyncDisposable {
    * any listeners with the session. Without this hook FRIEND-04 is not run.
    */
   observeFriendRequest?: (contactId: string, hello: string) => () => boolean
+  /** Observe invitations at the accepter before ROOM-INV-01 sends, with the same contract as the decliner. */
+  accepterInvitations?: WechatyTCKSession['declinerInvitations']
   /**
    * Observe room invitations at the decliner, independently of the sender.
    * Subscribe before returning and release the listener on abort or iterator

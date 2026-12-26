@@ -375,9 +375,8 @@ describe('wechaty-tck service preset', () => {
             : payload
         }
         p.tap = async (_, __, value) => value === undefined ? false : undefined
-        p.roomAdd = async (roomId, who) => {
-          p.emit('room-join', { roomId, inviterId: world.initiator.id, inviteeIdList: [who], timestamp: Date.now() })
-        }
+        // Both joins succeed and emit events, but membership cannot be verified.
+        bot.Room.prototype.has = async () => false
       `, {
         'CONTACT-01': /contact list must include responder/,
         'FRIEND-03': /accepted requester must be a friend/,
@@ -581,15 +580,20 @@ describe('wechaty-tck service preset', () => {
       })
       assert.match(voidForward, /Passed: 1 \| Failed: 0/)
 
+      await checkControls(`
+        const add = p.roomAdd.bind(p)
+        p.roomAdd = (room, who, invite) => add(room, who, who === world.accepter.id ? false : invite)
+      `, { 'ROOM-INV-01': /Accepter room invitation receipt timed out/ })
+
       const blind = await run([
         "import { mockPreset } from 'wechaty-tck'",
         'export default { ...mockPreset, async createSession(options) {',
         '  const session = await mockPreset.createSession(options)',
-        '  return { ...session, declinerInvitations: undefined, observeFriendRequest: undefined,',
+        '  return { ...session, accepterInvitations: undefined, declinerInvitations: undefined, observeFriendRequest: undefined,',
         '    responderMessages: undefined, accepterMessages: undefined, responderRoomMessages: undefined }',
         '} }',
-      ].join('\n'), 'AUTH-03|FRIEND-04|ROOM-INV-02|MSG-MEDIA-0|MSG-CARD-0|MSG-ACT-0|ROOM-MSG-01')
-      assert.deepEqual(blind.verdict.notRun.map((entry: { cause: string }) => entry.cause), Array(9).fill('no peer observer'))
+      ].join('\n'), 'AUTH-03|FRIEND-04|ROOM-INV-0[12]|MSG-MEDIA-0|MSG-CARD-0|MSG-ACT-0|ROOM-MSG-01')
+      assert.deepEqual(blind.verdict.notRun.map((entry: { cause: string }) => entry.cause), Array(10).fill('no peer observer'))
       assert.equal(blind.verdict.passed, 1)
       assert.equal(blind.verdict.verdict, 'FAIL')
       assert.equal(blind.verdict.failed, 0)

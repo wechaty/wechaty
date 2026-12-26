@@ -11,7 +11,7 @@ import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
 
 import { createTCKSession, getTCKConfig } from '../context.ts'
-import { setup, skipIfUnsupported, waitForReceipt } from '../helpers.ts'
+import { observationWindow, setup, skipIfUnsupported, waitForReceipt } from '../helpers.ts'
 import { testName } from '../inventory.ts'
 import { listenForSquadPing } from '../mock-world.ts'
 import { notRun } from '../outcomes.ts'
@@ -73,10 +73,16 @@ describe('Wechaty TCK: ROOM', () => {
       }
       await using handle = await createTCKSession()
       const { session } = handle
+      const observe = await setup('accepterInvitations', async () => session.accepterInvitations)
+      if (!observe) {
+        notRun(t, 'no peer observer', 'accepterInvitations not configured')
+        return
+      }
+      const topic = `TCK Accept ${crypto.randomUUID()}`
       const responder = await setup('findResponder', () => cfg.findResponder(session.bot))
       const accepter = await setup('findAccepter', () => findAccepter.call(cfg, session.bot))
       const initiator = await setup('findInitiator', () => findInitiator.call(cfg, session.bot))
-      const room = await setup('Room.create', () => session.bot.Room.create([responder, initiator], 'TCK Invite Accept'), 'room')
+      const room = await setup('Room.create', () => session.bot.Room.create([responder, initiator], topic), 'room')
       const ac = new AbortController()
       const joinFuture = new Promise<void>((resolve) => {
         session.bot.addEventListener('room-join', ({ detail: { room: joinedRoom, inviteeList } }) => {
@@ -87,11 +93,18 @@ describe('Wechaty TCK: ROOM', () => {
       })
       try {
         await session.act({
-          prompt: 'Anna (accepter): accept the room invitation to "TCK Invite Accept".',
-          wait: (async () => {
-            await inviteToRoom.call(cfg, room, accepter)
-            return joinFuture
-          })(),
+          prompt: `Anna (accepter): accept the room invitation to "${topic}".`,
+          wait: Promise.all([
+            waitForReceipt(
+              await setup('accepterInvitations', async () => observe.call(session, ac.signal)),
+              ({ invitation }) => invitation.receiverId === accepter.id
+                && invitation.inviterId === session.bot.currentUser.id && invitation.topic === topic,
+              cfg.timeoutSeconds,
+              'Accepter room invitation receipt',
+            ),
+            joinFuture,
+            Promise.resolve().then(() => inviteToRoom.call(cfg, room, accepter)),
+          ]),
         })
         assert.equal(await setup('room.has', () => room.has(accepter), 'room'), true, 'accepter must belong to the invited room')
       } finally {
@@ -103,6 +116,7 @@ describe('Wechaty TCK: ROOM', () => {
   test(testName('ROOM-INV-02'), async (t) => {
     await skipIfUnsupported(t, async () => {
       const cfg = getTCKConfig()
+      const observationMs = await observationWindow(cfg)
       const { findDecliner, inviteToRoom } = cfg
       if (!inviteToRoom) {
         notRun(t, 'adapter option', 'inviteToRoom not configured')
@@ -155,7 +169,6 @@ describe('Wechaty TCK: ROOM', () => {
           ]),
         })
         // Only silence after delivery is evidence of an ignored invitation.
-        const observationMs = cfg.negativeObservationMs ?? 2_000
         t.diagnostic(`Watching for a decliner join for ${observationMs} ms after receipt`)
         await new Promise<void>((resolve) => setTimeout(resolve, observationMs))
         assert.equal(declinerJoined, false)

@@ -54,6 +54,20 @@ export async function withWatchdog<T> (
   }
 }
 
+/**
+ * Reject timer values that runtimes silently coerce to near-zero delays.
+ * Validate before the operation whose absence window depends on this value.
+ */
+export function observationWindow (cfg: Pick<WechatyTCKAdapter, 'negativeObservationMs'>): Promise<number> {
+  return setup('negativeObservationMs', async () => {
+    const ms = cfg.negativeObservationMs ?? 2_000
+    if (!Number.isInteger(ms) || ms < 1 || ms > 2_147_483_647) {
+      throw new RangeError('expected a positive integer within the signed 32-bit timer range')
+    }
+    return ms
+  })
+}
+
 /** Keep even lazy receipt accessors inside setup. The caller aborts the stream on timeout. */
 export async function waitForReceipt<T> (
   receipts: AsyncIterable<T>,

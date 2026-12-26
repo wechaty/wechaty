@@ -88,6 +88,7 @@ export function createSimulatedTCKAdapter (options: SimulatedTCKAdapterOptions):
           }, { signal: ac.signal })
           return () => received
         },
+        accepterInvitations: signal => runtime.world.accepter.events('room-invite', { signal }),
         declinerInvitations: signal => runtime.world.decliner.events('room-invite', { signal }),
         accepterMessages: signal => runtime.world.accepter.events('message', { signal }),
         responderRoomMessages: (roomId, signal) => {

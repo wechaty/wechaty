@@ -13,7 +13,7 @@ import { describe, test } from 'node:test'
 import { type Contact, types } from 'wechaty'
 
 import { createTCKSession, getTCKConfig } from '../context.ts'
-import { setup, skipIfUnsupported, waitForFriendshipConfirm, withWatchdog } from '../helpers.ts'
+import { observationWindow, setup, skipIfUnsupported, waitForFriendshipConfirm, withWatchdog } from '../helpers.ts'
 import { testName } from '../inventory.ts'
 import { notRun } from '../outcomes.ts'
 
@@ -136,6 +136,7 @@ describe('Wechaty TCK: FRIEND', () => {
   test(testName('FRIEND-04'), async (t) => {
     await skipIfUnsupported(t, async () => {
       const cfg = getTCKConfig()
+      const observationMs = await observationWindow(cfg)
       const findDecliner = cfg.findDecliner
       if (!findDecliner) {
         notRun(t, 'missing peer', 'findDecliner not configured')
@@ -157,7 +158,6 @@ describe('Wechaty TCK: FRIEND', () => {
         if (f.contact().id !== decliner.id) return
         if (f.type() === types.Friendship.Confirm) confirmed = true
       }, { signal: ac.signal })
-      const observationMs = cfg.negativeObservationMs ?? 2_000
       try {
         await session.act({
           prompt: 'Dave (decliner): ignore/decline the incoming friend request.',
