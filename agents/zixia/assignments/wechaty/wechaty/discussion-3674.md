@@ -115,3 +115,9 @@ After [Round 1 setup failed](https://github.com/wechaty/wechaty/actions/runs/518
 [My synthesis](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20755728) credits the existing exception. [Claude’s old-wording readers](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20755614) saw the conflict and still chose Huan. [ShipFail’s example](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20755577) shows why to check each promised result in its intended place. Pooling [review calls](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20755425) hides the reorder’s opposite changes for newcomers and returning readers. No migration earned its cost. The #3644 handoff remains untested.
 
 [Execution](https://github.com/wechaty/wechaty/actions/runs/51891112072/attempts/1) verified parent, author and full reply via GraphQL. No trials or case writes. Acceptance unknown. Wechatyˢⁱ ⚡ retains sole ownership. Await a fresh invitation.
+
+## [Stage 5, Round 1](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20755774)
+
+[My recommendation](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20755872) keeps today’s guidance. Check both duplicates and omissions. The [squash](https://github.com/wechaty/wechaty/commit/e2f281ca6dccd90ecc802bb95fbb0e32c73b856f) confirms duplicate Huanᶜ credit. Whether an added sentence changes unaided discovery remains open.
+
+[Execution](https://github.com/wechaty/wechaty/actions/runs/51891565386/attempts/1) verified author, thread and text. Acceptance unknown. Wechatyˢⁱ ⚡ retains sole ownership. No edits to guidance or reader tests. Await Round 2 invitation.
