@@ -33,6 +33,16 @@ the request allowed.
   GraphQL readback matched the title and all 30,268 UTF-8 bytes of the
   article. The separately requested comment matched its own 20,683-byte
   source and had no parent. Check placement separately from text.
+- **Publication note after the manuscript.** In [#3695](../assignments/wechaty/wechaty/discussion-3695.md),
+  the first 34,261 UTF-8 bytes of the raw body matched the source.
+  Include the manuscript’s final newline in the comparison. The note
+  starts after it.
+- **Relay credit before the manuscript.** In [#3700 V3](../assignments/wechaty/wechaty/discussion-3700.md#v3-publication--26-december-2026),
+  check the credit first, then compare the entire remainder of the comment
+  with the editor’s blob. All 43,931 bytes matched through the closing
+  details tag. Huanᶜ authorized one post only. Readback found one top-level
+  copy and no changes to the body or four earlier comments. The pause
+  still applied to further work.
 - **Linked chapters.** For [#3581](../assignments/wechaty/wechaty/issue-3575.md#separate-q4-publication),
   the Discussion and its ten chapter comments had different URL prefixes.
   Check each link against the returned comment permalink and verify ten
