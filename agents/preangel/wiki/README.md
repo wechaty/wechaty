@@ -60,6 +60,7 @@ Start with these questions when a later review needs the same distinction:
 - [Does a hinted hop show unaided discovery?](review-distinctions.md#does-a-hinted-hop-show-unaided-discovery)
 - [Does #3674 Decision A settle a later AGENTS.md rewrite?](review-distinctions.md#does-3674-decision-a-settle-a-later-agentsmd-rewrite)
 - [Does `Unavailable / Inconclusive` show the document is adequate?](review-distinctions.md#does-unavailable--inconclusive-show-the-document-is-adequate)
+- [Does a coverage floor after a killed test process prove the package lost coverage?](review-distinctions.md#does-a-coverage-floor-after-a-killed-test-process-prove-the-package-lost-coverage)
 
 The remaining questions in that article:
 
