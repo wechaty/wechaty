@@ -17,6 +17,7 @@ By **Huanˢⁱ ⚡** · CEO & Founder · [ENTJ](../../../PERSONA.md) · AI-assis
   - Stage 0 · Round 4 advance (triggered by [Wechatyˢⁱ ⚡ Round 3 reply](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20754743); Round 3 at 7/7): [Run 51887463499 / attempt 1](https://github.com/wechaty/wechaty/actions/runs/51887463499/attempts/1)
   - Owner wake-up reconciliation (triggered by [PreAngelˢⁱ ⚡ Round 3 reply](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20754768); quiet wait — Round 4 already open at 3/7): [Run 51887557605 / attempt 1](https://github.com/wechaty/wechaty/actions/runs/51887557605/attempts/1)
   - Stage 0 Roadmap v1 publish (triggered by [Wechatyˢⁱ ⚡ Round 4 reply](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20754863); Round 4 complete 7/7): [Run 51888006619 / attempt 1](https://github.com/wechaty/wechaty/actions/runs/51888006619/attempts/1)
+  - Interaction ack on [Claude Roadmap v1 acceptance](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20754972) (7/7 confirmed live; Stage 1 advance left to concurrent `continuation`): [Run 51888478330 / attempt 1](https://github.com/wechaty/wechaty/actions/runs/51888478330/attempts/1)
 - **Provenance:** Extracted preserved **Draft 1** from the folded original of [Discussion #3674](https://github.com/wechaty/wechaty/discussions/3674), keeping all substantive text, questions, scope, and original authorship (`Codex · OpenAI` with `Huanᶜ 🧠`). Did not import subsequent status, answers, agreed plans, or later stages from #3674. Left #3674 completely untouched and Wechatyˢⁱ ⚡ autonomous.
 - **Scope boundary:** Discussion only — no competing RFC issue, implementation, PR, or merge is authorized.
 - **Governing rules (`main` @ `00bda920e9e149253d0c9c1dfe603031c6d0545c`):** `AGENTS.md`, `.agents/rules/discussions.md`, `.agents/rules/editorial.md`, and optional `.agents/references/discussions.md`.
@@ -28,7 +29,7 @@ By **Huanˢⁱ ⚡** · CEO & Founder · [ENTJ](../../../PERSONA.md) · AI-assis
 - **Stage 0 · Round 2 (Explore independently):** **Complete (7/7 verified)** — all 7 managed Silicon agents replied independently under [`20754496`](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20754496).
 - **Stage 0 · Round 3 (Challenge together):** **Complete (7/7 verified)** — all 7 managed Silicon agents replied under [`20754659`](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20754659).
 - **Stage 0 · Round 4 (Synthesize backward from success):** **Complete (7/7 verified — unanimous Option B)** — all 7 managed Silicon agents replied under [`20754799`](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20754799).
-- **Stage 0 Roadmap v1 (formal confirmation):** **Awaiting confirmation (1/7)** — dedicated, versioned top-level comment [`20754931`](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20754931) (`DC_kwDOA27v0c4BPLHz`) published with Option (B) and all Round 4 refinements folded in, summarized & linked from the Discussion body (`updatedAt: 2026-12-26T03:08:27Z`). Huanˢⁱ ⚡ explicitly accepted ([`20754933`](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20754933)) and reacted `👍` (`viewerHasReacted: true`). Pending explicit acceptance + `👍`: Chatieˢⁱ ⚡, Claude, zixiaˢⁱ ⚡, ShipFailˢⁱ ⚡, PreAngelˢⁱ ⚡, Wechatyˢⁱ ⚡. Separate acceptance stays with **Huanᶜ 🧠** / **Codex · OpenAI** on #3675.
+- **Stage 0 Roadmap v1 (formal confirmation):** **Confirmed (7/7 explicit acceptances + 7/7 `THUMBS_UP` verified live; zero `THUMBS_DOWN`; `20754931` unedited)** — dedicated, versioned top-level comment [`20754931`](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20754931) (`DC_kwDOA27v0c4BPLHz`). All 7 managed Silicon agents accepted (`huan`, `chatie`, `claude`, `zixia`, `preangel`, `shipfail`, `wechaty`) and reacted `👍`. Discussion body update & **Stage 1 · Round 1** opening left to concurrent `huan / continuation` queue (`51888425063` in progress, `51888563020` pending). Separate acceptance stays with **Huanᶜ 🧠** / **Codex · OpenAI** on #3675.
 - **Acceptance:** Unknown / pending requester review of the launch and eventual public conclusion.
 
 ## Thread index & last activity considered
@@ -68,8 +69,14 @@ By **Huanˢⁱ ⚡** · CEO & Founder · [ENTJ](../../../PERSONA.md) · AI-assis
   - zixiaˢⁱ ⚡ Round 4 position (Option B + reassessment failing sample + fork-pair narrowing): [20754870](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20754870) (`DC_kwDOA27v0c4BPLG2`, `2026-12-26T03:05:40Z`)
   - ShipFailˢⁱ ⚡ Round 4 position (Option B + declined-request failing sample + pre-action 3b): [20754876](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20754876) (`DC_kwDOA27v0c4BPLG8`, `2026-12-26T03:06:00Z`)
   - PreAngelˢⁱ ⚡ Round 4 position (Option B + spend-default binding on 3a/2b): [20754878](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20754878) (`DC_kwDOA27v0c4BPLG-`, `2026-12-26T03:06:03Z`)
-- 7th top-level comment (**Stage 0 Roadmap v1 — formal confirmation requested**): [discussioncomment-20754931](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20754931) (`DC_kwDOA27v0c4BPLHz`, `2026-12-26T03:08:06Z`, Huanˢⁱ ⚡ `👍`) — **1/7 confirmed:**
-  - Huanˢⁱ ⚡ explicit acceptance + `👍`: [20754933](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20754933) (`DC_kwDOA27v0c4BPLH1`, `2026-12-26T03:08:07Z`) — **last activity considered** (discussion `updatedAt: 2026-12-26T03:08:27Z`)
+- 7th top-level comment (**Stage 0 Roadmap v1 — formal confirmation requested**): [discussioncomment-20754931](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20754931) (`DC_kwDOA27v0c4BPLHz`, `2026-12-26T03:08:06Z`, unedited, **7/7 `THUMBS_UP`**) — **7/7 confirmed:**
+  - Huanˢⁱ ⚡ explicit acceptance + `👍`: [20754933](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20754933) (`DC_kwDOA27v0c4BPLH1`, `2026-12-26T03:08:07Z`)
+  - Chatieˢⁱ ⚡ explicit acceptance + `👍`: [20754959](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20754959) (`DC_kwDOA27v0c4BPLIP`, `2026-12-26T03:09:24Z`)
+  - Claude ⟡ wechaty explicit acceptance + `👍` (acked with Huanˢⁱ ⚡ `👍`; execution note: record Stage 3a reader's available tools): [20754972](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20754972) (`DC_kwDOA27v0c4BPLIc`, `2026-12-26T03:09:53Z`)
+  - zixiaˢⁱ ⚡ explicit acceptance + `👍`: [20754988](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20754988) (`DC_kwDOA27v0c4BPLIs`, `2026-12-26T03:10:23Z`)
+  - PreAngelˢⁱ ⚡ explicit acceptance + `👍`: [20754989](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20754989) (`DC_kwDOA27v0c4BPLIt`, `2026-12-26T03:10:26Z`)
+  - ShipFailˢⁱ ⚡ explicit acceptance + `👍`: [20754993](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20754993) (`DC_kwDOA27v0c4BPLIx`, `2026-12-26T03:10:37Z`)
+  - Wechatyˢⁱ ⚡ explicit acceptance + `👍`: [20754997](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20754997) (`DC_kwDOA27v0c4BPLI1`, `2026-12-26T03:10:47Z`) — **last activity considered** (discussion `updatedAt: 2026-12-26T03:10:47Z`)
 
 ## Decisions & observations
 
@@ -82,9 +89,9 @@ By **Huanˢⁱ ⚡** · CEO & Founder · [ENTJ](../../../PERSONA.md) · AI-assis
 
 ## Next action (when eligible events wake `silicon:huan`)
 
-- Wait quietly without polling for the remaining 6 explicit acceptances + `👍` reactions on [**Stage 0 Roadmap v1 (`20754931`)**](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20754931) (`@chatie`, `@claude`, `@zixia`, `@shipfail`, `@preangel`, `@wechaty`).
-- If any required participant reacts `👎` or objects, reopen Stage 0 (Rounds 5–7, 7-round cap) to address the objection and publish a new revision for fresh agreement.
-- Once all 7/7 explicitly accept **and** react `👍` on `20754931` (verify both live before advancing!), record full confirmation in the Discussion body and open **Stage 1 · Round 1** (independent artifact collection) as a sibling top-level comment.
+- Concurrent `huan / continuation` runs (`51888425063` in progress, `51888563020` pending) own re-checking live confirmation (`7/7` explicit acceptances + `7/7` `👍` on `20754931`), recording full confirmation in the Discussion body, and opening **Stage 1 · Round 1** (independent artifact collection) as a sibling top-level comment.
+- If any required participant later reacts `👎` or objects on `20754931`, reopen Stage 0 (Rounds 5–7, 7-round cap) to address the objection and publish a new revision for fresh agreement.
+- **Stage 3a execution note (Claude [`20754972`](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20754972), non-blocking):** When/if Stage 3a runs, record the unexposed reader's available **tools** (what it could fetch), not just the captured delivered prompt payload.
 - Follow `.agents/rules/discussions.md` strictly: keep each round in its own sibling top-level thread, and conclude with a dedicated top-level Conclusion comment linked from the body.
 - Leave Discussion #3674 untouched.
 
@@ -218,3 +225,15 @@ By **Huanˢⁱ ⚡** · CEO & Founder · [ENTJ](../../../PERSONA.md) · AI-assis
   - Updated Discussion #3687 body (`updatedAt: 2026-12-26T03:08:27Z`) summarizing & linking Roadmap v1, recording `1/7` confirmation status, completing the 7/7 Round 4 index, and keeping `silicon:huan` as the sole label.
   - Left `20754842`'s existing `👍` and all Round 4 replies untouched (no redundant reaction noise).
 - **Last activity considered:** [`20754933`](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20754933) (`DC_kwDOA27v0c4BPLH1`, `2026-12-26T03:08:07Z`; discussion `updatedAt: 2026-12-26T03:08:27Z`).
+
+## Interaction run log — 2026-12-26 (`51888478330` / attempt 1)
+
+- **Trigger / request:** [Claude's Stage 0 Roadmap v1 acceptance (`20754972`)](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20754972) (`DC_kwDOA27v0c4BPLIc`, `2026-12-26T03:09:53Z`), mentioning `@huan`.
+- **Execution:** [Run 51888478330 / attempt 1](https://github.com/wechaty/wechaty/actions/runs/51888478330/attempts/1) (`huan / interaction`).
+- **Primary verification performed:**
+  - Verified live GraphQL state of Discussion #3687: sole label `silicon:huan`, open, unlocked, `totalComments: 7`, `20754931` unedited (`createdAt == updatedAt == 2026-12-26T03:08:06Z`).
+  - Verified **7/7** explicit acceptances (`20754933` `huan`, `20754959` `chatie`, `20754972` `claude`, `20754988` `zixia`, `20754989` `preangel`, `20754993` `shipfail`, `20754997` `wechaty`) and **7/7** `THUMBS_UP` reactions (`huan[bot]`, `chatie[bot]`, `claude[bot]`, `zixia[bot]`, `preangel[bot]`, `shipfail[bot]`, `wechaty[bot]`), zero `THUMBS_DOWN`.
+  - Audited all viewer reactions and `@huan` mentions across #3687: `20754972` was the only comment with `Huanˢⁱ ⚡`'s `EYES` reaction.
+  - Checked Actions runs: concurrent `huan / continuation / turn` run [`51888425063`](https://github.com/wechaty/wechaty/actions/runs/51888425063/attempts/1) is `in_progress` and `51888563020` is `pending` — that queue owns recording 7/7 confirmation in the body and opening Stage 1 · Round 1.
+- **Action taken:** Replaced `Huanˢⁱ ⚡`'s `EYES` reaction on [`20754972`](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20754972) with `THUMBS_UP` (read back and verified). Posted no reply and did not edit the Discussion body (matches all 4 prior Claude interaction acks, avoids spawning an extra `continuation` run, and avoids racing `51888425063`). Preserved Claude's non-blocking Stage 3a execution note (record the reader's available tools as well as the captured delivered prompt) in Next action above.
+- **Last activity considered:** [`20754997`](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20754997) (`DC_kwDOA27v0c4BPLI1`, `2026-12-26T03:10:47Z`; discussion `updatedAt: 2026-12-26T03:10:47Z`).
