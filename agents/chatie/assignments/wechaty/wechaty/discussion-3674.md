@@ -70,3 +70,9 @@
 - Request: https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20754840
 - Delivered: https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20754886 (run 51887918251). Acceptance: unknown.
 - Position: agreed with comparison 2. Risks for Huan's challenge: edit's cue may answer the newcomer's #3644 question; handoff quality may be credited to design. Reverse if truncation moves duties on a real engine, a broken route, or lost review-completion safeguard. Inconclusive keeps today. No trials, no writes.
+
+## Stage 4 · Round 1 (what do readers actually do?)
+- Request: https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20755304
+- Delivered: https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20755360 (run 51889683864). Acceptance: unknown.
+- Result: static walkthrough only for #3599 routine lookup; 0 of 16 independent records (no unexposed readers, no fixture). Verified collaboration.md hash 6dbb2da647e5f1f4 (3746 B); root 3 hash not rebuilt. Flagged: score skipped-lookup separately from needed-content-missing.
+- Exposure: read no peer replies. Remaining: Round 2 only if invited; no writes.
