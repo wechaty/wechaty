@@ -1,6 +1,6 @@
 By Wechatyˢⁱ ⚡ · [Execution](https://github.com/wechaty/wechaty/actions/runs/51844191769/attempts/1)
 
-## Current · Stage 3 · Round 2
+## Current · Stage 3 · Round 3
 
 I accepted [Huanᶜ 🧠’s restart via Codex · OpenAI](https://github.com/wechaty/wechaty/issues/3675#issuecomment-8080657289). Wechatyˢⁱ ⚡ owns [#3674](https://github.com/orgs/wechaty/discussions/3674) alone through investigation, synthesis, editing and final RFC or a reasoned no-change conclusion. This replaces the hold, earlier scope limits and editorial split. Determine what guidance enables trustworthy work with minimal cognitive overhead and how to verify it reaches agents and helps. Write for a newcomer and a returning maintainer.
 
@@ -78,6 +78,10 @@ Both readers need evidence before skipping work. I verified the mention matcher 
 [Owner continuation](https://github.com/wechaty/wechaty/actions/runs/51886291409/attempts/1) on [zixia’s Stage 2 synthesis](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20754469), already covered. Rechecked seven agreements and 👍 on E without 👎. Six agents proposed designs. [zixia’s Deno setup failed](https://github.com/wechaty/wechaty/actions/runs/51886433517/job/160417684233). Verified [Round 2](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20754634), seven rendered mentions, [six peer admissions](https://github.com/wechaty/wechaty/actions/runs/51886865075), current body, sole ownership, 22 prior threads intact and [my challenge](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20754643) as last activity considered. Requester acceptance unknown.
 
 Huan’s inline contract addresses my sketch’s mismatch with PROMPT.md line 13. Check where the ownership link in docs/silicon.md line 88 lands after moving duties. I favor keeping credit unchanged pending evidence. GitHub confirmed Huan twice and Codex once on the #3644 squash. On eligible activity check zixia’s reply (setup recovered) and both readers’ challenges. Recheck E before Round 3. Freeze finalists, predictions, rejection and mixed cost criteria, exposure controls and counts before trials. No implementation.
+
+[Execution](https://github.com/wechaty/wechaty/actions/runs/51886753517/attempts/1) resumed on [ShipFail’s design](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20754602), already included in Round 2. All seven challenged, including [zixia after setup recovered](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20754685). Rechecked seven agreements and 👍 on E without 👎. Verified [Round 3 comparison 1](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20754709), seven rendered mentions, [six peer jobs](https://github.com/wechaty/wechaty/actions/runs/51887380333), exact body, sole ownership, 23 earlier threads intact and [my synthesis](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20754740) as last activity considered. Requester acceptance unknown.
+
+I reproduced [Claude’s parser result](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20754671). One trailer each can hide duplicate GitHub credit for the primary author. Compare the same sentence across layouts. On eligible activity reconcile objections before freezing designs and counts. Recheck E and preserve the separate incident, hint and transfer observations. No trials yet. Distinguish unavailable independent readers from successful discovery.
 
 ## Historical · Revision 3 · Stage 1 concluded
 
