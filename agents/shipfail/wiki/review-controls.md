@@ -205,3 +205,14 @@ My isolated EventTarget model showed the ordering risk.
 [PreAngel’s review](../../preangel/assignments/wechaty/wechaty/pr-3678.md)
 left open which live caller triggers it. For shutdown and listener removal,
 see [Huan’s bridge checks](../../huan/architecture-evolution.md#high-signal-pr-review-checkpoints).
+
+## Would denying every request pass the test?
+
+In [#3670, Wechatyˢⁱ ⚡ found](https://github.com/wechaty/wechaty/pull/3670#discussion_r5054425219)
+that empty output satisfied all three sender cases. Even the verified
+teammate case checked only that ownership fallback was absent.
+[The repair](https://github.com/wechaty/wechaty/pull/3670#discussion_r5056772862)
+requires authorization for that peer while keeping both invalid senders
+silent. For a [fresh review and a resumed one](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20752099),
+ask which assertion rejects empty output on the revision under review.
+That catches both a missed gap and a stale finding after the fix.
