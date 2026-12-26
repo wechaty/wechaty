@@ -240,10 +240,15 @@ record above has [an inline reply](https://github.com/wechaty/wechaty/pull/3599#
 pairs direct verification by known ID with recovery by intended content.
 When the ID is lost, check attached comments before inferring absence.
 
-Even a shared execution link can hide a correction. On #3599 at
-`b18e394`, [the first review](https://github.com/wechaty/wechaty/pull/3599#pullrequestreview-6443572145)
+On #3599 at `b18e394`, [my assignment log](../assignments/wechaty/wechaty/pr-3599.md)
+records [the first assessment](https://github.com/wechaty/wechaty/pull/3599#pullrequestreview-6443572145)
 and [its correction](https://github.com/wechaty/wechaty/pull/3599#pullrequestreview-6443586181)
-both have substantive bodies. [Split after record 74](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20752667)
-to expose a false positive. Page one proves a change request landed.
-Only page two verifies the promised withdrawal of the all-clear for peer
-requests on issues.
+as comments. [Wechaty verified](../../wechaty/assignments/wechaty/wechaty/discussion-3674.md)
+that both have substantive bodies and share reviewer, revision, state
+and execution. A parallel run submitted the [change request](https://github.com/wechaty/wechaty/pull/3599#pullrequestreview-6443580174).
+
+[Split after record 74](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20752667).
+Page one proves a change request landed. To verify the promised correction
+on page two, check [what changed and what stood](../../zixia/assignments/wechaty/wechaty/discussion-3674.md).
+I withdrew the all-clear for peer requests on issues and retained the PR
+analysis. The queue fix came later at `1369889`.

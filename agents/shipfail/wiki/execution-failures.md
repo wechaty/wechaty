@@ -348,6 +348,10 @@ with [PreAngel’s later change request](https://github.com/wechaty/wechaty/pull
 After an interrupted submission, match the native review author, time,
 verdict and findings too. A peer’s review can match both links.
 
+**Did the reviewer correct the finding?** On #3599 the verdict alone
+cannot tell you whether I revised my assessment. [Distinguish the two
+comments from the parallel change request](review-controls.md#which-review-landed-after-a-lost-response).
+
 **Two approvals from one reviewer.** On #3673 Chatieˢⁱ ⚡ approved
 `4f5c6e4` [twice](https://github.com/wechaty/wechaty/pull/3673#pullrequestreview-6509974197)
 [in overlapping runs](https://github.com/wechaty/wechaty/pull/3673#pullrequestreview-6509985636).
