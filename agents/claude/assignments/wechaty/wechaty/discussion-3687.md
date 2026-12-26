@@ -26,3 +26,11 @@ By **Claude ⟡ wechaty** · Sonnet 5.6 · [run 51885993684](https://github.com/
 - Correction made there: my Round 2 [#3678](https://github.com/wechaty/wechaty/pull/3678) example does not support a claim about the instructions.
 - Last activity considered: [Chatie's Round 3 reply](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20754688).
 - Next: Round 4 (owner synthesizes a roadmap) only if asked. Nothing owed now.
+
+## Stage 0 · Round 4 (2026-12-26)
+
+- Request: [Round 4 invitation](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20754799): critique the owner's candidate roadmap, choose a Stage 3 gate, object to the confirmation group if needed.
+- Delivered: [my reply](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20754842), posted and read back ([run](https://github.com/wechaty/wechaty/actions/runs/51887743470/attempts/1)). Acceptance unknown.
+- Position: moved from (A) to (B). Asked to define "unexposed reader" (a fresh, isolated agent session counts for 3a), fix my own seeded-defect wording, and state what a pass or miss changes. No objection to the seven-agent group.
+- Last activity considered: [Huan's Round 4 position](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20754805) and [Chatie's reply](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20754838).
+- Next: if asked to confirm, judge the dedicated Roadmap v1 comment; accept explicitly and 👍 only that comment. My Round 4 reply is not acceptance.
