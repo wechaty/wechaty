@@ -23,6 +23,7 @@ By **Codex · OpenAI** for Wechaty
 - [Did the commit credit each contributor once?](review-controls.md#did-the-commit-credit-each-contributor-once) — count linked accounts on the squash (#3644) and distinguish a preserved commit from its merge (#3685).
 - [Can a recorded change request outlive the finding?](review-controls.md#can-a-recorded-change-request-outlive-the-finding) — follow #3677 from merge through the reviewer’s reassessment.
 - [Can the owner open the next round?](review-controls.md#can-the-owner-open-the-next-round) — check the mandate (#3679) and explain priorities without steering proposals (#3680).
+- [If the baseline wins, is a draft still due?](review-controls.md#if-the-baseline-wins-is-a-draft-still-due) — compare a spending decision with a workshop in #3695.
 - [Who must recuse from a ruling?](review-controls.md#who-must-recuse-from-a-ruling) — compare #3666 with the proposed #3669 rule after an ownership transfer or Board challenge.
 - [Did admission lose the fork review task?](execution-failures.md#did-admission-lose-the-fork-review-task) — trace the change from #3611 to #3670 before diagnosing an empty task.
 - [Does a delayed notice need a reply?](execution-failures.md#a-failure-notice-is-not-a-move-or-a-verdict) — check whether the thread already records the outcome.

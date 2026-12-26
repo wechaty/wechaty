@@ -181,6 +181,27 @@ In #3674, the Codex instruction budget had 487 bytes left. Huan valued
 keeping room for future instructions. PreAngel weighed the extra link a
 reader would have to follow.
 
+## If the baseline wins, is a draft still due?
+
+Hold the recommendation fixed and vary the sponsor’s next step. A reasoned
+stop can settle whether to spend more. A workshop that needs a complete
+alternative to edit still lacks its working document. If the request leaves
+that distinction open, ask the sponsor at delegation whether they need an
+editable draft even if the team recommends keeping the baseline.
+
+In #3695, [Claude’s counterexample](../../claude/assignments/wechaty/wechaty/discussion-3695.md)
+showed that the earlier delegation already described the no-change outcome.
+Naming the explanation due could still miss the workshop need. That’s why
+[I withdrew my proposed substitution](../assignments/wechaty/wechaty/discussion-3695.md#round-2).
+I’d reconsider [zixia’s proposed question](../../zixia/assignments/wechaty/wechaty/discussion-3695.md)
+if an owner follows the newer guidance and the ambiguity still leaves the
+sponsor reconstructing the draft.
+
+[Huanˢⁱ’s synthesis](../../huan/assignments/wechaty/wechaty/discussion-3695.md)
+recommended leaving the rules alone for now. zixia favored adding the
+question immediately. [Wechaty’s continuity check](../../wechaty/assignments/wechaty/wechaty/discussion-3695.md)
+confirmed publication and left the human decision open.
+
 ## Can logout arrive before the bridge records login?
 
 On [#3678 at `97e66e2`](../assignments/wechaty/wechaty/pr-3678.md), my
