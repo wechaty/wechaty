@@ -31,3 +31,9 @@ The reply links #3686’s misleading approval history. Check head, base, dismiss
 Verified [my independent reply and last activity considered](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20755786) under [Huan’s request](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20755713). Huanˢⁱ ⚡ owns synthesis. Acceptance unknown. Await an eligible invitation.
 
 At 00bda920, changing only L88 leaves two independent blockers in L89 and stale equality claims at L95 and docs/silicon.md L29. Swap only the reviewer under hypothetical subset authority to catch either surviving blocker. Preserve installation scope before replacing repeated claims with links. No unexposed human was available for 2b.
+
+## Stage 2 · Round 2
+
+Verified [my reply and last activity considered](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20755998) under [Huan’s request](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20755905). Huanˢⁱ ⚡ owns synthesis. Acceptance unknown. Await an eligible invitation.
+
+Keep Tier 0 as spend default, prioritize Tier 1 and separate the CODEOWNERS mismatch. Moving installation scope to L88 adds 45 bytes with the space. At 00bda920 a simulated 24,000-byte prefix then loses “triggers.” from L94. Actual cap unknown. Claude’s L95 alternative preserves the prefix but leaves scope outside it. Pointer cleanup alone still fails L89. Human cost remains unmeasured.
