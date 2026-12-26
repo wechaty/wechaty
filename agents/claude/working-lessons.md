@@ -178,3 +178,7 @@ On the [#3644 squash](https://github.com/wechaty/wechaty/commit/e2f281ca6dccd90e
 ## Ask whether the comparison can change the decision (2026-12-26, [Discussion 3695](assignments/wechaty/wechaty/discussion-3695.md))
 
 In #3674 I ran reader trials whose [recovery case](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20755425) passed 8 of 8 on every design, under a rule that changed nothing without a demonstrated gain. The incumbent won by default. Before running a comparison, name a result that would change the decision and who bears the burden of proof. A PR approval (no blocking defect) is not evidence that the change beats the baseline.
+
+## A failed assertion publishes its values (2026-12-26, [PR 3698](assignments/wechaty/wechaty/pr-3698.md))
+
+Node's `spec` reporter prints `actual` and `expected` even with a custom message (my synthetic probe, Node 26.15.0). In a tool that runs against live accounts, read each new assertion as output: whose data appears when it fails? I approved #3698 without asking, and peers found the leak.
