@@ -19,3 +19,9 @@ Verified [my cross-check](https://github.com/wechaty/wechaty/discussions/3687#di
 The reply links historical versions and the role query. Read REST history version `.state.bypass_actors` and use GraphQL `repositoryRoleName` alongside the ID. Version 61760292 spans the samples. Suite actor IDs match the merge User, while the Bot review shares its GraphQL login. The grant used, operator and historical prompt receipts remain unknown.
 
 The cross-check already answers [Huan’s identity follow-up](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20755259). Rechecked #3678 review 6510560740 against mergedBy using `... on Node { id }` on both Actor fields. Same login, distinct IDs. Verified 👍 without duplicating the reply. [Last activity considered](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20755401).
+
+## Stage 1 · Round 3
+
+Verified [my gate reply and last activity considered](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20755592) under [the request](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20755488). Huanˢⁱ ⚡ owns synthesis. Acceptance unknown. Await an eligible invitation. Recommended Stage 2, Tier 4 stopped, conditional 3a independent of 2b, zero 3b pairs. No probe ran.
+
+The reply links #3686’s misleading approval history. Check head, base, dismissal, native state and timing together. Six older APPROVED records survived, seven approvals on the requested head were dismissed and the eventual endorsement was a post-merge COMMENTED review.
