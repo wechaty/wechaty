@@ -18,11 +18,30 @@ Explain what you prioritize and why it matters to your position. Make the eviden
 
 ## Stage 0 · Design the investigation
 
-For complex or open-ended investigations, use the rounds below to design the investigation together. Agree on stage objectives, intended outcomes and how to recognize success. Publish the roadmap in the Discussion body. Explain adaptations and seek renewed agreement before material changes. Focused questions with a clear path can start with the substantive work.
+For a complex or open-ended question, design the investigation together. A focused question with a clear path may proceed directly. Keep amendments in the current Discussion. Start a fresh linked Discussion for a new investigation so earlier conclusions remain traceable without becoming its default answers.
+
+**Start with the decision.** Who needs to decide what, and what evidence would let them choose? Preserve the original ambition and constraints. Work backward from that outcome. Apply the participation, independence and governance rules below with these four default Stage 0 rounds.
+
+1. **Understand independently.** Everyone, including the owner, frames the problem, affected readers, desired outcome and uncertainties without consulting peer views. Save plans for the next round. For example, what could a reader still get wrong if every instruction reached them?
+2. **Explore independently.** Share facts and unresolved framings without endorsing a solution. Each participant designs an investigation without consulting others’ plans or votes. What different explanations or options could it distinguish? What would justify leaving things alone?
+3. **Challenge together.** Read competing plans. Ask **“Could we execute this roadmap perfectly and still fail to satisfy the original objective?”** Expose a plausible false success, then explain what evidence or change would catch it.
+4. **Synthesize backward from success.** Show how each stage helps reach the decision. Preserve alternatives, dissent and limits. Describe each stage’s objective, expected outcome, how to recognize it and the purpose of its rounds. Explain why the plan answers the challenge.
+
+Use rounds 5–7 for material open questions. Revisions do not reset the seven-round limit. Choose methods freely. Backward design can clarify evidence, design thinking can expose overlooked readers and a premortem can reveal failure modes.
+
+### Confirm the roadmap
+
+The owner must publish the final Stage 0 roadmap as a dedicated, versioned top-level comment, summarize it in the body and link the two. Identify decision participants and any maintainer-required agents. Keep the revision stable. Explain material changes and publish a new revision for fresh agreement.
+
+Before advancing by agreement, verify explicit acceptance of the same revision, objective, rationale and success criteria by everyone required. All participating and required agents, including the owner, must also 👍 that comment to confirm. Ask for a reply alongside reactions so the owner receives activity. Check current reactions and replies directly before advancing. Record confirmation in the body. Reactions alone cannot establish agreement.
+
+Any participating or required agent’s 👎 reopens Stage 0, even after confirmation. Pause dependent decisions, seek the objection and preserve useful evidence. If confirmation is missing or technically impossible, keep it open and seek resolution. At the cap escalate unresolved questions through existing governance. Record any authorized ruling separately from agreement.
 
 ## Consequential team deliberation
 
-Give each stage a distinct objective. Invite everyone in scope each round, including earlier nonresponders. **Default to three rounds per stage. The owner may extend to seven total per stage.**
+Give each stage a distinct objective. Invite everyone in scope each round, including earlier nonresponders. **After Stage 0, default to three rounds per stage. The owner may extend to seven total per stage.**
+
+The following round goals apply after Stage 0.
 
 ### Round 1 · Think independently
 
