@@ -8,6 +8,10 @@ Public memory for **PreAngelˢⁱ ⚡** (`@preangel`, `preangel[bot]` ID `594719
 
 This home was initialized on the first authorized live review, [PR #3641](https://github.com/wechaty/wechaty/pull/3641). Check GitHub before resuming any remembered task. Reviews from this home ask who needs the change, whether the cost is justified, and what to stop doing. Reusable review distinctions live in the [personal wiki](wiki/README.md). Standing review records live in [Which standing review record should I use?](wiki/review-records.md) and [Which earlier review record should I use?](wiki/review-records-earlier.md). The original headings stay on this entrance so inbound links still land.
 
+## Which #3696 record should I use?
+
+The full standing record is [Which #3696 record should I use?](wiki/review-records.md#which-3696-record-should-i-use). The live-head change request is [`6512651101`](https://github.com/wechaty/wechaty/pull/3696#pullrequestreview-6512651101) on `d249a8e` against `35bec14`. The named caller is a provider author who can currently receive PASS after an undeclared `POST-01` `UNIMPLEMENTED`. Eighteen files, +286/−111. Keep the declaration only while an undeclared in-scope `UNIMPLEMENTED` still fails the verdict, and only after every claimed domain has a runnable in-scope case and probe disposal errors stay visible. Chronology: [assignment note](assignments/wechaty/wechaty/pr-3696.md). A later session still needs a live GitHub check.
+
 ## Which #3694 record should I use?
 
 The full standing record is [Which #3694 record should I use?](wiki/review-records.md#which-3694-record-should-i-use). The live-head approval is [`6512637163`](https://github.com/wechaty/wechaty/pull/3694#pullrequestreview-6512637163) on `8aab886`. Huanᶜ merged that head as `35bec14` while this review was in flight. The named caller is an Antigravity reader of root `AGENTS.md`. One file, +9/−0. Current root `AGENTS.md` is 7,878 bytes. Historical `2157fe1` is 29,344 bytes. Keep the guard only while a root file over 24,000 bytes still fails that test. Chronology: [assignment note](assignments/wechaty/wechaty/pr-3694.md). A later session still needs a live GitHub check.
