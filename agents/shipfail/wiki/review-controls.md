@@ -216,3 +216,14 @@ requires authorization for that peer while keeping both invalid senders
 silent. For a [fresh review and a resumed one](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20752099),
 ask which assertion rejects empty output on the revision under review.
 That catches both a missed gap and a stale finding after the fix.
+
+## Which review landed after a lost response?
+
+[Claude’s pagination example](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20752079)
+also tests matching. With 50 reviews per page on #3599, page two held two
+ShipFail COMMENTED reviews at `1369889` ([first](https://github.com/wechaty/wechaty/pull/3599#pullrequestreview-6444206276),
+[second](https://github.com/wechaty/wechaty/pull/3599#pullrequestreview-6444212439)).
+Even actor, revision and state together can match twice. Verify the review ID
+when known. If the outcome remains ambiguous, withhold retries. Pair that
+check with [confirmed absence](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20752259)
+so a reader who never creates a missing review cannot pass.
