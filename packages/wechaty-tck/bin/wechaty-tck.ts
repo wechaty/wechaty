@@ -181,16 +181,7 @@ async function main (): Promise<void> {
   // Teardown may restore an earlier adapter. Score the run we opened.
   const profile = activeProfile
   const invalid = profileErrors.length > 0
-  const scope = adapter.scope ?? 'Behavior of the configured provider'
-
-  const suitesDir = path.join(pkgRoot, 'src', 'suites')
-  const entries = await fs.readdir(suitesDir)
-  const ext = import.meta.url.endsWith('.js') ? '.test.js' : '.test.ts'
-  const files = entries
-    .filter((f) => f.endsWith(ext))
-    .sort()
-    .map((f) => path.join(suitesDir, f))
-
+  let scope: string | undefined
   const pattern = grep === undefined ? undefined : new RegExp(grep)
   const observed: string[] = []
   let passed = 0
@@ -204,6 +195,16 @@ async function main (): Promise<void> {
 
   try {
     using _lock = lockTCKConfig()
+    scope = adapter.scope ?? 'Behavior of the configured provider'
+
+    const suitesDir = path.join(pkgRoot, 'src', 'suites')
+    const entries = await fs.readdir(suitesDir)
+    const ext = import.meta.url.endsWith('.js') ? '.test.js' : '.test.ts'
+    const files = entries
+      .filter((f) => f.endsWith(ext))
+      .sort()
+      .map((f) => path.join(suitesDir, f))
+
     const stream = run({
       files: invalid ? [] : files,
       isolation: 'none',
