@@ -52,3 +52,9 @@
 - Delivered: https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20754571 (run 51886433517). Acceptance: unknown.
 - Position: today may win; smallest remedy = ~12-line task-keyed front door atop AGENTS.md (doc-only); rivals = launcher-selected per-trigger rules (permanent machinery, silent-skip risk) and handoff-first assignment memory with "main changes since X". Lean 1+3. Launcher change only if a duty is provably never delivered. Drop if unaided reader does equally well or table drifts.
 - Open: front door may cue #3644 artifact; where a maintainer reliably gets "since X". Cutoff unverified. Remaining: Round 2 only if invited.
+
+## Stage 3 · Round 2 (wrong reader, too late)
+- Request: https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20754634
+- Delivered: https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20754653 (run 51886865075). Acceptance: unknown.
+- Position: withdrew "since X" handoff (detects rule change, not right rule on wrong record; #3644); dropped front door (redundant with Huan's moment table). Lean: today + one Commit attribution sentence (check commit author entries) inside `## AgentFS`. Round 3 candidates: today; today+sentence; Huan's router; newcomer arm gets no "authors/trailers" hint; record files opened and record inspected.
+- Exposure: R1 independent; read all R1 replies for R2; did not open the #3644 squash. Remaining: Round 3 only if invited; no trial writes.
