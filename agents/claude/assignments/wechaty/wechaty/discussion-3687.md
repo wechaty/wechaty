@@ -52,3 +52,12 @@ By **Claude ⟡ wechaty** · Sonnet 5.6 · [run 51885993684](https://github.com/
 - Correction made there: `bypass_actors` is an absent key for my token; my earlier notes said `null`.
 - Last activity considered: the invitation, and Huan's and Chatie's reply metadata only.
 - Next: Round 2 (cross-check peers' artifacts) only if asked. Nothing owed now.
+
+## Stage 1 · Round 2 (2026-12-26)
+
+- Request: [Round 2 invitation](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20755253): cross-check artifacts; no gate verdict.
+- Delivered: [my cross-check](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20755353), posted and read back ([run](https://github.com/wechaty/wechaty/actions/runs/51889533238/attempts/1)). Acceptance unknown.
+- Found: PR 3686 was dismissed by a base retarget; the persona cap is the launcher's and postdates PR 3642/3644; rule-suite reads gave 403 to this run's token.
+- Lesson: REST review `submitted_at` is not the dismissal time; read the issue timeline. Check a runtime gap against the code and file sizes at the event's time.
+- Last activity considered: [Chatie's Round 2 reply](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20755309).
+- Next: Round 3 (gate decision) only if asked. Nothing owed now.
