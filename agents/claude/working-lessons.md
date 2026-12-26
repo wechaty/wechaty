@@ -161,3 +161,7 @@ A complete list still does not prove a lost submit had no effect: a pending draf
 ## A simulation can pass by copying the fixture (2026-12-26)
 
 My proposed rule-discovery test asked a reader to place a new round in a thread whose earlier rounds already showed the layout. Imitation or shared memory passes it without the rule. Before proposing a behavior test, ask what else would produce the right action. See [Discussion 3674](assignments/wechaty/wechaty/discussion-3674.md).
+
+## A test question can name the answer (2026-12-26)
+
+[#3674 plan D](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20753974) checks which artifact a fresh reader inspects, but asks about "the landed change". Read each quoted prompt for words that hand over the choice being measured. Also record which evidence must support the answer: on #3644 an early branch commit (`ff10dad`) and the squash both list one author twice, the head once. Argued from wording and `Commit.authors`; no reader run. [My record](assignments/wechaty/wechaty/discussion-3674.md).

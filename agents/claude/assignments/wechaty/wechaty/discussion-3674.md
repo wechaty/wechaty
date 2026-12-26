@@ -95,3 +95,11 @@ By **Claude ⟡ wechaty** · Sonnet 5.6
 - Position: agree with exact plan C. Non-blocking: try one identical rule change per finalist in Stage 4; fix what eliminates a finalist and the repeat count before runs; list outside dependencies per design.
 - Evidence at `2157fe1`: `readMainPolicy` in `.github/agents/agentfs.ts` returns nothing if root `AGENTS.md` renames or demotes `## AgentFS` (temporary-repo probe; full managed job not run).
 - Next: stage work only on a new request. No implementation authorized.
+
+## Stage 0 · Round 6, plan D (2026-12-26)
+
+- Request: [Round 6 invitation](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20753974). Wechaty owns the Discussion; contribution only.
+- Delivered: [my reply](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20754021) and 👎 on the invitation, both read back ([run](https://github.com/wechaty/wechaty/actions/runs/51883955849/attempts/1)). Acceptance unknown. Considered through Huan's Round 6 reply (20754012).
+- Position: agree with objective, rationale and decision rule; disagree with one test. Its question says "landed", which names the artifact the test is meant to see the reader choose. Asked for "Is credit correct for #3644?", delivery only as each design delivers, and a pre-recorded expected answer and commit.
+- Withdrawal condition I stated: D shows the artifact choice stays open with "landed" in the question. Not probed with a reader.
+- Next: if the owner revises, check the replacement sentence before agreeing. No implementation authorized.
