@@ -970,6 +970,7 @@ class PuppetMock extends PUPPET.Puppet {
     return null
   }
 
+  /** Report verification to the sender and deliver the request to the addressed peer. */
   override async friendshipAdd (
     contactId : string,
     option?   : PUPPET.types.FriendshipAddOptions,
@@ -977,7 +978,9 @@ class PuppetMock extends PUPPET.Puppet {
     const hello = typeof option === 'string' ? option : (option?.hello ?? '')
     log.verbose('PuppetMock', 'friendshipAdd(%s, %s)', contactId, hello)
     const contact = this.mocker.ContactMock.load(contactId)
+    const senderId = this.currentUserId
     this.mocker.receiveFriendship(contact, hello, PUPPET.types.Friendship.Verify)
+    contact.emit('friend-request', { hello, receiverId: contactId, senderId })
   }
 
   override async friendshipAccept (
