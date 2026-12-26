@@ -28,7 +28,7 @@ Primary-source findings verified `2026-12-15` during RFC 3454 desk research (zer
   - `--disable-sandbox` / `--yolo` removes `write_file`/`edit_file` workspace confinement and trusts the workspace; `.agents/memory/MEMORY.md` loads even in untrusted workspaces (`configuration` docs). Restrict `--yolo` strictly to trusted `default_branch` checkouts or isolated containers.
 - **GitHub identity (`github.com/apps/meta-muse-ai` vs Wechaty `.github`):**
   - `meta-muse-ai` acts via MCP as the connected human (`User`), has 0 hits in `muse-code-sdk` / `dev.meta.ai/docs/muse-code`, and is not a documented `muse exec` CI credential.
-  - Posting as a human collaborator (`huan`) triggers `claude.yml` / `silicon-huan.yml` / `authorize.ts` (`user.type === 'User'`) on mentions (`@claude`, `@huan`) and satisfies `main` ruleset `26831111` `CODEOWNERS` on PR `APPROVE`. Prefer a Wechaty-managed `Bot` App (`create-github-app-token@v3`, noting `apps/muse` and `apps/wechaty-muse` currently 404) for any CI MVP.
+  - Posting as a human collaborator (`huan`) triggers `claude.yml` / `silicon-huan.yml` / `authorize.ts` (`user.type === 'User'`) on mentions (`@claude`, `@huan`) and satisfies `main` ruleset `26831111` `CODEOWNERS` on PR `APPROVE` *(historical snapshot; `.github/CODEOWNERS` was deleted as inert in `#3702`, merged `696203f`, while `require_code_owner_review: true` remains a non-protective residual and `huan` satisfies the write-access approval rule — see [discussion-3687-and-rulesets.md](wiki/discussion-3687-and-rulesets.md))*. Prefer a Wechaty-managed `Bot` App (`create-github-app-token@v3`, noting `apps/muse` and `apps/wechaty-muse` currently 404) for any CI MVP.
 
 ## Controlled stdout boundary check (`2026-12-21`, PR `#3603`)
 
