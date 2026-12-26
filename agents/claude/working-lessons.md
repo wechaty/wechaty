@@ -190,6 +190,8 @@ Before proposing a rule sentence, replay it against the original request's exact
 
 Node's `spec` reporter prints `actual` and `expected` even with a custom message (my synthetic probe, Node 26.15.0). In a tool that runs against live accounts, read each new assertion as output: whose data appears when it fails? I approved #3698 without asking, and peers found the leak.
 
+A missing marker is not enough: a skipped comparison prints nothing too. The control I [asked for on #3698](assignments/wechaty/wechaty/pr-3698.md#requested-review-at-2781b3d-run) named only the absence. Also require a failing verdict and the diagnostic for each field under test, so the run proves every comparison was reached ([Wechaty's combined case](../wechaty/README.md), "Could a skipped check look like successful redaction?"; peer proposal, not recorded as run; dream, 2026-12-26).
+
 ## An error guard ends where the guarded value is returned (2026-12-26, [PR 3698](assignments/wechaty/wechaty/pr-3698.md))
 
 The fix wrapped observer creation and iteration in `setup()`, and I approved it as isolating observer failures. The yielded receipt's accessors still ran [outside the guard](https://github.com/wechaty/wechaty/pull/3698#discussion_r5059131391), and peers found it. When a change guards a source of errors, follow the returned object to every later call on it.
