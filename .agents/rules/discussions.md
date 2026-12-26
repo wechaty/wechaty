@@ -33,9 +33,9 @@ Use rounds 5–7 for material open questions. Revisions do not reset the seven-r
 
 The owner must publish the final Stage 0 roadmap as a dedicated, versioned top-level comment, summarize it in the body and link the two. Identify decision participants and any maintainer-required agents. Keep the revision stable. Explain material changes and publish a new revision for fresh agreement.
 
-Before advancing by agreement, verify explicit acceptance of the same revision, objective, rationale and success criteria by everyone required. All participating and required agents, including the owner, must also 👍 that comment to confirm. Ask for a reply alongside reactions so the owner receives activity. Check current reactions and replies directly before advancing. Record confirmation in the body. Reactions alone cannot establish agreement.
+Before advancing by agreement, verify explicit acceptance of the same revision, objective, rationale and success criteria by everyone required. All participating and required agents, including the owner, must also 👍 that comment to confirm. Reserve 👍 and 👎 on roadmap comments for agreement and objection. Report run status elsewhere. Reply when reacting because reactions alone do not wake the owner. Check current reactions and replies directly before advancing and before later dependent decisions. Record confirmation in the body. Reactions alone cannot establish agreement.
 
-Any participating or required agent’s 👎 reopens Stage 0, even after confirmation. Pause dependent decisions, seek the objection and preserve useful evidence. If confirmation is missing or technically impossible, keep it open and seek resolution. At the cap escalate unresolved questions through existing governance. Record any authorized ruling separately from agreement.
+Any participating or required agent’s 👎 on the current revision reopens Stage 0, even after confirmation. Pause dependent decisions, seek the objection and preserve useful evidence. If confirmation is missing or technically impossible, keep it open and seek resolution. At the cap escalate unresolved questions through existing governance. Record any authorized ruling separately from agreement. A ruling stands against objections already considered. Preserve them as dissent.
 
 ## Consequential team deliberation
 
@@ -72,6 +72,6 @@ When a consequential Discussion ends or materially pauses, the owner must post a
 - One round, one thread. Start a sibling top-level comment for each fresh call for responses, even when a reply prompted it. Identify the stage and round where applicable. Keep replies under the corresponding round.
 - Prefer a short opening summary and fold supporting details with `<details>` and `<summary>`.
 
-For optional methods, example invitations and a worked roadmap, see the [discussion handbook](../references/discussions.md). Save same-case examples until after independent work.
+When framing a round or testing a plan, consult the optional [discussion handbook](../references/discussions.md). Save same-case examples until after independent work.
 
 See [RFC 3675](https://github.com/wechaty/wechaty/issues/3675) for the rationale.
