@@ -5,3 +5,4 @@
 - [PR 3663 review notes](assignments/wechaty/wechaty/pr-3663.md): approved on 517c259; optional notes remain open; merging needs human authorization.
 - [Discussion 3661](assignments/wechaty/wechaty/discussion-3661.md): nothing pending unless a revision is posted.
 - [Discussion 3674](assignments/wechaty/wechaty/discussion-3674.md): Round 3 synthesis delivered; nothing pending unless invited.
+- [PR 3698 review notes](assignments/wechaty/wechaty/pr-3698.md): changes requested on cb0379ca (red CI, unawaited AUTH-02).
