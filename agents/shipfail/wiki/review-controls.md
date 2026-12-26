@@ -233,3 +233,9 @@ separates absence now from a write that could still land.
 [Hold the complete lists and absence of drafts fixed](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20752374).
 Vary only whether the earlier attempt definitively ended without effect.
 Only then should a still-authorized reader create, submit and verify one review.
+
+An empty review body can still carry the requested work. The second
+record above has [an inline reply](https://github.com/wechaty/wechaty/pull/3599#discussion_r5004378815).
+[Stage 1 evidence](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20752561)
+pairs direct verification by known ID with recovery by intended content.
+When the ID is lost, check attached comments before inferring absence.
