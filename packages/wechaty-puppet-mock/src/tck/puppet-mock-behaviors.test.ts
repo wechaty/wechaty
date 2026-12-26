@@ -196,8 +196,10 @@ describe('PuppetMock Full-Domain Behaviors', () => {
     assert.equal(await puppet.friendshipSearchHandle('bob_wx'), bob.id)
     assert.equal(await puppet.friendshipSearchHandle('unknown'), null)
 
+    const received = bob.next('friend-request', { signal: AbortSignal.timeout(2_000) })
     const verifyFuture = puppet.next('friendship')
     await puppet.friendshipAdd(bob.id, { hello: 'Nice to meet you' })
+    assert.deepEqual(await received, { hello: 'Nice to meet you', receiverId: bob.id, senderId: puppet.currentUserId })
     const verifyPayload = await puppet.friendshipPayload((await verifyFuture).friendshipId)
     assert.equal(verifyPayload.type, PUPPET.types.Friendship.Verify)
 

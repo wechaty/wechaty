@@ -104,6 +104,16 @@ export function createSimulatedTCKAdapter (options: SimulatedTCKAdapterOptions):
           `${options.name} act`,
         ),
         bot: runtime.bot,
+        observeFriendRequest: (contactId, hello) => {
+          const { botUser, decliner } = runtime.world
+          let received = false
+          decliner.addEventListener('friend-request', ({ detail }) => {
+            if (detail.senderId === botUser.id && detail.receiverId === contactId && detail.hello === hello) {
+              received = true
+            }
+          }, { signal: ac.signal })
+          return () => received
+        },
         world: runtime.world,
         [Symbol.asyncDispose]: async () => {
           ac.abort()
