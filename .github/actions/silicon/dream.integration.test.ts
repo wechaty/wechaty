@@ -12,12 +12,19 @@ import { team } from '../../agents/registry.ts'
 
 const launch = fileURLToPath(new URL('run.sh', import.meta.url))
 
-for (const agent of team) {
-  const { slug, botId, name } = agent
-  const modes = slug === 'wechaty' ? ['unchanged', 'edit', 'unpublished', 'dirty', 'race', 'denied', 'failed'] : ['edit']
-  for (const mode of modes) test('persistent ' + slug + ' dream: ' + mode, { skip: process.platform !== 'linux' }, () => {
-    // Every App exercises its configured CLI. The extra cases simulate Codex exits and sandbox failures.
-    const engine = mode === 'edit' ? agent.engine : 'codex'
+// Every registered App publishes an edit through its configured CLI.
+for (const agent of team) registerDreamTest(agent, 'edit')
+
+// Exercise Codex exits and sandbox failures even if no registered App uses Codex.
+const codexFixture = { slug: 'codex-fixture', name: 'Codex fixture', botId: 1, engine: 'codex' }
+for (const mode of ['unchanged', 'unpublished', 'dirty', 'race', 'denied', 'failed']) {
+  registerDreamTest(codexFixture, mode)
+}
+
+type DreamAgent = Pick<typeof team[number], 'slug' | 'name' | 'botId' | 'engine'>
+
+function registerDreamTest({ slug, name, botId, engine }: DreamAgent, mode: string) {
+  test('persistent ' + slug + ' dream: ' + mode, { skip: process.platform !== 'linux' }, () => {
     const root = mkdtempSync(join(tmpdir(), 'dream-'))
     try {
       const workspace = join(root, 'repo'), memory = join(root, 'agentfs'), remote = join(root, 'origin')
