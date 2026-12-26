@@ -55,5 +55,9 @@ test('any excluded dependency, including setup, excludes a case', () => {
       assert.equal(createProfile([domain]).exclusions.get(testName(id)), domain)
     }
   }
+  assert.equal(createProfile(['room']).capabilities['roomInvitation'], false)
+  assert.equal(createProfile(['post']).capabilities['tap'], false)
+  assert.equal(createProfile(['tap']).capabilities['post'], false)
+  assert.equal(createProfile(['tap']).name, createProfile(['post', 'tap']).name)
   assert.equal(createProfile(['roomInvitation']).exclusions.has(testName('ROOM-LIFE-01')), false)
 })

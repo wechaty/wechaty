@@ -49,7 +49,8 @@ test('a class-based adapter with #private state is used unchanged, and its sessi
   try {
     assert.equal(getTCKConfig(), adapter, 'the registry returns the adapter itself')
 
-    await using session = await createTCKSession()
+    await using handle = await createTCKSession()
+    const { session } = handle
     assert.equal(adapter.sessions, 1, 'createSession() ran on the adapter')
 
     // Called the way the suites call it: on the registered adapter.
@@ -69,7 +70,8 @@ test('a frozen adapter can be registered and opens watched sessions', async () =
   setTCKConfig(adapter)
   try {
     assert.equal(getTCKConfig(), adapter)
-    await using session = await createTCKSession()
+    await using handle = await createTCKSession()
+    const { session } = handle
     session.bot.emitError(new GError('context-frozen-adapter', { code: Code.Internal }))
     assert.equal(countOf('context-frozen-adapter'), 1)
   } finally {

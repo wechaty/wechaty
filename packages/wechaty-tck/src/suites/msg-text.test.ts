@@ -19,7 +19,8 @@ describe('Wechaty TCK: MSG-TEXT', () => {
   test(testName('MSG-TEXT-01'), async (t) => {
     await skipIfUnsupported(t, async () => {
       const cfg = getTCKConfig()
-      await using session = await createTCKSession()
+      await using handle = await createTCKSession()
+      const { session } = handle
       const peer = await setup('findResponder', () => cfg.findResponder(session.bot))
       const ac = new AbortController()
       const dongFuture = waitForMessage(session.bot, {
@@ -54,7 +55,8 @@ describe('Wechaty TCK: MSG-TEXT', () => {
         notRun(t, 'missing peer', 'findInitiator not configured')
         return
       }
-      await using session = await createTCKSession()
+      await using handle = await createTCKSession()
+      const { session } = handle
       const initiator = await setup('findInitiator', () => findInitiator.call(cfg, session.bot))
       const ac = new AbortController()
       const inboundFuture = waitForMessage(session.bot, {

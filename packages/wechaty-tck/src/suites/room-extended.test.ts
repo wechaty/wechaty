@@ -25,14 +25,15 @@ describe('Wechaty TCK: ROOM EXTENDED', () => {
         notRun(t, 'missing peer', 'findAccepter not configured')
         return
       }
-      await using session = await createTCKSession()
+      await using handle = await createTCKSession()
+      const { session } = handle
       if (!session.responderRoomMessages) {
         notRun(t, 'no peer observer', 'responderRoomMessages not configured')
         return
       }
       const responder = await setup('findResponder', () => cfg.findResponder(session.bot))
       const accepter = await setup('findAccepter', () => findAccepter.call(cfg, session.bot))
-      const room = await setup('Room.create', () => session.bot.Room.create([responder, accepter], 'TCK Mention Room'))
+      const room = await setup('Room.create', () => session.bot.Room.create([responder, accepter], 'TCK Mention Room'), 'room')
       const ac = new AbortController()
       try {
         const receipts = session.responderRoomMessages(room.id, ac.signal)
@@ -66,10 +67,11 @@ describe('Wechaty TCK: ROOM EXTENDED', () => {
         notRun(t, 'adapter option', 'supportsRoomTopic disabled by adapter')
         return
       }
-      await using session = await createTCKSession()
+      await using handle = await createTCKSession()
+      const { session } = handle
       const responder = await setup('findResponder', () => cfg.findResponder(session.bot))
       const accepter = await setup('findAccepter', () => findAccepter.call(cfg, session.bot))
-      const room = await setup('Room.create', () => session.bot.Room.create([responder, accepter], 'TCK Meta Room'))
+      const room = await setup('Room.create', () => session.bot.Room.create([responder, accepter], 'TCK Meta Room'), 'room')
       const topicAc = new AbortController()
       try {
         await setup('room.sync', () => room.sync())
@@ -108,10 +110,11 @@ describe('Wechaty TCK: ROOM EXTENDED', () => {
         notRun(t, 'missing peer', 'findAccepter not configured')
         return
       }
-      await using session = await createTCKSession()
+      await using handle = await createTCKSession()
+      const { session } = handle
       const responder = await setup('findResponder', () => cfg.findResponder(session.bot))
       const accepter = await setup('findAccepter', () => findAccepter.call(cfg, session.bot))
-      const room = await setup('Room.create', () => session.bot.Room.create([responder, accepter], 'TCK Mod Room'))
+      const room = await setup('Room.create', () => session.bot.Room.create([responder, accepter], 'TCK Mod Room'), 'room')
 
       let quitDone = false
       const removeAc = new AbortController()

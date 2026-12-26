@@ -31,7 +31,8 @@ describe('Wechaty TCK: FRIEND', () => {
         notRun(t, 'adapter option', 'friendSearchTarget not configured')
         return
       }
-      await using session = await createTCKSession()
+      await using handle = await createTCKSession()
+      const { session } = handle
       const contact = await session.bot.Friendship.search(toSingleSearchQuery(cfg.friendSearchTarget))
       assert.ok(contact, 'Friendship.search() returns matching contact')
       if (cfg.friendSearchTarget.name) {
@@ -47,14 +48,15 @@ describe('Wechaty TCK: FRIEND', () => {
         notRun(t, 'adapter option', 'friendSearchTarget not configured')
         return
       }
-      await using session = await createTCKSession()
+      await using handle = await createTCKSession()
+      const { session } = handle
       // The search is FRIEND-01's subject; here it only finds whom to add.
       const searchTarget = cfg.friendSearchTarget
       const target = await setup('Friendship.search', async () => {
         const found = await session.bot.Friendship.search(toSingleSearchQuery(searchTarget))
         assert.ok(found, 'Friendship.search() finds the target')
         return found
-      })
+      }, 'friendship')
       const ac = new AbortController()
       const confirmFuture = waitForFriendshipConfirm(session.bot, {
         contactId: target.id,
@@ -83,7 +85,8 @@ describe('Wechaty TCK: FRIEND', () => {
         notRun(t, 'adapter option', 'inboundFriendTarget / friendSearchTarget not configured')
         return
       }
-      await using session = await createTCKSession()
+      await using handle = await createTCKSession()
+      const { session } = handle
       const ac = new AbortController()
       let requester: Contact | undefined
       let acceptance: Promise<void> | undefined
@@ -131,7 +134,8 @@ describe('Wechaty TCK: FRIEND', () => {
         notRun(t, 'missing peer', 'findDecliner not configured')
         return
       }
-      await using session = await createTCKSession()
+      await using handle = await createTCKSession()
+      const { session } = handle
       const decliner = await setup('findDecliner', () => findDecliner.call(cfg, session.bot))
       const hello = 'tck:decline-me'
       const observe = session.observeFriendRequest

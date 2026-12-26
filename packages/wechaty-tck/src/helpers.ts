@@ -94,7 +94,9 @@ export async function skipIfUnsupported (
  * Runs one setup step of a test: something the test needs but does not test,
  * such as a session, a peer role or a room to invite into. Its failure fails
  * the test, naming `step`, even when the provider answered `UNIMPLEMENTED`:
- * a broken precondition is not an unsupported feature (RFC #3344 I2). It
+ * a broken precondition is not an unsupported feature (RFC #3344 I2).
+ * During a probe, explicitly identified excluded operations (e.g. Room.create)
+ * propagate their original error. Otherwise a failed setup step
  * rejects with `FAILED_PRECONDITION`, whose `cause` is the original error, so
  * {@link skipIfUnsupported} cannot mistake it for the test's own action.
  *
@@ -102,10 +104,13 @@ export async function skipIfUnsupported (
  * be unsupported, and an adapter without an optional peer leaves its finder
  * unset, which the suites report as "not run (missing peer)".
  */
-export async function setup<T> (step: string, fn: () => Promise<T>): Promise<T> {
+export async function setup<T> (step: string, fn: () => Promise<T>, domain?: types.OptionalCapability): Promise<T> {
   try {
     return await fn()
   } catch (err) {
+    // Only a setup operation belonging to an excluded domain can
+    // confirm the declaration. Session, peer and cleanup errors still fail.
+    if (probing && domain && !profile.capabilities[domain]) throw err
     throw new GError(`setup step ${step} failed: ${GError.from(err).message}`, {
       cause: err,
       code: Code.FailedPrecondition,

@@ -38,12 +38,18 @@ export function getTCKConfig (): WechatyTCKAdapter {
  * called on the adapter itself) and starts watching its bot for unexpected
  * `error` events. Suites use this instead of calling `createSession()`
  * directly, so every session counts towards the verdict. Opening the session
- * is a setup step: its failure fails the test (RFC #3344 I2).
+ * and disposing it are harness steps. Both fail the case even during
+ * exclusion probes. Bind the returned handle with await using.
  */
 export async function createTCKSession (
   options?: { autoLogin?: boolean },
-): Promise<WechatyTCKSession> {
+): Promise<AsyncDisposable & { session: WechatyTCKSession }> {
   const session = await setup('createSession', () => activeConfig.createSession(options))
   watchUnexpectedErrors(session.bot)
-  return session
+  // Preserve the original receiver (including private fields) and keep
+  // disposal errors outside the unsupported-action classification.
+  return {
+    session,
+    [Symbol.asyncDispose]: () => setup('session disposal', async () => session[Symbol.asyncDispose]()),
+  }
 }

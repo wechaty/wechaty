@@ -17,7 +17,8 @@ import { notRun } from '../outcomes.ts'
 describe('Wechaty TCK: AUTH', () => {
   test(testName('AUTH-01'), async (t) => {
     await skipIfUnsupported(t, async () => {
-      await using session = await createTCKSession({ autoLogin: false })
+      await using handle = await createTCKSession({ autoLogin: false })
+      const { session } = handle
       assert.equal(session.bot.isLoggedIn, false)
       const ac = new AbortController()
       try {
@@ -49,7 +50,8 @@ describe('Wechaty TCK: AUTH', () => {
   test(testName('AUTH-02'), async (t) => {
     await skipIfUnsupported(t, async () => {
       const cfg = getTCKConfig()
-      await using session = await createTCKSession()
+      await using handle = await createTCKSession()
+      const { session } = handle
       const origName = session.bot.currentUser.name()
       try {
         if (!cfg.readOnlyProfile) {
@@ -78,7 +80,8 @@ describe('Wechaty TCK: AUTH', () => {
         notRun(t, 'harness constraint', 'sharedBot cannot be stopped mid-run')
         return
       }
-      await using session = await createTCKSession()
+      await using handle = await createTCKSession()
+      const { session } = handle
       assert.equal(session.bot.isLoggedIn, true)
       await session.bot.stop()
       assert.equal(session.bot.isLoggedIn, false, 'stop must clear login state')

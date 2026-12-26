@@ -65,7 +65,8 @@ async function sendToResponder (
 describe('Wechaty TCK: MSG-MEDIA & ACTIONS', () => {
   test(testName('MSG-MEDIA-01'), async (t) => {
     await skipIfUnsupported(t, async () => {
-      await using session = await createTCKSession()
+      await using handle = await createTCKSession()
+      const { session } = handle
       const fileBox = FileBox.fromBase64(btoa('tck-attachment'), 'tck-doc.txt')
       const msg = await sendToResponder(t, session, fileBox, types.Message.Attachment)
       if (!msg) return
@@ -84,7 +85,8 @@ describe('Wechaty TCK: MSG-MEDIA & ACTIONS', () => {
 
   test(testName('MSG-MEDIA-02'), async (t) => {
     await skipIfUnsupported(t, async () => {
-      await using session = await createTCKSession()
+      await using handle = await createTCKSession()
+      const { session } = handle
       const imageBox = FileBox.fromBase64(PNG_1X1_BASE64, 'tck-pixel.png')
       const imgMsg = await sendToResponder(t, session, imageBox, types.Message.Image)
       if (!imgMsg) return
@@ -103,7 +105,8 @@ describe('Wechaty TCK: MSG-MEDIA & ACTIONS', () => {
 
   test(testName('MSG-CARD-01'), async (t) => {
     await skipIfUnsupported(t, async () => {
-      await using session = await createTCKSession()
+      await using handle = await createTCKSession()
+      const { session } = handle
       const urlLink = new session.bot.UrlLink({
         description: 'Wechaty TCK',
         thumbnailUrl: 'https://wechaty.js.org/img/wechaty-logo.png',
@@ -119,7 +122,8 @@ describe('Wechaty TCK: MSG-MEDIA & ACTIONS', () => {
 
   test(testName('MSG-CARD-02'), async (t) => {
     await skipIfUnsupported(t, async () => {
-      await using session = await createTCKSession()
+      await using handle = await createTCKSession()
+      const { session } = handle
       const location = new session.bot.Location({
         accuracy: 10,
         address: '1 Main St',
@@ -142,7 +146,8 @@ describe('Wechaty TCK: MSG-MEDIA & ACTIONS', () => {
         notRun(t, 'missing peer', 'findAccepter not configured')
         return
       }
-      await using session = await createTCKSession()
+      await using handle = await createTCKSession()
+      const { session } = handle
       if (!session.accepterMessages) {
         notRun(t, 'no peer observer', 'accepterMessages not configured')
         return
@@ -183,7 +188,8 @@ describe('Wechaty TCK: MSG-MEDIA & ACTIONS', () => {
   test(testName('MSG-ACT-02'), async (t) => {
     await skipIfUnsupported(t, async () => {
       const cfg = getTCKConfig()
-      await using session = await createTCKSession()
+      await using handle = await createTCKSession()
+      const { session } = handle
       if (!session.responderMessages) {
         notRun(t, 'no peer observer', 'responderMessages not configured')
         return
