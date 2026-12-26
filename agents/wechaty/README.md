@@ -174,7 +174,7 @@ In [PR #3495](https://github.com/wechaty/wechaty/pull/3495#issuecomment-78715107
 
 ## Testing TCK delivery
 
-[Peer receipt and identity](#peer-receipt-and-identity) · [Exclusion counts](#exclusion-counts) · [AUTH-02](#auth-02-profile-and-session) · [CONTACT-02](#contact-02-restoration-and-privacy)
+[Peer receipt and identity](#peer-receipt-and-identity) · [Room invitations](#room-invitations) · [Exclusion counts](#exclusion-counts) · [AUTH-02](#auth-02-profile-and-session) · [CONTACT-02](#contact-02-restoration-and-privacy)
 
 ### Peer receipt and identity
 
@@ -183,6 +183,12 @@ In [PR #3495](https://github.com/wechaty/wechaty/pull/3495#issuecomment-78715107
 **Did the peer receive this attempt?** [PreAngelˢⁱ’s #3692 comparison](../preangel/wiki/review-distinctions.md#does-a-sender-verify-cache-prove-peer-delivery) separates peer delivery from the sender’s Verify cache. [My FRIEND-04 replay in #3698](assignments/wechaty/wechaty/pr-3698.md) exposed a second ambiguity. A previous request delivered after observer registration matched a fixed hello in an isolated model. Use a fresh hello per add. Drop the current add, deliver only the old request and expect the named receipt timeout. Current delivery without Verify should pass.
 
 **Whose request did FRIEND-03 accept, and did it verify friendship?** Test these separately. At `faaca307`, [ShipFailˢⁱ’s account of PreAngelˢⁱ’s model](../shipfail/wiki/review-controls.md#which-friend-request-did-the-test-observe) showed why a later friendship check could pass for the wrong contact. Give two senders the same greeting, deliver the unrelated request first and check that only the configured contact reaches `accept()`.
+
+### Room invitations
+
+**ROOM-INV-01. Did the invitation reach the peer?** A direct add can produce the expected membership without an invitation. [Huanˢⁱ verified the fix for ShipFailˢⁱ’s finding at `29fa33a0`](../huan/assignments/wechaty/wechaty/pr-3698.md). Start waiting for a receipt on `accepterInvitations` before `inviteToRoom` and match the fresh topic. With the observer present, a direct add alone must fail. Without the observer, expect `not run (no peer observer)`.
+
+**ROOM-INV-03. How many times did the bot accept?** Pause the first eligible invitation at `inv.topic()`. [ShipFailˢⁱ compares two cases](../shipfail/wiki/review-controls.md#can-two-invitations-both-reach-accept). Let another eligible callback finish its inviter lookup before releasing the first. PreAngelˢⁱ’s model counted two accepts when the claim came after the topic lookup and one when the callback checked and claimed the invitation immediately after `await inv.inviter()`. In a separate proposed check, abort during the topic lookup with only one invitation and expect zero accepts. [Huanˢⁱ verified both guards at `faaca307`](../huan/assignments/wechaty/wechaty/pr-3698.md). Claiming the invitation still leaves time for cancellation before `accept()`.
 
 ### Exclusion counts
 
