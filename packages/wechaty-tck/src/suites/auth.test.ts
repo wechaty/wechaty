@@ -63,7 +63,10 @@ describe('Wechaty TCK: AUTH', () => {
         })
         assert.equal(dong, 'tck-auth-02', 'dong must echo the ding payload')
       }
-      if (cfg.readOnlyProfile) return checkDong()
+      if (cfg.readOnlyProfile) {
+        await checkDong()
+        return
+      }
 
       const self = session.bot.currentUser
       await setup('currentUser.sync', () => self.sync())

@@ -393,12 +393,26 @@ describe('wechaty-tck service preset', () => {
           import { mockPreset } from 'wechaty-tck'
           export default { ...mockPreset, readOnlyProfile: true, async createSession(options) {
             const session = await mockPreset.createSession(options)
-            session.bot.puppet.contactSelfName = async () => { throw new Error('unexpected profile write') }
+            const p = session.bot.puppet
+            p.contactSelfName = async () => { throw new Error('unexpected profile write') }
+            let replied = false
+            p.ding = data => {
+              setTimeout(() => {
+                replied = true
+                p.emit('dong', { data })
+              }, 20)
+            }
+            const close = session[Symbol.asyncDispose].bind(session)
+            session[Symbol.asyncDispose] = async () => {
+              console.log('Disposed after reply', replied)
+              await close()
+            }
             return session
           } }
         `,
         timeoutMs: 30_000,
       })
+      assert.match(readOnly, /Disposed after reply true/)
       assert.match(readOnly, /Passed: 1 [|] Failed: 0/)
 
       await checkControls(`

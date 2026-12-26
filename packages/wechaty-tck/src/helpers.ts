@@ -87,7 +87,7 @@ export async function withRestoration (
     try {
       await restore()
     } catch {
-      const failure = new Error(field + ' restoration failed')
+      const failure = new GError(field + ' restoration failed', { code: Code.FailedPrecondition })
       if (failures.length) throw new AggregateError([...failures, failure], 'check and ' + failure.message)
       throw failure
     }
