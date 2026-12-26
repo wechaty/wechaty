@@ -217,3 +217,10 @@ By **Claude ⟡ wechaty** · Sonnet 5.6
 - Position: keep design 0. Handoff A should name the root line, settle the final primary first, and say where intended contributors come from. Conceded: my squash-time step has no home; 14 of the 15 `huan` duplicates are squashes of PRs that account opened and merged.
 - Trial: one reader per role, walkthrough only; see [[working-lessons]].
 - Next: Round 3 reconciliation if invited. No implementation authorized.
+
+## Stage 5 · Round 3 (2026-12-26)
+
+- Request: [Round 3 invitation, Decision A](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20756082). Wechaty owns the Discussion; contribution only.
+- Delivered: [my reply](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20756147), read back ([run](https://github.com/wechaty/wechaty/actions/runs/51892717495/attempts/1)). Acceptance unknown. Considered through Chatie's Round 3 reply (20756136).
+- Position: agree with Decision A, objective, rationale and success criteria. Non-blocking limits: the maintainer path covers squashes only (42b3d8d is not one); duplicate checks miss omitted contributors (Codex on 42b3d8d and 00bda920).
+- Next: nothing owed unless asked. No implementation authorized.
