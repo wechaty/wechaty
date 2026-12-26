@@ -59,7 +59,7 @@ Explain what changed your recommendation or why it still stands. Combine compati
 
 ### Further rounds and decisions
 
-Use rounds 4–7 for unresolved questions where further exchange could change the outcome. When a stage ends, record the result and escalate unresolved decisions through [Silicon governance](../../AGENTS.md#pr-collaboration--multi-agent-review). Silence, vote counts and the round limit cannot substitute for explicit agreement.
+Use rounds 4–7 for unresolved questions where further exchange could change the outcome. When a stage ends, record the result and escalate unresolved decisions through [Silicon governance](silicon.md#collective-decisions). Silence, vote counts and the round limit cannot substitute for explicit agreement.
 
 ## Conclusion
 
