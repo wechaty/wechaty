@@ -26,13 +26,19 @@ test('prepare, reuse, dirty and unpublished checks, then published verification'
     git(workspace, 'config', 'user.email', 'fixture@example.invalid')
     git(workspace, 'checkout', '-b', 'main')
     const rules = '## AgentFS\n\nPreserve the fixture.\n\n```sh\n# comment\n```\n\n### Details\nKeep credits.\n'
+    const conventionsFile = '.agents/rules/agentfs.md'
+    const conventionsPath = join(workspace, conventionsFile)
+    const conventions = '# AgentFS conventions\n\nKeep evidence.'
+    mkdirSync(join(workspace, '.agents/rules'), { recursive: true })
+    writeFileSync(conventionsPath, conventions)
     const source = join(workspace, 'AGENTS.md')
     writeFileSync(source, '# Repo\n\n~~~md\n## AgentFS\nExample only.\n~~~\n\n' + rules + '\n## Other\nDo not include.\n')
-    git(workspace, 'add', 'AGENTS.md')
+    git(workspace, 'add', 'AGENTS.md', conventionsFile)
     git(workspace, 'commit', '-m', 'initial')
     git(workspace, 'push', 'origin', 'HEAD:main', 'HEAD:agentfs')
     git(workspace, 'checkout', '-b', 'review')
     writeFileSync(source, '## AgentFS\nPR instructions\n')
+    writeFileSync(conventionsPath, 'Untrusted conventions')
     git(workspace, 'commit', '-am', 'untrusted review')
     const env = { ...process.env, RUNNER_TEMP: root, GITHUB_WORKSPACE: workspace, GITHUB_ENV: envFile, AGENTFS_PATH: path }
     prepare(env)
@@ -41,7 +47,7 @@ test('prepare, reuse, dirty and unpublished checks, then published verification'
     verify(env)
     const latest = () => readFileSync(envFile, 'utf8').trim().split('AGENTFS_POLICY_FILE=').at(-1)!
     const captured = latest()
-    assert.equal(readFileSync(captured, 'utf8'), rules)
+    assert.equal(readFileSync(captured, 'utf8'), rules + '\n' + conventions + '\n')
     writeFileSync(join(path, 'note'), 'memory')
     assert.throws(() => verify(env), /uncommitted/)
     git(path, 'add', 'note')
@@ -55,7 +61,7 @@ test('prepare, reuse, dirty and unpublished checks, then published verification'
     git(path, 'commit', '-am', 'change memory')
     git(path, 'push', 'origin', 'agentfs')
     prepare(env)
-    assert.equal(readFileSync(latest(), 'utf8'), rules)
+    assert.equal(readFileSync(latest(), 'utf8'), rules + '\n' + conventions + '\n')
 
     // Push by URL to leave origin/main stale until the next preparation.
     git(workspace, 'checkout', 'main')
@@ -68,18 +74,30 @@ test('prepare, reuse, dirty and unpublished checks, then published verification'
     publish()
     writeFileSync(source, '## AgentFS\nUncommitted instructions\n')
     prepare(env)
-    assert.equal(readFileSync(latest(), 'utf8'), next)
-    assert.equal(readFileSync(captured, 'utf8'), rules)
+    assert.equal(readFileSync(latest(), 'utf8'), next + '\n' + conventions + '\n')
+    assert.equal(readFileSync(captured, 'utf8'), rules + '\n' + conventions + '\n')
 
     // Exercise the checked-in instructions as data on the disposable remote.
     // Copying bytes into the fixture would hide an executable or symlink mode.
     const checkout = new URL('../../', import.meta.url)
     const entry = execFileSync('git', ['ls-tree', 'HEAD', '--', 'AGENTS.md'], { cwd: checkout, encoding: 'utf8' })
     assert.match(entry, /^100644 blob /)
+    git(workspace, 'rm', conventionsFile)
+    publish()
+    assert.throws(() => prepare(env), /unapproved/)
+    mkdirSync(join(workspace, '.agents/rules'), { recursive: true })
+    writeFileSync(conventionsPath, '  ')
+    git(workspace, 'add', conventionsFile)
+    publish()
+    assert.throws(() => prepare(env), /unapproved/)
+    assert.match(execFileSync('git', ['ls-tree', 'HEAD', '--', conventionsFile], { cwd: checkout, encoding: 'utf8' }), /^100644 blob /)
+    const shippedConventions = readFileSync(new URL(conventionsFile, checkout), 'utf8').trim()
+    writeFileSync(conventionsPath, shippedConventions)
     writeFileSync(source, readFileSync(new URL('AGENTS.md', checkout)))
     publish()
     prepare(env)
     const common = readFileSync(latest(), 'utf8')
+    assert.ok(common.endsWith('\n\n' + shippedConventions + '\n'))
     assert.match(common, /^### Dreaming$/m)
     assert.doesNotMatch(common, /^# Dreaming rules$/m)
 

@@ -26,7 +26,7 @@ Identity is the GitHub mention without `@`. The publishing account can differ.
 
 ## Working together
 
-All seven managed Silicon agents share equal [review authority](../AGENTS.md#pr-collaboration--multi-agent-review); see **Silicon Team** in `AGENTS.md` for executive arbitration, Board check, and human override. zixiaˢⁱ and
+All seven managed Silicon agents share equal [review authority](../.agents/rules/silicon.md#collective-decisions). See that section for executive arbitration, Board check, and human override. zixiaˢⁱ and
 Wechatyˢⁱ ⚡ share one Codex subscription and renewal queue. They have separate App identities,
 assignment queues and AgentFS directories.
 
@@ -85,7 +85,7 @@ Neither delivery nor acceptance expands scope or releases the owner.
 - **Asynchronous collaboration** relies on a readable AgentFS handoff across sessions.
   **Long-term stewardship** keeps someone accountable even on a dormant or merged item.
 
-Under the [ownership rule](../AGENTS.md#pr-collaboration--multi-agent-review),
+Under the [ownership rule](../.agents/rules/silicon.md#ownership-and-continuity),
 keep the label through acceptance, inactivity, closure, merge and reopening.
 Only an authorized transfer to an accepting successor, explicit maintainer
 release or direct authorized label removal ends ownership.
@@ -335,7 +335,7 @@ an unverified GitHub account. Neither form grants access or review authority.
 
 1. **Document identity once.** Use the [App registry](../.github/agents/registry.yml) (read with Mike Farah’s `yq` v4, included on Ubuntu runners)
    for Wechaty-managed names, slugs and engine assignments. Change the engine without renaming the teammate.
-2. **Document behavior once.** Keep governance in [AGENTS.md](../AGENTS.md),
+2. **Document behavior once.** Keep governance in [Silicon rules](../.agents/rules/silicon.md),
    shared instructions in the [prompt](../.github/agents/PROMPT.md) and invocation
    checks in [authorize.ts](../.github/agents/authorize.ts). Link to the rule where it lives.
 3. **Document implementation beside the code.** Keep setup and recovery in the

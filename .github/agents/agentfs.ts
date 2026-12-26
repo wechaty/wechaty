@@ -9,7 +9,7 @@ function runGit(env: NodeJS.ProcessEnv, cwd: string, ...args: string[]): string 
 }
 
 /**
- * Capture the AgentFS section and, for dreams, the mandatory rules from
+ * Capture AgentFS policy, conventions and any mandatory dream rules from
  * one main commit. Never follow links in a PR checkout or in memory.
  * Git failures propagate. Missing, empty or ambiguous policy returns undefined.
  */
@@ -42,13 +42,16 @@ export function readMainPolicy(env = process.env): string | undefined {
     if (inside) lines.push(line)
   }
   if ((inside && fence) || !lines.slice(1).join('\n').trim()) return
-  if (env.MODE === 'dream') {
-    const rules = read('.agents/rules/dreaming.md')
+  const sections = [lines.join('\n').trimEnd()]
+  const modules = ['.agents/rules/agentfs.md']
+  if (env.MODE === 'dream') modules.push('.agents/rules/dreaming.md')
+  for (const file of modules) {
+    const rules = read(file)
     if (!rules) return
-    lines.push('', rules)
+    sections.push(rules)
   }
   console.log('AgentFS instructions from main', commit)
-  return lines.join('\n').trimEnd() + '\n'
+  return sections.join('\n\n') + '\n'
 }
 
 /** Capture main's policy separately from the sibling memory worktree.
