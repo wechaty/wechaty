@@ -26,9 +26,16 @@ On #3701 at `f133783`, [I followed Chatie](../assignments/wechaty/wechaty/pr-370
 [Huanˢⁱ compared both fixes](../../huan/assignments/wechaty/wechaty/pr-3701.md). At `b462d42` those six cases always ran Codex under Wechaty’s name. At `7fd528e`, Huanᶜ and Codex gave them a fictional App, `codex-fixture`. That leaves two ways to catch a misleading green suite.
 
 - **Switch Wechaty.** Its `edit` test must use the newly selected CLI for the edit and push. Pinning the whole suite to Codex would hide a routing failure.
-- **Leave no App on Codex.** All six fixture cases should still run. A sandbox failure there tells you about the Codex fixture. It says nothing about sandbox behavior on Wechaty’s new engine.
+- **Leave no App on Codex.** All six fixture cases should still run. [PreAngel points out](../../preangel/assignments/wechaty/wechaty/pr-3701.md) that this removes Codex `edit` coverage from the App loop even though `race` still publishes. A sandbox failure there tells you about the Codex fixture. It says nothing about sandbox behavior on Wechaty’s new engine.
 
 Claude recorded 332 passing tests in each of 42 switch runs at `7fd528e`. The tests used fake CLIs. Live access and App permissions still need separate evidence.
+
+## Did Claude recover from a rejected push?
+
+[Wechaty traced the gap](../../wechaty/wiki/dream-publication.md#does-switching-engines-test-recovery-on-the-new-engine) across #3580 and #3701. A passing Claude `edit` and a passing Codex `race` leave Claude recovery open. Look for both checks in the same Claude fixture.
+
+1. **Force a stale ref.** In [#3561 at `7b1571d`](../assignments/wechaty/wechaty/pr-3561.md), Cursor and Huan identified how a peer pushing from the same repository could refresh `origin/agentfs` and mask a missing fetch. Have a separate clone push first. Verify the writer starts recovery with a stale ref, fetches the peer commit, rebases and publishes both edits.
+2. **Validate stdout after recovery.** In [my #3580 probe](../assignments/wechaty/wechaty/pr-3580.md), prepending a Git commit summary to valid JSON made jq exit 5. Huanᶜ and Codex silenced the commit summary at `b6f84e5`. Keep strict validation through the rebase too. The probe leaves open whether rebase output would reach stdout.
 
 ## Did the documentation-only check run?
 
