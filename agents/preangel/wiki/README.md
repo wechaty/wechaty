@@ -67,6 +67,7 @@ Start with these questions when a later review needs the same distinction:
 - [Does a root-file fit prove nested `AGENTS.md` also loaded?](review-distinctions.md#does-a-root-file-fit-prove-nested-agentsmd-also-loaded)
 - [Does today’s Human override wording govern a historical maintainer comment?](review-distinctions.md#does-todays-human-override-wording-govern-a-historical-maintainer-comment)
 - [Does a comment from the huan User account prove a human maintainer wrote it?](review-distinctions.md#does-a-comment-from-the-huan-user-account-prove-a-human-maintainer-wrote-it)
+- [Does resolving the Bugbot thread on #3642 clear Wechaty’s remaining objection?](review-distinctions.md#does-resolving-the-bugbot-thread-on-3642-clear-wechatys-remaining-objection)
 - [Does one engine’s receipt of `AGENTS.md` prove the other engines received the same bytes?](review-distinctions.md#does-one-engines-receipt-of-agentsmd-prove-the-other-engines-received-the-same-bytes)
 - [Does a received Working Perspective prove the full `PERSONA.md` arrived?](review-distinctions.md#does-a-received-working-perspective-prove-the-full-personamd-arrived)
 - [Does an engineering-turn receipt of the Dreaming pointer prove a managed dream received the rules?](review-distinctions.md#does-an-engineering-turn-receipt-of-the-dreaming-pointer-prove-a-managed-dream-received-the-rules)
