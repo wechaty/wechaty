@@ -56,6 +56,18 @@ async function sendToResponder (
       assert.equal(sent.listener()?.id, responder.id)
       assert.equal(msg.text(), content)
     }
+    if (expected === types.Message.Attachment) {
+      assert.equal(new TextDecoder().decode(msg.fileBytes), 'tck-attachment', 'received file content')
+    } else if (expected === types.Message.Image) {
+      assert.deepEqual(Array.from(msg.fileBytes ?? []), Array.from(atob(PNG_1X1_BASE64), c => c.charCodeAt(0)), 'received image content')
+    } else if (expected === types.Message.Url) {
+      assert.equal(msg.link?.url, 'https://wechaty.js.org', 'received URL')
+      assert.equal(msg.link.title, 'Wechaty')
+    } else if (expected === types.Message.Location) {
+      assert.equal(msg.location?.name, 'TCK HQ', 'received location')
+      assert.equal(msg.location.latitude, 37.77)
+      assert.equal(msg.location.longitude, -122.41)
+    }
     return sent
   } finally {
     ac.abort()

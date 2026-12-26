@@ -18,6 +18,10 @@ import type { TCKMockWorld } from './mock-world.ts'
 /** Direct message observed at the receiving peer, including the recall target in text(). */
 export interface DirectMessageReceipt {
   id: string
+  /** Read from the receiving account for the corresponding media or card type. */
+  fileBytes?: Uint8Array
+  link?: { title: string, url: string }
+  location?: { name: string, latitude: number, longitude: number }
   type(): types.Message
   text(): string | undefined
   talker(): { id: string }

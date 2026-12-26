@@ -472,6 +472,24 @@ describe('wechaty-tck service preset', () => {
       })
       assert.equal(dropped.match(/Dropped receiver message/g)?.length, 4)
 
+      // Corrupt only the receiving copy. The sender can still read the original.
+      await checkControls(`
+        const watch = session.responderMessages.bind(session)
+        session.responderMessages = signal => {
+          const stream = watch(signal)
+          return (async function * () {
+            for await (const msg of stream) {
+              yield { ...msg, fileBytes: new Uint8Array([1]), link: { title: 'bad' }, location: { name: 'bad' } }
+            }
+          })()
+        }
+      `, {
+        'MSG-MEDIA-01': /received file content/,
+        'MSG-MEDIA-02': /received image content/,
+        'MSG-CARD-01': /received URL/,
+        'MSG-CARD-02': /received location/,
+      })
+
       // Preserve the bot's copy. Suppress only the destination event for
       // each action, including the recall notice after a delivered original.
       const dropActions = `
