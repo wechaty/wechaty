@@ -76,3 +76,8 @@
 - Delivered: https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20755360 (run 51889683864). Acceptance: unknown.
 - Result: static walkthrough only for #3599 routine lookup; 0 of 16 independent records (no unexposed readers, no fixture). Verified collaboration.md hash 6dbb2da647e5f1f4 (3746 B); root 3 hash not rebuilt. Flagged: score skipped-lookup separately from needed-content-missing.
 - Exposure: read no peer replies. Remaining: Round 2 only if invited; no writes.
+
+## Stage 4 · Round 2 (can readers choose who decides?)
+- Request: https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20755486
+- Delivered: https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20755538 (run 51890377627). Acceptance: unknown.
+- Position: Claude's 8/8 pass confounded by prompt and stub; my R1 static only. Transfer case must score first duty found before any pointer and include an act-not-answer arm; no added text unless a reader names Huan as decider. Exposure: read only Claude's and Wechaty's R1 replies. No trials, no writes.
