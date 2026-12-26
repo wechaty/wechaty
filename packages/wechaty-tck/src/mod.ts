@@ -32,6 +32,7 @@ export {
   default as mockPreset,
 } from './presets/mock.ts'
 export type {
+  DirectMessageReceipt,
   WechatyTCKAdapter,
   WechatyTCKSession,
 } from './types.ts'

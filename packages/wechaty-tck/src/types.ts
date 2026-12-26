@@ -15,20 +15,52 @@ import type { Contact, Room, types, Wechaty } from 'wechaty'
 
 import type { TCKMockWorld } from './mock-world.ts'
 
+/** Direct message observed at the receiving peer, including the recall target in text(). */
+export interface DirectMessageReceipt {
+  id: string
+  /** Read from the receiving account for the corresponding media or card type. */
+  fileBytes?: Uint8Array
+  link?: { title: string, url: string }
+  location?: { name: string, latitude: number, longitude: number }
+  type(): types.Message
+  text(): string | undefined
+  talker(): { id: string }
+  listener(): { id: string } | undefined
+  room(): unknown
+}
+
 /**
  * Isolated (or shared-session) TCK execution handle with `AsyncDisposable` cleanup.
  */
 export interface WechatyTCKSession extends AsyncDisposable {
   /** Bot instance under test. */
   bot: Wechaty
+  /** Present for simulated puppets; never exposes `Puppet`. */
+  world?: TCKMockWorld
+  /** Subscribe before sending. Buffer receipts until read and release on abort or iterator return. */
+  responderMessages?: (signal: AbortSignal) => AsyncIterable<DirectMessageReceipt>
+  /** Forwarding destination. Uses the same subscription contract as responderMessages. */
+  accepterMessages?: (signal: AbortSignal) => AsyncIterable<DirectMessageReceipt>
+  /** Room messages visible to the responder. Subscribe and buffer before room.say(). */
+  responderRoomMessages?: (roomId: string, signal: AbortSignal) => AsyncIterable<{
+    id: string, roomId: string, talkerId: string, mentionIdList: readonly string[], type: types.Message
+  }>
   /**
    * Arm a peer-side observer before FRIEND-04 sends. The returned check
    * reports only matching requests received since registration. Dispose
    * any listeners with the session. Without this hook FRIEND-04 is not run.
    */
   observeFriendRequest?: (contactId: string, hello: string) => () => boolean
-  /** Present for simulated puppets; never exposes `Puppet`. */
-  world?: TCKMockWorld
+  /** Observe invitations at the accepter before ROOM-INV-01 sends, with the same contract as the decliner. */
+  accepterInvitations?: WechatyTCKSession['declinerInvitations']
+  /**
+   * Observe room invitations at the decliner, independently of the sender.
+   * Subscribe before returning and release the listener on abort or iterator
+   * return. Without this evidence ROOM-INV-02 cannot certify a decline.
+   */
+  declinerInvitations?: (signal: AbortSignal) => AsyncIterable<{
+    invitation: { inviterId: string, receiverId: string, topic: string }
+  }>
   /**
    * Executes either the `mock` callback (simulated) or `onPrompt` (real puppet)
    * and bounds `wait` with `withWatchdog()`.

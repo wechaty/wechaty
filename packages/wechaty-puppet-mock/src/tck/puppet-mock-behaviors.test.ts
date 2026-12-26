@@ -309,6 +309,7 @@ describe('PuppetMock Full-Domain Behaviors', () => {
     assert.equal((await puppet.messagePayload(fwdPost as string)).type, PUPPET.types.Message.Post)
 
     const fileMsg = await puppet.messageSendFile(alice.id, FileBox.fromBase64(btoa('hi'), 'hi.txt'))
+    assert.equal((await puppet.messagePayload(fileMsg as string)).type, PUPPET.types.Message.Attachment)
     const fwdFile = await puppet.messageForward(bob.id, fileMsg as string)
     assert.equal((await puppet.messageFile(fwdFile as string)).name, 'hi.txt')
 

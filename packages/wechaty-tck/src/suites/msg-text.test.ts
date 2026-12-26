@@ -3,8 +3,8 @@
  *
  * Why this module exists:
  * Verifies outbound direct text messaging (`MSG-TEXT-01`) and inbound direct
- * text messaging (`MSG-TEXT-02`), asserting `!msg.room()` so room echoes do
- * not satisfy direct-message expectations.
+ * text messaging (`MSG-TEXT-02`), requiring a direct message addressed
+ * to the signed-in bot in both directions.
  */
 
 import assert from 'node:assert/strict'
@@ -37,8 +37,9 @@ describe('Wechaty TCK: MSG-TEXT', () => {
             return dongFuture
           })(),
         })
-        assert.equal(reply.text(), 'tck:dong')
-        assert.equal(reply.room(), undefined)
+        assert.ok(reply.text() === 'tck:dong', 'reply.text() mismatch')
+        assert.ok(reply.room() === undefined, 'reply.room() mismatch')
+        assert.ok(reply.listener()?.id === session.bot.currentUser.id, 'direct message must address the bot')
       } finally {
         void dongFuture.catch(() => undefined)
         ac.abort()
@@ -72,8 +73,9 @@ describe('Wechaty TCK: MSG-TEXT', () => {
           prompt: 'Iris (initiator): send DM "tck:inbound-dm" to the bot.',
           wait: inboundFuture,
         })
-        assert.equal(received.text(), 'tck:inbound-dm')
-        assert.equal(received.room(), undefined)
+        assert.ok(received.text() === 'tck:inbound-dm', 'received.text() mismatch')
+        assert.ok(received.room() === undefined, 'received.room() mismatch')
+        assert.ok(received.listener()?.id === session.bot.currentUser.id, 'direct message must address the bot')
       } finally {
         void inboundFuture.catch(() => undefined)
         ac.abort()

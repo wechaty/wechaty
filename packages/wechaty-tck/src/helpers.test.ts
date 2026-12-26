@@ -17,6 +17,7 @@ import { PuppetMock } from 'wechaty-puppet-mock'
 
 import {
   captureBotError,
+  observationWindow,
   setup,
   skipIfUnsupported,
   UnsupportedError,
@@ -36,6 +37,14 @@ function fakeTest (name: string) {
 }
 
 describe('wechaty-tck helpers', () => {
+  test('observation windows must fit the runtime timer range', async () => {
+    assert.equal(await observationWindow(mockPreset), 200)
+    assert.equal(await observationWindow({}), 2_000)
+    for (const negativeObservationMs of [NaN, 0, -1, 0.5, Infinity, 2_147_483_648]) {
+      await assert.rejects(observationWindow({ negativeObservationMs }), /negativeObservationMs/)
+    }
+  })
+
   test('waitForMessage rejects on pre-aborted and mid-wait AbortSignal', async () => {
     const bot = new Wechaty({ puppet: new PuppetMock() })
     await assert.rejects(

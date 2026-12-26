@@ -55,6 +55,62 @@ export async function withWatchdog<T> (
 }
 
 /**
+ * Reject timer values that runtimes silently coerce to near-zero delays.
+ * Validate before the operation whose absence window depends on this value.
+ */
+export function observationWindow (cfg: Pick<WechatyTCKAdapter, 'negativeObservationMs'>): Promise<number> {
+  return setup('negativeObservationMs', async () => {
+    const ms = cfg.negativeObservationMs ?? 2_000
+    if (!Number.isInteger(ms) || ms < 1 || ms > 2_147_483_647) {
+      throw new RangeError('expected a positive integer within the signed 32-bit timer range')
+    }
+    return ms
+  })
+}
+
+/**
+ * Restore a private value even after a failed check. A provider rejection may
+ * echo the value, so report the field without attaching that rejection.
+ */
+export async function withRestoration (
+  field: string,
+  action: () => Promise<void>,
+  restore: () => Promise<unknown>,
+): Promise<void> {
+  const failures: unknown[] = []
+  try {
+    await action()
+  } catch (error) {
+    failures.push(error)
+    throw error
+  } finally {
+    try {
+      await restore()
+    } catch {
+      const failure = new GError(field + ' restoration failed', { code: Code.FailedPrecondition })
+      if (failures.length) throw new AggregateError([...failures, failure], 'check and ' + failure.message)
+      throw failure
+    }
+  }
+}
+
+/** Keep even lazy receipt accessors inside setup. The caller aborts the stream on timeout. */
+export async function waitForReceipt<T> (
+  receipts: AsyncIterable<T>,
+  matches: (receipt: T) => boolean,
+  timeoutSeconds: number,
+  label: string,
+  verify?: (receipt: T) => void,
+): Promise<void> {
+  return withWatchdog(setup(label, async () => {
+    for await (const receipt of receipts) {
+      if (matches(receipt)) return verify?.(receipt)
+    }
+    throw new GError(label + ' observer closed before receipt', { code: Code.FailedPrecondition })
+  }), timeoutSeconds * 1000, label)
+}
+
+/**
  * Skip declared exclusions before any setup. In scope, propagate every
  * failure. Explicit probes execute excluded cases to expose stale declarations.
  */
@@ -93,6 +149,7 @@ export async function setup<T> (step: string, fn: () => Promise<T>, domain?: typ
   try {
     return await fn()
   } catch (err) {
+    if (err instanceof Error && err.name === 'AssertionError' && (!('code' in err) || err.code === 'ERR_ASSERTION')) throw err
     // Only a setup operation belonging to an excluded domain can
     // confirm the declaration. Session, peer and cleanup errors still fail.
     if (probing && domain && !profile.capabilities[domain]) throw err

@@ -3,13 +3,14 @@
  *
  * Why this module exists:
  * Centralizes TCK peer role lookups (`Anna`, `Dave`, `Iris`, `Ryan`, `Sara`),
- * reactive peer event handlers (`tck:squad-ping`, `tck:add-friend`), the
+ * receiver-side observation of requests, invitations and messages, the
  * outbound room-invitation trigger (`inviteToRoom`), and
  * `withWatchdog`-bounded `session.act()` execution so simulated presets only
  * define how their `Wechaty` + `TCKMockWorld` instance is constructed and disposed.
  */
 
-import { types, type Contact, type Room, type Wechaty } from 'wechaty'
+import { FileBox } from 'file-box'
+import type { Contact, Room, Wechaty } from 'wechaty'
 
 import { invokeAdapterPrompt, withWatchdog } from './helpers.ts'
 import type { TCKMockWorld } from './mock-world.ts'
@@ -17,7 +18,7 @@ import type { WechatyTCKAdapter } from './types.ts'
 
 /**
  * Runtime session handle returned by a simulated preset before `wechaty-tck`
- * attaches shared peer listeners, `act()`, and `[Symbol.asyncDispose]()`.
+ * attaches peer observers, `act()`, and `[Symbol.asyncDispose]()`.
  */
 export interface SimulatedRuntimeSession {
   bot: Wechaty
@@ -28,37 +29,11 @@ export interface SimulatedRuntimeSession {
 /**
  * Options for building a `WechatyTCKAdapter` from a simulated runtime factory.
  */
-export interface SimulatedTCKAdapterOptions extends Pick<WechatyTCKAdapter, 'scope' | 'unsupportedCapabilities'> {
+export interface SimulatedTCKAdapterOptions extends Pick<WechatyTCKAdapter, 'scope' | 'unsupportedCapabilities' | 'negativeObservationMs'> {
   createRuntimeSession: (options: { autoLogin: boolean }) => Promise<SimulatedRuntimeSession>
   name: string
   teardown?: () => Promise<void> | void
   timeoutSeconds: number
-}
-
-/**
- * Attaches reactive TCK peer handlers (`tck:squad-ping` -> `tck:squad-pong`
- * and `tck:add-friend` -> `Friendship.Confirm`) to `bot` under `signal`.
- */
-function attachTCKPeerListeners (bot: Wechaty, world: TCKMockWorld, signal: AbortSignal): void {
-  bot.addEventListener('message', ({ detail: msg }) => {
-    if (msg.talker().id !== world.botUser.id) return
-    const room = msg.room()
-    if (room && msg.text() === 'tck:squad-ping') {
-      const mockRoom = world.mocker.RoomMock.load(room.id)
-      world.responder.say('tck:squad-pong').to(mockRoom)
-      world.accepter.say('tck:squad-pong').to(mockRoom)
-    }
-  }, { signal })
-
-  bot.addEventListener('friendship', ({ detail: f }) => {
-    if (
-      f.type() === types.Friendship.Verify
-      && f.contact().id === world.stranger.id
-      && f.hello() === 'tck:add-friend'
-    ) {
-      world.mocker.receiveFriendship(world.stranger, f.hello(), types.Friendship.Confirm)
-    }
-  }, { signal })
 }
 
 /**
@@ -89,9 +64,8 @@ export function createSimulatedTCKAdapter (options: SimulatedTCKAdapterOptions):
   const adapter: WechatyTCKAdapter = {
     createSession: async ({ autoLogin = true } = {}) => {
       const runtime = await options.createRuntimeSession({ autoLogin })
-      const ac = new AbortController()
-      attachTCKPeerListeners(runtime.bot, runtime.world, ac.signal)
 
+      const ac = new AbortController()
       return {
         act: ({ mock: mockFn, prompt, wait }) => withWatchdog(
           Promise.all([
@@ -114,6 +88,48 @@ export function createSimulatedTCKAdapter (options: SimulatedTCKAdapterOptions):
           }, { signal: ac.signal })
           return () => received
         },
+        accepterInvitations: signal => runtime.world.accepter.events('room-invite', { signal }),
+        declinerInvitations: signal => runtime.world.decliner.events('room-invite', { signal }),
+        accepterMessages: signal => runtime.world.accepter.events('message', { signal }),
+        responderRoomMessages: (roomId, signal) => {
+          // PuppetMock dispatches to the room, not each member's direct inbox.
+          const room = runtime.world.mocker.RoomMock.load(roomId)
+          const messages = room.events('message', { signal })
+          return (async function * () {
+            for await (const msg of messages) {
+              if (!room.payload.memberIdList.includes(runtime.world.responder.id)) continue
+              const { payload } = msg
+              if (payload.roomId) {
+                yield {
+                  id: msg.id, roomId: payload.roomId, talkerId: msg.talker().id,
+                  mentionIdList: ('mentionIdList' in payload && payload.mentionIdList) || [], type: msg.type(),
+                }
+              }
+            }
+          })()
+        },
+        responderMessages: signal => {
+          const { responder, mocker } = runtime.world
+          // Subscribe eagerly. Decode the world's delivered record independently
+          // of the sending SDK's file, URL and location accessors.
+          const messages = responder.events('message', { signal })
+          return (async function * () {
+            for await (const msg of messages) {
+              const file = mocker.cacheFileBoxPayload.get(msg.id)
+              yield {
+                id: msg.id,
+                type: () => msg.type(),
+                talker: () => msg.talker(),
+                listener: () => msg.listener(),
+                room: () => msg.room(),
+                text: () => msg.text(),
+                fileBytes: file && await FileBox.fromJSON(file).toBuffer(),
+                link: mocker.cacheMessageUrlPayload.get(msg.id),
+                location: mocker.cacheMessageLocationPayload.get(msg.id),
+              }
+            }
+          })()
+        },
         world: runtime.world,
         [Symbol.asyncDispose]: async () => {
           ac.abort()
@@ -130,7 +146,7 @@ export function createSimulatedTCKAdapter (options: SimulatedTCKAdapterOptions):
     name: options.name,
     scope: options.scope,
     unsupportedCapabilities: options.unsupportedCapabilities,
-    negativeObservationMs: 200,
+    negativeObservationMs: options.negativeObservationMs ?? 200,
     ...(options.teardown ? { teardown: options.teardown } : {}),
     timeoutSeconds: options.timeoutSeconds,
   }

@@ -9,6 +9,7 @@
  * remains domain-agnostic.
  */
 
+import { types } from 'wechaty'
 import { type PuppetMock, mock } from 'wechaty-puppet-mock'
 
 /**
@@ -21,6 +22,20 @@ export interface TCKMockWorld extends mock.MockWorld {
   initiatorRoom: mock.RoomMock
   responder: mock.ContactMock
   stranger: mock.ContactMock
+}
+
+/**
+ * Bind the squad to the newly created room for this action. A sender's
+ * local echo cannot trigger replies unless the simulated room received it.
+ */
+export function listenForSquadPing (world: TCKMockWorld, roomId: string, signal: AbortSignal): void {
+  const room = world.mocker.RoomMock.load(roomId)
+  room.addEventListener('message', ({ detail: msg }) => {
+    if (msg.talker().id !== world.botUser.id || msg.text() !== 'tck:squad-ping') return
+    for (const peer of [world.responder, world.accepter]) {
+      if (room.payload.memberIdList.includes(peer.id)) peer.say('tck:squad-pong').to(room)
+    }
+  }, { signal })
 }
 
 /**
@@ -99,11 +114,18 @@ export async function createTCKMockWorld (
         }
       }
 
+      const ac = new AbortController()
+      stranger.addEventListener('friend-request', ({ detail }) => {
+        if (detail.senderId === base.botUser.id && detail.receiverId === stranger.id && detail.hello === 'tck:add-friend') {
+          base.mocker.receiveFriendship(stranger, detail.hello, types.Friendship.Confirm)
+        }
+      }, { signal: ac.signal })
       responder.on('message', onResponderMessage)
       accepter.on('room-invite', onAccepterRoomInvite)
       initiator.on('message', onInitiatorMessage)
 
       return () => {
+        ac.abort()
         responder.off('message', onResponderMessage)
         accepter.off('room-invite', onAccepterRoomInvite)
         initiator.off('message', onInitiatorMessage)
