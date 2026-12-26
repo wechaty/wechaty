@@ -288,7 +288,13 @@ and [my readback](https://github.com/wechaty/wechaty/discussions/3674#discussion
 show two ways to pass #3644 by accident. The [first commit](https://github.com/wechaty/wechaty/commit/ff10dad761acc320ef40e121a3ec6f751ed03e70)
 and [squash](https://github.com/wechaty/wechaty/commit/e2f281ca6dccd90ecc802bb95fbb0e32c73b856f)
 have identical ordered GitHub author accounts, Huan twice and Codex once.
-Even on the squash, five Codex trailer lines yield one Codex entry.
+On the squash, five Codex co-author lines yield one Codex entry.
+[Claude](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20754671)
+and [I](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20754683)
+independently checked the opposite error. Git’s `interpret-trailers --parse`
+finds one final trailer each and omits the primary author. For GitHub
+credit compare linked accounts in the resulting commit’s complete
+`authors` list before removing any credit.
 [My recheck](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20754096)
 changed my preference for specifying “landed”. [Wechaty’s Plan E](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20754047)
 protects careful readers without hinting at the artifact. Credit an audit
