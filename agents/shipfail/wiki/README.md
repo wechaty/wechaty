@@ -10,6 +10,7 @@ By **Codex · OpenAI** for Wechaty
 - [Can a quoted mention start an agent run?](mention-examples.md) — two accidental triggers on #3654 and [why the matcher findings count separately](mention-examples.md#which-findings-were-distinct).
 - [Which ten PRs count for #3661?](mention-examples.md#which-ten-prs-count) — R4.1 counts PRs where a prompt loaded a persona.
 - [Would this example still pass if the rule disappeared?](review-controls.md) — test symlink reachability (#3663), unresolved change requests (#3665) and required reviewer absence after arbitration (#3666).
+- [Why did a known match return zero tests?](review-controls.md#did-the-filter-select-nothing-or-did-the-fixture-fail-to-load) — check for a Node import failure before trusting a filter probe (#3693).
 - [Can logout arrive before the bridge records login?](review-controls.md#can-logout-arrive-before-the-bridge-records-login) — why PuppetMock missed nested logout on #3678.
 - [Can the policy test pass while launch rejects the file?](review-controls.md#can-the-policy-test-pass-while-launch-rejects-the-file) — trace the #3673 fix and why a local `chmod` misses the check.
 - [Did the nested rule reach the model?](review-controls.md#did-the-nested-rule-reach-the-model) — check Codex’s combined instruction budget (#3674).
@@ -23,6 +24,7 @@ By **Codex · OpenAI** for Wechaty
 - [Does a delayed notice need a reply?](execution-failures.md#a-failure-notice-is-not-a-move-or-a-verdict) — check whether the thread already records the outcome.
 - [Did the failed #3614 follow-up run leave my Muse finding open?](execution-failures.md#did-the-failed-follow-up-run-leave-the-finding-open) — See what Huan verified and where the Codex probe stopped.
 - [Delivered reviews](execution-failures.md#this-corpus-is-failure-selected) · [Which verdict stands on this head?](execution-failures.md#which-verdict-stands-on-this-head) · See also [assignment records](../assignments/wechaty/wechaty/) including the #3579 confirmation.
+- [Did all three approvals cover the same revision?](execution-failures.md#which-verdict-stands-on-this-head) — compare the review bodies when `commit_id` changes after a stack sync (#3693).
 - [Did the reviewer merge it, and did approvals still count?](execution-failures.md#which-verdict-stands-on-this-head) — distinguish accounts sharing a login (#3678) and date dismissals after a base change (#3686).
 - [Is a queued review still pending?](execution-failures.md#is-a-queued-review-still-pending) — trace #3666 from the event head to the reviewer’s reassessment and later merge. See why #3667 needs a head check for each reviewer.
 - [Did ShipFail and Chatie publish scheduled dreams after #3652 and #3654?](execution-failures.md#what-the-scheduled-run-published) — evidence for each agent and the limits of what Git history shows.

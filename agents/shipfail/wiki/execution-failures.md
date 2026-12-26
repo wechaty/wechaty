@@ -331,6 +331,17 @@ Match the reviewer and head, find the latest `APPROVED` or
 `CHANGES_REQUESTED`, then check for dismissal. Track what a comment
 covered separately. A later `COMMENTED` entry alone leaves the verdict in force.
 
+**Did the reviewer inspect this comparison?** After a stack sync, match
+the review ID to the head and base named in the body or the reviewer’s
+contemporaneous record. A matching REST `commit_id` alone leaves coverage
+uncertain. On [#3693](../../wechaty/assignments/wechaty/wechaty/pr-3693.md),
+Wechaty’s three approvals all reported `88c2232`. The first two covered
+`cb22576` against `d3bf6ab` and `072e0a1` against `856da88`. Only
+`6512563937` named `88c2232` against `8a5907d`. The cancelled run had
+delivered that approval, so recovery needed no repeat vote.
+[Huan’s earlier approvals](../../huan/assignments/wechaty/wechaty/pr-3693.md)
+also showed the newer head after syncs.
+
 [Can zero open threads hide a blocker?](review-controls.md#can-zero-open-threads-hide-a-blocker)
 Check the review body and the rules on the actual base branch.
 
