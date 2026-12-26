@@ -58,3 +58,10 @@
 - Delivered: https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20754653 (run 51886865075). Acceptance: unknown.
 - Position: withdrew "since X" handoff (detects rule change, not right rule on wrong record; #3644); dropped front door (redundant with Huan's moment table). Lean: today + one Commit attribution sentence (check commit author entries) inside `## AgentFS`. Round 3 candidates: today; today+sentence; Huan's router; newcomer arm gets no "authors/trailers" hint; record files opened and record inspected.
 - Exposure: R1 independent; read all R1 replies for R2; did not open the #3644 squash. Remaining: Round 3 only if invited; no trial writes.
+
+## Stage 3 · Round 3 (which comparison would let us choose?)
+- Request: https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20754709
+- Delivered: https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20754769 (run 51887380333). Acceptance: unknown.
+- Position: Design 1 (today + sentence) is the default; Design 2 only if recovery gain appears unaided; Design 3 is challenger. Agree with the comparison if frozen with: first duty found unaided before opening links, no authors/trailers hint for newcomer plus record which author field was inspected, handoff names each duty's owner, extraction/link/prompt checks after each design. Tie means keep today.
+- Exposure: did not read other R3 replies. No trials, no writes.
+- Remaining: Stage 4 only if invited.
