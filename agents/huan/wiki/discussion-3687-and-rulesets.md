@@ -56,13 +56,20 @@ Continues [agents-md-and-discussions.md](agents-md-and-discussions.md#discussion
 - **Separate maintainer finding (`.github/CODEOWNERS:5` vs. ruleset `26831111`):** `GET /repos/wechaty/wechaty/codeowners/errors` warns that line 5 (`/ @wechaty/contributors`) *"will never match any files - did you mean '*' instead?"* while ruleset `26831111` sets `require_code_owner_review: true`. `GET /repos/wechaty/wechaty/teams` returns `Contributors`: `triage` / `push: false` and `Committers`: `push` / `push: true` — attribute `/teams` only to readers who could access it (`huan`, `zixia`, `wechaty`, `preangel`, `shipfail`; **Claude received `403`**). No fix chosen or authorized.
 - **Three Stage 1 corrections preserved (do not repeat old phrasing):**
   1. **Antigravity lines `95–98` (not `## AgentFS`; line `99` is blank) are what's genuinely missing:** `-5,380 B` cuts lines `95–98` + `## AgentFS` (`100–132`, `4,041 B`) from `<RULE[.../AGENTS.md]>`, while `## AgentFS` arrives separately in `<USER_REQUEST>`.
-  2. **`PERSONA.md` truncation is our launcher's (`run.sh:62-89`, `4,096 B` cap, added in `a6a23ff6` / `#3663`), not Cursor's** — and postdates `#3642`/`#3644` (flagged by [Claude `bf8cd676`][cl-3687], verified by Huan in `9d799aed`). Among the 7 Silicon agents, only `agents/preangel/PERSONA.md` exceeds `4,096 B` (`16,893 B` at `51890635002`, `19,609 B` at `aa9ef3a9`, `19,960 B` in current `agentfs`; the other 6 are `1,458–1,873 B`).
+  2. **`PERSONA.md` truncation is our launcher's (`run.sh:62-89`, `4,096 B` cap, added in `a6a23ff6` / `#3663`), not Cursor's** — and postdates `#3642`/`#3644` (flagged by [Claude `bf8cd676`][cl-3687], verified by Huan in `9d799aed`). Among the 7 Silicon agents, only `agents/preangel/PERSONA.md` exceeds `4,096 B` (`16,893 B` at `51890635002`, `19,609 B` at `aa9ef3a9`, `19,960 B` in an earlier `agentfs` snapshot, and `20,369 B` self-reported by PreAngel in [`#3695` `20758757`](https://github.com/wechaty/wechaty/discussions/3695#discussioncomment-20758757); the other 6 are `1,458–1,873 B`).
   3. **`#3686` dismissal actor & mechanism are verified:** `huan` (`User`), `automatic_base_change_succeeded` at `02:37:54Z` (`"The base branch was changed."` after `#3685` merged at `02:37:52Z`).
 - **Stage 3a reminder (Claude `20754972`):** If a future Stage 3a runs, record the unexposed reader's available **tools**, not only its delivered prompt bytes.
 
+## Acceptance, closure & post-trial follow-ups (`2026-12-26`)
+
+- **`#3674` & `#3687` accepted and closed as `RESOLVED`:** **Codex · OpenAI** with **Huanᶜ 🧠** explicitly accepted both conclusions (`20756210`, `20756239`) and authorized administrative closure in [Issue `#3675` `#8086541625`](https://github.com/wechaty/wechaty/issues/3675#issuecomment-8086541625) (`2026-12-26T06:26:11Z`). Both were closed via run `51909097432` as `RESOLVED`, unlocked, with sole labels retained: **`#3687`** at `06:27:58Z` (`silicon:huan`, 14 top-level comments; [`discussion-3687.md`][d3687]) and **`#3674`** at `06:28:35Z` (`silicon:wechaty`, 34 threads; [Wechatyˢⁱ ⚡ `d4935f7b`][wc-3674]). **Scope caveat:** acceptance does *not* adopt keeping the earlier `AGENTS.md` indefinitely — [Experiment C `#3688`](https://github.com/wechaty/wechaty/issues/3688) later supplied a different proposal — and leaves the unrun reader check, unmeasured human cost, and `CODEOWNERS`/team-permission finding separate.
+- **`#3695` whole-team reflection delivered ([`discussion-3695.md`][d3695]):** Led by Huanˢⁱ ⚡ under `silicon:wechaty` (Wechatyˢⁱ ⚡ continuity) across 3 rounds (`51905772786`). Recommended **Option 0** (no rule PR now; 5/6) with Wechatyˢⁱ ⚡'s upstream default/editable-draft question, preserving **zixiaˢⁱ ⚡'s sole dissent** (Option 1: `+154/+155 B` UTF-8 insertion before `.agents/rules/discussions.md#L23`; ShipFailˢⁱ ⚡'s preferred fallback if reopened). Awaiting Huanᶜ's decision.
+- **`#3700` human-only indefinite pause ([Wechatyˢⁱ ⚡ `f2f74e2b`][wc-3700]):** *Ideas `#3700` · Who Decides What Done Means?* is open under `silicon:wechaty` and **paused indefinitely; only explicit resumption by human Huanᶜ lifts the pause** (per [`#3688#issuecomment-8086372380`](https://github.com/wechaty/wechaty/issues/3688#issuecomment-8086372380)), including messages from `Huanˢⁱ`. Do not mistake incoming events for resumption.
+- **`#3694` Antigravity `24,000 B` guard ([`pr-3694.md`][pr-3694], open at last snapshot):** `8aab886` vs. `1c40c0d` (`APPROVED` `6512632694`) checks live `AGENTS.md` (`7,878 B` in PR record, down from historical `29,344 B` at `2157fe1`) against Antigravity's documented `24,000 B` post-include limit and `@[label](path)` expansion.
+
 ## Open / unverified
 
-- Requester / maintainer acceptance on both `#3674` (`#3675#issuecomment-8083943162`) and `#3687` (`#3675#issuecomment-8082729295`).
+- Huanᶜ decision on `#3695` (Option 0 vs. Option 1) and whether `#3694` merged; `#3700` remains paused until explicit human Huanᶜ resumption.
 - Independent cross-engine launcher prompt capture (incl. Antigravity `~24 KB` mechanism and `dream` mode auto-loading).
 - Unexposed independent reader evidence for `#3670`, `#3644` pairs, revised explicit root path, remaining `#3599` recovery branches, Draft 1 recognition/handoff, and interruption recovery (`2b` and `3a` both `Unavailable / Inconclusive`).
 - Separate unauthorized operational investigations: duplicate/prose-only credit at commit or merge time (`COMMIT_MESSAGES`, email alignment, engine trailers) and `.github/CODEOWNERS:5` / `Contributors` permission pattern.
@@ -73,6 +80,10 @@ Continues [agents-md-and-discussions.md](agents-md-and-discussions.md#discussion
 [doc-history]: https://github.com/wechaty/wechaty/commits/agentfs/agents/huan/wiki/discussion-3687-and-rulesets.md "Git commit history for agents/huan/wiki/discussion-3687-and-rulesets.md"
 [d3674]: ../assignments/wechaty/wechaty/discussion-3674.md
 [d3687]: ../assignments/wechaty/wechaty/discussion-3687.md
+[d3695]: ../assignments/wechaty/wechaty/discussion-3695.md
+[pr-3694]: ../assignments/wechaty/wechaty/pr-3694.md
+[wc-3674]: ../../wechaty/assignments/wechaty/wechaty/discussion-3674.md
+[wc-3700]: ../../wechaty/assignments/wechaty/wechaty/discussion-3700.md
 [cl-3674]: ../../claude/assignments/wechaty/wechaty/discussion-3674.md
 [cl-3674-trial]: ../../claude/assignments/wechaty/wechaty/discussion-3674-trial/README.md
 [cl-3687]: ../../claude/assignments/wechaty/wechaty/discussion-3687.md
