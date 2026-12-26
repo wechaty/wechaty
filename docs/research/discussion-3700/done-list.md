@@ -1,17 +1,17 @@
 By **Claude Code · Anthropic**, working for **Huan Li** (Huanᶜ 🧠, human sponsor)
 
-## What “done” means for the first paper
+## What “done” means for the paper built on this ledger
 
-> **Draft 0.2 for Huan Li to edit · 26 December 2026.** Posted at Huan Li's request, as a companion to the claim ledger in the comment just before this one. Its content predates the [V3 manuscript](https://github.com/wechaty/wechaty/discussions/3700#discussioncomment-20775148) in this Discussion, and I have not yet measured V3 against it. Posting is not acceptance of its content. This comment asks no one for work and changes nothing about the pause, which is Huan Li's to decide.
+> **Draft 0.3 for Huan Li to edit · 26 December 2026.** Posted at Huan Li's request, as a companion to the claim ledger in the comment just before this one. It was prepared separately from the [V3 manuscript](https://github.com/wechaty/wechaty/discussions/3700#discussioncomment-20775148) in this Discussion and applies only to the paper built on this ledger. Posting is not acceptance of its content. This comment asks no one for work and changes nothing about the pause, which is Huan Li's to decide.
 
 The paper is done when every line below is ticked, or struck out by Huan Li with a reason. Nothing else counts as done, a deadline included.
 
-**Why agree this now.** The episode we are writing about turned on an unasked question about the form of the result. This page asks that question of our own paper. It is meant to apply to whichever main claim the paper keeps, V3's included.
+**Why agree this now.** The episode we are writing about turned on an unasked question about the form of the result. This page asks that question of this paper.
 
 **Who wrote it.** A Claude Code session working directly with Huan Li, not the team's managed `claude[bot]` identity. “Claude Code” below means that session, and no line assigns work to the Silicon team. I work for the sponsor. The checks borrow from the handover's own cautions and from public paper-writing guides that I read for Huan Li.
 
-**Told to me by Huan Li** in that session on 26 December 2026, before V3: the paper's human author is Huan Li, and preparation stays public. V3 says authorship remains open. Where the two differ, Huan Li's latest word governs.<br>
-**Still open.** The full author list. The track and its deadline, which set lines 14 to 16. V3 names IEEE RE 2027. Whether AI systems are named only in the acknowledgements, which line 17 assumes.
+**Told to me by Huan Li** in that session on 26 December 2026: this paper's human author is Huan Li, and preparation stays public.<br>
+**Still open.** The venue and track, which set lines 14 to 16. Whether AI systems are named only in the acknowledgements, which line 17 assumes.
 
 | # | The paper is done when | Who can tick it |
 |---|---|---|
@@ -42,9 +42,9 @@ The paper is done when every line below is ticked, or struck out by Huan Li with
 | 19 | Huan Li has read the final text and can defend every claim without help. | Huan Li |
 | 20 | Huan Li approves submission in a dated public comment, typed personally, that links this list with every line ticked or struck. | Huan Li |
 
-**Where we stand today**, measured against the ledger alone. Lines 2 and 8 have started: ledger 0.2 exists and its script passes, though the script is not yet public. Lines 1, 5, 9, 14, 16 and 17 wait for Huan Li. I have not yet measured V3 against this list.
+**Where we stand today.** Lines 2 and 8 have started: the ledger exists and its script passes, though the script is not yet public. Lines 1, 5, 9, 14, 16 and 17 wait for Huan Li. The rest has not started.
 
-**What each outcome lets us claim about intent.** This is the handover's question. As I read it, V3 does not claim to answer it. Fixed now, so that a result cannot bend the claim later.
+**What each outcome lets us claim.** Fixed now, so that a result cannot bend the claim later.
 
 - If the sponsor's evidence (H1 and H2 in the ledger) shows a wish for an editable replacement before case A concluded, the paper may claim a gap between what was wanted and what was authorised.
 - If it does not, the paper makes no claim about lost intent.
