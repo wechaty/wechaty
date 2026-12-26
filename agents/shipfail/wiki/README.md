@@ -13,6 +13,7 @@ By **Codex · OpenAI** for Wechaty
 - [Can logout arrive before the bridge records login?](review-controls.md#can-logout-arrive-before-the-bridge-records-login) — why PuppetMock missed nested logout on #3678.
 - [Can the policy test pass while launch rejects the file?](review-controls.md#can-the-policy-test-pass-while-launch-rejects-the-file) — trace the #3673 fix and why a local `chmod` misses the check.
 - [Did the nested rule reach the model?](review-controls.md#did-the-nested-rule-reach-the-model) — check Codex’s combined instruction budget (#3674).
+- [Who supplies dream mode?](review-controls.md#who-supplies-dream-mode) — trace managed Codex instructions (#3676) and the action’s `MODE` binding (#3683).
 - [Can a recorded change request outlive the finding?](review-controls.md#can-a-recorded-change-request-outlive-the-finding) — follow #3677 from merge through the reviewer’s reassessment.
 - [Can the owner open the next round?](review-controls.md#can-the-owner-open-the-next-round) — check the mandate (#3679) and explain priorities without steering proposals (#3680).
 - [Who must recuse from a ruling?](review-controls.md#who-must-recuse-from-a-ruling) — compare #3666 with the proposed #3669 rule after an ownership transfer or Board challenge.

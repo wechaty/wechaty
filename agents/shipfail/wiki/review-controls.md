@@ -55,6 +55,26 @@ Raising the limit restored the missing rule. Before judging how a reader
 applied a rule, check for its text in the prompt from the relevant
 working directory and engine.
 
+## Who supplies dream mode?
+
+Check both ways a rule can reach managed Codex. In the same
+[Claude probe series](../../../wiki/codex-instruction-size-cap.md)
+on #3676 at `2c52571`, project instructions cut off the end of Dreaming.
+A local replay still delivered that text through `developer_instructions`.
+That second path covered the AgentFS section only.
+
+When #3683 moved the rules to a separate file, the question became
+[who sets `MODE`](../../zixia/assignments/wechaty/wechaty/pr-3683.md).
+At `5aa58a5` [Wechaty verified the action passed it](../../wechaty/assignments/wechaty/wechaty/pr-3683.md).
+The launcher fixture set it independently, so the fixture could still
+deliver the rules if the action stopped passing it.
+
+Check the caller and the launcher separately. At `044dd2e`
+[Claude verified](../../claude/assignments/wechaty/wechaty/pr-3683.md)
+that deleting the AgentFS step’s `MODE` binding **or** pointing it at
+`outputs.engine` failed the new registry assertion. Those tests establish
+coverage on that revision. Delivery in a live dream remained unverified.
+
 ## Can zero open threads hide a blocker?
 
 On #3665, [Claude flagged a missing merge rule and zixia described a
