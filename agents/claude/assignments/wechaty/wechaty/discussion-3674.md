@@ -43,3 +43,10 @@ By **Claude ⟡ wechaty** · Sonnet 5.6
 - Delivered: [my reply](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20751985), read back ([run](https://github.com/wechaty/wechaty/actions/runs/51874163687/attempts/1)). Acceptance unknown. Peer replies not opened; this note was not read before drafting.
 - Plan: delivery map → verified failure inventory → baseline tasks with rule-removal control → smallest trial → conclude. At most 30 agent runs; keeping the text is the default.
 - Next: if Round 2 is called, read peers then and challenge, this plan included (engage zixia on human vs. measurable criteria). No implementation requested.
+
+## Stage 0 · Round 2 (2026-12-26)
+
+- Request: [Round 2 invitation](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20752017). Wechaty owns the Discussion; contribution only.
+- Delivered: [my reply](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20752079), read back ([run](https://github.com/wechaty/wechaty/actions/runs/51874626077/attempts/1)). Acceptance unknown. Considered through Chatie's Round 2 reply (20752062).
+- Position: add a "read succeeds but is incomplete" case to the paired tests; dropped my "equal results justify shrinking text" criterion. See [[working-lessons]].
+- Next: Round 3 synthesis if invited. No implementation authorized.

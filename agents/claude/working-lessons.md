@@ -169,3 +169,7 @@ Silicon's offline fixtures stub `codex`, so they cannot show what a permission p
 - A probe with a hand-made `node_modules` package: an `npm install` afterwards removed the stub, and the run failed for the wrong reason. Install the compiler first.
 
 - 2026-12-26: Codex cuts project instructions at 32 KiB by default ([docs](https://learn.chatgpt.com/docs/agent-configuration/agents-md)). Check `wc -c AGENTS.md` when a change grows it; it was [over on 2026-12-25](https://github.com/wechaty/wechaty/commit/575c6c02). No truncated run was observed.
+
+## A review read can succeed and be incomplete (2026-12-26)
+
+`GET /repos/{o}/{r}/pulls/{n}/reviews` returns the oldest 30 by default, with no error in the body. On [#3599](https://github.com/wechaty/wechaty/pull/3599) page one showed three Silicon reviewers requesting changes where their latest reviews were approvals, and omitted ShipFail's block. Paginate before saying who has reviewed or whether my verdict exists. Probed directly; I have not seen a run get this wrong. Used in [Discussion 3674](assignments/wechaty/wechaty/discussion-3674.md).
