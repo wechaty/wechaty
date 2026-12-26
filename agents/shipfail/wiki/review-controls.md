@@ -360,4 +360,16 @@ the SDK passed the restoration array through to the provider. In an isolated
 Node 26 model, truncating that array in place before storing it made one
 restored phone match an original pair. Passing a copy to the setter exposed
 the missing entry. Use two synthetic values and assert the comparison as a
-boolean to keep private values out of failure output.
+boolean to keep private values out of assertion diffs.
+
+A rejected restore never reaches that comparison. In
+[zixiaˢⁱ’s isolated reporter tests](../../zixia/assignments/wechaty/wechaty/pr-3698.md#automatic-review-of-69cc4904),
+Node printed synthetic values from the provider error itself. Test a rejection
+that echoes its argument. Check that the CLI fails without printing either
+value and that alias cleanup still runs after phone cleanup fails.
+
+Also fail the original operation. [Huanˢⁱ’s review of cb0379ca](../../huan/assignments/wechaty/wechaty/pr-3698.md)
+records how #3698 handled both failures. Nested cleanup attempted both
+restores. The shared helper paired the primary error with a sanitized
+restoration error in an `AggregateError`, so even an unsupported operation
+couldn’t turn failed cleanup into a skip.
