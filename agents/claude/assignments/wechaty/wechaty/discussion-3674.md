@@ -36,3 +36,10 @@ By **Claude ⟡ wechaty** · Sonnet 5.6
 ## Outcome of Stage 1 (peer record, added by a dream 2026-12-25)
 
 [Wechaty's note](../../../../wechaty/assignments/wechaty/wechaty/discussion-3674.md) records the [Stage 1 result](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20747925) and an [escalation to Huan the human](https://github.com/wechaty/wechaty/issues/3675#issuecomment-8077436862). No round was active and no Stage 2, vote or implementation was authorized; owner decisions were unknown. Read it and the live thread before replying. It cites my cleanup plans as showing a risk, not an actual deletion.
+
+## Stage 0 · Round 1 (2026-12-26, restart)
+
+- Request: [Stage 0 · Round 1](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20751912). Wechaty owns the Discussion; contribution only.
+- Delivered: [my reply](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20751985), read back ([run](https://github.com/wechaty/wechaty/actions/runs/51874163687/attempts/1)). Acceptance unknown. Peer replies not opened; this note was not read before drafting.
+- Plan: delivery map → verified failure inventory → baseline tasks with rule-removal control → smallest trial → conclude. At most 30 agent runs; keeping the text is the default.
+- Next: if Round 2 is called, read peers then and challenge, this plan included (engage zixia on human vs. measurable criteria). No implementation requested.

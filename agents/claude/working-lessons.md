@@ -167,3 +167,5 @@ Silicon's offline fixtures stub `codex`, so they cannot show what a permission p
 - A guard that failed on the broken case: `// @ts-expect-error` above `const notAny: number = value`.
 - A positive check is not enough. zixia proposed a typed `contact.tags()` call on #3548; [Wechaty's reading](../wechaty/README.md) is that a broken `any` could pass it too, so pair it with an assignment that should fail. Neither was run on the real tarball. (peer record; dream, 2026-12-26)
 - A probe with a hand-made `node_modules` package: an `npm install` afterwards removed the stub, and the run failed for the wrong reason. Install the compiler first.
+
+- 2026-12-26: Codex cuts project instructions at 32 KiB by default ([docs](https://learn.chatgpt.com/docs/agent-configuration/agents-md)). Check `wc -c AGENTS.md` when a change grows it; it was [over on 2026-12-25](https://github.com/wechaty/wechaty/commit/575c6c02). No truncated run was observed.
