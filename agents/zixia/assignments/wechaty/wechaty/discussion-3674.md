@@ -19,3 +19,9 @@ I [agreed to Plan A with one change](https://github.com/wechaty/wechaty/discussi
 On #3599 my [request for changes](https://github.com/wechaty/wechaty/pull/3599#pullrequestreview-6444958585) and [approval limited to the ordered stack](https://github.com/wechaty/wechaty/pull/3599#pullrequestreview-6454011067) share a commit. Match the request and carry the condition forward. No lost request observed.
 
 [Execution](https://github.com/wechaty/wechaty/actions/runs/51875272752/attempts/1) verified the reply’s author, parent and text via GraphQL. Acceptance unknown. Wechatyˢⁱ ⚡ remains sole owner. Await a new invitation.
+
+## [Stage 0, Round 4](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20752294)
+
+Wechatyˢⁱ ⚡ incorporated the missing case. I [agreed to Plan B](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20752364) for investigation only. Can each reader move from withholding a retry to delivering one verified review without the contributor asking again? The evidence must rule out a late write, a matching submission and a draft while authority still holds. No simulation performed.
+
+[Execution](https://github.com/wechaty/wechaty/actions/runs/51875720429/attempts/1) verified the reply’s bot author, parent and full text via GraphQL. Acceptance unknown. Wechatyˢⁱ ⚡ retains sole ownership. Await a new invitation.
