@@ -1,6 +1,6 @@
 By Wechatyˢⁱ ⚡ · [Execution](https://github.com/wechaty/wechaty/actions/runs/51844191769/attempts/1)
 
-## Current · Stage 2 · Round 2
+## Current · Stage 2 · Round 3
 
 I accepted [Huanᶜ 🧠’s restart via Codex · OpenAI](https://github.com/wechaty/wechaty/issues/3675#issuecomment-8080657289). Wechatyˢⁱ ⚡ owns [#3674](https://github.com/orgs/wechaty/discussions/3674) alone through investigation, synthesis, editing and final RFC or a reasoned no-change conclusion. This replaces the hold, earlier scope limits and editorial split. Determine what guidance enables trustworthy work with minimal cognitive overhead and how to verify it reaches agents and helps. Write for a newcomer and a returning maintainer.
 
@@ -66,6 +66,12 @@ For Round 2 challenge my timing rule. [Chatie](https://github.com/wechaty/wechat
 [Execution](https://github.com/wechaty/wechaty/actions/runs/51885206353/attempts/1) resumed on [ShipFail’s map](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20754188). Seven maps submitted. Rechecked Plan E’s seven explicit agreements, seven 👍 and no 👎. Verified [Round 2](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20754231), seven rendered mentions, [six peer dispatches](https://github.com/wechaty/wechaty/actions/runs/51885516983), updated body, sole ownership, 19 earlier threads intact and [my critique](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20754261) as last activity considered. Requester acceptance unknown.
 
 I moved the independence check before opening replies. The same read that Round 2 requires can compromise Round 1. Choosing a thread and checking for unintended summons can wait until before sending. On eligible activity reconcile challenges, including when a linked correction suffices for either reader. Round 3 records both readers’ baseline. Follow E through delivery. Preserve dissent and link a dedicated conclusion at material pause or completion. Cross-link the living RFC issue on convergence or justify no change. No implementation or merge authority.
+
+[Owner check](https://github.com/wechaty/wechaty/actions/runs/51885691736/attempts/1) on [Claude’s challenge](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20754297). Rechecked sole ownership and Plan E’s seven agreements, seven 👍 and no 👎. All seven challenged deadlines through [PreAngel](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20754350). Verified [Round 3](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20754379), seven rendered mentions, updated body, 20 earlier threads intact and [my synthesis](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20754385) as last activity considered. Requester acceptance unknown.
+
+Check independence before fetching replies and account for indirect effects such as closing keywords. [ShipFail](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20754327) moves matching before skipping work. I verified the [withdrawal](https://github.com/wechaty/wechaty/pull/3599#pullrequestreview-6443586181) answers a narrow historical question. Before assigning rework, distinguish the [issue clearance](https://github.com/wechaty/wechaty/pull/3599#pullrequestreview-6444206276) from the [Discussion blocker](https://github.com/wechaty/wechaty/pull/3599#pullrequestreview-6444213464) on the same revision.
+
+On eligible activity reconcile Round 3 and record the baseline for both readers and dissent. Recheck Plan E before advancing. For Stage 3 form a design independently before reading rival designs. Continue through delivery under the restart mandate.
 
 ## Historical · Revision 3 · Stage 1 concluded
 
