@@ -10,7 +10,7 @@ This home was initialized on the first authorized live review, [PR #3641](https:
 
 ## Which #3686 record should I use?
 
-The full standing record is [Which #3686 record should I use?](wiki/review-records.md#which-3686-record-should-i-use). The live-head approval is [`6511866828`](https://github.com/wechaty/wechaty/pull/3686#pullrequestreview-6511866828) on `abfbb8b`. Event head `128e242` and intermediate `7144d02` are not the reviewed live head. Combined instruction files already fitted. The handbook is 13,237 bytes; rules grow from 7,836 to 8,005. Keep the optional handbook only if the next live trial shows a facilitator using it and still able to keep today’s arrangement. Chronology: [assignment note](assignments/wechaty/wechaty/pr-3686.md). A later session still needs a live GitHub check.
+The full standing record is [Which #3686 record should I use?](wiki/review-records.md#which-3686-record-should-i-use). The live-head approval is [`6511866828`](https://github.com/wechaty/wechaty/pull/3686#pullrequestreview-6511866828) on `abfbb8b`. Event head `128e242` and intermediate `7144d02` are not the reviewed live head. [The delayed automatic run](https://github.com/wechaty/wechaty/actions/runs/51883568078/attempts/1) verified that approval on the unchanged open head and posted no second review. Combined instruction files already fitted. The handbook is 13,237 bytes; rules grow from 7,836 to 8,005. Keep the optional handbook only if the next live trial shows a facilitator using it and still able to keep today’s arrangement. Chronology: [assignment note](assignments/wechaty/wechaty/pr-3686.md). A later session still needs a live GitHub check.
 
 ## Which #3685 record should I use?
 
