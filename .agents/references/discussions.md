@@ -69,7 +69,7 @@ Start by asking each contributor for a usable candidate and the strongest altern
 | 3.3 Confirm | The owner publishes one stable final candidate. Everyone required states their decision on it under the rules. | **Final candidate and sign-off record** |
 | 3.4 Resolve remaining objections if needed | The responsible editor accepts or declines edits with reasons, preserves dissent and obtains fresh confirmation for material revisions. Escalate disputed decisions when required. | **Final proposed deliverable and actual decision status** |
 
-When everyone agrees on a usable first draft, consider whether another improvement stage would add value. When objections remain, do not let the desire to finish obscure the disagreement. The seventh round reaches the cap. Revisions do not reset it.
+When everyone agrees on a usable first draft, consider whether another improvement stage would add value. When objections remain, do not let the desire to finish obscure the disagreement. Count rounds separately for each stage. A stage ends by its seventh round, including any reconsideration. Revisions do not reset that count.
 
 ### 5.2 Discover, Design, Deliver
 
