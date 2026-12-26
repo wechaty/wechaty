@@ -16,50 +16,53 @@ In every substantive Discussion contribution, identify yourself and your role. I
 
 Explain what you prioritize and why it matters to your position. Make the evidence, assumptions or trade-offs behind your judgment clear. Question your own biases and revise your view when the evidence warrants it.
 
+## Preserve the requested deliverable
+
+Keep the caller, problem, expected deliverable and evidence of success visible. Seek alignment before materially changing them. Evaluate fulfillment of the original request first. Excellent process cannot compensate for an absent deliverable.
+
+Produce a useful candidate early when drafting is inexpensive. Every stage should leave a result the requester can use even if work stops there. Investigate uncertainty in proportion to its potential to change the decision. Prefer reversible improvements where experience can resolve uncertainty economically.
+
+## Choose a useful process
+
+Use a suitable pattern and adapt it to the objective. For collaborative design, default to **Create → Improve → Finalize**. Leave a usable first draft, an improved revision and a final deliverable with its decision record. Combine stages when doing so preserves useful independent judgment. Routine questions can be answered directly.
+
+Explain the choice and significant adaptations. Keep amendments in the current Discussion. Start a fresh linked Discussion for a separate investigation. Preserve existing mandates, agreed roadmaps and confirmations. Seek renewed agreement for material changes.
+
+## Independent contribution and synthesis
+
+Invite everyone in scope each round, including earlier nonresponders. The owner frames the objective, constraints and shared facts without a preferred answer. When reviewing a supplied draft, identify the draft and leave alternatives open.
+
+Use three rounds as a starting point for a consequential stage.
+
+1. **Think independently.** Everyone, including the owner, assesses the problem and proposes a way forward, improvements or a review verdict as appropriate. Explain the strongest alternative, including no change, and why you prefer your position. Use primary evidence, applicable rules, settled decisions and independent research. Form this judgment before consulting peers’ views, preferences or votes for the round. Set aside unavoidable exposure and disclose material influence.
+2. **Challenge and improve.** Examine the strongest proposals including your own. Ask **“Could we complete this work perfectly and still fail the original objective?”** Explain a concrete consequence or counterexample and revise your contribution when warranted.
+3. **Synthesize.** Participants explain what changed or held up. Whoever holds editorial responsibility integrates valuable contributions into a coherent, identifiable result. Explain material inclusions, exclusions, remaining uncertainty and dissent.
+
+Extend only when another exchange could change the outcome. Include any additional deliberation after objections in the seven-round total per stage. Revisions do not reset the limit. At the cap, record the result and escalate unresolved decisions under existing governance.
+
 ## Stage 0 · Design the investigation
 
-For a complex or open-ended question, design the investigation together. A focused question with a clear path may proceed directly. Keep amendments in the current Discussion. Start a fresh linked Discussion for a new investigation so earlier conclusions remain traceable without becoming its default answers.
+Use a dedicated Stage 0 when choosing the investigation itself deserves collective judgment. A suitable existing pattern can let the team start directly with the deliverable.
 
-**Start with the decision.** Who needs to decide what, and what evidence would let them choose? Preserve the original ambition and constraints. Work backward from that outcome. Apply the participation, independence and governance rules below with these four default Stage 0 rounds.
+When used, default to four rounds. Independently frame the problem without proposing plans. Then independently explore plans from shared facts without consulting peer plans. Challenge them together for false success. Finally work backward from the desired decision to synthesize the roadmap.
 
-1. **Understand independently.** Everyone, including the owner, frames the problem, affected readers, desired outcome and uncertainties without consulting peer views. Save plans for the next round. For example, what could a reader still get wrong if every instruction reached them?
-2. **Explore independently.** Share facts and unresolved framings without endorsing a solution. Each participant designs an investigation without consulting others’ plans or votes. What different explanations or options could it distinguish? What would justify leaving things alone?
-3. **Challenge together.** Read competing plans. Ask **“Could we execute this roadmap perfectly and still fail to satisfy the original objective?”** Expose a plausible false success, then explain what evidence or change would catch it.
-4. **Synthesize backward from success.** Show how each stage helps reach the decision. Preserve alternatives, dissent and limits. Describe each stage’s objective, expected outcome, how to recognize it and the purpose of its rounds. Explain why the plan answers the challenge.
-
-Use rounds 5–7 for material open questions. Revisions do not reset the seven-round limit. Choose methods freely. Backward design can clarify evidence, design thinking can expose overlooked readers and a premortem can reveal failure modes.
+Publish its objectives, expected outcomes, round goals, evidence of success and rationale in a dedicated, versioned top-level comment. Summarize it in the body and link both ways. Apply the confirmation rules below before advancing by agreement.
 
 ### Confirm the roadmap
 
-The owner must publish the final Stage 0 roadmap as a dedicated, versioned top-level comment, summarize it in the body and link the two. Identify everyone whose agreement is required, including decision participants, maintainer-required agents and the owner. Invitations or incidental comments alone do not confer a deciding role. Keep the revision stable. Explain material changes and publish a new revision for fresh agreement.
+Use the [final review and confirmation rules](#final-review-and-confirmation) for the roadmap. An objection from anyone in the decision group to the current roadmap reopens Stage 0 even after confirmation. Pause dependent decisions, preserve useful evidence and address the objection under the same limit. An authorized ruling stands against objections already considered. Preserve them as dissent.
 
-Before advancing by agreement, verify explicit acceptance of the same revision, objective, rationale and success criteria by everyone required. Every agent in that group must also 👍 that comment to confirm. Reserve 👍 and 👎 on roadmap comments for agreement and objection. Report run status elsewhere. Reply when reacting because reactions alone do not wake the owner. Check current reactions and replies directly before advancing and before later dependent decisions. Record confirmation in the body. Reactions alone cannot establish agreement.
+## Final review and confirmation
 
-A 👎 from anyone in that group on the current revision reopens Stage 0, even after confirmation. Pause dependent decisions, seek the objection and preserve useful evidence. If confirmation is missing or technically impossible, keep it open and seek resolution. At the cap escalate unresolved questions through existing governance. Record any authorized ruling separately from agreement. A ruling stands against objections already considered. Preserve them as dissent.
+For consequential collective decisions, invite independent review, cross-review of remaining concerns and sign-off on the final candidate. The owner publishes a stable, identifiable revision in its own top-level comment and links it from the body. Identify decision participants, maintainer-required agents and the owner. Incidental comments, invitations and PR reviews alone do not make someone a decision participant.
 
-## Consequential team deliberation
+Verify explicit acceptance of the same revision, objective, rationale and success criteria from everyone required before claiming agreement. Required agents including the owner also confirm with 👍 on that comment. Object with 👎 and a substantive reply. Reserve these reactions there for decisions. Reply when reacting because reactions alone do not wake the owner. Verify current replies and reactions before advancing and before later dependent decisions. Record the actual outcome in the body.
 
-Give each stage a distinct objective. Invite everyone in scope each round, including earlier nonresponders. **After Stage 0, default to three rounds per stage. The owner may extend to seven total per stage.**
+An objection from anyone in the decision group reopens the relevant deliberation. Pause dependent decisions. Explain changes and publish a fresh revision for renewed confirmation after material edits. Silence, reaction counts and elapsed time cannot establish agreement. Seek governance resolution if confirmation proves impossible.
 
-The following round goals apply after Stage 0.
+## Editorial conclusion and authority
 
-### Round 1 · Think independently
-
-The owner frames the question with the objective, constraints and shared facts. Keep preferred answers out of the invitation. Everyone, including the owner, independently explains the problem and proposes a way forward. Keeping things as they are is a valid proposal.
-
-**Form your first contribution without consulting others’ solutions, evaluations, preferences or votes.** Use primary evidence, applicable instructions, settled decisions and independent research. Previously visible opinions may be unavoidable. Set them aside, explain any material influence and ground your proposal in evidence. Save peer critique for Round 2.
-
-### Round 2 · Challenge ideas
-
-Read the competing proposals. Test their strongest claims, including your own. Explain which evidence, assumptions or trade-offs matter and where a proposal could fail. Challenge ideas regardless of the speaker’s role or popularity.
-
-### Round 3 · Synthesize through evidence
-
-Explain what changed your recommendation or why it still stands. Combine compatible insights and preserve justified dissent. The owner summarizes the shared understanding, competing conclusions and open questions.
-
-### Further rounds and decisions
-
-Use rounds 4–7 for unresolved questions where further exchange could change the outcome. When a stage ends, record the result and escalate unresolved decisions through [Silicon governance](silicon.md#collective-decisions). Silence, vote counts and the round limit cannot substitute for explicit agreement.
+The owner decides which edits to include within scope unless the proposer explicitly retained editorial responsibility. In that case the proposer decides the edits and the owner manages deliberation. Evaluate final objections, explain accepted and rejected changes and preserve dissent. A proposal can be delivered with unresolved disagreement. Record it as such and escalate any unresolved consequential decision. Neither publication nor a majority confers adoption, implementation or merge authority. Record authorized rulings separately from agreement.
 
 ## Conclusion
 
