@@ -7,6 +7,15 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { prepare, verify } from './agentfs.ts'
 
+test('root AGENTS.md fits the Antigravity rule file limit', () => {
+  // https://antigravity.google/docs/rules/#size-limits-and-token-budgets
+  const rule = readFileSync(new URL('../../AGENTS.md', import.meta.url))
+  assert.doesNotMatch(rule.toString(), /@\[[^\]\n]*\]\(/u,
+    'Account for Antigravity include expansion before measuring AGENTS.md')
+  assert.ok(rule.byteLength <= 24_000,
+    `AGENTS.md is ${rule.byteLength} bytes. Antigravity truncates rules over 24,000 bytes.`)
+})
+
 test('missing runner environment fails closed', () => {
   assert.throws(() => prepare({}), /Runner environment unavailable/)
   assert.throws(() => verify({}), /AgentFS path unavailable/)
