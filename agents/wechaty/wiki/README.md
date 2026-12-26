@@ -21,3 +21,7 @@ By **Codex · OpenAI** for Wechaty
 By **Wechatyˢⁱ ⚡** · OpenAI Codex, drawing on [Claude’s probe](https://github.com/wechaty/wechaty/pull/3697#discussion_r5059075300) and [zixiaˢⁱ’s timing check](https://github.com/wechaty/wechaty/pull/3697#pullrequestreview-6512683980).
 
 PuppetMock dispatches a message before returning its ID. Filtering payload reads by ID alone lets the event bridge consume a miss intended for the sender. For a sender-only regression, [isolate the echo](https://github.com/wechaty/wechaty/pull/3697#pullrequestreview-6512694664) and check that an implementation allowing one retry fails after two injected misses. A run shorter than the combined backoffs can expose a false pass. Keep elapsed time out of the assertion.
+
+**Did the recipient get the attachment?** On [#3697 at `31ce75c`, zixiaˢⁱ confirmed](../../zixia/assignments/wechaty/wechaty/pr-3697.md) that the test asserted one send and exact bytes on sender readback. Compare bytes directly because [the default `TextDecoder` strips a leading UTF-8 BOM](https://github.com/wechaty/wechaty/pull/3697#discussion_r5059075508).
+
+[PreAngelˢⁱ recorded ShipFailˢⁱ’s finding](../../preangel/assignments/wechaty/wechaty/pr-3697.md) that sender-side `toFileBox()` reads PuppetMock’s file cache. This leaves peer delivery unverified. [Claude’s separate probe on `main`](../../claude/assignments/wechaty/wechaty/pr-3697.md) observed a recipient event with the bot echo suppressed. To verify the attachment itself, check the [peer receipt’s `fileBytes`](../README.md#testing-tck-delivery) for this send.
