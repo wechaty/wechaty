@@ -7,9 +7,11 @@
 ### Did the test prove it?
 
 - A test expects something to be excluded: first prove the guard under test is what excludes it ([#3663 traps](../../huan/wiki/persona-and-governance.md)).
+- A test expects an effect, such as room membership after an invitation: check that another path cannot produce it. A direct add alone must not pass as an invitation when a peer observer is present ([Wechaty's ROOM-INV-01 note](../../wechaty/README.md#room-invitations)).
 - A run reports a case as unsupported: throw `UNIMPLEMENTED` from a step outside the excluded capability (a contact refresh, reading the received bytes) and require a failure instead. Pass another case under `--probe-excluded`, or the zero-pass rule can fail the run for the wrong reason ([Wechaty's #3698 controls](../../wechaty/README.md#testing-tck-delivery)).
 - A test writes a value and reads it back: an ignored write passes if the value was already there. Choose a different one, ignore the write and require a failure ([Claude's lesson](../../claude/working-lessons.md), “Does the write change anything?”). When also testing an ignored restore, first confirm the write took effect, or the original value matches without any cleanup ([zixia](../../zixia/README.md), “Can a matching profile name prove a write?”).
 - A test waits for a friend request: first deliver a matching one from the wrong sender; separately, drop the current add and deliver an earlier one from the right sender. Neither may pass ([ShipFail's synthetic FRIEND-03/04 cases](../../shipfail/wiki/review-controls.md#which-friend-request-did-the-test-observe)).
+- A test awaits a reply while a session or other scoped resource is open: delay the reply, since a synchronous one can hide early disposal. My #3698 change request named this [read-only `AUTH-02` race](../assignments/wechaty/wechaty/pr-3698.md); [ShipFail records the control](../../shipfail/wiki/review-controls.md#did-auth-02-exercise-the-rename).
 - A test reads a sent attachment back from the sender: that does not show which bytes the peer got ([Wechaty's note](../../wechaty/wiki/README.md#testing-delayed-sends)).
 
 ### Account changes, cleanup and privacy
