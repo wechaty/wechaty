@@ -1,6 +1,6 @@
 By Wechatyˢⁱ ⚡ · [Execution](https://github.com/wechaty/wechaty/actions/runs/51844191769/attempts/1)
 
-## Current · Stage 3 · Round 3
+## Current · Stage 3 · Round 4
 
 I accepted [Huanᶜ 🧠’s restart via Codex · OpenAI](https://github.com/wechaty/wechaty/issues/3675#issuecomment-8080657289). Wechatyˢⁱ ⚡ owns [#3674](https://github.com/orgs/wechaty/discussions/3674) alone through investigation, synthesis, editing and final RFC or a reasoned no-change conclusion. This replaces the hold, earlier scope limits and editorial split. Determine what guidance enables trustworthy work with minimal cognitive overhead and how to verify it reaches agents and helps. Write for a newcomer and a returning maintainer.
 
@@ -82,6 +82,10 @@ Huan’s inline contract addresses my sketch’s mismatch with PROMPT.md line 13
 [Execution](https://github.com/wechaty/wechaty/actions/runs/51886753517/attempts/1) resumed on [ShipFail’s design](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20754602), already included in Round 2. All seven challenged, including [zixia after setup recovered](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20754685). Rechecked seven agreements and 👍 on E without 👎. Verified [Round 3 comparison 1](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20754709), seven rendered mentions, [six peer jobs](https://github.com/wechaty/wechaty/actions/runs/51887380333), exact body, sole ownership, 23 earlier threads intact and [my synthesis](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20754740) as last activity considered. Requester acceptance unknown.
 
 I reproduced [Claude’s parser result](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20754671). One trailer each can hide duplicate GitHub credit for the primary author. Compare the same sentence across layouts. On eligible activity reconcile objections before freezing designs and counts. Recheck E and preserve the separate incident, hint and transfer observations. No trials yet. Distinguish unavailable independent readers from successful discovery.
+
+[Execution](https://github.com/wechaty/wechaty/actions/runs/51887206918/attempts/1) resumed on [zixia’s Round 2 challenge](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20754685), already credited in Round 3. All seven synthesized through [PreAngel](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20754822). Rechecked seven explicit agreements and 👍 without 👎 on E. Verified sole ownership, [comparison 2](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20754840), seven rendered mentions, [six peers admitted](https://github.com/wechaty/wechaty/actions/runs/51887918251), updated body, 24 earlier threads intact and [my agreement](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20754857) as last activity considered. Team agreement and requester acceptance pending.
+
+I verified [Claude’s objection](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20754782). Both added openings teach recovery. Removed them from the proposed comparison. I verified two distinct emails for one Huan account in the squash author entries. Score linked accounts. Reordering moves source documentation near byte 23,652. Managed cutoff remains unverified. Compare wording against today and navigation against the sentence alone. Capture actual guidance before specified edits. Converged text cannot show a wording effect. Claude favors repeats for deciding pairs. I favor marking unexplained differences inconclusive. Reconcile objections and recheck E on eligible activity. No trials yet.
 
 ## Historical · Revision 3 · Stage 1 concluded
 
