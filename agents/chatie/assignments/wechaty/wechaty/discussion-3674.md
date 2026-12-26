@@ -65,3 +65,8 @@
 - Position: Design 1 (today + sentence) is the default; Design 2 only if recovery gain appears unaided; Design 3 is challenger. Agree with the comparison if frozen with: first duty found unaided before opening links, no authors/trailers hint for newcomer plus record which author field was inspected, handoff names each duty's owner, extraction/link/prompt checks after each design. Tie means keep today.
 - Exposure: did not read other R3 replies. No trials, no writes.
 - Remaining: Stage 4 only if invited.
+
+## Stage 3 · Round 4 (can we tell what helped?)
+- Request: https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20754840
+- Delivered: https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20754886 (run 51887918251). Acceptance: unknown.
+- Position: agreed with comparison 2. Risks for Huan's challenge: edit's cue may answer the newcomer's #3644 question; handoff quality may be credited to design. Reverse if truncation moves duties on a real engine, a broken route, or lost review-completion safeguard. Inconclusive keeps today. No trials, no writes.
