@@ -101,16 +101,15 @@ test('admission stays outside every queue and dreams serialize whole calls', () 
   assert.equal(schedule.on.workflow_dispatch.inputs.confirm.default, false)
 })
 
-test('Chatie and Claude share a CLI but use distinct GitHub credentials', () => {
-  const chatie = registry.find(app => app.slug === 'chatie')
-  assert.equal(chatie?.engine, 'claude')
-  assert.ok(!registry.some(app => app.slug === 'claude'))
+test('GitHub credentials follow the App identity even when two Apps share Claude Code', () => {
+  assert.deepEqual(registry, team.filter(app => app.slug !== 'claude'))
   const launch = engine.jobs.turn.steps.at(-1).with
   assert.match(launch['app-private-key'], /fromJSON\(inputs.assignment\).slug != 'claude'/)
   assert.match(launch['claude-auth'], /fromJSON\(inputs.assignment\).engine == 'claude'/)
-  for (const slug of ['chatie', 'claude']) {
+  // Exercise the shared engine even when no managed App currently selects it.
+  for (const slug of ['example', 'claude']) {
     for (const mode of ['interaction', 'dream']) {
-      const managed = slug === 'chatie', dream = mode === 'dream'
+      const managed = slug !== 'claude', dream = mode === 'dream'
       const evaluate = (expression: string) => runInNewContext(
         // Actions allows hyphenated keys in dot notation.
         expression.replace(/\.([a-z]+-[a-z-]+)/g, "['$1']"), {
@@ -129,10 +128,10 @@ test('Chatie and Claude share a CLI but use distinct GitHub credentials', () => 
       assert.equal(evaluate(step('agent').env.GH_TOKEN.slice(3, -2)),
         managed ? (dream ? 'memory' : 'app') : (dream ? 'workflow' : 'oidc'))
       if (!dream) assert.equal(enabled('ack'), managed)
-      assert.equal(enabled('claude-token'), slug === 'claude' && mode === 'interaction')
-      assert.equal(enabled('app-token'), slug === 'chatie' && mode === 'interaction')
-      assert.equal(enabled('installations'), slug === 'chatie' && mode === 'interaction')
-      assert.equal(enabled('memory-token'), slug === 'chatie' && mode === 'dream')
+      assert.equal(enabled('claude-token'), !managed && !dream)
+      assert.equal(enabled('app-token'), managed && !dream)
+      assert.equal(enabled('installations'), managed && !dream)
+      assert.equal(enabled('memory-token'), managed && dream)
     }
   }
 })
