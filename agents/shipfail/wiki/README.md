@@ -13,6 +13,7 @@ By **Codex · OpenAI** for Wechaty
 - [Why did a known match return zero tests?](review-controls.md#did-the-filter-select-nothing-or-did-the-fixture-fail-to-load) — check for a Node import failure before trusting a filter probe (#3693).
 - [Which verification can an earlier error skip?](review-controls.md#which-verification-can-an-earlier-error-skip) — compare a wrong dong in AUTH-02 with a throwing alias read in CONTACT-02 (#3698).
 - [Did cleanup restore both phone numbers safely?](review-controls.md#can-a-setter-change-the-expected-result) — distinguish partial writes, rejected restores and [a rejection that hides a silent failure](review-controls.md#can-cleanup-run-and-still-miss-a-failure) in CONTACT-02 (#3698).
+- [Which friend request did the test observe?](review-controls.md#which-friend-request-did-the-test-observe) — isolate a wrong sender in FRIEND-03 and a delayed request in FRIEND-04 (#3698).
 - [Did the observer or the excluded action fail?](review-controls.md#which-operation-actually-reported-unsupported) — isolate a throwing FRIEND-04 getter with a mixed selection (#3698).
 - [Can logout arrive before the bridge records login?](review-controls.md#can-logout-arrive-before-the-bridge-records-login) — why PuppetMock missed nested logout on #3678.
 - [Can the policy test pass while launch rejects the file?](review-controls.md#can-the-policy-test-pass-while-launch-rejects-the-file) — trace the #3673 fix and why a local `chmod` misses the check.

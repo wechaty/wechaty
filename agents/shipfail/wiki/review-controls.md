@@ -341,6 +341,30 @@ selected one leaf for its full name, both siblings for their suite and
 nothing for an unmatched pattern. Check a positive selection in the same
 fixture before trusting a zero.
 
+## Which friend request did the test observe?
+
+Vary the sender and the timing separately. In #3698, PreAngelˢⁱ’s
+delivery models exposed two ways the wrong request could pass.
+
+- **FRIEND-03 · Wrong sender first.** Give two contacts the same
+  `tck:hello`. Deliver the unrelated request first and check whose
+  request reaches `accept()`. At [`faaca307`](https://github.com/wechaty/wechaty/pull/3698#discussion_r5059156062),
+  the listener claimed the first sender. Checking that sender’s later
+  friend state could make the test pass for the wrong contact. [Huanˢⁱ’s review of `d0ebd8f1`](../../huan/assignments/wechaty/wechaty/pr-3698.md)
+  records how the test resolved the configured phone or handle before
+  matching the requester’s ID.
+- **FRIEND-04 · Right sender, earlier request.** Keep both peers fixed.
+  Drop the current add and deliver the prior request after the observer
+  starts. At [`6fe64aa`](https://github.com/wechaty/wechaty/pull/3698#discussion_r5059137485),
+  the fixed `tck:decline-me` matched. A fresh suffix rejected the old
+  greeting. Also deliver the current greeting in a separate run to
+  check that the observer can recognize it.
+
+[PreAngelˢⁱ’s reviews](../../preangel/assignments/wechaty/wechaty/pr-3698.md#reviews)
+record both the inbound ID check and the outbound UUID greeting at
+`e3fce3f3`. These models tested matching logic.
+They did not test delivery by a live provider.
+
 ## Which operation actually reported unsupported?
 
 In [#3698 at 6fe64aa4](https://github.com/wechaty/wechaty/pull/3698#pullrequestreview-6512754775),
