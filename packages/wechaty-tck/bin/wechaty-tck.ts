@@ -33,7 +33,7 @@ import { setTCKConfig } from '../src/context.ts'
 import { withWatchdog } from '../src/helpers.ts'
 import { inventoryErrors } from '../src/inventory.ts'
 import { parseCliArgs, TCKUsageError, USAGE, type TCKPresetName } from '../src/node/cli-args.ts'
-import { profile, skipOutcome } from '../src/outcomes.ts'
+import { profile as activeProfile, skipOutcome } from '../src/outcomes.ts'
 import { packageJson } from '../src/package-json.ts'
 import mockPreset from '../src/presets/mock.ts'
 import type { WechatyTCKAdapter } from '../src/types.ts'
@@ -178,6 +178,8 @@ async function main (): Promise<void> {
   } catch (error) {
     profileErrors.push(String(error))
   }
+  // Teardown may restore an earlier adapter. Score the run we opened.
+  const profile = activeProfile
   const invalid = profileErrors.length > 0
   const scope = adapter.scope ?? 'Behavior of the configured provider'
 
@@ -248,6 +250,7 @@ async function main (): Promise<void> {
   } catch (err) {
     runError = err
   } finally {
+    if (profile !== activeProfile) profileErrors.push('Adapter changed during the run')
     if (adapter.teardown) {
       const teardownTimeoutMs = Math.max(adapter.timeoutSeconds * 1000, 10_000)
       try {

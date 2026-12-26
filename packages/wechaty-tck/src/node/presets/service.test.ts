@@ -409,6 +409,34 @@ describe('wechaty-tck service preset', () => {
       )
       assert.match(honestProbe, /Passed: 1 \| Failed: 0 \| Unsupported: 3 \| Not run: 0/)
 
+      const membership = `
+        import { mockPreset } from 'wechaty-tck'
+        import { Code, GError } from 'gerror'
+        export default { ...mockPreset, unsupportedCapabilities: ['roomInvitation'],
+          async inviteToRoom(room, contact) {
+            await mockPreset.inviteToRoom(room, contact)
+            room.wechaty.puppet.roomMemberList = async () => {
+              throw new GError('member read', { code: Code.Unimplemented })
+            }
+          }
+        }
+      `
+      const read = await run(membership, 'AUTH-03|ROOM-INV-02', '--probe-excluded')
+      assert.match(read.output, /room.has failed: member read/)
+      assert.equal(read.verdict.failed, 1)
+      assert.deepEqual(read.verdict.unsupported, [])
+
+      const restored = await runNode([cli, '--config', '-', '--grep', 'AUTH-03|POST-01'], pkgRoot, {
+        stdin: `
+          import { getTCKConfig, mockPreset, setTCKConfig } from 'wechaty-tck'
+          const previous = getTCKConfig()
+          export default { ...mockPreset, unsupportedCapabilities: ['tap'], teardown() { setTCKConfig(previous) } }
+        `,
+        timeoutMs: 30_000,
+      })
+      assert.match(restored, /Verdict: PASS .*profile: core\+room\+roomInvitation\+friendship\+tag\+media/)
+      assert.match(restored, /post=out tap=out/)
+
       const cleanup = await run(`
         import { mockPreset } from 'wechaty-tck'
         import { Code, GError } from 'gerror'

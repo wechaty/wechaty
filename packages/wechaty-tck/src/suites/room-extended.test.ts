@@ -62,7 +62,7 @@ describe('Wechaty TCK: ROOM EXTENDED', () => {
       let topicFuture: Promise<unknown> | undefined
       try {
         // Both syncs only refresh the payload; topic() and announce() are what this test certifies.
-        await setup('room.sync', () => room.sync())
+        await setup('room.sync', () => room.sync(), 'room')
         topicFuture = room.next('topic', { signal: topicAc.signal })
         await session.act({
           prompt: 'Waiting for room-topic update to "TCK Renamed Room".',
@@ -71,7 +71,7 @@ describe('Wechaty TCK: ROOM EXTENDED', () => {
             return topicFuture
           })(),
         })
-        await setup('room.sync', () => room.sync())
+        await setup('room.sync', () => room.sync(), 'room')
         assert.equal(await room.topic(), 'TCK Renamed Room')
 
         await room.announce('TCK Notice')

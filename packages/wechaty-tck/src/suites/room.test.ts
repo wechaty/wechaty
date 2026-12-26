@@ -91,7 +91,7 @@ describe('Wechaty TCK: ROOM', () => {
             return joinFuture
           })(),
         })
-        assert.equal(await room.has(accepter), true)
+        assert.equal(await setup('room.has', () => room.has(accepter), 'room'), true)
       } finally {
         ac.abort()
       }
@@ -140,7 +140,7 @@ describe('Wechaty TCK: ROOM', () => {
           })(),
         })
         assert.equal(declinerJoined, false)
-        assert.equal(await room.has(decliner), false)
+        assert.equal(await setup('room.has', () => room.has(decliner), 'room'), false)
       } finally {
         ac.abort()
       }
@@ -173,7 +173,7 @@ describe('Wechaty TCK: ROOM', () => {
         session.bot.addEventListener('room-join', ({ detail: { room, inviteeList } }) => {
           void (async () => {
             if (!inviteeList.some((c) => c.id === session.bot.currentUser.id)) return
-            if (invitedTopic !== undefined && (await room.topic()) !== invitedTopic) return
+            if (invitedTopic !== undefined && (await setup('room.topic', () => room.topic(), 'room')) !== invitedTopic) return
             resolve()
           })().catch(reject)
         }, { signal: ac.signal })
