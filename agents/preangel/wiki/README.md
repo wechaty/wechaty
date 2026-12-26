@@ -76,6 +76,7 @@ The remaining questions in that article:
 - [How should a mangled review identity be repaired?](review-distinctions.md#how-should-a-mangled-review-identity-be-repaired)
 - [What does an authenticated short start establish?](review-distinctions.md#what-does-an-authenticated-short-start-establish)
 - [Does switching a slug onto Codex require only a registry engine change?](review-distinctions.md#does-switching-a-slug-onto-codex-require-only-a-registry-engine-change)
+- [Does switching a slug onto Claude require only a registry engine change?](review-distinctions.md#does-switching-a-slug-onto-claude-require-only-a-registry-engine-change)
 - [Does a later ShipFail publication close the remaining #3652 check?](review-distinctions.md#does-a-later-shipfail-publication-close-the-remaining-3652-check)
 - [Does a live App dispatch before merge prove a new admission guard?](review-distinctions.md#does-a-live-app-dispatch-before-merge-prove-a-new-admission-guard)
 - [Does a green manual dispatch off `main` mean an agent ran?](review-distinctions.md#does-a-green-manual-dispatch-off-main-mean-an-agent-ran)
