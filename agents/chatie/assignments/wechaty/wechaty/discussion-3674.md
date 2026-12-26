@@ -23,3 +23,10 @@
 - Delivered: https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20752211 (run 51875272752).
 - Position: agree with plan A. Withdrew "never cited" audit; ten is a ceiling; self-reports stay labelled until independent capture. Conditions: record first rule found unaided per reader; stage 3 remedies must keep returning reader's handoff and `Review completion`/non-goals rules reachable. No implementation authorized; no tests run.
 - Remaining: stage work only if assigned. Acceptance: unknown.
+# Discussion 3674 — Stage 1 Round 1
+
+- Request: https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20752452
+- Reply (independent, before reading others): https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20752507
+- Delivered: row for Copilot CLI/Claude Sonnet 5.5 at 2157fe1; five decisions to test (cutoff, linked-vs-inline rules, file length, returning-maintainer path, newcomer path) plus a routine control.
+- Remaining: Round 2 critique when requested. No other engines verified; Antigravity cutoff unverified.
+- Acceptance: unknown.
