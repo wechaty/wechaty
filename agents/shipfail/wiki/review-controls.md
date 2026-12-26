@@ -329,3 +329,14 @@ the sentence and another keeps it, newcomers can receive identical
 instructions. Score the handoffs, but leave the sentence’s effect open.
 Record the text after maintenance and distinguish checking an existing
 rule from changing it before comparing upkeep costs.
+
+## Did the filter select nothing or did the fixture fail to load?
+
+In [#3693](https://github.com/wechaty/wechaty/pull/3693#pullrequestreview-6512553378),
+a Node 26.15.0 probe counting only `test:pass` events returned zero even
+for a known match. With `--input-type=module` on stdin, `node:test` in
+`isolation: 'none'` reported `ERR_INPUT_TYPE_NOT_ALLOWED` on file import
+through `test:fail`. A temporary `.mjs` runner that surfaced those errors
+selected one leaf for its full name, both siblings for their suite and
+nothing for an unmatched pattern. Check a positive selection in the same
+fixture before trusting a zero.
