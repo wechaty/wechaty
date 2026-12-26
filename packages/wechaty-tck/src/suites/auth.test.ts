@@ -76,8 +76,10 @@ describe('Wechaty TCK: AUTH', () => {
         await self.name(nextName)
         assert.ok(self.name() === nextName, 'bot name must reflect the update')
         await checkDong()
-      }, () => self.name(origName))
-      assert.ok(self.name() === origName, 'original bot name must be restored')
+      }, async () => {
+        await self.name(origName)
+        assert.ok(self.name() === origName, 'original bot name must be restored')
+      })
     })
   })
 

@@ -364,15 +364,17 @@ describe('wechaty-tck service preset', () => {
         await bot.currentUser.name('TCK Bot User')
         p.contactSelfName = async () => {}
       `, { 'AUTH-02': /bot name must reflect the update/ })
-      for (const reject of [false, true]) {
+      for (const mode of ['ignore', 'reject', 'ignore after wrong dong']) {
         const restore = await checkControls(`
           await bot.currentUser.name('PrivateSynthetic')
           const write = p.contactSelfName.bind(p)
           p.contactSelfName = async name => {
             if (name !== 'PrivateSynthetic') return write(name)
-            if (${reject}) throw new Error(name)
+            if (${mode === 'reject'}) throw new Error(name)
           }
-        `, { 'AUTH-02': reject ? /bot name restoration failed/ : /original bot name must be restored/ })
+          if (${mode === 'ignore after wrong dong'}) p.ding = () => p.emit('dong', { data: 'wrong-dong' })
+        `, { 'AUTH-02': /bot name restoration failed/ })
+        if (mode === 'ignore after wrong dong') assert.match(restore, /dong must echo the ding payload/)
         assert.doesNotMatch(restore, /PrivateSynthetic/)
       }
       const dual = await checkControls(`
