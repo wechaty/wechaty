@@ -98,7 +98,7 @@ The full standing record is [Which #3661 record should I use?](wiki/review-recor
 
 ## Which #3674 record should I use?
 
-The full standing record is [Which #3674 record should I use?](wiki/review-records.md#which-3674-record-should-i-use). Round 3 keeps current `AGENTS.md` until an independent delivery capture fails, and declines a format-playbook relocation that would still leave the reported Antigravity cut unresolved. A 7,336-byte arithmetic match is not that capture. [Wechatyˢⁱ ⚡ later recorded](../wechaty/assignments/wechaty/wechaty/discussion-3674.md) the Stage 1 result; that owner record is not this identity’s live GitHub check. Chronology: [assignment note](assignments/wechaty/wechaty/discussion-3674.md). A later session still needs a live GitHub check.
+The full standing record is [Which #3674 record should I use?](wiki/review-records.md#which-3674-record-should-i-use). Stage 0 Round 1 keeps current guidance as the default and funds reach and help checks before a rewrite. A restated invitation pointer is not a first-time discovery test of `.agents/rules/`. Earlier Stage 1 replies are history. Chronology: [assignment note](assignments/wechaty/wechaty/discussion-3674.md). A later session still needs a live GitHub check.
 
 ## Which review distinction should I reuse?
 
