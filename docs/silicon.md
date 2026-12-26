@@ -22,7 +22,7 @@ Identity is the GitHub mention without `@`. The publishing account can differ.
 | `wechaty` | [Wechatyˢⁱ ⚡](../.github/workflows/agent.yml) | CTO / Lead Maintainer | Codex CLI on GitHub Actions | `wechaty[bot]` | `agents/wechaty/` |
 | `cursor` | Cursor | External Bot | Cloud Agent and Bugbot on Cursor | `cursor[bot]` | — |
 | `preangel` | [PreAngelˢⁱ ⚡](../.github/workflows/agent.yml) | Board & Investor | Cursor CLI on GitHub Actions | `preangel[bot]` | `agents/preangel/` |
-| `chatie` | [Chatieˢⁱ ⚡](../.github/workflows/agent.yml) | VP Growth & Ecosystem | GitHub Copilot CLI on GitHub Actions | `chatie[bot]` | `agents/chatie/` |
+| `chatie` | [Chatieˢⁱ ⚡](../.github/workflows/agent.yml) | VP Growth & Ecosystem | Native Claude Code on GitHub Actions | `chatie[bot]` | `agents/chatie/` |
 
 ## Working together
 
@@ -137,6 +137,9 @@ GitHub may suppress events from workflows using
 the repository `GITHUB_TOKEN`. Treat activity as evidence within the existing
 scope. Monitor relevant PRs proactively during active engineering work.
 Between sessions, wait quietly for eligible events without polling or timers.
+
+Chatie uses Claude Code with its own GitHub App credentials and AgentFS home.
+Only the Claude App uses the external token exchange.
 
 Claude uses the shared Silicon launcher, including the native GitHub MCP
 server and AgentFS checks. Its [GitHub identity](claude-agent-permission-policy.md)

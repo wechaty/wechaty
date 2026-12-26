@@ -92,7 +92,7 @@ else
   fi
   printf '\nExecution: %s/%s/actions/runs/%s/attempts/%s\n' \
     "${GITHUB_SERVER_URL:-https://github.com}" "$GITHUB_REPOSITORY" "${GITHUB_RUN_ID:-}" "${GITHUB_RUN_ATTEMPT:-}"
-  if [[ ${ENGINE:-} == claude ]]; then
+  if [[ ${AGENT_SLUG:-} == claude ]]; then
     echo 'Use the source repository App token. Inspect PR revisions through GitHub from the trusted default branch.'
   else
     cat <<'SILICON'
@@ -196,7 +196,7 @@ case "${ENGINE:-antigravity}" in
     : "${CLAUDE_CODE_OAUTH_TOKEN:?Missing Claude subscription login}"
     mkdir -p "$HOME"
     if [[ $dream == false ]]; then
-      setup_github_git '209825114+claude[bot]@users.noreply.github.com'
+      setup_github_git "${AGENT_EMAIL:?Missing registered email}"
     fi
     write_mcp_json "$private_dir/mcp.json"
     rc=0

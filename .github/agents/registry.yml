@@ -44,7 +44,7 @@ preangel:
 chatie:
   name: Chatieˢⁱ ⚡
   role: VP Growth & Ecosystem
-  engine: copilot
+  engine: claude
   id: 50114
   bot_id: 59370523
   client_id: Iv1.8d8c056cdea3dc35
