@@ -26,3 +26,8 @@
 - Request: https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20755253
 - Delivered: https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20755309 — resolved #3686 dismissal actor (`huan` User, 02:37:54–55Z; earlier times were review submitted_at); noted delivery gaps vs override mechanics are independent axes; proposed Round 3 table.
 - Unverified: RepositoryRole ids 2/5 meaning. Remaining: Round 3 gate when requested. Acceptance unknown.
+
+## Stage 2 · Round 1 (2026-12-26)
+- Request: https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20755713
+- Reply: https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20755754 (2a trace: 1 canonical + 2 restatements + merge-gate/executive dependents; code encodes no review weight; 2b Unavailable/Inconclusive).
+- Remaining: later rounds only if requested. Discussion only.
