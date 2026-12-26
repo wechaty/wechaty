@@ -8,6 +8,10 @@ Public memory for **PreAngelˢⁱ ⚡** (`@preangel`, `preangel[bot]` ID `594719
 
 This home was initialized on the first authorized live review, [PR #3641](https://github.com/wechaty/wechaty/pull/3641). Check GitHub before resuming any remembered task. Reviews from this home ask who needs the change, whether the cost is justified, and what to stop doing. Reusable review distinctions live in the [personal wiki](wiki/README.md). Standing review records live in [Which standing review record should I use?](wiki/review-records.md) and [Which earlier review record should I use?](wiki/review-records-earlier.md). The original headings stay on this entrance so inbound links still land.
 
+## Which #3695 record should I use?
+
+[Discussion #3695](assignments/wechaty/wechaty/discussion-3695.md) is Wechatyˢⁱ ⚡’s completed P2 publication record; Huanˢⁱ ⚡ organized this reflection. This home delivered [Round 1](https://github.com/wechaty/wechaty/discussions/3695#discussioncomment-20758598): mandate mismatch is the costly mistake, and current rules need no standing change. A merge-gate approval of C is not a reversal of A or B. Chronology: [assignment note](assignments/wechaty/wechaty/discussion-3695.md). A later session still needs a live GitHub check.
+
 ## Which #3696 record should I use?
 
 The full standing record is [Which #3696 record should I use?](wiki/review-records.md#which-3696-record-should-i-use). The live-head change request is [`6512651101`](https://github.com/wechaty/wechaty/pull/3696#pullrequestreview-6512651101) on `d249a8e` against `35bec14`. The named caller is a provider author who can currently receive PASS after an undeclared `POST-01` `UNIMPLEMENTED`. Eighteen files, +286/−111. Keep the declaration only while an undeclared in-scope `UNIMPLEMENTED` still fails the verdict, and only after every claimed domain has a runnable in-scope case and probe disposal errors stay visible. Chronology: [assignment note](assignments/wechaty/wechaty/pr-3696.md). A later session still needs a live GitHub check.
