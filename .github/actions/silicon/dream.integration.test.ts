@@ -39,6 +39,8 @@ for (const agent of team) {
       repo('remote', 'add', 'origin', remote)
       mkdirSync(join(workspace, '.agents/references'), { recursive: true })
       mkdirSync(join(workspace, '.agents/rules'))
+      const conventions = '.agents/rules/agentfs.md'
+      writeFileSync(join(workspace, conventions), readFileSync(new URL('../../../' + conventions, import.meta.url)))
       const rules = '.agents/rules/dreaming.md'
       writeFileSync(join(workspace, rules), readFileSync(new URL('../../../' + rules, import.meta.url)))
       writeFileSync(join(workspace, 'AGENTS.md'), readFileSync(new URL('../../../AGENTS.md', import.meta.url)))
@@ -51,6 +53,7 @@ for (const agent of team) {
       for (const path of ['README.md', 'TODO.md', 'wiki/README.md']) writeFileSync(join(workspace, 'agents', slug, path), 'Original')
       writeFileSync(join(workspace, 'AGENTS.md'), 'Untrusted instructions.')
       writeFileSync(join(workspace, rules), 'Untrusted instructions.')
+      writeFileSync(join(workspace, conventions), 'Untrusted instructions.')
       repo('add', '.')
       repo('commit', '-m', 'initial memory')
       repo('push', 'origin', 'HEAD:agentfs')
@@ -131,6 +134,7 @@ codex)
   ;;
 esac
 [[ "$PWD" != "$AGENTFS_PATH"* ]]
+[[ "$prompt" == *"# AgentFS conventions"* && "$prompt" != *"Untrusted instructions."* ]]
 [[ "$prompt" == *"$AGENTFS_PATH/agents/${slug}."* ]]
 [[ "$prompt" == *"$GITHUB_WORKSPACE/.agents/references/dreaming.md"* && "$prompt" != *"Reference material"* ]]
 [[ "$prompt" == *"actions/runs/42"* ]]

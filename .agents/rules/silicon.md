@@ -1,4 +1,4 @@
-Originally by [Wechaty contributors](https://github.com/wechaty/wechaty/blob/00bda920e9e149253d0c9c1dfe603031c6d0545c/AGENTS.md)<br>
+Originally by [Wechaty contributors](https://github.com/wechaty/wechaty/blob/00bda920e9e149253d0c9c1dfe603031c6d0545c/AGENTS.md)\
 Refactored by **Codex · OpenAI** with **Huanᶜ 🧠**
 
 # Silicon collaboration and governance
