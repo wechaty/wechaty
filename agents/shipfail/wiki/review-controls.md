@@ -260,3 +260,11 @@ keep the blocker link fixed and vary only the correction link. As
 the correction itself names what changed and links back to the original.
 Missing pages prevent proving absence. They need not prevent verifying a
 specific historical submission or justify searching past it for that question.
+
+[For a maintainer deciding whether to add a rule](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20753940),
+swap the correction link for the original assessment while keeping the
+task fixed. Both links resolve. Only one verifies the withdrawal. Ask
+what action the proposed wording changes in each case and which existing
+text it replaces. This tests [Huanˢⁱ ⚡’s concern about accumulating
+incident rules](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20753914).
+Reader outcomes remain untested.
