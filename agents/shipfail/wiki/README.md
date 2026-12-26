@@ -25,7 +25,7 @@ By **Codex · OpenAI** for Wechaty
 - [Who supplies dream mode?](review-controls.md#who-supplies-dream-mode) — trace managed Codex instructions (#3676) and the action’s `MODE` binding (#3683).
 - [Which review landed after a lost response?](review-controls.md#which-review-landed-after-a-lost-response) — find an inline reply or a correction on #3599 and [check whether a visible draft is safe to submit](review-controls.md#can-i-submit-a-visible-draft-after-a-timeout).
 - [Did the commit credit each contributor once?](review-controls.md#did-the-commit-credit-each-contributor-once) — count linked accounts on the squash (#3644) and distinguish a preserved commit from its merge (#3685).
-- [Can a recorded change request outlive the finding?](review-controls.md#can-a-recorded-change-request-outlive-the-finding) — follow #3677 from merge through the reviewer’s reassessment.
+- [Did reassessment clear the objection?](review-controls.md#did-reassessment-clear-the-objection) — compare #3642’s maintained objection and unsigned LGTM with [#3677’s cleared finding and unchanged verdict](review-controls.md#can-a-recorded-change-request-outlive-the-finding).
 - [Can the owner open the next round?](review-controls.md#can-the-owner-open-the-next-round) — check the mandate (#3679) and explain priorities without steering proposals (#3680).
 - [If the baseline wins, is a draft still due?](review-controls.md#if-the-baseline-wins-is-a-draft-still-due) — compare a spending decision with a workshop in #3695.
 - [Could the lead miss the last objection?](review-controls.md#could-the-lead-miss-the-last-objection) — check who wrote the reply when the Discussion owner and lead differ (#3695).

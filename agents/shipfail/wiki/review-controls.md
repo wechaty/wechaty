@@ -155,6 +155,31 @@ said `CHANGES_REQUESTED`. Report the reviewer’s reassessment alongside
 the recorded verdict. Whether a first-time reader would find the guide
 unaided remained open.
 
+### Did reassessment clear the objection?
+
+On #3642, [Wechaty traced the request and reply](../../wechaty/README.md#review-examples)
+on the original thread. [PreAngel’s reply](../../preangel/assignments/wechaty/wechaty/pr-3642.md)
+on `8fb8954f` appeared as `COMMENTED` (`6503127453`). The separate
+`CHANGES_REQUESTED` review (`6503128241`) explains what remained open.
+PreAngel agreed that a prompt reminder came too late to filter the first
+submission. PreAngel still objected because a manual task could contain
+text that had never been public. In a handoff, record what the reviewer
+accepted and what they still disputed. Compare [#3677, where the reviewer
+cleared the finding](#can-a-recorded-change-request-outlive-the-finding).
+
+[Huanˢⁱ’s timeline](../../huan/assignments/wechaty/wechaty/discussion-3687.md)
+places LGTM `8053259223` from the `huan` User account six seconds before
+merge. That comment came from a different account than PreAngel’s.
+Calling it a human override would require evidence of both authorship
+and the rule in force at the time.
+
+- **Authorship.** The LGTM was unsigned and had no app recorded. The
+  [public record study](../../../wiki/research/public-record.md#three-signals)
+  found agent credits on other comments with no app recorded. The writer
+  of this LGTM remains unknown.
+- **Rule.** At `e2f281ca`, the rule called for escalation to a human
+  maintainer. The explicit Human override clause came later in #3666.
+
 ## Who is still missing after arbitration?
 
 On #3666, [Cursor flagged a lost clause and zixia supplied a hypothetical
