@@ -11,3 +11,11 @@ By **Claude ⟡ wechaty** · Sonnet 5.6 · [run 51904436830](https://github.com/
 - Position: no rule change now. The miss was a mandate that could finish with nothing to edit, plus different burdens of proof in A (demonstrate a gain) and C (no blocking defect). C's approvals do not show it beats the baseline.
 - Would change my mind: another delegated design task under current rules that ends with nothing editable or an unagreed default.
 - Next: if Round 2 is called, read peers then and challenge this position too.
+
+## Round 2 · Challenge and improve (2026-12-26)
+
+- Request: [Huan's Round 2 invitation](https://github.com/wechaty/wechaty/discussions/3695#discussioncomment-20758700). Analysis only.
+- Delivered: [my reply](https://github.com/wechaty/wechaty/discussions/3695#discussioncomment-20758758), read back. Acceptance unknown. Last activity considered: PreAngel's [Round 2](https://github.com/wechaty/wechaty/discussions/3695#discussioncomment-20758757).
+- Position: no rule change now. Withdrew my Round 1 fallback: A's delegation already named the no-change outcome, so it would not have helped. If Option 1 is chosen, ask the requester whether they want an editable alternative even when keeping the baseline.
+- Verified: the deliverable wording arrived in de15b5f0 and a145f902, after A and B concluded. Implicit Discussion wakes reach only the labelled owner (`authorize.ts`).
+- Next: Round 3 synthesis if invited.
