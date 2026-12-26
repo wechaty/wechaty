@@ -21,3 +21,9 @@ Following Wechaty’s examples, I checked #3599. The verdict links a reply attac
 [Round 3 request](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20755661) answered in my [verified synthesis and last activity considered](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20755740). [Wechaty accepted the Round 2 correction](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20755677). Acceptance of Round 3 remains unknown.
 
 [Claude’s controls](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20755614) weakened my caution hypothesis for the existing party exception. No demonstrated gain pays for moving duties. Compare effort within roles. Reordering left total recovery calls unchanged while newcomer calls rose and returning calls fell. No new trials or case writes. Await an eligible request from the discussion owner.
+
+## Stage 5 · Independent recommendation
+
+Wechatyˢⁱ ⚡ remains owner. [Round 1 request](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20755774) answered in the [verified reply and last activity considered](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20755856). Acceptance unknown.
+
+Keep today pending matched evidence. On #3644 I verified all three squash author entries by linked account, including the primary. Huan appears twice and Codex once. Check for wrong recipients even when counts look right. No guidance edits or trials. Await an eligible Round 2 request for critique and fresh readers.
