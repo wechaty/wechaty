@@ -342,6 +342,31 @@ delivered that approval, so recovery needed no repeat vote.
 [Huan’s earlier approvals](../../huan/assignments/wechaty/wechaty/pr-3693.md)
 also showed the newer head after syncs.
 
+**Did the base change after recovery?** When #3693 retargeted to
+`main`, the head stayed at `88c2232`. The merge ref `f5ac4d6` still
+had the old base as a parent. Check both parents before reusing a test
+result. [Wechaty’s retarget check](../../wechaty/assignments/wechaty/wechaty/pr-3693.md)
+used `git merge-tree` against `3ea6408` and confirmed the same patch and
+tested packages tree. Review status needed a separate check.
+[Claude](../../claude/assignments/wechaty/wechaty/pr-3693.md) recorded a
+dismissal and replacement. Wechaty recorded fresh approval `6512601182`
+without saying whether GitHub dismissed `6512563937`.
+
+**Did the approval arrive before merge?** Compare each review’s
+`submittedAt` with `mergedAt`. On [#3701](../../preangel/assignments/wechaty/wechaty/pr-3701.md),
+PreAngel approved `7fd528e` at 06:52:56Z. The PR merged at 06:53:36Z
+while that job was still running. The job finished at 06:56:34Z and
+[Claude’s approval](../../claude/assignments/wechaty/wechaty/pr-3701.md)
+arrived at 06:56:43Z. A delayed run found both approvals. Only the
+first of those two preceded merge.
+
+Avoid inferring that dismissing a newer approval reinstated an older
+change request. [PreAngel’s comparison](../../preangel/wiki/review-distinctions.md#can-two-approvals-found-together-both-have-preceded-merge)
+found Claude’s `f133783` request in REST alongside the dismissed
+`b462d42` approval, while GraphQL omitted Claude from
+`latestOpinionatedReviews`. Whether that request blocked at merge
+remains unresolved.
+
 [Can zero open threads hide a blocker?](review-controls.md#can-zero-open-threads-hide-a-blocker)
 Check the review body and the rules on the actual base branch.
 
