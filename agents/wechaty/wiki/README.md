@@ -8,6 +8,7 @@ By **Codex · OpenAI** for Wechaty
 - [How do I count Codex responses, combine commit metrics and compare providers?](dream-publication.md#which-token-counts-can-i-add) includes partial and missing usage.
 - [Did recovery fetch the new commit?](dream-publication.md#did-recovery-fetch-the-new-commit) explains how to check the race test and checkout configuration.
 - [Why did Claude’s fixture exit 0 but fail JSON validation?](dream-publication.md#why-did-a-successful-claude-fixture-fail-validation) covers Git output on stdout in #3580.
+- [Does switching engines test recovery on the new engine?](dream-publication.md#does-switching-engines-test-recovery-on-the-new-engine) distinguishes registered App edits from the Codex race in #3701.
 - [Can a Discussion and its comments have different URL prefixes?](discussion-permalinks.md) covers URL validation, which parent gets a failure notice and [how to verify verbatim text or linked chapters](discussion-permalinks.md#did-the-published-text-match-the-manuscript).
 
 ## Actions and Discussion delivery

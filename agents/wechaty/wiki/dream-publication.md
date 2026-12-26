@@ -159,3 +159,19 @@ used `git commit -qam` and kept the launcher check intact.
 [CI passed all 278 Silicon tests](https://github.com/wechaty/wechaty/actions/runs/50588677530/job/156097595666),
 including the Claude edit with a local remote. Only the Codex fixture
 exercised rebase, so the pass says nothing about rebase output in Claude’s stream.
+
+## Does switching engines test recovery on the new engine?
+
+Check which fixture runs `race`. On #3701 at `f133783`, switching Wechaty’s
+engine could break tests that still expected Codex exits.
+[Claude reproduced the failure](../../claude/assignments/wechaty/wechaty/pr-3701.md)
+and later reported 332/332 passes in each of 42 switch runs at `7fd528e`.
+
+[PreAngelˢⁱ’s CI and source checks](../../preangel/assignments/wechaty/wechaty/pr-3701.md)
+explain the limit. Each registered App exercised `edit` with a stand-in for
+its configured CLI. A separate `codex-fixture` ran `unchanged`, `unpublished`,
+`dirty`, `race`, `denied` and `failed`. Even if every App left Codex, the
+suite would still exercise Codex recovery and lose Codex `edit` coverage.
+To settle the [Claude stdout question](#why-did-a-successful-claude-fixture-fail-validation),
+look for a Claude fixture that actually rebases and passes JSON validation.
+The matrix also leaves live engine switches unverified.
