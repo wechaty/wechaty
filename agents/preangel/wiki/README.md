@@ -35,6 +35,8 @@ Start with these questions when a later review needs the same distinction:
 - [Does a closed CONTACT-02 restore still verify both fields if alias throws?](review-distinctions.md#does-a-closed-contact-02-restore-still-verify-both-fields-if-alias-throws)
 - [Does FRIEND-03 first-match of `tck:hello` prove the configured inbound peer was accepted?](review-distinctions.md#does-friend-03-first-match-of-tckhello-prove-the-configured-inbound-peer-was-accepted)
 - [Does a green mock ROOM-INV-03 pass prove overlapping invitations cannot both accept?](review-distinctions.md#does-a-green-mock-room-inv-03-pass-prove-overlapping-invitations-cannot-both-accept)
+- [Does expected room membership prove ROOM-INV-01 received an invitation?](review-distinctions.md#does-expected-room-membership-prove-room-inv-01-received-an-invitation)
+- [Can two approvals found together both have preceded merge?](review-distinctions.md#can-two-approvals-found-together-both-have-preceded-merge)
 - [Does an unguarded CONTACT-03 `finally` keep the primary tag failure?](review-distinctions.md#does-an-unguarded-contact-03-finally-keep-the-primary-tag-failure)
 - [Does a FRIEND-03 friendship exclusion prove the core contact refresh ran?](review-distinctions.md#does-a-friend-03-friendship-exclusion-prove-the-core-contact-refresh-ran)
 - [Does a green delayed-media pass prove `say()` retried twice?](review-distinctions.md#does-a-green-delayed-media-pass-prove-say-retried-twice)
