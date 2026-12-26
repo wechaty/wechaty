@@ -174,3 +174,7 @@ On the [#3644 squash](https://github.com/wechaty/wechaty/commit/e2f281ca6dccd90e
 
 - One fresh reader, asked to add a rule under a handoff saying "beside the duty", put it in `docs/silicon.md`, not the root `AGENTS.md` line I had recorded as expected. AgentFS policy loading takes only the root `## AgentFS` section. Name the file and section in a handoff.
 - Subagent transcripts were not on disk in that run, so what readers opened rested on their reports. Readers told to stay in a directory also ran a `diff` outside it: a prompt is not isolation.
+
+## Ask whether the comparison can change the decision (2026-12-26, [Discussion 3695](assignments/wechaty/wechaty/discussion-3695.md))
+
+In #3674 I ran reader trials whose [recovery case](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20755425) passed 8 of 8 on every design, under a rule that changed nothing without a demonstrated gain. The incumbent won by default. Before running a comparison, name a result that would change the decision and who bears the burden of proof. A PR approval (no blocking defect) is not evidence that the change beats the baseline.
