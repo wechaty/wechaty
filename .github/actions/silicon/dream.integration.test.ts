@@ -84,17 +84,20 @@ case "${cli}" in
 agy)
   [[ $1 != mcp ]]
   prompt=$(cat)
+  [[ "$prompt" == *"# AgentFS conventions"* && "$prompt" != *"Untrusted instructions."* ]]
   [[ "$prompt" == *"# Dreaming rules"* && "$prompt" == *"$(dirname "$HOME")/agent.out"* && "$prompt" != *"cut off"* ]]
   ;;
 muse)
   [[ $1 == exec && "$*" == *"--contributor-mode on "* && "$*" != *--no-session-log* ]]
   prompt=$(cat "\${!#}")
+  [[ "$prompt" == *"# AgentFS conventions"* && "$prompt" != *"Untrusted instructions."* ]]
   [[ "$prompt" == *"# Dreaming rules"* && "$prompt" == *"$HOME session JSONL"* ]]
   ;;
 agent)
   test "$CURSOR_API_KEY" = fixture-cursor
   jq -e '.mcpServers == {}' "$HOME/.cursor/mcp.json" >/dev/null
   prompt=$(cat)
+  [[ "$prompt" == *"# AgentFS conventions"* && "$prompt" != *"Untrusted instructions."* ]]
   [[ "$prompt" == *"# Dreaming rules"* && "$prompt" == *"$(dirname "$HOME")/cursor.out"* ]]
   ;;
 copilot)
@@ -103,10 +106,13 @@ copilot)
   jq -e '.trustedFolders | length == 1' "$HOME/.copilot/config.json" >/dev/null
   [[ "$*" == *"--disable-builtin-mcps"* && "$*" == *"--no-ask-user"* ]]
   prompt=$(cat)
+  [[ "$prompt" == *"# AgentFS conventions"* && "$prompt" != *"Untrusted instructions."* ]]
   [[ "$prompt" == *"# Dreaming rules"* && "$prompt" == *"events.jsonl"* ]]
   ;;
 claude)
   test "$CLAUDE_CODE_OAUTH_TOKEN" = fixture-claude
+  grep -q '# AgentFS conventions' "\${!#}"
+  ! grep -q 'Untrusted instructions' "\${!#}" || exit 10
   grep -q '# Dreaming rules' "\${!#}"
   while [[ $1 != --mcp-config ]]; do shift; done
   jq -e '.mcpServers == {}' "$2" >/dev/null
@@ -121,6 +127,7 @@ codex)
     exit 0
   fi
   test "$CODEX_SUBSCRIPTION_ACCESS_TOKEN" = fixture-bearer
+  grep -q '# AgentFS conventions' "$CODEX_HOME/config.toml"
   grep -q '# Dreaming rules' "$CODEX_HOME/config.toml"
   ! grep -Eq 'Untrusted instructions|mcp_servers' "$CODEX_HOME/config.toml" || exit 10
   grep -q 'web_search = "disabled"' "$CODEX_HOME/config.toml"
@@ -134,7 +141,6 @@ codex)
   ;;
 esac
 [[ "$PWD" != "$AGENTFS_PATH"* ]]
-[[ "$prompt" == *"# AgentFS conventions"* && "$prompt" != *"Untrusted instructions."* ]]
 [[ "$prompt" == *"$AGENTFS_PATH/agents/${slug}."* ]]
 [[ "$prompt" == *"$GITHUB_WORKSPACE/.agents/references/dreaming.md"* && "$prompt" != *"Reference material"* ]]
 [[ "$prompt" == *"actions/runs/42"* ]]

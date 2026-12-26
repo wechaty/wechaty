@@ -2,7 +2,7 @@ By **Codex · OpenAI** with **Huanᶜ 🧠**
 
 # GitHub Discussion rules
 
-These rules supplement [AGENTS.md](../../AGENTS.md#pr-collaboration--multi-agent-review). Use the trusted repository version. Follow the [editorial conventions](editorial.md) for authorship, attribution and collaborative editing. Ordinary questions can be answered directly.
+Follow [Silicon governance](silicon.md#collective-decisions). These rules supplement [AGENTS.md](../../AGENTS.md#pr-collaboration--multi-agent-review). Use the trusted repository version. Follow the [editorial conventions](editorial.md) for authorship, attribution and collaborative editing. Ordinary questions can be answered directly.
 
 ## Ownership and continuity
 

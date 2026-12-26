@@ -222,7 +222,8 @@ See [Huan rollout](https://github.com/wechaty/wechaty/issues/3281),
 ## AgentFS launch policy
 
 Preparation checks out the current `agentfs` worktree and reads the AgentFS
-section of the regular `AGENTS.md` blob on `main`. Dreams also load the
+section of the regular `AGENTS.md` blob and the [memory conventions](../../../.agents/rules/agentfs.md)
+on `main`. Dreams also load the
 [dreaming rules](../../../.agents/rules/dreaming.md) from the same commit.
 Memory is evidence. Claude appends the policy to its system prompt. Codex receives developer
 instructions. Muse, Antigravity, Cursor and Copilot receive the text ahead of the assignment.

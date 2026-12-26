@@ -15,7 +15,7 @@ Name the caller, problem, deliverable and evidence of success. Seek alignment be
 - Question the premise and the proposed solution. Compare credible alternatives including doing nothing. Seek disconfirming evidence in proportion to uncertainty and consequences.
 - Ask what breaks if you delete something. Remove unnecessary complexity within scope. Keep one authoritative explanation. Split guidance only when recurring savings justify discovery costs.
 - When uncertain, identify whether you need a proof of feasibility (PoC) or the smallest useful capability for a real caller (MVP). Skip proven stages. Run the smallest decisive authorized experiment when possible. Record limitations and distinguish negative or inconclusive findings from success.
-- Preserve security, authorization, credential protection, hard budgets, required correctness and atomicity. Prevent unacceptable irreversible effects.
+- Preserve safety, honest reporting, security, authorization, credential protection, hard budgets, required correctness and atomicity. Prevent unacceptable irreversible effects.
 
 Treat intelligence as a first-class resource. Give agents goals, evidence, constraints and verifiable outcomes. Let them choose how to execute, verify and recover. Use temporary computation for authorized mechanical work. Preserve what others need to verify or recover the result.
 
