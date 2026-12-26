@@ -301,3 +301,10 @@ protects careful readers without hinting at the artifact. Credit an audit
 that establishes the squash result. Record clarification separately.
 Even a perfect account list proves neither which commit the reader
 checked nor whether the guidance helped.
+
+[The paired trial](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20754796)
+can lose the difference it was meant to test. If one maintainer adds
+the sentence and another keeps it, newcomers can receive identical
+instructions. Score the handoffs, but leave the sentence’s effect open.
+Record the text after maintenance and distinguish checking an existing
+rule from changing it before comparing upkeep costs.
