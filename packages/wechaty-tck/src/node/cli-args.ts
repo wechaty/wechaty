@@ -24,7 +24,7 @@ export type TCKCliCommand =
   | { kind: 'help' }
   | { kind: 'version' }
   | { kind: 'preset', preset: TCKPresetName }
-  | { kind: 'run', configPath?: string, grep?: string, jsonOut?: string }
+  | { kind: 'run', configPath?: string, grep?: string, jsonOut?: string, probeExcluded?: boolean }
 
 /**
  * Invalid command-line arguments. The bin reports it with a pointer to
@@ -46,6 +46,7 @@ Options:
   --config <path|->  Load the adapter from a module's default export,
                      or from stdin with "-"
   --grep <regex>     Run only tests whose names match <regex>
+  --probe-excluded   Also execute selected excluded actions to detect stale declarations
   --json <path>      Also write the verdict and its counts as JSON to <path>
   --preset <name>    Print the "mock" or "service" preset config and exit
   -h, --help         Show this help and exit
@@ -57,7 +58,7 @@ Examples:
   wechaty-tck --config ./tck.config.ts --grep AUTH --json ./scorecard.json
 
 Exit codes:
-  0  PASS: every selected test ran and passed (or is unsupported), and
+  0  PASS: all selected in-scope tests passed, at least one ran, and
      the bot emitted no unexpected error
   1  FAIL: a test failed or did not run, the bot emitted an unexpected
      error, no test ran, or the run could not complete
@@ -70,6 +71,7 @@ const OPTIONS = {
   help: { type: 'boolean', short: 'h' },
   json: { type: 'string' },
   preset: { type: 'string' },
+  'probe-excluded': { type: 'boolean' },
   version: { type: 'boolean' },
 } as const
 
@@ -116,7 +118,7 @@ export function parseCliArgs (argv: readonly string[]): TCKCliCommand {
     if (values.preset !== 'mock' && values.preset !== 'service') {
       throw new TCKUsageError(`Invalid --preset "${values.preset}". Expected "mock" or "service".`)
     }
-    const extra = (['config', 'grep', 'json'] as const).filter(name => values[name] !== undefined)
+    const extra = (['config', 'grep', 'json', 'probe-excluded'] as const).filter(name => values[name] !== undefined)
     if (extra.length > 0) {
       throw new TCKUsageError(
         `--preset prints a config and exits; it cannot be combined with ${extra.map(name => `--${name}`).join(', ')}`,
@@ -135,5 +137,8 @@ export function parseCliArgs (argv: readonly string[]): TCKCliCommand {
     }
   }
 
-  return { kind: 'run', configPath: values.config, grep: values.grep, jsonOut: values.json }
+  return {
+    kind: 'run', configPath: values.config, grep: values.grep, jsonOut: values.json,
+    ...(values['probe-excluded'] ? { probeExcluded: true } : {}),
+  }
 }

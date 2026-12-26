@@ -14,15 +14,28 @@
  * (`./unexpected-errors.ts`, RFC #3315 C1).
  */
 
+import { Code, GError } from 'gerror'
+
 import { setup } from './helpers.ts'
+import { resetOutcomes } from './outcomes.ts'
 import mockPreset from './presets/mock.ts'
 import type { WechatyTCKAdapter, WechatyTCKSession } from './types.ts'
 import { watchUnexpectedErrors } from './unexpected-errors.ts'
 
 let activeConfig: WechatyTCKAdapter = mockPreset
+let running = false
 
-/** Sets the active `WechatyTCKAdapter` for subsequent TCK suites. */
-export function setTCKConfig (adapter: WechatyTCKAdapter): void {
+/** Pin suite selection until the CLI stream ends. Adapter teardown may restore configuration. */
+export function lockTCKConfig (): Disposable {
+  if (running) throw new GError('A TCK run is already active', { code: Code.FailedPrecondition })
+  running = true
+  return { [Symbol.dispose]: () => { running = false } }
+}
+
+/** Validate and snapshot the adapter profile before use. Probing runs excluded actions. */
+export function setTCKConfig (adapter: WechatyTCKAdapter, probeExcluded = false): void {
+  if (running) throw new GError('Cannot replace the adapter during a TCK run', { code: Code.FailedPrecondition })
+  resetOutcomes(adapter.unsupportedCapabilities, probeExcluded)
   activeConfig = adapter
 }
 
@@ -36,12 +49,18 @@ export function getTCKConfig (): WechatyTCKAdapter {
  * called on the adapter itself) and starts watching its bot for unexpected
  * `error` events. Suites use this instead of calling `createSession()`
  * directly, so every session counts towards the verdict. Opening the session
- * is a setup step: its failure fails the test (RFC #3344 I2).
+ * and disposing it are harness steps. Both fail the case even during
+ * exclusion probes. Bind the returned handle with await using.
  */
 export async function createTCKSession (
   options?: { autoLogin?: boolean },
-): Promise<WechatyTCKSession> {
+): Promise<AsyncDisposable & { session: WechatyTCKSession }> {
   const session = await setup('createSession', () => activeConfig.createSession(options))
   watchUnexpectedErrors(session.bot)
-  return session
+  // Preserve the original receiver (including private fields) and keep
+  // disposal errors outside the unsupported-action classification.
+  return {
+    session,
+    [Symbol.asyncDispose]: () => setup('session disposal', async () => session[Symbol.asyncDispose]()),
+  }
 }

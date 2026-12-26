@@ -28,7 +28,7 @@ export interface SimulatedRuntimeSession {
 /**
  * Options for building a `WechatyTCKAdapter` from a simulated runtime factory.
  */
-export interface SimulatedTCKAdapterOptions {
+export interface SimulatedTCKAdapterOptions extends Pick<WechatyTCKAdapter, 'scope' | 'unsupportedCapabilities'> {
   createRuntimeSession: (options: { autoLogin: boolean }) => Promise<SimulatedRuntimeSession>
   name: string
   teardown?: () => Promise<void> | void
@@ -128,6 +128,8 @@ export function createSimulatedTCKAdapter (options: SimulatedTCKAdapterOptions):
     friendSearchTarget: { handle: 'sara_wx', name: 'Sara', phone: '+15550199' },
     inviteToRoom,
     name: options.name,
+    scope: options.scope,
+    unsupportedCapabilities: options.unsupportedCapabilities,
     negativeObservationMs: 200,
     ...(options.teardown ? { teardown: options.teardown } : {}),
     timeoutSeconds: options.timeoutSeconds,

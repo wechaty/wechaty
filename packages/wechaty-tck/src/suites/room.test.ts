@@ -24,7 +24,8 @@ describe('Wechaty TCK: ROOM', () => {
         notRun(t, 'missing peer', 'findAccepter not configured')
         return
       }
-      await using session = await createTCKSession()
+      await using handle = await createTCKSession()
+      const { session } = handle
       const responder = await setup('findResponder', () => cfg.findResponder(session.bot))
       const accepter = await setup('findAccepter', () => findAccepter.call(cfg, session.bot))
       const room = await session.bot.Room.create([responder, accepter], 'TCK Squad')
@@ -46,7 +47,7 @@ describe('Wechaty TCK: ROOM', () => {
         await session.act({
           prompt: 'Ryan & Anna: reply "tck:squad-pong" in room "TCK Squad" to "tck:squad-ping".',
           wait: (async () => {
-            await room.say('tck:squad-ping')
+            assert.ok(await room.say('tck:squad-ping'), 'say() returns the sent room message')
             return bothReplied
           })(),
         })
@@ -68,11 +69,12 @@ describe('Wechaty TCK: ROOM', () => {
         notRun(t, 'missing peer', 'findAccepter and findInitiator required')
         return
       }
-      await using session = await createTCKSession()
+      await using handle = await createTCKSession()
+      const { session } = handle
       const responder = await setup('findResponder', () => cfg.findResponder(session.bot))
       const accepter = await setup('findAccepter', () => findAccepter.call(cfg, session.bot))
       const initiator = await setup('findInitiator', () => findInitiator.call(cfg, session.bot))
-      const room = await setup('Room.create', () => session.bot.Room.create([responder, initiator], 'TCK Invite Accept'))
+      const room = await setup('Room.create', () => session.bot.Room.create([responder, initiator], 'TCK Invite Accept'), 'room')
       const ac = new AbortController()
       const joinFuture = new Promise<void>((resolve) => {
         session.bot.addEventListener('room-join', ({ detail: { room: joinedRoom, inviteeList } }) => {
@@ -89,7 +91,7 @@ describe('Wechaty TCK: ROOM', () => {
             return joinFuture
           })(),
         })
-        assert.equal(await room.has(accepter), true)
+        assert.equal(await setup('room.has', () => room.has(accepter), 'room'), true)
       } finally {
         ac.abort()
       }
@@ -108,7 +110,8 @@ describe('Wechaty TCK: ROOM', () => {
         notRun(t, 'missing peer', 'findDecliner not configured')
         return
       }
-      await using session = await createTCKSession()
+      await using handle = await createTCKSession()
+      const { session } = handle
       const responder = await setup('findResponder', () => cfg.findResponder(session.bot))
       const decliner = await setup('findDecliner', () => findDecliner.call(cfg, session.bot))
       const findSecondPeer = cfg.findInitiator ?? cfg.findAccepter
@@ -119,7 +122,7 @@ describe('Wechaty TCK: ROOM', () => {
         notRun(t, 'missing peer', 'a second peer distinct from the responder (findInitiator or findAccepter)')
         return
       }
-      const room = await setup('Room.create', () => session.bot.Room.create([responder, secondPeer], 'TCK Invite Decline'))
+      const room = await setup('Room.create', () => session.bot.Room.create([responder, secondPeer], 'TCK Invite Decline'), 'room')
       let declinerJoined = false
       const ac = new AbortController()
       session.bot.addEventListener('room-join', ({ detail: { room: joinedRoom, inviteeList } }) => {
@@ -137,7 +140,7 @@ describe('Wechaty TCK: ROOM', () => {
           })(),
         })
         assert.equal(declinerJoined, false)
-        assert.equal(await room.has(decliner), false)
+        assert.equal(await setup('room.has', () => room.has(decliner), 'room'), false)
       } finally {
         ac.abort()
       }
@@ -152,7 +155,8 @@ describe('Wechaty TCK: ROOM', () => {
         notRun(t, 'missing peer', 'findInitiator not configured')
         return
       }
-      await using session = await createTCKSession()
+      await using handle = await createTCKSession()
+      const { session } = handle
       const initiator = await setup('findInitiator', () => findInitiator.call(cfg, session.bot))
       const ac = new AbortController()
       let invitedTopic: string | undefined
@@ -169,7 +173,7 @@ describe('Wechaty TCK: ROOM', () => {
         session.bot.addEventListener('room-join', ({ detail: { room, inviteeList } }) => {
           void (async () => {
             if (!inviteeList.some((c) => c.id === session.bot.currentUser.id)) return
-            if (invitedTopic !== undefined && (await room.topic()) !== invitedTopic) return
+            if (invitedTopic !== undefined && (await setup('room.topic', () => room.topic(), 'room')) !== invitedTopic) return
             resolve()
           })().catch(reject)
         }, { signal: ac.signal })

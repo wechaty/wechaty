@@ -13,15 +13,13 @@
 import { Code, GError } from 'gerror'
 import { types, type Contact, type Message, type Wechaty } from 'wechaty'
 
-import { unsupported } from './outcomes.ts'
+import { probing, profile, unsupported } from './outcomes.ts'
 import type { WechatyTCKAdapter } from './types.ts'
 import { expectingErrors } from './unexpected-errors.ts'
 
 /**
- * Thrown by an adapter when it does not offer the test's own action (for
- * example `inviteToRoom`); `skipIfUnsupported()` records the test as
- * "unsupported". Thrown from a setup step (a session or a role lookup), it
- * fails the test instead: see {@link setup}.
+ * Legacy adapter signal for an unsupported action. Like UNIMPLEMENTED,
+ * it fails in scope and is accepted only during an explicit exclusion probe.
  */
 export class UnsupportedError extends Error {
 
@@ -57,39 +55,33 @@ export async function withWatchdog<T> (
 }
 
 /**
- * Runs `fn`, the test body; if it throws `UnsupportedError` or a GError with
- * `Code.Unimplemented` (what `throwUnsupportedError()` throws, and what an
- * unimplemented RPC decodes to through puppet-service), records the test as
- * "unsupported" (`./outcomes.ts`) and skips it instead of failing. It
- * branches on the code, never on message text, and reads the code through
- * `GError.from()` so a GError from any installed gerror copy counts.
- *
- * Only the test's own action may be unsupported: wrap its setup steps in
- * {@link setup}, whose failures fail the test (RFC #3344 I2).
+ * Skip declared exclusions before any setup. In scope, propagate every
+ * failure. Explicit probes execute excluded cases to expose stale declarations.
  */
 export async function skipIfUnsupported (
   t: { name: string; skip: (message?: string) => void },
   fn: () => Promise<void>,
 ): Promise<void> {
-  try {
-    await fn()
-  } catch (err) {
-    // GError.from(), not isGError(): an Unimplemented GError from another
-    // installed gerror copy (a provider's own dependency) must skip too.
-    const gerror = GError.from(err)
-    if (err instanceof UnsupportedError || gerror.code === Code.Unimplemented) {
-      unsupported(t, gerror.message)
+  const excluded = profile.exclusions.get(t.name)
+  if (!excluded) return fn()
+  if (probing) {
+    try {
+      await fn()
       return
+    } catch (err) {
+      if (!(err instanceof UnsupportedError) && GError.from(err).code !== Code.Unimplemented) throw err
     }
-    throw err
   }
+  unsupported(t, `declared out of scope: ${excluded}`)
 }
 
 /**
  * Runs one setup step of a test: something the test needs but does not test,
  * such as a session, a peer role or a room to invite into. Its failure fails
  * the test, naming `step`, even when the provider answered `UNIMPLEMENTED`:
- * a broken precondition is not an unsupported feature (RFC #3344 I2). It
+ * a broken precondition is not an unsupported feature (RFC #3344 I2).
+ * During a probe, explicitly identified excluded operations (e.g. Room.create)
+ * propagate their original error. Otherwise a failed setup step
  * rejects with `FAILED_PRECONDITION`, whose `cause` is the original error, so
  * {@link skipIfUnsupported} cannot mistake it for the test's own action.
  *
@@ -97,10 +89,13 @@ export async function skipIfUnsupported (
  * be unsupported, and an adapter without an optional peer leaves its finder
  * unset, which the suites report as "not run (missing peer)".
  */
-export async function setup<T> (step: string, fn: () => Promise<T>): Promise<T> {
+export async function setup<T> (step: string, fn: () => Promise<T>, domain?: types.OptionalCapability): Promise<T> {
   try {
     return await fn()
   } catch (err) {
+    // Only a setup operation belonging to an excluded domain can
+    // confirm the declaration. Session, peer and cleanup errors still fail.
+    if (probing && domain && !profile.capabilities[domain]) throw err
     throw new GError(`setup step ${step} failed: ${GError.from(err).message}`, {
       cause: err,
       code: Code.FailedPrecondition,

@@ -14,6 +14,7 @@ import { createTCKMockWorld } from '../mock-world.ts'
 import type { WechatyTCKAdapter } from '../types.ts'
 
 const mockPreset: WechatyTCKAdapter = createSimulatedTCKAdapter({
+  scope: 'SDK behavior against PuppetMock with simulated peers',
   createRuntimeSession: async ({ autoLogin }) => {
     const puppet = new PuppetMock()
     const world = await createTCKMockWorld(puppet)
