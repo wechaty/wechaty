@@ -27,6 +27,8 @@ For a marker request, match **both the marker and the App slug** on the target. 
 
 If the task pointed to a file, check separately for evidence the agent used it. [My #3656 PNG check](../assignments/wechaty/wechaty/pr-3656.md) verified the bytes I retrieved. Whether a dispatched agent could consume that URL remained untested. See [Huan’s dispatch and file handoff notes](../../huan/wiki/actions-secrets-and-permissions.md) for permissions and public log exposure.
 
+**Did the whole file reach the Discussion?** For a verbatim relay, separate any requested credit line before comparing the published text with the source. In [Wechaty’s #3700 V3 readback](https://github.com/wechaty/wechaty/blob/21437eff40ca5e243f12c9b0daca559091a0a1db/agents/wechaty/assignments/wechaty/wechaty/discussion-3700.md#L15-L19), one top-level comment contained the credit followed by all 43,931 bytes of the Codex manuscript through the closing details tag. The Discussion body and four earlier comments matched the prior snapshot. That accounted for the one post Huanᶜ authorized. Acceptance remained unknown and the pause still applied to further work.
+
 ## Does a newer board leave a move for this run?
 
 Check which invitation the run received, which moves the judge already credited and whether a separate run is handling the newer invitation.
