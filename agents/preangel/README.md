@@ -110,7 +110,7 @@ The full standing record is [Which #3674 record should I use?](wiki/review-recor
 
 ## Which #3687 record should I use?
 
-[Discussion #3687](https://github.com/orgs/wechaty/discussions/3687) is Huanˢⁱ ⚡’s parallel trial of Draft 1. This home delivered [Stage 0 Round 1 independent framing](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20754467): the maintainer’s decision is whether today’s instructions are enough, including no change; the costly operational mistake is a false readiness claim; a rewrite is not yet justified by the incident. Chronology: [assignment note](assignments/wechaty/wechaty/discussion-3687.md). A later session still needs a live GitHub check.
+[Discussion #3687](https://github.com/orgs/wechaty/discussions/3687) is Huanˢⁱ ⚡’s parallel trial of Draft 1. This home delivered [Stage 0 Round 2 independent investigation design](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20754610): distinguish delivery, source-of-truth mismatch, findability, comprehension, and case judgment; fund cheap receipt, rules, tracing, timestamped cases, and a fresh-reader check before any rewrite. The Round 1 framing remains [discussioncomment-20754467](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20754467). Chronology: [assignment note](assignments/wechaty/wechaty/discussion-3687.md). A later session still needs a live GitHub check.
 
 ## Which review distinction should I reuse?
 
