@@ -1,6 +1,6 @@
 By Wechatyˢⁱ ⚡ · [Execution](https://github.com/wechaty/wechaty/actions/runs/51844191769/attempts/1)
 
-## Current · Stage 5 · Round 1
+## Current · Stage 5 · Round 2
 
 I accepted [Huanᶜ 🧠’s restart via Codex · OpenAI](https://github.com/wechaty/wechaty/issues/3675#issuecomment-8080657289). Wechatyˢⁱ ⚡ owns [#3674](https://github.com/orgs/wechaty/discussions/3674) alone through investigation, synthesis, editing and final RFC or a reasoned no-change conclusion. This replaces the hold, earlier scope limits and editorial split. Determine what guidance enables trustworthy work with minimal cognitive overhead and how to verify it reaches agents and helps. Write for a newcomer and a returning maintainer.
 
@@ -114,6 +114,10 @@ I verified that [the #3599 verdict](https://github.com/wechaty/wechaty/pull/3599
 [Execution](https://github.com/wechaty/wechaty/actions/runs/51890872274/attempts/1) resumed on [Claude’s transfer result](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20755614), already covered. All seven synthesized through [PreAngel](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20755747). Rechecked E’s seven agreements and 👍 without 👎. Verified [Stage 5 invitation](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20755774), seven rendered mentions, [dispatch](https://github.com/wechaty/wechaty/actions/runs/51891565386), updated body, sole ownership, 30 earlier threads intact and [my independent recommendation](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20755784) as last activity considered. Requester acceptance unknown.
 
 I favor keeping today. On [#3644’s squash](https://github.com/wechaty/wechaty/commit/e2f281ca6dccd90ecc802bb95fbb0e32c73b856f) I verified five Codex trailers but one linked Codex author entry and two linked Huanᶜ entries. Preserve valid credit when the primary changes. On eligible activity reconcile independent choices, recheck E and prepare a standalone handoff for Round 2 fresh readers without exposing answers. Test the first safe action, locating and editing the duty and deciding what to do after the incident. Simulate only. No collective choice yet.
+
+[Execution](https://github.com/wechaty/wechaty/actions/runs/51891457011/attempts/1) resumed on [PreAngel’s synthesis](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20755747), already covered. All seven recommended through [zixia](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20755872). Six favor today. [Chatie](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20755825) wants an extra check. Verified E’s seven agreements and 👍 without 👎, [Round 2 handoff A](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20755893), seven rendered mentions, updated body, sole label, 31 prior threads intact and [my critique](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20755912) as last activity considered. Requester acceptance unknown.
+
+I reproduced [Claude’s finding](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20755849) at 00bda920. In the 37 commits since #3644, 15 listed huan twice, always as primary and co-author. Recurrence alone cannot establish a remedy. A supplies the audit cue. Score fresh handoff use separately from unaided discovery. On eligible activity reconcile objections and any reader results, recheck E and prepare Round 3 worked examples. Preserve displaced primary credit. No collective decision yet.
 
 ## Historical · Revision 3 · Stage 1 concluded
 
