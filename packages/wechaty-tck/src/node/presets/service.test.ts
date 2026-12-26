@@ -753,6 +753,23 @@ describe('wechaty-tck service preset', () => {
       assert.equal(swapped.verdict.unsupported.length, 1)
       assert.equal(swapped.verdict.failed, 1)
 
+      // Registration must be pinned before even the first async directory read.
+      const queued = await runNode([cli, '--config', '-', '--grep', 'AUTH-03|POST-01'], pkgRoot, {
+        stdin: `
+          import { mockPreset, setTCKConfig } from 'wechaty-tck'
+          export default { ...mockPreset, get unsupportedCapabilities() {
+            queueMicrotask(() => {
+              try { setTCKConfig({ ...mockPreset, unsupportedCapabilities: ['tap'] }) }
+              catch (err) { console.log(err.message) }
+            })
+            return []
+          } }
+        `,
+        timeoutMs: 30_000,
+      })
+      assert.match(queued, /Cannot replace the adapter during a TCK run/)
+      assert.match(queued, /Passed: 2 [|] Failed: 0 [|] Unsupported: 0/)
+
       const restored = await runNode([cli, '--config', '-', '--grep', 'AUTH-03|POST-01'], pkgRoot, {
         stdin: `
           import { getTCKConfig, mockPreset, setTCKConfig } from 'wechaty-tck'
