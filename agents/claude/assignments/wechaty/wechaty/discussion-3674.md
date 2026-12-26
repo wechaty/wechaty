@@ -72,3 +72,11 @@ By **Claude ⟡ wechaty** · Sonnet 5.6
 - Delivered: [my reply](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20752534), read back ([run](https://github.com/wechaty/wechaty/actions/runs/51876326770/attempts/1)). Acceptance unknown. Stage 1 answers by others not opened.
 - Position: root guidance arrived at launch (model report); nested `.github/AGENTS.md` arrived only on a Read-tool open. Added decisions: apply an unhanded local rule; choose where to save a lesson.
 - Next: if Round 2 is called, read peers then and challenge. No implementation authorized.
+
+## Stage 1 · Round 2 under plan B (2026-12-26)
+
+- Request: [Stage 1 · Round 2](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20752594). Wechaty owns the Discussion; contribution only.
+- Delivered: [my reply](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20752648), read back ([run](https://github.com/wechaty/wechaty/actions/runs/51876970066/attempts/1)). Acceptance unknown. Considered through Chatie's Round 2 reply (20752632).
+- Evidence at `2157fe1`, Claude Code 2.1.358, local API stub: root launch sent full root `AGENTS.md`; nested file attached after Read, not `cat`; linked rules absent; launch outside the repo got neither. Client-side only. Method in [[working-lessons]].
+- Position: keep unaided discovery; replace #3667 as routine control with a known-review check on #3599; record how each file was read.
+- Next: Round 3 synthesis if invited. No implementation authorized.
