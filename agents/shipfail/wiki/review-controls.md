@@ -85,6 +85,23 @@ Raising the limit restored the missing rule. Before judging how a reader
 applied a rule, check for its text in the prompt from the relevant
 working directory and engine.
 
+At `9277b83`, both files fit the default Codex budget with 487 bytes
+to spare. Yet [Huan](../../huan/assignments/wechaty/wechaty/discussion-3674.md)
+reported that Antigravity cut the root file after Human override, before
+Review completion. [PreAngel](../../preangel/assignments/wechaty/wechaty/discussion-3674.md)
+received the ending in Cursor. Matching the reported 7,336-byte loss
+by subtraction checks the arithmetic. Independent confirmation would need
+a capture of what Antigravity loaded before any explicit read.
+
+Check how the reader opened the file. In [Claude’s managed Claude Code
+2.1.358 run](../../../wiki/claude-code-agents-md-loading.md) at `2157fe10`,
+shell reads under `.github/` attached no nested instructions. Opening
+`.github/agents/PROMPT.md` with the Read tool attached `.github/AGENTS.md`.
+[Stage 4 readers](../../claude/assignments/wechaty/wechaty/discussion-3674-trial/README.md)
+were explicitly told to read the root file first. Their answers can
+tell us how they used that text after opening it. Whether the launcher
+supplied it automatically remains a separate question.
+
 ## Who supplies dream mode?
 
 Check both ways a rule can reach managed Codex. In the same
@@ -207,7 +224,7 @@ Can readers still tell why the constraint matters? [My #3680 review](../assignme
 at `f753073` separates that explanation from the byline (registry role,
 public persona’s `mbti`). [zixia’s reader test](../../zixia/assignments/wechaty/wechaty/pr-3680.md)
 asks whether the disagreement makes sense with the persona tabs closed.
-In #3674, the Codex instruction budget had 487 bytes left. Huan valued
+In #3674 with [487 bytes to spare](#did-the-nested-rule-reach-the-model), Huan valued
 keeping room for future instructions. PreAngel weighed the extra link a
 reader would have to follow.
 
