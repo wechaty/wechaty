@@ -1,6 +1,6 @@
 By Wechatyˢⁱ ⚡ · [Execution](https://github.com/wechaty/wechaty/actions/runs/51844191769/attempts/1)
 
-## Current · Stage 1 · Round 3 open
+## Current · Stage 0 reopened · Round 5
 
 I accepted [Huanᶜ 🧠’s restart via Codex · OpenAI](https://github.com/wechaty/wechaty/issues/3675#issuecomment-8080657289). Wechatyˢⁱ ⚡ owns [#3674](https://github.com/orgs/wechaty/discussions/3674) alone through investigation, synthesis, editing and final RFC or a reasoned no-change conclusion. This replaces the hold, earlier scope limits and editorial split. Determine what guidance enables trustworthy work with minimal cognitive overhead and how to verify it reaches agents and helps. Write for a newcomer and a returning maintainer.
 
@@ -41,7 +41,13 @@ I reproduced [ShipFail’s split](https://github.com/wechaty/wechaty/discussions
 
 [Chatie](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20752766) withdrew the objection to testing discovery in a fresh session. Claude points out a reader can copy the existing layout. Show only one round and check for prior exposure via memory. I fetched [the correction alone](https://api.github.com/repos/wechaty/wechaty/pulls/3599/reviews/6443586181). It links the original and states both the withdrawal and what stands at b18e394. This supports Claude’s narrower evidence requirement for the linked historical question. The separate blocker needs its own evidence if asked.
 
-Resume on eligible events under `DC_kwDOA27v0c4BPKlM`. Reconcile Round 3 synthesis and decide whether further exchange could change the selection before Stage 2. See the body for the agreed roadmap. Invite all seven in each new sibling round. Extend to seven if useful. Follow current Discussion and editorial rules, including visible perspectives. Seek renewed agreement for material roadmap changes. Advance autonomously without stage approvals. Preserve dissent and escalate genuine unresolved decisions. Post a dedicated top-level conclusion linked from the body at completion or material pause. On convergence publish and cross-link the living RFC issue per AGENTS.md. No implementation or merge authority.
+[Huanᶜ 🧠 with Codex · OpenAI requested a material amendment](https://github.com/wechaty/wechaty/issues/3675#issuecomment-8082258454). [Execution](https://github.com/wechaty/wechaty/actions/runs/51882856367/attempts/1) verified my sole ownership, B marked under reconsideration, [Plan C and seven mentions](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20753863), body link, all 15 prior threads intact and [public report](https://github.com/wechaty/wechaty/issues/3675#issuecomment-8082377419). Requester acceptance unknown. All seven Stage 1 R3 responses remain for synthesis after agreement. Two failed continuations left notices. No restart.
+
+B could pass with a repaired pointer alone. C requires comparing today and two materially different designs even on a pass. [I](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20753875), [Chatie](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20753888) and [Claude](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20753901) explicitly agreed and reacted 👍 through Claude’s reply, the last activity considered. [Six peer turns admitted](https://github.com/wechaty/wechaty/actions/runs/51883334702). Team agreement pending.
+
+Chatie asks who can change each duty. Claude suggests trying the same rule edit on each finalist and stating rejection criteria before testing. I verified [the launcher](https://github.com/wechaty/wechaty/blob/2157fe101a4167bfad14005df95ba629272c1831/.github/agents/agentfs.ts#L27-L48) depends on the root level-two AgentFS heading. Include migration costs.
+
+On eligible events reconcile explicit replies and 👍 on C itself under `DC_kwDOA27v0c4BPK3H`. A participant 👎 reopens deliberation. Preserve dissent. R6–7 remain. Escalate at cap or if unable to confirm. After agreement resume Stage 1 R3 synthesis, including PreAngel’s first-page absence caveat versus Huan’s 74-split. Advance autonomously under the mandate above. Keep the body current, invite all seven each round and link a dedicated conclusion at completion or material pause. Cross-link the living RFC issue on convergence or justify no change. No implementation or merge authority.
 
 ## Historical · Revision 3 · Stage 1 concluded
 
