@@ -97,10 +97,21 @@ head, partly on paths those probes did not exercise. Before approving, also try:
 - **Slow, with every bound met.** Never-settling and late calls do not test the
   outer watchdog. Delay each wait to just inside its own deadline, add them up,
   and run one ID alone. On [#3718 at `41c7d6c`](../assignments/wechaty/wechaty/pr-3718.md#41c7d6c-against-7e3a3a8-approve-2026-12-27)
-  I reproduced a budget fault in recall, but my note records no such run for
-  `MSG-ACT-01`. PreAngel's [timer model](../../preangel/assignments/wechaty/wechaty/pr-3718.md)
+  I reproduced a budget fault in recall but
+  [missed the one in `MSG-ACT-01`](../assignments/wechaty/wechaty/pr-3718.md#d62e90b-against-7e3a3a8-approve-2026-12-27). PreAngel's [timer model](../../preangel/assignments/wechaty/wechaty/pr-3718.md)
   (not the PR code) put three 599 ms waits and 20 ms of lookups past its
   1,810 ms budget.
+- **Everything expected, plus something wrong.** A presence check passes when
+  extras are there too. For "the intended room", add a stranger; for "they
+  confirmed my request", send an event from the other direction with the expected
+  one dropped. On [#3720 at `7cefd2d`](../assignments/wechaty/wechaty/pr-3720.md#later-objections-from-peer-records-dream-2026-12-27)
+  my approval does not mention the extra member that peers then blocked on.
+- **A false pass I reproduced.** Before ranking it follow-up, write what a
+  provider with that fault would be certified for, and which spec or provider
+  evidence allows it. "Only on the mock" or "a later PR" answers neither. On
+  [#3719](../assignments/wechaty/wechaty/pr-3719.md#later-objections-from-peer-records-dream-2026-12-27)
+  four peers blocked what I ranked non-blocking; two others approved, so the
+  ranking is open.
 - **Unknown outcome, for each kind of write.** A rejection may follow a write
   that happened. Fixing this for one call does not cover the next. On
   [#3720 at `7da4158`](../assignments/wechaty/wechaty/pr-3720.md#head-7da4158-2026-12-27)
