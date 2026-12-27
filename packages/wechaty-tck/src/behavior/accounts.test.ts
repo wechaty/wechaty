@@ -71,3 +71,28 @@ test('stalled assignment still removes the tag and deletes the fixture', { timeo
   assert.equal(r.results[0]?.status, 'FAIL')
   assert.deepEqual(calls, ['add','remove','delete'])
 })
+
+test('a tag committed after abort is removed before deletion', { timeout: 5000 }, async () => {
+  const calls: string[] = []
+  const tag = accounts.find(s => s.ids.includes('TAG-ADD'))!
+  const r = await execute({ ...mock, timeout: 100, negativeObservationMs: 10 }, tag.ids, [{
+    ids: tag.ids,
+    async run (t) {
+      const p = t.session.bot.puppet
+      const add = p.tagContactAdd.bind(p)
+      const remove = p.tagContactRemove.bind(p)
+      const drop = p.tagContactDelete.bind(p)
+      p.tagContactAdd = async (...args) => {
+        await new Promise<void>(resolve => t.signal.addEventListener('abort', () => setTimeout(resolve, 5), { once: true }))
+        await add(...args)
+        calls.push('add')
+      }
+      p.tagContactRemove = async (...args) => { await remove(...args); calls.push('remove') }
+      p.tagContactDelete = async (...args) => { await drop(...args); calls.push('delete') }
+      await tag.run(t)
+    },
+  }], /^TAG-ADD$/)
+  assert.equal(r.results[0]?.status, 'FAIL')
+  assert.deepEqual(r.errors, [])
+  assert.deepEqual(calls, ['add','remove','delete'])
+})
