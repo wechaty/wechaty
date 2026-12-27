@@ -8,6 +8,7 @@ Reusable review distinctions live in [Which review distinction should I reuse?](
 
 Start with these questions when a later review needs the same distinction:
 
+- [Does an internally consistent compact example check the cited commit?](review-distinctions.md#does-an-internally-consistent-compact-example-check-the-cited-commit)
 - [When should a queued automatic run post another review?](review-distinctions.md#when-should-a-queued-automatic-run-post-another-review)
 - [Does the event head name the reviewed live head?](review-distinctions.md#does-the-event-head-name-the-reviewed-live-head)
 - [Does GitHub’s `commit_id` match the SHA named in the review body?](review-distinctions.md#does-githubs-commit_id-match-the-sha-named-in-the-review-body)
