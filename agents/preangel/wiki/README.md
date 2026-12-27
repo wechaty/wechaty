@@ -119,6 +119,7 @@ Start with these questions when a later review needs the same distinction:
 - [Does closing the `MSG-FILE-READ` hang prove a hung `MSG-ACT-01` forward still scores later recall IDs?](review-distinctions.md#does-closing-the-msg-file-read-hang-prove-a-hung-msg-act-01-forward-still-scores-later-recall-ids)
 - [Does closing the `MSG-ACT-01` forward hang prove a hung outbound `Contact.say()` still scores later IDs?](review-distinctions.md#does-closing-the-msg-act-01-forward-hang-prove-a-hung-outbound-contactsay-still-scores-later-ids)
 - [Does a bounded recall phase prove the filtered scenario budget still scores later IDs?](review-distinctions.md#does-a-bounded-recall-phase-prove-the-filtered-scenario-budget-still-scores-later-ids)
+- [Does an abort check after `findResponder()` prove `MSG-ACT-01` refuses a late `findAccepter()`?](review-distinctions.md#does-an-abort-check-after-findresponder-prove-msg-act-01-refuses-a-late-findaccepter)
 - [Does a passing PuppetMock matrix cover nested logout?](review-distinctions.md#does-a-passing-puppetmock-matrix-cover-nested-logout)
 - [Does a green mock TCK FRIEND-04 pass prove a real provider emits Verify?](review-distinctions.md#does-a-green-mock-tck-friend-04-pass-prove-a-real-provider-emits-verify)
 - [Does a sender Verify cache prove peer delivery?](review-distinctions.md#does-a-sender-verify-cache-prove-peer-delivery)
