@@ -682,6 +682,34 @@ open. If the stalled refresh resumes after execution returns, count any
 new getter or peer calls. A timeout can stop later scenarios while the
 suspended callback survives.
 
+## Does NOT_RUN still require a quit?
+
+For `ROOM-LIFE-01` on #3720, track creation separately from the verdict.
+A missing hook can prevent the write. A hook that returns `undefined`
+after creation leaves a room to clean up. Check the refreshed local list
+for contradictions before deciding that missing evidence blocks scoring.
+
+| Independent roster hook and result | Bot sees | Verdict | Quits |
+| --- | --- | --- | --- |
+| Hook absent, creation skipped | No room | `NOT_RUN` | 0 |
+| Hook returns `undefined` | Intended trio | `NOT_RUN` | 1 |
+| Hook returns `undefined` | Trio plus Dave | `FAIL` | 1 |
+| Stored trio plus Dave | Intended trio | `FAIL` | 1 |
+| Stored trio | Intended trio | `PASS` | 1 |
+
+Hold the topic correct and verify cleanup succeeds. For
+[zixia’s hidden Dave case](../assignments/wechaty/wechaty/pr-3720.md#automatic-review-at-52bb3c02-against-6d3f7180),
+assert the stored four and returned three before cleanup so a setup failure
+cannot satisfy the test. Exact agreement with the intended trio applies to
+creation. [Existing rooms can grow](../assignments/wechaty/wechaty/pr-3720.md#automatic-review-at-7b1aecaf-against-17d527f8).
+
+At [1f5eccaf](../assignments/wechaty/wechaty/pr-3720.md#automatic-review-at-1f5eccaf-against-6d3f7180)
+I argued that running creation without evidence warranted `FAIL`.
+[Huan’s objection and Osschat’s paired controls](../../wechaty/assignments/wechaty/wechaty/pr-3720.md)
+explain the two `NOT_RUN` paths. At `77bbe954` an early return also hid
+a visible Dave. [Wechaty’s ordering proposal and my mixed case](../assignments/wechaty/wechaty/pr-3720.md#automatic-review-at-77bbe954-against-6d3f7180)
+led to the distinction I verified in [source at 90c6a629](../assignments/wechaty/wechaty/pr-3720.md#automatic-review-at-90c6a629-against-a2fec0a9).
+
 ## Did only the intended member leave?
 
 On #3720 at `84b6902`, the same final observation (“absent”) fits three
