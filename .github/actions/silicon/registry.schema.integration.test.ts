@@ -24,7 +24,10 @@ test('reject malformed sections, active names, registrations and visuals', () =>
   const registration = fields => ({ ...sample, agents: { sample: { ...app, ...fields } } })
   for (const invalid of [
     { ...sample, agents: [] }, { ...sample, engines: null }, { ...sample, typo: true },
-    registration({ archived: 'false' }), registration({ name: 'Sample' }), registration({ engine: 'unknown' }),
+    { ...sample, agents: { 'Bad slug': app } },
+    registration({ archived: 'false' }), registration({ archived: null }), registration({ engine: 'unknown' }),
+    ...['Example', 'Example⚡', 'Example ⚡ extra', 'Example  ⚡', ' ⚡', 'A\nB ⚡'].map(name => registration({ name })),
+    registration({ role: 'A\rB' }), registration({ id: 1.5 }), registration({ bot_id: Number.MAX_SAFE_INTEGER + 1 }),
     registration({ bot_id: 0 }), registration({ client_id: ' ' }), registration({ role: undefined }),
     registration({ typo: true }),
     { ...sample, engines: { sample: { ...engines.codex, color: 'invalid' } } },

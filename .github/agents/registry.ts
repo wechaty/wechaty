@@ -14,7 +14,7 @@ export function readRegistry(input: string) {
   const document = 'execFileSync' in reader ? JSON.parse(reader.execFileSync('yq', ['eval-all', '-o=json', '[.] | select(length == 1) | .[0] | select(' + unique + ')', '-'], {
     input, encoding: 'utf8', timeout: 5000,
   })) : reader.load(input)
-  // CI validates the full schema. At launch check the fields used for routing and output.
+  // CI owns field formats. At launch check lookups, executable adapters and cross-record invariants.
   const { agents: entries, engines } = document
   for (const section of [entries, engines]) {
     assert(section && typeof section === 'object' && !Array.isArray(section), 'Expected registry mapping')
@@ -30,12 +30,7 @@ export function readRegistry(input: string) {
     visuals.set(key, emoji)
   }
   const apps = Object.keys(entries).map(slug => {
-    const { archived } = entries[slug]
-    assert(archived === undefined || typeof archived === 'boolean', 'Invalid archive flag for ' + slug)
     const { name, role, engine, id, bot_id: botId, client_id } = entries[slug]
-    assert(/^[a-z][a-z0-9-]*$/.test(slug), 'Invalid App slug')
-    assert([name, role, client_id].every(s => typeof s === 'string' && s.trim() && !/[\r\n]/.test(s)), slug)
-    assert([id, botId].every(n => Number.isSafeInteger(n) && n > 0), slug)
     assert(executableEngines.includes(engine), 'Unknown engine for ' + slug)
     if (slug === 'claude') assert.equal(engine, 'claude', 'Claude uses its external App exchange')
     return { slug, id, botId, name, client_id, role, engine }
@@ -45,10 +40,7 @@ export function readRegistry(input: string) {
   }
   const active = apps.filter(app => !entries[app.slug].archived)
   assert(active.length, 'Empty registry')
-  return active.map(app => {
-    assert(/\S ⚡$/u.test(app.name), 'Expected trailing ⚡ for ' + app.slug)
-    return { ...app, name: app.name.replace(/⚡$/u, visuals.get(app.engine) ?? '⚡') }
-  })
+  return active.map(app => ({ ...app, name: app.name.replace(/⚡$/u, visuals.get(app.engine) ?? '⚡') }))
 }
 
 // Browser contract tests read the same source through their local test server.

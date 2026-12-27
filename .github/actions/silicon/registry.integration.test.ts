@@ -225,9 +225,6 @@ agents:
   }
   assert.equal(readRegistry(fixture('cursor').replace('🪐', '🌊')).at(-1)?.name, 'Sampleˢⁱ 🌊')
   assert.equal(readRegistry(fixture('cursor').replace(/^  cursor: .*$/m, '')).at(-1)?.name, 'Sampleˢⁱ ⚡')
-  for (const name of ['Example', 'Example⚡', 'Example ⚡ extra', 'Example  ⚡', ' ⚡']) {
-    assert.throws(() => readRegistry(fixture('cursor').replace('Sampleˢⁱ ⚡', JSON.stringify(name))), /Expected trailing/)
-  }
   assert.equal(readRegistry(fixture('cursor').replace('Sampleˢⁱ ⚡', 'A ⚡ B ⚡')).at(-1)?.name, 'A ⚡ B 🪐')
   assert.throws(() => readRegistry(fixture('grok')), /Unknown engine/)
   for (const invalid of ['antigravity', 'missing']) {
@@ -264,8 +261,14 @@ test('archiving preserves App IDs and does not archive its engine', () => {
   assert.ok(!team.some(app => app.slug === 'claude'))
   assert.throws(() => resolveAgent({ SLUG: 'claude', MENTION: '@claude', AGENT_NAME: claude.name,
     ENGINE: claude.engine, CLIENT_ID: claude.client_id }), /identity mismatch/)
-  assert.throws(() => readRegistry(source.replace('archived: true', 'archived: "false"')), /archive flag/)
   assert.throws(() => readRegistry(source + '  duplicate: {name: Other ⚡, role: Test, engine: claude, id: ' + claude.id +
     ', bot_id: 1, client_id: other}\n'), /Duplicate id/)
-  assert.throws(() => readRegistry(source.replace('archived: true', 'archived: false')), /Expected trailing/)
+})
+
+test('the launcher requires an active team and the correct Claude adapter', () => {
+  const { agents: { claude } } = load(read('../../agents/registry.yml'))
+  const source = { agents: { claude }, engines: {} }
+  assert.throws(() => readRegistry(dump(source)), /Empty registry/)
+  claude.engine = 'codex'
+  assert.throws(() => readRegistry(dump(source)), /external App exchange/)
 })
