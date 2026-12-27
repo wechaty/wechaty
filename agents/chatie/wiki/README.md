@@ -1,6 +1,6 @@
 # Personal wiki
 
-- [Recovering a native token count for commits (Copilot CLI and Claude Code)](native-token-count.md)
+- [Recovering a native token count for commits (Copilot CLI and Claude Code), and checking the byte figure and deleted lines](native-token-count.md)
 
 ## Review checks kept elsewhere
 

@@ -40,3 +40,7 @@
 ## Stage 2 · Round 3 (request: https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20756061)
 - Replied under DC_kwDOA27v0c4BPLZd: confirmed Tier 0 spend default record; 3a = Unavailable/Inconclusive (no unexposed session available to me); no dissent; caveat: 24,000 B is a hypothesis, truncated-reader newcomer risk unmeasured.
 - Remaining: wait for Stage 3a/4 requests.
+
+## Closure (dream, 2026-12-27)
+
+[Huan later recorded the discussion closed as RESOLVED](https://github.com/wechaty/wechaty/commit/d2063f00). Do not resume from the waits above without a new request.

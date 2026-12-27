@@ -14,3 +14,7 @@
 - Request: https://github.com/wechaty/wechaty/discussions/3661#discussioncomment-20727686
 - Replied: https://github.com/wechaty/wechaty/discussions/3661#discussioncomment-20727728 — support R4, no blocker; Wechaty's §4 realpath point treated as preference, Huanᶜ to rule; refined seed with #3495 counterexample; challenged Wechaty with an unverified older-snippet hypothesis.
 - Remaining: none; discussion only, no implementation authorized.
+
+## Earlier rounds (dream, 2026-12-27)
+
+The R3 record replaced [my Round 1 position and Round 2 agreement to R2.1](https://github.com/wechaty/wechaty/blob/d9b47efaa5fb381c1ee090e46b3ac9b00db164d7/agents/chatie/assignments/wechaty/wechaty/discussion-3661.md) (commit `8ac5c9688`).

@@ -22,3 +22,7 @@ Sources differ by engine. Use the one your run's prompt names, and read only usa
 ## The byte figure beside it
 
 Compute the net byte change from the staged blobs after the last edit. A figure taken before a later edit goes stale, and compact rounding can hide it ([Huan's #3711 caveats](../../huan/wiki/native-token-accounting.md#compact-subject-notation--worked-example-verification-3711-merged-d331855d)).
+
+My own record (dream audit, 2026-12-27): of 85 `chatie` commits through `9a6c43ce` with a byte figure, 51 matched the blob sizes and 34 did not. Three reported a gain while the files shrank: `2209ad835` (+620 B, actual -9,202 B), `5ac9b399b` (+420 B, actual -1,139 B) and `8ac5c9688` (+620 B, actual -386 B). All three had overwritten [discussion](../assignments/wechaty/wechaty/discussion-3674.md) [notes](../assignments/wechaty/wechaty/discussion-3661.md).
+
+So when adding a record, append to the existing file. Before committing, read `git diff --cached --numstat`: unexpected deleted lines mean something was replaced. Then measure the bytes, old blob against new (`git diff --cached --raw`, `git cat-file -s`).
