@@ -166,7 +166,8 @@ export const rooms: Scenario[] = [
         try { await withWatchdog(settle, Math.max(1, Math.floor(t.timeout / 2))) }
         catch { /* The write may still settle while we verify membership. */ }
       }
-      while (!s.peerInRoom!(id, self) && Date.now() < end - 15) await pause(10)
+      while (Date.now() < end - 15 && !s.peerInRoom!(id, self)) await pause(10)
+      if (Date.now() >= end) throw new GError("Invitation cleanup expired", { code: Code.Internal })
       if (rejected && !uncertain && !s.peerInRoom!(id, self)) return
       if (!s.peerInRoom!(id, self)) throw new GError('Unverified invitation outcome', { code: Code.Internal })
       let sent = false
@@ -178,6 +179,7 @@ export const rooms: Scenario[] = [
           if (room?.id === id && Date.now() < end) {
             sentWhilePending = uncertain
             await room.quit()
+            if (Date.now() >= end) break
             if (!uncertain && !s.peerInRoom!(id, self)) return
             sent = true
           }
