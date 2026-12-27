@@ -117,6 +117,14 @@ export function createSimulatedTCKAdapter (options: SimulatedTCKAdapterOptions):
         roomMessage: (id, text, mention) => id === existing.id && [...messages].some(([body, ids]) =>
           (mention ? body.endsWith(text) && ids.includes(mention) : body === text)),
         peerAnnouncement: id => runtime.world.mocker.cacheRoomAnnounce.get(id),
+        visiblePost: text => {
+          const { mocker } = runtime.world
+          for (const [id, post] of mocker.cachePostPayload) {
+            if (post.contactId === botUser.id && post.sayableList.some(mid => mocker.cacheMessagePayload.get(mid)?.text === text)) return id
+          }
+          return undefined
+        },
+        visibleLike: id => runtime.world.mocker.cacheTapPayload.get(id)?.[types.Tap.Like]?.contactId.includes(botUser.id) ?? false,
         act: ({ mock: mockFn, prompt, wait }) => withWatchdog(
           Promise.all([
             Promise.resolve().then(() => (

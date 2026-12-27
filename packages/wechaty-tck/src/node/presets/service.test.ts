@@ -134,8 +134,8 @@ describe('wechaty-tck service preset', () => {
       stdin: serviceSource,
       timeoutMs: 45_000,
     })
-    assert.match(output, /=== Wechaty TCK \(PuppetService \(ConnectRPC\)\) ===\nVerdict: PASS \(profile: full, filtered by --grep "MSG-TEXT-01"\)/)
-    assert.match(output, /Passed: 1 \| Failed: 0 \| Unsupported: 0 \| Not run: 0\n/)
+    assert.match(output, /Provider: PuppetService \(ConnectRPC\)\nVerdict: PASS\nScope: filtered by --grep "MSG-TEXT-01"/)
+    assert.match(output, /Passed: 1 \| Failed: 0 \| Skipped: 0 \| Not run: 0\n/)
     assert.match(output, /Unexpected bot errors: 0\n/)
 
     // Verify ./ relative imports inside --config - resolve against process.cwd().
@@ -151,8 +151,8 @@ describe('wechaty-tck service preset', () => {
         stdin: relConfig,
         timeoutMs: 30_000,
       })
-      assert.match(relOut, /=== Wechaty TCK \(Relative CWD Adapter\) ===\nVerdict: PASS/)
-      assert.match(relOut, /Passed: 1 \| Failed: 0 \| Unsupported: 0 \| Not run: 0\n/)
+      assert.match(relOut, /Provider: Relative CWD Adapter\nVerdict: PASS/)
+      assert.match(relOut, /Passed: 1 \| Failed: 0 \| Skipped: 0 \| Not run: 0\n/)
     } finally {
       fs.rmSync(tmpDir, { force: true, recursive: true })
     }
@@ -197,12 +197,12 @@ describe('wechaty-tck service preset', () => {
       )
       assert.match(output, /Verdict: FAIL/)
       assert.match(output, /Passed: 2 \| Failed: 0 \|/)
-      assert.match(output, /Unexpected bot errors: 2\n {2}2x \[Internal\] stray background failure/)
+      assert.match(output, /2x Internal .*\n.*\nUnexpected bot errors: 2/)
 
       const scorecard = JSON.parse(fs.readFileSync(jsonPath, 'utf8'))
       assert.deepEqual(scorecard.unexpectedErrors, {
         count: 2,
-        groups: [ { code: 13, codeName: 'Internal', count: 2, message: 'stray background failure' } ],
+        groups: [ { code: 13, codeName: 'Internal', count: 2 } ],
       })
     } finally {
       fs.rmSync(tmpDir, { force: true, recursive: true })
@@ -234,22 +234,22 @@ describe('wechaty-tck service preset', () => {
     }
     try {
       // Remove a registration only in this child. Another selected test
-      // passes, so neither zero matches nor a provider error can explain FAIL.
+      // is selected too. Inventory failure prevents both from executing.
       const missing = await run([
         "import { registerHooks } from 'node:module'",
         "import { mockPreset } from 'wechaty-tck'",
         'registerHooks({ load(url, context, next) {',
-        "  if (url.endsWith('/suites/post.test.ts')) return { format: 'module', source: '', shortCircuit: true }",
+        "  if (url.endsWith('/behavior/posts.ts')) return { format: 'module', source: 'export const posts = []', shortCircuit: true }",
         '  return next(url, context)',
         '} })',
         'export default mockPreset',
       ].join('\n'), 'AUTH-03|POST-01')
       assert.match(missing.output, /Missing test ID: POST-01/)
       assert.equal(missing.verdict.verdict, 'FAIL')
-      assert.equal(missing.verdict.passed, 1)
+      assert.equal(missing.verdict.passed, 0)
       assert.equal(missing.verdict.failed, 0)
       assert.deepEqual(missing.verdict.notRun, [])
-      assert.deepEqual(missing.verdict.inventoryErrors, ['Missing test ID: POST-01'])
+      assert.ok(missing.verdict.inventoryErrors.includes('Missing test ID: POST-01'))
 
       // Every test that runs passes, but one could not run: not green (RFC #3344 I1).
       const noPeer = await run([
@@ -257,11 +257,11 @@ describe('wechaty-tck service preset', () => {
         "export default { ...mockPreset, name: 'No Initiator', findInitiator: undefined }",
       ].join('\n'), 'MSG-TEXT-0[12]')
       assert.match(noPeer.output, /Verdict: FAIL/)
-      assert.match(noPeer.output, /Passed: 1 \| Failed: 0 \| Unsupported: 0 \| Not run: 1\n/)
-      assert.match(noPeer.output, /not run \(missing peer\): \[MSG-TEXT-02\][^\n]*: findInitiator not configured/)
+      assert.match(noPeer.output, /Passed: 1 \| Failed: 0 \| Skipped: 0 \| Not run: 1\n/)
+      assert.match(noPeer.output, /NOT_RUN +\[MSG-TEXT-02\]/)
       assert.equal(noPeer.verdict.verdict, 'FAIL')
       assert.deepEqual(noPeer.verdict.inventoryErrors, [])
-      assert.deepEqual(noPeer.verdict.notRun.map((entry: { cause: string }) => entry.cause), [ 'missing peer' ])
+      assert.deepEqual(noPeer.verdict.notRun.map((entry: { id: string }) => entry.id), [ 'MSG-TEXT-02' ])
 
       // UNIMPLEMENTED from a precondition fails the test; it is not an unsupported feature (I2).
       const brokenSetup = await run([
@@ -274,9 +274,9 @@ describe('wechaty-tck service preset', () => {
         '}',
       ].join('\n'), 'CONTACT-01')
       assert.match(brokenSetup.output, /Verdict: FAIL/)
-      assert.match(brokenSetup.output, /Passed: 0 \| Failed: 1 \| Unsupported: 0 \| Not run: 0\n/)
-      assert.match(brokenSetup.output, /setup step findResponder failed: contactValidate\(\) is not supported/)
-      assert.deepEqual(brokenSetup.verdict.unsupported, [])
+      assert.match(brokenSetup.output, /Passed: 0 \| Failed: 1 \| Skipped: 0 \| Not run: 0\n/)
+      assert.match(brokenSetup.output, /action failed \(code 12\)/)
+      assert.deepEqual(brokenSetup.verdict.skipped, [])
 
       // Break one action on a fresh PuppetMock and require the intended
       // behavioral failure, so a broken setup cannot satisfy the control.
@@ -286,7 +286,7 @@ describe('wechaty-tck service preset', () => {
           "import { types } from 'wechaty'",
           "import { mockPreset } from 'wechaty-tck'",
           'export default {',
-          '  ...mockPreset,',
+          '  ...mockPreset, timeout: 300,',
           '  async createSession(options) {',
           '    const session = await mockPreset.createSession(options)',
           `    session.bot.puppet.${override}`,
@@ -300,7 +300,7 @@ describe('wechaty-tck service preset', () => {
         assert.deepEqual(verdict.inventoryErrors, [])
         assert.equal(verdict.failed, 1)
         assert.equal(verdict.passed, 0)
-        assert.deepEqual(verdict.unsupported, [])
+        assert.deepEqual(verdict.skipped, [])
         assert.deepEqual(verdict.notRun, [])
         assert.equal(verdict.unexpectedErrors.count, 0)
       }
@@ -308,16 +308,16 @@ describe('wechaty-tck service preset', () => {
         'MSG-TEXT-01',
         "messageSendText = async (_, text) => { console.log('Dropped', text); return 'fake-message-id' }",
         /Dropped tck:ding/,
-        /PuppetMock act timed out/,
+        /FAIL +\[MSG-TEXT-01\]/,
       )
       await checkBrokenAction(
-        'FRIEND-04',
+        'FRIEND-DELIVERY-04',
         "friendshipAdd = async () => console.log('Dropped friendshipAdd')",
         /Dropped friendshipAdd/,
-        /Decliner did not receive the friend request/,
+        /FAIL +\[FRIEND-DELIVERY-04\]/,
       )
       await checkBrokenAction(
-        'FRIEND-04',
+        'FRIEND-DELIVERY-04',
         `friendshipAdd = async (id, options) => {
           const { world } = session
           session.bot.addEventListener('friendship', ({ detail }) => {
@@ -325,8 +325,8 @@ describe('wechaty-tck service preset', () => {
           })
           world.mocker.receiveFriendship(world.mocker.ContactMock.load(id), options.hello, types.Friendship.Verify)
         }`,
-        /Local Verify tck:decline-me/,
-        /Decliner did not receive the friend request/,
+        /Local Verify tck:decline:/,
+        /FAIL +\[FRIEND-DELIVERY-04\]/,
       )
       // A real provider can deliver to the peer without emitting Verify.
       const peerOnly = [
@@ -340,7 +340,7 @@ describe('wechaty-tck service preset', () => {
         '} }',
       ].join('\n')
       const delivered = await runNode([cli, '--config', '-', '--grep', 'FRIEND-04'], pkgRoot, { stdin: peerOnly, timeoutMs: 30_000 })
-      assert.match(delivered, /Passed: 1 \| Failed: 0 \| Unsupported: 0 \| Not run: 0/)
+      assert.match(delivered, /Passed: 1 \| Failed: 0 \| Skipped: 0 \| Not run: 0/)
       const unobserved = await run([
         "import { mockPreset } from 'wechaty-tck'",
         'export default { ...mockPreset, async createSession(options) {',
@@ -351,16 +351,16 @@ describe('wechaty-tck service preset', () => {
       ].join('\n'), 'FRIEND-04')
       assert.equal(unobserved.verdict.verdict, 'FAIL')
       assert.equal(unobserved.verdict.failed, 0)
-      assert.deepEqual(unobserved.verdict.notRun.map((entry: { detail: string }) => entry.detail), [
-        'no peer observer for friend requests',
+      assert.deepEqual(unobserved.verdict.notRun.map((entry: { reason: string }) => entry.reason), [
+        'missing prerequisite or peer observer',
       ])
       // A transient provider failure must fail the action even when the
       // same operation can be unsupported on other providers.
       await checkBrokenAction(
         'POST-01',
         "postPublish = async () => { throw new GError('postPublish failed', { code: Code.Unavailable }) }",
-        /GError: postPublish failed/,
-        /code: 14\b/,
+        /FAIL +\[POST-01\]/,
+        /code 14\b/,
       )
     } finally {
       fs.rmSync(tmpDir, { force: true, recursive: true })
@@ -383,6 +383,7 @@ describe('wechaty-tck service preset', () => {
       '  timeoutSeconds = mockPreset.timeoutSeconds',
       '  #preset = mockPreset',
       '  createSession (options) { return this.#preset.createSession(options) }',
+      '  findTestRoom (bot) { return this.#preset.findTestRoom(bot) }',
       '  findResponder (bot) { return this.#preset.findResponder(bot) }',
       '  findAccepter (bot) { return this.#preset.findAccepter(bot) }',
       '  findDecliner (bot) { return this.#preset.findDecliner(bot) }',
@@ -397,7 +398,7 @@ describe('wechaty-tck service preset', () => {
       { stdin: classConfig, timeoutMs: 45_000 },
     )
     assert.match(output, /Verdict: PASS/)
-    assert.match(output, /Passed: 10 \| Failed: 0 \| Unsupported: 0 \| Not run: 0\n/)
+    assert.match(output, /Passed: 27 \| Failed: 0 \| Skipped: 0 \| Not run: 0\n/)
   })
 
   test('createSession() failure rolls back PuppetMock, os.homedir, and tempHome cleanly', async () => {

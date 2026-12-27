@@ -72,4 +72,8 @@ export const catalog: Catalog = {
   'ROOM-LEAVE-EVENT': [3, 'Observe removal'],
   'ROOM-QUIT': [3, 'Quit room'],
   'ROOM-QUIT-PEER': [3, 'Remaining participant observes departure'],
+  'POST-01': [5, 'Audience observes publication'],
+  'POST-READ': [5, 'Retrieve post'],
+  'POST-LIKE': [5, 'Like post'],
+  'POST-UNLIKE': [5, 'Remove like'],
 }
