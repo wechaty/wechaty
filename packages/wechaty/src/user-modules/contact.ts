@@ -625,7 +625,7 @@ class ContactMixin extends MixinBase implements SayableSayer {
    * const tags = await contact.tags()
    */
   async tags (): Promise<Tag[]> {
-    log.verbose('Contact', 'tags() for %s', this)
+    log.verbose('Contact', 'tags()')
 
     const tagIdList = await this.wechaty.puppet.tagContactList(this.id)
     const tagList = tagIdList.map(id => this.wechaty.Tag.load(id))

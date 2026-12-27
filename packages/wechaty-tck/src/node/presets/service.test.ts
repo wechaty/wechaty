@@ -455,3 +455,36 @@ test('profile writes keep synthetic values out of verbose logs across the servic
     await servicePreset.teardown?.()
   }
 })
+
+test('formatted tag logs omit aliases and display names', { timeout: 15000 }, async () => {
+  const printer = log.textPrinter
+  const level = log.level()
+  const lines: string[] = []
+  try {
+    await using s = await servicePreset.createSession()
+    const peer = await servicePreset.findResponder(s.bot)
+    const tag = await s.bot.Tag.get('disposable')
+    assert.ok(tag)
+    const marker = 'private-' + crypto.randomUUID()
+    const payload = s.world!.mocker.contactPayload(peer.id)
+    payload.name = marker + '-name'
+    log.textPrinter = (_, line) => lines.push(line)
+    log.level('verbose')
+    for (const alias of [marker + '-alias', null]) {
+      if (alias === null) await peer.alias(null)
+      else await peer.alias(alias)
+      await peer.sync()
+      assert.equal(String(peer).includes(marker), true)
+      await peer.tags()
+      await tag.add(peer)
+      await tag.remove(peer)
+    }
+    await s.bot.Tag.delete(tag)
+    assert.ok(lines.some(line => line.includes('tagContactRemove')))
+    assert.equal(lines.some(line => line.includes(marker)), false)
+  } finally {
+    log.level(level)
+    log.textPrinter = printer
+    await servicePreset.teardown?.()
+  }
+})
