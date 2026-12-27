@@ -234,9 +234,13 @@ export const messages: Scenario[] = [
     t.record('MSG-FILE-IN', 'PASS')
     t.attempting?.('MSG-FILE-READ')
     if (t.selected('MSG-FILE-READ')) {
-      const box = await m.toFileBox()
-      t.signal.throwIfAborted()
-      t.record('MSG-FILE-READ', matches(await box.toBuffer(), f.contents) ? 'PASS' : 'FAIL')
+      const end = Date.now() + t.timeout
+      const valid = await withWatchdog((async () => {
+        const box = await m.toFileBox()
+        if (t.signal.aborted || Date.now() >= end) return false
+        return matches(await box.toBuffer(), f.contents)
+      })(), t.timeout, 'attachment read')
+      t.record('MSG-FILE-READ', valid ? 'PASS' : 'FAIL')
     }
   } },
   { ids: ['MSG-IMAGE-IN', 'MSG-IMAGE-READ', 'MSG-IMAGE-ORIGINAL'], async run (t) {

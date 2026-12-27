@@ -93,6 +93,7 @@ test('a protected room returned by creation is never modified or quit', async ()
     return s
   } }, rooms.flatMap(s => s.ids), rooms, /^ROOM-MOD-01$/)
   assert.deepEqual(calls, [])
+  assert.deepEqual(r.errors, [])
   assert.equal(r.results[0]?.status, 'FAIL')
 })
 
@@ -320,4 +321,94 @@ test('the invitation pilot never creates a room without a departure witness', as
   } }, pilots.flatMap(c => c.ids), pilots, /^ROOM-INV-01$/)
   assert.equal(writes, 0)
   assert.equal(r.results[0]?.status, 'NOT_RUN')
+})
+
+test('matching text on a second message cannot supply the first mention', async () => {
+  const r = await execute({ ...mock, timeout: 300, async createSession () {
+    const s = await mock.createSession()
+    let first: string | undefined
+    s.bot.addEventListener('message', ({ detail: m }) => {
+      first ??= m.id
+      m.mentionSelf = async () => {
+        if (m.id !== first) return true
+        await new Promise(resolve => setTimeout(resolve, 30))
+        return false
+      }
+    })
+    s.structuredMention = id => id === first
+    const act = s.act.bind(s)
+    s.act = opts => act({ ...opts, mock: async w => { await opts.mock?.(w); await opts.mock?.(w) } })
+    return s
+  } }, rooms.flatMap(c => c.ids), rooms, /^ROOM-MENTION-IN$/)
+  assert.equal(r.results[0]?.status, 'FAIL')
+})
+
+test('a stalled quit is never overlapped by a cleanup quit', async () => {
+  let calls = 0
+  const r = await execute({ ...mock, timeout: 120, negativeObservationMs: 10, async createSession () {
+    const s = await mock.createSession()
+    s.bot.puppet.roomQuit = async () => { calls++; return new Promise<never>(() => {}) }
+    return s
+  } }, rooms.flatMap(c => c.ids), rooms, /^ROOM-QUIT$/)
+  assert.equal(calls, 1)
+  assert.equal(r.errors.length, 1)
+})
+
+test('receipt-only selection without a witness creates no room or invitation', async () => {
+  let writes = 0
+  const r = await execute({ ...mock, async createSession () {
+    const s = await mock.createSession()
+    delete s.invitationReceived
+    s.bot.puppet.roomCreate = async () => { writes++; throw new Error('unexpected creation') }
+    return s
+  }, async inviteToRoom () { writes++ } }, pilots.flatMap(c => c.ids), pilots, /^ROOM-INV-01$/)
+  assert.equal(writes, 0)
+  assert.equal(r.results[0]?.status, 'NOT_RUN')
+})
+
+test('delayed participant visibility permits moderation and quit', async () => {
+  const r = await execute({ ...mock, timeout: 350, async createSession () {
+    const s = await mock.createSession()
+    const member = s.peerInRoom!
+    let first = true
+    s.peerInRoom = (id, who) => {
+      if (first) { first = false; return false }
+      return member(id, who)
+    }
+    return s
+  } }, rooms.flatMap(c => c.ids), rooms, /^ROOM-(MOD-01|QUIT)$/)
+  assert.deepEqual(r.results.map(row => row.status), ['PASS','PASS'])
+})
+
+test('a creation resolving after disposal cannot start peer checks or cleanup', async () => {
+  const pending = Promise.withResolvers<string>()
+  let calls = 0
+  const r = await execute({ ...mock, timeout: 100, negativeObservationMs: 10, async createSession () {
+    const s = await mock.createSession()
+    const create = s.bot.puppet.roomCreate.bind(s.bot.puppet)
+    s.bot.puppet.roomCreate = async (...args) => { await pending.promise; return create(...args) }
+    s.peerTopic = () => { calls++; return undefined }
+    s.bot.puppet.roomQuit = async () => { calls++ }
+    return s
+  } }, rooms.flatMap(c => c.ids), rooms, /^ROOM-LIFE-01$/)
+  pending.resolve('released')
+  await new Promise(resolve => setTimeout(resolve, 40))
+  assert.equal(calls, 0)
+  assert.ok(r.errors.length)
+})
+
+test('an adapter ignoring its mention waiter cannot leak a rejection', async () => {
+  const r = await execute({ ...mock, timeout: 250, async createSession () {
+    const s = await mock.createSession()
+    s.bot.addEventListener('message', ({ detail: m }) => {
+      m.mentionSelf = async () => { throw new Error('mention unavailable') }
+    })
+    s.act = async opts => {
+      await opts.mock?.(s.world!)
+      await new Promise(resolve => setTimeout(resolve, 40))
+      throw new Error('prompt failed')
+    }
+    return s
+  } }, rooms.flatMap(c => c.ids), rooms, /^ROOM-MENTION-IN$/)
+  assert.equal(r.results[0]?.status, 'FAIL')
 })

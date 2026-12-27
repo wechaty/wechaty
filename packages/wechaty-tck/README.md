@@ -87,3 +87,10 @@ observers otherwise produce blocked results. Both friendship roles need an
 inbox witness for delivery. Supply a known participant ID to avoid depending
 on either search operation. Transcoding adapters can provide `sampleImage`
 to return RGB samples from the four fixture quadrant centers.
+
+## Recovering from room cleanup failures
+
+After a room cleanup failure, check the test account for groups created during
+this run with names starting with `TCK` followed by a space. A rename test may have changed the
+name to `updated-` followed by a UUID. Confirm the creation time and expected
+participants before leaving any group. The report omits room IDs for privacy.

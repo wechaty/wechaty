@@ -90,34 +90,56 @@ export async function text (t: Trial) {
  */
 export function disposable (t: Trial, created: Promise<Room>, topic: string, protectedId?: string) {
   const self = t.session.bot.currentUser.id
-  let attemptedQuit = false
+  let quitting: Promise<void> | undefined
+  // A late creation or quit can settle after the runner has disposed the session.
+  let cutoff = Infinity
+  t.signal.addEventListener('abort', () => { cutoff = Date.now() + t.timeout * 0.9 }, { once: true })
+  const remaining = () => {
+    if (Date.now() >= cutoff) throw new GError('Room cleanup deadline exceeded', { code: Code.Internal })
+  }
   const verified = created.then(async room => {
     if (room.id === protectedId) throw new GError('Protected room collision', { code: Code.Internal })
     const end = Date.now() + t.timeout
     while (Date.now() < end) {
+      remaining()
       if (t.session.peerTopic?.(room.id) === topic) return room
       await pause(10)
     }
     throw new GError('Unverified disposable room', { code: Code.Internal })
   })
-  const leave = () => created.then(async () => {
-    const room = await verified
-    if (attemptedQuit && t.session.peerInRoom?.(room.id, self) === false) return
+  const leave = () => created.then(async room => {
+    // A known fixture collision fails creation but has no disposable membership.
+    if (room.id === protectedId) return
+    await verified
+    if (quitting) {
+      await quitting.catch(() => undefined)
+      remaining()
+      if (t.session.peerInRoom?.(room.id, self) === false) return
+    }
+    remaining()
     await room.quit()
     const end = Date.now() + t.timeout / 2
-    while (t.session.peerInRoom?.(room.id, self) !== false) {
+    while (true) {
+      remaining()
+      if (t.session.peerInRoom?.(room.id, self) === false) return
       if (Date.now() >= end) throw new GError('Disposable room still joined', { code: Code.Internal })
       await pause(10)
     }
   }, () => undefined)
   t.defer?.(leave)
-  return { verified, leave, quit: async () => { const room = await verified; attemptedQuit = true; await room.quit() } }
+  return { verified, leave, quit: async () => {
+    const room = await verified
+    t.signal.throwIfAborted()
+    quitting = room.quit()
+    await quitting
+  } }
 }
 
 /** Keep the room alive until all three independent membership signals settle. */
 export async function invite (t: Trial) {
   const { cfg, session: s, signal } = t
   if (!s.peerInRoom || !s.peerTopic || !cfg.findAccepter || !cfg.findInitiator || !cfg.inviteToRoom) return
+  if (!s.invitationReceived && !['ROOM-JOIN-01', 'ROOM-MEMBER-01', 'ROOM-JOIN-EVENT-01'].some(t.selected)) return
   const anna = await cfg.findAccepter(s.bot)
   const topic = 'TCK ' + crypto.randomUUID()
   signal.throwIfAborted()

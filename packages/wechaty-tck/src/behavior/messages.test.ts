@@ -204,3 +204,19 @@ test('a broken second inbox does not block bot recall evidence', async () => {
   assert.equal(calls, 1)
   assert.deepEqual(r.results.map(row => row.status), ['FAIL','PASS','PASS'])
 })
+
+test('stalled attachment lookup or download leaves later message checks runnable', async () => {
+  for (const lookup of [true, false]) {
+    const r = await execute({ ...mock, timeout: 200, negativeObservationMs: 10, async createSession () {
+      const s = await mock.createSession()
+      s.bot.puppet.messageFile = async () => {
+        if (lookup) return new Promise<never>(() => {})
+        const box = FileBox.fromBase64(btoa('late'), 'late.txt')
+        return Object.assign(box, { toBuffer: () => new Promise<never>(() => {}) })
+      }
+      return s
+    } }, messages.flatMap(s => s.ids), messages, /^MSG-(FILE-IN|FILE-READ|LINK-IN)$/)
+    assert.deepEqual(r.results.map(row => row.status), ['PASS','FAIL','PASS'])
+    assert.deepEqual(r.errors, [])
+  }
+})
