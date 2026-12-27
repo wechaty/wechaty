@@ -63,7 +63,7 @@ export async function execute (cfg: WechatyTCKAdapter, inventory: readonly strin
         const deferred: Array<() => Promise<void>> = []
         const cleanup = async (operation: () => Promise<void>) => {
           try { await withWatchdog(operation(), timeout, 'cleanup') }
-          catch { errors.push('Session cleanup failed for ' + active.join(', ')) }
+          catch { stopped = true; errors.push('Session cleanup failed for ' + active.join(', ')) }
         }
         try {
           opened = true
