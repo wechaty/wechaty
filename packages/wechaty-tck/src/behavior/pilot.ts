@@ -2,6 +2,7 @@
  * RFC 3344 pilot. Observe one interaction from several perspectives without
  * requiring a sent Message or conflating a member list with a join event.
  */
+import { withWatchdog } from '../helpers.ts'
 import { types } from 'wechaty'
 import type { WechatyTCKAdapter, WechatyTCKSession } from '../types.ts'
 
@@ -20,11 +21,17 @@ export async function observe (t: Trial, id: string, check: () => boolean | Prom
   const end = Date.now() + t.timeout
   do {
     if (t.signal.aborted) return false
-    if (await check()) {
+    let matched = false
+    try {
+      matched = await withWatchdog(Promise.resolve(check()), Math.max(1, end - Date.now()), id)
+    } catch {
+      break
+    }
+    if (matched && !t.signal.aborted && Date.now() <= end) {
       t.record(id, 'PASS')
       return true
     }
-    await pause(15)
+    await pause(Math.min(15, Math.max(0, end - Date.now())))
   } while (Date.now() < end)
   t.record(id, 'FAIL')
   return false

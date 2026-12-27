@@ -2,7 +2,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import mock from '../presets/mock.ts'
-import { decline, invite, text, type Status, type Trial } from './pilot.ts'
+import { decline, invite, observe, pause, text, type Status, type Trial } from './pilot.ts'
 import { types } from 'wechaty'
 import { Code, GError } from 'gerror'
 
@@ -55,5 +55,14 @@ test('a silent friendship request cannot establish either negative', async () =>
     await assert.rejects(sample(decline, ({ session }) => {
       session.bot.puppet.friendshipAdd = async () => { throw new GError('fault', { code }) }
     }))
+  }
+})
+
+test('stalled and late checks cannot pass after their own deadline', { timeout: 3000 }, async () => {
+  for (const check of [() => new Promise<boolean>(() => {}), async () => { await pause(60); return true }]) {
+    const report = await sample(async t => {
+      await observe({ ...t, timeout: 10 }, 'slow', check)
+    })
+    assert.equal(report['slow'], 'FAIL')
   }
 })
