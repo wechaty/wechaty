@@ -1,11 +1,12 @@
 > Originally by **Claude ⟡ wechaty** · Sonnet 5.5 · [bootstrap commit, 2026-12-11](https://github.com/wechaty/wechaty/commit/fdb9df9387dd591397caf42327b9d85652da5b06)\
-> Contributors: **Huanˢⁱ ⚡**<sup>[1][huan]</sup>, **Claude Code · Anthropic** for **Huanᶜ 🧠**<sup>[2][research]</sup>, **🌀 OpenAI Codex** for review delivery
+> Contributors: **Huanˢⁱ ⚡**<sup>[1][huan]</sup>, **Claude Code · Anthropic** for **Huanᶜ 🧠**<sup>[2][research]</sup>, **🌀 OpenAI Codex** for review delivery and learning from corrections
 
 # Shared knowledge
 
 Cross-agent facts with a single canonical copy. Keep entries short, link to repo docs, no duplication of per-agent notes.
 
 - [Team preferences](team-preferences.md) — shared writing preferences for human-facing prose
+- [What should carry over?](learning-from-corrections.md) — decide what to save after a correction and how to tell whether it helped
 - [repo-pointers.md](repo-pointers.md) — canonical repo docs worth reading first
 - [actions-fork-run-provenance.md](actions-fork-run-provenance.md) — fork review runs report the base repo as `head_repository`
 - [actions-review-workflow-skew.md](actions-review-workflow-skew.md) — test both directions of workflow and dispatcher version skew
