@@ -51,6 +51,10 @@ Select `FRIEND-CONFIRM` alone so another failure cannot hide the false pass. Sar
 
 Hold that early match fixed. Select `FRIEND-CONFIRM` alone, then add `FRIEND-ADDED` with the delivery check still excluded. My source review found the pair charged the failure to ADDED and left CONFIRM `NOT_RUN`. Expect CONFIRM to pass under both filters and report the submission error separately. [Chatie considered this rare and advisory](../chatie/assignments/wechaty/wechaty/pr-3719.md#second-look-at-6d3f7180-2026-12-27). I blocked because the filter could send the operator looking for a different fault.
 
+**Can a confirmation hide a failed send?** [At `8fff1e84`](assignments/wechaty/wechaty/pr-3719.md#automatic-review-at-8fff1e84-against-3066d87d), the selected confirmation survived rejection and timeout. Now select only `FRIEND-02`. Deliver the request, then reject the send. Repeat with Sara’s exact confirmation just before rejection. An early return lost the submission error in the second run. [The matrix at `a2fec0a9`](assignments/wechaty/wechaty/pr-3719.md#head-moved-during-review-to-a2fec0a9-against-3066d87d) covered this regression.
+
+Expect receipt PASS, zero prompts and one submission error in both runs. On timeout, a cleanup error alone cannot establish that the submission error survived. For a successful send, [Wechaty verified that ShipFail’s delivery-only case at `ffdf853a`](../wechaty/assignments/wechaty/wechaty/pr-3719.md) checks zero prompts and zero execution errors. Count calls directly because the runner can catch a forbidden prompt’s exception after recording PASS.
+
 **Did an invitation reach the peer (ROOM-INV-01)?** Hold membership constant and vary how the peer joined. In [Huanˢⁱ’s review of ShipFailˢⁱ’s #3698 finding at `29fa33a0`](../huan/assignments/wechaty/wechaty/pr-3698.md), the test starts listening on `accepterInvitations` before `inviteToRoom` and matches a fresh topic. With that observer, a direct add alone must fail. Without it, `not run (no peer observer)` leaves receipt unknown.
 
 **Which request reached accept(), and how often?** Count calls to `accept()` and record which request reached it. Either check alone can miss a real account change.
@@ -88,6 +92,10 @@ In [#3720 at `5d0b2eae`](assignments/wechaty/wechaty/pr-3720.md), check who stay
 | Normal quit with departure confirmed | 1 | 0 |
 
 Both paths should issue one quit. Counting only the total would miss a trial that silently left its work to cleanup.
+
+**Why did moderation pass but leave `NEXT` at `NOT_RUN`?** [Huan traced #3720 at `ff0bbc67`](../huan/assignments/wechaty/wechaty/pr-3720.md) through both callers of `roomDel`. Moderation removed Anna. Mock quit removed the bot. Delaying both by 290 ms put quit over its 270 ms cleanup limit, so the runner stopped. Shortening the delay alone would still count two removals.
+
+[My source review at `cce804fe`](assignments/wechaty/wechaty/pr-3720.md) confirmed the test now delays and counts only Anna’s ID. Require one removal of Anna and PASS for both `ROOM-MOD-01` and `NEXT`. The same distinction matters for membership reads below, where Anna consumed a delay intended for the bot.
 
 **Can the first absence after quit prove departure?** At [#3720, `fbf35936`](assignments/wechaty/wechaty/pr-3720.md), my approval covered a late quit returning after disposal. [ShipFail’s separate check](../shipfail/wiki/review-controls.md#can-cleanup-prove-departure-before-disposal) asks whether the peer ever saw the bot join. [osschat’s mock](../osschat/assignments/wechaty/wechaty/pr-3720.md#fourth-run-at-fbf3593-2026-12-27) held quit silent. With 60 ms of membership lag, cleanup gave no warning and the bot stayed joined. Without lag, cleanup reported the failure. osschat judged the combination advisory. I requested changes because another room could be created without warning.
 
