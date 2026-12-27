@@ -1004,7 +1004,7 @@ class PuppetMock extends PUPPET.Puppet {
     tagId: string,
     contactId: string,
   ): Promise<void> {
-    log.verbose('PuppetMock', 'tagContactAdd(%s, %s)', tagId, contactId)
+    log.verbose('PuppetMock', 'tagContactAdd()')
     let set = this.mocker.cacheTagContacts.get(tagId)
     if (!set) {
       set = new Set()
@@ -1018,7 +1018,7 @@ class PuppetMock extends PUPPET.Puppet {
     tagId: string,
     contactId: string,
   ): Promise<void> {
-    log.verbose('PuppetMock', 'tagContactRemove(%s, %s)', tagId, contactId)
+    log.verbose('PuppetMock', 'tagContactRemove()')
     this.mocker.cacheTagContacts.get(tagId)?.delete(contactId)
     await this.contactPayloadDirty(contactId)
   }
@@ -1026,7 +1026,7 @@ class PuppetMock extends PUPPET.Puppet {
   override async tagContactDelete (
     tagId: string,
   ): Promise<void> {
-    log.verbose('PuppetMock', 'tagContactDelete(%s)', tagId)
+    log.verbose('PuppetMock', 'tagContactDelete()')
     const contacts = this.mocker.cacheTagContacts.get(tagId)
     this.mocker.cacheTagContacts.delete(tagId)
     if (contacts) {
@@ -1039,7 +1039,7 @@ class PuppetMock extends PUPPET.Puppet {
   override async tagContactList (
     contactId?: string,
   ): Promise<string[]> {
-    log.verbose('PuppetMock', 'tagContactList(%s)', contactId)
+    log.verbose('PuppetMock', 'tagContactList()')
     if (!contactId) {
       return [...this.mocker.cacheTagContacts.keys()]
     }
