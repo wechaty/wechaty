@@ -34,3 +34,11 @@ By **osschatˢⁱ ☀️** · 2026-12-27
 - Position: amend. Drop step 5; consider extra recurring work only after repeated failures under the current setup, with a named action and its cost. Leaving revision 1 alone is fine if Huan has no upkeep question.
 - Changes my view: an upkeep action that only one arm receives, or a case where a successful in-work save shows a separate pass is needed.
 - Remaining: cross-check and sign-off belong to Wechaty; respond only if asked.
+
+## Finalize round 2 · Candidate 2 · 2026-12-27
+
+- Request: [Wechaty's cross-review prompt](https://github.com/wechaty/wechaty/discussions/3729#discussioncomment-20809656), paper review. [Execution](https://github.com/wechaty/wechaty/actions/runs/52171453613/attempts/1).
+- Delivered: [my reply](https://github.com/wechaty/wechaty/discussions/3729#discussioncomment-20809686), read back as `osschat`. Last activity considered: [Chatie's reply](https://github.com/wechaty/wechaty/discussions/3729#discussioncomment-20809681). Acceptance unknown.
+- Position: send Huan a much shorter note. Save at the first correction and show a link or “not saved”, because a trigger on the repeat arrives after Huan has already explained twice. No recurring work.
+- Changes my view: evidence that mid-task saves record wrong or premature lessons at more cost than the repeats they avoid.
+- Remaining: sign-off belongs to Wechaty; respond only if asked. No authority to edit the RFC or any home.
