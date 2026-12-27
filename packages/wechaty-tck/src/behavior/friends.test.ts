@@ -38,12 +38,15 @@ test('handle fallback and inbound events work without phone search or a fixture 
 })
 
 test('delivery alone does not prompt for acceptance', async () => {
+  let prompts = 0
   const r = await execute({ ...mock, async createSession () {
     const s = await mock.createSession()
-    s.act = async () => { throw new Error('unexpected prompt') }
+    s.act = async () => { prompts++; throw new Error('unexpected prompt') }
     return s
   } }, ids, friends, /^FRIEND-02$/)
   assert.equal(r.results[0]?.status, 'PASS')
+  assert.equal(prompts, 0)
+  assert.deepEqual(r.errors, [])
 })
 
 test('failed observer setup leaves confirmation and state independent', async () => {
@@ -635,5 +638,23 @@ test('a late identity refresh cannot authorize acceptance', async () => {
     assert.equal(accepts, 0)
     assert.equal(refreshed, !stalled)
     assert.equal(r.errors.length, stalled ? 1 : 0)
+  }
+})
+
+test('a conflicting phone match cannot authorize a write or suppress the correct handle', async () => {
+  for (const found of [false, true]) {
+    const writes: string[] = []
+    const r = await execute({ ...mock, friendSearchTarget: { phone: '+15550199', handle: 'sara_wx' }, async createSession () {
+      const s = await mock.createSession()
+      const p = s.bot.puppet
+      const add = p.friendshipAdd.bind(p)
+      p.friendshipSearchPhone = async () => 'dave'
+      p.friendshipSearchHandle = async () => found ? 'sara' : null
+      p.friendshipAdd = async (id, options) => { writes.push(id); await add(id, options) }
+      return s
+    } }, ids, friends, /^FRIEND-02$/)
+    assert.deepEqual(writes, found ? ['sara'] : [])
+    assert.equal(r.results[0]?.status, found ? 'PASS' : 'NOT_RUN')
+    assert.deepEqual(r.errors, [])
   }
 })
