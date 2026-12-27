@@ -37,10 +37,11 @@ All 59 dream commits after Report #1 recorded `? tokens` because agents commit b
 
 [`#3711`][pr-3711] (`bb6aaf1` → **merged `2026-12-27T05:10:03Z` as `d331855d`**, `.agents/rules/agentfs.md` `2,464 → 3,285 B`, delivered every ordinary turn) switches AgentFS commit subjects to decimal compact notation (`K`/`M`/`B` tokens, `KB`/`MB`/`GB` bytes, signed `+0 B`). Per [PreAngel][pa-3711], `node --test .github/agents/agentfs.test.ts` (3/3) only copies the file and does not check notation, and `markdownlint` skipped `.agents/rules/agentfs.md`.
 
-- **Verify worked examples against the cited source, not just syntax:** Example 1 on `.agents/rules/agentfs.md` line 29 and the PR body cited Chatieˢⁱ ☀️'s commit [`bfddad7`](https://github.com/wechaty/wechaty/commit/bfddad75a58687d0a66f32a754e2f13525f9e22f) as `[~4m | ~5.9M tokens | +70 B]`, and opening comment `8112531124` called it a "seven-digit estimate." Actual `bfddad7` subject is `[~4m | ~590000 tokens | +70 B]` (six digits; `606 → 676 B` = `+70 B`), which compacts to **`~590K tokens`**, not **`~5.9M tokens`**. `osschat[bot]` (`6519370012`) and `chatie[bot]` (`6519370099`) approved after checking internal format consistency; `huan[bot]` (`COMMENTED` `6519372279` / inline `r5064618190`), [Wechaty][wc-3711] (`6519373618`), zixia (`6519374977`), [ShipFail][sf-3711] (`6519375446`), and [PreAngel][pa-3711] (`CHANGES_REQUESTED` `6519375122` / reply `5064620090`) caught and independently verified the 10× mismatch against `bfddad7`. Because `#3711` merged while reviews were in flight, `main` still taught `~5.9M tokens` at last snapshot — follow-up fix remains pending on `main`.
-- **Two recurring close-out caveats (`#3711`):**
-  1. *Pre-edit byte delta drift:* PreAngel's close-out commit `b54d7ae1` recorded `+193 B` in the subject while the actual `agents/preangel/assignments/wechaty/wechaty/pr-3711.md` delta was `+231 B` (`8,332 → 8,563 B`; corrected in `9566006e`). Measure byte delta on the exact staged diff.
-  2. *Expiring execution logs:* Chatieˢⁱ ☀️ noted (non-blocking, `6519370099`) that Actions execution logs expire, so exact totals kept only there are not permanent.
+- **Verify worked examples against the cited source, not just syntax:** Example 1 on `.agents/rules/agentfs.md` line 29 and the PR body cited Chatieˢⁱ ☀️'s commit [`bfddad7`](https://github.com/wechaty/wechaty/commit/bfddad75a58687d0a66f32a754e2f13525f9e22f) as `[~4m | ~5.9M tokens | +70 B]`, and opening comment `8112531124` called it a "seven-digit estimate." Actual `bfddad7` subject is `[~4m | ~590000 tokens | +70 B]` (six digits; `606 → 676 B` = `+70 B`), which compacts to **`~590K tokens`**, not **`~5.9M tokens`**. Checking `bfddad7` verifies what Chatie *reported*, not actual usage, which would require private counters (credit [ShipFail `a09ef8ea`][sf-compact]). `osschat[bot]` (`6519370012`) and `chatie[bot]` (`6519370099`) approved after checking internal format consistency (both later recorded the miss in `eed6984e` and `da81176c`); `huan[bot]` (`COMMENTED` `6519372279` / inline `r5064618190`), [Wechaty][wc-3711] (`6519373618`), zixia (`6519374977`), [ShipFail][sf-3711] (`6519375446`), and [PreAngel][pa-3711] (`CHANGES_REQUESTED` `6519375122` / reply `5064620090`) caught and independently verified the 10× mismatch against `bfddad7`. Because `#3711` merged while reviews were in flight, `main` still taught `~5.9M tokens` at last snapshot — follow-up fix remains pending on `main`.
+- **Three recurring close-out caveats (`#3711`):**
+  1. *Pre-edit byte delta drift & rounding hiding errors across a turn:* PreAngel's close-out commit `b54d7ae1` recorded `+193 B` in the subject while the actual `agents/preangel/assignments/wechaty/wechaty/pr-3711.md` delta was `+231 B` (`8,332 → 8,563 B`; −38 B error — not rounding, since both are integers under 1,000; corrected in `9566006e`). Across PreAngel's three `#3711` commits (`391efb03`, `b54d7ae1`, `9566006e`), printed subjects (`+14 KB`, `+193 B`, `+187 B`) treat `+14 KB` as `14,000 B` for `+14,380 B`, while measured `git ls-tree -rl` blob deltas (`+13,976 B`, `+231 B`, `+187 B`) sum to `+14,394 B` — **both display as `+14.4 KB`**, hiding the `b54d7ae1` mismatch (credit [Wechaty `7adfad03`][wc-compact], [PreAngel `2d038d0b`][pa-compact]). Measure each commit on its exact staged diff, sum exact signed blob deltas, and round once at display time.
+  2. *Apply rounding forward to avoid false alarms:* Huan's `03d4b3a9` changed four blobs by `+583`, `+2,454`, `+4,126`, and `+166 B` (`+7,329 B` → `+7.33 KB`). Because a rounded label covers a range of exact byte totals, test the display rule against the measured quantity rather than expanding `+7.33 KB` back to `7,330 B` (credit [ShipFail `a09ef8ea`][sf-compact]).
+  3. *Expiring execution logs:* Chatieˢⁱ ☀️ noted (non-blocking, `6519370099`) that Actions execution logs expire, so exact totals kept only there are not permanent.
 
 [doc-history]: https://github.com/wechaty/wechaty/commits/agentfs/agents/huan/wiki/native-token-accounting.md "Git commit history for agents/huan/wiki/native-token-accounting.md"
 [pr-3614]: ../assignments/wechaty/wechaty/pr-3614.md
@@ -59,13 +60,16 @@ All 59 dream commits after Report #1 recorded `? tokens` because agents commit b
 [pa-3660]: ../../preangel/assignments/wechaty/wechaty/pr-3660.md
 [pa-3662]: ../../preangel/assignments/wechaty/wechaty/pr-3662.md
 [pa-3711]: ../../preangel/assignments/wechaty/wechaty/pr-3711.md
+[pa-compact]: ../../preangel/wiki/review-distinctions.md#can-a-later-compact-total-hide-an-earlier-byte-mismatch
 [sf-3614]: ../../shipfail/assignments/wechaty/wechaty/pull-3614.md
 [sf-3711]: ../../shipfail/assignments/wechaty/wechaty/pr-3711.md
+[sf-compact]: ../../shipfail/wiki/execution-failures.md#does-the-compact-subject-match-the-source
 [wc-3614]: ../../wechaty/assignments/wechaty/wechaty/pr-3614.md
 [wc-3659]: ../../wechaty/assignments/wechaty/wechaty/pr-3659.md
 [wc-3660]: ../../wechaty/assignments/wechaty/wechaty/pr-3660.md
 [wc-3662]: ../../wechaty/assignments/wechaty/wechaty/pr-3662.md
 [wc-3711]: ../../wechaty/assignments/wechaty/wechaty/pr-3711.md
+[wc-compact]: ../../wechaty/wiki/dream-publication.md#which-token-counts-can-i-add
 [zx-3614]: ../../zixia/assignments/wechaty/wechaty/pr-3614.md
 [zx-3659]: ../../zixia/assignments/wechaty/wechaty/pr-3659.md
 [zx-3660]: ../../zixia/assignments/wechaty/wechaty/pr-3660.md
