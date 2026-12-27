@@ -166,3 +166,19 @@ test('acknowledged writes always restore even while reads show the old value', a
   assert.equal(r.results[0]?.status, 'FAIL')
   assert.equal(calls.length, 2)
 })
+
+test('a hanging tag list fails independently and a broken baseline blocks assignment', async () => {
+  for (const failAt of [1, 3]) {
+    const r = await execute({ ...mock, timeout: 80, negativeObservationMs: 10, async createSession () {
+      const s = await mock.createSession()
+      const list = s.bot.puppet.tagContactList.bind(s.bot.puppet)
+      let reads = 0
+      s.bot.puppet.tagContactList = async id => {
+        if (id && ++reads === failAt) return new Promise<string[]>(() => {})
+        return list(id)
+      }
+      return s
+    } }, ids, accounts, /^TAG-/)
+    assert.deepEqual(r.results.map(x => x.status), failAt === 1 ? ['NOT_RUN','NOT_RUN','NOT_RUN'] : ['PASS','FAIL','PASS'])
+  }
+})

@@ -40,6 +40,8 @@ export interface WechatyTCKSession extends AsyncDisposable {
   responderMessages?: (signal: AbortSignal) => AsyncIterable<DirectMessageReceipt>
   /** Decode RGB centers of top-left, top-right, bottom-left, bottom-right quadrants for transcoded images. */
   sampleImage?: (bytes: Uint8Array) => Promise<Uint8Array>
+  /** Original name observed by the sending participant, keyed by the delivered message. */
+  inboundMediaName?: (messageId: string) => string | undefined
   /** Forwarding destination. Uses the same subscription contract as responderMessages. */
   accepterMessages?: (signal: AbortSignal) => AsyncIterable<DirectMessageReceipt>
   /** Peer inbox since session start. Match bot sender, exact direct text and recipient contact ID. */
@@ -54,6 +56,8 @@ export interface WechatyTCKSession extends AsyncDisposable {
   roomMessage?: (roomId: string, text: string, mention?: string) => boolean
   /** Independent participant evidence of a structured mention on this message. */
   structuredMention?: (messageId: string, contactId: string) => boolean
+  /** Topic observed independently in the designated conversation. */
+  peerTopic?: (roomId: string) => string | undefined
   /** Current announcement visible to a participant of the specified room. */
   peerAnnouncement?: (roomId: string) => string | undefined
   /** Audience lookup by unique body and visible reaction state. */
