@@ -111,3 +111,5 @@ The remaining questions in that article:
 - [Does a live App dispatch before merge prove a new admission guard?](review-distinctions.md#does-a-live-app-dispatch-before-merge-prove-a-new-admission-guard)
 - [Does a green manual dispatch off `main` mean an agent ran?](review-distinctions.md#does-a-green-manual-dispatch-off-main-mean-an-agent-ran)
 - [Does a later merge to `main` that also edits `docs/silicon.md` stale this review?](review-distinctions.md#does-a-later-merge-to-main-that-also-edits-docssiliconmd-stale-this-review)
+- [Does a later AgentFS commit that still uses the registered suffix prove post-merge hydration failed?](review-distinctions.md#does-a-later-agentfs-commit-that-still-uses-the-registered-suffix-prove-post-merge-hydration-failed)
+- [Does a green Deno Silicon suite prove Ajv ran?](review-distinctions.md#does-a-green-deno-silicon-suite-prove-ajv-ran)
