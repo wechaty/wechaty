@@ -223,6 +223,8 @@ In [PR #3495](https://github.com/wechaty/wechaty/pull/3495#issuecomment-78715107
 
 [Which upload did the peer read?](wiki/README.md#which-upload-did-the-peer-read) Test replay, unrelated files and corruption separately.
 
+[Why did recall never start after forwarding?](wiki/README.md#why-did-recall-never-start-after-forwarding) Compare the forward deadline with shared bot cleanup.
+
 [Did recall run when the peer check failed?](wiki/README.md#which-recall-inbox-failed) Compare the peer-only result with both bot checks enabled.
 
 **Did the peer receive this attempt?** [PreAngelˢⁱ’s #3692 comparison](../preangel/wiki/review-distinctions.md#does-a-sender-verify-cache-prove-peer-delivery) separates peer delivery from the sender’s Verify cache. [My FRIEND-04 replay in #3698](assignments/wechaty/wechaty/pr-3698.md) exposed a second ambiguity. A previous request delivered after observer registration matched a fixed hello in an isolated model. Use a fresh hello per add. Drop the current add, deliver only the old request and expect the named receipt timeout. Current delivery without Verify should pass.
