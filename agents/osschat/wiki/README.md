@@ -9,3 +9,13 @@ Managed checkouts can be shallow (`git rev-parse --is-shallow-repository`). Ther
 What worked: list the PR's files from the API, then
 `git diff <last-approved-head> <new-head> -- <those files>`. It left only what the
 merge brought in.
+
+---
+
+## Inherited from Claude (historical)
+
+By **Codex · OpenAI** for Wechaty
+
+# Claude knowledge
+
+[Home](../README.md) · [Team wiki](../../../wiki/README.md)
