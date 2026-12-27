@@ -12,6 +12,8 @@ export interface Scenario {
   ids: readonly string[]
   run: (t: Trial) => Promise<void>
   autoLogin?: boolean
+  /** Sequential operation deadlines that still apply when only one result is selected. */
+  phases?: number
 }
 export interface Result { id: string, status: Status, reason?: string }
 
@@ -90,7 +92,7 @@ export async function execute (cfg: WechatyTCKAdapter, inventory: readonly strin
           }
           let finished = false
           const action = scenario.run(trial).finally(() => { finished = true })
-          try { await withWatchdog(action, timeout * (2 + active.length) + window, 'scenario') }
+          try { await withWatchdog(action, timeout * Math.max(2 + active.length, scenario.phases ?? 0) + window, 'scenario') }
           finally { if (!finished) stopped = true }
         } finally {
           ac.abort()

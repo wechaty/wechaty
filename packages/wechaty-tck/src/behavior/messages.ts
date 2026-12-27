@@ -297,5 +297,6 @@ export const messages: Scenario[] = [
     await write(t, m.forward(peer))
     return receipt(t, source, peer.id, types.Message.Text, msg => msg.text() === text)
   }),
-  { ids: ['MSG-ACT-02', 'MSG-RECALL-EVENT', 'MSG-RECALL-ORIGINAL'], run: recall },
+  // Allow setup, send, receipt, echo, recall, notice and original lookup.
+  { ids: ['MSG-ACT-02', 'MSG-RECALL-EVENT', 'MSG-RECALL-ORIGINAL'], phases: 7, run: recall },
 ]
