@@ -2,6 +2,7 @@
  * RFC 3344 pilot. Observe one interaction from several perspectives without
  * requiring a sent Message or conflating a member list with a join event.
  */
+import { Code, GError } from 'gerror'
 import { withWatchdog } from '../helpers.ts'
 import { types } from 'wechaty'
 import type { WechatyTCKAdapter, WechatyTCKSession } from '../types.ts'
@@ -12,6 +13,8 @@ export interface Trial {
   session: WechatyTCKSession
   signal: AbortSignal
   window?: number
+  /** Register restoration before a write. Runner executes it once before disposal even on timeout. */
+  defer?: (operation: () => Promise<void>) => void
   cleanup?: (operation: () => Promise<void>) => Promise<void>
   timeout: number
   record: (id: string, status: Status) => void
@@ -71,6 +74,7 @@ export async function invite (t: Trial) {
   const members = [await cfg.findResponder(s.bot), await cfg.findInitiator(s.bot)]
   signal.throwIfAborted()
   const room = await s.bot.Room.create(members, topic)
+  t.defer?.(() => room.quit())
   try {
     let joined = false
     s.bot.addEventListener('room-join', ({ detail }) => {
@@ -88,8 +92,7 @@ export async function invite (t: Trial) {
       t.selected('ROOM-JOIN-EVENT-01') && observe(t, 'ROOM-JOIN-EVENT-01', () => joined),
     ])
   } finally {
-    if (t.cleanup) await t.cleanup(() => room.quit())
-    else await room.quit()
+    if (!t.defer) await room.quit()
   }
 }
 
@@ -105,18 +108,24 @@ export async function decline (t: Trial) {
     if (f.contact().id === dave.id && f.type() === types.Friendship.Confirm) confirmed = true
   }, { signal })
   signal.throwIfAborted()
-  await s.bot.Friendship.add(dave, { hello })
+  try { await s.bot.Friendship.add(dave, { hello }) }
+  catch {
+    if (t.selected('FRIEND-DELIVERY-04')) t.record('FRIEND-DELIVERY-04', 'FAIL')
+    else throw new GError('Friend request prerequisite failed', { code: Code.FailedPrecondition })
+    return
+  }
   if (!await observe(t, 'FRIEND-DELIVERY-04', received)) return
+  if (!t.selected('FRIEND-04') && !t.selected('FRIEND-STATE-04')) return
   const window = t.window ?? cfg.negativeObservationMs ?? 200
   if (signal.aborted) return
   if (!Number.isSafeInteger(window) || window <= 0 || window > 86_400_000) {
-    t.record('FRIEND-04', 'NOT_RUN')
-    t.record('FRIEND-STATE-04', 'NOT_RUN')
+    if (t.selected('FRIEND-04')) t.record('FRIEND-04', 'NOT_RUN')
+    if (t.selected('FRIEND-STATE-04')) t.record('FRIEND-STATE-04', 'NOT_RUN')
     return
   }
   await pause(window)
   if (signal.aborted) return
-  t.record('FRIEND-04', confirmed ? 'FAIL' : 'PASS')
+  if (t.selected('FRIEND-04')) t.record('FRIEND-04', confirmed ? 'FAIL' : 'PASS')
   if (t.selected('FRIEND-STATE-04')) {
     await withWatchdog(dave.sync(), t.timeout, 'decliner refresh')
     if (!signal.aborted) t.record('FRIEND-STATE-04', dave.friend() === false ? 'PASS' : 'FAIL')

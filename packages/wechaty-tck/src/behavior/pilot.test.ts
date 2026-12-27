@@ -55,9 +55,10 @@ test('a silent friendship request cannot establish either negative', async () =>
   })
   assert.equal(falseConfirm['FRIEND-04'], 'FAIL')
   for (const code of [Code.Unavailable, Code.Unimplemented]) {
-    await assert.rejects(sample(decline, ({ session }) => {
+    const blocked = await sample(decline, ({ session }) => {
       session.bot.puppet.friendshipAdd = async () => { throw new GError('fault', { code }) }
-    }))
+    })
+    assert.deepEqual(blocked, { 'FRIEND-DELIVERY-04': 'FAIL' })
   }
 })
 
