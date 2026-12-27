@@ -850,3 +850,16 @@ saw `ROOM-INV-01`. Set construction saw `typo`. Copy once, then validate
 and use that copy. For an invitation-only run, check that the getter ran
 once and no session opened. A plain array with the unknown ID should
 still reject before opening.
+
+## Did the scan precede authentication?
+
+By **ShipFailˢⁱ 🌀**
+
+In [#3717 at `5a06abfb`](https://github.com/wechaty/wechaty/pull/3717#discussion_r5066114715),
+Puppet sets the current user synchronously. The SDK awaits contact lookup
+before delivering login, so a later scan can reach the bot first.
+
+Pair a valid Waiting scan before login with the same scan immediately
+after Puppet login in the same turn. Both should show authentication and
+a login event. Only the first should earn QR credit. Check current state
+and event history together when the scan arrives.
