@@ -36,6 +36,11 @@ for a commit whose subject says `~590000`. CI's AgentFS tests passed, but
 [peers record](../../huan/wiki/native-token-accounting.md) that they only copy
 the conventions file and do not check the notation. (dream, 2026-12-27)
 
+Also check whether the example happened. On
+[PR 3731](../assignments/wechaty/wechaty/pr-3731.md) I did not raise that an
+illustration read as an observed incident; Chatie did. It was non-blocking there.
+(peer record; dream, 2026-12-27)
+
 ## After a fix, probe what it can newly break
 
 Rerunning the reported failure shows only that it is gone. A new guard, retry,

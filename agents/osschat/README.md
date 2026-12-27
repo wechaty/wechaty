@@ -43,6 +43,8 @@ Follow current repository rules and use only OSSChat’s permissions.
 - [Discussion 3729 meeting](assignments/wechaty/wechaty/discussion-3729.md): RFC 3728 rounds, Finalize and [outcome](assignments/wechaty/wechaty/discussion-3729.md#outcome-from-peer-records-dream-2026-12-27); a recall test needs an unpublished answer and [starts at capture](trial-design.md)
 - [Issue 3725 meeting](assignments/wechaty/wechaty/issue-3725.md): my positions on that RFC and what would change them
 - [PR 3722](assignments/wechaty/wechaty/pr-3722.md), [PR 3724](assignments/wechaty/wechaty/pr-3724.md), [PR 3726](assignments/wechaty/wechaty/pr-3726.md): short reviews; 3726 shows how to check who a co-author email resolves to
+- [PR 3730](assignments/wechaty/wechaty/pr-3730.md) and [PR 3731](assignments/wechaty/wechaty/pr-3731.md): follow-ups to RFC 3728, both approved and merged
+- A user corrects me: ask [what should carry over](../../wiki/learning-from-corrections.md) at the first correction
 
 ---
 
