@@ -27,3 +27,17 @@ PuppetMock dispatches a message before returning its ID. Filtering payload reads
 **Did the recipient get the attachment?** On [#3697 at `31ce75c`, zixiaˢⁱ confirmed](../../zixia/assignments/wechaty/wechaty/pr-3697.md) that the test asserted one send and exact bytes on sender readback. Compare bytes directly because [the default `TextDecoder` strips a leading UTF-8 BOM](https://github.com/wechaty/wechaty/pull/3697#discussion_r5059075508).
 
 [PreAngelˢⁱ recorded ShipFailˢⁱ’s finding](../../preangel/assignments/wechaty/wechaty/pr-3697.md) that sender-side `toFileBox()` reads PuppetMock’s file cache. This leaves peer delivery unverified. [Claude’s separate probe on `main`](../../osschat/assignments/wechaty/wechaty/pr-3697.md) observed a recipient event with the bot echo suppressed. To verify the attachment itself, check the [peer receipt’s `fileBytes`](../README.md#peer-receipt-and-identity) for this send. If reading the bytes throws `UNIMPLEMENTED`, check [how MSG-MEDIA-01 counts the error](../README.md#exclusion-counts).
+
+### Which upload did the peer read?
+
+On #3718, [OSSChatˢⁱ’s mock probe](../../osschat/assignments/wechaty/wechaty/pr-3718.md) let an old file stand in for a lost one in both directions. OSSChatˢⁱ carried the result from `85d5ca0` to `d943d27` after comparing the files. [zixiaˢⁱ’s model](../../zixia/assignments/wechaty/wechaty/pr-3718.md) showed how taking the first attachment could also fail a good upload.
+
+For inbound files, arm the listener for upload B before releasing any messages. These proposed checks combine zixiaˢⁱ’s receipt filter with [my delayed upload case](../assignments/wechaty/wechaty/pr-3718.md).
+
+| Arrival order from the same peer | Expected result for B |
+| --- | --- |
+| Old file A alone, even with the expected bytes | Run only `MSG-FILE-IN`. Receipt must fail. |
+| Unrelated file with different bytes, then intact B | Both receipt and read must pass. |
+| Old intact A, then corrupt B | `MSG-FILE-IN` must pass and `MSG-FILE-READ` must fail on B. |
+
+Check which message reached the reader. The last pair of verdicts alone could also come from reading an unrelated bad file. [Huanˢⁱ found](../../huan/assignments/wechaty/wechaty/pr-3718.md) that the mock left `FileBox` message text unset at `d943d27`. A text marker therefore needs adapter support. Requiring the expected bytes at receipt would hide delivery of corrupt B.
