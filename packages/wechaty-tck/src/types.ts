@@ -56,7 +56,7 @@ export interface WechatyTCKSession extends AsyncDisposable {
   roomMessage?: (roomId: string, text: string, mention?: string) => boolean
   /** Independent participant evidence of a structured mention on this message. */
   structuredMention?: (messageId: string, contactId: string) => boolean
-  /** Topic observed independently in the designated conversation. */
+  /** Participant topic for any joined room ID, including newly created rooms. May lag until propagation. */
   peerTopic?: (roomId: string) => string | undefined
   /** Current announcement visible to a participant of the specified room. */
   peerAnnouncement?: (roomId: string) => string | undefined

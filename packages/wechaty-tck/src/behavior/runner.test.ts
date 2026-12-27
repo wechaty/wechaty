@@ -60,12 +60,12 @@ test('duplicate observations and room cleanup cannot fail a blocked sibling', as
   assert.deepEqual(duplicate.results.map(r => r.status), ['PASS','NOT_RUN'])
   const room = await execute({ ...mock, async createSession () {
     const s = await mock.createSession()
-    delete s.peerInRoom
+    delete s.invitationReceived
     s.bot.puppet.roomQuit = async () => { throw new Error('quit') }
     return s
   } }, ids, pilots, /^ROOM/)
   assert.equal(room.errors.length, 1)
-  assert.deepEqual(room.results.map(r => r.status), ['PASS','NOT_RUN','PASS','PASS'])
+  assert.deepEqual(room.results.map(r => r.status), ['NOT_RUN','PASS','PASS','PASS'])
 })
 
 test('validated negative duration survives adapter changes and skipped observers stay idle', async () => {
