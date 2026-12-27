@@ -49,9 +49,9 @@ export interface WechatyTCKSession extends AsyncDisposable {
   /** Independent membership view for a room ID and participant contact ID. */
   peerInRoom?: (room: string, peer: string) => boolean
   /**
-   * Arm a peer-side observer before FRIEND-04 sends. The returned check
+   * Arm a peer-side observer for the addressed stranger (FRIEND-02) or decliner (FRIEND-04). The returned check
    * reports only matching requests received since registration. Dispose
-   * any listeners with the session. Without this hook FRIEND-04 is not run.
+   * any listeners with the session. Without this hook delivery is unobserved and dependent negatives are blocked.
    */
   observeFriendRequest?: (contactId: string, hello: string) => () => boolean
   /** Present for simulated puppets; never exposes `Puppet`. */
@@ -107,9 +107,9 @@ export interface WechatyTCKAdapter {
   /** Optional initiator role (`Iris`): sends `tck:inbound-dm` and room invites. */
   findInitiator?: (bot: Wechaty) => Promise<Contact>
   /** Optional non-friend target (`Sara`) for `Friendship.search()` & `FRIEND-01..04`. */
-  friendSearchTarget?: { phone?: string; handle?: string; name?: string }
+  friendSearchTarget?: { id?: string; phone?: string; handle?: string; name?: string }
   /** Optional separate stranger target for inbound `FRIEND-03` on shared live bots. */
-  inboundFriendTarget?: { phone?: string; handle?: string; name?: string }
+  inboundFriendTarget?: { id?: string; phone?: string; handle?: string; name?: string }
   /**
    * Optional trigger for `ROOM-INV-01..02`: the bot invites `contact` to `room`.
    *
