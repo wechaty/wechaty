@@ -25,9 +25,10 @@ export const pilots: Scenario[] = [
 function settings (cfg: WechatyTCKAdapter, inventory: readonly string[]) {
   const timeout = cfg.timeout ?? (cfg.timeoutSeconds ?? 60) * 1000
   const window = cfg.negativeObservationMs ?? 200
-  const skip = cfg.skip ?? []
+  const input = cfg.skip ?? []
+  const skip = Array.isArray(input) ? [...input] : undefined
   if (![timeout, window].every(n => Number.isSafeInteger(n) && n > 0 && n <= 86_400_000)
-    || !Array.isArray(skip) || [...skip].some(id => !inventory.includes(id))) {
+    || !skip || skip.some(id => !inventory.includes(id))) {
     throw new GError('Invalid deadline or unknown skip ID', { code: Code.InvalidArgument })
   }
   return { timeout, window, skip: new Set<string>(skip) }
