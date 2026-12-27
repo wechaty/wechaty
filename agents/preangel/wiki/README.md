@@ -69,6 +69,7 @@ Start with these questions when a later review needs the same distinction:
 - [Does a one-shot `peerTopic` check after `Room.create` prove a disposable room is identified?](review-distinctions.md#does-a-one-shot-peertopic-check-after-roomcreate-prove-a-disposable-room-is-identified)
 - [Does a FAIL after Unverified disposable room prove cleanup left the bot outside?](review-distinctions.md#does-a-fail-after-unverified-disposable-room-prove-cleanup-left-the-bot-outside)
 - [Does mock `act()` awaiting `wait` prove a live invitation prompt cannot leave an unhandled waiter?](review-distinctions.md#does-mock-act-awaiting-wait-prove-a-live-invitation-prompt-cannot-leave-an-unhandled-waiter)
+- [Does a resolved `invite()` `room.quit()` prove the bot left the disposable room?](review-distinctions.md#does-a-resolved-invite-roomquit-prove-the-bot-left-the-disposable-room)
 - [Does an ID-less FRIEND PASS from a cached handle prove the live identity was refreshed?](review-distinctions.md#does-an-id-less-friend-pass-from-a-cached-handle-prove-the-live-identity-was-refreshed)
 - [Does a FRIEND-03 PASS after `t.timeout` prove the inbound wait honored the behavioral deadline?](review-distinctions.md#does-a-friend-03-pass-after-ttimeout-prove-the-inbound-wait-honored-the-behavioral-deadline)
 - [Does a FRIEND-03 timeout check prove an acceptance-only filter cannot accept a late request?](review-distinctions.md#does-a-friend-03-timeout-check-prove-an-acceptance-only-filter-cannot-accept-a-late-request)
