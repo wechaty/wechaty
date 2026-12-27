@@ -83,8 +83,8 @@ test('default-branch events have one recorder and direct reviews stay separate',
   assert.deepEqual(event.permissions, {})
   assert.ok(!JSON.stringify(event.jobs).includes('checkout'))
   assert.deepEqual(agent.on.workflow_run.workflows, [event.name])
-  assert.deepEqual(agent.on.pull_request_review.types, ['submitted'])
-  assert.deepEqual(agent.on.pull_request_review_comment.types, ['created'])
+  assert.deepEqual(agent.on.pull_request_review.types, ['submitted', 'dismissed'])
+  assert.equal(agent.on.pull_request_review_comment, undefined)
   const upload = event.jobs.record.steps.find(step => step.uses?.startsWith('actions/upload-artifact'))
   for (const steps of [agent.jobs.admit.steps, action.runs.steps]) {
     const download = steps.find(step => step.uses?.startsWith('actions/download-artifact'))
@@ -92,6 +92,18 @@ test('default-branch events have one recorder and direct reviews stay separate',
     assert.equal(download.with['run-id'], '${{ github.event.workflow_run.id }}')
     assert.equal(download.if, "github.event_name == 'workflow_run'")
   }
+})
+
+test('batched requests stay in the admission attempt artifact until launch', () => {
+  const steps = agent.jobs.admit.steps
+  const upload = steps.find(step => step.uses?.startsWith('actions/upload-artifact'))
+  const download = action.runs.steps.find(step => step.with?.name?.startsWith('silicon-review-'))
+  assert.equal(upload.with.name, 'silicon-review-${{ github.run_attempt }}')
+  assert.equal(download.with.name, 'silicon-review-${{ fromJSON(inputs.assignment).snapshot }}')
+  assert.equal(download.if, 'fromJSON(inputs.assignment).snapshot')
+  assert.equal(action.runs.steps.indexOf(download) < action.runs.steps.findIndex(step => step.id === 'context'), true)
+  const prepare = action.runs.steps.find(step => step.id === 'context').with.script
+  assert.match(prepare, /reviewTask\(github, context, row, snapshot\)/)
 })
 
 test('admission stays outside every queue and dreams serialize whole calls', () => {

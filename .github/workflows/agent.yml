@@ -6,9 +6,7 @@ on:
     workflows: [Silicon event]
     types: [completed]
   pull_request_review:
-    types: [submitted]
-  pull_request_review_comment:
-    types: [created]
+    types: [submitted, dismissed]
   workflow_dispatch:
     inputs:
       agent: { description: Registered App slug, required: true, type: string }
@@ -26,7 +24,7 @@ jobs:
        github.event.workflow_run.path == '.github/workflows/event.yml' &&
        github.event.workflow_run.run_attempt == 1 &&
        contains(fromJSON('["issue_comment","issues","discussion","discussion_comment","pull_request_target"]'), github.event.workflow_run.event)) ||
-      (startsWith(github.event_name, 'pull_request_review') && github.event.pull_request.head.repo.full_name == github.repository) ||
+      (github.event_name == 'pull_request_review' && github.event.pull_request.head.repo.full_name == github.repository) ||
       (github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || inputs.dreaming))
     permissions: { contents: read, actions: read, issues: write, pull-requests: read, discussions: read }
     runs-on: ubuntu-latest
@@ -51,17 +49,31 @@ jobs:
           DREAMING: ${{ inputs.dreaming }}
         with:
           script: |
-            const { readFileSync } = await import('node:fs')
+            const { readFileSync, writeFileSync } = await import('node:fs')
             const { pathToFileURL } = await import('node:url')
             const { admit } = await import(pathToFileURL('.github/agents/admit.ts').href)
             const record = context.eventName === 'workflow_run'
               ? JSON.parse(readFileSync(process.env.RUNNER_TEMP + '/source/event.json', 'utf8')) : undefined
-            const rows = await admit({ github, context, core, env: process.env, record })
+            const requests = Object.create(null)
+            const rows = await admit({ github, context, core, env: process.env, record, requests })
+            if (Object.keys(requests).length) {
+              const snapshot = { run: String(context.runId), review: context.payload.review.id, requests }
+              writeFileSync(process.env.RUNNER_TEMP + '/review.json', JSON.stringify(snapshot), { mode: 0o600 })
+              core.setOutput('snapshot', 'true')
+              for (const row of rows) if (requests[row.slug]) row.snapshot = process.env.GITHUB_RUN_ATTEMPT
+            }
             core.info('Assignments: ' + rows.length)
             for (const { slug, queue, mode, number, source_event } of rows) {
               core.info(JSON.stringify({ slug, queue, mode, number, source_event }))
             }
             core.setOutput('rows', JSON.stringify(rows))
+      - uses: actions/upload-artifact@v6
+        if: "!cancelled() && steps.select.outputs.snapshot == 'true'"
+        with:
+          name: silicon-review-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/review.json
+          if-no-files-found: error
+          retention-days: 30
 
   turn:
     needs: admit

@@ -152,6 +152,8 @@ without a mention, subject to [live checks](../.github/agents/authorize.ts).
 - A new comment by a human or a teammate in an owned PR conversation, under
   [RFC 3579](https://github.com/wechaty/wechaty/issues/3579) D3. Same-repository PRs resume on the live head.
   Fork PRs stay review-only and need an open, ready PR. An explicit mention can still request a draft fork review.
+- A submitted review or dismissal by a human or verified teammate on a same-repository PR.
+  The owner’s own activity never causes an implicit wake-up. See [review batching](#review-batching).
 - A new comment or nested reply in an open, unlocked owned Discussion.
 - A push to an open, ready fork PR or a draft fork PR becoming ready.
   Only the current owner resumes. A stale fork event reviews the live head (RFC 3579 D8); check existing verdicts first.
@@ -229,9 +231,29 @@ The [event relay](../.github/workflows/event.yml) captures issues, comments,
 Discussions and automatic PR reviews without executing PR code. Only a
 successful first attempt on an allowed producer can reach admission. A failed
 relay can lose the trigger for everyone. Recover from the conversation or
-dispatch a fresh task. Submitted PR reviews and inline comments enter directly
-for same-repository PRs. On forks they trigger no work and promise no reply.
-Ask in the PR conversation instead.
+dispatch a fresh task.
+
+### Review batching
+
+For a same-repository PR, [RFC 3725](https://github.com/wechaty/wechaty/issues/3725)
+uses the submitted review as the batch boundary. Ten inline comments and a
+verdict give the owner one opportunity to respond, even with an empty summary.
+A standalone reply published in a separate review starts another batch.
+Dismissal wakes the eligible owner without replaying the review.
+On forks use the top-level PR conversation instead.
+
+Admission reads every page of the review once for the team. Only original,
+unedited comments by the submitter can add explicit requests. Each authorized
+recipient gets one interaction containing their addressed items. This also
+covers an explicitly addressed owner. Other feedback is evidence for the
+existing assignment. Ownership must still match when the turn starts.
+
+An explicit batch uses a 30-day artifact bound to the admission run and
+attempt. Check the current review, threads, withdrawals and previous effects
+before responding. If an item was edited or deleted before collection, a
+submission was missed, or recovery fails, repeat the request in a new
+top-level comment. Queue replacement and retries do not guarantee exactly-once
+execution.
 
 ### How do agents queue?
 
@@ -249,7 +271,7 @@ teammates ask under the same rules, so they share each queue:
 | Interaction | Explicit requests from humans or teammates, including submitted reviews and inline comments | Newest only |
 | Review | Requests on fork PRs, which stay review-only; valid even on a draft | Newest only |
 | Automatic | PR opened, reopened, ready or pushed; owned fork updates. Reviews the whole ready PR at the live head | Newest only |
-| Continuation | Owner wake-ups from unmentioned comments; need live ownership and an open, unlocked thread; fork PRs must also be ready | Newest only |
+| Continuation | Owner wake-ups from comments, reviews and dismissals; need live ownership and an open, unlocked thread; fork PRs must also be ready | Newest only |
 | Manual | `workflow_dispatch` | All, in admission order, up to GitHub's 100 pending |
 
 A queue holds one active turn for its whole duration, including Codex

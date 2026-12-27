@@ -1,0 +1,128 @@
+/** Exercise review delivery through admission and recovery without publishing requests. */
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { admit } from './admit.ts'
+import { reviewBatch, reviewTask } from './review.ts'
+import { restore } from './turn.ts'
+import { team } from './registry.ts'
+
+const writer = { type: 'User', id: 12, login: 'writer' }
+const label = { name: 'silicon:wechaty', id: 111 }
+const item = (databaseId, body = 'feedback') => ({
+  databaseId, body, url: 'https://example.org/#discussion_r' + databaseId,
+  author: { databaseId: writer.id }, lastEditedAt: null, publishedAt: '2026-05-01',
+})
+
+function fixture({ items = [item(1)], body = '', action = 'submitted', sender = writer, permission = 'write' } = {}) {
+  const repository = { id: 2, full_name: 'org/repo' }
+  const pr = { id: 5, number: 3, html_url: 'https://example.org/pull/3', labels: [label], state: 'open',
+    locked: false, base: { repo: repository, sha: 'base' }, head: { repo: repository, sha: 'head' } }
+  const live = structuredClone(pr)
+  const review = { id: 99, state: 'commented', node_id: 'review', body, user: sender, html_url: pr.html_url + '#pullrequestreview-99' }
+  const payload = { action, review, sender, repository, pull_request: pr }
+  const context = { eventName: 'pull_request_review', runId: 10, repo: { owner: 'org', repo: 'repo' },
+    actor: sender.login, payload }
+  const requests = {}
+  let reads = 0
+  const github = {
+    graphql: async (_, { id, after }) => {
+      reads++
+      assert.equal(id, review.node_id)
+      const offset = Number(after ?? 0)
+      return { node: { databaseId: 99, pullRequest: { number: 3, repository: { databaseId: 2 } },
+        comments: { nodes: items.slice(offset, offset + 100), totalCount: items.length,
+          pageInfo: { hasNextPage: offset + 100 < items.length, endCursor: String(offset + 100) } } } }
+    },
+    rest: {
+      pulls: { get: async () => ({ data: live }) },
+      issues: { get: async () => ({ data: { ...live, pull_request: {} } }) },
+      repos: { getCollaboratorPermissionLevel: async () => ({ data: { permission } }) },
+    },
+  }
+  const run = () => admit({ github, context, requests, core: { notice() {}, setFailed: assert.fail },
+    env: { GITHUB_RUN_ATTEMPT: '1', GITHUB_TRIGGERING_ACTOR: sender.login } })
+  const task = row => reviewTask(github, context, row, { run: '10', review: 99, requests })
+  return { github, context, run, task, live, payload, requests, reads: () => reads }
+}
+
+test('ten items give one continuation without a mention, including empty-body reviews', async () => {
+  const f = fixture({ items: Array.from({ length: 10 }, (_, i) => item(i + 1)) })
+  const rows = await f.run()
+  assert.equal(f.reads(), 1)
+  assert.deepEqual(rows.map(r => [r.slug, r.queue]), [['wechaty', 'continuation']])
+  assert.match(await f.task(rows[0]), /Resume.*99/)
+  f.live.labels = []
+  await assert.rejects(f.task(rows[0]), /ownership changed/)
+})
+
+test('one batch preserves every addressed source across pages and does not duplicate the owner', async () => {
+  const items = Array.from({ length: 100 }, (_, i) => item(i + 1))
+  const f = fixture({ body: '@wechaty original', items: [...items,
+    item(101, '@wechaty @zixia first'), item(102, '@wechaty second'),
+    { ...item(103, '@huan edited'), lastEditedAt: 'later' },
+    { ...item(104, '@huan foreign'), author: { databaseId: 999 } }] })
+  const rows = await f.run()
+  assert.equal(f.reads(), 2)
+  assert.deepEqual(rows.map(r => r.slug).sort(), ['wechaty', 'zixia'])
+  assert.ok(rows.every(r => r.queue === 'interaction'))
+  assert.doesNotMatch(JSON.stringify(rows), /original|first|second/)
+  const owner = rows.find(r => r.slug === 'wechaty')
+  assert.equal(restore(f.context, owner, undefined).task, '')
+  f.payload.review.body = 'replacement'
+  assert.match(await f.task(owner), /existing owner assignment/)
+  assert.match(await f.task(owner), /original.*discussion_r101.*first.*second/s)
+  assert.doesNotMatch(await f.task(rows.find(r => r.slug === 'zixia')), /original|second|edited|foreign/)
+  await assert.rejects(f.task({ ...owner, review_id: 100 }), /Wrong review/)
+})
+
+test('reader mentions are evidence only and explicit peer work remains independent', async () => {
+  const reader = fixture({ body: '@wechaty @zixia', permission: 'read' })
+  assert.deepEqual((await reader.run()).map(r => r.queue), ['continuation'])
+  const other = fixture({ items: [item(1, '@zixia please inspect')] })
+  assert.deepEqual((await other.run()).map(r => r.queue).sort(), ['continuation', 'interaction'])
+  other.live.labels = []
+  assert.deepEqual((await other.run()).map(r => r.slug), ['zixia'])
+})
+
+test('dismissal uses the dismissing actor without replaying mentions', async () => {
+  const f = fixture({ action: 'dismissed', body: '@zixia' })
+  f.payload.review.user = { ...writer, id: 555 }
+  const rows = await f.run()
+  assert.equal(f.reads(), 0)
+  assert.deepEqual(rows.map(r => r.slug), ['wechaty'])
+  assert.match(await f.task(rows[0]), /dismissed/)
+})
+
+test('reject self loops, unknown bots, ambiguous labels, ownership changes, locks and forks', async () => {
+  const bot = slug => ({ type: 'Bot', id: team.find(a => a.slug === slug).botId, login: slug + '[bot]' })
+  assert.equal((await fixture({ sender: bot('zixia') }).run()).length, 1)
+  for (const sender of [bot('wechaty'), { ...bot('zixia'), id: 9 }]) {
+    assert.deepEqual(await fixture({ sender }).run(), [])
+  }
+  for (const change of [{ labels: [label, label] }, { labels: [{ ...label, id: 17 }] },
+    { locked: true }, { state: 'closed' }, { head: { repo: { id: 555 } } }]) {
+    const f = fixture()
+    Object.assign(f.live, change)
+    assert.deepEqual(await f.run(), [])
+  }
+  const fork = fixture()
+  fork.payload.pull_request.head = { repo: { full_name: 'fork/repo', id: 77 } }
+  assert.deepEqual(await fork.run(), [])
+  assert.equal(fork.reads(), 0)
+})
+
+test('empty verdict retries once and incomplete or mismatched pages fail visibly', async () => {
+  const f = fixture({ items: [] })
+  const wait = async () => {}
+  assert.deepEqual(await reviewBatch(f.github, f.payload, wait), [])
+  assert.equal(f.reads(), 2)
+  for (const mismatch of ['count', 'review']) {
+    const github = { graphql: async (...args) => {
+      const result = await f.github.graphql(...args)
+      if (mismatch === 'count') result.node.comments.totalCount++
+      else result.node.databaseId++
+      return result
+    } }
+    await assert.rejects(reviewBatch(github, f.payload, wait), /review 99 on PR 3/)
+  }
+})

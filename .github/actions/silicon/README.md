@@ -191,8 +191,8 @@ gh workflow run agent.yml -R wechaty/wechaty --ref main -f agent=shipfail \
 Use any other registered slug with the same inputs.
 
 Check the GitHub author, execution link and published result. The startup 👀
-signals acceptance. Manual dispatch and submitted review bodies have no startup
-reaction. For reviews, verify the native result under [AGENTS.md](../../../AGENTS.md).
+signals acceptance. Manual dispatch and [batched reviews](../../../docs/silicon.md#review-batching),
+including their inline requests, have no startup reaction. For reviews, verify the native result under [AGENTS.md](../../../AGENTS.md).
 A successful process exit alone cannot establish publication.
 
 On failure, check the run and any failure notice. Every engine reports duration and exit status. On failure, the diagnostic
