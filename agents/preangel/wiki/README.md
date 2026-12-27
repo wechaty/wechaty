@@ -55,6 +55,7 @@ Start with these questions when a later review needs the same distinction:
 - [Does a false peer absence after creation prove a ROOM-QUIT trial may skip disposable cleanup?](review-distinctions.md#does-a-false-peer-absence-after-creation-prove-a-room-quit-trial-may-skip-disposable-cleanup)
 - [Does a bot member-list check prove ROOM-DECLINE kept the decliner outside?](review-distinctions.md#does-a-bot-member-list-check-prove-room-decline-kept-the-decliner-outside)
 - [Does a bot member-list check prove ROOM-LIFE-01 created the intended members?](review-distinctions.md#does-a-bot-member-list-check-prove-room-life-01-created-the-intended-members)
+- [Does a bot topic read prove ROOM-META-01 persisted the topic?](review-distinctions.md#does-a-bot-topic-read-prove-room-meta-01-persisted-the-topic)
 - [Does `FRIEND-PHONE` PASS with a matching name prove `stranger()` can send the request?](review-distinctions.md#does-friend-phone-pass-with-a-matching-name-prove-stranger-can-send-the-request)
 - [Does a green mock FRIEND-03 pass with fixture `id` prove `FRIEND-03` can listen without search?](review-distinctions.md#does-a-green-mock-friend-03-pass-with-fixture-id-prove-friend-03-can-listen-without-search)
 - [Does a green mock FRIEND-02 pass prove a live peer was asked to accept?](review-distinctions.md#does-a-green-mock-friend-02-pass-prove-a-live-peer-was-asked-to-accept)
