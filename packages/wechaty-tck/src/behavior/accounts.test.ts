@@ -96,3 +96,43 @@ test('a tag committed after abort is removed before deletion', { timeout: 5000 }
   assert.deepEqual(r.errors, [])
   assert.deepEqual(calls, ['add','remove','delete'])
 })
+
+test('rejected unchanged profile write leaves other checks runnable', async () => {
+  const r = await execute({ ...mock, async createSession () {
+    const s = await mock.createSession()
+    s.bot.puppet.contactSelfName = async () => { throw new Error('denied') }
+    return s
+  } }, ids, accounts, /^AUTH-NAME$|^CONTACT-01$/)
+  assert.deepEqual(r.results.map(x => x.status), ['FAIL','PASS'])
+  assert.deepEqual(r.errors, [])
+})
+
+test('startup and known contact lookup require neither login prompts nor enumeration', async () => {
+  const r = await execute({ ...mock, async createSession (options) {
+    const s = await mock.createSession(options)
+    s.act = async () => { throw new Error('unexpected prompt') }
+    s.bot.puppet.contactList = async () => { throw new Error('no list') }
+    return s
+  } }, ids, accounts, /^AUTH-01$|^CONTACT-01$/)
+  assert.deepEqual(r.results.map(x => x.status), ['PASS','PASS'])
+  assert.deepEqual(r.errors, [])
+})
+
+test('contradictory rollback values prevent contact writes', async () => {
+  const r = await execute({ ...mock, expectedAlias: 'other', expectedPhone: 'missing' }, ids, accounts, /^CONTACT-(ALIAS|PHONE-WRITE)$/)
+  assert.deepEqual(r.results.map(x => x.status), ['FAIL','FAIL'])
+})
+
+test('failed tag listing does not prevent removal', async () => {
+  const r = await execute({ ...mock, async createSession () {
+    const s = await mock.createSession()
+    const list = s.bot.puppet.tagContactList.bind(s.bot.puppet)
+    let reads = 0
+    s.bot.puppet.tagContactList = async id => {
+      if (id && ++reads === 3) throw new Error('list unavailable')
+      return list(id)
+    }
+    return s
+  } }, ids, accounts, /^TAG-/)
+  assert.deepEqual(r.results.map(x => x.status), ['PASS','FAIL','PASS'])
+})

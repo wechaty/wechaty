@@ -162,7 +162,7 @@ export function createSimulatedTCKAdapter (options: SimulatedTCKAdapterOptions):
     findAccepter:  async (bot) => (await bot.Contact.find({ name: 'Anna' }))!,
     findDecliner:  async (bot) => (await bot.Contact.find({ name: 'Dave' }))!,
     findInitiator: async (bot) => (await bot.Contact.find({ name: 'Iris' }))!,
-    findResponder: async (bot) => (await bot.Contact.find({ name: 'Ryan' }))!,
+    findResponder: async (bot) => (await bot.Contact.find({ id: 'ryan' }))!,
     friendSearchTarget: { id: 'sara', handle: 'sara_wx', name: 'Sara', phone: '+15550199' },
     inviteToRoom,
     name: options.name,

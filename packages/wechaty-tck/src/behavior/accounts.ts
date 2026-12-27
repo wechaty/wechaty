@@ -14,8 +14,9 @@ export function single (id: string, check: (t: Trial) => Promise<boolean | undef
 }
 
 /** Avoid tests passing on the initial value. Re-read after both writes. */
-async function change<T> (t: Trial, read: () => Promise<T>, write: (v: T) => Promise<void>, next: (v: T) => T) {
+async function change<T> (t: Trial, read: () => Promise<T>, write: (v: T) => Promise<void>, next: (v: T) => T, valid?: (v: T) => boolean) {
   const original = await read()
+  if (valid && !valid(original)) return false
   const target = next(original)
   t.signal.throwIfAborted()
   let pending: Promise<void> | undefined
@@ -26,6 +27,10 @@ async function change<T> (t: Trial, read: () => Promise<T>, write: (v: T) => Pro
     if (pending) {
       try { await withWatchdog(pending.catch(() => undefined), Math.max(1, Math.floor(t.timeout / 2))) }
       catch { uncertain = true }
+    }
+    if (!uncertain) {
+      try { if (JSON.stringify(await read()) === JSON.stringify(original)) return }
+      catch { /* Restore when the current state cannot be established. */ }
     }
     await write(original)
     if (JSON.stringify(await read()) !== JSON.stringify(original) || uncertain) {
@@ -57,7 +62,13 @@ export const accounts: Scenario[] = [
       s.bot.addEventListener('scan', e => { if (!login && e.detail.qrcode) scanned = true }, { signal: t.signal })
       s.bot.addEventListener('login', () => { login = true }, { signal: t.signal })
       const cold = !s.bot.isLoggedIn
+      t.attempting?.('AUTH-01')
       const started = s.bot.start()
+      if (!['AUTH-LOGIN', 'AUTH-READY', 'AUTH-EVENT', 'AUTH-QR'].some(t.selected)) {
+        await started
+        t.record('AUTH-01', cold ? 'PASS' : 'FAIL')
+        return
+      }
       await s.act({
         prompt: 'Authenticate the test account.',
         mock: async w => { await started; w.mocker.scan('tck:scan'); await w.loginReady() },
@@ -103,7 +114,8 @@ export const accounts: Scenario[] = [
   single('CONTACT-ALIAS', async t => {
     const c = await peer(t)
     return change(t, async () => { await c.sync(); return await c.alias() ?? null },
-      async v => { await captureBotError(t.session.bot, () => v === null ? c.alias(null) : c.alias(v)) }, () => 'TCK-' + crypto.randomUUID().slice(0, 8))
+      async v => { await captureBotError(t.session.bot, () => v === null ? c.alias(null) : c.alias(v)) }, () => 'TCK-' + crypto.randomUUID().slice(0, 8),
+      v => t.cfg.expectedAlias === undefined || v === t.cfg.expectedAlias)
   }),
   single('CONTACT-PHONE', async t => {
     const c = await peer(t)
@@ -114,12 +126,14 @@ export const accounts: Scenario[] = [
   single('CONTACT-PHONE-WRITE', async t => {
     const c = await peer(t)
     return change(t, async () => { await c.sync(); return [...await c.phone()] },
-      v => captureBotError(t.session.bot, () => c.phone([...v])), old => [...old, old.includes('+15550105') ? '+15550106' : '+15550105'])
+      v => captureBotError(t.session.bot, () => c.phone([...v])), old => [...old, old.includes('+15550105') ? '+15550106' : '+15550105'],
+      v => t.cfg.expectedPhone === undefined || v.includes(t.cfg.expectedPhone))
   }),
   {
     ids: ['CONTACT-03', 'TAG-ADD', 'TAG-LIST', 'TAG-REMOVE'],
     async run (t) {
       const c = await peer(t)
+      t.attempting?.(t.selected('TAG-ADD') ? 'TAG-ADD' : 'CONTACT-03')
       const tag = await t.session.bot.Tag.get('tck-' + crypto.randomUUID().slice(0, 8))
       if (!tag) { t.record('CONTACT-03', 'FAIL'); return }
       const assigned = async () => (await c.tags()).some(item => item.id === tag.id)
@@ -145,8 +159,12 @@ export const accounts: Scenario[] = [
         const added = await assigned()
         t.record('CONTACT-03', added ? 'PASS' : 'FAIL')
         t.record('TAG-ADD', added ? 'PASS' : 'FAIL')
-        if (added && t.selected('TAG-LIST')) t.record('TAG-LIST', await assigned() ? 'PASS' : 'FAIL')
+        if (added && t.selected('TAG-LIST')) {
+          try { t.record('TAG-LIST', await assigned() ? 'PASS' : 'FAIL') }
+          catch { t.record('TAG-LIST', 'FAIL') }
+        }
         if (added && t.selected('TAG-REMOVE')) {
+          t.attempting?.('TAG-REMOVE')
           await tag.remove(c)
           t.record('TAG-REMOVE', await assigned() ? 'FAIL' : 'PASS')
         }
