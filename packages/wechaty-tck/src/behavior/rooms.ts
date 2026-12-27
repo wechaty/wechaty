@@ -63,18 +63,23 @@ function conversation (id: string, inbound: boolean, mention: boolean) {
       return
     }
     if (mention && !s.structuredMention) return
+    let messageId: string | undefined
     const wait = new Promise<boolean>((resolve, reject) => {
       s.bot.addEventListener('message', ({ detail: m }) => {
         if (m.type() !== types.Message.Text || m.room()?.id !== room.id || m.talker().id !== peer.id || !m.text().includes(text)) return
-        if (mention && !s.structuredMention!(m.id, s.bot.currentUser.id)) return resolve(false)
+        messageId ??= m.id
         if (mention) void m.mentionSelf().then(resolve, reject)
         else resolve(m.text() === text)
       }, { signal: t.signal })
     })
-    return s.act({
+    const received = await s.act({
       wait, prompt: 'Responder: send ' + text + (mention ? ' mentioning the bot' : '') + ' in the test room',
       mock: w => { w.responder.say(text, mention ? [w.botUser] : []).to(w.mocker.RoomMock.load(room.id)) },
     })
+    if (!mention || !received || !messageId) return received
+    const copy = messageId
+    await observe(t, id, () => s.structuredMention!(copy, s.bot.currentUser.id))
+    return undefined
   })
 }
 
@@ -182,6 +187,7 @@ export const rooms: Scenario[] = [
     if (!room) return
     const expected = t.session.peerTopic?.(room.id)
     if (expected === undefined) return
+    await room.sync()
     return await room.topic() === expected
   }),
   temporary(['ROOM-META-01','ROOM-TOPIC-EVENT'], async (t, room) => {

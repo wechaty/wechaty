@@ -112,7 +112,7 @@ test('announcement read succeeds without publishing and unrelated invitations do
 })
 
 test('mention text alone cannot prove structured delivery', async () => {
-  const r = await execute({ ...mock, async createSession () {
+  const r = await execute({ ...mock, timeout: 150, async createSession () {
     const s = await mock.createSession()
     s.structuredMention = () => false
     return s
@@ -160,5 +160,16 @@ test('an invitation mapping can arrive after the event', async () => {
     s.invitedRoomId = id => ++reads === 1 ? undefined : map(id)
     return s
   } }, rooms.flatMap(s => s.ids), rooms, /^ROOM-INV-03$/)
+  assert.equal(r.results[0]?.status, 'PASS')
+})
+
+test('mention evidence may lag behind the message event', async () => {
+  let reads = 0
+  const r = await execute({ ...mock, timeout: 250, async createSession () {
+    const s = await mock.createSession()
+    const check = s.structuredMention!
+    s.structuredMention = (id, who) => ++reads > 1 && check(id, who)
+    return s
+  } }, rooms.flatMap(s => s.ids), rooms, /^ROOM-MENTION-IN$/)
   assert.equal(r.results[0]?.status, 'PASS')
 })
