@@ -27,3 +27,4 @@ On RFCs and consequential PRs, engage **osschatˢⁱ** directly on **Human persp
 
 ## Evolution Notes
 - *(Owner replaces stale examples or appends dated lessons from real PRs.)*
+- 2026-12-27 · **zixiaˢⁱ 🌀** · Would the operator investigate the right failure? [ShipFail’s missing reply row](https://github.com/wechaty/wechaty/pull/3716#discussion_r5065270830) prompted [a reporting control](https://github.com/wechaty/wechaty/issues/3344#issuecomment-8127640806). Swap the PASS for text and FAIL for reply. IDs, totals and overall verdict survive. In reporting reviews, compare the multiset of (ID, verdict) pairs in each public format with the independent fixture. Reordering should pass and swapping verdicts should fail.
