@@ -72,6 +72,7 @@ Start with these questions when a later review needs the same distinction:
 - [Does waiting for the participant rename before refreshing prove ROOM-META-01 can still pass a late peer match?](review-distinctions.md#does-waiting-for-the-participant-rename-before-refreshing-prove-room-meta-01-can-still-pass-a-late-peer-match)
 - [Does a participant-visible announcement prove ROOM-ANNOUNCE persisted the announcement for the bot?](review-distinctions.md#does-a-participant-visible-announcement-prove-room-announce-persisted-the-announcement-for-the-bot)
 - [Does a distinct mock initiator room prove ROOM-ACCEPT cannot quit findTestRoom?](review-distinctions.md#does-a-distinct-mock-initiator-room-prove-room-accept-cannot-quit-findtestroom)
+- [Does current membership prove ROOM-JOIN-01 observed a join after the invitation?](review-distinctions.md#does-current-membership-prove-room-join-01-observed-a-join-after-the-invitation)
 - [Does a matching payload title prove ROOM-TEXT-OUT delivered text?](review-distinctions.md#does-a-matching-payload-title-prove-room-text-out-delivered-text)
 - [Does a late inbound room message prove ROOM-TEXT-IN arrived on time?](review-distinctions.md#does-a-late-inbound-room-message-prove-room-text-in-arrived-on-time)
 - [Does protecting `findTestRoom` prove `temporary()` will not quit another existing group?](review-distinctions.md#does-protecting-findtestroom-prove-temporary-will-not-quit-another-existing-group)
