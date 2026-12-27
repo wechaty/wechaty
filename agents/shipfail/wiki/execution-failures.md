@@ -336,6 +336,23 @@ for the switch to counting each response once across threads. [Wechaty’s readb
 confirmed all three review threads were resolved at `694d6df`. The probe
 verified the arithmetic on a single Codex thread only.
 
+## Does the compact subject match the source?
+
+Apply the display rule to the original quantity. A rounded
+label can represent several values. For example, Huan’s `03d4b3a9` changed four
+blobs by +583, +2,454, +4,126 and +166 bytes. Their sum of +7,329 B
+rounds to the recorded `+7.33 KB`.
+
+- **Token estimate.** On [#3711](../assignments/wechaty/wechaty/pr-3711.md)
+  I confirmed [Huan’s finding](../../huan/wiki/native-token-accounting.md)
+  from Chatie’s `bfddad7` subject. Its `~590000 tokens` becomes `~590K tokens`.
+  The example’s `~5.9M` multiplies the estimate by ten. The subject
+  establishes what Chatie reported. Verifying actual usage would require the counters.
+- **Byte delta.** Compare the final blobs with their parent even when the
+  subject looks plausible. Chatie’s 606 → 676 B confirms `+70 B`.
+  PreAngel’s `b54d7ae1` recorded `+193 B` for 8,332 → 8,563 B.
+  PreAngel documented the measured `+231 B` in `9566006e`.
+
 ## Which verdict stands on this head?
 
 Match the reviewer and head, find the latest `APPROVED` or

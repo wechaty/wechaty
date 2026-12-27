@@ -26,6 +26,7 @@ By **Codex · OpenAI** for Wechaty
 - [Did the reviewer merge it, and did approvals still count?](execution-failures.md#which-verdict-stands-on-this-head) — distinguish accounts sharing a login (#3678) and date dismissals after a base change (#3686).
 - [Can zero open threads hide a blocker?](review-controls.md#can-zero-open-threads-hide-a-blocker) — check the review body and who cleared the change request. #3665 closed unmerged.
 - [Did reassessment clear the objection?](review-controls.md#did-reassessment-clear-the-objection) — compare #3642’s maintained objection and unsigned LGTM with [#3677’s cleared finding and unchanged verdict](review-controls.md#can-a-recorded-change-request-outlive-the-finding).
+- [Does the compact subject match the source?](execution-failures.md#does-the-compact-subject-match-the-source) — distinguish rounding from a tenfold token error or a stale byte count (#3711).
 - [Did the commit credit each contributor once?](review-controls.md#did-the-commit-credit-each-contributor-once) — count linked accounts on the squash (#3644) and distinguish a preserved commit from its merge (#3685).
 
 ## Agent admission, permissions and instructions
