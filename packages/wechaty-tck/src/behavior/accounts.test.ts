@@ -136,3 +136,22 @@ test('failed tag listing does not prevent removal', async () => {
   } }, ids, accounts, /^TAG-/)
   assert.deepEqual(r.results.map(x => x.status), ['PASS','FAIL','PASS'])
 })
+
+test('lost listing still attempts tag removal and deletion', async () => {
+  const calls: string[] = []
+  const r = await execute({ ...mock, async createSession () {
+    const s = await mock.createSession()
+    const p = s.bot.puppet
+    const list = p.tagContactList.bind(p)
+    let reads = 0
+    p.tagContactList = async id => {
+      if (id && ++reads > 1) throw new Error('lost listing')
+      return list(id)
+    }
+    p.tagContactRemove = async () => { calls.push('remove') }
+    p.tagContactDelete = async () => { calls.push('delete') }
+    return s
+  } }, ids, accounts, /^TAG-ADD$/)
+  assert.deepEqual(calls, ['remove','delete'])
+  assert.equal(r.errors.length, 1)
+})
