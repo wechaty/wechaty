@@ -97,10 +97,11 @@ export const friends: Scenario[] = [
       const hello = 'tck:hello:' + crypto.randomUUID()
       let refreshError: unknown
       let refreshing = 0
-      let promptFailed = false
+      let failure: { error: unknown } | undefined
       let incoming: Friendship | undefined
       const end = Date.now() + t.timeout
-      const request = new Promise<Friendship>(resolve => {
+      const request = new Promise<Friendship>((resolve, reject) => {
+        t.signal.addEventListener('abort', () => reject(t.signal.reason), { once: true })
         // Commit the first match before a synchronous prompt failure can unwind.
         const receive = (f: Friendship) => {
           if (incoming || t.signal.aborted || Date.now() >= end) return
@@ -109,13 +110,16 @@ export const friends: Scenario[] = [
           resolve(f)
         }
         t.session.bot.addEventListener('friendship', ({ detail: f }) => {
-          if (promptFailed || f.type() !== types.Friendship.Receive || f.hello() !== hello) return
+          if (incoming || failure || f.type() !== types.Friendship.Receive || f.hello() !== hello) return
           const c = f.contact()
           if (target.id) {
             if (matches(c, target)) receive(f)
           } else {
             refreshing++
-            void c.sync().then(() => { if (matches(c, target)) receive(f) }).catch(error => { refreshError = error }).finally(() => { refreshing-- })
+            void c.sync().then(() => { if (matches(c, target)) receive(f) }).catch(error => { refreshError = error }).finally(() => {
+              refreshing--
+              if (failure && !refreshing && !incoming) reject(refreshError ?? failure.error)
+            })
           }
         }, { signal: t.signal })
       })
@@ -123,7 +127,6 @@ export const friends: Scenario[] = [
       const wait = withWatchdog(request, t.timeout)
         .catch(error => { throw refreshError ?? error })
       void wait.catch(() => undefined) // A prompt may reject before it subscribes.
-      let failure: { error: unknown } | undefined
       try {
         await withWatchdog(t.session.act({
           wait, prompt: 'Send a friend request with greeting ' + hello,
@@ -131,11 +134,10 @@ export const friends: Scenario[] = [
         }), t.timeout)
         await wait
       } catch (error) {
-        promptFailed = true
+        failure = { error }
         // Finish only candidates received before the prompt failed, within the original deadline.
         if (!incoming && refreshing) await wait.catch(() => undefined)
         if (!incoming) throw error
-        failure = { error }
       }
       // Only the correlated event authorizes acceptance, even if the prompt fails.
       if (incoming && t.selected('FRIEND-ACCEPT') && (target.id || target.handle)) {
