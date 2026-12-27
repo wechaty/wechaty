@@ -942,3 +942,29 @@ test('a missing creation witness blocks scoring and still cleans up any created 
     assert.equal(r.results[0]?.status, 'NOT_RUN')
   }
 })
+
+test('room enumeration requires every fixture participant, including Anna', async () => {
+  for (const fault of ['none', 'omitted', 'unknown']) {
+    const r = await execute({ ...mock, async createSession () {
+      const s = await mock.createSession()
+      const p = s.bot.puppet
+      const list = p.roomMemberList.bind(p)
+      if (fault === 'omitted') p.roomMemberList = async id => (await list(id)).filter(who => who !== s.world!.accepter.id)
+      if (fault === 'unknown') s.initialRoomMembers = () => undefined
+      return s
+    } }, rooms.flatMap(c => c.ids), rooms, /^ROOM-LIST$/)
+    assert.equal(r.results[0]?.status, fault === 'none' ? 'PASS' : fault === 'omitted' ? 'FAIL' : 'NOT_RUN')
+  }
+})
+
+test('an empty room notice is observable and differs from an unavailable witness', async () => {
+  for (const value of ['', 'stale', undefined]) {
+    const r = await execute({ ...mock, async createSession () {
+      const s = await mock.createSession()
+      s.peerAnnouncement = () => value === undefined ? undefined : ''
+      Object.assign(s.bot.puppet, { roomAnnounce: async () => value })
+      return s
+    } }, rooms.flatMap(c => c.ids), rooms, /^ROOM-NOTICE$/)
+    assert.equal(r.results[0]?.status, value === undefined ? 'NOT_RUN' : value === '' ? 'PASS' : 'FAIL')
+  }
+})

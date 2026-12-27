@@ -111,7 +111,11 @@ export const rooms: Scenario[] = [
     t.signal.throwIfAborted()
     const members = await room.memberAll()
     t.signal.throwIfAborted()
-    return [peer, t.session.bot.currentUser].every(c => members.some(m => m.id === c.id))
+    const actual = new Set(members.map(m => m.id))
+    if (!actual.has(peer.id) || !actual.has(t.session.bot.currentUser.id)) return false
+    const expected = t.session.initialRoomMembers?.(room.id)
+    if (expected === undefined) return
+    return actual.size === members.length && actual.size === expected.length && expected.every(id => actual.has(id))
   }),
   conversation('ROOM-TEXT-OUT', false, false), conversation('ROOM-TEXT-IN', true, false),
   conversation('ROOM-MSG-01', false, true), conversation('ROOM-MENTION-IN', true, true),
@@ -270,7 +274,7 @@ export const rooms: Scenario[] = [
     if (!room) return
     t.signal.throwIfAborted()
     const expected = t.session.peerAnnouncement?.(room.id)
-    if (!expected) return
+    if (expected === undefined) return
     return await room.announce() === expected
   }),
   temporary(['ROOM-ANNOUNCE'], async (t, room) => {
