@@ -92,3 +92,13 @@ test('failed request blocks dependent absence checks and a stalled invite still 
   assert.equal(quits, 1)
   assert.deepEqual(r.results.map(v => v.status), ['FAIL','FAIL','NOT_RUN','NOT_RUN'])
 })
+
+test('filtered delivery failure blocks dependent negatives without losing the error', async () => {
+  const result = await execute({ ...mock, skip: ['FRIEND-DELIVERY-04'], async createSession () {
+    const s = await mock.createSession()
+    s.bot.puppet.friendshipAdd = async () => { throw new Error('refused') }
+    return s
+  } }, ids, pilots, /^FRIEND/)
+  assert.equal(result.errors.length, 1)
+  assert.deepEqual(result.results.map(r => r.status), ['SKIPPED','NOT_RUN','NOT_RUN'])
+})
