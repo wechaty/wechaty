@@ -82,12 +82,16 @@ is skipped. The offline Neo comparison in the source checkout uses scripted I/O
 and a separate built checkout, with no live account or credentials.
 
 For room invitations, provide `initialRoomMembers` from a trusted fixture
-that knows the initial membership independently of delayed bot and peer reads.
+that reports current membership immediately before the invitation. A snapshot
+from room creation can be stale. Use a source independent of bot and peer reads.
 An unknown or unexpected roster blocks invitation writes. A received invitation
 can still be observed without accepting it.
 For temporary tags, provide `accountHasTag` from an independent observer
 that sees detached tags. It must confirm presence immediately before deletion
 and absence afterwards. Unverified cleanup stops subsequent sessions.
+Without this observer, configure
+`skip: ['CONTACT-03', 'TAG-ADD', 'TAG-LIST', 'TAG-REMOVE']` to avoid tag
+mutations. Skipping these Level 4 cases caps the grade at 4.
 
 When migrating an adapter without post support, configure
 `skip: ['POST-01', 'POST-READ', 'POST-LIKE', 'POST-UNLIKE']`. Missing
