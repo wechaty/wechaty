@@ -45,24 +45,36 @@ export async function execute (cfg: WechatyTCKAdapter, inventory: readonly strin
     if ([registered, inventory].some(ids => ids.filter(value => value === id).length > 1)) errors.push('Duplicate test ID: ' + id)
   }
   if (errors.length) return { errors, results }
+  let stopped = false
   for (const scenario of scenarios) {
     const ids = scenario.ids.filter(id => !pattern || new RegExp(pattern).test(id))
     const active = ids.filter(id => !skip.has(id))
     const outcomes = new Map<string, Result>()
     for (const id of ids) if (skip.has(id)) outcomes.set(id, { id, status: 'SKIPPED', reason: 'configured skip' })
     const ac = new AbortController()
-    if (active.length) {
-      const opening = Promise.resolve().then(() => cfg.createSession({ autoLogin: scenario.autoLogin ?? true }))
+    let blocked = stopped ? 'prior session did not settle' : 'missing prerequisite or peer observer'
+    if (active.length && !stopped) {
+      let invalid = false
+      let opened = false
+      let settled = false
+      const opening = Promise.resolve().then(() => cfg.createSession({ autoLogin: scenario.autoLogin ?? true })).finally(() => { settled = true })
       try {
         const session = await withWatchdog(opening, Math.max(10_000, timeout), 'session')
         try {
+          opened = true
           watchUnexpectedErrors(session.bot)
           const trial: Trial = {
             cfg, session, window, signal: ac.signal, timeout,
+            async cleanup (operation) {
+              try { await withWatchdog(operation(), timeout, 'cleanup') }
+              catch { errors.push('Session cleanup failed for ' + active.join(', ')) }
+            },
             selected: id => !ac.signal.aborted && active.includes(id),
             record (id, status) {
               if (ac.signal.aborted) return
-              if (!scenario.ids.includes(id) || status === 'SKIPPED' || (active.includes(id) && outcomes.has(id))) {
+              if (!scenario.ids.includes(id) || !['PASS','FAIL','NOT_RUN'].includes(status) || (active.includes(id) && outcomes.has(id))) {
+                invalid = true
+                errors.push('Invalid observation for ' + id)
                 throw new GError('Invalid observation for ' + id, { code: Code.Internal })
               }
               if (active.includes(id)) outcomes.set(id, { id, status })
@@ -78,18 +90,28 @@ export async function execute (cfg: WechatyTCKAdapter, inventory: readonly strin
           }
         }
       } catch (error) {
-        const phase = ac.signal.aborted ? "action" : "session"
+        const phase = opened ? "action" : "session"
         const reason = phase + " failed (code " + GError.from(error).code + ")"
         if (!ac.signal.aborted) {
           ac.abort()
-          void opening.then(session => session[Symbol.asyncDispose]()).catch(() => undefined)
+          if (!settled) {
+            stopped = true
+            try {
+              await withWatchdog(opening.then(session => session[Symbol.asyncDispose]()), timeout, 'late disposal')
+            } catch {
+              errors.push('Session cleanup failed for delayed session')
+            }
+          }
         }
-        const id = active.find(key => !outcomes.has(key))
-        if (id) outcomes.set(id, { id, status: 'FAIL', reason })
-        else errors.push(reason + ': ' + active.join(', '))
+        blocked = invalid ? 'invalid scenario result' : reason
+        if (!invalid) {
+          const pending = active.filter(key => !outcomes.has(key))
+          if (!pending.length) errors.push(reason + ': ' + active.join(', '))
+          for (const id of pending) outcomes.set(id, { id, status: 'FAIL', reason })
+        }
       }
     }
-    for (const id of ids) results.push(outcomes.get(id) ?? { id, status: 'NOT_RUN', reason: 'missing prerequisite or peer observer' })
+    for (const id of ids) results.push(outcomes.get(id) ?? { id, status: 'NOT_RUN', reason: blocked })
   }
   return { errors, results }
 }
