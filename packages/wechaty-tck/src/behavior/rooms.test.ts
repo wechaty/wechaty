@@ -173,3 +173,13 @@ test('mention evidence may lag behind the message event', async () => {
   } }, rooms.flatMap(s => s.ids), rooms, /^ROOM-MENTION-IN$/)
   assert.equal(r.results[0]?.status, 'PASS')
 })
+
+test('creation cannot pass when an invitee is absent in the peer view', async () => {
+  const r = await execute({ ...mock, timeout: 200, async createSession () {
+    const s = await mock.createSession()
+    const member = s.peerInRoom!
+    s.peerInRoom = (room, who) => who !== 'anna' && member(room, who)
+    return s
+  } }, rooms.flatMap(s => s.ids), rooms, /^ROOM-LIFE-01$/)
+  assert.equal(r.results[0]?.status, 'FAIL')
+})
