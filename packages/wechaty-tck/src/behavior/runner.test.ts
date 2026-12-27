@@ -78,3 +78,17 @@ test('validated negative duration survives adapter changes and skipped observers
   assert.equal(reads, 0)
   assert.deepEqual(result.results.map(r => r.status), ['PASS','FAIL'])
 })
+
+test('failed request blocks dependent absence checks and a stalled invite still cleans up', async () => {
+  let quits = 0
+  const cfg = { ...mock, timeout: 50, negativeObservationMs: 20, async createSession () {
+    const s = await mock.createSession()
+    s.bot.puppet.friendshipAdd = async () => { throw new Error('failed') }
+    const quit = s.bot.puppet.roomQuit.bind(s.bot.puppet)
+    s.bot.puppet.roomQuit = async id => { quits++; await quit(id) }
+    return s
+  }, inviteToRoom: () => new Promise<void>(() => {}) }
+  const r = await execute(cfg, ids, pilots, /^FRIEND|^ROOM-INV/)
+  assert.equal(quits, 1)
+  assert.deepEqual(r.results.map(v => v.status), ['FAIL','FAIL','NOT_RUN','NOT_RUN'])
+})

@@ -60,15 +60,18 @@ export async function execute (cfg: WechatyTCKAdapter, inventory: readonly strin
       const opening = Promise.resolve().then(() => cfg.createSession({ autoLogin: scenario.autoLogin ?? true })).finally(() => { settled = true })
       try {
         const session = await withWatchdog(opening, Math.max(10_000, timeout), 'session')
+        const deferred: Array<() => Promise<void>> = []
+        const cleanup = async (operation: () => Promise<void>) => {
+          try { await withWatchdog(operation(), timeout, 'cleanup') }
+          catch { errors.push('Session cleanup failed for ' + active.join(', ')) }
+        }
         try {
           opened = true
           watchUnexpectedErrors(session.bot)
           const trial: Trial = {
             cfg, session, window, signal: ac.signal, timeout,
-            async cleanup (operation) {
-              try { await withWatchdog(operation(), timeout, 'cleanup') }
-              catch { errors.push('Session cleanup failed for ' + active.join(', ')) }
-            },
+            cleanup,
+            defer: operation => { deferred.push(operation) },
             selected: id => !ac.signal.aborted && active.includes(id),
             record (id, status) {
               if (ac.signal.aborted) return
@@ -83,9 +86,11 @@ export async function execute (cfg: WechatyTCKAdapter, inventory: readonly strin
           await withWatchdog(scenario.run(trial), timeout * (2 + active.length) + window, 'scenario')
         } finally {
           ac.abort()
+          for (const operation of deferred.reverse()) await cleanup(operation)
           try {
             await withWatchdog(Promise.resolve(session[Symbol.asyncDispose]()), Math.max(10_000, timeout), 'dispose')
           } catch {
+            stopped = true
             errors.push('Session cleanup failed for ' + active.join(', '))
           }
         }
