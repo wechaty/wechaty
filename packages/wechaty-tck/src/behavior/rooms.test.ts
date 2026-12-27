@@ -127,7 +127,7 @@ test('mention text alone cannot prove structured delivery', async () => {
 test('a rejected acceptance without membership does not block later checks', async () => {
   const r = await execute({ ...mock, timeout: 150, async createSession () {
     const s = await mock.createSession()
-    s.bot.puppet.roomInvitationAccept = async () => { throw new Error('refused') }
+    s.bot.puppet.roomInvitationAccept = async () => { throw new GError('refused', { code: Code.PermissionDenied }) }
     return s
   } }, rooms.flatMap(s => s.ids), rooms, /^ROOM-(ACCEPT|NOTICE)$/)
   assert.deepEqual(r.results.map(x => x.status), ['FAIL','PASS'])
@@ -520,4 +520,27 @@ test('a lost room creation response stops later writes while a refusal does not'
     assert.equal(r.errors.length, lost ? 1 : 0)
     assert.deepEqual(r.results.map(row => row.status), ['FAIL', lost ? 'NOT_RUN' : 'PASS'])
   }
+})
+
+test('a lost invitation response with hidden membership stops later room writes', async () => {
+  let joined = false
+  let sessions = 0
+  const r = await execute({ ...mock, timeout: 300, async createSession () {
+    sessions++
+    const s = await mock.createSession()
+    const p = s.bot.puppet
+    const accept = p.roomInvitationAccept.bind(p)
+    const inside = s.peerInRoom!
+    s.peerInRoom = (id, who) => who !== s.bot.currentUser.id && inside(id, who)
+    p.roomInvitationAccept = async id => {
+      await accept(id)
+      joined = inside(s.world!.initiatorRoom.id, s.bot.currentUser.id)
+      throw new GError('lost acknowledgement', { code: Code.DeadlineExceeded })
+    }
+    return s
+  } }, rooms.flatMap(c => c.ids), rooms, /^ROOM-(ACCEPT|ANNOUNCE)$/)
+  assert.equal(joined, true)
+  assert.equal(sessions, 1)
+  assert.deepEqual(r.results.map(row => row.status), ['FAIL','NOT_RUN'])
+  assert.equal(r.errors.length, 1)
 })
