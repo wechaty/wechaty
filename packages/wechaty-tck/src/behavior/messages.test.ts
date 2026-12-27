@@ -32,3 +32,14 @@ test('all messaging observations run on the mock and decoded quadrants allow col
   session.sampleImage = async () => new Uint8Array(12)
   assert.equal(await recognizable(t, Uint8Array.of(1)), false)
 })
+
+test('a stalled preview cannot hide a working original', async () => {
+  const r = await execute({ ...mock, timeout: 150, async createSession () {
+    const s = await mock.createSession()
+    const image = s.bot.puppet.messageImage.bind(s.bot.puppet)
+    let calls = 0
+    s.bot.puppet.messageImage = async (...args) => ++calls === 1 ? new Promise(() => {}) : image(...args)
+    return s
+  } }, messages.flatMap(s => s.ids), messages, /^MSG-IMAGE/)
+  assert.deepEqual(r.results.map(c => c.status), ['PASS','FAIL','PASS'])
+})

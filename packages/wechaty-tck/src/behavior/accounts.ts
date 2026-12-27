@@ -1,7 +1,7 @@
 /** Account state is verified through refreshed SDK reads. Write tests restore
  * the exact original value even when verification fails. */
 import { GError, Code } from 'gerror'
-import { captureBotError } from '../helpers.ts'
+import { captureBotError, withWatchdog } from '../helpers.ts'
 import type { Scenario } from './runner.ts'
 import { observe, type Trial } from './pilot.ts'
 
@@ -18,16 +18,25 @@ async function change<T> (t: Trial, read: () => Promise<T>, write: (v: T) => Pro
   const original = await read()
   const target = next(original)
   t.signal.throwIfAborted()
+  let pending: Promise<void> | undefined
   const restore = async () => {
+    // Allow a delayed commit to settle before rolling it back. A provider
+    // without cancellation cannot guarantee recovery beyond this budget.
+    let uncertain = false
+    if (pending) {
+      try { await withWatchdog(pending.catch(() => undefined), Math.max(1, Math.floor(t.timeout / 2))) }
+      catch { uncertain = true }
+    }
     await write(original)
-    if (JSON.stringify(await read()) !== JSON.stringify(original)) {
+    if (JSON.stringify(await read()) !== JSON.stringify(original) || uncertain) {
       throw new GError('Account restoration failed', { code: Code.Internal })
     }
   }
   // Register before mutation. A write may take effect and then never resolve.
   t.defer?.(restore)
   try {
-    await write(target)
+    pending = write(target)
+    await pending
     t.signal.throwIfAborted()
     return JSON.stringify(await read()) === JSON.stringify(target)
   } finally {
@@ -89,7 +98,7 @@ export const accounts: Scenario[] = [
     const c = await peer(t)
     await c.sync()
     const value = await c.alias()
-    return t.cfg.expectedAlias === undefined ? value === undefined || typeof value === 'string' : value === t.cfg.expectedAlias
+    return t.cfg.expectedAlias === undefined ? value === null || value === undefined || typeof value === 'string' : value === t.cfg.expectedAlias
   }),
   single('CONTACT-ALIAS', async t => {
     const c = await peer(t)
