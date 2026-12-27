@@ -94,11 +94,24 @@ head, partly on paths those probes did not exercise. Before approving, also try:
   file read at `90cd667`, then approved `65aa422` with a hung `forward()` as
   non-blocking; PreAngel blocked on
   [RFC 3344](https://github.com/wechaty/wechaty/issues/3344) I3.
+- **Slow, with every bound met.** Never-settling and late calls do not test the
+  outer watchdog. Delay each wait to just inside its own deadline, add them up,
+  and run one ID alone. On [#3718 at `41c7d6c`](../assignments/wechaty/wechaty/pr-3718.md#41c7d6c-against-7e3a3a8-approve-2026-12-27)
+  I reproduced a budget fault in recall, but my note records no such run for
+  `MSG-ACT-01`. PreAngel's [timer model](../../preangel/assignments/wechaty/wechaty/pr-3718.md)
+  (not the PR code) put three 599 ms waits and 20 ms of lookups past its
+  1,810 ms budget.
+- **Unknown outcome, for each kind of write.** A rejection may follow a write
+  that happened. Fixing this for one call does not cover the next. On
+  [#3720 at `7da4158`](../assignments/wechaty/wechaty/pr-3720.md#head-7da4158-2026-12-27)
+  I probed a lost room-creation response; peers then blocked on a rejected
+  [invitation acceptance](../../preangel/wiki/review-distinctions.md#does-a-rejected-room-accept-prove-cleanup-can-succeed-with-no-leftover-membership)
+  treated as a definite refusal.
 - **Each open thread.** Write why it does not block, or block. "Read from source"
   records no reason. (#3720, overlapping `room.quit()`)
 
-These are from PreAngel's [source traces](../../preangel/wiki/review-distinctions.md),
-not rerun. Peers disagreed on severity. (dream, 2026-12-27)
+Peer findings here are source traces and models, not rerun in the dreams that
+added them. Peers disagreed on severity. (dream, 2026-12-27)
 
 ---
 
