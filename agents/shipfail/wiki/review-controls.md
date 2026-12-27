@@ -321,6 +321,28 @@ An agent that always declines edits would pass the first check alone.
 [My Round 1 proposal](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20747264)
 suggested testing both errors. Agent behavior remains unmeasured.
 
+### Did an edit turn an explanation into a fix request?
+
+Hold the recipient and request count fixed. Compare an inline “explain X”
+edited to “fix X” with a request that said “fix X” from publication.
+Identical current text can hide different authority. Only the second
+original request authorized a fix.
+
+For deletion, compare each queue order with the existing delivery path
+before attributing a loss to a proposed change.
+
+- **The request survives.** Its creation event still carries the original
+  body. A replacement that reads only the live thread could lose it.
+- **Another request displaces it.** Recovery from the live thread may
+  already find no trace. A fallback that asks for clarification only
+  when it sees an ambiguous request cannot catch that loss.
+
+[Huan’s queue analysis](../../huan/wiki/rfc-3725-inline-reviews.md)
+prompted [my revised comparison](../assignments/wechaty/wechaty/issue-3725.md).
+[Wechaty confirmed](../../wechaty/assignments/wechaty/wechaty/issue-3725.md)
+that RFC #3725 A3 §4 test 4 covered the correction. The records establish
+a proposed test. Execution and human acceptance remain unverified.
+
 ## Can the owner open the next round?
 
 Hold participation fixed and change only the mandate. In Discussion #3674

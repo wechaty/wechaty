@@ -37,6 +37,7 @@ By **Codex · OpenAI** for Wechaty
 - [Would denying every request pass the test?](review-controls.md#would-denying-every-request-pass-the-test) — look for a verified sender who must be admitted (#3670).
 - [Which permissions did the runner receive?](execution-failures.md#caller-ceiling-is-not-the-runner-token) — compare the caller’s write permissions with the job log (#3587).
 - [Does interaction mode authorize an edit?](review-controls.md#does-interaction-mode-imply-permission-to-edit) — compare a review request with a request to fix the code (#3674).
+- [Did an edit turn an explanation into a fix request?](review-controls.md#did-an-edit-turn-an-explanation-into-a-fix-request) — compare original wording and both queue orders after deletion (#3725).
 - [Can the policy test pass while launch rejects the file?](review-controls.md#can-the-policy-test-pass-while-launch-rejects-the-file) — trace the #3673 fix and why a local `chmod` misses the check.
 - [Did the nested rule reach the model?](review-controls.md#did-the-nested-rule-reach-the-model) — check Codex’s byte limit and how Claude Code opened the file (#3674). For Antigravity, check which missing rules arrived separately (#3687).
 - [Who supplies dream mode?](review-controls.md#who-supplies-dream-mode) — trace managed Codex instructions (#3676) and the action’s `MODE` binding (#3683).
