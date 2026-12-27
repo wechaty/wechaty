@@ -116,23 +116,24 @@ export const accounts: Scenario[] = [
       const assigned = async () => (await c.tags()).some(item => item.id === tag.id)
       if (await assigned()) return
       t.signal.throwIfAborted()
-      let added = false
+      const restore = async () => {
+        if (await assigned()) await tag.remove(c)
+        if (await assigned()) throw new GError('Tag restoration failed', { code: Code.Internal })
+        await t.session.bot.Tag.delete(tag)
+      }
+      t.defer?.(restore)
       try {
         await tag.add(c)
-        added = await assigned()
+        const added = await assigned()
         t.record('CONTACT-03', added ? 'PASS' : 'FAIL')
         t.record('TAG-ADD', added ? 'PASS' : 'FAIL')
         if (added && t.selected('TAG-LIST')) t.record('TAG-LIST', await assigned() ? 'PASS' : 'FAIL')
-      } finally {
-        const clean = async () => {
+        if (added && t.selected('TAG-REMOVE')) {
           await tag.remove(c)
-          const removed = !await assigned()
-          if (added && t.selected('TAG-REMOVE')) t.record('TAG-REMOVE', removed ? 'PASS' : 'FAIL')
-          if (!removed) throw new GError('Tag restoration failed', { code: Code.Internal })
-          await t.session.bot.Tag.delete(tag)
+          t.record('TAG-REMOVE', await assigned() ? 'FAIL' : 'PASS')
         }
-        if (t.cleanup) await t.cleanup(clean)
-        else await clean()
+      } finally {
+        if (!t.defer) await restore()
       }
     },
   },

@@ -2,7 +2,6 @@
  * RFC 3344 pilot. Observe one interaction from several perspectives without
  * requiring a sent Message or conflating a member list with a join event.
  */
-import { Code, GError } from 'gerror'
 import { withWatchdog } from '../helpers.ts'
 import { types } from 'wechaty'
 import type { WechatyTCKAdapter, WechatyTCKSession } from '../types.ts'
@@ -73,8 +72,10 @@ export async function invite (t: Trial) {
   const topic = 'TCK ' + crypto.randomUUID()
   const members = [await cfg.findResponder(s.bot), await cfg.findInitiator(s.bot)]
   signal.throwIfAborted()
-  const room = await s.bot.Room.create(members, topic)
-  t.defer?.(() => room.quit())
+  const creating = s.bot.Room.create(members, topic)
+  // Attach cleanup to the pending creation itself before awaiting it.
+  t.defer?.(() => creating.then(room => room.quit(), () => undefined))
+  const room = await creating
   try {
     let joined = false
     s.bot.addEventListener('room-join', ({ detail }) => {
@@ -109,9 +110,13 @@ export async function decline (t: Trial) {
   }, { signal })
   signal.throwIfAborted()
   try { await s.bot.Friendship.add(dave, { hello }) }
-  catch {
+  catch (error) {
     if (t.selected('FRIEND-DELIVERY-04')) t.record('FRIEND-DELIVERY-04', 'FAIL')
-    else throw new GError('Friend request prerequisite failed', { code: Code.FailedPrecondition })
+    else {
+      t.record('FRIEND-04', 'NOT_RUN')
+      t.record('FRIEND-STATE-04', 'NOT_RUN')
+      throw error
+    }
     return
   }
   if (!await observe(t, 'FRIEND-DELIVERY-04', received)) return
