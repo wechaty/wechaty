@@ -108,6 +108,7 @@ export const rooms: Scenario[] = [
     const local = await room.topic() === topic && new Set(expected).size === expected.length
       && actual.size === expected.length && expected.every(id => actual.has(id))
     if (!local) { t.record('ROOM-LIFE-01', 'FAIL'); return }
+    t.signal.throwIfAborted()
     const roster = t.session.initialRoomMembers?.(room.id)
     if (roster === undefined) return
     if (roster.length !== expected.length || !expected.every(id => roster.includes(id))) {

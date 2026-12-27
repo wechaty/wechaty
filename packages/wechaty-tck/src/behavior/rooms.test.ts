@@ -1065,3 +1065,37 @@ test('a filtered departure retains the setup, membership and write budgets', asy
   assert.deepEqual(r.results.map(row => row.status), ['PASS'])
   assert.deepEqual(r.errors, [])
 })
+
+test('filtering invitation receipt preserves time for four successful stages', async () => {
+  for (const filter of [/^ROOM-ACCEPT$/, /^ROOM-(INV-03|ACCEPT)$/]) {
+    let quits = 0
+    const delay = () => new Promise(resolve => setTimeout(resolve, 400))
+    const r = await execute({ ...mock, timeout: 500, negativeObservationMs: 1, async createSession () {
+      const s = await mock.createSession()
+      const p = s.bot.puppet
+      const act = s.act.bind(s)
+      const accept = p.roomInvitationAccept.bind(p)
+      const quit = p.roomQuit.bind(p)
+      const inside = s.peerInRoom!
+      const self = s.bot.currentUser.id
+      let irisVisible = 0
+      let selfVisible = 0
+      s.act = async options => {
+        await delay()
+        irisVisible = Date.now() + 400
+        return act(options)
+      }
+      p.roomInvitationAccept = async id => {
+        await delay()
+        await accept(id)
+        selfVisible = Date.now() + 400
+      }
+      s.peerInRoom = (room, who) => Date.now() >= (who === self ? selfVisible : irisVisible) && inside(room, who)
+      p.roomQuit = async id => { quits++; await quit(id) }
+      return s
+    } }, rooms.flatMap(c => c.ids), rooms, filter)
+    assert.deepEqual(r.results.map(row => row.status), filter.test('ROOM-INV-03') ? ['PASS','PASS'] : ['PASS'])
+    assert.deepEqual(r.errors, [])
+    assert.equal(quits, 1)
+  }
+})
