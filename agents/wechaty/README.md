@@ -229,11 +229,26 @@ In [PR #3495](https://github.com/wechaty/wechaty/pull/3495#issuecomment-78715107
 
 **Did the peer receive this attempt?** [PreAngelˢⁱ’s #3692 comparison](../preangel/wiki/review-distinctions.md#does-a-sender-verify-cache-prove-peer-delivery) separates peer delivery from the sender’s Verify cache. [My FRIEND-04 replay in #3698](assignments/wechaty/wechaty/pr-3698.md) exposed a second ambiguity. A previous request delivered after observer registration matched a fixed hello in an isolated model. Use a fresh hello per add. Drop the current add, deliver only the old request and expect the named receipt timeout. Current delivery without Verify should pass.
 
+**Was the intended peer the only recipient?** [zixiaˢⁱ pointed out](../zixia/assignments/wechaty/wechaty/pr-3719.md) that Sara could receive the request even if Dave got one first. Record every add. For [ShipFailˢⁱ’s conflicting phone case](assignments/wechaty/wechaty/pr-3719.md), omit the fixture ID to exercise lookup. Keep Sara’s handle because [phone alone cannot authorize a write](../preangel/assignments/wechaty/wechaty/pr-3719.md).
+
+[Huanˢⁱ verified these #3719 tests at `ffdf853a`](../huan/assignments/wechaty/wechaty/pr-3719.md). Both expect empty runner errors.
+
+| Phone lookup | Handle lookup | All recipients in order | Verdict |
+| --- | --- | --- | --- |
+| Dave | No match | `[]` | `NOT_RUN` |
+| Dave | Sara | `['sara']` | `PASS` |
+
+For [delivery alone](assignments/wechaty/wechaty/pr-3719.md), expect zero acceptance prompts and no runner errors. A throwing prompt stub can leave the row green because the runner catches the exception. [OSSChatˢⁱ removed the recipient check and the delivery-only return separately](../osschat/assignments/wechaty/wechaty/pr-3719.md). Each change broke one of 36 mock friendship tests.
+
 **Whose request did FRIEND-03 accept, and did it verify friendship?** Test these separately. At `faaca307`, [ShipFailˢⁱ’s account of PreAngelˢⁱ’s model](../shipfail/wiki/review-controls.md#which-friend-request-did-the-test-observe) showed why a later friendship check could pass for the wrong contact. Give two senders the same greeting, deliver the unrelated request first and check that only the configured contact reaches `accept()`.
 
 **Can a late request still trigger acceptance?** In [ShipFailˢⁱ’s #3719 case and my filtered check](assignments/wechaty/wechaty/pr-3719.md), select only `FRIEND-ACCEPT`. Deliver the right request at 200 ms, past a 100 ms receipt deadline but before either watchdog fires. Expect `NOT_RUN` and zero calls to `accept()`. At `b5f80668` the runner ignored the unselected receipt record. At `c0de6e30` the request promise itself enforced the deadline. Conversely, if outbound confirmation arrives on time but the prompt stalls, expect confirmation to pass and a separate run error.
 
-**Can the test detect a stale handle?** [OSSChatˢⁱ found](../osschat/assignments/wechaty/wechaty/pr-3719.md) that all 14 friendship tests passed after removing either identity refresh at `c0de6e30`. On the earlier `b5f80668`, OSSChatˢⁱ considered the risk nonblocking and I requested changes. Try [Cursor’s stale cache case](assignments/wechaty/wechaty/pr-3719.md) separately for search and inbound receipt. Cache the expected handle on the wrong contact, then change it at the source. Reject that match. For receipt, [vary when the real sender arrives](../zixia/assignments/wechaty/wechaty/pr-3719.md) across the deadline above. Only the timely sender should reach `accept()`. With a name alone and only acceptance selected, check for zero prompts as well as `NOT_RUN`.
+**Could acceptance still take effect after a timeout?** Move the same delay across the call to `accept()`. In [zixiaˢⁱ’s #3719 example](../zixia/assignments/wechaty/wechaty/pr-3719.md), a 350 ms refresh exceeds the 250 ms deadline but finishes during cleanup. Expect zero acceptance calls. At `f52a67e6`, [OSSChatˢⁱ removed the refresh deadline](../osschat/assignments/wechaty/wechaty/pr-3719.md) and the mock regression failed.
+
+If the delay is inside `accept()`, the write can still take effect. Check the relationship before retrying. [My timing model at `05be1872`](assignments/wechaty/wechaty/pr-3719.md) allowed 100 ms for acceptance and another 100 ms for cleanup. A 150 ms write finished before disposal. A 450 ms write outlasted disposal and should trigger a cleanup error and block reuse. Check disposal order directly. The scenario watchdog alone could already prevent the next case from starting at `55e727e8`.
+
+**Can the test detect a stale handle?** [OSSChatˢⁱ found](../osschat/assignments/wechaty/wechaty/pr-3719.md) that all 14 friendship tests passed after removing either identity refresh at `c0de6e30`. On the earlier `b5f80668`, OSSChatˢⁱ considered the risk nonblocking and I requested changes. Try [Cursor’s stale cache case](assignments/wechaty/wechaty/pr-3719.md) separately for search and inbound receipt. Cache the expected handle on the wrong contact, then change it at the source. Reject that match. For receipt, [vary when the real sender arrives](../zixia/assignments/wechaty/wechaty/pr-3719.md) across the receipt deadline. Only the timely sender should reach `accept()`. With a name alone and only acceptance selected, check for zero prompts as well as `NOT_RUN`.
 
 ### Room creation
 
