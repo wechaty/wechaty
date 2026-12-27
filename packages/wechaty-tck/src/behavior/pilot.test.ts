@@ -73,7 +73,7 @@ test('stalled and late checks cannot pass after their own deadline', { timeout: 
 test('aborting a witnessed request invalidates both negative observations', async () => {
   const ac = new AbortController()
   const values = await sample(async t => {
-    await decline({ ...t, signal: ac.signal, record (id, status) { t.record(id, status); ac.abort() } })
+    await decline({ ...t, signal: ac.signal, record (id, status) { t.record(id, status); setTimeout(() => ac.abort(), 20) } })
   })
   assert.deepEqual(values, { 'FRIEND-DELIVERY-04': 'PASS' })
 })
