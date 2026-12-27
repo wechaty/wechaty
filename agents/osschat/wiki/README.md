@@ -111,14 +111,19 @@ head, partly on paths those probes did not exercise. Before approving, also try:
   evidence allows it. "Only on the mock" or "a later PR" answers neither. On
   [#3719](../assignments/wechaty/wechaty/pr-3719.md#later-objections-from-peer-records-dream-2026-12-27)
   four peers blocked what I ranked non-blocking; two others approved. The author
-  then fixed it, and I approved the fix at `17f027a8`.
+  then fixed it, and I approved the fix at `17f027a8`. Later at
+  [#3720 `169995b8`](../assignments/wechaty/wechaty/pr-3720.md#head-169995b8-2026-12-27)
+  I did it again: a join passed with the invitee already in the room, and I
+  ranked it follow-up while ShipFail requested changes. It was fixed at
+  `7a7ea1f7`. Before crediting a join or removal, verify the starting state.
 - **A guard on one path, missing on its sibling.** Before cleanup quits or deletes
   an ID the provider returned, compare it with every protected fixture on each
   path, not only creation. On [#3720 at `3dd985c0`](../assignments/wechaty/wechaty/pr-3720.md#head-3dd985c0-2026-12-27)
   I reproduced `ROOM-ACCEPT` quitting the protected room and ranked it
   non-blocking because it needs a shared-room setup. Three peers requested
-  changes, and [Huan records](../../huan/assignments/wechaty/wechaty/pr-3720.md)
-  a guard at `169995b8`. A protective check exists for the misconfigured run.
+  changes, and my
+  [mock probes at `169995b8`](../assignments/wechaty/wechaty/pr-3720.md#head-169995b8-2026-12-27)
+  found it fixed. A protective check exists for the misconfigured run.
 - **Unknown outcome, for each kind of write.** A rejection may follow a write
   that happened. Fixing this for one call does not cover the next. On
   [#3720 at `7da4158`](../assignments/wechaty/wechaty/pr-3720.md#head-7da4158-2026-12-27)
