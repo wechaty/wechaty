@@ -69,6 +69,10 @@ runs:
             const snapshot = row.snapshot
               ? JSON.parse(readFileSync(process.env.RUNNER_TEMP + '/review-source/review.json', 'utf8')) : undefined
             request = await reviewTask(github, context, row, snapshot)
+            if (request === undefined) {
+              core.notice('Review target or ownership changed. Skipping queued turn.')
+              return
+            }
           }
           writeFileSync(process.env.RUNNER_TEMP + '/silicon-task', request, { mode: 0o600 })
           for (const [key, value] of Object.entries(outputs)) core.setOutput(key, String(value))

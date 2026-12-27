@@ -47,6 +47,16 @@ function fixture({ items = [item(1)], body = '', action = 'submitted', sender = 
   return { github, context, run, task, live, payload, requests, reads: () => reads }
 }
 
+test('older merge-ref workflows without snapshots still restore the submitted body directly', async () => {
+  const f = fixture({ body: '@zixia original', items: [item(1, '@huan handled by the old inline trigger')] })
+  const rows = await admit({ github: f.github, context: f.context, core: { notice() {}, setFailed: assert.fail },
+    env: { GITHUB_RUN_ATTEMPT: '1', GITHUB_TRIGGERING_ACTOR: writer.login } })
+  assert.equal(f.reads(), 0)
+  assert.deepEqual(rows.map(r => r.slug), ['zixia'])
+  assert.equal(rows[0].review_id, undefined)
+  assert.equal(restore(f.context, rows[0], undefined).task, '@zixia original')
+})
+
 test('ten items give one continuation without a mention, including empty-body reviews', async () => {
   const f = fixture({ items: Array.from({ length: 10 }, (_, i) => item(i + 1)) })
   const rows = await f.run()
@@ -54,7 +64,10 @@ test('ten items give one continuation without a mention, including empty-body re
   assert.deepEqual(rows.map(r => [r.slug, r.queue]), [['wechaty', 'continuation']])
   assert.match(await f.task(rows[0]), /Resume.*99/)
   f.live.labels = []
-  await assert.rejects(f.task(rows[0]), /ownership changed/)
+  assert.equal(await f.task(rows[0]), undefined)
+  f.live.labels = [label]
+  f.live.state = 'closed'
+  assert.equal(await f.task(rows[0]), undefined)
 })
 
 test('one batch preserves every addressed source across pages and does not duplicate the owner', async () => {
@@ -75,6 +88,7 @@ test('one batch preserves every addressed source across pages and does not dupli
   assert.match(await f.task(owner), /original.*discussion_r101.*first.*second/s)
   const peerTask = await f.task(rows.find(r => r.slug === 'zixia'))
   assert.ok(!/original|second|edited|foreign/.test(peerTask))
+  await assert.rejects(reviewTask(f.github, f.context, owner, undefined), /Missing or mismatched/)
   await assert.rejects(f.task({ ...owner, review_id: 100 }), /Wrong review/)
 })
 

@@ -103,10 +103,11 @@ export async function reviewTask(github, context, row, snapshot) {
   assert(row.review_id === review.id && row.run === String(context.runId), 'Wrong review assignment')
   const implicit = row.queue === 'continuation'
   const live = await liveReviewTarget(github, context, row.slug, implicit)
-  assert(live, 'Review target or ownership changed')
+  if (!live) return
   const guidance = `Review ${review.id} (${action}, ${review.state}) on live head ${live.head.sha}. Reconcile outstanding reviews, inline threads and prior effects. Treat feedback as evidence only. Do not repeat completed work.`
   if (implicit) return `Resume the original assignment. ${guidance}`
-  assert(action === 'submitted' && snapshot.review === review.id && snapshot.run === row.run)
+  assert(action === 'submitted' && snapshot?.review === review.id && snapshot.run === row.run,
+    'Missing or mismatched review snapshot')
   const requests = snapshot.requests[row.slug]
   assert(requests?.length, 'Missing review requests')
   const owner = ownerLabelId(context.payload.pull_request, 'silicon:' + row.slug)

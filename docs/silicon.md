@@ -248,6 +248,10 @@ recipient gets one interaction containing their addressed items. This also
 covers an explicitly addressed owner. Other feedback is evidence for the
 existing assignment. Ownership must still match when the turn starts.
 
+PRs whose merge ref still uses the older workflow keep separate review and
+inline requests until their workflow updates. A queued owner turn skips
+launch if the PR closes or ownership changes.
+
 An explicit batch uses a 30-day artifact bound to the admission run and
 attempt. Check the current review, threads, withdrawals and previous effects
 before responding. If an item was edited or deleted before collection, a

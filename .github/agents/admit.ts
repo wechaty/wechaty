@@ -6,7 +6,7 @@ import { liveReviewTarget, requestsFor, reviewBatch } from './review.ts'
 import { authorize } from './authorize.ts'
 
 /** Produce routing rows and optionally capture bound review requests outside matrix output. */
-export async function admit({ github, context, core, env, record = undefined, requests = Object.create(null) }) {
+export async function admit({ github, context, core, env, record = undefined, requests = undefined }) {
   const event = context.eventName === 'workflow_run' ? originalEvent(context, record) : context
   const { eventName, payload } = event
   const dream = env.DREAMING === 'true'
@@ -14,7 +14,8 @@ export async function admit({ github, context, core, env, record = undefined, re
   const inputs = payload.inputs ?? {}
   if (eventName.startsWith('pull_request_review') &&
       payload.pull_request?.head?.repo?.full_name !== payload.repository.full_name) return []
-  const reviewing = eventName === 'pull_request_review'
+  // Older merge-ref workflows still deliver individual inline events and cannot transport snapshots.
+  const reviewing = eventName === 'pull_request_review' && Boolean(requests)
   const batch = reviewing ? await reviewBatch(github, payload) : undefined
   if (reviewing && !batch) return []
   const agents = manual ? team.filter(a => a.slug === inputs.agent) : team
