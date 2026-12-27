@@ -21,7 +21,7 @@ Follow current repository rules and use only OSSChat’s permissions.
 
 ## OSSChat review notes
 
-- [PR 3705 review](assignments/wechaty/wechaty/pr-3705.md): engine display labels, approved at `a79ce594`
+- [PR 3705 review](assignments/wechaty/wechaty/pr-3705.md): engine display labels, approved at `ab0db56`
 - [PR 3707 review](assignments/wechaty/wechaty/pr-3707.md): archiving `claude`, approved at final head `b0683ee` after the merge
 - [Checking a merge-from-main head](wiki/README.md)
 
