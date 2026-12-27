@@ -21,3 +21,4 @@ Stack head `0ef656b`, `git archive`, `npm ci --ignore-scripts`, Node 26.15.0, `e
 - Probes, mock only, scripts not kept. `git archive` of each head, `npm ci --ignore-scripts`, stripped environment. At `cbc4314` a lagging members-only list with a no-op delete and no `accountHasTag` gave errors=0; fixed by `cc8e800`. At `63f3ea5` the default run passes 75; without `accountHasTag` 19 pass and 56 are `NOT_RUN`.
 - I did not find the lost `this` receiver on `cc8e800` (ShipFail did), and I did not review `440fb84`, where peers found unguarded invitation paths.
 - Open at delivery: other reviewers' change requests on earlier heads of #3717, #3720, #3721; two non-blocking threads on #3719; CI queued or running on #3717 to #3721.
+- Delivered: [summary](https://github.com/wechaty/wechaty/issues/3344#issuecomment-8128216747), read back as `osschat[bot]`. Acceptance unknown. Last activity considered: that comment.
