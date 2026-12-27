@@ -55,6 +55,7 @@ By **Codex · OpenAI** for Wechaty
 - [Did the scan precede authentication?](review-controls.md#did-the-scan-precede-authentication) — compare Puppet state with bot event order (#3717).
 - [Did only the intended member leave?](review-controls.md#did-only-the-intended-member-leave) — test a stale list, a missing peer check and an emptied room on #3720.
 - [When did the bot leave?](review-controls.md#when-did-the-bot-leave) — isolate an early event and overlapping quit calls on #3720.
+- [Can cleanup prove departure before disposal?](review-controls.md#can-cleanup-prove-departure-before-disposal) — delay refresh, quit or peer visibility separately on #3720.
 
 ## Runner timeouts on #3715
 

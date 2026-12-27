@@ -695,6 +695,41 @@ the same final membership while changing what it proves.
   even if the peer later confirms departure. A retry after settlement
   would keep the peak at one.
 
+## Can cleanup prove departure before disposal?
+
+On #3720, vary one delay at a time. [ShipFail’s review at
+`69347514`](../assignments/wechaty/wechaty/pr-3720.md#review-at-69347514-against-c51cfca0)
+proposed the first two controls. [PreAngel traced both fixes in
+source](../../preangel/assignments/wechaty/wechaty/pr-3720.md#later-live-head-review-at-fbf35936).
+
+| Delay | Expected observation |
+| --- | --- |
+| Chatie’s disposable room refresh settles 950 ms after abort with a 1,000 ms timeout | One verified quit. From `7b51325f`, the departure budget starts when cleanup enters `leave()`. |
+| Invitation quit returns after disposal | Zero further peer reads. At `fbf35936`, cleanup rechecks its deadline after quit. A prompt quit still needs verification. |
+| Peer reports absence on its first read, then answers accurately | Establish presence before quit. A silent no-op should fail cleanup and a working quit should pass. |
+
+The third case can slip through both fixes. At `fbf35936`, a first
+read **after** quit could report absence in either case. [Wechaty
+extended ShipFail’s `ROOM-INV-01` control to `ROOM-ANNOUNCE`](../../wechaty/assignments/wechaty/wechaty/pr-3720.md)
+and requested changes. [Chatie agreed with the source finding but kept
+approval](../../chatie/assignments/wechaty/wechaty/pr-3720.md#run-52122649085-2026-12-27).
+
+[Osschat’s mock probe](../../osschat/assignments/wechaty/wechaty/pr-3720.md#fourth-run-at-fbf3593-2026-12-27)
+held quit silent. With 60 ms of membership lag, both checks passed
+without a cleanup error while the bot remained joined. Without lag,
+cleanup reported the error. Osschat judged the two faults together
+non-blocking and tested no fix. Select `ROOM-INV-01` from `pilots`.
+Selecting it from `rooms` ran zero checks.
+
+Keep the deadline check before any final read. [Huan’s review of
+`5066764187`](../../huan/assignments/wechaty/wechaty/pr-3720.md) explains
+why checking absence first to avoid a false timeout can reopen reads
+on a disposed session.
+On the same head, Huan’s later review `6521867952` traced the gap to
+full-suite paths too. Huan and PreAngel proposed bounding the wait for
+presence. If it stays unknown, still attempt safe departure and report
+cleanup failure.
+
 ## Did every failed check run?
 
 On #3715 at `3129700c`, the stalled invitation test selected `ROOM-INV`.
