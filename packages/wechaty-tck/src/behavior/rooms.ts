@@ -12,6 +12,7 @@ function temporary (ids: string[], run: (t: Trial, room: Room, topic: string, qu
   return { ids, async run (t) {
     const bot = t.session.bot
     if (!t.cfg.findAccepter || !t.session.peerInRoom) return
+    if (ids.includes('ROOM-META-01') && !t.session.peerTopic && !t.selected('ROOM-TOPIC-EVENT')) return
     if (ids.includes('ROOM-ANNOUNCE') && !t.session.peerAnnouncement) return
     if (ids.includes('ROOM-DECLINE') && (!t.cfg.findDecliner || !t.cfg.inviteToRoom || !t.session.invitationReceived)) return
     const people = [await t.cfg.findResponder(bot), await t.cfg.findAccepter(bot)]
@@ -208,10 +209,10 @@ export const rooms: Scenario[] = [
       if (e.room.id === room.id && e.newTopic === next && e.changer.id === t.session.bot.currentUser.id) seen = true
     }, { signal: t.signal })
     t.signal.throwIfAborted()
-    t.attempting?.(t.selected('ROOM-META-01') ? 'ROOM-META-01' : 'ROOM-TOPIC-EVENT')
+    t.attempting?.(t.selected('ROOM-META-01') && t.session.peerTopic ? 'ROOM-META-01' : 'ROOM-TOPIC-EVENT')
     await room.topic(next)
     await Promise.all([
-      t.selected('ROOM-META-01') && observe(t, 'ROOM-META-01', async () => { await room.sync(); return await room.topic() === next }),
+      t.selected('ROOM-META-01') && t.session.peerTopic && observe(t, 'ROOM-META-01', () => t.session.peerTopic!(room.id) === next),
       t.selected('ROOM-TOPIC-EVENT') && observe(t, 'ROOM-TOPIC-EVENT', () => seen),
     ])
   }),
