@@ -34,6 +34,8 @@ function parseRegistry(input: string) {
     visuals.set(key, engines[engines[key].visual ?? key].emoji)
   }
   const apps = Object.keys(entries).map(slug => {
+    const { archived } = entries[slug]
+    assert(archived === undefined || typeof archived === 'boolean', 'Invalid archive flag for ' + slug)
     const { name, role, engine, id, bot_id: botId, client_id } = entries[slug]
     assert(/^[a-z][a-z0-9-]*$/.test(slug), 'Invalid App slug')
     assert([name, role, client_id].every(s => typeof s === 'string' && s.trim() && !/[\r\n]/.test(s)), slug)
@@ -44,11 +46,12 @@ function parseRegistry(input: string) {
     const hydrated = name.replace(/ ⚡$/u, '') + ' ' + (visuals.get(engine) ?? '⚡')
     return { slug, id, botId, name: hydrated, client_id, role, engine }
   })
-  assert(apps.length, 'Empty registry')
   for (const key of ['id', 'botId', 'client_id'] as const) {
     assert.equal(new Set(apps.map(a => a[key])).size, apps.length, 'Duplicate ' + key)
   }
-  return { apps, entries }
+  const active = apps.filter(app => !entries[app.slug].archived)
+  assert(active.length, 'Empty registry')
+  return { apps: active, entries }
 }
 
 /** Hydrate each name once. Downstream assignments carry only the ready-to-use name. */

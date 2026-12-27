@@ -41,6 +41,7 @@ agents:
     bot_id: 59394408
     client_id: Iv1.de64dfe61cdca062
   claude:
+    archived: true # Reserve the official App identity without routing Silicon work.
     name: Claude
     role: Principal QA & Standards
     engine: claude

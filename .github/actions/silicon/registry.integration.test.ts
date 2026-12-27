@@ -237,16 +237,29 @@ test('a skipped identity step still supplies admitted fields to the workflow pub
   assert.match(env.APP_SLUG, /steps.identity.outcome == 'success' .*\|\| 'github-actions'/)
 })
 
-test('queued registrations survive an emoji change and legacy Claude keeps its bare spelling', () => {
+test('queued registrations survive an emoji change', () => {
   const previous = load(read('../../agents/registry.yml'))
-  const current = team.find(a => a.slug === 'claude')
-  const raw = previous.agents.claude
-  assert.equal(raw.name, 'Claude')
-  previous.engines.claude = { company: 'Example', agent: 'Example', color: '#123456', symbol: '✳',
+  const current = team[0]
+  const raw = previous.agents[current.slug]
+  previous.engines[current.engine] = { company: 'Example', agent: 'Example', color: '#123456', symbol: '✳',
     emoji: current.name.endsWith('🌊') ? '🌀' : '🌊' }
-  const before = readRegistry(dump(previous)).find(a => a.slug === 'claude')
+  const before = readRegistry(dump(previous)).find(a => a.slug === current.slug)
   assert.notEqual(before.name, current.name)
-  const env = { SLUG: before.slug, ENGINE: before.engine, CLIENT_ID: before.client_id, MENTION: '@claude', AGENT_NAME: raw.name }
+  const env = { SLUG: before.slug, ENGINE: before.engine, CLIENT_ID: before.client_id, MENTION: '@' + current.slug, AGENT_NAME: raw.name }
   assert.equal(resolveAgent(env).name, current.name)
-  assert.throws(() => resolveAgent({ ...env, AGENT_NAME: 'Claude ⚡' }), /identity mismatch/)
+  assert.throws(() => resolveAgent({ ...env, AGENT_NAME: 'Other ⚡' }), /identity mismatch/)
+})
+
+test('archiving preserves App IDs and does not archive its engine', () => {
+  const source = read('../../agents/registry.yml')
+  const { claude } = load(source).agents
+  assert.equal(claude.name, 'Claude')
+  assert.equal(claude.archived, true)
+  assert.ok(!team.some(app => app.slug === 'claude'))
+  assert.throws(() => resolveAgent({ SLUG: 'claude', MENTION: '@claude', AGENT_NAME: claude.name,
+    ENGINE: claude.engine, CLIENT_ID: claude.client_id }), /identity mismatch/)
+  assert.throws(() => readRegistry(source.replace('archived: true', 'archived: "false"')), /archive flag/)
+  assert.throws(() => readRegistry(source + '  duplicate: {name: Other, role: Test, engine: claude, id: ' + claude.id +
+    ', bot_id: 1, client_id: other}\n'), /Duplicate id/)
+  assert.ok(readRegistry(source.replace('archived: true', 'archived: false')).some(app => app.slug === 'claude'))
 })
