@@ -62,3 +62,14 @@ test('post cleanup waits for a late write before reversing it', { timeout: 5000 
   assert.deepEqual(r.errors, [])
   assert.equal(r.results[0]?.status, 'FAIL')
 })
+
+test('publication-only selection never requests a fallback fixture', async () => {
+  let requests = 0
+  await execute({ ...mock, async createSession () {
+    const s = await mock.createSession()
+    delete s.visiblePost
+    s.fixturePostId = () => { requests++; return 'unexpected' }
+    return s
+  } }, ids, posts, /^POST-01$/)
+  assert.equal(requests, 0)
+})

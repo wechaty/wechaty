@@ -26,8 +26,9 @@ export const posts: Scenario[] = [{
       }
       t.signal.throwIfAborted()
     }
+    if (!['POST-READ','POST-LIKE','POST-UNLIKE'].some(t.selected)) return
     id ??= s.fixturePostId?.()
-    if (!id || !['POST-READ','POST-LIKE','POST-UNLIKE'].some(t.selected)) return
+    if (!id) return
     t.attempting?.('POST-READ')
     const post = await s.bot.Post.find({ id })
     t.record('POST-READ', post?.id === id ? 'PASS' : 'FAIL')
