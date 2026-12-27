@@ -1,4 +1,5 @@
 /** Guard operator exclusions and non-vacuous negative evidence before CLI integration. */
+import { types } from 'wechaty'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import mock from '../presets/mock.ts'
@@ -42,4 +43,38 @@ test('cleanup does not claim a blocked case, global patterns match every ID', as
   } }, ['a','b'], [{ ids: ['a','b'], async run () {} }], /./g)
   assert.deepEqual(run.results.map(r => r.status), ['NOT_RUN', 'NOT_RUN'])
   assert.deepEqual(run.errors, ['Session cleanup failed for a, b'])
+})
+
+test('duplicate observations and room cleanup cannot fail a blocked sibling', async () => {
+  const duplicate = await execute(mock, ['A', 'B'], [{ ids: ['A', 'B'], async run (t) {
+    t.record('A', 'PASS')
+    t.record('A', 'PASS')
+  } }])
+  assert.deepEqual(duplicate.errors, ['Invalid observation for A'])
+  assert.deepEqual(duplicate.results.map(r => r.status), ['PASS','NOT_RUN'])
+  const room = await execute({ ...mock, async createSession () {
+    const s = await mock.createSession()
+    delete s.peerInRoom
+    s.bot.puppet.roomQuit = async () => { throw new Error('quit') }
+    return s
+  } }, ids, pilots, /^ROOM/)
+  assert.equal(room.errors.length, 1)
+  assert.deepEqual(room.results.map(r => r.status), ['PASS','NOT_RUN','PASS','PASS'])
+})
+
+test('validated negative duration survives adapter changes and skipped observers stay idle', async () => {
+  let reads = 0
+  const cfg = { ...mock, negativeObservationMs: 100, async createSession () {
+    const s = await mock.createSession()
+    cfg.negativeObservationMs = 1
+    s.textReceived = () => { reads++; return false }
+    const w = s.world!
+    w.decliner.on('friend-request', () => setTimeout(() => {
+      w.mocker.receiveFriendship(w.decliner, 'oops', types.Friendship.Confirm)
+    }, 40))
+    return s
+  } }
+  const result = await execute(cfg, ids, pilots, /MSG-REPLY|FRIEND-04/)
+  assert.equal(reads, 0)
+  assert.deepEqual(result.results.map(r => r.status), ['PASS','FAIL'])
 })
