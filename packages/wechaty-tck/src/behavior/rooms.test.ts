@@ -429,3 +429,22 @@ test('draining an earlier read does not consume the room departure budget', asyn
   assert.equal(quits, 1)
   assert.equal(r.errors.length, 1, "only the stalled drain fails")
 })
+
+test('a delayed invitation quit cannot read membership after disposal', async () => {
+  let reads = 0
+  let quits = 0
+  const release = Promise.withResolvers<void>()
+  const r = await execute({ ...mock, timeout: 220, async createSession () {
+    const s = await mock.createSession()
+    const member = s.peerInRoom!
+    s.peerInRoom = (id, who) => { reads++; return member(id, who) }
+    s.bot.puppet.roomQuit = async () => { quits++; await release.promise }
+    return s
+  } }, rooms.flatMap(c => c.ids), rooms, /^ROOM-ACCEPT$/)
+  const before = reads
+  release.resolve()
+  await new Promise(resolve => setTimeout(resolve, 30))
+  assert.equal(quits, 1)
+  assert.equal(r.errors.length, 1)
+  assert.equal(reads, before)
+})
