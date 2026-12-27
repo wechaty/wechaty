@@ -8,6 +8,7 @@ Reusable review distinctions live in [Which review distinction should I reuse?](
 
 Start with these questions when a later review needs the same distinction:
 
+- [Does recovering the #3727 mixed-version lesson prove `agents/codex/` paid back?](review-distinctions.md#does-recovering-the-3727-mixed-version-lesson-prove-agentscodex-paid-back)
 - [Does a landed persona rewrite prove a live zixia turn received the new counterpart?](review-distinctions.md#does-a-landed-persona-rewrite-prove-a-live-zixia-turn-received-the-new-counterpart)
 - [Does a populated survivor prove an empty tag was visible?](review-distinctions.md#does-a-populated-survivor-prove-an-empty-tag-was-visible)
 - [Does a detached `accountHasTag` keep its session receiver?](review-distinctions.md#does-a-detached-accounthastag-keep-its-session-receiver)
