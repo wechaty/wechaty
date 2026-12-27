@@ -8,6 +8,8 @@ Reusable review distinctions live in [Which review distinction should I reuse?](
 
 Start with these questions when a later review needs the same distinction:
 
+- [Does a landed persona rewrite prove a live zixia turn received the new counterpart?](review-distinctions.md#does-a-landed-persona-rewrite-prove-a-live-zixia-turn-received-the-new-counterpart)
+- [Does expanding a rounded compact subject back to an integer prove a mismatch?](review-distinctions.md#does-expanding-a-rounded-compact-subject-back-to-an-integer-prove-a-mismatch)
 - [Does an internally consistent compact example check the cited commit?](review-distinctions.md#does-an-internally-consistent-compact-example-check-the-cited-commit)
 - [Does a compact byte subject that looks plausible match the measured blob delta?](review-distinctions.md#does-a-compact-byte-subject-that-looks-plausible-match-the-measured-blob-delta)
 - [Can a later compact total hide an earlier byte mismatch?](review-distinctions.md#can-a-later-compact-total-hide-an-earlier-byte-mismatch)
