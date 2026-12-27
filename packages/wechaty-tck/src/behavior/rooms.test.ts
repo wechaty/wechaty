@@ -1025,3 +1025,43 @@ test('a successful invitation does not release an unrelated inviter lookup', asy
     assert.equal(r.errors.length, stalled ? 1 : 0)
   }
 })
+
+test('mention recognition must drain independently of its prompt', async () => {
+  for (const stalled of [false, true]) {
+    let finished = false
+    const r = await execute({ ...mock, timeout: 300, async createSession () {
+      const s = await mock.createSession()
+      s.bot.addEventListener('message', ({ detail }) => {
+        detail.mentionSelf = async () => {
+          if (stalled) return new Promise<never>(() => {})
+          await new Promise(resolve => setTimeout(resolve, 420))
+          finished = true
+          return true
+        }
+      })
+      return s
+    } }, [...rooms.flatMap(c => c.ids), 'NEXT'], [...rooms, {
+      ids: ['NEXT'], async run (t) { t.record('NEXT', finished ? 'PASS' : 'FAIL') },
+    }], /^(ROOM-MENTION-IN|NEXT)$/)
+    assert.deepEqual(r.results.map(row => row.status), ['FAIL', stalled ? 'NOT_RUN' : 'PASS'])
+    assert.equal(r.errors.length, stalled ? 1 : 0)
+  }
+})
+
+test('a filtered departure retains the setup, membership and write budgets', async () => {
+  const delay = async () => { await new Promise(resolve => setTimeout(resolve, 200)) }
+  const r = await execute({ ...mock, timeout: 300, negativeObservationMs: 1,
+    async findResponder (bot) { await delay(); return mock.findResponder(bot) },
+    async findAccepter (bot) { await delay(); return mock.findAccepter!(bot) },
+    async findTestRoom (bot) { await delay(); return mock.findTestRoom!(bot) },
+    async createSession () {
+      const s = await mock.createSession()
+      const p = s.bot.puppet
+      const create = p.roomCreate.bind(p)
+      p.roomCreate = async (...args) => { await delay(); return create(...args) }
+      return s
+    },
+  }, rooms.flatMap(c => c.ids), rooms, /^ROOM-QUIT-PEER$/)
+  assert.deepEqual(r.results.map(row => row.status), ['PASS'])
+  assert.deepEqual(r.errors, [])
+})

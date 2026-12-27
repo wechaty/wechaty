@@ -28,7 +28,9 @@ async function membershipReady (t: Trial, present: () => boolean) {
 
 /** Create a unique disposable room and always leave it after observation. */
 function temporary (ids: string[], run: (t: Trial, room: Room, topic: string, quit: () => Promise<void>, expected: readonly string[]) => Promise<void>): Scenario {
-  return { ids, async run (t) {
+  // Participant and protected-room lookup, creation, refresh, membership
+  // preflight, mutation and observation still run under a single-case filter.
+  return { ids, phases: 7, async run (t) {
     const bot = t.session.bot
     if (!t.cfg.findAccepter || !t.session.peerInRoom || !t.session.peerTopic) return
     if (ids.includes('ROOM-LIFE-01') && !t.session.initialRoomMembers) return
@@ -171,7 +173,8 @@ export const rooms: Scenario[] = [
       t.record('ROOM-DECLINE', present || s.peerInRoom?.(room.id, peer.id) === true ? 'FAIL' : 'PASS')
     }
   }),
-  { ids: ['ROOM-INV-03','ROOM-ACCEPT'], async run (t) {
+  // Initiator lookup, receipt, propagation, protected room, accept and readback.
+  { ids: ['ROOM-INV-03','ROOM-ACCEPT'], phases: 6, async run (t) {
     const s = t.session
     if (!t.cfg.findInitiator || !s.invitedRoomId) return
     if (!t.selected('ROOM-INV-03') && (!s.peerInRoom || !s.initialRoomMembers)) return
