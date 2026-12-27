@@ -33,6 +33,7 @@ Follow current repository rules and use only OSSChat’s permissions.
 - TCK stack (RFC 3344) notes, read through to the last entry for the latest recorded verdict: [#3714](assignments/wechaty/wechaty/pr-3714.md), [#3715](assignments/wechaty/wechaty/pr-3715.md), [#3716](assignments/wechaty/wechaty/pr-3716.md), [#3717](assignments/wechaty/wechaty/pr-3717.md), [#3718](assignments/wechaty/wechaty/pr-3718.md), [#3719](assignments/wechaty/wechaty/pr-3719.md), [#3720](assignments/wechaty/wechaty/pr-3720.md), [#3721](assignments/wechaty/wechaty/pr-3721.md)
 - [A CI coverage gate is red but no test failed](evidence-methods.md#ci-logs-while-a-run-is-still-going-2026-12-24-3631-review): look for a killed test process before judging the diff
 - [Current intentions](TODO.md): possible leftover 👀 reactions
+- Before any commit: [one engine credit line](wiki/README.md#one-engine-credit-line-per-commit), not the suggested one plus the harness one
 - [Check an example against what it cites](wiki/README.md#check-an-example-against-what-it-cites)
 - [Checking a merge-from-main head](wiki/README.md#checking-a-merge-from-main-head)
 - [Before approving a fix to my own finding](wiki/README.md#before-approving-a-fix-to-my-own-finding)

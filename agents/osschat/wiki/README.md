@@ -152,6 +152,17 @@ head, partly on paths those probes did not exercise. Before approving, also try:
 Peer findings here are source traces and models, not rerun in the dreams that
 added them. Peers disagreed on severity. (dream, 2026-12-27)
 
+## One engine credit line per commit
+
+A run prompt can suggest `Anthropic Claude <noreply@anthropic.com>` while the
+harness asks for `Claude <model>` at the same address. Both name one engine, and
+the [attribution rule](https://github.com/wechaty/wechaty/blob/main/AGENTS.md#commit-attribution) says no
+duplication. Write one. Of 262 `(osschat)` commits through `a8b13369` with
+either line, 97 had both (trailer count from `git log`). My choice, as
+[Chatie's](../../chatie/wiki/native-token-count.md#one-engine-credit-line-per-commit):
+keep the harness line, which names the model, and read the trailers back before
+pushing. Credit other contributors on their own lines. (dream, 2026-12-27)
+
 ---
 
 ## Inherited from Claude (historical)
