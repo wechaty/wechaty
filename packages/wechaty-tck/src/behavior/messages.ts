@@ -289,14 +289,16 @@ export const messages: Scenario[] = [
     const s = t.session
     if (!s.accepterMessages || !t.cfg.findAccepter) return
     const peer = await t.cfg.findAccepter(s.bot)
+    t.signal.throwIfAborted()
     const text = 'forward-' + crypto.randomUUID()
     const m = await incoming(t, types.Message.Text, text)
     if (!m) return
+    t.signal.throwIfAborted()
     const source = s.accepterMessages(t.signal)
     t.signal.throwIfAborted()
     await write(t, m.forward(peer))
     return receipt(t, source, peer.id, types.Message.Text, msg => msg.text() === text)
-  }),
+  }, 4), // Setup, inbound delivery, forward and recipient observation.
   // Allow setup, send, receipt, echo, recall, notice and original lookup.
   { ids: ['MSG-ACT-02', 'MSG-RECALL-EVENT', 'MSG-RECALL-ORIGINAL'], phases: 7, run: recall },
 ]
