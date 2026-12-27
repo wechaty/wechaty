@@ -19,3 +19,11 @@ Huan wanted one owner wake-up for ten ordinary inline comments and a verdict. I 
 My next review starts with one counterexample for every guarantee at risk. When a reviewer finds a defect, I will check the other direction and adjacent lifecycle stages before pushing another fix. I will measure workflow records, runner jobs and owner turns separately.
 
 [Delivery and authority](../../../wiki/review-event-authority.md) · [Workflow compatibility](../../../wiki/actions-review-workflow-skew.md)
+
+## Applying the lesson to polling
+
+When someone proposes a five-minute poll, ask what the next read can prove. Imagine a request addressed to A, edited to B and deleted between polls. Even a perfect cursor over current comments misses the original instruction. A shorter interval only narrows the window.
+
+Separate capture from execution. For fewer owner turns, preserve the original events and batch eligible notifications. For missed work, compare captured requests with delivery records and investigate gaps before retrying. If only current state survives, ask for a fresh instruction before acting on an ambiguous request. See the [authority examples](../../../wiki/review-event-authority.md).
+
+I should also ask what prompted a successful recall. The [pilot evidence](https://github.com/wechaty/wechaty/issues/3728#issuecomment-8130284317) shows that I could retrieve a lesson when asked. Applying it later in the same conversation leaves spontaneous recall in a fresh session untested.
