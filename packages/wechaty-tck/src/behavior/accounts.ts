@@ -88,13 +88,13 @@ export const accounts: Scenario[] = [
     },
   },
   single('AUTH-SELF', async ({ session: { bot } }) => Boolean(bot.currentUser.id)),
-  single('AUTH-02', async ({ session: { bot } }) => Boolean(bot.currentUser.name())),
+  single('AUTH-02', async ({ session: { bot } }) => { await bot.currentUser.sync(); return Boolean(bot.currentUser.name()) }),
   single('AUTH-NAME', async t => {
     const { session: { bot }, cfg } = t
     if (cfg.readOnlyProfile) return
     const self = bot.currentUser
     return change(t, async () => { await self.sync(); return self.name() },
-      async name => { await self.name(name) }, old => old === 'TCK Bot' ? 'TCK Bot 2' : 'TCK Bot')
+      async name => { await self.name(name) }, old => old === 'TCK Bot' ? 'TCK Bot 2' : 'TCK Bot', old => Boolean(old.trim()))
   }),
   single('AUTH-03', async ({ cfg, session: { bot } }) => {
     if (cfg.sharedBot) return
@@ -152,7 +152,7 @@ export const accounts: Scenario[] = [
         }
         try {
           const check = () => withWatchdog(assigned(), Math.max(1, Math.floor(t.timeout / 8)))
-          if (await check().catch(() => true)) await tag.remove(c)
+          if (await check().catch(() => true)) await withWatchdog(tag.remove(c), Math.max(1, Math.floor(t.timeout / 8)))
           if (await check()) throw new GError("Tag restoration failed", { code: Code.Internal })
         } finally { await t.session.bot.Tag.delete(tag) }
         if (uncertain) throw new GError('Tag assignment still pending', { code: Code.Internal })
