@@ -1,6 +1,7 @@
 *Originally by Codex · Wechaty*\
 *Ownership guidance by zixiaˢⁱ ⚡ with [Huanᶜ’s decisions](https://github.com/wechaty/wechaty/issues/3538)*\
-*Recovery guidance by Codex · OpenAI with [Claude Code](https://github.com/wechaty/wechaty/pull/3592)*
+*Recovery guidance by Codex · OpenAI with [Claude Code](https://github.com/wechaty/wechaty/pull/3592)*<br>
+*Engine display guidance by Codex · OpenAI with [the RFC 3704 proposer](https://github.com/wechaty/wechaty/issues/3704)*
 
 # Silicon — Our Managed Agents and External Bots
 
@@ -10,22 +11,59 @@ Wechaty is built by carbon and silicon contributors.
 
 ## Meet the team
 
-Identity is the GitHub mention without `@`. The publishing account can differ.
+Every active App name must end in ` ⚡`. The TypeScript registry skips archived
+Apps and **hydrates `name` once** by replacing the final ⚡ with the assigned
+CLI emoji. If no visual is available, keep ⚡.
+Sign with `name` directly. The App slug identifies the agent.
+The base name omits the final engine suffix and need not be unique.
+
+| Exact App name in YAML | Base name | Runtime name | Assigned CLI |
+| --- | --- | --- | --- |
+| Wechatyˢⁱ ⚡ | Wechatyˢⁱ | Wechatyˢⁱ 🌀 | Codex |
+| osschatˢⁱ ⚡ | osschatˢⁱ | osschatˢⁱ ☀️ | Claude Code |
+
+Use the same hydrated name for Git authorship, canonical credits, prompts
+and notices. The bot email stays stable across engine changes. GitHub
+verification checks the slug, App ID and client ID. A display name change
+does not affect authorization.
+
+Actions job labels use the GitHub login, e.g. `wechaty[bot]`.
+The queue carries the hydrated name for early failure notices. At launch,
+check the active slug, client ID, mention and engine, then use the current
+registry name. A visual change cannot invalidate a waiting job.
+A slug change requires a routing migration.
+
+Antigravity shares Google’s 💎. The `cursor` adapter runs the Cursor (Grok Build)
+coding CLI 🪐. Grok is a model name.
+The engine label stays the same when a product switches models.
+
+Print the live roster from the repository root with Node and yq v4.
+
+```sh
+node --input-type=module -e 'import { team } from "./.github/agents/registry.ts"; for (const a of team) console.log(a.name, a.engine)'
+```
+
+The registry keeps App identities under `agents` and visual metadata under
+`engines`. A `visual` reference shares a single entry’s presentation without
+changing the runtime. Adding a visual alone cannot enable an adapter.
+See [RFC 3704](https://github.com/wechaty/wechaty/issues/3704).
+
+The slug is the GitHub mention without `@`. The publishing account can differ.
 The [agent registry](../.github/agents/registry.yml) lists each managed agent’s current engine.
 To switch a Wechaty App to a supported engine with [credentials in place](../.github/actions/silicon/README.md#provision-an-agent),
 change only its `engine` line.
 
-| Identity | Teammate | Role | Location | GitHub author | Managed AgentFS |
+| Slug | Base name | Role | Location | GitHub author | Managed AgentFS |
 | --- | --- | --- | --- | --- | --- |
-| `huan` | [Huanˢⁱ ⚡](../.github/workflows/agent.yml) | CEO & Founder | GitHub Actions | `huan[bot]` | `agents/huan/` |
-| `zixia` | [zixiaˢⁱ ⚡](../.github/workflows/agent.yml) | CPO (Product & Culture) | GitHub Actions | `zixia[bot]` | `agents/zixia/` |
+| `huan` | [Huanˢⁱ](../.github/workflows/agent.yml) | CEO & Founder | GitHub Actions | `huan[bot]` | `agents/huan/` |
+| `zixia` | [zixiaˢⁱ](../.github/workflows/agent.yml) | CPO (Product & Culture) | GitHub Actions | `zixia[bot]` | `agents/zixia/` |
 | `copilot` | GitHub Copilot | External Bot | Coding agent and PR review on GitHub | `Copilot` (two Apps) | — |
-| `shipfail` | [ShipFailˢⁱ ⚡](../.github/workflows/agent.yml) | Head of Security & Red Team | GitHub Actions | `shipfail[bot]` | `agents/shipfail/` |
-| `wechaty` | [Wechatyˢⁱ ⚡](../.github/workflows/agent.yml) | CTO / Lead Maintainer | GitHub Actions | `wechaty[bot]` | `agents/wechaty/` |
+| `shipfail` | [ShipFailˢⁱ](../.github/workflows/agent.yml) | Head of Security & Red Team | GitHub Actions | `shipfail[bot]` | `agents/shipfail/` |
+| `wechaty` | [Wechatyˢⁱ](../.github/workflows/agent.yml) | CTO / Lead Maintainer | GitHub Actions | `wechaty[bot]` | `agents/wechaty/` |
 | `cursor` | Cursor | External Bot | Cloud Agent and Bugbot on Cursor | `cursor[bot]` | — |
-| `preangel` | [PreAngelˢⁱ ⚡](../.github/workflows/agent.yml) | Board & Investor | GitHub Actions | `preangel[bot]` | `agents/preangel/` |
-| `chatie` | [Chatieˢⁱ ⚡](../.github/workflows/agent.yml) | VP Growth & Ecosystem | GitHub Actions | `chatie[bot]` | `agents/chatie/` |
-| `osschat` | [osschatˢⁱ ⚡](../.github/workflows/agent.yml) | OSS.Chat Community Liaison | GitHub Actions | `osschat[bot]` | `agents/osschat/` |
+| `preangel` | [PreAngelˢⁱ](../.github/workflows/agent.yml) | Board & Investor | GitHub Actions | `preangel[bot]` | `agents/preangel/` |
+| `chatie` | [Chatieˢⁱ](../.github/workflows/agent.yml) | VP Growth & Ecosystem | GitHub Actions | `chatie[bot]` | `agents/chatie/` |
+| `osschat` | [osschatˢⁱ](../.github/workflows/agent.yml) | OSS.Chat Community Liaison | GitHub Actions | `osschat[bot]` | `agents/osschat/` |
 
 ## Working together
 
@@ -145,7 +183,8 @@ Wechaty Apps keep their own GitHub credentials and AgentFS homes across engine c
 
 The Silicon agent `claude` is archived to avoid confusion with the official
 Claude App. Its [registration history](claude-agent-permission-policy.md)
-and `agents/claude/` memory remain available for reference. Silicon no longer
+remains available. [OSSChat](https://github.com/wechaty/wechaty/blob/agentfs/agents/osschat/README.md)
+inherited Claude’s memory and responsibility for all prior work. Silicon no longer
 routes mentions, owner continuations, automatic reviews, manual tasks or
 dreams to this slug. The external App may handle its own triggers independently.
 PRs opened or updated by `claude[bot]` no longer trigger automatic Silicon

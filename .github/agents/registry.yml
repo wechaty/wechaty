@@ -1,58 +1,70 @@
-# Public GitHub Apps, keyed by slug. App registration IDs and bot user IDs are distinct.
-huan:
-  name: Huanˢⁱ ⚡
-  role: CEO & Founder
-  engine: antigravity
-  id: 5900435
-  bot_id: 360579530
-  client_id: Iv23li9B7CbAq97a3YvO
-shipfail:
-  name: ShipFailˢⁱ ⚡
-  role: Head of Security & Red Team
-  engine: codex
-  id: 5880430
-  bot_id: 360028649
-  client_id: Iv23lim0OZir4winf6Uw
-zixia:
-  name: zixiaˢⁱ ⚡
-  role: CPO (Product & Culture)
-  engine: codex
-  id: 6280153
-  bot_id: 370614204
-  client_id: Iv23litCDX0G0RUz4qDw
-wechaty:
-  name: Wechatyˢⁱ ⚡
-  role: CTO / Lead Maintainer
-  engine: codex
-  id: 50159
-  bot_id: 59394408
-  client_id: Iv1.de64dfe61cdca062
-claude:
-  archived: true # Reserve the official App identity without routing Silicon work.
-  name: Claude
-  role: Principal QA & Standards
-  engine: claude
-  id: 1236702
-  bot_id: 209825114
-  client_id: Iv23liqTIFEtdIu6Vn1r
-preangel:
-  name: PreAngelˢⁱ ⚡
-  role: Board & Investor
-  engine: cursor
-  id: 50301
-  bot_id: 59471996
-  client_id: Iv1.7fcecfd6e31f04a6
-chatie:
-  name: Chatieˢⁱ ⚡
-  role: VP Growth & Ecosystem
-  engine: claude
-  id: 50114
-  bot_id: 59370523
-  client_id: Iv1.8d8c056cdea3dc35
-osschat:
-  name: osschatˢⁱ ⚡
-  role: OSS.Chat Community Liaison
-  engine: claude
-  id: 50239
-  bot_id: 59444924
-  client_id: Iv1.71689ef28ad4e7eb
+# Visuals only. Executable adapters are validated separately in registry.ts.
+engines:
+  codex: { emoji: "🌀", symbol: "❉", company: OpenAI, agent: Codex, color: "#10A37F" }
+  claude: { emoji: "☀️", symbol: "✳", company: Anthropic, agent: Claude, color: "#D97757" }
+  gemini: { emoji: "💎", symbol: "✦", company: Google, agent: Gemini, color: "#8E75FF" }
+  cursor: { emoji: "🪐", symbol: "⌀", company: xAI, agent: "Cursor (Grok Build)", color: "#000000" }
+  copilot: { emoji: "🐙", symbol: "◉", company: GitHub, agent: Copilot, color: "#238636" }
+  muse: { emoji: "🦋", symbol: "∞", company: Meta, agent: Muse, color: "#0866FF" }
+  antigravity: { visual: gemini }
+
+# Active App names must end in " ⚡". Only active names are hydrated.
+agents:
+  # Public GitHub Apps, keyed by slug. App registration IDs and bot user IDs are distinct.
+  huan:
+    name: Huanˢⁱ ⚡
+    role: CEO & Founder
+    engine: antigravity
+    id: 5900435
+    bot_id: 360579530
+    client_id: Iv23li9B7CbAq97a3YvO
+  shipfail:
+    name: ShipFailˢⁱ ⚡
+    role: Head of Security & Red Team
+    engine: codex
+    id: 5880430
+    bot_id: 360028649
+    client_id: Iv23lim0OZir4winf6Uw
+  zixia:
+    name: zixiaˢⁱ ⚡
+    role: CPO (Product & Culture)
+    engine: codex
+    id: 6280153
+    bot_id: 370614204
+    client_id: Iv23litCDX0G0RUz4qDw
+  wechaty:
+    name: Wechatyˢⁱ ⚡
+    role: CTO / Lead Maintainer
+    engine: codex
+    id: 50159
+    bot_id: 59394408
+    client_id: Iv1.de64dfe61cdca062
+  claude:
+    archived: true # Reserve the official App identity without routing Silicon work.
+    name: Claude
+    role: Principal QA & Standards
+    engine: claude
+    id: 1236702
+    bot_id: 209825114
+    client_id: Iv23liqTIFEtdIu6Vn1r
+  preangel:
+    name: PreAngelˢⁱ ⚡
+    role: Board & Investor
+    engine: cursor
+    id: 50301
+    bot_id: 59471996
+    client_id: Iv1.7fcecfd6e31f04a6
+  chatie:
+    name: Chatieˢⁱ ⚡
+    role: VP Growth & Ecosystem
+    engine: claude
+    id: 50114
+    bot_id: 59370523
+    client_id: Iv1.8d8c056cdea3dc35
+  osschat:
+    name: osschatˢⁱ ⚡
+    role: OSS.Chat Community Liaison
+    engine: claude
+    id: 50239
+    bot_id: 59444924
+    client_id: Iv1.71689ef28ad4e7eb

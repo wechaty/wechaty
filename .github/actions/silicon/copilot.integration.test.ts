@@ -97,7 +97,7 @@ for (const scenario of ['success', 'no-usage', 'conflicting-usage', ...Object.ke
           GITHUB_STEP_SUMMARY: join(root, 'summary'),
           MCP_IMAGE: 'github-image',
           AGENT_ROLE: 'Hacker',
-          AGENT_NAME: 'Chatie',
+          AGENT_NAME: 'Chatie 🐙',
           AGENT_EMAIL: '59370523+chatie[bot]@users.noreply.github.com',
           AGENT_MENTION: '@chatie',
           MODE: 'review',
@@ -131,7 +131,7 @@ for (const scenario of ['success', 'no-usage', 'conflicting-usage', ...Object.ke
       const args = readFileSync(join(root, 'args'), 'utf8')
       assert.equal(args, '--allow-all\n--no-ask-user\n--disable-builtin-mcps\n--output-format\njson\n-s\n')
       const prompt = readFileSync(join(root, 'prompt'), 'utf8')
-      assert.match(prompt, /Identity: Chatie\nMention: @chatie\nRole: Hacker[\s\S]*inspect \$\(false\)[\s\S]*events\.jsonl/)
+      assert.match(prompt, /Name: Chatie 🐙\nMention: @chatie\nRole: Hacker[\s\S]*inspect \$\(false\)[\s\S]*events\.jsonl/)
       assert.match(result.stdout, /Working/)
       assert.match(result.stdout, /"type":"tool\.execution_start","tool":"bash","toolCallId":"tc_1"/)
       assert.match(result.stdout, /"type":"tool\.execution_complete","toolCallId":"tc_1"/)

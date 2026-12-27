@@ -60,7 +60,7 @@ for (const failure of ['', 'agent', 'auth', 'quota', 'structured', 'timeout']) {
           EXTRA_SECRET: 'blocked', APP_PRIVATE_KEY: 'blocked',
           GH_TOKEN: 'installation-test-token', GITHUB_PERSONAL_ACCESS_TOKEN: 'installation-test-token',
           ANTIGRAVITY_AUTH_JSON: failure === 'auth' ? '{}' : '{"token":{"refresh_token":"subscription-test-secret"},"auth_method":"test"}',
-          AGENT_ROLE: 'AI Co-Founder', AGENT_NAME: 'Test agent', AGENT_MENTION: '@test', MODE: 'review', TARGET_URL: 'https://github.com/owner/repo/pull/1',
+          AGENT_ROLE: 'AI Co-Founder', AGENT_EMAIL: '1+fixture[bot]@users.noreply.github.com', AGENT_NAME: 'Test agent', AGENT_MENTION: '@test', MODE: 'review', TARGET_URL: 'https://github.com/owner/repo/pull/1',
           REQUEST_URL: '', HEAD_SHA: 'head', BASE_SHA: 'base',
           MCP_IMAGE: 'ghcr.io/github/github-mcp-server:latest', GITHUB_REPOSITORY: 'owner/repo', GITHUB_RUN_ID: '123', GITHUB_RUN_ATTEMPT: '1', GITHUB_OUTPUT: join(root, 'outputs'),
           GITHUB_STEP_SUMMARY: join(root, 'summary'),
@@ -89,7 +89,7 @@ for (const failure of ['', 'agent', 'auth', 'quota', 'structured', 'timeout']) {
         assert.match(result.stdout, /Still visible/)
         assert.match(result.stdout, /"tool_count":1/)
         assert.match(result.stdout, /"duration_seconds":1/)
-        assert.match(prompt, /Keep fixture evidence\.[\s\S]*Identity:/)
+        assert.match(prompt, /Keep fixture evidence\.[\s\S]*Name:/)
         assert.match(prompt, /Role: AI Co-Founder/)
         assert.match(prompt, /Original HEAD: head/)
         assert.match(prompt, /https:\/\/github\.com\/owner\/repo\/actions\/runs\/123\/attempts\/1/)
@@ -135,7 +135,7 @@ test('launcher includes valid AgentFS PERSONA.md, truncates at last newline <= 4
       if (kind === 'ordinary' || kind === 'dream') {
         writeFileSync(join(home, 'PERSONA.md'), '---\nslug: tester\n---\n\nCheck real caller impact.\n\n## Evolution Notes\n- Lesson.\n')
       } else if (kind === 'oversized-utf8') {
-        writeFileSync(join(home, 'PERSONA.md'), 'a'.repeat(4090) + '\nxyz⚡tail-dropped\n')
+        writeFileSync(join(home, 'PERSONA.md'), 'a'.repeat(4090) + '\nxyz界tail-dropped\n')
       } else if (kind === 'oversized-exact-nl') {
         writeFileSync(join(home, 'PERSONA.md'), 'b'.repeat(4095) + '\nNEXT-LINE-DROPPED\n')
       } else if (kind === 'oversized-no-nl') {
@@ -194,7 +194,7 @@ test('launcher includes valid AgentFS PERSONA.md, truncates at last newline <= 4
       } else if (kind === 'oversized-utf8') {
         assert.match(prompt, /## Working Perspective \(AgentFS — non-authoritative\)/)
         assert.ok(prompt.includes('a'.repeat(4090) + '\n'))
-        assert.doesNotMatch(prompt, /xyz|⚡|tail-dropped/)
+        assert.doesNotMatch(prompt, /xyz|界|tail-dropped/)
         assert.match(prompt, /truncated at last newline ≤ 4096 bytes/)
       } else if (kind === 'oversized-exact-nl') {
         assert.match(prompt, /## Working Perspective \(AgentFS — non-authoritative\)/)

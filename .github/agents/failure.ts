@@ -19,7 +19,9 @@ export function failureNotice(identity: string, stage: 'setup' | 'execution' | '
   if (url.origin !== 'https://github.com' || !/^\/[\w.-]+\/[\w.-]+\/actions\/runs\/\d+\/attempts\/\d+$/.test(url.pathname) || execution !== url.origin + url.pathname) {
     throw new Error('Invalid execution link')
   }
-  if (!/^[\p{L}\p{N} ⚡🧠_-]{1,80}$/u.test(identity)) throw new Error('Invalid agent identity')
+  // Strip one recognized emoji suffix before applying the original safe-name grammar.
+  const base = identity.replace(/ \p{RGI_Emoji}$/v, '')
+  if ([...identity].length > 80 || !/^[\p{L}\p{N} ⚡🧠_-]{1,80}$/u.test(base)) throw new Error('Invalid agent identity')
   if (stage !== 'setup' && stage !== 'execution' && stage !== 'persistence') throw new Error('Invalid failure stage')
   if (publisher !== 'agent' && publisher !== 'workflow') throw new Error('Invalid failure publisher')
   if (hint !== undefined && !(DIAGNOSTIC_HINTS as readonly string[]).includes(hint)) throw new Error('Invalid diagnostic hint')

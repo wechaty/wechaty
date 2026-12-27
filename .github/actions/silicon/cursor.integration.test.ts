@@ -87,7 +87,7 @@ for (const scenario of ['success', ...Object.keys(failures)]) {
           GITHUB_STEP_SUMMARY: join(root, 'summary'),
           MCP_IMAGE: 'github-image',
           AGENT_ROLE: 'Investor',
-          AGENT_NAME: 'PreAngelˢⁱ ⚡',
+          AGENT_NAME: 'PreAngelˢⁱ 🪐',
           AGENT_EMAIL: '59471996+preangel[bot]@users.noreply.github.com',
           AGENT_MENTION: '@preangel',
           MODE: 'review',
@@ -119,7 +119,7 @@ for (const scenario of ['success', ...Object.keys(failures)]) {
       assert.equal(args, '-p\n--trust\n--force\n--approve-mcps\n--output-format\nstream-json\n')
       const prompt = readFileSync(join(root, 'prompt'), 'utf8')
       assert.ok(prompt.includes('x'.repeat(200_000)))
-      assert.match(prompt, /Identity: PreAngelˢⁱ ⚡\nMention: @preangel\nRole: Investor[\s\S]*inspect \$\(false\)/)
+      assert.match(prompt, /Name: PreAngelˢⁱ 🪐\nMention: @preangel\nRole: Investor[\s\S]*inspect \$\(false\)/)
       assert.match(result.stdout, /Working/)
       assert.match(result.stdout, /"type":"tool_call","subtype":"started","call_id":"call_1","tool":"readToolCall"/)
       assert.match(result.stdout, /"type":"tool_call","subtype":"completed","call_id":"call_1","tool":"readToolCall"/)

@@ -26,7 +26,7 @@ inputs:
   codex-access:
     description: Shared short-lived Codex subscription access and expiry
   agent-name:
-    description: Agent identity
+    description: Hydrated name captured before queueing
     required: true
   mention:
     description: Request mention (consumer event prefilters must agree)
@@ -55,7 +55,8 @@ runs:
           const { restore } = await import(pathToFileURL(process.env.ACTION_PATH + '/../../agents/turn.ts').href)
           const record = context.eventName === 'workflow_run'
             ? JSON.parse(readFileSync(process.env.RUNNER_TEMP + '/relay-source/event.json', 'utf8')) : undefined
-          const { task, outputs } = restore(context, JSON.parse(process.env.ASSIGNMENT), record)
+          const row = JSON.parse(process.env.ASSIGNMENT)
+          const { task, outputs } = restore(context, row, record)
           writeFileSync(process.env.RUNNER_TEMP + '/silicon-task', task, { mode: 0o600 })
           for (const [key, value] of Object.entries(outputs)) core.setOutput(key, String(value))
     - id: app-token
@@ -96,13 +97,13 @@ runs:
         ENGINE: ${{ inputs.engine }}
         SLUG: ${{ fromJSON(inputs.assignment).slug == 'claude' && 'claude' || steps.app-token.outputs.app-slug || steps.memory-token.outputs.app-slug }}
         MENTION: ${{ inputs.mention }}
-        AGENT_NAME: ${{ inputs.agent-name }}
       with:
         script: |
           const { pathToFileURL } = await import('node:url')
           const { resolveAgent } = await import(pathToFileURL(process.env.ACTION_PATH + '/../../agents/registry.ts').href)
           const agent = resolveAgent(process.env)
           core.setOutput('name', agent.name)
+          await core.summary.addHeading(agent.name + ' · ' + agent.engine, 3).write()
           core.setOutput('role', agent.role)
           core.setOutput('slug', agent.slug)
           core.setOutput('email', agent.botId + '+' + agent.bot + '@users.noreply.github.com')

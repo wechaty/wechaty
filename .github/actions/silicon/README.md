@@ -123,6 +123,9 @@ If time runs out, verify existing effects before redispatching.
 ## Changing an App
 
 Compare `GET /apps/{app_slug}` with the [registry](../../agents/registry.yml).
+Every active App name must end in ` ⚡`. The loader replaces only the final ⚡
+for prompts, notices, signatures and Git authorship. Verify the App slug,
+App ID and client ID independently of the name. See [the naming rule](../../../docs/silicon.md#meet-the-team).
 Keep public team documentation current.
 A slug change also requires routing and AgentFS migration. CI checks the
 active profiles against GitHub. The launcher checks each managed issuer.

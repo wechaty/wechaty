@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { runInNewContext } from 'node:vm'
-import { load } from 'js-yaml'
+import { dump, load } from 'js-yaml'
 import { readRegistry, identity, registry, team, resolveAgent, verifyMetadata } from '../../agents/registry.ts'
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8')
@@ -18,12 +18,17 @@ test('managed App IDs, slugs and clients are unique', () => {
 
 for (const entry of team) {
   const app = identity(entry)
-  test(app.slug + ' rejects replacement, rename and inconsistent launcher inputs', () => {
-    verifyMetadata(entry, entry)
-    for (const key of ['id', 'slug', 'name', 'client_id']) {
-      assert.throws(() => verifyMetadata(entry, { ...entry, [key]: key === 'id' ? 1 : 'different' }), /drift/)
+  test(app.slug + ' rejects replacement and inconsistent launcher inputs', () => {
+    const raw = load(read('../../agents/registry.yml')).agents[entry.slug]
+    const metadata = { ...entry, name: raw.name }
+    verifyMetadata(entry, metadata)
+    verifyMetadata(entry, { ...metadata, name: 'Renamed' })
+    for (const key of ['id', 'slug', 'client_id']) {
+      assert.throws(() => verifyMetadata(entry, { ...metadata, [key]: key === 'id' ? 0 : 'different' }), {
+        message: app.slug + ': GitHub App drift in ' + key,
+      })
     }
-    const env = { SLUG: app.slug, MENTION: app.mention, AGENT_NAME: app.name, ENGINE: app.engine, CLIENT_ID: app.client_id }
+    const env = { SLUG: app.slug, MENTION: app.mention, ENGINE: app.engine, CLIENT_ID: app.client_id }
     assert.deepEqual(resolveAgent(env), app)
     for (const key of Object.keys(env)) {
       assert.throws(() => resolveAgent({ ...env, [key]: 'other' }), /identity mismatch/)
@@ -91,6 +96,7 @@ test('admission stays outside every queue and dreams serialize whole calls', () 
   assert.equal(turn.uses, './.github/workflows/engine.yml')
   assert.equal(turn.strategy['fail-fast'], false)
   assert.match(turn.strategy['max-parallel'], /inputs.dreaming && 1/)
+  assert.equal(turn.name, '${{ matrix.slug }}[bot] / ${{ matrix.queue }}')
   assert.match(turn.concurrency.group, /matrix.slug.*matrix.number.*matrix.queue/)
   assert.match(turn.concurrency.queue, /manual.*max.*single/)
   assert.equal(turn.concurrency['cancel-in-progress'], false)
@@ -168,7 +174,7 @@ test('each engine job keeps its own grants and the native cleanup path', () => {
 
 test('registration accepts one new App and rejects ambiguous or unsupported identities', () => {
   const source = read('../../agents/registry.yml')
-  const extra = 'example: {id: 1, bot_id: 2, name: Example, client_id: test, role: Specialist, engine: codex}\n'
+  const extra = '  example: {id: 1, bot_id: 2, name: Example ⚡, client_id: test, role: Specialist, engine: codex}\n'
   assert.equal(readRegistry(source + extra).at(-1)?.slug, 'example')
   for (const invalid of [extra + extra, '---\n' + extra + extra,
     extra.replace('{id: 1', '{"<<": {id: 3}, id: 1'),
@@ -184,19 +190,71 @@ test('each published team row matches the registered identity', () => {
   for (const entry of team) {
     const app = identity(entry)
     const row = lines.find(line => line.startsWith('| `' + app.slug + '` |'))
-    for (const value of [app.bot, app.name, app.role, app.memory]) assert.ok(row?.includes(value), value)
+    for (const value of [app.bot, '[' + app.name.slice(0, app.name.lastIndexOf(' ')) + ']', app.role, app.memory]) assert.ok(row?.includes(value), value)
   }
+})
+
+test('visual changes follow the assignment without changing the App or enabling adapters', () => {
+  // Keep fixture values independent of the live visual key and engine assignments.
+  const source = `engines:
+  cursor: { emoji: "🪐", symbol: "⌀", company: xAI, agent: "Cursor (Grok Build)", color: "#000000" }
+  gemini: { emoji: "💎", symbol: "✦", company: Google, agent: Gemini, color: "#8E75FF" }
+  antigravity: { visual: gemini }
+  claude: { emoji: "☀️", symbol: "✳", company: Anthropic, agent: Claude, color: "#D97757" }
+agents:
+`
+  const fixture = (engine: string) => source + '  sample: {id: 1, bot_id: 2, name: Sampleˢⁱ ⚡, client_id: test, role: Specialist, engine: ' + engine + '}\n'
+  for (const [engine, emoji] of Object.entries({
+    codex: '⚡', claude: '☀️', copilot: '⚡', muse: '⚡', antigravity: '💎', cursor: '🪐',
+  })) {
+    const app = readRegistry(fixture(engine)).at(-1)
+    assert.equal(app.name, 'Sampleˢⁱ ' + emoji)
+    assert.equal(app.engine, engine)
+    assert.deepEqual(Object.keys(app).sort(), ['botId', 'client_id', 'engine', 'id', 'name', 'role', 'slug'])
+  }
+  assert.equal(readRegistry(fixture('cursor').replace('🪐', '🌊')).at(-1)?.name, 'Sampleˢⁱ 🌊')
+  assert.equal(readRegistry(fixture('cursor').replace(/^  cursor: .*$/m, '')).at(-1)?.name, 'Sampleˢⁱ ⚡')
+  for (const name of ['Example', 'Example⚡', 'Example ⚡ extra', 'Example  ⚡', ' ⚡']) {
+    assert.throws(() => readRegistry(fixture('cursor').replace('Sampleˢⁱ ⚡', JSON.stringify(name))), /Expected trailing/)
+  }
+  assert.equal(readRegistry(fixture('cursor').replace('Sampleˢⁱ ⚡', 'A ⚡ B ⚡')).at(-1)?.name, 'A ⚡ B 🪐')
+  assert.throws(() => readRegistry(fixture('grok')), /Unknown engine/)
+  for (const invalid of ['antigravity', 'missing']) {
+    assert.throws(() => readRegistry(fixture('cursor').replace('visual: gemini', 'visual: ' + invalid)), /visual reference/)
+  }
+  assert.throws(() => readRegistry(fixture('cursor').replace('🪐', 'plain text')), /engine emoji/)
+  assert.throws(() => readRegistry(fixture('cursor').replace('#000000', 'invalid')))
+})
+
+test('a skipped identity step still supplies admitted fields to the workflow publisher', () => {
+  const { env } = action.runs.steps.find(step => step.name === 'Report unsuccessful agent execution')
+  assert.equal(env.AGENT_NAME, '${{ steps.identity.outputs.name || inputs.agent-name }}')
+  assert.equal(workflows('engine').jobs.notify.steps.find(step => step.id === 'notice').env.ASSIGNMENT, '${{ inputs.assignment }}')
+  assert.match(env.APP_SLUG, /steps.identity.outcome == 'success' .*\|\| 'github-actions'/)
+})
+
+test('queued registrations survive an emoji change', () => {
+  const previous = load(read('../../agents/registry.yml'))
+  const current = team[0]
+  previous.engines[current.engine] = { company: 'Example', agent: 'Example', color: '#123456', symbol: '✳',
+    emoji: current.name.endsWith('🌊') ? '🌀' : '🌊' }
+  const before = readRegistry(dump(previous)).find(a => a.slug === current.slug)
+  assert.notEqual(before.name, current.name)
+  const env = { SLUG: before.slug, ENGINE: before.engine, CLIENT_ID: before.client_id, MENTION: '@' + current.slug, AGENT_NAME: before.name }
+  assert.equal(resolveAgent(env).name, current.name)
+  assert.equal(resolveAgent({ ...env, AGENT_NAME: 'Legacy ⚡' }).name, current.name)
 })
 
 test('archiving preserves App IDs and does not archive its engine', () => {
   const source = read('../../agents/registry.yml')
-  const { claude } = load(source)
+  const { claude } = load(source).agents
+  assert.equal(claude.name, 'Claude')
   assert.equal(claude.archived, true)
   assert.ok(!team.some(app => app.slug === 'claude'))
   assert.throws(() => resolveAgent({ SLUG: 'claude', MENTION: '@claude', AGENT_NAME: claude.name,
     ENGINE: claude.engine, CLIENT_ID: claude.client_id }), /identity mismatch/)
   assert.throws(() => readRegistry(source.replace('archived: true', 'archived: "false"')), /archive flag/)
-  assert.throws(() => readRegistry(source + 'duplicate: {name: Other, role: Test, engine: claude, id: ' + claude.id +
+  assert.throws(() => readRegistry(source + '  duplicate: {name: Other ⚡, role: Test, engine: claude, id: ' + claude.id +
     ', bot_id: 1, client_id: other}\n'), /Duplicate id/)
-  assert.ok(readRegistry(source.replace('archived: true', 'archived: false')).some(app => app.slug === 'claude'))
+  assert.throws(() => readRegistry(source.replace('archived: true', 'archived: false')), /Expected trailing/)
 })

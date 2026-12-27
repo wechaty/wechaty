@@ -212,6 +212,7 @@ echo "private transcript" >&2
       assert.equal(tip(), git(memory, 'rev-parse', 'HEAD'))
       if (mode === 'unchanged') return assert.equal(tip(), base)
       assert.equal(git(remote, 'rev-parse', 'agentfs^'), peer)
+      assert.equal(git(remote, 'log', '-1', '--format=%an', 'agentfs'), name)
       assert.equal(git(remote, 'log', '-1', '--format=%ae', 'agentfs'), env.AGENT_EMAIL)
       assert.equal(git(remote, 'show', 'agentfs:agents/' + slug + '/wiki/README.md'),
         mode === 'race' ? 'Peer + synthesis' : 'synthesis')
