@@ -28,7 +28,7 @@ export async function admit({ github, context, core, env, record = undefined, re
       if (!reviewing || addressed.length) {
         // All selected items have the same verified author and PR. Reuse the existing
         // writer/peer checks once, without merging unrelated text into the request.
-        const source = reviewing ? { ...event, payload: { ...payload, review: {
+        const source = reviewing ? { ...event, repo: event.repo, payload: { ...payload, review: {
           ...payload.review, body: addressed[0].body, html_url: addressed[0].url,
         } } } : event
         await authorize({ github, context: source, core: output, env: {

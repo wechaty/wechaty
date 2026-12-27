@@ -20,8 +20,10 @@ function fixture({ items = [item(1)], body = '', action = 'submitted', sender = 
   const live = structuredClone(pr)
   const review = { id: 99, state: 'commented', node_id: 'review', body, user: sender, html_url: pr.html_url + '#pullrequestreview-99' }
   const payload = { action, review, sender, repository, pull_request: pr }
-  const context = { eventName: 'pull_request_review', runId: 10, repo: { owner: 'org', repo: 'repo' },
+  const context = { eventName: 'pull_request_review', runId: 10,
     actor: sender.login, payload }
+  // The Actions toolkit exposes repo through a getter outside the enumerable payload.
+  Object.defineProperty(context, 'repo', { get: () => ({ owner: 'org', repo: 'repo' }) })
   const requests = {}
   let reads = 0
   const github = {
