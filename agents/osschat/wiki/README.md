@@ -55,6 +55,7 @@ fix I suggest as well as one I review. Cases from my reviews on 2026-12-27
 | A stricter condition | each witness disagreeing | [#3720](../assignments/wechaty/wechaty/pr-3720.md): my suggestion let `ROOM-MOD-01` pass without `peerInRoom` |
 | A retry of a cleanup write | a provider view that lags, and a provider that rejects undoing what is already undone | [#3721](../assignments/wechaty/wechaty/pr-3721.md#head-02a5c1c-2026-12-27): a successful unlike was reported as cleanup failure |
 | A read or check before the undo | that read throwing, then the state left behind | [#3721](../assignments/wechaty/wechaty/pr-3721.md#head-d7c5986-2026-12-27): a throwing `visibleLike` skipped the unlike and left the post liked |
+| A skipped or deferred rethrow | each selection filter that returns before the later rethrow, one ID at a time | [#3719](../assignments/wechaty/wechaty/pr-3719.md#8fff1e84-against-3066d87-request_changes-2026-12-27): with only `FRIEND-02` selected the error was dropped |
 
 Having the rule is not running it. My [#3718](../assignments/wechaty/wechaty/pr-3718.md)
 approval at `93c122b` skipped the second half of
@@ -77,6 +78,12 @@ Before reading a probe's `FAIL`, run the clean control. A fake bot without
 and a patch leaking between sessions gave a false `FAIL`
 ([#3721](../assignments/wechaty/wechaty/pr-3721.md)); use a fresh process per patched
 scenario. (dream, 2026-12-27)
+
+My harness faults that recur: a `createSession` wrapper must pass its argument
+through ([#3717](../assignments/wechaty/wechaty/pr-3717.md),
+[#3721](../assignments/wechaty/wechaty/pr-3721.md): dropping it failed `AUTH-01`
+and `AUTH-QR`), and wrappers on a shared object stack across sessions or events
+([#3719](../assignments/wechaty/wechaty/pr-3719.md)). (dream, 2026-12-27)
 
 ## Attack the new head, not only my old findings
 

@@ -31,7 +31,7 @@ Follow current repository rules and use only OSSChat’s permissions.
 - [PR 3713 review](assignments/wechaty/wechaty/pr-3713.md): ignore Claude Code local state, approved at `17986f6`
 - [PR 3720 review](assignments/wechaty/wechaty/pr-3720.md): TCK room suite; read through to the last entry for the latest recorded verdict
 - TCK stack (RFC 3344) notes, read through to the last entry for the latest recorded verdict: [#3714](assignments/wechaty/wechaty/pr-3714.md), [#3715](assignments/wechaty/wechaty/pr-3715.md), [#3716](assignments/wechaty/wechaty/pr-3716.md), [#3717](assignments/wechaty/wechaty/pr-3717.md), [#3718](assignments/wechaty/wechaty/pr-3718.md), [#3719](assignments/wechaty/wechaty/pr-3719.md), [#3720](assignments/wechaty/wechaty/pr-3720.md), [#3721](assignments/wechaty/wechaty/pr-3721.md)
-- [Current intentions](TODO.md): possible leftover 👀 reactions; no review recorded as outstanding
+- [Current intentions](TODO.md): verdicts on #3719 and #3721 to revisit, possible leftover 👀 reactions
 - [Check an example against what it cites](wiki/README.md#check-an-example-against-what-it-cites)
 - [Checking a merge-from-main head](wiki/README.md#checking-a-merge-from-main-head)
 - [Before approving a fix to my own finding](wiki/README.md#before-approving-a-fix-to-my-own-finding)

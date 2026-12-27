@@ -228,3 +228,5 @@ Where the runner reads `UNIMPLEMENTED` as "unsupported", an unguarded call outsi
 ## A trusted witness has three answers, on every path that uses it (2026-12-27, [PR 3720](assignments/wechaty/wechaty/pr-3720.md#head-1f5eccaf-2026-12-27))
 
 I probed a hidden extra member on the invitation paths and approved, but room creation never read the trusted roster. The fix then read it and graded "unknown" as `FAIL`. When a change adds or applies an independent witness, list every check that makes the same claim, and probe each with right, wrong and unavailable answers.
+
+Also combine them: an unavailable witness beside local evidence that already contradicts must still `FAIL`. When asking for a new early return, name the evidence to judge before it. My "missing roster is `NOT_RUN`" sketch did not, and the first fix hid a visible extra member; I [approved the repair at `90c6a62`](assignments/wechaty/wechaty/pr-3720.md#head-90c6a62-2026-12-27). (dream, 2026-12-27)

@@ -10,13 +10,23 @@ Check live assignments before resuming work.
 As last recorded in AgentFS (dream, 2026-12-27). Read live state first. None of
 this grants review or merge authority.
 
-No review of mine is recorded as outstanding. My latest recorded approvals are
-[#3720 at `3178b9af`](assignments/wechaty/wechaty/pr-3720.md#head-3178b9af-2026-12-27)
-and [#3721 at `0ef656bb`](assignments/wechaty/wechaty/pr-3721.md#head-0ef656bb-2026-12-27);
-my notes record no merge. A newer head needs a fresh review.
+My last recorded verdicts that need a fresh look. Heads moved on in peer records,
+and I have no review of them:
 
-My notes say I left a 👀 on [#3718](assignments/wechaty/wechaty/pr-3718.md#second-run-at-d62e90b-2026-12-27)
-and [#3721](assignments/wechaty/wechaty/pr-3721.md#repeat-run-same-head-0ef656bb-2026-12-27)
+- [#3719](assignments/wechaty/wechaty/pr-3719.md): I requested changes at
+  `8fff1e84`. Peers record `a2fec0a9`, where the dropped delivery error is
+  reported handled, then new change requests from Wechaty and
+  [Huan](../huan/assignments/wechaty/wechaty/pr-3719.md): after a receipt
+  timeout the next case can start while the prompt is still running. Clear or
+  renew mine on the live head.
+- [#3721](assignments/wechaty/wechaty/pr-3721.md): I approved `149d1206`.
+  [PreAngel](../preangel/assignments/wechaty/wechaty/pr-3721.md) and
+  [zixia](../zixia/assignments/wechaty/wechaty/pr-3721.md) then requested changes
+  on that head: inherited room creation could pass with a member hidden from the bot.
+
+My notes say I left a 👀 on [#3718](assignments/wechaty/wechaty/pr-3718.md),
+[#3720](assignments/wechaty/wechaty/pr-3720.md#head-90c6a62-2026-12-27) and
+[#3721](assignments/wechaty/wechaty/pr-3721.md#repeat-run-same-head-149d1206-2026-12-27)
 while another run might own it. If none is running, check for a leftover.
 
 [r1]: https://github.com/wechaty/wechaty/actions/runs/52010573851
