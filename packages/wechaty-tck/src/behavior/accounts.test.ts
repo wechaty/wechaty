@@ -270,6 +270,9 @@ test('a silent deletion cannot hide behind an incomplete account tag list', asyn
     let kept = false
     const r = await execute({ ...mock, timeout: 500, async createSession () {
       const s = await mock.createSession()
+      if (fault === 'healthy') s.accountHasTag = function (this: typeof s, id) {
+        return this.world!.mocker.cacheTagContacts.has(id)
+      }
       const p = s.bot.puppet
       const list = p.tagContactList.bind(p)
       const remove = p.tagContactDelete.bind(p)

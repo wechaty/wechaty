@@ -168,7 +168,7 @@ export const accounts: Scenario[] = [
         } finally {
           // An account list may hide unused tags even while populated tags
           // remain visible. Require the independent witness on both sides.
-          const independent = t.session.accountHasTag
+          const independent = t.session.accountHasTag?.bind(t.session)
           let seen: boolean
           try {
             await withWatchdog(t.session.bot.Contact.tags(), Math.max(1, Math.floor(t.timeout / 8)))
