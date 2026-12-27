@@ -923,3 +923,21 @@ test('an unknown incoming roster preserves receipt and blocks acceptance', async
   assert.deepEqual(r.results.map(row => row.status), ['PASS', 'NOT_RUN'])
   assert.deepEqual(r.errors, [])
 })
+
+test('a missing creation witness blocks scoring and still cleans up any created room', async () => {
+  for (const configured of [false, true]) {
+    let quits = 0
+    const r = await execute({ ...mock, async createSession () {
+      const s = await mock.createSession()
+      if (configured) s.initialRoomMembers = () => undefined
+      else delete s.initialRoomMembers
+      const p = s.bot.puppet
+      const quit = p.roomQuit.bind(p)
+      p.roomQuit = async id => { quits++; await quit(id) }
+      return s
+    } }, rooms.flatMap(c => c.ids), rooms, /^ROOM-LIFE-01$/)
+    assert.equal(quits, configured ? 1 : 0)
+    assert.deepEqual(r.errors, [])
+    assert.equal(r.results[0]?.status, 'NOT_RUN')
+  }
+})
