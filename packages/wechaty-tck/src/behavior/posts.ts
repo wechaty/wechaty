@@ -56,23 +56,32 @@ export const posts: Scenario[] = [{
         catch { uncertain = true; return undefined }
       }
       const compensate = async () => {
-        try { await post.tap(types.Tap.Like, false) }
-        catch { uncertain = true }
+        const remaining = Math.floor(deadline - Date.now())
+        if (remaining <= 0) throw new GError('Like cleanup deadline exceeded', { code: Code.Internal })
+        try {
+          await withWatchdog(post.tap(types.Tap.Like, false), remaining, 'unlike')
+          return true
+        } catch {
+          uncertain = true
+          return false
+        }
       }
       let effectSeen = observed || visible() === true
-      await compensate()
+      // A successful reversal can take time to reach the audience. Retry only
+      // for a newly appearing effect or a failed first reversal.
+      const sent = await compensate()
       let retried = false
       while (Date.now() < deadline) {
         const liked = visible()
         if (liked === false && effectSeen) break
-        if (liked && !retried) {
+        if (liked && !retried && (!effectSeen || !sent)) {
           effectSeen = true
           retried = true
           await compensate()
         }
         await pause(10)
       }
-      if (uncertain || !effectSeen || s.visibleLike!(key)) throw new GError('Like restoration failed', { code: Code.Internal })
+      if (uncertain || !effectSeen || Date.now() >= deadline || s.visibleLike!(key)) throw new GError('Like restoration failed', { code: Code.Internal })
     }
     t.defer?.(restore)
     try {

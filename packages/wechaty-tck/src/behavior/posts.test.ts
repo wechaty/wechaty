@@ -204,3 +204,43 @@ test('a transient peer failure or rejected first unlike cannot strand a late lik
     assert.equal(r.errors.length, 1)
   }
 })
+
+test('a lagging audience does not trigger a duplicate unlike', async () => {
+  const calls: boolean[] = []
+  let liked = false
+  const r = await execute({ ...mock, timeout: 350, async createSession () {
+    const s = await mock.createSession()
+    s.visibleLike = () => liked
+    overrideLookup(s, { find: async ({ id }: { id: string }) => ({ id, payload: { id }, tap: async (_type: number, status: boolean) => {
+      calls.push(status)
+      if (status) liked = true
+      else if (calls.length > 2) throw new Error('already removed')
+      else setTimeout(() => { liked = false }, 60)
+    } }) })
+    return s
+  } }, ids, posts, /^POST-LIKE$/)
+  assert.deepEqual(calls, [true, false])
+  assert.deepEqual(r.errors, [])
+  assert.equal(liked, false)
+})
+
+test('a stalled compensation cannot restart observation after disposal', async () => {
+  const settled = Promise.withResolvers<void>()
+  let reads = 0
+  let writes = 0
+  const r = await execute({ ...mock, timeout: 220, async createSession () {
+    const s = await mock.createSession()
+    s.visibleLike = () => { reads++; return writes > 0 }
+    overrideLookup(s, { find: async ({ id }: { id: string }) => ({ id, payload: { id }, tap: async (_type: number, status: boolean) => {
+      writes++
+      if (!status) await settled.promise
+    } }) })
+    return s
+  } }, ids, posts, /^POST-LIKE$/)
+  const before = reads
+  settled.resolve()
+  await new Promise(resolve => setTimeout(resolve, 30))
+  assert.equal(reads, before)
+  assert.equal(writes, 2)
+  assert.equal(r.errors.length, 1)
+})
