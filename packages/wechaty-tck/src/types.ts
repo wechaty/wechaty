@@ -34,6 +34,8 @@ export interface DirectMessageReceipt {
  * Isolated (or shared-session) TCK execution handle with `AsyncDisposable` cleanup.
  */
 export interface WechatyTCKSession extends AsyncDisposable {
+  /** Wait for prompt callbacks still running after an adapter deadline. */
+  drainPrompts?: () => Promise<void>
   /** Bot instance under test. */
   bot: Wechaty
   /** Subscribe before sending. Buffer receipts until read and release on abort or iterator return. */

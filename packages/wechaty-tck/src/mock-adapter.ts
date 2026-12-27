@@ -174,13 +174,10 @@ export function createSimulatedTCKAdapter (options: SimulatedTCKAdapterOptions):
           })()
         },
         world: runtime.world,
+        drainPrompts: async () => { await Promise.allSettled(callbacks) },
         [Symbol.asyncDispose]: async () => {
           ac.abort()
-          try {
-            if (callbacks.size) await withWatchdog(Promise.allSettled(callbacks), options.timeoutSeconds * 1000, 'prompt cleanup')
-          } finally {
-            await runtime.dispose()
-          }
+          await runtime.dispose()
         },
       }
     },
