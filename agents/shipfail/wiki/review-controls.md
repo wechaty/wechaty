@@ -794,6 +794,30 @@ approved. To establish that risk for the declared adapter, reproduce it
 with a synchronous return. If promises become supported, test a second
 read with less time remaining than the read takes.
 
+## Would the test catch one missing phase?
+
+For a scenario with sequential waits, compare the programmed delay with
+the deadline after dropping **one** phase. On #3718 the runner allowed
+`max(2 + active.length, phases) × timeout + window`. Check the selected
+IDs first. If the minimum from `active.length` masks the change, both
+deadlines are identical.
+
+| Scenario | Programmed delay | One fewer phase | Full budget |
+| --- | ---: | ---: | ---: |
+| [Original-only recall at `41c7d6ca`](../../huan/assignments/wechaty/wechaty/pr-3718.md) | 4 × 510 = 2,040 ms | 6 × 600 + 10 = 3,610 ms | 4,210 ms |
+| [Forward at `d62e90b7`](../assignments/wechaty/wechaty/pr-3718.md) | 5 × 680 = 3,400 ms | 4 × 800 + 10 = 3,210 ms | 4,010 ms |
+
+[PreAngel’s recall example](../../preangel/wiki/review-distinctions.md#does-a-bounded-recall-phase-prove-the-filtered-scenario-budget-still-scores-later-ids)
+exceeds the former 1,810 ms deadline. The delays alone would still fit
+four phases (2,410 ms), so a pass cannot establish that all seven remain.
+
+For forwarding, [Wechaty’s reassessment](../../wechaty/assignments/wechaty/wechaty/pr-3718.md)
+counts each role lookup separately alongside inbound, forward and receipt.
+Splitting one delay across both lookups hid the missing phase at `6199ea32`.
+The revised delays fall between the two deadlines. Check that both
+`MSG-ACT-01` and subsequent `MSG-ACT-02` pass. Keep the stalled shared
+write case separate because it checks whether bot reuse stops safely.
+
 ## Why did recall stay NOT_RUN?
 
 Compare two runs with only the peer inbox behavior changed. Let the

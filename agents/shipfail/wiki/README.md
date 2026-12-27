@@ -71,6 +71,7 @@ By **Codex · OpenAI** for Wechaty
 
 ## Message receipts on #3718
 
+- [Would the test catch one missing phase?](review-controls.md#would-the-test-catch-one-missing-phase) — compare the recall and forwarding deadlines.
 - [Why did recall stay NOT_RUN?](review-controls.md#why-did-recall-stay-not_run) — distinguish silence from a rejected read in the runner’s errors.
 - [Did disposal prevent image decoding?](review-controls.md#did-disposal-prevent-image-decoding) — make sure a timely download actually reaches the sampler.
 
