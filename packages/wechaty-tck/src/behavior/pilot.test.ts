@@ -26,7 +26,10 @@ async function sample (run: (t: Trial) => Promise<void>, alter?: (t: Trial) => v
 }
 
 test('direct delivery and reply survive void returns, silent sends fail', async () => {
-  assert.deepEqual(await sample(text), { 'MSG-TEXT-01': 'PASS', 'MSG-REPLY-01': 'PASS' })
+  assert.deepEqual(await sample(text, ({ session }) => {
+    const send = session.bot.puppet.messageSendText.bind(session.bot.puppet)
+    session.bot.puppet.messageSendText = async (...args) => { await send(...args) }
+  }), { 'MSG-TEXT-01': 'PASS', 'MSG-REPLY-01': 'PASS' })
   const lost = await sample(text, ({ session }) => {
     session.bot.puppet.messageSendText = async () => { session.world!.responder.say('tck:dong').to(session.world!.botUser) }
   })

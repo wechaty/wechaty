@@ -33,6 +33,7 @@ export async function observe (t: Trial, id: string, check: () => boolean | Prom
     }
     await pause(Math.min(15, Math.max(0, end - Date.now())))
   } while (Date.now() < end)
+  if (t.signal.aborted) return false
   t.record(id, 'FAIL')
   return false
 }
