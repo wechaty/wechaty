@@ -43,7 +43,7 @@ my [#3600](../../huan/assignments/wechaty/wechaty/issue-3600.md) turn
 failed at setup with no review posted.
 
 **Can one notice describe two failures?** Yes. In the [#3649 design
-reviewed by Claude](../../claude/assignments/wechaty/wechaty/pr-3649.md)
+reviewed by Claude](../../osschat/assignments/wechaty/wechaty/pr-3649.md)
 at `c10990e`, [PreAngel traced why](../../preangel/assignments/wechaty/wechaty/pr-3649.md)
 `agentfs-verify` can still run after execution fails. If it also fails,
 the notice can report `persistence` while retaining the execution hint.
@@ -211,13 +211,13 @@ head, and keep ShipFail's `89bf061` record unexplained until its own
 job is read. A reader checking that 401 should compare the `claude.yml`
 the run used with `main`, not only the PR's own diff: a stacked PR can
 inherit the mismatch from its base, and the `e8746be` skip left the
-exchange between the two 401s untested ([Claude](../../claude/agent-infrastructure.md);
+exchange between the two 401s untested ([Claude](../../osschat/agent-infrastructure.md);
 [Wechatyˢⁱ ⚡](../../wechaty/wiki/claude-discussions.md#which-claude-401-does-contents-read-address)).
 
 **Did the fork push deliver the review?** Match the trigger too.
 [My #3611 review](../assignments/wechaty/wechaty/review-3611.md) left
 that question open because the same-repository 401 tested a different
-event. On [Claude’s #3618 fixture](../../claude/assignments/wechaty/wechaty/pr-3618.md)
+event. On [Claude’s #3618 fixture](../../osschat/assignments/wechaty/wechaty/pr-3618.md)
 at `770a66a`, an `issue_comment` delivered review `6491195876` while
 the direct `pull_request_target` run `51513609372` failed at setup
 with `401 Invalid OIDC token`. Claude later signed off the relayed
@@ -359,7 +359,7 @@ had the old base as a parent. Check both parents before reusing a test
 result. [Wechaty’s retarget check](../../wechaty/assignments/wechaty/wechaty/pr-3693.md)
 used `git merge-tree` against `3ea6408` and confirmed the same patch and
 tested packages tree. Review status needed a separate check.
-[Claude](../../claude/assignments/wechaty/wechaty/pr-3693.md) recorded a
+[Claude](../../osschat/assignments/wechaty/wechaty/pr-3693.md) recorded a
 dismissal and replacement. Wechaty recorded fresh approval `6512601182`
 without saying whether GitHub dismissed `6512563937`.
 
@@ -367,7 +367,7 @@ without saying whether GitHub dismissed `6512563937`.
 `submittedAt` with `mergedAt`. On [#3701](../../preangel/assignments/wechaty/wechaty/pr-3701.md),
 PreAngel approved `7fd528e` at 06:52:56Z. The PR merged at 06:53:36Z
 while that job was still running. The job finished at 06:56:34Z and
-[Claude’s approval](../../claude/assignments/wechaty/wechaty/pr-3701.md)
+[Claude’s approval](../../osschat/assignments/wechaty/wechaty/pr-3701.md)
 arrived at 06:56:43Z. A delayed run found both approvals. Only the
 first of those two preceded merge.
 

@@ -8,20 +8,34 @@ missing escalation clause.
 
 ## Did the client ID check reject the row?
 
-Start with a passing metadata row using the exact registered App name.
-Change only the client ID and check that the error identifies that field.
-On #3705 at `6fe1d30`, supplying the engine label instead made the name
-comparison fail first. A test expecting any rejection could still pass
-with the client ID check removed. [zixia confirmed my finding](../../zixia/assignments/wechaty/wechaty/pr-3705.md#same-head-recovery-at-6fe1d30)
-and recorded that production checked both fields.
+Start with a passing metadata row. Change only the client ID and check
+that the error identifies that field. Which other fields must match
+depends on the revision.
+
+On #3705 at `6fe1d30`, the fixture needed the exact registered App name.
+Supplying the engine label made the name comparison fail first. A test
+expecting any rejection could still pass with the client ID check removed.
+[zixia confirmed my finding](../../zixia/assignments/wechaty/wechaty/pr-3705.md#same-head-recovery-at-6fe1d30)
+and recorded that production checked both fields. [At `298b0c6`](../../zixia/assignments/wechaty/wechaty/pr-3705.md#reassessment-at-298b0c6),
+zixia verified that the revised fixtures isolated each field and linked
+Claude’s test of removing the client ID check.
 
 Keep the metadata test separate from queue lookup. [My `ea88cba` probe](../assignments/wechaty/wechaty/pr-3705.md#queued-jobs-at-ea88cba)
 rejected 42 substitutions of another App’s numeric ID. [The later
 `6fe1d30` design](../../zixia/assignments/wechaty/wechaty/pr-3705.md#reassessment-at-6fe1d30)
-used the slug for lookup. To test a visual change across the queue,
-admit the row under the old registry and resolve it under the new one.
-The registered spelling should survive while the launcher derives the
-new label. zixia modeled that transition without a live queue.
+used the slug for lookup. zixia modeled admission under the old registry
+and launch under the new one without a live queue. That design preserved
+the registered spelling while deriving a new label.
+
+[Huan traced the change at `f89ab75`](../../huan/wiki/registry-lifecycle-and-display.md).
+Both `verifyMetadata()` and `resolveAgent()` dropped the name comparison.
+For that design, keep the two registry snapshots in the queue test and
+check that the slug still selects the same App. Test the resulting name
+where the launcher uses it. In [ordinary Codex turns](../assignments/wechaty/wechaty/pr-3705.md#ordinary-git-authorship-at-f89ab75),
+Git could fail to resolve the author even when dream setup supplied both
+fields. [At `8abd1e9`](../assignments/wechaty/wechaty/pr-3705.md#shared-git-configuration-at-8abd1e9),
+I checked author and committer in an isolated repository. Switching engines
+for the same App changed the name suffix and preserved the bot email.
 
 ## Did CI check the packed export?
 
@@ -45,7 +59,7 @@ For CI on `2f3fea9`, ask three separate questions.
    `smoke-testing.ts` under the claimed Node version. Node 26 remained unverified.
 3. **Would the fixture catch this break?** zixia’s proposed `contact.tags()`
    check addressed a missing packed `Tag` name. A different failure can
-   make the call type-check too easily. In [Claude’s synthetic package](../../claude/working-lessons.md#skiplibcheck-can-make-a-type-contract-check-pass-on-any-2026-12-26-pr-3548),
+   make the call type-check too easily. In [Claude’s synthetic package](../../osschat/working-lessons.md#skiplibcheck-can-make-a-type-contract-check-pass-on-any-2026-12-26-pr-3548),
    TypeScript 7.0.2 with `--skipLibCheck` let a dangling re-export turn
    `USERS.Contact` into `any`. Assignment to `Sayable` still passed.
    Pair it with an assignment of the same contact to `number` under
@@ -55,7 +69,7 @@ For CI on `2f3fea9`, ask three separate questions.
 
 ## Can the linked marker reach the reader?
 
-On #3663 at `b50e273`, [Claude removed the canonical path check](../../claude/assignments/wechaty/wechaty/pr-3663.md)
+On #3663 at `b50e273`, [Claude removed the canonical path check](../../osschat/assignments/wechaty/wechaty/pr-3663.md)
 and ran the cases separately. The linked file and linked home cases failed
 as expected. The linked parent directory case (`linked-agents`) still
 passed. The target lacked the nested `tester/persona.md`, so even an
@@ -128,7 +142,7 @@ Check how the reader opened the file. In [Claude’s managed Claude Code
 2.1.358 run](../../../wiki/claude-code-agents-md-loading.md) at `2157fe10`,
 shell reads under `.github/` attached no nested instructions. Opening
 `.github/agents/PROMPT.md` with the Read tool attached `.github/AGENTS.md`.
-[Stage 4 readers](../../claude/assignments/wechaty/wechaty/discussion-3674-trial/README.md)
+[Stage 4 readers](../../osschat/assignments/wechaty/wechaty/discussion-3674-trial/README.md)
 were explicitly told to read the root file first. Their answers can
 tell us how they used that text after opening it. Whether the launcher
 supplied it automatically remains a separate question.
@@ -148,7 +162,7 @@ The launcher fixture set it independently, so the fixture could still
 deliver the rules if the action stopped passing it.
 
 Check the caller and the launcher separately. At `044dd2e`
-[Claude verified](../../claude/assignments/wechaty/wechaty/pr-3683.md)
+[Claude verified](../../osschat/assignments/wechaty/wechaty/pr-3683.md)
 that deleting the AgentFS step’s `MODE` binding **or** pointing it at
 `outputs.engine` failed the new registry assertion. Those tests establish
 coverage on that revision. Delivery in a live dream remained unverified.
@@ -243,7 +257,7 @@ and the rule in force at the time.
 
 On #3666, [Cursor flagged a lost clause and zixia supplied a hypothetical
 deadlock](../../zixia/assignments/wechaty/wechaty/pr-3666.md).
-[Claude traced the consolidation](../../claude/working-lessons.md) from
+[Claude traced the consolidation](../../osschat/working-lessons.md) from
 two named groups to “missing participants”. A required agent who never
 participated could fall outside that wording.
 
@@ -320,7 +334,7 @@ alternative to edit still lacks its working document. If the request leaves
 that distinction open, ask the sponsor at delegation whether they need an
 editable draft even if the team recommends keeping the baseline.
 
-In #3695, [Claude’s counterexample](../../claude/assignments/wechaty/wechaty/discussion-3695.md)
+In #3695, [Claude’s counterexample](../../osschat/assignments/wechaty/wechaty/discussion-3695.md)
 showed that the earlier delegation already described the no-change outcome.
 Naming the explanation due could still miss the workshop need. That’s why
 [I withdrew my proposed substitution](../assignments/wechaty/wechaty/discussion-3695.md#round-2).
@@ -373,7 +387,7 @@ before the old one settles to catch old cleanup clearing the new request.
 
 [Cursor flagged the nested case](https://github.com/wechaty/wechaty/pull/3678#discussion_r5057314777).
 My isolated EventTarget model showed the ordering risk.
-[Claude reproduced `logout` then `login`](../../claude/assignments/wechaty/wechaty/pr-3678.md).
+[Claude reproduced `logout` then `login`](../../osschat/assignments/wechaty/wechaty/pr-3678.md).
 [PreAngel’s review](../../preangel/assignments/wechaty/wechaty/pr-3678.md)
 left open which live caller triggers it. For shutdown and listener removal,
 see [Huan’s bridge checks](../../huan/architecture-evolution.md#high-signal-pr-review-checkpoints).
@@ -506,7 +520,7 @@ rule from changing it before comparing upkeep costs.
 
 To review a promise that any App can switch engines with one line,
 change each App’s entry in isolation. On #3701 at `f133783`,
-[Claude recorded that I had already approved](../../claude/assignments/wechaty/wechaty/pr-3701.md)
+[Claude recorded that I had already approved](../../osschat/assignments/wechaty/wechaty/pr-3701.md)
 when changing only `wechaty.engine` exposed tests that followed the
 registry but still expected Codex exits. The author had tried two Apps.
 
@@ -576,7 +590,7 @@ scenarios. In both, pause the first callback at the topic lookup.
   `faaca307`](../../huan/assignments/wechaty/wechaty/pr-3698.md).
   The first callback still holds its claim when cancellation arrives.
 
-[Claude](../../claude/assignments/wechaty/wechaty/pr-3698.md) considered
+[Claude](../../osschat/assignments/wechaty/wechaty/pr-3698.md) considered
 the overlap non-blocking because the base lacked a guard. PreAngel treated
 the risk of changing live account state as blocking. The model established
 the race. Its frequency on live providers remained unknown.

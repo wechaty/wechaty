@@ -24,7 +24,7 @@ alone cannot tell you which matcher ran or whether a fix regressed.
 Compare inputs on the **same revision**. Huanˢⁱ ⚡’s checks on `ac498dd`
 separate two findings about the same function, `hasMention`.
 
-- [Claude’s scoped package case](../../claude/assignments/wechaty/wechaty/pr-3654.md)
+- [Claude’s scoped package case](../../osschat/assignments/wechaty/wechaty/pr-3654.md)
   (`5051993551`) was fixed. A reference to `@chatie/semver` alone stayed quiet.
 - [My wildcard case](../assignments/wechaty/wechaty/pr-3654.md)
   (`5052019520`) still matched `@chatie/*`. Huanˢⁱ ⚡ confirmed the failure
