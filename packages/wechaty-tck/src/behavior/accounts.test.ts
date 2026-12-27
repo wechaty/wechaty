@@ -1,0 +1,33 @@
+/** Exercise all account contracts in each runtime, including the restoration path. */
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import mock from '../presets/mock.ts'
+import { execute } from './runner.ts'
+import { accounts } from './accounts.ts'
+
+const ids = accounts.flatMap(s => s.ids)
+
+test('account and contact scenarios produce 19 independent successes', async () => {
+  const r = await execute(mock, ids, accounts)
+  assert.deepEqual(r.errors, [])
+  assert.equal(r.results.filter(c => c.status === 'PASS').length, 19)
+})
+
+test('silent alias writes fail while restoration failures remain visible separately', async () => {
+  for (const fail of [1,2]) {
+    const cfg = { ...mock, async createSession () {
+      const s = await mock.createSession()
+      const p = s.bot.puppet
+      const original = p.contactAlias.bind(p)
+      let writes = 0
+      Object.assign(p, { contactAlias: async (id: string, value?: string | null) => {
+        if (value === undefined) return original(id)
+        if (++writes !== fail) return original(id, value)
+      } })
+      return s
+    } }
+    const r = await execute(cfg, ids, accounts, /CONTACT-ALIAS/)
+    assert.equal(r.errors.length, fail === 1 ? 0 : 1)
+    assert.equal(r.results[0]?.status, fail === 1 ? 'FAIL' : 'PASS')
+  }
+})
