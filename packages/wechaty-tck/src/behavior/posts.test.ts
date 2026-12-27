@@ -132,3 +132,25 @@ test('an effect arriving well after rejection is observed and reversed', { timeo
   assert.equal(result.results[0]?.status, 'FAIL')
   assert.deepEqual(result.errors, [])
 })
+
+test('an acknowledged like arriving after the first cleanup is reversed', { timeout: 4000 }, async () => {
+  let liked = false
+  const calls: boolean[] = []
+  const result = await execute({ ...mock, timeout: 1000, async createSession () {
+    const s = await mock.createSession()
+    s.visibleLike = () => liked
+    overrideLookup(s, { find: async ({ id }: { id: string }) => ({ id, payload: { id }, tap: async (_type: number, status: boolean) => {
+      calls.push(status)
+      if (status) {
+        return
+      }
+      liked = false
+      if (calls.length === 2) setTimeout(() => { liked = true }, 600)
+    } }) })
+    return s
+  } }, ids, posts, /^POST-LIKE$/)
+  assert.deepEqual(calls, [true, false, false])
+  assert.equal(liked, false)
+  assert.equal(result.results[0]?.status, 'FAIL')
+  assert.deepEqual(result.errors, [])
+})

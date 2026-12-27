@@ -53,12 +53,11 @@ export const posts: Scenario[] = [{
       }
       let effectSeen = observed || s.visibleLike!(key)
       await post.tap(types.Tap.Like, false)
-      // A rejected or timed-out write may become visible after compensation.
-      const guard = Date.now() + Math.min(t.window ?? 200, t.timeout / 4)
+      // An unobserved write may become visible after compensation.
       let retried = false
       while (Date.now() < deadline) {
         if (!s.visibleLike!(key)) {
-          if (effectSeen || (!rejected && Date.now() >= guard)) break
+          if (effectSeen) break
         } else if (!observed && !retried) {
           effectSeen = true
           retried = true
