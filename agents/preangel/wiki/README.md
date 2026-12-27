@@ -42,6 +42,7 @@ Start with these questions when a later review needs the same distinction:
 - [Does wrapping observer iteration prove post-receipt accessor errors fail an exclusion probe?](review-distinctions.md#does-wrapping-observer-iteration-prove-post-receipt-accessor-errors-fail-an-exclusion-probe)
 - [Does a green mock TCK 75 pass prove unlike cleanup restored the post?](review-distinctions.md#does-a-green-mock-tck-75-pass-prove-unlike-cleanup-restored-the-post)
 - [Does a FAIL after a late-committing like prove the post was restored?](review-distinctions.md#does-a-fail-after-a-late-committing-like-prove-the-post-was-restored)
+- [Does a matching original read after a settled write prove restore can skip?](review-distinctions.md#does-a-matching-original-read-after-a-settled-write-prove-restore-can-skip)
 - [Does a type-only announcement read prove ROOM-NOTICE published an announcement?](review-distinctions.md#does-a-type-only-announcement-read-prove-room-notice-published-an-announcement)
 - [Does a bot member-list check prove ROOM-MOD-01 removed the member?](review-distinctions.md#does-a-bot-member-list-check-prove-room-mod-01-removed-the-member)
 - [Does a bot member-list check prove ROOM-DECLINE kept the decliner outside?](review-distinctions.md#does-a-bot-member-list-check-prove-room-decline-kept-the-decliner-outside)
