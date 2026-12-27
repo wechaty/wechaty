@@ -1,6 +1,7 @@
 /** Separate search, request delivery, confirmation and refreshed relationship.
  * Only accept the configured participant with this run's greeting. */
 import { types, type Contact, type Friendship } from 'wechaty'
+import { withWatchdog } from '../helpers.ts'
 import { single } from './accounts.ts'
 import { observe, type Trial } from './pilot.ts'
 import type { Scenario } from './runner.ts'
@@ -38,7 +39,9 @@ function search (id: string, key: 'phone' | 'handle') {
     const target = t.cfg.friendSearchTarget
     if (!target?.[key]) return
     const found = await t.session.bot.Friendship.search(key === 'phone' ? { phone: target[key] } : { handle: target[key] })
-    if (!found || !matches(found, target)) return false
+    if (!found) return false
+    if (!target.id) await found.sync()
+    if (!matches(found, target)) return false
     if (target.id || target.name || target.handle) return true
     return undefined
   })
@@ -71,11 +74,11 @@ export const friends: Scenario[] = [
       if (!accept || t.signal.aborted) return
       t.attempting?.(t.selected('FRIEND-ADDED') ? 'FRIEND-ADDED' : 'FRIEND-CONFIRM')
       try {
-        await s.act({
+        await withWatchdog(s.act({
           prompt: 'Designated stranger: accept the request with greeting ' + hello,
           mock: w => w.acceptRequest?.(hello),
           wait: Promise.resolve(),
-        })
+        }), t.timeout)
       } finally {
         // A prompt failure must remain visible without erasing delivered evidence.
         await Promise.all([
@@ -90,19 +93,26 @@ export const friends: Scenario[] = [
     async run (t) {
       const target = t.cfg.inboundFriendTarget ?? t.cfg.friendSearchTarget
       if (!target?.id && !target?.name && !target?.handle) return
+      if (!t.selected('FRIEND-03') && !target.id && !target.handle) return
       const hello = 'tck:hello:' + crypto.randomUUID()
-      const request = new Promise<Friendship>(resolve => {
+      const request = new Promise<Friendship>((resolve, reject) => {
         t.session.bot.addEventListener('friendship', ({ detail: f }) => {
           if (f.type() !== types.Friendship.Receive || f.hello() !== hello) return
           const c = f.contact()
-          if (matches(c, target)) resolve(f)
+          if (target.id) {
+            if (matches(c, target)) resolve(f)
+          } else {
+            void c.sync().then(() => { if (matches(c, target)) resolve(f) }).catch(reject)
+          }
         }, { signal: t.signal })
       })
       t.attempting?.('FRIEND-03')
-      const incoming = await t.session.act({
-        wait: request.then(f => { t.record('FRIEND-03', 'PASS'); return f }), prompt: 'Send a friend request with greeting ' + hello,
+      const wait = withWatchdog(request, t.timeout).then(f => { t.record('FRIEND-03', 'PASS'); return f })
+      void wait.catch(() => undefined) // A prompt may reject before it subscribes.
+      const incoming = await withWatchdog(t.session.act({
+        wait, prompt: 'Send a friend request with greeting ' + hello,
         mock: w => { w.mocker.receiveFriendship(w.stranger, hello, types.Friendship.Receive) },
-      })
+      }), t.timeout)
       if (!t.selected('FRIEND-ACCEPT') || (!target.id && !target.handle)) return
       t.signal.throwIfAborted()
       t.attempting?.('FRIEND-ACCEPT')
