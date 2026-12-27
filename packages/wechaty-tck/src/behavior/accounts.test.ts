@@ -265,7 +265,7 @@ test('late scans earn no credit and readiness timeout releases later sessions', 
 })
 
 test('a silent deletion cannot hide behind an incomplete account tag list', async () => {
-  for (const fault of ['healthy', 'truthful', 'empty', 'members', 'after', 'stalled']) {
+  for (const fault of ['healthy', 'healthy-members', 'truthful', 'empty', 'members', 'after', 'stalled']) {
     let deletes = 0
     let kept = false
     const r = await execute({ ...mock, timeout: 500, async createSession () {
@@ -275,7 +275,7 @@ test('a silent deletion cannot hide behind an incomplete account tag list', asyn
       const remove = p.tagContactDelete.bind(p)
       p.tagContactDelete = async id => {
         deletes++
-        if (fault === 'healthy') await remove(id)
+        if (fault.startsWith('healthy')) await remove(id)
         kept = (await list()).includes(id)
       }
       p.tagContactList = async id => {
@@ -283,14 +283,14 @@ test('a silent deletion cannot hide behind an incomplete account tag list', asyn
         if (fault === 'stalled' && !deletes) return new Promise<string[]>(() => {})
         if (fault === 'empty' || (fault === 'after' && deletes)) return []
         const tags = await list()
-        return fault === 'members' ? tags.filter(t => s.world!.mocker.cacheTagContacts.get(t)?.size) : tags
+        return fault.endsWith('members') ? tags.filter(t => s.world!.mocker.cacheTagContacts.get(t)?.size) : tags
       }
       return s
     } }, ids, accounts, /^TAG-/)
     assert.equal(deletes, 1)
-    assert.equal(kept, fault !== 'healthy')
+    assert.equal(kept, !fault.startsWith('healthy'))
     assert.deepEqual(r.results.map(row => row.status), ['PASS', 'PASS', 'PASS'])
-    assert.equal(r.errors.length, fault === 'healthy' ? 0 : 1, fault)
+    assert.equal(r.errors.length, fault.startsWith('healthy') ? 0 : 1, fault)
   }
 })
 
