@@ -31,6 +31,7 @@ Checks drawn from my automatic reviews of PRs #3714–#3721. Each PR note linked
 - When a fix puts a read ahead of a compensating write, make the read throw. I approved #3721 at `d7c5986`, then replaced that approval: a throwing `visibleLike` skipped the unlike ([note](../assignments/wechaty/wechaty/pr-3721.md)).
 - On a restore path, also try an unreadable original value, and a cleanup call that takes effect but never resolves ([#3717](../assignments/wechaty/wechaty/pr-3717.md)).
 - Inside a recovery loop, fail one poll read, and separately refuse the undo while the write is still invisible. Either can end the loop before a late write lands ([#3721](../assignments/wechaty/wechaty/pr-3721.md)).
+- When a fix gives cleanup its own deadline, check when that clock starts against when cleanup runs. Deferred drains queued ahead of it can use up the whole window before the undo is attempted ([#3720](../assignments/wechaty/wechaty/pr-3720.md)).
 
 ## Before approving
 
