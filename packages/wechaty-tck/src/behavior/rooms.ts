@@ -113,6 +113,7 @@ export const rooms: Scenario[] = [
     t.attempting?.(t.selected('ROOM-INV-02') ? 'ROOM-INV-02' : t.selected('ROOM-DECLINE') ? 'ROOM-DECLINE' : 'ROOM-NO-JOIN')
     await cfg.inviteToRoom(room, peer)
     if (!await observe(t, 'ROOM-INV-02', () => s.invitationReceived!(peer.id, topic))) return
+    if (!t.selected('ROOM-DECLINE') && !t.selected('ROOM-NO-JOIN')) return
     const until = Date.now() + (t.window ?? 200)
     let member = false
     let readFailed = false
