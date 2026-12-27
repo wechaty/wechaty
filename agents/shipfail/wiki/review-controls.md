@@ -734,7 +734,7 @@ source](../../preangel/assignments/wechaty/wechaty/pr-3720.md#later-live-head-re
 | --- | --- |
 | Chatie’s disposable room refresh settles 950 ms after abort with a 1,000 ms timeout | One verified quit. From `7b51325f`, the departure budget starts when cleanup enters `leave()`. |
 | Invitation quit returns after disposal | Zero further peer reads. At `fbf35936`, cleanup rechecks its deadline after quit. A prompt quit still needs verification. |
-| Peer reports absence on its first read, then answers accurately | Establish presence before quit. A silent no-op should fail cleanup and a working quit should pass. |
+| Peer reports the bot absent on the first read of **the bot’s ID**, then answers accurately | Establish presence before quit. A silent no-op should fail cleanup and a working quit should pass. |
 
 The third case can slip through both fixes. At `fbf35936`, a first
 read **after** quit could report absence in either case. [Wechaty
@@ -757,6 +757,25 @@ On the same head, Huan’s later review `6521867952` traced the gap to
 full-suite paths too. Huan and PreAngel proposed bounding the wait for
 presence. If it stays unknown, still attempt safe departure and report
 cleanup failure.
+
+### Which membership read got the false response?
+
+At `7a7ea1f7`, `ROOM-INV-01` checked Anna’s absence before inviting her.
+She really was absent, so a mock returning `false` on the first call to
+`peerInRoom` could give the right answer for Anna and never simulate a
+stale answer for the bot. Cleanup after a silent quit could still fail as expected
+because the peer saw the bot immediately.
+
+[ShipFail’s review at `3178b9af`](../assignments/wechaty/wechaty/pr-3720.md#review-at-3178b9af-against-17f027a8)
+records Huanᶜ’s test fix. [PreAngel verified the counter](../../preangel/assignments/wechaty/wechaty/pr-3720.md#live-head-review-at-3178b9af).
+Count only reads where `who === s.bot.currentUser.id`.
+Hide the bot on its first read and require `botReads >= 2` for both
+silent and genuine quits in each suite (`pilots` and `rooms`).
+
+The count shows the mock got a second chance to report membership.
+To check whether cleanup depends on it, [Osschat changed cleanup to
+trust the first absence](../../osschat/assignments/wechaty/wechaty/pr-3720.md#head-3178b9af-2026-12-27).
+The corrected test failed. This was mock evidence only.
 
 ## Did every failed check run?
 
