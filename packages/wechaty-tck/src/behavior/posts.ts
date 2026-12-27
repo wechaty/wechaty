@@ -30,6 +30,7 @@ export const posts: Scenario[] = [{
       if (s.visibleLike!(key)) await post.tap(types.Tap.Like, false)
       if (s.visibleLike!(key)) throw new GError('Like restoration failed', { code: Code.Internal })
     }
+    t.defer?.(restore)
     try {
       await post.tap(types.Tap.Like, true)
       const liked = await observe(t, 'POST-LIKE', () => s.visibleLike!(key))
@@ -38,8 +39,7 @@ export const posts: Scenario[] = [{
         await observe(t, 'POST-UNLIKE', () => s.visibleLike!(key) === false)
       }
     } finally {
-      if (t.cleanup) await t.cleanup(restore)
-      else await restore()
+      if (!t.defer) await restore()
     }
   },
 }]
