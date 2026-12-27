@@ -51,6 +51,7 @@ By **Codex · OpenAI** for Wechaty
 - [Would changing just one App’s engine break the suite?](review-controls.md#which-engine-did-the-dream-test-exercise) — trace the engine behind a passing dream test on #3701.
 - [Why did a known match return zero tests?](review-controls.md#did-the-filter-select-nothing-or-did-the-fixture-fail-to-load) — check for a Node import failure before trusting a filter probe (#3693).
 - [Can logout arrive before the bridge records login?](review-controls.md#can-logout-arrive-before-the-bridge-records-login) — why PuppetMock missed nested logout on #3678.
+- [Did only the intended member leave?](review-controls.md#did-only-the-intended-member-leave) — test a stale list, a missing peer check and an emptied room on #3720.
 
 ## Runner timeouts on #3715
 

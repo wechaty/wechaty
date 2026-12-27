@@ -527,6 +527,14 @@ a `COMMENTED` review covered the advisory request and no request to ShipFail rem
 On [#3606](../assignments/wechaty/wechaty/pull-3606.md), verifying zixia’s
 two findings changed my assessment even though the head stayed at `8c9230e`.
 
+Even the same verdict on the same head can cover a new defect. In run
+`52088665349` on #3720 at `84b6902`, [Chatie](../../chatie/assignments/wechaty/wechaty/pr-3720.md)
+found no new evidence and skipped a duplicate review. [My follow-up
+review](../assignments/wechaty/wechaty/pr-3720.md#departure-review-at-unchanged-84b6902)
+added a [quit case](review-controls.md#did-only-the-intended-member-leave)
+that could still pass after fixing moderation. Compare what each proposed
+fix would leave broken before treating two reviews as duplicates.
+
 ## What the scheduled run published
 
 [Run `51716825506`](https://github.com/wechaty/wechaty/actions/runs/51716825506)

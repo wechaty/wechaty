@@ -632,6 +632,28 @@ even if the verdict ignores the missing observer.
 If the observer runs and matches a request, [check which request arrived](#which-friend-request-did-the-test-observe).
 The getter test cannot detect a delayed greeting.
 
+## Did only the intended member leave?
+
+On #3720 at `84b6902`, the same final observation (“absent”) fits three
+histories. The member left, was never there, or disappeared along with
+everyone else. Ask an independent peer who was present before the action
+and who remained afterward.
+
+These are proposed controls from source review. Start with `ROOM-MOD-01`
+removing Anna while Ryan and the bot stay. For `ROOM-QUIT-PEER`, start
+with the bot leaving while a named peer stays. Both should pass.
+
+| Change to the passing case | What would expose a false pass? |
+| --- | --- |
+| [Omit the `peerInRoom` hook](../../preangel/wiki/review-distinctions.md#does-a-bot-member-list-check-prove-room-mod-01-removed-the-member) | Expect `NOT_RUN` for moderation even if the bot’s list looks correct. |
+| [Leave Anna absent throughout](../assignments/wechaty/wechaty/pr-3720.md#reassessment-at-84b6902-against-a43a07c) | The peer sees Anna absent before removal. Reject the apparent change when a no-op refreshes the stale bot list. |
+| [Remove Ryan too](../../wechaty/assignments/wechaty/wechaty/pr-3720.md) | The peer reports both gone. A bot list still showing Ryan must fail the retention check. |
+| [Clear the room on quit](../assignments/wechaty/wechaty/pr-3720.md#departure-review-at-unchanged-84b6902) | Check that the named peer remains. An empty list fails that check even though the bot is gone. |
+
+Keep the scope narrow. [Huan and PreAngel disagreed](../../huan/wiki/tck-behavioral-stack.md#3-independent-witnesses--weak-identity-data)
+on whether a missing hook should also block disposable-room cleanup.
+That choice affects scenarios that never claim to verify membership.
+
 ## Did every failed check run?
 
 On #3715 at `3129700c`, the stalled invitation test selected `ROOM-INV`.
