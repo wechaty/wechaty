@@ -67,3 +67,10 @@ Implement `WechatyTCKAdapter` (`src/types.ts`):
 - For `FRIEND-04`, the session's optional `observeFriendRequest(contactId, hello)` starts observing the decliner before the send. Return a function that reports whether the peer received a new matching request during the observation window. Clean up listeners on session disposal. Without this hook the case is not run and the verdict fails. The built-in presets listen for a matching `friend-request` on the decliner in the mock world. Live providers need no sender-side `Verify` event.
 - `inviteToRoom(room, contact)` makes the bot send `contact` an invitation to `room` that the invitee accepts or declines; it must never add the contact directly. `ROOM-INV-01..02` are not run without it, which fails the verdict. The built-in presets implement it with the Puppet SPI's invite-only `roomAdd(roomId, contactId, true)`; in their simulated world Anna accepts invitations and Dave ignores them.
 - Optional `onPrompt(prompt, bot)` for human-in-the-loop runs, `sharedBot` / `readOnlyProfile` flags, and `teardown()`
+
+## Recovering from room cleanup failures
+
+After a room cleanup failure, check the test account for groups created during
+this run with names starting with `TCK` followed by a space. A rename test may have changed the
+name to `updated-` followed by a UUID. Confirm the creation time and expected
+participants before leaving any group. The report omits room IDs for privacy.

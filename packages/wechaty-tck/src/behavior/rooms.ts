@@ -7,6 +7,16 @@ import { single } from './accounts.ts'
 import { disposable, observe, pause, type Trial } from './pilot.ts'
 import type { Scenario } from './runner.ts'
 
+/** Wait for participant visibility before authorizing a membership change. */
+async function membershipReady (t: Trial, present: () => boolean) {
+  const end = Date.now() + t.timeout
+  while (!t.signal.aborted && Date.now() < end) {
+    if (present()) return true
+    await pause(10)
+  }
+  return false
+}
+
 /** Create a unique disposable room and always leave it after observation. */
 function temporary (ids: string[], run: (t: Trial, room: Room, topic: string, quit: () => Promise<void>) => Promise<void>): Scenario {
   return { ids, async run (t) {
@@ -54,11 +64,14 @@ function conversation (id: string, inbound: boolean, mention: boolean) {
     const wait = new Promise<boolean>((resolve, reject) => {
       s.bot.addEventListener('message', ({ detail: m }) => {
         if (m.type() !== types.Message.Text || m.room()?.id !== room.id || m.talker().id !== peer.id || !m.text().includes(text)) return
-        messageId ??= m.id
+        // Bind recognition and the independent participant lookup to one message.
+        if (messageId !== undefined) return
+        messageId = m.id
         if (mention) void m.mentionSelf().then(resolve, reject)
         else resolve(m.text() === text)
       }, { signal: t.signal })
     })
+    void wait.catch(() => undefined) // The adapter can fail before subscribing.
     const received = await withWatchdog(s.act({
       wait, prompt: 'Responder: send ' + text + (mention ? ' mentioning the bot' : '') + ' in the test room',
       mock: w => { w.responder.say(text, mention ? [w.botUser] : []).to(w.mocker.RoomMock.load(room.id)) },
@@ -140,7 +153,8 @@ export const rooms: Scenario[] = [
     if (!t.selected('ROOM-ACCEPT')) return
     const id = s.invitedRoomId?.(invite.id)
     const self = s.bot.currentUser.id
-    if (!id || !s.peerInRoom || s.peerInRoom(id, self) !== false || !s.peerInRoom(id, iris.id)) return
+    if (!id || !s.peerInRoom || !await membershipReady(t, () => s.peerInRoom!(id, iris.id))) return
+    if (s.peerInRoom(id, self) !== false) return
     t.signal.throwIfAborted()
     let pending: Promise<void> | undefined
     let rejected = false
@@ -221,7 +235,7 @@ export const rooms: Scenario[] = [
     const bot = t.session.bot
     const anna = await t.cfg.findAccepter!(bot)
     const ryan = await t.cfg.findResponder(bot)
-    if (!t.session.peerInRoom?.(room.id, anna.id) || !t.session.peerInRoom(room.id, ryan.id)) return
+    if (!await membershipReady(t, () => t.session.peerInRoom!(room.id, anna.id) && t.session.peerInRoom!(room.id, ryan.id))) return
     if (!await room.has(anna) || !await room.has(ryan)) return
     let left = false
     bot.addEventListener('room-leave', ({ detail: e }) => {
@@ -244,7 +258,7 @@ export const rooms: Scenario[] = [
     const id = s.bot.currentUser.id
     let left = false
     const witness = await t.cfg.findResponder(s.bot)
-    const present = s.peerInRoom?.(room.id, id) && s.peerInRoom(room.id, witness.id)
+    const present = await membershipReady(t, () => s.peerInRoom!(room.id, id) && s.peerInRoom!(room.id, witness.id))
     const departed = () => s.peerInRoom!(room.id, id) === false && s.peerInRoom!(room.id, witness.id)
     if (!present) return
     t.signal.throwIfAborted()
