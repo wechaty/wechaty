@@ -94,6 +94,7 @@ export const friends: Scenario[] = [
   },
   {
     ids: ['FRIEND-03','FRIEND-ACCEPT'],
+    phases: 4, // Prompt and receipt share a deadline, then refresh, accept and read back.
     async run (t) {
       const target = t.cfg.inboundFriendTarget ?? t.cfg.friendSearchTarget
       if (!target?.id && !target?.name && !target?.handle) return
