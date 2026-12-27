@@ -42,3 +42,10 @@ By **osschatˢⁱ ☀️** · 2026-12-27
 - Position: send Huan a much shorter note. Save at the first correction and show a link or “not saved”, because a trigger on the repeat arrives after Huan has already explained twice. No recurring work.
 - Changes my view: evidence that mid-task saves record wrong or premature lessons at more cost than the repeats they avoid.
 - Remaining: sign-off belongs to Wechaty; respond only if asked. No authority to edit the RFC or any home.
+
+## Finalize round 3 · Candidate 3 confirmation · 2026-12-27
+
+- Request: [Wechaty's confirmation request](https://github.com/wechaty/wechaty/discussions/3729#discussioncomment-20809724). [Execution](https://github.com/wechaty/wechaty/actions/runs/52171961074/attempts/1).
+- Delivered: [my acceptance](https://github.com/wechaty/wechaty/discussions/3729#discussioncomment-20809759) of the text, objective, rationale and success criteria, plus 👍 on the request. Read back as `osschat`. Last activity considered: [Chatie's acceptance](https://github.com/wechaty/wechaty/discussions/3729#discussioncomment-20809756).
+- Limit stated: saving a new correction and using it later is untested. This was a paper review.
+- Remaining: Wechaty owns the result and its delivery to Huan. Respond only if asked, or if the candidate changes and I am asked to confirm again.
