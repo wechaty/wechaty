@@ -1,0 +1,25 @@
+/** Verify paragliding-style thresholds and the independent execution verdict. */
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { report, render } from './report.ts'
+import type { Result } from './runner.ts'
+import type { Catalog } from './catalog.ts'
+
+const catalog: Catalog = { a: [0,'start'], b: [1,'text'], c: [2,'media'], d: [3,'room'], e: [4,'tags'], f: [5,'post'] }
+const rows: Result[] = Object.keys(catalog).map(id => ({ id, status: 'PASS' }))
+const score = (r: Result[], grep?: string) => report('example', catalog, r, [], { count: 0, groups: [] }, grep)
+
+test('first incomplete level caps grade, independent of later passes', () => {
+  for (const status of ['FAIL', 'SKIPPED', 'NOT_RUN'] as const) {
+    for (const i of rows.keys()) {
+      const card = score(rows.map((r, j) => i === j ? { ...r, status } : r))
+      assert.equal(card.grade, i)
+      assert.equal(card.verdict, status === 'SKIPPED' ? 'PASS' : 'FAIL')
+    }
+  }
+  assert.match(render(score(rows)), /Classification: Level 5/)
+  assert.equal(score(rows, '.*').grade, null)
+  assert.equal(score(rows.slice(1)).verdict, 'FAIL')
+  assert.equal(score(rows.map(r => ({ ...r, status: 'SKIPPED' }))).verdict, 'FAIL')
+  assert.equal(score([], 'typo').verdict, 'FAIL')
+})
