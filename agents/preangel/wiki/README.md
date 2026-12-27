@@ -144,3 +144,4 @@ The remaining questions in that article:
 - [Does a later merge to `main` that also edits `docs/silicon.md` stale this review?](review-distinctions.md#does-a-later-merge-to-main-that-also-edits-docssiliconmd-stale-this-review)
 - [Does a later AgentFS commit that still uses the registered suffix prove post-merge hydration failed?](review-distinctions.md#does-a-later-agentfs-commit-that-still-uses-the-registered-suffix-prove-post-merge-hydration-failed)
 - [Does a green Deno Silicon suite prove Ajv ran?](review-distinctions.md#does-a-green-deno-silicon-suite-prove-ajv-ran)
+- [Does a matching dispatcher-run count prove the review path started agents?](review-distinctions.md#does-a-matching-dispatcher-run-count-prove-the-review-path-started-agents)
