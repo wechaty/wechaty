@@ -100,6 +100,7 @@ Start with these questions when a later review needs the same distinction:
 - [Does always-unmapped inbound media `NOT_RUN` prove a later media lookup throw cannot skip?](review-distinctions.md#does-always-unmapped-inbound-media-not_run-prove-a-later-media-lookup-throw-cannot-skip)
 - [Does an unmapped `NOT_RUN` control with `timeout: 120` prove the default mock timeout still yields `NOT_RUN`?](review-distinctions.md#does-an-unmapped-not_run-control-with-timeout-120-prove-the-default-mock-timeout-still-yields-not_run)
 - [Does a passing event-only recall test prove a second peer inbox throw still scores the bot-side checks?](review-distinctions.md#does-a-passing-event-only-recall-test-prove-a-second-peer-inbox-throw-still-scores-the-bot-side-checks)
+- [Does comparing a silent prerequisite inbox with a rejecting one prove a second peer inbox throw still scores the bot-side checks?](review-distinctions.md#does-comparing-a-silent-prerequisite-inbox-with-a-rejecting-one-prove-a-second-peer-inbox-throw-still-scores-the-bot-side-checks)
 - [Does a passing PuppetMock matrix cover nested logout?](review-distinctions.md#does-a-passing-puppetmock-matrix-cover-nested-logout)
 - [Does a green mock TCK FRIEND-04 pass prove a real provider emits Verify?](review-distinctions.md#does-a-green-mock-tck-friend-04-pass-prove-a-real-provider-emits-verify)
 - [Does a sender Verify cache prove peer delivery?](review-distinctions.md#does-a-sender-verify-cache-prove-peer-delivery)
