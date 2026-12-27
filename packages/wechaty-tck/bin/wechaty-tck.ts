@@ -1,40 +1,24 @@
 #!/usr/bin/env node
 /**
- * `npx wechaty-tck` CLI runner and verdict.
- *
- * Why this module exists:
- * Loads a `WechatyTCKAdapter` via `--config <path | ->` (defaulting to
- * `mockPreset`), executes `src/suites/*.test.ts` via `node:test`'s
- * `run({ files, isolation: 'none' })`, and calls `adapter.teardown?.()` in
- * `finally`. It then prints a binary PASS or FAIL verdict over the profile it
- * ran (RFC #3344 I1), checking selected IDs against the independent inventory
- * (I12) and reporting the count of each outcome category beneath it:
- * passed, failed, unsupported and not run, each skip listed with its reason
- * (I2, recorded by `src/outcomes.ts`), and the unexpected bot errors (any of
- * them fails the run, RFC #3315 C1). The exit status is 0 only for PASS:
- * every selected ID is accounted for and no failure was recorded. There is no ratio. It also prints
- * `--help`, `--version`, or a standalone `--preset <mock|service>` config.
- * Argument parsing and the usage text live in `src/node/cli-args.ts`.
- *
- * Until capability declarations land (I3), no adapter can declare a domain
- * out of scope, so the profile is always `full`, and a provider's
- * `UNIMPLEMENTED` for a test's own action still counts as unsupported.
+ * Drive the RFC 3344 behavioral inventory once per process. Keep the CLI
+ * responsible for loading operator code, teardown and reporting only.
  */
-
+import { execute, pilots } from '../src/behavior/runner.ts'
+import { catalog } from '../src/behavior/catalog.ts'
+import { report, render } from '../src/behavior/report.ts'
+import { accounts } from '../src/behavior/accounts.ts'
+import { friends } from '../src/behavior/friends.ts'
+import { messages } from '../src/behavior/messages.ts'
+import { rooms } from '../src/behavior/rooms.ts'
 import crypto from 'node:crypto'
 import fs from 'node:fs/promises'
 import { registerHooks } from 'node:module'
 import os from 'node:os'
 import path from 'node:path'
-import { run } from 'node:test'
-import { spec } from 'node:test/reporters'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
-import { setTCKConfig } from '../src/context.ts'
 import { withWatchdog } from '../src/helpers.ts'
-import { inventoryErrors } from '../src/inventory.ts'
 import { parseCliArgs, TCKUsageError, USAGE, type TCKPresetName } from '../src/node/cli-args.ts'
-import { skipOutcome } from '../src/outcomes.ts'
 import { packageJson } from '../src/package-json.ts'
 import mockPreset from '../src/presets/mock.ts'
 import type { WechatyTCKAdapter } from '../src/types.ts'
@@ -173,141 +157,42 @@ async function main (): Promise<void> {
   const { configPath, grep, jsonOut } = command
   const adapter = await loadAdapter(configPath)
 
-  setTCKConfig(adapter)
 
-  const suitesDir = path.join(pkgRoot, 'src', 'suites')
-  const entries = await fs.readdir(suitesDir)
-  const ext = import.meta.url.endsWith('.js') ? '.test.js' : '.test.ts'
-  const files = entries
-    .filter((f) => f.endsWith(ext))
-    .sort()
-    .map((f) => path.join(suitesDir, f))
-
-  const pattern = grep === undefined ? undefined : new RegExp(grep)
-  const observed: string[] = []
-  let passed = 0
-  let failed = 0
-  const unsupportedTests: Array<{ test: string; reason: string }> = []
-  const notRunTests: Array<{ test: string; cause: string; detail: string }> = []
-  // A skip that did not go through src/outcomes.ts has no category: it fails.
-  const unclassifiedSkips: string[] = []
-  let summarySuccess = true
-  let runError: unknown
-
+  const { posts } = await import('../src/behavior/posts.ts')
+  const scenarios = [...accounts, ...pilots, ...messages, ...friends, ...rooms, ...posts]
+  let asynchronousFailure = false
+  const unexpected = () => { asynchronousFailure = true }
+  process.on('unhandledRejection', unexpected)
+  let run: Awaited<ReturnType<typeof execute>>
+  let teardownFailed = false
   try {
-    const stream = run({
-      files,
-      isolation: 'none',
-      timeout: Math.max(adapter.timeoutSeconds * 1000 * 10, 60_000),
-      ...(pattern ? { testNamePatterns: [pattern] } : {}),
-    })
-
-    stream.on('test:pass', (ev) => {
-      if (ev.details?.type === 'suite') return
-      if (ev.skip === 'test name does not match pattern') return
-      observed.push(ev.name)
-      if (ev.skip === undefined && ev.todo === undefined) {
-        passed++
-        return
-      }
-      const outcome = skipOutcome(ev.name)
-      if (outcome?.category === 'unsupported') {
-        unsupportedTests.push({ reason: outcome.reason, test: ev.name })
-      } else if (outcome?.category === 'not run') {
-        notRunTests.push({ cause: outcome.cause, detail: outcome.detail, test: ev.name })
-      } else {
-        unclassifiedSkips.push(ev.name)
-      }
-    })
-    stream.on('test:fail', (ev) => {
-      if (ev.details?.type === 'suite') return
-      observed.push(ev.name)
-      failed++
-    })
-    stream.on('test:summary', (ev) => {
-      if (!ev.success) summarySuccess = false
-    })
-
-    stream.compose(spec).pipe(process.stdout, { end: false })
-    await new Promise<void>((resolve, reject) => {
-      stream.on('end', resolve)
-      stream.on('error', reject)
-    })
-  } catch (err) {
-    runError = err
+    run = await execute(adapter, Object.keys(catalog), scenarios, grep === undefined ? undefined : new RegExp(grep))
+  } catch (error) {
+    const reason = error instanceof Error && error.message === 'Invalid deadline or unknown skip ID'
+      ? 'Invalid deadline or unknown skip ID' : 'Invalid adapter configuration or runner failure'
+    const selected = grep === undefined ? undefined : new RegExp(grep)
+    run = {
+      results: Object.keys(catalog).filter(id => !selected || selected.test(id)).map(id => ({ id, status: 'NOT_RUN', reason })),
+      errors: [reason],
+    }
   } finally {
-    if (adapter.teardown) {
-      const teardownTimeoutMs = Math.max(adapter.timeoutSeconds * 1000, 10_000)
-      try {
-        await withWatchdog(Promise.resolve(adapter.teardown()), teardownTimeoutMs, 'teardown')
-      } catch (teardownErr) {
-        if (runError !== undefined) {
-          process.stderr.write(`TCK teardown failed after run error: ${String(teardownErr)}\n`)
-        } else {
-          runError = teardownErr
-        }
-      }
+    try {
+      const ms = adapter.timeout ?? (adapter.timeoutSeconds ?? 60) * 1000
+      await withWatchdog(Promise.resolve(adapter.teardown?.()), Number.isSafeInteger(ms) && ms <= 86_400_000 ? Math.max(10_000, ms) : 10_000, 'teardown')
+    } catch {
+      teardownFailed = true
     }
   }
-
-  if (runError !== undefined) {
-    throw runError
-  }
-
-  failed += unclassifiedSkips.length
-  const unexpectedErrors = unexpectedErrorReport()
-  const ran = passed + failed + unsupportedTests.length + notRunTests.length
-  // Missing registrations have no terminal outcome. Keep them separate
-  // from explicit skips and failures in the four outcome counts.
-  const inventory = inventoryErrors(observed, pattern)
-  const matchedZero = grep !== undefined && ran === 0 && inventory.length === 0
-  if (matchedZero) {
-    process.stderr.write(`No TCK tests matched --grep "${grep}"\n`)
-  }
-  // RFC #3344 I1: PASS means every selected ID is accounted for and no failure was recorded. A test
-  // that did not run never turns the verdict green; an unsupported one may,
-  // until declarations (I3) decide what is in scope.
-  const verdict = failed === 0
-    && notRunTests.length === 0
-    && unexpectedErrors.count === 0
-    && inventory.length === 0
-    && summarySuccess
-    && ran > 0
-    ? 'PASS'
-    : 'FAIL'
-  const profile = 'full'
-  const scorecard = {
-    adapter: adapter.name,
-    failed,
-    ...(grep === undefined ? {} : { grep }),
-    inventoryErrors: inventory,
-    notRun: notRunTests,
-    passed,
-    profile,
-    unsupported: unsupportedTests,
-    unexpectedErrors,
-    verdict,
-  }
-
-  const lines = [
-    `\n=== Wechaty TCK (${adapter.name}) ===`,
-    `Verdict: ${verdict} (profile: ${profile}${grep === undefined ? '' : `, filtered by --grep "${grep}"`})`,
-    `Passed: ${passed} | Failed: ${failed} | Unsupported: ${unsupportedTests.length} | Not run: ${notRunTests.length}`,
-    ...inventory,
-    ...unclassifiedSkips.map((test) => `  failed: ${test} skipped without a category (use notRun() or skipIfUnsupported())`),
-    ...unsupportedTests.map(({ reason, test }) => `  unsupported: ${test}: ${reason}`),
-    ...notRunTests.map(({ cause, detail, test }) => `  not run (${cause}): ${test}: ${detail}`),
-    // RFC #3315 C1: an unexpected bot error fails the run; the groups say which ones.
-    `Unexpected bot errors: ${unexpectedErrors.count}`,
-    ...unexpectedErrors.groups.map((group) => `  ${group.count}x [${group.codeName}] ${group.message}`),
-  ]
-  process.stdout.write(lines.join('\n') + '\n')
-
-  if (jsonOut) {
-    await fs.writeFile(path.resolve(process.cwd(), jsonOut), JSON.stringify(scorecard, null, 2))
-  }
-
-  process.exitCode = verdict === 'PASS' ? 0 : 1
+  if (teardownFailed) run.errors.push('Session cleanup failed for adapter')
+  if (grep && !run.results.length && !run.errors.length) process.stderr.write('No TCK tests matched --grep ' + JSON.stringify(grep) + '\n')
+  // Drain errors queued by completed sessions before freezing the CLI verdict.
+  await new Promise(resolve => setTimeout(resolve, 0))
+  process.off('unhandledRejection', unexpected)
+  if (asynchronousFailure) run.errors.push('action failed due to unhandled rejection')
+  const card = report(adapter.name, catalog, run.results, run.errors, unexpectedErrorReport(), grep)
+  process.stdout.write(render(card) + '\n')
+  if (jsonOut) await fs.writeFile(path.resolve(jsonOut), JSON.stringify(card, null, 2))
+  process.exitCode = card.verdict === 'PASS' ? 0 : 1
 }
 
 await main()

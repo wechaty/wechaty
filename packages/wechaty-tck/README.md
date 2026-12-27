@@ -1,13 +1,14 @@
 Originally by Wechaty contributors\
-Inventory documentation by Codex · OpenAI
+Behavioral inventory by Huan Li and 🌀 OpenAI Codex
 
 # wechaty-tck
 
 Universal Wechaty Public API Technology Compatibility Kit (Layer 2).
 
-Runs portable `node:test` suites (`AUTH`, `CONTACT`, `FRIEND`, `MSG-MEDIA`,
-`MSG-TEXT`, `POST`, `ROOM`, `ROOM EXTENDED`) against any `Wechaty` puppet via a
-built-in preset or a custom `WechatyTCKAdapter` configuration.
+The [RFC 3344](https://github.com/wechaty/wechaty/issues/3344) runner coordinates public
+Wechaty interactions and collects peer observations. Mock exercises a simulated
+world. Service runs over loopback to that world and skips the four post checks
+because the wire lacks post and reaction operations. Neither certifies live delivery.
 
 ## Usage
 
@@ -26,47 +27,88 @@ npx wechaty-tck --preset service | npx wechaty-tck --config -
 npx wechaty-tck --config ./tck.config.ts --grep "AUTH" --json ./scorecard.json
 ```
 
-### CLI Flags
+### Configuration and reporting
 
-- `--preset <mock|service>`: Prints a standalone preset config (`mock` or `service`) to `stdout` and exits `0` so you can inspect, save, or pipe it into `--config -`. It cannot be combined with `--config`, `--grep`, or `--json`.
-- `--config <path | ->`: Path to a module whose default export implements `WechatyTCKAdapter`, or `-` to read the config module from `stdin` (cannot be combined with `--preset`).
-- `--grep <regex>`: Regular expression passed to `node:test` `testNamePatterns` to filter tests. Exits non-zero if no tests match.
-- `--json <path>`: Writes the verdict as JSON (`adapter`, `profile`, `grep` when given, `verdict`, `passed`, `failed`, `unsupported: [{ test, reason }]`, `notRun: [{ test, cause, detail }]`, `inventoryErrors`, `unexpectedErrors`) to `<path>`.
-- `-h`, `--help`: Prints usage to `stdout` and exits `0` without running any suite.
-- `--version`: Prints the package version and exits `0`.
+The [catalog](src/behavior/catalog.ts) lists every ID, level and expected behavior.
+Use exact IDs to exclude individual observations before the run. An older combined
+ID now refers to its primary observation. Review the catalog when migrating.
 
-Unknown options, positional arguments, missing values, and conflicting options
-are usage errors: the CLI prints the reason to `stderr` and exits `2` without
-running any suite, so a mistyped `--config` never falls back to the mock preset.
-A run exits `0` only for a `PASS` verdict, and `1` for `FAIL`: the test inventory was incomplete or invalid, a test failed or did not run, the bot emitted an unexpected error, no test ran, or the run could not complete.
+```ts
+import { mockPreset } from 'wechaty-tck'
 
-### Verdict
+export default {
+  ...mockPreset,
+  skip: ['ROOM-JOIN-EVENT-01'],
+  timeout: 60_000,
+}
+```
 
-The run ends with one verdict, `PASS` or `FAIL`, over a named profile ([RFC #3344](https://github.com/wechaty/wechaty/issues/3344) I1). A `PASS` requires a complete inventory and no failing outcomes. Unsupported actions currently count toward completeness. Until adapters can declare capabilities out of scope (I3), the profile is always `full`, narrowed only by `--grep`. The line beneath the verdict counts four outcome categories (I2), and each skipped test is listed with its reason:
+The timeout is in milliseconds and defaults to the adapter's legacy
+`timeoutSeconds` or 60 seconds. The runner uses this value to budget each
+scenario. Some steps share the scenario deadline. For example, room moderation
+can use 13 minutes at the default before cleanup starts. Allow extra time for
+cleanup when setting a CI job limit. Use `negativeObservationMs` for the
+interval after witnessed delivery. Supply appropriate human deadlines on live accounts.
+The short mock window assumes controlled participants.
 
-- `Passed`: Tests that ran and passed.
-- `Failed`: Tests or suite hooks that failed, including a setup step that failed. A broken precondition (a session, a peer role, a room to invite into) fails the test even when the provider answered `UNIMPLEMENTED`; it is not an unsupported feature. A `say()` or `publish()` that returns nothing also fails.
-- `Unsupported`: The provider answered `UNIMPLEMENTED` for the test's own action, or the adapter threw `UnsupportedError`. It does not fail the verdict until I3 replaces it with declarations.
-- `Not run`: The test could not start, and the line names why: an `adapter option` (for example `inviteToRoom not configured`), a `missing peer` (for example `findAccepter not configured`), or a `harness constraint` (for example a `sharedBot` that cannot be stopped). A test that did not run fails the verdict.
-- `Unexpected bot errors`: bot `error` events that no test captured, grouped by GError code and message (`unexpectedErrors: { count, groups: [{ code, codeName, message, count }] }` in the JSON). Errors a test captures on purpose (`captureBotError()`) are not counted, and neither are errors emitted before the adapter's `createSession()` resolves. Any of them fails the run (exit `1`, [wechaty/wechaty#3315](https://github.com/wechaty/wechaty/issues/3315) C1); the groups say which errors, not which test.
+- PASS means the expected outcome was observed.
+- FAIL means an attempted behavior threw, timed out or produced incorrect evidence.
+- SKIPPED requires an explicit configured ID. Exceptions never earn a skip.
+- NOT_RUN identifies a blocked prerequisite or unavailable observer.
 
-The CLI also checks that each selected ID in [the test inventory](src/inventory.ts) has exactly one outcome (RFC #3344 I12).
-Missing, duplicate, unexpected or unlabelled tests fail the verdict. The CLI lists each problem in the terminal and in the JSON `inventoryErrors` array.
-A missing registration contributes no outcome to the four counts. An explicit skip still counts as an outcome.
-With `--grep`, only cases matching the suite, test name or combined name are expected.
-When adding a case, add its ID, suite and title to the inventory and register it with `test(testName('ID'), ...)`.
+An execution passes only with at least one pass, no failures or blocked cases,
+complete registration and no unexpected bot or teardown errors. Exit statuses
+are 0 for success, 1 for failure and 2 for invalid CLI arguments.
 
-The output format is not stable until I3 lands.
+The first incomplete level is the grade, capped at 5. L0 is essential operation,
+L1 direct text, L2 daily communication, L3 collaboration, L4 advanced features
+and L5 optional extensions. Every lower case must pass. Skipping an L2 event
+would block promotion past L2. The grade and execution verdict are independent.
+A filtered `--grep` matches IDs as a regular expression and produces no grade.
+Use `--json` for per-case results, level counts, errors and the execution verdict.
 
-## Writing an Adapter
+### Participant contract
 
-Implement `WechatyTCKAdapter` (`src/types.ts`):
+Consult [adapter types](src/types.ts) and [the simulated adapter](src/mock-adapter.ts).
+Use dedicated authorized test accounts and rooms. The suite changes profile and
+address book data, sends requests, creates and leaves groups and publishes posts.
+Use a disposable environment. Some effects are irreversible. Skipping a check
+does not forbid a shared prerequisite or cleanup action. Authorize the whole
+scenario before running. Never supply untrusted config code.
 
-- `name`, `timeoutSeconds`, `createSession({ autoLogin })`
-- `findResponder(bot)` (required) and optional `findAccepter`, `findDecliner`, `findInitiator`, `friendSearchTarget`, `inboundFriendTarget`, `inviteToRoom`. Leave an optional peer's finder unset when the adapter has no such peer: the tests that need it are then "not run (missing peer)". A finder that throws, even `UnsupportedError`, fails those tests as a broken setup step. The suites call every adapter method on the adapter itself, so class-based adapters keep `this` and `#private` state.
-- For `FRIEND-04`, the session's optional `observeFriendRequest(contactId, hello)` starts observing the decliner before the send. Return a function that reports whether the peer received a new matching request during the observation window. Clean up listeners on session disposal. Without this hook the case is not run and the verdict fails. The built-in presets listen for a matching `friend-request` on the decliner in the mock world. Live providers need no sender-side `Verify` event.
-- `inviteToRoom(room, contact)` makes the bot send `contact` an invitation to `room` that the invitee accepts or declines; it must never add the contact directly. `ROOM-INV-01..02` are not run without it, which fails the verdict. The built-in presets implement it with the Puppet SPI's invite-only `roomAdd(roomId, contactId, true)`; in their simulated world Anna accepts invitations and Dave ignores them.
-- Optional `onPrompt(prompt, bot)` for human-in-the-loop runs, `sharedBot` / `readOnlyProfile` flags, and `teardown()`
+Register peer observers before triggering an interaction. Keep observations local
+to the session and match actor, recipient, context and unique content. Polling
+can establish membership while a join event has its own verdict. Supply an
+existing dedicated room for messaging and a separate disposable group for
+mutations. Use a dedicated initially unliked post for reactions when publication
+is skipped. The offline Neo comparison in the source checkout uses scripted I/O
+and a separate built checkout, with no live account or credentials.
+
+For `ROOM-LIFE-01`, provide `initialRoomMembers` to verify the exact roster
+at creation. A missing witness leaves an otherwise correct creation unscored.
+For `ROOM-LIST`, the bot must list all known participants. Additional members
+are allowed in existing rooms. Without the hook only the responder and bot
+are known. For invitations, use the same hook with a trusted fixture
+that reports current membership immediately before the invitation. A snapshot
+from room creation can be stale. Use a source independent of bot and peer reads.
+An unknown or unexpected roster blocks invitation writes. A received invitation
+can still be observed without accepting it.
+For temporary tags, provide `accountHasTag` from an independent observer
+that sees detached tags. It must confirm presence immediately before deletion
+and absence afterwards. Unverified cleanup stops subsequent sessions.
+Without this observer, configure
+`skip: ['CONTACT-03', 'TAG-ADD', 'TAG-LIST', 'TAG-REMOVE']` to avoid tag
+mutations. Skipping these Level 4 cases caps the grade at 4.
+
+When migrating an adapter without post support, configure
+`skip: ['POST-01', 'POST-READ', 'POST-LIKE', 'POST-UNLIKE']`. Missing
+observers otherwise produce blocked results. Use `observeFriendRequest` to confirm
+inbox delivery for both `FRIEND-02` and `FRIEND-DELIVERY-04`. Supply
+`friendSearchTarget.id` for a known participant to avoid depending on
+either search operation. If a prompt can outlive `act()`, expose
+`drainPrompts()` on the session so the runner can wait for callbacks before
+disposal. A stalled drain blocks subsequent sessions. Transcoding adapters can provide `sampleImage`
+to return RGB samples from the four fixture quadrant centers.
 
 ## Recovering from room cleanup failures
 

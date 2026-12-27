@@ -143,13 +143,26 @@ export function createSimulatedTCKAdapter (options: SimulatedTCKAdapterOptions):
         },
         peerTopic: id => runtime.world.mocker.cacheRoomPayload.get(id)?.topic,
         peerAnnouncement: id => runtime.world.mocker.cacheRoomAnnounce.get(id),
+        fixturePostId: () => {
+          const id = crypto.randomUUID()
+          runtime.world.mocker.cachePostPayload.set(id, {
+            id, type: types.Post.Moment, contactId: responder.id, sayableList: [],
+            timestamp: Date.now(), counter: { children: 0, descendant: 0, taps: {} },
+          })
+          return id
+        },
+        visiblePost: text => {
+          const { mocker } = runtime.world
+          for (const [id, post] of mocker.cachePostPayload) {
+            if (post.contactId === botUser.id && post.sayableList.some(mid => mocker.cacheMessagePayload.get(mid)?.text === text)) return id
+          }
+          return undefined
+        },
+        visibleLike: id => runtime.world.mocker.cacheTapPayload.get(id)?.[types.Tap.Like]?.contactId.includes(botUser.id) ?? false,
         act: ({ mock: mockFn, prompt, wait }) => withWatchdog(
           Promise.all([
             track(Promise.resolve().then(() => (
-              mockFn ? mockFn(runtime.world)
-                : prompt === 'Accept the incoming friend request with hello "tck:add-friend".'
-                  ? runtime.world.acceptRequest?.('tck:add-friend')
-                  : invokeAdapterPrompt(adapter, prompt, runtime.bot)
+              mockFn ? mockFn(runtime.world) : invokeAdapterPrompt(adapter, prompt, runtime.bot)
             ))),
             wait,
           ]).then(([, result]) => result),

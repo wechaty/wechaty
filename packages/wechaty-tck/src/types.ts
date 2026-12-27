@@ -67,6 +67,11 @@ export interface WechatyTCKSession extends AsyncDisposable {
   peerTopic?: (roomId: string) => string | undefined
   /** Current announcement visible to a participant of the specified room. */
   peerAnnouncement?: (roomId: string) => string | undefined
+  /** Audience lookup by unique body and visible reaction state. */
+  visiblePost?: (body: string) => string | undefined
+  /** ID of an isolated existing post for filtered checks. No publication. */
+  fixturePostId?: () => string
+  visibleLike?: (id: string) => boolean
   /**
    * Arm a peer-side observer for the addressed stranger (FRIEND-02) or decliner (FRIEND-04). The returned check
    * reports only matching requests received since registration. Dispose
@@ -98,6 +103,8 @@ export interface WechatyTCKAdapter {
   expectedAlias?: string
   /** Assert this known phone when supplied. An empty phone list is otherwise legal. */
   expectedPhone?: string
+  /** Dedicated existing post, initially unliked, for independent read and reaction cases. */
+  testPostId?: string
   /** Dedicated, pre-existing conversation. Never used for moderation or cleanup. */
   findTestRoom?: (bot: Wechaty) => Promise<Room | undefined>
   /** Behavioral deadline in milliseconds. Defaults to timeoutSeconds or 60 seconds. */

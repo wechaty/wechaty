@@ -168,4 +168,7 @@ const servicePreset: WechatyTCKAdapter = createSimulatedTCKAdapter({
   timeoutSeconds: 10,
 })
 
+// The loopback protocol has no Post or Tap RPC. Keep the excluded IDs explicit.
+servicePreset.skip = ["POST-01", "POST-READ", "POST-LIKE", "POST-UNLIKE"]
+
 export default servicePreset

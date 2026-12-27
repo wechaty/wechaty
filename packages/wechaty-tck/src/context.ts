@@ -1,19 +1,7 @@
 /**
- * Global TCK adapter registry (`setTCKConfig` / `getTCKConfig`) and the
- * session factory the suites use (`createTCKSession`).
- *
- * Why this module exists:
- * Allows flat `node:test` suite files (`src/suites/*.test.ts`) to resolve the
- * active `WechatyTCKAdapter` without wrapper boilerplate, defaulting to
- * `mockPreset` when run directly via `node --test`, `deno test`, or Chromium.
- *
- * The registered adapter is stored and returned unchanged: adapters are user
- * code (class instances with `#private` state, frozen objects), so the registry
- * never wraps or mutates them. Suites open sessions with `createTCKSession()`,
- * which also hands each session's bot to the unexpected-error ledger
- * (`./unexpected-errors.ts`, RFC #3315 C1).
+ * Backwards-compatible adapter registry for direct consumers of the session
+ * helper. The behavioral CLI passes its adapter directly to execute().
  */
-
 import { setup } from './helpers.ts'
 import mockPreset from './presets/mock.ts'
 import type { WechatyTCKAdapter, WechatyTCKSession } from './types.ts'
