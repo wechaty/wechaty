@@ -292,17 +292,25 @@ export async function authorize({ github, context, core, env, feedback = github 
   const rerunner = env.GITHUB_RUN_ATTEMPT === '1' ? [env.GITHUB_TRIGGERING_ACTOR] : []
   const actors = peer ? new Set() : new Set([actor, context.actor, p.sender?.login ?? context.actor, ...rerunner])
   if (eventPR) actors.add(eventPR.user.login)
+  const submitted = context.eventName === 'pull_request_review' && p.action === 'submitted'
   for (const username of actors) {
     if (!username) throw new Error('Missing execution identity')
     if (automatic && eventBots.has(username)) continue
-    const { data } = await github.rest.repos.getCollaboratorPermissionLevel({ owner, repo, username })
-    if (!['admin', 'write', 'maintain'].includes(data.permission)) {
+    let permission
+    try {
+      const { data } = await github.rest.repos.getCollaboratorPermissionLevel({ owner, repo, username })
+      permission = data.permission
+    } catch (error) {
+      if (submitted && error?.status === 404) return
+      throw error
+    }
+    if (!['admin', 'write', 'maintain'].includes(permission)) {
       if (automatic) {
         core.notice('Automatic review skipped because a repository write permission check failed.')
         return
       }
       // A reader's review can still be evidence for the owner, never a new assignment.
-      if (context.eventName === 'pull_request_review' && p.action === 'submitted') return
+      if (submitted) return
       throw new Error('Repository write permission required')
     }
   }

@@ -86,6 +86,17 @@ test('reader mentions are evidence only and explicit peer work remains independe
   assert.deepEqual((await other.run()).map(r => r.slug), ['zixia'])
 })
 
+test('a missing collaborator cannot give orders or suppress the owner wake', async () => {
+  const f = fixture({ body: '@wechaty @zixia change the target' })
+  f.github.rest.repos.getCollaboratorPermissionLevel = async () => {
+    throw Object.assign(new Error('not found'), { status: 404 })
+  }
+  const rows = await f.run()
+  assert.deepEqual(rows.map(r => [r.slug, r.queue]), [['wechaty', 'continuation']])
+  assert.deepEqual(f.requests, {})
+  assert.doesNotMatch(await f.task(rows[0]), /change the target/)
+})
+
 test('dismissal uses the dismissing actor without replaying mentions', async () => {
   const f = fixture({ action: 'dismissed', body: '@zixia' })
   f.payload.review.user = { ...writer, id: 555 }
