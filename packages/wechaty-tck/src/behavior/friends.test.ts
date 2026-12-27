@@ -122,3 +122,14 @@ test('confirmation already received survives a failed acceptance prompt', async 
   assert.deepEqual(r.results.map(row => row.status), ['PASS','PASS','PASS'])
   assert.equal(r.errors.length, 1)
 })
+
+test('incoming receipt survives a failed prompt', async () => {
+  const r = await execute({ ...mock, timeout: 300, async createSession () {
+    const s = await mock.createSession()
+    const act = s.act.bind(s)
+    s.act = async options => { await act(options); throw new Error('prompt unavailable') }
+    return s
+  } }, ids, friends, /FRIEND-03/)
+  assert.deepEqual(r.results.map(row => row.status), ['PASS'])
+  assert.equal(r.errors.length, 1)
+})

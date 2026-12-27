@@ -100,10 +100,9 @@ export const friends: Scenario[] = [
       })
       t.attempting?.('FRIEND-03')
       const incoming = await t.session.act({
-        wait: request, prompt: 'Send a friend request with greeting ' + hello,
+        wait: request.then(f => { t.record('FRIEND-03', 'PASS'); return f }), prompt: 'Send a friend request with greeting ' + hello,
         mock: w => { w.mocker.receiveFriendship(w.stranger, hello, types.Friendship.Receive) },
       })
-      t.record('FRIEND-03', 'PASS')
       if (!t.selected('FRIEND-ACCEPT') || (!target.id && !target.handle)) return
       t.signal.throwIfAborted()
       t.attempting?.('FRIEND-ACCEPT')
