@@ -6,6 +6,12 @@ import { single } from './accounts.ts'
 import { observe, type Trial } from './pilot.ts'
 import type { Scenario } from './runner.ts'
 
+/** A timed-out operation may still own the shared bot. Drain before reuse. */
+function bounded<T> (t: Trial, operation: Promise<T>) {
+  t.defer?.(async () => { await operation.catch(() => undefined) })
+  return withWatchdog(operation, t.timeout)
+}
+
 /** An editable phone book entry is not an account identifier. */
 function matches (c: Contact, target: { id?: string, handle?: string, name?: string }) {
   if (target.id) return target.id === c.id
@@ -73,22 +79,24 @@ export const friends: Scenario[] = [
       }, { signal: t.signal })
       t.signal.throwIfAborted()
       t.attempting?.(received ? 'FRIEND-02' : t.selected('FRIEND-ADDED') ? 'FRIEND-ADDED' : 'FRIEND-CONFIRM')
+      let failed: { error: unknown } | undefined
       try {
-        const submission = s.bot.Friendship.add(c, { hello })
-        t.defer?.(async () => { await submission.catch(() => undefined) })
-        await withWatchdog(submission, t.timeout)
-      } finally {
+        await bounded(t, s.bot.Friendship.add(c, { hello }))
+      } catch (error) { failed = { error } } finally {
         // The peer may have received the request before the sender lost its reply.
         if (received) await observe(t, 'FRIEND-02', received)
       }
+      if (failed && !accept) throw failed.error
       if (!accept || t.signal.aborted) return
       t.attempting?.(t.selected('FRIEND-ADDED') ? 'FRIEND-ADDED' : 'FRIEND-CONFIRM')
       try {
-        await withWatchdog(s.act({
+        // A peer can accept before the sender loses the reply. Never prompt twice.
+        if (failed) throw failed.error
+        await bounded(t, s.act({
           prompt: 'Designated stranger: accept the request with greeting ' + hello,
           mock: w => w.acceptRequest?.(hello),
           wait: Promise.resolve(),
-        }), t.timeout)
+        }))
       } finally {
         // A prompt failure must remain visible without erasing delivered evidence.
         await Promise.all([
@@ -107,7 +115,8 @@ export const friends: Scenario[] = [
       if (!t.selected('FRIEND-03') && !target.id && !target.handle) return
       const hello = 'tck:hello:' + crypto.randomUUID()
       let refreshError: unknown
-      let refreshing = 0
+      const refreshing = new Set<Promise<void>>()
+      t.defer?.(async () => { await Promise.all(refreshing) })
       let failure: { error: unknown } | undefined
       let incoming: Friendship | undefined
       const end = Date.now() + t.timeout
@@ -126,11 +135,11 @@ export const friends: Scenario[] = [
           if (target.id) {
             if (matches(c, target)) receive(f)
           } else {
-            refreshing++
-            void c.sync().then(() => { if (matches(c, target)) receive(f) }).catch(error => { refreshError = error }).finally(() => {
-              refreshing--
-              if (failure && !refreshing && !incoming) reject(refreshError ?? failure.error)
+            const refresh = c.sync().then(() => { if (matches(c, target)) receive(f) }).catch(error => { refreshError = error }).finally(() => {
+              refreshing.delete(refresh)
+              if (failure && !refreshing.size && !incoming) reject(refreshError ?? failure.error)
             })
+            refreshing.add(refresh)
           }
         }, { signal: t.signal })
       })
@@ -139,15 +148,15 @@ export const friends: Scenario[] = [
         .catch(error => { throw refreshError ?? error })
       void wait.catch(() => undefined) // A prompt may reject before it subscribes.
       try {
-        await withWatchdog(t.session.act({
+        await bounded(t, t.session.act({
           wait, prompt: 'Send a friend request with greeting ' + hello,
           mock: w => { w.mocker.receiveFriendship(w.stranger, hello, types.Friendship.Receive) },
-        }), t.timeout)
+        }))
         await wait
       } catch (error) {
         failure = { error }
         // Finish only candidates received before the prompt failed, within the original deadline.
-        if (!incoming && refreshing) await wait.catch(() => undefined)
+        if (!incoming && refreshing.size) await wait.catch(() => undefined)
         if (!incoming) throw error
       }
       // Only the correlated event authorizes acceptance, even if the prompt fails.
