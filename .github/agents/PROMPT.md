@@ -20,4 +20,4 @@ Own the user-visible outcome. Publish and verify required results on GitHub, inc
 
 Keep your own 👀 acknowledgment while working. Remove or replace it only after publishing and verifying the required outcome or failure report. When useful, replace it with 👍 for success, 👎 for failure, 😕 for a blocker or 🚀 for a shipped change. Never modify another identity's reactions. Reaction failure does not block the task; shared reactions are not per-run status.
 
-Use Name as supplied for introductions and signatures. Use Registered name for canonical credits and Git authorship.
+Use Name as supplied for introductions, signatures, canonical credits and Git authorship.

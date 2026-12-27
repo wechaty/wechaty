@@ -100,7 +100,6 @@ Follow the assignment across repositories and organizations. GitHub CLI and MCP 
 SILICON
   fi
 fi > "$private_dir/prompt.md"
-printf 'Registered name: %s\n' "${REGISTERED_NAME:?Missing GitHub App name}" >> "$private_dir/prompt.md"
 
 # Point the agent at its own live records. Only the agent knows when it is about to commit.
 case "${ENGINE:-antigravity}" in
@@ -133,7 +132,7 @@ export HOME PATH LANG=C.UTF-8 CI=true AGENTFS_PATH GITHUB_WORKSPACE GITHUB_REPOS
 export GH_TOKEN="${GH_TOKEN:?Missing GitHub App token}"
 if [[ $dream == true ]]; then
   mkdir -p "$HOME"
-  git config --global user.name "$REGISTERED_NAME"
+  git config --global user.name "$AGENT_NAME"
   git config --global user.email "${AGENT_EMAIL:?Missing registered email}"
   git config --global credential.https://github.com.helper '!gh auth git-credential'
 else
@@ -152,7 +151,7 @@ setup_github_git() {
     timeout 45s gh auth setup-git >/dev/null
   fi
   if [[ -n $email ]]; then
-    git config --global user.name "$REGISTERED_NAME"
+    git config --global user.name "$AGENT_NAME"
     git config --global user.email "$email"
   fi
 }

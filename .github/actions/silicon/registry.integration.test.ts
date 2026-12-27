@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { runInNewContext } from 'node:vm'
 import { dump, load } from 'js-yaml'
-import { noticeName, registeredName, readRegistry, identity, registry, team, resolveAgent, verifyMetadata } from '../../agents/registry.ts'
+import { readRegistry, identity, registry, team, resolveAgent, verifyMetadata } from '../../agents/registry.ts'
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8')
 const action = load(read('action.yml'))
@@ -18,21 +18,18 @@ test('managed App IDs, slugs and clients are unique', () => {
 
 for (const entry of team) {
   const app = identity(entry)
-  test(app.slug + ' rejects replacement, rename and inconsistent launcher inputs', () => {
+  test(app.slug + ' rejects replacement and inconsistent launcher inputs', () => {
     const raw = load(read('../../agents/registry.yml')).agents[entry.slug]
-    assert.equal(registeredName(entry.slug), raw.name)
     const metadata = { ...entry, name: raw.name }
     verifyMetadata(entry, metadata)
-    if (entry.name !== raw.name) assert.throws(() => verifyMetadata(entry, entry), /drift in name/)
-    for (const key of ['id', 'slug', 'name', 'client_id']) {
+    verifyMetadata(entry, { ...metadata, name: 'Renamed' })
+    for (const key of ['id', 'slug', 'client_id']) {
       assert.throws(() => verifyMetadata(entry, { ...metadata, [key]: key === 'id' ? 0 : 'different' }), {
         message: app.slug + ': GitHub App drift in ' + key,
       })
     }
-    const env = { SLUG: app.slug, MENTION: app.mention, AGENT_NAME: raw.name, ENGINE: app.engine, CLIENT_ID: app.client_id }
+    const env = { SLUG: app.slug, MENTION: app.mention, ENGINE: app.engine, CLIENT_ID: app.client_id }
     assert.deepEqual(resolveAgent(env), app)
-    assert.equal(noticeName({ ...app, name: raw.name }), app.name)
-    assert.equal(noticeName({ ...app, name: 'Renamed' }), 'Renamed')
     for (const key of Object.keys(env)) {
       assert.throws(() => resolveAgent({ ...env, [key]: 'other' }), /identity mismatch/)
     }
@@ -193,7 +190,7 @@ test('each published team row matches the registered identity', () => {
   for (const entry of team) {
     const app = identity(entry)
     const row = lines.find(line => line.startsWith('| `' + app.slug + '` |'))
-    for (const value of [app.bot, '[' + registeredName(app.slug).replace(/ ⚡$/u, '') + ']', app.role, app.memory]) assert.ok(row?.includes(value), value)
+    for (const value of [app.bot, '[' + app.name.slice(0, app.name.lastIndexOf(' ')) + ']', app.role, app.memory]) assert.ok(row?.includes(value), value)
   }
 })
 
@@ -231,7 +228,7 @@ agents:
 
 test('a skipped identity step still supplies admitted fields to the workflow publisher', () => {
   const { env } = action.runs.steps.find(step => step.name === 'Report unsuccessful agent execution')
-  assert.equal(env.AGENT_NAME, '${{ steps.identity.outputs.name || steps.context.outputs.name || inputs.agent-name }}')
+  assert.equal(env.AGENT_NAME, '${{ steps.identity.outputs.name || inputs.agent-name }}')
   assert.equal(workflows('engine').jobs.notify.steps.find(step => step.id === 'notice').env.ASSIGNMENT, '${{ inputs.assignment }}')
   assert.match(env.APP_SLUG, /steps.identity.outcome == 'success' .*\|\| 'github-actions'/)
 })
@@ -239,14 +236,13 @@ test('a skipped identity step still supplies admitted fields to the workflow pub
 test('queued registrations survive an emoji change', () => {
   const previous = load(read('../../agents/registry.yml'))
   const current = team[0]
-  const raw = previous.agents[current.slug]
   previous.engines[current.engine] = { company: 'Example', agent: 'Example', color: '#123456', symbol: '✳',
     emoji: current.name.endsWith('🌊') ? '🌀' : '🌊' }
   const before = readRegistry(dump(previous)).find(a => a.slug === current.slug)
   assert.notEqual(before.name, current.name)
-  const env = { SLUG: before.slug, ENGINE: before.engine, CLIENT_ID: before.client_id, MENTION: '@' + current.slug, AGENT_NAME: raw.name }
+  const env = { SLUG: before.slug, ENGINE: before.engine, CLIENT_ID: before.client_id, MENTION: '@' + current.slug, AGENT_NAME: before.name }
   assert.equal(resolveAgent(env).name, current.name)
-  assert.throws(() => resolveAgent({ ...env, AGENT_NAME: 'Other ⚡' }), /identity mismatch/)
+  assert.equal(resolveAgent({ ...env, AGENT_NAME: 'Legacy ⚡' }).name, current.name)
 })
 
 test('archiving preserves App IDs and does not archive its engine', () => {

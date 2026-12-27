@@ -97,7 +97,7 @@ for (const scenario of ['success', 'no-usage', 'conflicting-usage', ...Object.ke
           GITHUB_STEP_SUMMARY: join(root, 'summary'),
           MCP_IMAGE: 'github-image',
           AGENT_ROLE: 'Hacker',
-          AGENT_NAME: 'Chatie 🐙', REGISTERED_NAME: 'Chatie',
+          AGENT_NAME: 'Chatie 🐙',
           AGENT_EMAIL: '59370523+chatie[bot]@users.noreply.github.com',
           AGENT_MENTION: '@chatie',
           MODE: 'review',

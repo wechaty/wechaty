@@ -21,15 +21,16 @@ Sign with `name` directly. Identity is the name without its final engine suffix.
 | Wechatyˢⁱ ⚡ | Wechatyˢⁱ | Wechatyˢⁱ 🌀 | Codex |
 | osschatˢⁱ ⚡ | osschatˢⁱ | osschatˢⁱ ☀️ | Claude Code |
 
-Always use the original YAML
-value for Git authorship, canonical credits and GitHub verification. The launcher
-provides it as **Registered name**.
+Use the same hydrated name for Git authorship, canonical credits, prompts
+and notices. The bot email stays stable across engine changes. GitHub
+verification checks the slug, App ID and client ID. A display name change
+does not affect authorization.
 
 Actions job labels use the GitHub login, e.g. `wechaty[bot]`.
-Queued jobs use the App slug for lookup. A slug change requires a routing migration.
-The queue keeps the exact App spelling for drift checks. The launcher checks
-the slug, client ID, mention, engine and spelling before using the current
-hydrated name. A visual change alone cannot reject a waiting job.
+The queue carries the hydrated name for early failure notices. At launch,
+check the active slug, client ID, mention and engine, then use the current
+registry name. A visual change cannot invalidate a waiting job.
+A slug change requires a routing migration.
 
 Antigravity shares Google’s 💎. The `cursor` adapter runs the Cursor (Grok Build)
 coding CLI 🪐. Grok is a model name.

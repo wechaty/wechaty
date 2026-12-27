@@ -87,7 +87,7 @@ for (const scenario of ['success', ...Object.keys(failures)]) {
           GITHUB_STEP_SUMMARY: join(root, 'summary'),
           MCP_IMAGE: 'github-image',
           AGENT_ROLE: 'Investor',
-          AGENT_NAME: 'PreAngelˢⁱ 🪐', REGISTERED_NAME: 'PreAngelˢⁱ ⚡',
+          AGENT_NAME: 'PreAngelˢⁱ 🪐',
           AGENT_EMAIL: '59471996+preangel[bot]@users.noreply.github.com',
           AGENT_MENTION: '@preangel',
           MODE: 'review',

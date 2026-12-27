@@ -26,7 +26,7 @@ inputs:
   codex-access:
     description: Shared short-lived Codex subscription access and expiry
   agent-name:
-    description: Exact App name captured before queueing
+    description: Hydrated name captured before queueing
     required: true
   mention:
     description: Request mention (consumer event prefilters must agree)
@@ -57,12 +57,6 @@ runs:
             ? JSON.parse(readFileSync(process.env.RUNNER_TEMP + '/relay-source/event.json', 'utf8')) : undefined
           const row = JSON.parse(process.env.ASSIGNMENT)
           const { task, outputs } = restore(context, row, record)
-          try {
-            const { noticeName } = await import(pathToFileURL(process.env.ACTION_PATH + '/../../agents/registry.ts').href)
-            outputs.name = noticeName(row)
-          } catch {
-            core.warning('Using the queued App name for setup notices')
-          }
           writeFileSync(process.env.RUNNER_TEMP + '/silicon-task', task, { mode: 0o600 })
           for (const [key, value] of Object.entries(outputs)) core.setOutput(key, String(value))
     - id: app-token
@@ -103,14 +97,12 @@ runs:
         ENGINE: ${{ inputs.engine }}
         SLUG: ${{ fromJSON(inputs.assignment).slug == 'claude' && 'claude' || steps.app-token.outputs.app-slug || steps.memory-token.outputs.app-slug }}
         MENTION: ${{ inputs.mention }}
-        AGENT_NAME: ${{ inputs.agent-name }}
       with:
         script: |
           const { pathToFileURL } = await import('node:url')
-          const { registeredName, resolveAgent } = await import(pathToFileURL(process.env.ACTION_PATH + '/../../agents/registry.ts').href)
+          const { resolveAgent } = await import(pathToFileURL(process.env.ACTION_PATH + '/../../agents/registry.ts').href)
           const agent = resolveAgent(process.env)
           core.setOutput('name', agent.name)
-          core.setOutput('registered', registeredName(agent.slug))
           await core.summary.addHeading(agent.name + ' · ' + agent.engine, 3).write()
           core.setOutput('role', agent.role)
           core.setOutput('slug', agent.slug)
@@ -191,7 +183,6 @@ runs:
         ANTIGRAVITY_AUTH_JSON: ${{ inputs.antigravity-auth }}
         CODEX_ACCESS_JSON: ${{ inputs.codex-access }}
         AGENT_NAME: ${{ steps.identity.outputs.name }}
-        REGISTERED_NAME: ${{ steps.identity.outputs.registered }}
         AGENT_ROLE: ${{ steps.identity.outputs.role }}
         AGENT_SLUG: ${{ steps.identity.outputs.slug }}
         AGENT_EMAIL: ${{ steps.identity.outputs.email }}
@@ -227,7 +218,7 @@ runs:
       continue-on-error: true
       uses: actions/github-script@v8
       env:
-        AGENT_NAME: ${{ steps.identity.outputs.name || steps.context.outputs.name || inputs.agent-name }}
+        AGENT_NAME: ${{ steps.identity.outputs.name || inputs.agent-name }}
         EYES: ${{ steps.ack.outputs.eyes }}
         APP_SLUG: ${{ steps.identity.outcome == 'success' && steps.identity.outputs.slug || 'github-actions' }}
         SOURCE_ROUTE: ${{ steps.context.outputs.discussion_route || steps.context.outputs.fork_route }}

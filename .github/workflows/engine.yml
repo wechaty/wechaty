@@ -117,14 +117,7 @@ jobs:
             const run = 'https://github.com/' + process.env.GITHUB_REPOSITORY + '/actions/runs/' +
               context.runId + '/attempts/' + process.env.GITHUB_RUN_ATTEMPT
             const row = JSON.parse(process.env.ASSIGNMENT)
-            let name = row.name
-            try {
-              const { noticeName } = await import(pathToFileURL('.github/agents/registry.ts').href)
-              name = noticeName(row)
-            } catch {
-              core.warning('Using the queued App name for setup notices')
-            }
-            const body = failureNotice(name, 'setup', run, 'workflow')
+            const body = failureNotice(row.name, 'setup', run, 'workflow')
             const route = process.env.DISCUSSION_ROUTE ? { ...JSON.parse(process.env.DISCUSSION_ROUTE), repo: context.repo } : context
             const number = failureTarget(route, process.env.TARGET_URL)
             if (await publishFailure(github, route, number, body, 'github-actions[bot]')) core.setOutput('published', 'true')

@@ -6,7 +6,7 @@ const native = url.protocol === 'file:'
 const reader = native ? await import('node:child_process') : await import('js-yaml')
 
 /** Reject duplicates in the source before JSON conversion could hide them. */
-function parseRegistry(input: string) {
+export function readRegistry(input: string) {
   const unique = '[.. | select(kind == "map") | keys | ((length == (unique | length)) and (map(kind == "scalar" and tag == "!!str" and . != "<<") | all))] | all'
   const document = 'execFileSync' in reader ? JSON.parse(reader.execFileSync('yq', ['eval-all', '-o=json', '[.] | select(length == 1) | .[0] | select(' + unique + ')', '-'], {
     input, encoding: 'utf8', timeout: 5000,
@@ -49,29 +49,16 @@ function parseRegistry(input: string) {
   }
   const active = apps.filter(app => !entries[app.slug].archived)
   assert(active.length, 'Empty registry')
-  const hydrated = active.map(app => {
+  return active.map(app => {
     assert(/\S ⚡$/u.test(app.name), 'Expected trailing ⚡ for ' + app.slug)
     return { ...app, name: app.name.replace(/⚡$/u, visuals.get(app.engine) ?? '⚡') }
   })
-  return { apps: hydrated, entries }
-}
-
-/** Hydrate each name once. Downstream assignments carry only the ready-to-use name. */
-export function readRegistry(input: string) {
-  return parseRegistry(input).apps
 }
 
 // Browser contract tests read the same source through their local test server.
-const { apps: team, entries } = parseRegistry(native
+export const team = readRegistry(native
   ? (await import('node:fs')).readFileSync(url, 'utf8')
   : await (await fetch(url)).text())
-export { team }
-
-/** GitHub verification and Git authorship require the exact source spelling. */
-export function registeredName(slug: string): string {
-  assert(Object.hasOwn(entries, slug), 'Unknown App slug')
-  return entries[slug].name
-}
 
 export const registry = team.filter(app => app.slug !== 'claude')
 type Agent = typeof team[number]
@@ -83,22 +70,16 @@ export function identity(agent: Agent) {
 
 /** Compare only public registration fields. Never accept a remotely supplied name as executable input. */
 export function verifyMetadata(agent: Agent, metadata: Record<string, unknown>) {
-  for (const key of ['id', 'slug', 'name', 'client_id'] as const) {
-    if ((key === 'name' ? registeredName(agent.slug) : agent[key]) !== metadata[key]) throw new Error(agent.slug + ': GitHub App drift in ' + key)
+  for (const key of ['id', 'slug', 'client_id'] as const) {
+    if (agent[key] !== metadata[key]) throw new Error(agent.slug + ': GitHub App drift in ' + key)
   }
-}
-
-/** Label early failures only when the queued App and engine still match the current registration. */
-export function noticeName({ slug, name, engine }: Pick<Agent, 'slug' | 'name' | 'engine'>): string {
-  const agent = team.find(a => a.slug === slug && a.engine === engine)
-  return agent && registeredName(slug) === name ? agent.name : name
 }
 
 /** Match the selected credential adapter, identity and runtime before launch. */
 export function resolveAgent(env: Record<string, string | undefined>) {
   const agent = team.find(a => a.slug === env['SLUG'])
   if (!agent || agent.client_id !== env['CLIENT_ID'] || agent.engine !== env['ENGINE'] ||
-      identity(agent).mention !== env['MENTION'] || registeredName(agent.slug) !== env['AGENT_NAME']) {
+      identity(agent).mention !== env['MENTION']) {
     throw new Error('GitHub App identity mismatch')
   }
   return identity(agent)

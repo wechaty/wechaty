@@ -8,7 +8,7 @@ import { join } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { prepare, verify } from '../../agents/agentfs.ts'
-import { registeredName, team } from '../../agents/registry.ts'
+import { team } from '../../agents/registry.ts'
 
 const launch = fileURLToPath(new URL('run.sh', import.meta.url))
 
@@ -32,7 +32,7 @@ function registerDreamTest({ slug, name, botId, engine }: DreamAgent, mode: stri
       const env = { PATH: root + ':' + process.env.PATH, HOME: root, RUNNER_TEMP: temp, GITHUB_ENV: vars,
         GITHUB_WORKSPACE: workspace, GITHUB_REPOSITORY: 'wechaty/wechaty',
         GITHUB_SERVER_URL: 'https://github.com', GITHUB_RUN_ID: '42', GITHUB_RUN_ATTEMPT: '1',
-        AGENTFS_PATH: memory, AGENT_NAME: name, REGISTERED_NAME: slug === codexFixture.slug ? name : registeredName(slug), AGENT_SLUG: slug, ENGINE: engine, MODE: 'dream',
+        AGENTFS_PATH: memory, AGENT_NAME: name, AGENT_SLUG: slug, ENGINE: engine, MODE: 'dream',
         AGENT_EMAIL: botId + '+' + slug + '[bot]@users.noreply.github.com' }
       const git = (cwd: string, ...args: string[]) => execFileSync('git', args, { cwd, env, encoding: 'utf8',
         stdio: ['ignore', 'pipe', 'pipe'] }).trim()
@@ -212,6 +212,7 @@ echo "private transcript" >&2
       assert.equal(tip(), git(memory, 'rev-parse', 'HEAD'))
       if (mode === 'unchanged') return assert.equal(tip(), base)
       assert.equal(git(remote, 'rev-parse', 'agentfs^'), peer)
+      assert.equal(git(remote, 'log', '-1', '--format=%an', 'agentfs'), name)
       assert.equal(git(remote, 'log', '-1', '--format=%ae', 'agentfs'), env.AGENT_EMAIL)
       assert.equal(git(remote, 'show', 'agentfs:agents/' + slug + '/wiki/README.md'),
         mode === 'race' ? 'Peer + synthesis' : 'synthesis')
