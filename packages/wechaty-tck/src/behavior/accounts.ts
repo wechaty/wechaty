@@ -125,14 +125,23 @@ export const accounts: Scenario[] = [
       const assigned = async () => (await c.tags()).some(item => item.id === tag.id)
       if (await assigned()) return
       t.signal.throwIfAborted()
+      let pending: Promise<unknown> | undefined
       const restore = async () => {
+        let uncertain = false
+        if (pending) {
+          try { await withWatchdog(pending.catch(() => undefined), Math.max(1, Math.floor(t.timeout / 2))) }
+          catch { uncertain = true }
+        }
         if (await assigned()) await tag.remove(c)
         if (await assigned()) throw new GError('Tag restoration failed', { code: Code.Internal })
         await t.session.bot.Tag.delete(tag)
+        if (uncertain) throw new GError('Tag assignment still pending', { code: Code.Internal })
       }
       t.defer?.(restore)
       try {
-        await tag.add(c)
+        pending = tag.add(c)
+        await pending
+        t.signal.throwIfAborted()
         const added = await assigned()
         t.record('CONTACT-03', added ? 'PASS' : 'FAIL')
         t.record('TAG-ADD', added ? 'PASS' : 'FAIL')

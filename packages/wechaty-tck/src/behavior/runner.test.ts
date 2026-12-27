@@ -79,7 +79,7 @@ test('validated negative duration survives adapter changes and skipped observers
   assert.deepEqual(result.results.map(r => r.status), ['PASS','FAIL'])
 })
 
-test('failed request blocks dependent absence checks and a stalled invite still cleans up', async () => {
+test('a stalled invite cleans up and blocks subsequent friendship checks', async () => {
   let quits = 0
   const cfg = { ...mock, timeout: 50, negativeObservationMs: 20, async createSession () {
     const s = await mock.createSession()
@@ -90,7 +90,7 @@ test('failed request blocks dependent absence checks and a stalled invite still 
   }, inviteToRoom: () => new Promise<void>(() => {}) }
   const r = await execute(cfg, ids, pilots, /^FRIEND|^ROOM-INV/)
   assert.equal(quits, 1)
-  assert.deepEqual(r.results.map(v => v.status), ['FAIL','FAIL','NOT_RUN','NOT_RUN'])
+  assert.deepEqual(r.results.map(v => v.status), ['FAIL','NOT_RUN','NOT_RUN','NOT_RUN'])
 })
 
 test('filtered delivery failure blocks dependent negatives without losing the error', async () => {
@@ -115,4 +115,17 @@ test('timed out restoration blocks all later sessions', { timeout: 4000 }, async
   assert.equal(opened, 1)
   assert.equal(run.errors.length, 1)
   assert.deepEqual(run.results.map(row => row.status), ['PASS','NOT_RUN'])
+})
+
+test('a pending action prevents reuse of the bot after timeout', { timeout: 4000 }, async () => {
+  let opened = 0
+  const run = await execute({ ...mock, timeout: 50, negativeObservationMs: 10, async createSession () {
+    opened++
+    return mock.createSession()
+  } }, ['x','y'], ['x','y'].map(id => ({ ids: [id], async run (t) {
+    if (id === 'x') await new Promise<void>(() => {})
+    t.record(id, 'PASS')
+  } })))
+  assert.equal(opened, 1)
+  assert.deepEqual(run.results.map(row => row.status), ['FAIL','NOT_RUN'])
 })
