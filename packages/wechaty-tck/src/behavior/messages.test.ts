@@ -311,21 +311,21 @@ test('a delayed accepter cannot start a lookup or forward after disposal', async
   assert.deepEqual([lookups, forwards], [0, 0])
 })
 
-test('forward setup and three timely operations fit even when recall follows', async () => {
+test('five timely forwarding operations fit even when recall follows', async () => {
   const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms))
-  const r = await execute({ ...mock, timeout: 600, negativeObservationMs: 10,
-    async findAccepter (bot) { await delay(245); return mock.findAccepter!(bot) },
-    async findInitiator (bot) { await delay(245); return mock.findInitiator!(bot) },
+  const r = await execute({ ...mock, timeout: 800, negativeObservationMs: 10,
+    async findAccepter (bot) { await delay(680); return mock.findAccepter!(bot) },
+    async findInitiator (bot) { await delay(680); return mock.findInitiator!(bot) },
     async createSession () {
       const s = await mock.createSession()
       const act = s.act.bind(s)
-      s.act = async options => { await delay(490); return act(options) }
+      s.act = async options => { await delay(680); return act(options) }
       const forward = s.bot.puppet.messageForward.bind(s.bot.puppet)
-      s.bot.puppet.messageForward = async (...args) => { await delay(490); return forward(...args) }
+      s.bot.puppet.messageForward = async (...args) => { await delay(680); return forward(...args) }
       const open = s.accepterMessages!
       s.accepterMessages = signal => {
         const source = open(signal)
-        return (async function * () { await delay(490); yield * source })()
+        return (async function * () { await delay(680); yield * source })()
       }
       return s
     },
