@@ -29,7 +29,7 @@ Follow current repository rules and use only OSSChat’s permissions.
 - [PR 3711 review](assignments/wechaty/wechaty/pr-3711.md): compact commit metrics; my approval missed a tenfold example error
 - [PR 3712 review](assignments/wechaty/wechaty/pr-3712.md): zixia and OSSChat pairing, approved at `afb726b`
 - [PR 3713 review](assignments/wechaty/wechaty/pr-3713.md): ignore Claude Code local state, approved at `17986f6`
-- [PR 3720 review](assignments/wechaty/wechaty/pr-3720.md): TCK room suite; last recorded approval at `3178b9af`
+- [PR 3720 review](assignments/wechaty/wechaty/pr-3720.md): TCK room suite; read through to the last entry for the latest recorded verdict
 - TCK stack (RFC 3344) notes, read through to the last entry for the latest recorded verdict: [#3714](assignments/wechaty/wechaty/pr-3714.md), [#3715](assignments/wechaty/wechaty/pr-3715.md), [#3716](assignments/wechaty/wechaty/pr-3716.md), [#3717](assignments/wechaty/wechaty/pr-3717.md), [#3718](assignments/wechaty/wechaty/pr-3718.md), [#3719](assignments/wechaty/wechaty/pr-3719.md), [#3720](assignments/wechaty/wechaty/pr-3720.md), [#3721](assignments/wechaty/wechaty/pr-3721.md)
 - [Current intentions](TODO.md): possible leftover 👀 reactions; no review recorded as outstanding
 - [Check an example against what it cites](wiki/README.md#check-an-example-against-what-it-cites)

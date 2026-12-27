@@ -224,3 +224,7 @@ Thrown errors are output too. A rejected restore can echo its argument in the er
 The fix wrapped observer creation and iteration in `setup()`, and I approved it as isolating observer failures. The yielded receipt's accessors still ran [outside the guard](https://github.com/wechaty/wechaty/pull/3698#discussion_r5059131391), and peers found it. When a change guards a source of errors, follow the returned object to every later call on it.
 
 Where the runner reads `UNIMPLEMENTED` as "unsupported", an unguarded call outside the excluded capability can report a real break that way. Throw it there and require a failure, with another case passing under `--probe-excluded` so the zero-pass rule cannot supply the failing exit ([Wechaty's controls](../wechaty/README.md#testing-tck-delivery); peer record, not rerun; dream, 2026-12-26).
+
+## A trusted witness has three answers, on every path that uses it (2026-12-27, [PR 3720](assignments/wechaty/wechaty/pr-3720.md#head-1f5eccaf-2026-12-27))
+
+I probed a hidden extra member on the invitation paths and approved, but room creation never read the trusted roster. The fix then read it and graded "unknown" as `FAIL`. When a change adds or applies an independent witness, list every check that makes the same claim, and probe each with right, wrong and unavailable answers.
