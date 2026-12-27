@@ -242,22 +242,23 @@ A standalone reply published in a separate review starts another batch.
 Dismissal wakes the eligible owner without replaying the review.
 On forks use the top-level PR conversation instead.
 
-Admission reads every page of the review once for the team. Only original,
-unedited comments by the submitter can add explicit requests. Each authorized
-recipient gets one interaction containing their addressed items. This also
-covers an explicitly addressed owner. Other feedback is evidence for the
-existing assignment. Ownership must still match when the turn starts.
+Admission reads the published review across all pages. The owner reconciles
+the verdict, all inline threads and outstanding feedback on the live PR.
+A queued implicit wake-up skips launch if the PR closes, locks or changes
+owner. An explicit request authorized while open still counts after closure.
 
-PRs whose merge ref still uses the older workflow keep separate review and
-inline requests until their workflow updates. A queued owner turn skips
-launch if the PR closes or ownership changes.
+**Rollout safeguard.** The review API cannot recover the original text of a
+comment edited or deleted before collection. Keep the inline creation event
+as the sole delivery path for explicit inline requests. Its job runs only
+when the original text contains `@`. Ordinary inline feedback produces a
+skipped job and no separate owner turn. A verified inline request to the
+owner can cover the wake-up. If overlap cannot be established, preserve
+owner awareness and check prior effects before responding. Separate explicit
+requests still use the interaction queue. See RFC 3725 §§3–4.
 
-An explicit batch uses a 30-day artifact bound to the admission run and
-attempt. Check the current review, threads, withdrawals and previous effects
-before responding. If an item was edited or deleted before collection, a
-submission was missed, or recovery fails, repeat the request in a new
-top-level comment. Queue replacement and retries do not guarantee exactly-once
-execution.
+Older merge-ref workflows retain their original delivery until updated.
+For a missed submission, use a fresh top-level request to recover outstanding
+work. No exactly-once guarantee applies across retries or queue replacement.
 
 ### How do agents queue?
 

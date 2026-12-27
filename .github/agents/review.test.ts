@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { admit } from './admit.ts'
-import { reviewBatch, reviewTask } from './review.ts'
+import { reviewBatch, liveReviewTarget } from './review.ts'
 import { restore } from './turn.ts'
 import { team } from './registry.ts'
 
@@ -24,7 +24,6 @@ function fixture({ items = [item(1)], body = '', action = 'submitted', sender = 
     actor: sender.login, payload }
   // The Actions toolkit exposes repo through a getter outside the enumerable payload.
   Object.defineProperty(context, 'repo', { get: () => ({ owner: 'org', repo: 'repo' }) })
-  const requests = {}
   let reads = 0
   const github = {
     graphql: async (_, { id, after }) => {
@@ -41,13 +40,17 @@ function fixture({ items = [item(1)], body = '', action = 'submitted', sender = 
       repos: { getCollaboratorPermissionLevel: async () => ({ data: { permission } }) },
     },
   }
-  const run = () => admit({ github, context, requests, core: { notice() {}, setFailed: assert.fail },
+  const run = () => admit({ github, context, batchReviews: true, core: { notice() {}, setFailed: assert.fail },
     env: { GITHUB_RUN_ATTEMPT: '1', GITHUB_TRIGGERING_ACTOR: sender.login } })
-  const task = row => reviewTask(github, context, row, { run: '10', review: 99, requests })
-  return { github, context, run, task, live, payload, requests, reads: () => reads }
+  const task = async row => {
+    const { task } = restore(context, row, undefined)
+    if (row.review_id && !await liveReviewTarget(github, context, row.slug)) return
+    return task
+  }
+  return { github, context, run, task, live, payload, reads: () => reads }
 }
 
-test('older merge-ref workflows without snapshots still restore the submitted body directly', async () => {
+test('older merge-ref workflows without batching still restore the submitted body directly', async () => {
   const f = fixture({ body: '@zixia original', items: [item(1, '@huan handled by the old inline trigger')] })
   const rows = await admit({ github: f.github, context: f.context, core: { notice() {}, setFailed: assert.fail },
     env: { GITHUB_RUN_ATTEMPT: '1', GITHUB_TRIGGERING_ACTOR: writer.login } })
@@ -70,32 +73,44 @@ test('ten items give one continuation without a mention, including empty-body re
   assert.equal(await f.task(rows[0]), undefined)
 })
 
-test('one batch preserves every addressed source across pages and does not duplicate the owner', async () => {
-  const items = Array.from({ length: 100 }, (_, i) => item(i + 1))
-  const f = fixture({ body: '@wechaty original', items: [...items,
-    item(101, '@wechaty @zixia first'), item(102, '@wechaty second'),
-    { ...item(103, '@huan edited'), lastEditedAt: 'later' },
-    { ...item(104, '@huan foreign'), author: { databaseId: 999 } }] })
+test('a writer request survives later closure, merge or ownership change without implicit reauthorization', async () => {
+  const f = fixture({ body: '@wechaty original' })
   const rows = await f.run()
+  assert.deepEqual(rows.map(r => [r.slug, r.queue]), [['wechaty', 'interaction']])
+  assert.equal(rows[0].review_id, undefined)
+  f.live.state = 'closed'
+  f.live.locked = true
+  f.live.labels = []
+  assert.equal(await f.task(rows[0]), '@wechaty original')
+})
+
+test('page two owner mention uses only the original inline event, never an edited or deleted body', async () => {
+  const items = Array.from({ length: 100 }, (_, i) => item(i + 1))
+  const original = item(101, '@wechaty @zixia original')
+  const f = fixture({ items: [...items, original] })
+  const inline = { ...f.context, repo: f.context.repo, eventName: 'pull_request_review_comment',
+    payload: { ...f.payload, action: 'created', review: undefined,
+      comment: { id: 101, body: original.body, html_url: original.url, user: writer } } }
+  const deliver = () => admit({ github: f.github, context: inline, batchReviews: true,
+    core: { notice() {}, setFailed: assert.fail }, env: { GITHUB_RUN_ATTEMPT: '1', GITHUB_TRIGGERING_ACTOR: 'writer' } })
+  assert.deepEqual(await f.run(), [])
   assert.equal(f.reads(), 2)
-  assert.deepEqual(rows.map(r => r.slug).sort(), ['wechaty', 'zixia'])
-  assert.ok(rows.every(r => r.queue === 'interaction'))
-  assert.ok(!/original|first|second/.test(JSON.stringify(rows)))
-  const owner = rows.find(r => r.slug === 'wechaty')
-  assert.equal(restore(f.context, owner, undefined).task, '')
-  f.payload.review.body = 'replacement'
-  assert.match(await f.task(owner), /existing owner assignment/)
-  assert.match(await f.task(owner), /original.*discussion_r101.*first.*second/s)
-  const peerTask = await f.task(rows.find(r => r.slug === 'zixia'))
-  assert.ok(!/original|second|edited|foreign/.test(peerTask))
-  await assert.rejects(reviewTask(f.github, f.context, owner, undefined), /Missing or mismatched/)
-  await assert.rejects(f.task({ ...owner, review_id: 100 }), /Wrong review/)
+  for (const replacement of [[{ ...original, body: '@huan edited', lastEditedAt: 'later' }], []]) {
+    const changed = fixture({ items: [...items, ...replacement] })
+    assert.deepEqual((await changed.run()).map(r => r.queue), ['continuation'])
+    const rows = await deliver()
+    assert.deepEqual(rows.map(r => r.slug).sort(), ['wechaty', 'zixia'])
+    assert.ok(rows.every(row => restore(inline, row, undefined).task === original.body))
+    assert.ok(!JSON.stringify(rows).includes('original'))
+  }
 })
 
 test('reader mentions are evidence only and explicit peer work remains independent', async () => {
   const reader = fixture({ body: '@wechaty @zixia', permission: 'read' })
   assert.deepEqual((await reader.run()).map(r => r.queue), ['continuation'])
-  const other = fixture({ items: [item(1, '@zixia please inspect')] })
+  const inline = fixture({ items: [item(1, '@wechaty look')], permission: 'read' })
+  assert.deepEqual((await inline.run()).map(r => r.queue), ['continuation'])
+  const other = fixture({ body: '@zixia please inspect' })
   assert.deepEqual((await other.run()).map(r => r.queue).sort(), ['continuation', 'interaction'])
   other.live.labels = []
   assert.deepEqual((await other.run()).map(r => r.slug), ['zixia'])
@@ -108,7 +123,6 @@ test('a missing collaborator cannot give orders or suppress the owner wake', asy
   }
   const rows = await f.run()
   assert.deepEqual(rows.map(r => [r.slug, r.queue]), [['wechaty', 'continuation']])
-  assert.deepEqual(f.requests, {})
   assert.ok(!(await f.task(rows[0])).includes('change the target'))
 })
 

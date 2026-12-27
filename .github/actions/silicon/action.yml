@@ -43,12 +43,6 @@ runs:
         run-id: ${{ github.event.workflow_run.id }}
         github-token: ${{ github.token }}
         path: ${{ runner.temp }}/relay-source
-    - name: Read the original review requests from this admission attempt
-      if: fromJSON(inputs.assignment).snapshot
-      uses: actions/download-artifact@v7
-      with:
-        name: silicon-review-${{ fromJSON(inputs.assignment).snapshot }}
-        path: ${{ runner.temp }}/review-source
     - id: context
       uses: actions/github-script@v8
       env:
@@ -63,18 +57,17 @@ runs:
             ? JSON.parse(readFileSync(process.env.RUNNER_TEMP + '/relay-source/event.json', 'utf8')) : undefined
           const row = JSON.parse(process.env.ASSIGNMENT)
           const { task, outputs } = restore(context, row, record)
-          let request = task
           if (row.review_id) {
-            const { reviewTask } = await import(pathToFileURL(process.env.ACTION_PATH + '/../../agents/review.ts').href)
-            const snapshot = row.snapshot
-              ? JSON.parse(readFileSync(process.env.RUNNER_TEMP + '/review-source/review.json', 'utf8')) : undefined
-            request = await reviewTask(github, context, row, snapshot)
-            if (request === undefined) {
-              core.notice('Review target or ownership changed. Skipping queued turn.')
+            const { liveReviewTarget } = await import(pathToFileURL(process.env.ACTION_PATH + '/../../agents/review.ts').href)
+            const live = await liveReviewTarget(github, context, row.slug)
+            if (!live) {
+              core.notice('Review target or ownership changed. Skipping queued continuation.')
               return
             }
+            outputs.sha = live.head.sha
+            outputs.base = live.base.sha
           }
-          writeFileSync(process.env.RUNNER_TEMP + '/silicon-task', request, { mode: 0o600 })
+          writeFileSync(process.env.RUNNER_TEMP + '/silicon-task', task, { mode: 0o600 })
           for (const [key, value] of Object.entries(outputs)) core.setOutput(key, String(value))
     - id: app-token
       if: steps.context.outputs.authorized == 'true' && steps.context.outputs.mode != 'dream' && fromJSON(inputs.assignment).slug != 'claude'

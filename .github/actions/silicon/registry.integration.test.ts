@@ -84,7 +84,8 @@ test('default-branch events have one recorder and direct reviews stay separate',
   assert.ok(!JSON.stringify(event.jobs).includes('checkout'))
   assert.deepEqual(agent.on.workflow_run.workflows, [event.name])
   assert.deepEqual(agent.on.pull_request_review.types, ['submitted', 'dismissed'])
-  assert.equal(agent.on.pull_request_review_comment, undefined)
+  assert.deepEqual(agent.on.pull_request_review_comment.types, ['created'])
+  assert.ok(agent.jobs.admit.if.includes("github.event_name == 'pull_request_review_comment' && contains(github.event.comment.body, '@')"))
   const upload = event.jobs.record.steps.find(step => step.uses?.startsWith('actions/upload-artifact'))
   for (const steps of [agent.jobs.admit.steps, action.runs.steps]) {
     const download = steps.find(step => step.uses?.startsWith('actions/download-artifact'))
@@ -94,16 +95,11 @@ test('default-branch events have one recorder and direct reviews stay separate',
   }
 })
 
-test('batched requests stay in the admission attempt artifact until launch', () => {
-  const steps = agent.jobs.admit.steps
-  const upload = steps.find(step => step.uses?.startsWith('actions/upload-artifact'))
-  const download = action.runs.steps.find(step => step.with?.name?.startsWith('silicon-review-'))
-  assert.equal(upload.with.name, 'silicon-review-${{ github.run_attempt }}')
-  assert.equal(download.with.name, 'silicon-review-${{ fromJSON(inputs.assignment).snapshot }}')
-  assert.equal(download.if, 'fromJSON(inputs.assignment).snapshot')
-  assert.equal(action.runs.steps.indexOf(download) < action.runs.steps.findIndex(step => step.id === 'context'), true)
+test('only implicit review continuations revalidate ownership before credentials', () => {
+  const select = agent.jobs.admit.steps.find(step => step.id === 'select').with.script
+  assert.match(select, /batchReviews: true/)
   const prepare = action.runs.steps.find(step => step.id === 'context').with.script
-  assert.match(prepare, /reviewTask\(github, context, row, snapshot\)/)
+  assert.match(prepare, /if \(row.review_id\).*await liveReviewTarget.*if \(!live\).*return.*core.setOutput/s)
 })
 
 test('admission stays outside every queue and dreams serialize whole calls', () => {
