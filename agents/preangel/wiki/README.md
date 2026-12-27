@@ -49,6 +49,7 @@ Start with these questions when a later review needs the same distinction:
 - [Does `FRIEND-PHONE` PASS with a matching name prove `stranger()` can send the request?](review-distinctions.md#does-friend-phone-pass-with-a-matching-name-prove-stranger-can-send-the-request)
 - [Does a green mock FRIEND-03 pass with fixture `id` prove `FRIEND-03` can listen without search?](review-distinctions.md#does-a-green-mock-friend-03-pass-with-fixture-id-prove-friend-03-can-listen-without-search)
 - [Does a green mock FRIEND-02 pass prove a live peer was asked to accept?](review-distinctions.md#does-a-green-mock-friend-02-pass-prove-a-live-peer-was-asked-to-accept)
+- [Does polling FRIEND-STATE-04 until friend() is false prove no friendship appeared?](review-distinctions.md#does-polling-friend-state-04-until-friend-is-false-prove-no-friendship-appeared)
 - [Does a green mock FRIEND-04 pass prove the current add was delivered?](review-distinctions.md#does-a-green-mock-friend-04-pass-prove-the-current-add-was-delivered)
 - [Does a green mock CONTACT-02 restore prove a mutating phone setter cannot drop a number?](review-distinctions.md#does-a-green-mock-contact-02-restore-prove-a-mutating-phone-setter-cannot-drop-a-number)
 - [Does a closed CONTACT-02 restore still verify both fields if alias throws?](review-distinctions.md#does-a-closed-contact-02-restore-still-verify-both-fields-if-alias-throws)
