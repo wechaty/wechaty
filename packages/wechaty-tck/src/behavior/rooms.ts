@@ -4,7 +4,7 @@ import { Code, GError } from 'gerror'
 import { types, type Room, type RoomInvitation } from 'wechaty'
 import { withWatchdog } from '../helpers.ts'
 import { single } from './accounts.ts'
-import { disposable, observe, pause, roomWriteRefused, type Trial } from './pilot.ts'
+import { canInvite, disposable, observe, pause, roomWriteRefused, type Trial } from './pilot.ts'
 import type { Scenario } from './runner.ts'
 
 /** Wait for participant visibility before authorizing a membership change. */
@@ -23,7 +23,7 @@ function temporary (ids: string[], run: (t: Trial, room: Room, topic: string, qu
     const bot = t.session.bot
     if (!t.cfg.findAccepter || !t.session.peerInRoom || !t.session.peerTopic) return
     if (ids.includes('ROOM-ANNOUNCE') && !t.session.peerAnnouncement) return
-    if (ids.includes('ROOM-DECLINE') && (!t.cfg.findDecliner || !t.cfg.inviteToRoom || !t.session.invitationReceived)) return
+    if (ids.includes('ROOM-DECLINE') && (!t.session.initialRoomMembers || !t.cfg.findDecliner || !t.cfg.inviteToRoom || !t.session.invitationReceived)) return
     const responder = await t.cfg.findResponder(bot)
     t.signal.throwIfAborted()
     const people = [responder, await t.cfg.findAccepter(bot)]
@@ -108,10 +108,11 @@ export const rooms: Scenario[] = [
   }),
   conversation('ROOM-TEXT-OUT', false, false), conversation('ROOM-TEXT-IN', true, false),
   conversation('ROOM-MSG-01', false, true), conversation('ROOM-MENTION-IN', true, true),
-  temporary(['ROOM-INV-02','ROOM-DECLINE','ROOM-NO-JOIN'], async (t, room, topic) => {
+  temporary(['ROOM-INV-02','ROOM-DECLINE','ROOM-NO-JOIN'], async (t, room, topic, _quit, expected) => {
     const { session: s, signal, cfg } = t
     if (!cfg.findDecliner || !cfg.inviteToRoom || !s.invitationReceived) return
     const peer = await cfg.findDecliner(s.bot)
+    if (!await canInvite(t, room, peer, expected)) return
     t.signal.throwIfAborted()
     let joined = false
     s.bot.addEventListener('room-join', ({ detail: e }) => {
@@ -147,7 +148,7 @@ export const rooms: Scenario[] = [
   { ids: ['ROOM-INV-03','ROOM-ACCEPT'], async run (t) {
     const s = t.session
     if (!t.cfg.findInitiator || !s.invitedRoomId) return
-    if (!t.selected('ROOM-INV-03') && !s.peerInRoom) return
+    if (!t.selected('ROOM-INV-03') && (!s.peerInRoom || !s.initialRoomMembers)) return
     const iris = await t.cfg.findInitiator(s.bot)
     t.signal.throwIfAborted()
     t.attempting?.(t.selected('ROOM-INV-03') ? 'ROOM-INV-03' : 'ROOM-ACCEPT')
@@ -181,6 +182,8 @@ export const rooms: Scenario[] = [
       if (!protectedRoom?.id || protectedRoom.id === id) return
     }
     t.signal.throwIfAborted()
+    const initial = s.initialRoomMembers?.(id)
+    if (!initial?.includes(iris.id) || initial.includes(self)) return
     if (s.peerInRoom(id, self) !== false) return
     let pending: Promise<void> | undefined
     let refused = false

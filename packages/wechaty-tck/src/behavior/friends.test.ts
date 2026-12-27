@@ -342,3 +342,37 @@ test('a supplied confirmation greeting must match the current request', async ()
     assert.equal(r.results[0]?.status, mode === 'mismatch' ? 'FAIL' : 'PASS', mode)
   }
 })
+
+test('failed stranger refresh is surfaced after configured fallbacks run out', async () => {
+  const r = await execute({ ...mock, friendSearchTarget: { id: 'sara' }, async createSession () {
+    const s = await mock.createSession()
+    const c = await s.bot.Contact.find({ id: 'sara' })
+    assert.ok(c)
+    c.sync = async () => { throw new Error('private lookup failure') }
+    return s
+  } }, ids, friends, /^FRIEND-(02|ADDED|CONFIRM)$/)
+  assert.deepEqual(r.results.map(row => row.status), ['NOT_RUN', 'NOT_RUN', 'NOT_RUN'])
+  assert.equal(r.errors.length, 1)
+  assert.equal(r.errors[0]?.includes('private'), false)
+})
+
+test('filtered outbound confirmation retains lookup, refresh, submission and prompt time', async () => {
+  const delay = () => new Promise(resolve => setTimeout(resolve, 170))
+  const r = await execute({ ...mock, friendSearchTarget: { id: 'sara' }, timeout: 200, negativeObservationMs: 1, async createSession () {
+    const s = await mock.createSession()
+    const c = await s.bot.Contact.find({ id: 'sara' })
+    assert.ok(c)
+    const sync = c.sync.bind(c)
+    c.sync = async () => { await delay(); await sync() }
+    const add = s.bot.puppet.friendshipAdd.bind(s.bot.puppet)
+    s.bot.puppet.friendshipAdd = async (...args) => { await delay(); return add(...args) }
+    const act = s.act.bind(s)
+    s.act = async options => { await delay(); return act(options) }
+    const contact = new Proxy(s.bot.Contact, { get: (target, key) => key === 'find'
+      ? async () => { await delay(); return c } : Reflect.get(target, key) })
+    Object.defineProperty(s.bot, 'Contact', { value: contact })
+    return s
+  } }, ids, friends, /^FRIEND-CONFIRM$/)
+  assert.equal(r.results[0]?.status, 'PASS')
+  assert.deepEqual(r.errors, [])
+})

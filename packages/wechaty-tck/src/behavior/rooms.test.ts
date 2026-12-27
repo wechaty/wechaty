@@ -56,7 +56,10 @@ test('peer evidence contradicting local absence prevents false passes', async ()
   const r = await execute({ ...mock, timeout: 100, async createSession () {
     const s = await mock.createSession()
     const inside = s.peerInRoom!
-    s.peerInRoom = (id, who) => who === 'anna' || who === 'dave' || inside(id, who)
+    const received = s.invitationReceived!
+    let delivered = false
+    s.invitationReceived = (id, topic) => { delivered = received(id, topic); return delivered }
+    s.peerInRoom = (id, who) => who === 'anna' || (delivered && who === 'dave') || inside(id, who)
     return s
   } }, rooms.flatMap(s => s.ids), rooms, /^ROOM-(MOD-01|DECLINE)$/)
   assert.deepEqual(r.results.map(x => x.status), ['FAIL','FAIL'])
@@ -850,4 +853,68 @@ test('an unavailable room baseline never authorizes an invitation', async () => 
     assert.deepEqual([creates, invites, quits], configured ? [1, 0, 1] : [0, 0, 0])
     assert.deepEqual(r.errors, [])
   }
+})
+
+test('declining invitee also requires a known roster without the invitee', async () => {
+  for (const fault of ['unknown', 'lagging']) {
+    let invites = 0
+    let quits = 0
+    const r = await execute({ ...mock, timeout: 350, async createSession () {
+      const s = await mock.createSession()
+      const p = s.bot.puppet
+      const quit = p.roomQuit.bind(p)
+      p.roomQuit = async id => { quits++; await quit(id) }
+      if (fault === 'unknown') s.initialRoomMembers = () => undefined
+      else {
+        const dave = s.world!.decliner.id
+        const create = p.roomCreate.bind(p)
+        const list = p.roomMemberList.bind(p)
+        const peer = s.peerInRoom!
+        p.roomCreate = (ids, topic) => create([...ids, dave], topic)
+        p.roomMemberList = async id => (await list(id)).filter(who => who !== dave)
+        s.peerInRoom = (id, who) => who !== dave && peer(id, who)
+      }
+      return s
+    }, async inviteToRoom () { invites++ } }, rooms.flatMap(c => c.ids), rooms, /^ROOM-(INV-02|DECLINE|NO-JOIN)$/)
+    assert.equal(invites, 0)
+    assert.equal(quits, 1)
+    assert.deepEqual(r.results.map(row => row.status), ['NOT_RUN', 'NOT_RUN', 'NOT_RUN'])
+    assert.deepEqual(r.errors, [])
+  }
+})
+
+test('a stale invitation cannot revoke existing bot membership', { timeout: 10000 }, async () => {
+  let accepts = 0
+  let quits = 0
+  const r = await execute({ ...mock, timeout: 500, async createSession () {
+    const s = await mock.createSession()
+    const w = s.world!
+    const room = w.initiatorRoom.id
+    const bot = s.bot.currentUser.id
+    w.mocker.roomPayload(room).memberIdList.push(bot)
+    const member = s.peerInRoom!
+    s.peerInRoom = (id, who) =>
+      id === room && who === bot && !accepts ? false : member(id, who)
+    const p = s.bot.puppet
+    p.roomInvitationAccept = async () => { accepts++ }
+    const quit = p.roomQuit.bind(p)
+    p.roomQuit = async id => { quits++; await quit(id) }
+    return s
+  } }, rooms.flatMap(c => c.ids), rooms, /^ROOM-(INV-03|ACCEPT)$/)
+  assert.deepEqual([accepts, quits], [0, 0])
+  assert.deepEqual(r.results.map(row => row.status), ['PASS', 'NOT_RUN'])
+})
+
+test('an unknown incoming roster preserves receipt and blocks acceptance', async () => {
+  const writes: string[] = []
+  const r = await execute({ ...mock, timeout: 500, async createSession () {
+    const s = await mock.createSession()
+    s.initialRoomMembers = () => undefined
+    s.bot.puppet.roomInvitationAccept = async () => { writes.push('accept') }
+    s.bot.puppet.roomQuit = async () => { writes.push('quit') }
+    return s
+  } }, rooms.flatMap(c => c.ids), rooms, /^ROOM-(INV-03|ACCEPT)$/)
+  assert.deepEqual(writes, [])
+  assert.deepEqual(r.results.map(row => row.status), ['PASS', 'NOT_RUN'])
+  assert.deepEqual(r.errors, [])
 })

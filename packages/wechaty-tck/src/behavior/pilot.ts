@@ -4,7 +4,7 @@
  */
 import { Code, GError } from 'gerror'
 import { withWatchdog } from '../helpers.ts'
-import { types, type Room } from 'wechaty'
+import { types, type Contact, type Room } from 'wechaty'
 import type { WechatyTCKAdapter, WechatyTCKSession } from '../types.ts'
 
 export type Status = 'PASS' | 'FAIL' | 'SKIPPED' | 'NOT_RUN'
@@ -157,6 +157,17 @@ export function disposable (t: Trial, created: Promise<Room>, topic: string, pro
   } }
 }
 
+/** Require a refreshed room and a trusted baseline before either outbound invitation.
+ * Both public membership views can lag the same creation. */
+export async function canInvite (t: Trial, room: Room, peer: Contact, expected: readonly string[]) {
+  t.signal.throwIfAborted()
+  if (expected.includes(peer.id) || new Set(expected).size !== expected.length || await room.has(peer)) return false
+  t.signal.throwIfAborted()
+  if (t.session.peerInRoom?.(room.id, peer.id) !== false) return false
+  const roster = t.session.initialRoomMembers?.(room.id)
+  return roster !== undefined && roster.length === expected.length && expected.every(id => roster.includes(id))
+}
+
 /** Keep the room alive until all three independent membership signals settle. */
 export async function invite (t: Trial) {
   const { cfg, session: s, signal } = t
@@ -172,20 +183,15 @@ export async function invite (t: Trial) {
   const protectedRoom = await cfg.findTestRoom?.(s.bot)
   if (cfg.findTestRoom && !protectedRoom) return
   signal.throwIfAborted()
-  const expected = new Set([s.bot.currentUser.id, ...members.map(c => c.id)])
-  if (expected.size !== 3 || expected.has(anna.id)) return
+  const expected = [s.bot.currentUser.id, ...members.map(c => c.id)]
+  if (expected.includes(anna.id)) return
   const { verified, leave } = disposable(t, s.bot.Room.create(members, topic), topic, protectedRoom?.id)
   const room = await verified
   try {
     signal.throwIfAborted()
     await room.sync()
+    if (!await canInvite(t, room, anna, expected)) return
     signal.throwIfAborted()
-    if (await room.has(anna)) return
-    signal.throwIfAborted()
-    if (s.peerInRoom(room.id, anna.id) !== false) return
-    // Both public views can lag the same creation. Require the fixture's exact roster.
-    const initial = new Set(s.initialRoomMembers(room.id))
-    if (initial.size !== expected.size || [...expected].some(id => !initial.has(id))) return
     let joined = false
     s.bot.addEventListener('room-join', ({ detail }) => {
       if (detail.room.id === room.id && detail.inviter.id === s.bot.currentUser.id && detail.inviteeList.some(c => c.id === anna.id)) joined = true
