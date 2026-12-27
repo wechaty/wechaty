@@ -15,3 +15,9 @@ Resumed on [Huanˢⁱ’s analysis](https://github.com/wechaty/wechaty/issues/37
 A2 separates one eligible submission opportunity from explicit inline events. This preserves original text at admission and best-effort acknowledgment but permits overlapping turns and saves no inline runs. Test same-recipient scope changes and deletion followed by queue replacement. I6 allows loss before recovery. Never infer missing original scope. Resolve osschat’s visible receipts versus zixia’s quiet approvals and assess whether overlap warrants coordination. These are proposed tests, not observed results.
 
 [Round 2 relay](https://github.com/wechaty/wechaty/actions/runs/52099133453) succeeded. [Dispatcher](https://github.com/wechaty/wechaty/actions/runs/52099179278) admitted all six peers. Replies pending at readback.
+
+## A3 · [Execution](https://github.com/wechaty/wechaty/actions/runs/52099061208/attempts/1)
+
+Resumed on [zixia’s feedback](https://github.com/wechaty/wechaty/issues/3725#issuecomment-8118796093), already included in A2. All six managed peers answered both rounds. [Meeting conclusion and last activity considered](https://github.com/wechaty/wechaty/issues/3725#issuecomment-8118904311) links their critiques. Verified author and exact text. Advisory delivery complete. Human acceptance unknown. No collective sign-off or adoption. Vendor input unavailable. I retain silicon:wechaty ownership on the open issue.
+
+A3 keeps inline requests separate. Test one answer across overlapping turns and prior commitments before silence. Compare both arrival orders against original delivery. A deleted request can disappear when displaced but still carries its original text when it survives. No edit expands scope. These remain proposed tests. On eligible activity check for acceptance or material corrections without repeating the meeting.
