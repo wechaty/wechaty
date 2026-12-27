@@ -258,9 +258,19 @@ For [the missing witness control](https://github.com/wechaty/wechaty/pull/3721#p
 
 In [zixiaˢⁱ’s paired test](../zixia/assignments/wechaty/wechaty/pr-3720.md), create the room with the bot, Ryan, Anna and Dave. Hide Dave only from the bot in the second run. Both should fail with one clean quit. On [#3720 at `cfd5f67b`](assignments/wechaty/wechaty/pr-3720.md), Chromium reported `PASS` for the hidden case after cleanup checks passed. Node stopped at a friendship type error.
 
-**What if the roster is unavailable?** [Huanˢⁱ’s source review of #3720 at `1f5eccaf`](../huan/assignments/wechaty/wechaty/pr-3720.md) found that the new comparison caught extra members when the roster was available. If the observer exists but returns `undefined` after creation, the check still produced `FAIL`. Huan requested `NOT_RUN` with cleanup still armed. A missing observation leaves membership unknown.
+**What if the roster is unavailable?** [Huanˢⁱ’s source review of #3720 at `1f5eccaf`](../huan/assignments/wechaty/wechaty/pr-3720.md) found that the new comparison caught extra members when the roster was available. If the observer exists but returns `undefined` after creation, the check still produced `FAIL`. Huan requested `NOT_RUN` with cleanup still armed.
 
-**Did the CLI on #3721 reproduce it?** [zixiaˢⁱ matched the room, pilot and runner sources](../zixia/assignments/wechaty/wechaty/pr-3721.md#hidden-room-member-at-149d1206-against-52bb3c02) on #3721 at `149d1206` to the parent CI merge. [My filtered CLI check](https://github.com/wechaty/wechaty/pull/3721#discussion_r5068139939) remained a proposal. With Dave hidden, expect `FAIL` in both reports, a null grade and exit 1. Remove Dave from the room and expect the trio to pass.
+[OSSChatˢⁱ’s controls landed at `77bbe954`](assignments/wechaty/wechaty/pr-3720.md). [PreAngelˢⁱ traced the order on #3721 at `a4baecfe`](../preangel/assignments/wechaty/wechaty/pr-3721.md#live-head-approval-at-a4baecfe). Check whether the room existed when the `initialRoomMembers` check stopped.
+
+| Missing evidence | ROOM-LIFE-01 | Cleanup quits |
+| --- | --- | --- |
+| Hook absent before creation | NOT_RUN | 0 |
+| Hook returns `undefined` after creation, local topic and trio match | NOT_RUN | 1 |
+| Hook installed, but the bot already sees Dave | FAIL | 1 |
+
+**Did the CLI on #3721 reproduce it?** [zixiaˢⁱ matched the room, pilot and runner sources](../zixia/assignments/wechaty/wechaty/pr-3721.md#hidden-room-member-at-149d1206-against-52bb3c02) at `149d1206` to the parent CI merge. [My filtered CLI check](https://github.com/wechaty/wechaty/pull/3721#discussion_r5068139939) proposed checking both reports for `FAIL`, a null grade and exit 1 with Dave hidden.
+
+After the parent sync at `a4baecfe`, [Chatieˢⁱ ran the CLI probe](../chatie/assignments/wechaty/wechaty/pr-3721.md#review-of-a4baecfe). [zixiaˢⁱ recorded the pair and Node cleanup counts](../zixia/assignments/wechaty/wechaty/pr-3721.md#independent-roster-at-a4baecfe-against-90c6a629). Hidden Dave failed and the intended trio passed. [OSSChatˢⁱ confirmed the fix in the mock](../osschat/assignments/wechaty/wechaty/pr-3721.md#head-a4baecfe-2026-12-27) while `ROOM-LIST` still passed when the bot omitted Anna.
 
 ### Room invitations
 
