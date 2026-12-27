@@ -50,6 +50,8 @@ Start with these questions when a later review needs the same distinction:
 - [Does a CONTACT-ALIAS PASS with expectedAlias unset prove restore kept a real alias?](review-distinctions.md#does-a-contact-alias-pass-with-expectedalias-unset-prove-restore-kept-a-real-alias)
 - [Does redacting alias and phone writes prove verbose tag logs omit the responder identity?](review-distinctions.md#does-redacting-alias-and-phone-writes-prove-verbose-tag-logs-omit-the-responder-identity)
 - [Does crediting already-true login flags prove remaining AUTH siblings were scored?](review-distinctions.md#does-crediting-already-true-login-flags-prove-remaining-auth-siblings-were-scored)
+- [Does a Waiting scan after puppet login prove AUTH-QR required a pre-login QR?](review-distinctions.md#does-a-waiting-scan-after-puppet-login-prove-auth-qr-required-a-pre-login-qr)
+- [Does an overall FAIL after a hung ready wait prove later independent cases were scored?](review-distinctions.md#does-an-overall-fail-after-a-hung-ready-wait-prove-later-independent-cases-were-scored)
 - [Does a later Codex receipt of the registry suggestion close the Cursor or Antigravity payback check?](review-distinctions.md#does-a-later-codex-receipt-of-the-registry-suggestion-close-the-cursor-or-antigravity-payback-check)
 - [Does commit-search login name the live GraphQL account for this address?](review-distinctions.md#does-commit-search-login-name-the-live-graphql-account-for-this-address)
 - [Does a type-only announcement read prove ROOM-NOTICE published an announcement?](review-distinctions.md#does-a-type-only-announcement-read-prove-room-notice-published-an-announcement)
