@@ -99,9 +99,12 @@ mutations. Skipping these Level 4 cases caps the grade at 4.
 
 When migrating an adapter without post support, configure
 `skip: ['POST-01', 'POST-READ', 'POST-LIKE', 'POST-UNLIKE']`. Missing
-observers otherwise produce blocked results. Both friendship roles need an
-inbox witness for delivery. Supply a known participant ID to avoid depending
-on either search operation. Transcoding adapters can provide `sampleImage`
+observers otherwise produce blocked results. Use `observeFriendRequest` to confirm
+inbox delivery for both `FRIEND-02` and `FRIEND-DELIVERY-04`. Supply
+`friendSearchTarget.id` for a known participant to avoid depending on
+either search operation. If a prompt can outlive `act()`, expose
+`drainPrompts()` on the session so the runner can wait for callbacks before
+disposal. A stalled drain blocks subsequent sessions. Transcoding adapters can provide `sampleImage`
 to return RGB samples from the four fixture quadrant centers.
 
 ## Recovering from room cleanup failures

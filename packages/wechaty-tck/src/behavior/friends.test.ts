@@ -608,3 +608,32 @@ test('direct simulated disposal waits for a callback after act rejects', async (
   }
   assert.equal(finished, true)
 })
+
+test('a late identity refresh cannot authorize acceptance', async () => {
+  for (const stalled of [false, true]) {
+    let accepts = 0
+    let refreshed = false
+    const r = await execute({ ...mock, timeout: 250, inboundFriendTarget: { id: 'sara' }, async createSession () {
+      const s = await mock.createSession()
+      s.act = async options => {
+        const detail = {
+          type: () => types.Friendship.Receive,
+          hello: () => options.prompt.split(' ').at(-1),
+          contact: () => ({ id: 'sara', friend: () => false, sync: async () => {
+            if (stalled) return new Promise<never>(() => {})
+            await new Promise(resolve => setTimeout(resolve, 350))
+            refreshed = true
+          } }),
+          accept: async () => { accepts++ },
+        }
+        s.bot.dispatchEvent(new CustomEvent('friendship', { detail }) as never)
+        return options.wait
+      }
+      return s
+    } }, ids, friends, /^FRIEND-(03|ACCEPT)$/)
+    assert.deepEqual(r.results.map(row => row.status), ['PASS', 'FAIL'])
+    assert.equal(accepts, 0)
+    assert.equal(refreshed, !stalled)
+    assert.equal(r.errors.length, stalled ? 1 : 0)
+  }
+})
