@@ -1,7 +1,7 @@
 /** Separate user-visible room effects from their events. Only disposable rooms
  * may be mutated. Messaging uses an existing, dedicated test conversation. */
 import { Code, GError } from 'gerror'
-import type { Room, RoomInvitation } from 'wechaty'
+import { types, type Room, type RoomInvitation } from 'wechaty'
 import { withWatchdog } from '../helpers.ts'
 import { single } from './accounts.ts'
 import { observe, pause, type Trial } from './pilot.ts'
@@ -65,7 +65,7 @@ function conversation (id: string, inbound: boolean, mention: boolean) {
     if (mention && !s.structuredMention) return
     const wait = new Promise<boolean>((resolve, reject) => {
       s.bot.addEventListener('message', ({ detail: m }) => {
-        if (m.room()?.id !== room.id || m.talker().id !== peer.id || !m.text().includes(text)) return
+        if (m.type() !== types.Message.Text || m.room()?.id !== room.id || m.talker().id !== peer.id || !m.text().includes(text)) return
         if (mention && !s.structuredMention!(m.id, s.bot.currentUser.id)) return resolve(false)
         if (mention) void m.mentionSelf().then(resolve, reject)
         else resolve(m.text() === text)
@@ -135,6 +135,7 @@ export const rooms: Scenario[] = [
     if (!id || !s.peerInRoom || s.peerInRoom(id, self) !== false || !s.peerInRoom(id, iris.id)) return
     t.signal.throwIfAborted()
     let pending: Promise<void> | undefined
+    let rejected = false
     const leave = async () => {
       const end = Date.now() + t.timeout * 0.9
       let uncertain = false
@@ -143,6 +144,7 @@ export const rooms: Scenario[] = [
         catch { uncertain = true }
       }
       while (!s.peerInRoom!(id, self) && Date.now() < end - t.timeout / 3) await pause(10)
+      if (rejected && !uncertain && !s.peerInRoom!(id, self)) return
       if (!s.peerInRoom!(id, self)) throw new GError('Unverified invitation outcome', { code: Code.Internal })
       let sent = false
       while (Date.now() < end) {
@@ -162,7 +164,7 @@ export const rooms: Scenario[] = [
     t.defer?.(leave)
     try {
       t.attempting?.('ROOM-ACCEPT')
-      pending = invite.accept()
+      pending = invite.accept().catch(error => { rejected = true; throw error })
       await pending
       await observe(t, 'ROOM-ACCEPT', () => s.peerInRoom!(id, self))
     } finally { if (!t.defer) await leave() }

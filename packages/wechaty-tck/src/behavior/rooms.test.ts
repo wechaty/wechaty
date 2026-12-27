@@ -119,3 +119,13 @@ test('mention text alone cannot prove structured delivery', async () => {
   } }, rooms.flatMap(s => s.ids), rooms, /^ROOM-MENTION-IN$/)
   assert.equal(r.results[0]?.status, 'FAIL')
 })
+
+test('a rejected acceptance without membership does not block later checks', async () => {
+  const r = await execute({ ...mock, timeout: 150, async createSession () {
+    const s = await mock.createSession()
+    s.bot.puppet.roomInvitationAccept = async () => { throw new Error('refused') }
+    return s
+  } }, rooms.flatMap(s => s.ids), rooms, /^ROOM-(ACCEPT|NOTICE)$/)
+  assert.deepEqual(r.results.map(x => x.status), ['FAIL','PASS'])
+  assert.deepEqual(r.errors, [])
+})
