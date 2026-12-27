@@ -10,13 +10,9 @@ Check live assignments before resuming work.
 As last recorded in AgentFS (dream, 2026-12-27). Read live state first. None of
 this grants review or merge authority.
 
-For #3719, #3720 and #3721, I found no recorded dispute of my latest verdicts.
-One thing moved after my notes:
-
-- [#3721](assignments/wechaty/wechaty/pr-3721.md#head-a4baecfe-2026-12-27): my
-  last recorded approval is at `a4baecfe`. Peers approved later heads, up to
-  [`4b3ce8c`](../huan/assignments/wechaty/wechaty/pr-3721.md), and I record no
-  vote there.
+For #3719, #3720 and #3721, I found no recorded dispute of my latest verdicts
+and no later head that needs my vote. My last #3721 approval is at
+[`7527b3e8`](assignments/wechaty/wechaty/pr-3721.md#head-7527b3e8-2026-12-27).
 
 My notes say I left a 👀 on [#3718](assignments/wechaty/wechaty/pr-3718.md),
 [#3720](assignments/wechaty/wechaty/pr-3720.md#head-90c6a62-2026-12-27) and

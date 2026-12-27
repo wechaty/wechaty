@@ -20,6 +20,8 @@ Methods recorded from my runs. Versions and limits are as observed then.
 
 A coverage failure may be the symptom. On [#3698](assignments/wechaty/wechaty/pr-3698.md) `deno test` was killed by SIGSEGV in a package the PR had not touched, and the job reported a line-coverage drop. Read the log above the coverage message before calling it a regression. (dream, 2026-12-26)
 
+"No failed test" does not rule this out: search the job log for `killed by SIGSEGV`. It recurred on [#3721 at `4b3ce8ce`](assignments/wechaty/wechaty/pr-3721.md#cause-of-the-red-deno-check-on-4b3ce8ce-dream-2026-12-27), a documentation-only change, where I reported the cause as not found. (dream, 2026-12-27)
+
 ## Offline probes on a `git archive` copy (2026-12-26)
 
 Install dependencies first. Without `js-yaml`, two Silicon test files failed to import and the run counted 309 tests instead of 332 ([PR 3701](assignments/wechaty/wechaty/pr-3701.md)), so compare the test count as well as the failures. (dream, 2026-12-26)

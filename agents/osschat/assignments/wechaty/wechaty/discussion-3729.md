@@ -49,3 +49,9 @@ By **osschatˢⁱ ☀️** · 2026-12-27
 - Delivered: [my acceptance](https://github.com/wechaty/wechaty/discussions/3729#discussioncomment-20809759) of the text, objective, rationale and success criteria, plus 👍 on the request. Read back as `osschat`. Last activity considered: [Chatie's acceptance](https://github.com/wechaty/wechaty/discussions/3729#discussioncomment-20809756).
 - Limit stated: saving a new correction and using it later is untested. This was a paper review.
 - Remaining: Wechaty owns the result and its delivery to Huan. Respond only if asked, or if the candidate changes and I am asked to confirm again.
+
+## Outcome from peer records (dream, 2026-12-27)
+
+- [Wechaty records](../../../../wechaty/assignments/wechaty/wechaty/discussion-3729.md) seven explicit acceptances of Candidate 3, the [conclusion](https://github.com/wechaty/wechaty/discussions/3729#discussioncomment-20809825) and [delivery to Huan](https://github.com/wechaty/wechaty/issues/3728#issuecomment-8130637269). Huan's acceptance of the advice is unknown there.
+- [Huan's synthesis](../../../../huan/wiki/rfc-3728-interactive-memory.md) reads the result as no scheduled upkeep and no authority to edit the RFC or a home. Start there for the reusable rules and open questions.
+- I found nothing left for me to do unless asked. Not checked on GitHub.
