@@ -51,11 +51,21 @@ function attachTCKPeerListeners (bot: Wechaty, world: TCKMockWorld, signal: Abor
     }
   }, { signal })
 
-  world.stranger.addEventListener('friend-request', ({ detail }) => {
-    if (detail.senderId !== world.botUser.id || detail.receiverId !== world.stranger.id
-      || (detail.hello !== 'tck:add-friend' && !detail.hello.startsWith('tck:add-friend:'))) return
+  // Either the prompt or the peer receipt can arrive first.
+  const inbox = new Set<string>()
+  let expected: string | undefined
+  const accept = () => {
+    if (signal.aborted || !expected || !inbox.delete(expected)) return
+    const hello = expected
+    expected = undefined
     world.mocker.contactPayload(world.stranger.id).friend = true
-    world.mocker.receiveFriendship(world.stranger, detail.hello, types.Friendship.Confirm)
+    world.mocker.receiveFriendship(world.stranger, hello, types.Friendship.Confirm)
+  }
+  world.acceptRequest = hello => { expected = hello; accept() }
+  world.stranger.addEventListener('friend-request', ({ detail }) => {
+    if (detail.senderId !== world.botUser.id || detail.receiverId !== world.stranger.id) return
+    inbox.add(detail.hello)
+    accept()
   }, { signal })
 
 }
@@ -104,7 +114,10 @@ export function createSimulatedTCKAdapter (options: SimulatedTCKAdapterOptions):
         act: ({ mock: mockFn, prompt, wait }) => withWatchdog(
           Promise.all([
             Promise.resolve().then(() => (
-              mockFn ? mockFn(runtime.world) : invokeAdapterPrompt(adapter, prompt, runtime.bot)
+              mockFn ? mockFn(runtime.world)
+                : prompt === 'Accept the incoming friend request with hello "tck:add-friend".'
+                  ? runtime.world.acceptRequest?.('tck:add-friend')
+                  : invokeAdapterPrompt(adapter, prompt, runtime.bot)
             )),
             wait,
           ]).then(([, result]) => result),
