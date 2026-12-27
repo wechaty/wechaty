@@ -27,7 +27,7 @@
     "postpack": "node ../../scripts/pack-exports.ts restore",
     "lint": "npm run lint:biome && npm run lint:ts && npm run lint:md",
     "lint:biome": "biome lint bin src",
-    "lint:ts": "tsc --isolatedModules --noEmit",
+    "lint:ts": "tsc --isolatedModules --noEmit && tsc -p experiments",
     "lint:md": "markdownlint --config ../../.markdownlint.json README.md",
     "test:unit": "node --test src",
     "test:service": "node bin/wechaty-tck.ts --preset service | node bin/wechaty-tck.ts --config -",
