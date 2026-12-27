@@ -92,7 +92,7 @@ export function createSimulatedTCKAdapter (options: SimulatedTCKAdapterOptions):
       attachTCKPeerListeners(runtime.bot, runtime.world, ac.signal)
       const texts = new Set<string>()
       const invitations = new Set<string>()
-      const { responder, accepter, botUser } = runtime.world
+      const { responder, accepter, botUser, decliner } = runtime.world
       responder.addEventListener("message", ({ detail: msg }) => {
         if (msg.talker().id === botUser.id && !msg.room() && msg.listener()?.id === responder.id) texts.add(msg.text() ?? "")
       }, { signal: ac.signal })
@@ -100,7 +100,23 @@ export function createSimulatedTCKAdapter (options: SimulatedTCKAdapterOptions):
         if (invitation.inviterId === botUser.id && invitation.receiverId === accepter.id) invitations.add(invitation.topic)
       }, { signal: ac.signal })
 
+      decliner.addEventListener('room-invite', ({ detail: { invitation } }) => {
+        if (invitation.inviterId === botUser.id && invitation.receiverId === decliner.id) invitations.add('decline:' + invitation.topic)
+      }, { signal: ac.signal })
+      const messages = new Map<string, readonly string[]>()
+      const existing = runtime.world.ensureRoom({
+        id: 'existing@chatroom', topic: 'Existing room', ownerId: responder.id,
+        memberIdList: [responder.id, accepter.id, botUser.id],
+      })
+      existing.addEventListener('message', ({ detail: m }) => {
+        if (m.talker().id === botUser.id && m.payload.roomId === existing.id && existing.payload.memberIdList.includes(responder.id)) {
+          messages.set(m.text() ?? '', ('mentionIdList' in m.payload && m.payload.mentionIdList) || [])
+        }
+      }, { signal: ac.signal })
       return {
+        roomMessage: (id, text, mention) => id === existing.id && [...messages].some(([body, ids]) =>
+          (mention ? body.endsWith(text) && ids.includes(mention) : body === text)),
+        peerAnnouncement: id => runtime.world.mocker.cacheRoomAnnounce.get(id),
         act: ({ mock: mockFn, prompt, wait }) => withWatchdog(
           Promise.all([
             Promise.resolve().then(() => (
@@ -113,7 +129,7 @@ export function createSimulatedTCKAdapter (options: SimulatedTCKAdapterOptions):
         ),
         bot: runtime.bot,
         textReceived: (id, text) => id === responder.id && texts.has(text),
-        invitationReceived: (id, topic) => id === accepter.id && invitations.has(topic),
+        invitationReceived: (id, topic) => id === accepter.id ? invitations.has(topic) : id === decliner.id && invitations.has('decline:' + topic),
         peerInRoom: (room, id) => runtime.world.mocker.RoomMock.load(room).payload.memberIdList.includes(id),
         observeFriendRequest: (contactId, hello) => {
           const { botUser, decliner } = runtime.world
@@ -156,6 +172,7 @@ export function createSimulatedTCKAdapter (options: SimulatedTCKAdapterOptions):
         },
       }
     },
+    findTestRoom: async bot => bot.Room.find({ id: 'existing@chatroom' }),
     expectedAlias: "TCK peer",
     expectedPhone: "+15550104",
     findAccepter:  async (bot) => (await bot.Contact.find({ name: 'Anna' }))!,

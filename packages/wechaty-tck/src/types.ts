@@ -44,6 +44,8 @@ export interface WechatyTCKSession extends AsyncDisposable {
   invitationReceived?: (peer: string, topic: string) => boolean
   /** Independent membership view for a room ID and participant contact ID. */
   peerInRoom?: (room: string, peer: string) => boolean
+  roomMessage?: (roomId: string, text: string, mention?: string) => boolean
+  peerAnnouncement?: (roomId: string) => string | undefined
   /**
    * Arm a peer-side observer before FRIEND-04 sends. The returned check
    * reports only matching requests received since registration. Dispose
@@ -73,6 +75,8 @@ export interface WechatyTCKAdapter {
   skip?: readonly string[]
   expectedAlias?: string
   expectedPhone?: string
+  /** Dedicated, pre-existing conversation. Never used for moderation or cleanup. */
+  findTestRoom?: (bot: Wechaty) => Promise<Room | undefined>
   /** Behavioral deadline in milliseconds. Defaults to timeoutSeconds or 60 seconds. */
   timeout?: number
   /** Global timeout in seconds per `act()` step. */
