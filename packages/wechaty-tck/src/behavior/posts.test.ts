@@ -265,22 +265,37 @@ test('an acknowledged explicit unlike waits for visibility without repeating the
   assert.deepEqual(r.errors, [])
 })
 
-test('a rejected explicit unlike with confirmed absence needs no retry', async () => {
-  const calls: boolean[] = []
-  let liked = false
-  const r = await execute({ ...mock, timeout: 300, async createSession () {
-    const s = await mock.createSession()
-    s.visibleLike = () => liked
-    overrideLookup(s, { find: async ({ id }: { id: string }) => ({ id, payload: { id }, tap: async (_type: number, status: boolean) => {
-      calls.push(status)
-      liked = status
-      if (!status) throw new Error('lost acknowledgement')
-    } }) })
-    return s
-  } }, ids, posts, /^POST-UNLIKE$/)
-  assert.deepEqual(calls, [true, false])
-  assert.equal(r.results[0]?.status, 'FAIL')
-  assert.deepEqual(r.errors, [])
+test('a rejected unlike requires a matching audience read before retry or exit', async () => {
+  for (const applied of [true, false]) {
+    const calls: boolean[] = []
+    const trace: string[] = []
+    let liked = false
+    const r = await execute({ ...mock, timeout: 400, async createSession () {
+      const s = await mock.createSession()
+      overrideLookup(s, { find: async ({ id }: { id: string }) => {
+        s.visibleLike = key => {
+          if (key === id && calls.length >= 2) trace.push(liked ? 'present' : 'absent')
+          return liked
+        }
+        return { id, payload: { id }, tap: async (_type: number, status: boolean) => {
+          calls.push(status)
+          if (calls.length === 2) {
+            if (applied) liked = false
+            trace.push('rejected')
+            throw new Error('unlike rejected')
+          }
+          if (!status) trace.push('retry')
+          liked = status
+        } }
+      } })
+      return s
+    } }, ids, posts, /^POST-UNLIKE$/)
+    assert.deepEqual(calls, applied ? [true, false] : [true, false, false])
+    assert.deepEqual(trace, applied ? ['rejected', 'absent'] : ['rejected', 'present', 'retry', 'absent'])
+    assert.equal(liked, false)
+    assert.equal(r.results[0]?.status, 'FAIL')
+    assert.deepEqual(r.errors, [])
+  }
 })
 
 test('final peer evidence can confirm removal after the write budget closes', async () => {
