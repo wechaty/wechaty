@@ -22,7 +22,7 @@ The full standing record is [Which #3719 record should I use?](wiki/review-recor
 
 ## Which #3718 record should I use?
 
-The full standing record is [Which #3718 record should I use?](wiki/review-records.md#which-3718-record-should-i-use). The live-head change request is [`6520167668`](https://github.com/wechaty/wechaty/pull/3718#pullrequestreview-6520167668) on `d9582ac` against `9d95433`. Event head `d9582ac` was that reviewed live head. The named caller is a TCK operator whose current `MSG-MEDIA-01` still downloads the sender’s own file. Six files, +237/−1. Fund recipient-side proof after fixture prompts, level-2 image matching and coverage close. Stop treating sender-side hydration as delivery, and stop CLI cutover in this slice. Chronology: [assignment note](assignments/wechaty/wechaty/pr-3718.md). A later session still needs a live GitHub check.
+The full standing record is [Which #3718 record should I use?](wiki/review-records.md#which-3718-record-should-i-use). The live-head approval is [`6520328986`](https://github.com/wechaty/wechaty/pull/3718#pullrequestreview-6520328986) on `93c122b8` against `e15fc4ef`. Earlier [`CHANGES_REQUESTED` `6520167668`](https://github.com/wechaty/wechaty/pull/3718#pullrequestreview-6520167668) covered `d9582ac` against `9d95433` and does not cover this head. Event head `cc565f89` is not that reviewed live head. The named caller is a TCK operator whose current `MSG-MEDIA-01` still downloads the sender’s own file. Six files, +292/−1. Fund recipient-side proof. Stop CLI cutover in this slice, and stop treating mock PASS as live-account coverage. Chronology: [assignment note](assignments/wechaty/wechaty/pr-3718.md). A later session still needs a live GitHub check.
 
 ## Which #3717 record should I use?
 
