@@ -1099,3 +1099,30 @@ test('filtering invitation receipt preserves time for four successful stages', a
     assert.equal(quits, 1)
   }
 })
+
+test('filtering the outbound invitation preserves all four setup lookups', async () => {
+  const pilot = pilots.find(c => c.ids.includes('ROOM-INV-01'))!
+  for (const filter of [/^(ROOM-INV-01|NEXT)$/, /^(ROOM-.*|NEXT)$/]) {
+    let invitations = 0
+    let quits = 0
+    const delay = () => new Promise(resolve => setTimeout(resolve, 250))
+    const r = await execute({ ...mock, timeout: 300, negativeObservationMs: 1,
+      async findAccepter (bot) { await delay(); return mock.findAccepter!(bot) },
+      async findResponder (bot) { await delay(); return mock.findResponder(bot) },
+      async findInitiator (bot) { await delay(); return mock.findInitiator!(bot) },
+      async findTestRoom (bot) { await delay(); return mock.findTestRoom!(bot) },
+      async inviteToRoom (room, contact) { invitations++; await mock.inviteToRoom!(room, contact) },
+      async createSession () {
+        const s = await mock.createSession()
+        const p = s.bot.puppet
+        const quit = p.roomQuit.bind(p)
+        p.roomQuit = async id => { quits++; await quit(id) }
+        return s
+      },
+    }, [...pilot.ids, 'NEXT'], [pilot, { ids: ['NEXT'], async run (t) { t.record('NEXT', 'PASS') } }], filter)
+    assert.equal(invitations, 1)
+    assert.equal(quits, 1)
+    assert.deepEqual(r.results.map(row => row.status), r.results.map(() => 'PASS'))
+    assert.deepEqual(r.errors, [])
+  }
+})
