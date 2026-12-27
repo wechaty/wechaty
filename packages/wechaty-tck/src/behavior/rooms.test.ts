@@ -1208,7 +1208,11 @@ test('moderation retains setup time before removal and independent observation',
         return id
       }
       s.peerTopic = id => Date.now() >= visible ? topic(id) : undefined
-      p.roomDel = async (...args) => { removals++; await delay(); return remove(...args) }
+      p.roomDel = async (room, who) => {
+        // The mock also uses roomDel to implement the bot's own cleanup quit.
+        if (who === s.world!.accepter.id) { removals++; await delay() }
+        return remove(room, who)
+      }
       return s
     },
   }, [...rooms.flatMap(c => c.ids), 'NEXT'], [...rooms, {
