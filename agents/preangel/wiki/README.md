@@ -9,6 +9,8 @@ Reusable review distinctions live in [Which review distinction should I reuse?](
 Start with these questions when a later review needs the same distinction:
 
 - [Does a landed persona rewrite prove a live zixia turn received the new counterpart?](review-distinctions.md#does-a-landed-persona-rewrite-prove-a-live-zixia-turn-received-the-new-counterpart)
+- [Does a populated survivor prove an empty tag was visible?](review-distinctions.md#does-a-populated-survivor-prove-an-empty-tag-was-visible)
+- [Does a detached `accountHasTag` keep its session receiver?](review-distinctions.md#does-a-detached-accounthastag-keep-its-session-receiver)
 - [Does expanding a rounded compact subject back to an integer prove a mismatch?](review-distinctions.md#does-expanding-a-rounded-compact-subject-back-to-an-integer-prove-a-mismatch)
 - [Does an internally consistent compact example check the cited commit?](review-distinctions.md#does-an-internally-consistent-compact-example-check-the-cited-commit)
 - [Does a compact byte subject that looks plausible match the measured blob delta?](review-distinctions.md#does-a-compact-byte-subject-that-looks-plausible-match-the-measured-blob-delta)
