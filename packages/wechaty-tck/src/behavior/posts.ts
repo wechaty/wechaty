@@ -1,6 +1,7 @@
 /** Separate audience evidence from SDK lookup. Existing posts allow reactions
  * without publication. Never mutate an existing like owned by the operator. */
 import { Code, GError } from 'gerror'
+import { withWatchdog } from '../helpers.ts'
 import { types } from 'wechaty'
 import { observe, pause } from './pilot.ts'
 import type { Scenario } from './runner.ts'
@@ -11,35 +12,66 @@ export const posts: Scenario[] = [{
     const s = t.session
     let id = t.cfg.testPostId
     if (t.selected('POST-01') && s.visiblePost) {
-      const text = 'TCK ' + crypto.randomUUID()
-      const draft = await s.bot.Post.builder().add(text).type(types.Post.Moment).build()
+      try {
+        const text = 'TCK ' + crypto.randomUUID()
+        t.attempting?.('POST-01')
+        const draft = await s.bot.Post.builder().add(text).type(types.Post.Moment).build()
+        t.signal.throwIfAborted()
+        await s.bot.publish(draft)
+        let visible: string | undefined
+        await observe(t, 'POST-01', () => Boolean(visible = s.visiblePost!(text)))
+        id ??= visible
+      } catch (error) {
+        t.record('POST-01', 'FAIL', error)
+      }
       t.signal.throwIfAborted()
-      await s.bot.publish(draft)
-      let visible: string | undefined
-      await observe(t, 'POST-01', () => Boolean(visible = s.visiblePost!(text)))
-      id ??= visible
     }
     id ??= s.fixturePostId?.()
     if (!id || !['POST-READ','POST-LIKE','POST-UNLIKE'].some(t.selected)) return
+    t.attempting?.('POST-READ')
     const post = await s.bot.Post.find({ id })
     t.record('POST-READ', post?.id === id ? 'PASS' : 'FAIL')
     if (!post || post.id !== id || !s.visibleLike || (!t.selected('POST-LIKE') && !t.selected('POST-UNLIKE')) || s.visibleLike(id)) return
     const key = id
     t.signal.throwIfAborted()
     let removed = false
+    let pending: Promise<void> | undefined
+    let observed = false
     const restore = async () => {
       if (removed) return
+      // Reserve part of the runner's cleanup budget for compensation and verification.
+      const deadline = Date.now() + t.timeout * 0.9
+      let uncertain = false
+      if (pending) {
+        try { await withWatchdog(pending.catch(() => undefined), Math.max(1, Math.floor(t.timeout / 3))) }
+        catch { uncertain = true }
+      }
       await post.tap(types.Tap.Like, false)
-      const deadline = Date.now() + t.timeout
-      while (s.visibleLike!(key) && Date.now() < deadline) await pause(15)
-      if (s.visibleLike!(key)) throw new GError('Like restoration failed', { code: Code.Internal })
+      // A rejected or timed-out write may become visible after compensation.
+      const guard = Date.now() + Math.min(t.window ?? 200, t.timeout / 4)
+      let retried = false
+      while (Date.now() < deadline) {
+        if (!s.visibleLike!(key)) {
+          if (observed || Date.now() >= guard) break
+        } else if (!observed && !retried) {
+          retried = true
+          await post.tap(types.Tap.Like, false)
+        }
+        await pause(10)
+      }
+      if (uncertain || s.visibleLike!(key)) throw new GError('Like restoration failed', { code: Code.Internal })
     }
     t.defer?.(restore)
     try {
-      await post.tap(types.Tap.Like, true)
-      const liked = await observe(t, 'POST-LIKE', () => s.visibleLike!(key))
-      if (liked && t.selected('POST-UNLIKE')) {
-        await post.tap(types.Tap.Like, false)
+      t.attempting?.('POST-LIKE')
+      pending = post.tap(types.Tap.Like, true)
+      await pending
+      t.signal.throwIfAborted()
+      observed = await observe(t, 'POST-LIKE', () => s.visibleLike!(key))
+      if (observed && t.selected('POST-UNLIKE')) {
+        t.attempting?.('POST-UNLIKE')
+        pending = post.tap(types.Tap.Like, false)
+        await pending
         removed = await observe(t, 'POST-UNLIKE', () => s.visibleLike!(key) === false)
       }
     } finally {

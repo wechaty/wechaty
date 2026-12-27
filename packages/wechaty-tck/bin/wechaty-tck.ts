@@ -167,8 +167,14 @@ async function main (): Promise<void> {
   let teardownFailed = false
   try {
     run = await execute(adapter, Object.keys(catalog), scenarios, grep === undefined ? undefined : new RegExp(grep))
-  } catch {
-    run = { results: [], errors: ['Invalid adapter configuration or runner failure'] }
+  } catch (error) {
+    const reason = error instanceof Error && error.message === 'Invalid deadline or unknown skip ID'
+      ? 'Invalid deadline or unknown skip ID' : 'Invalid adapter configuration or runner failure'
+    const selected = grep === undefined ? undefined : new RegExp(grep)
+    run = {
+      results: Object.keys(catalog).filter(id => !selected || selected.test(id)).map(id => ({ id, status: 'NOT_RUN', reason })),
+      errors: [reason],
+    }
   } finally {
     try {
       const ms = adapter.timeout ?? (adapter.timeoutSeconds ?? 60) * 1000

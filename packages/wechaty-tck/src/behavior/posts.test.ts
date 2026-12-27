@@ -43,3 +43,22 @@ test('a rejected like is reversed even if its visibility is delayed', async () =
   assert.deepEqual(calls, [true, false])
   assert.equal(result.results[0]?.status, 'FAIL')
 })
+
+test('post cleanup waits for a late write before reversing it', { timeout: 5000 }, async () => {
+  const commits: boolean[] = []
+  const scenario = posts[0]!
+  const r = await execute({ ...mock, timeout: 120, negativeObservationMs: 10 }, ids, [{
+    ids,
+    async run (t) {
+      t.session.visibleLike = () => commits.at(-1) ?? false
+      Object.assign(t.session.bot.Post, { find: async ({ id }: { id: string }) => ({ id, tap: async (_type: number, status: boolean) => {
+        if (status) await new Promise<void>(resolve => t.signal.addEventListener('abort', () => setTimeout(resolve, 5), { once: true }))
+        commits.push(status)
+      } }) })
+      await scenario.run(t)
+    },
+  }], /^POST-LIKE$/)
+  assert.deepEqual(commits, [true, false])
+  assert.deepEqual(r.errors, [])
+  assert.equal(r.results[0]?.status, 'FAIL')
+})

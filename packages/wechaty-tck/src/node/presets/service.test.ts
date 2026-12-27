@@ -233,6 +233,13 @@ describe('wechaty-tck service preset', () => {
       return { output, verdict: JSON.parse(fs.readFileSync(jsonPath, 'utf8')) }
     }
     try {
+      const invalid = await run([
+        "import { mockPreset } from 'wechaty-tck'",
+        "export default { ...mockPreset, skip: ['POST-1'] }",
+      ].join('\n'), 'POST-01')
+      assert.match(invalid.output, /Invalid deadline or unknown skip ID/)
+      assert.equal(invalid.output.includes('Missing test ID:'), false)
+
       // Remove a registration only in this child. Another selected test
       // is selected too. Inventory failure prevents both from executing.
       const missing = await run([
@@ -280,7 +287,7 @@ describe('wechaty-tck service preset', () => {
 
       // Break one action on a fresh PuppetMock and require the intended
       // behavioral failure, so a broken setup cannot satisfy the control.
-      const checkBrokenAction = async (grep: string, override: string, trigger: RegExp, failure: RegExp) => {
+      const checkBrokenAction = async (grep: string, override: string, trigger: RegExp, failure: RegExp, passed = 0) => {
         const { output, verdict } = await run([
           "import { Code, GError } from 'gerror'",
           "import { types } from 'wechaty'",
@@ -299,7 +306,7 @@ describe('wechaty-tck service preset', () => {
         assert.equal(verdict.verdict, 'FAIL')
         assert.deepEqual(verdict.inventoryErrors, [])
         assert.equal(verdict.failed, 1)
-        assert.equal(verdict.passed, 0)
+        assert.equal(verdict.passed, passed)
         assert.deepEqual(verdict.skipped, [])
         assert.deepEqual(verdict.notRun, [])
         assert.equal(verdict.unexpectedErrors.count, 0)
@@ -357,10 +364,11 @@ describe('wechaty-tck service preset', () => {
       // A transient provider failure must fail the action even when the
       // same operation can be unsupported on other providers.
       await checkBrokenAction(
-        'POST-01',
+        '^POST-',
         "postPublish = async () => { throw new GError('postPublish failed', { code: Code.Unavailable }) }",
         /FAIL +\[POST-01\]/,
         /code 14\b/,
+        3,
       )
     } finally {
       fs.rmSync(tmpDir, { force: true, recursive: true })
