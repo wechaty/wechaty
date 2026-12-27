@@ -175,6 +175,12 @@ export async function invite (t: Trial) {
   const { verified, leave } = disposable(t, s.bot.Room.create(members, topic), topic, protectedRoom?.id)
   const room = await verified
   try {
+    signal.throwIfAborted()
+    await room.sync()
+    signal.throwIfAborted()
+    if (await room.has(anna)) return
+    signal.throwIfAborted()
+    if (s.peerInRoom(room.id, anna.id) !== false) return
     let joined = false
     s.bot.addEventListener('room-join', ({ detail }) => {
       if (detail.room.id === room.id && detail.inviter.id === s.bot.currentUser.id && detail.inviteeList.some(c => c.id === anna.id)) joined = true

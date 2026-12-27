@@ -241,18 +241,23 @@ test('a bot-only topic update cannot prove a participant saw the rename', async 
 })
 
 test('an unrelated second group is never quit or used to invite a participant', async () => {
+  let creates = 0
   const writes: string[] = []
   const cfg = { ...mock, timeout: 200, async createSession () {
     const s = await mock.createSession()
     const w = s.world!
     w.ensureRoom({ id: 'other@chatroom', topic: 'Other', ownerId: w.botUser.id, memberIdList: [w.botUser.id, w.responder.id] })
-    s.bot.puppet.roomCreate = async () => 'other@chatroom'
+    s.bot.puppet.roomCreate = async () => { creates++; return 'other@chatroom' }
     s.bot.puppet.roomQuit = async () => { writes.push('quit') }
     return s
   }, async inviteToRoom () { writes.push('invite') } }
-  const cases = [...pilots, ...rooms]
-  await execute(cfg, cases.flatMap(s => s.ids), cases, /^ROOM-(LIFE-01|INV-01)$/)
-  assert.deepEqual(writes, [])
+  for (const cases of [pilots, rooms]) {
+    creates = 0
+    const r = await execute(cfg, cases.flatMap(s => s.ids), cases, /^ROOM-(LIFE-01|INV-01)$/)
+    assert.equal(creates, 1)
+    assert.ok(r.errors.some(error => error.includes("cleanup failed")))
+    assert.deepEqual(writes, [])
+  }
 })
 
 test('room cards, late text and missing acceptance witnesses cannot qualify', async () => {
@@ -716,4 +721,61 @@ test('a late moderation check cannot trigger another read after disposal', async
   await new Promise(resolve => setTimeout(resolve, 30))
   assert.equal(r.results[0]?.status, 'FAIL')
   assert.equal(reads, 1)
+})
+
+test('an existing member cannot prove a new join', async () => {
+  let quits = 0
+  let invites = 0
+  const r = await execute({ ...mock, timeout: 400, async createSession () {
+    const s = await mock.createSession()
+    const p = s.bot.puppet
+    const create = p.roomCreate.bind(p)
+    const quit = p.roomQuit.bind(p)
+    p.roomCreate = (ids, topic) => create([...ids, s.world!.accepter.id], topic)
+    p.roomQuit = async id => { quits++; await quit(id) }
+    return s
+  }, async inviteToRoom () { invites++ } }, pilots.flatMap(c => c.ids), pilots, /^ROOM-(JOIN|MEMBER)-01$/)
+  assert.deepEqual(r.results.map(row => row.status), ['NOT_RUN', 'NOT_RUN'])
+  assert.equal(invites, 0)
+  assert.equal(quits, 1)
+  assert.deepEqual(r.errors, [])
+})
+
+test('late decline membership cannot trigger another peer read after disposal', async () => {
+  const release = Promise.withResolvers<void>()
+  let held = false
+  let reads = 0
+  const r = await execute({ ...mock, timeout: 200, negativeObservationMs: 20, async createSession () {
+    const s = await mock.createSession()
+    const member = s.peerInRoom!
+    s.peerInRoom = (id, who) => { reads++; return member(id, who) }
+    return s
+  }, async inviteToRoom (room, peer) {
+    await mock.inviteToRoom!(room, peer)
+    room.has = async () => { held = true; await release.promise; return false }
+  } }, rooms.flatMap(c => c.ids), rooms, /^ROOM-DECLINE$/)
+  const before = reads
+  release.resolve()
+  await new Promise(resolve => setTimeout(resolve, 20))
+  assert.equal(held, true)
+  assert.equal(r.results[0]?.status, 'FAIL')
+  assert.equal(reads, before)
+})
+
+test('a late topic refresh cannot start a getter after disposal', async () => {
+  const release = Promise.withResolvers<void>()
+  let refreshes = 0
+  let getters = 0
+  const r = await execute({ ...mock, timeout: 200, negativeObservationMs: 10, async findTestRoom (bot) {
+    const room = await mock.findTestRoom!(bot)
+    if (!room) return
+    room.sync = async () => { refreshes++; await release.promise }
+    Object.assign(room, { topic: async () => { getters++; return '' } })
+    return room
+  } }, rooms.flatMap(c => c.ids), rooms, /^ROOM-TOPIC$/)
+  release.resolve()
+  await new Promise(resolve => setTimeout(resolve, 10))
+  assert.equal(r.results[0]?.status, 'FAIL')
+  assert.equal(refreshes, 1)
+  assert.equal(getters, 0)
 })
