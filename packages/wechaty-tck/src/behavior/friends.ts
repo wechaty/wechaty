@@ -73,8 +73,11 @@ export const friends: Scenario[] = [
       }, { signal: t.signal })
       t.signal.throwIfAborted()
       t.attempting?.(received ? 'FRIEND-02' : t.selected('FRIEND-ADDED') ? 'FRIEND-ADDED' : 'FRIEND-CONFIRM')
-      try { await s.bot.Friendship.add(c, { hello }) }
-      finally {
+      try {
+        const submission = s.bot.Friendship.add(c, { hello })
+        t.defer?.(async () => { await submission.catch(() => undefined) })
+        await withWatchdog(submission, t.timeout)
+      } finally {
         // The peer may have received the request before the sender lost its reply.
         if (received) await observe(t, 'FRIEND-02', received)
       }
