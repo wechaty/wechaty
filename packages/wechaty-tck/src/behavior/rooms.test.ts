@@ -970,3 +970,28 @@ test('an empty room notice is observable and differs from an unavailable witness
     assert.equal(r.results[0]?.status, value === undefined ? 'NOT_RUN' : value === '' ? 'PASS' : 'FAIL')
   }
 })
+
+test('inbound room prompts drain independently of missing receipts', async () => {
+  for (const id of ['ROOM-TEXT-IN', 'ROOM-MENTION-IN', 'ROOM-INV-03']) {
+    for (const mode of ['done', 'late', 'stalled']) {
+      let finished = false
+      const r = await execute({ ...mock, timeout: 250, async createSession () {
+        const s = await mock.createSession()
+        s.act = async options => {
+          const prompt = async () => {
+            if (mode === 'stalled') return new Promise<never>(() => {})
+            if (mode === 'late') await new Promise(resolve => setTimeout(resolve, 350))
+            finished = true
+          }
+          const [, result] = await Promise.all([prompt(), options.wait])
+          return result
+        }
+        return s
+      } }, [...rooms.flatMap(c => c.ids), 'NEXT'], [...rooms, {
+        ids: ['NEXT'], async run (t) { t.record('NEXT', finished ? 'PASS' : 'FAIL') },
+      }], new RegExp('^(' + id + '|NEXT)$'))
+      assert.deepEqual(r.results.map(row => row.status), ['FAIL', mode === 'stalled' ? 'NOT_RUN' : 'PASS'], id + ' ' + mode)
+      assert.equal(r.errors.length, mode === 'stalled' ? 1 : 0)
+    }
+  }
+})

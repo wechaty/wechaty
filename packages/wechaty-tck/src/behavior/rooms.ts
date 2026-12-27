@@ -7,6 +7,15 @@ import { single } from './accounts.ts'
 import { canInvite, disposable, observe, pause, roomWriteRefused, type Trial } from './pilot.ts'
 import type { Scenario } from './runner.ts'
 
+/** Keep the action observable even when the receipt times out first. */
+async function prompted<T> (t: Trial, receipt: Promise<T>, start: (settled: Promise<void>) => Promise<void>) {
+  const settled = receipt.then(() => {}, () => {})
+  const action = start(settled)
+  t.defer?.(async () => { await action.catch(() => undefined) })
+  const [, result] = await withWatchdog(Promise.all([action, receipt]), t.timeout)
+  return result
+}
+
 /** Wait for participant visibility before authorizing a membership change. */
 async function membershipReady (t: Trial, present: () => boolean) {
   const end = Date.now() + t.timeout
@@ -67,6 +76,7 @@ function conversation (id: string, inbound: boolean, mention: boolean) {
     if (mention && !s.structuredMention) return
     let messageId: string | undefined
     const wait = new Promise<boolean>((resolve, reject) => {
+      t.signal.addEventListener('abort', () => reject(t.signal.reason), { once: true })
       s.bot.addEventListener('message', ({ detail: m }) => {
         if (m.type() !== types.Message.Text || m.room()?.id !== room.id || m.talker().id !== peer.id || !m.text().includes(text)) return
         // Bind recognition and the independent participant lookup to one message.
@@ -76,11 +86,10 @@ function conversation (id: string, inbound: boolean, mention: boolean) {
         else resolve(m.text() === text)
       }, { signal: t.signal })
     })
-    void wait.catch(() => undefined) // The adapter can fail before subscribing.
-    const received = await withWatchdog(s.act({
+    const received = await prompted(t, wait, wait => s.act({
       wait, prompt: 'Responder: send ' + text + (mention ? ' mentioning the bot' : '') + ' in the test room',
       mock: w => { t.signal.throwIfAborted(); w.responder.say(text, mention ? [w.botUser] : []).to(w.mocker.RoomMock.load(room.id)) },
-    }), t.timeout)
+    }))
     if (!mention || !received || !messageId) return received
     const copy = messageId
     await observe(t, id, () => s.structuredMention!(copy, s.bot.currentUser.id))
@@ -178,12 +187,11 @@ export const rooms: Scenario[] = [
         }, () => undefined).catch(reject)
       }, { signal: t.signal })
     }), t.timeout, 'authorized room invitation')
-    void wait.catch(() => undefined) // The prompt can fail before subscribing.
-    const invite = await s.act({
+    const invite = await prompted(t, wait, wait => s.act({
       prompt: 'Initiator: invite the bot into a disposable room distinct from the existing test conversation.',
       mock: w => { t.signal.throwIfAborted(); w.mocker.receiveRoomInvitation(w.initiatorRoom, w.initiator, w.botUser.id) },
       wait,
-    })
+    }))
     t.record('ROOM-INV-03','PASS')
     if (!t.selected('ROOM-ACCEPT')) return
     const id = s.invitedRoomId?.(invite.id)
