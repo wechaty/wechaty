@@ -52,6 +52,8 @@ export interface WechatyTCKAdapter {
   name: string
   /** Exact behavioral case IDs excluded before opening a session. */
   skip?: readonly string[]
+  expectedAlias?: string
+  expectedPhone?: string
   /** Behavioral deadline in milliseconds. Defaults to timeoutSeconds or 60 seconds. */
   timeout?: number
   /** Global timeout in seconds per `act()` step. */

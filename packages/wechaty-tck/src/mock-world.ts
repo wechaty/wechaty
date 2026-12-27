@@ -62,6 +62,7 @@ export async function createTCKMockWorld (
       phone: ['+15550103'],
     })
     const responder = base.ensureContact({
+      alias: "TCK peer",
       handle: 'ryan_wx',
       id: 'ryan',
       name: 'Ryan',

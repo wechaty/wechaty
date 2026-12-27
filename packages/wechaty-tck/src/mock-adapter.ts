@@ -133,6 +133,8 @@ export function createSimulatedTCKAdapter (options: SimulatedTCKAdapterOptions):
         },
       }
     },
+    expectedAlias: "TCK peer",
+    expectedPhone: "+15550104",
     findAccepter:  async (bot) => (await bot.Contact.find({ name: 'Anna' }))!,
     findDecliner:  async (bot) => (await bot.Contact.find({ name: 'Dave' }))!,
     findInitiator: async (bot) => (await bot.Contact.find({ name: 'Iris' }))!,
