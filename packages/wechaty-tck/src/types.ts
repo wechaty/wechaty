@@ -54,6 +54,8 @@ export interface WechatyTCKSession extends AsyncDisposable {
   peerAnnouncement?: (roomId: string) => string | undefined
   /** Audience lookup by unique body and visible reaction state. */
   visiblePost?: (body: string) => string | undefined
+  /** ID of an isolated existing post for filtered checks. No publication. */
+  fixturePostId?: () => string
   visibleLike?: (id: string) => boolean
   /**
    * Arm a peer-side observer for the addressed stranger (FRIEND-02) or decliner (FRIEND-04). The returned check

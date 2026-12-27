@@ -160,21 +160,29 @@ async function main (): Promise<void> {
 
   const { posts } = await import('../src/behavior/posts.ts')
   const scenarios = [...accounts, ...pilots, ...messages, ...friends, ...rooms, ...posts]
-  let run
+  let asynchronousFailure = false
+  const unexpected = () => { asynchronousFailure = true }
+  process.on('unhandledRejection', unexpected)
+  let run: Awaited<ReturnType<typeof execute>>
   let teardownFailed = false
   try {
     run = await execute(adapter, Object.keys(catalog), scenarios, grep === undefined ? undefined : new RegExp(grep))
+  } catch {
+    run = { results: [], errors: ['Invalid adapter configuration or runner failure'] }
   } finally {
     try {
-      await withWatchdog(Promise.resolve(adapter.teardown?.()), 10_000, 'teardown')
+      const ms = adapter.timeout ?? (adapter.timeoutSeconds ?? 60) * 1000
+      await withWatchdog(Promise.resolve(adapter.teardown?.()), Number.isSafeInteger(ms) && ms <= 86_400_000 ? Math.max(10_000, ms) : 10_000, 'teardown')
     } catch {
       teardownFailed = true
     }
   }
   if (teardownFailed) run.errors.push('Session cleanup failed for adapter')
-  if (grep && !run.results.length) process.stderr.write('No TCK tests matched --grep ' + JSON.stringify(grep) + '\n')
+  if (grep && !run.results.length && !run.errors.length) process.stderr.write('No TCK tests matched --grep ' + JSON.stringify(grep) + '\n')
   // Drain errors queued by completed sessions before freezing the CLI verdict.
   await new Promise(resolve => setTimeout(resolve, 0))
+  process.off('unhandledRejection', unexpected)
+  if (asynchronousFailure) run.errors.push('action failed due to unhandled rejection')
   const card = report(adapter.name, catalog, run.results, run.errors, unexpectedErrorReport(), grep)
   process.stdout.write(render(card) + '\n')
   if (jsonOut) await fs.writeFile(path.resolve(jsonOut), JSON.stringify(card, null, 2))

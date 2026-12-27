@@ -80,3 +80,10 @@ existing dedicated room for messaging and a separate disposable group for
 mutations. Use a dedicated initially unliked post for reactions when publication
 is skipped. The offline Neo comparison in the source checkout uses scripted I/O
 and a separate built checkout, with no live account or credentials.
+
+When migrating an adapter without post support, configure
+`skip: ['POST-01', 'POST-READ', 'POST-LIKE', 'POST-UNLIKE']`. Missing
+observers otherwise produce blocked results. Both friendship roles need an
+inbox witness for delivery. Supply a known participant ID to avoid depending
+on either search operation. Transcoding adapters can provide `sampleImage`
+to return RGB samples from the four fixture quadrant centers.

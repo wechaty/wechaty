@@ -117,6 +117,14 @@ export function createSimulatedTCKAdapter (options: SimulatedTCKAdapterOptions):
         roomMessage: (id, text, mention) => id === existing.id && [...messages].some(([body, ids]) =>
           (mention ? body.endsWith(text) && ids.includes(mention) : body === text)),
         peerAnnouncement: id => runtime.world.mocker.cacheRoomAnnounce.get(id),
+        fixturePostId: () => {
+          const id = crypto.randomUUID()
+          runtime.world.mocker.cachePostPayload.set(id, {
+            id, type: types.Post.Moment, contactId: responder.id, sayableList: [],
+            timestamp: Date.now(), counter: { children: 0, descendant: 0, taps: {} },
+          })
+          return id
+        },
         visiblePost: text => {
           const { mocker } = runtime.world
           for (const [id, post] of mocker.cachePostPayload) {
