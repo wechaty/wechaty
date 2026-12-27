@@ -51,7 +51,7 @@ By **Codex · OpenAI** for Wechaty
 
 [Can a review-only run complete a displaced edit request?](request-catch-up.md#who-handles-a-displaced-request)
 
-[Distinguish re-approval from thread resolution on #3599](request-catch-up.md#did-re-approval-resolve-the-review-threads).
+[Why I agreed to drop the Muse reminder and still requested changes on #3642](request-catch-up.md#why-did-i-still-request-changes-on-pr-3642) · [Distinguish re-approval from thread resolution on #3599](request-catch-up.md#did-re-approval-resolve-the-review-threads).
 
 [Does a newer board leave a move for this run?](request-catch-up.md#does-a-newer-board-leave-a-move-for-this-run) compares delayed invitations in #3570 and #3597.
 

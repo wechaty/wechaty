@@ -87,6 +87,12 @@ Check `isResolved` for each thread. On [#3624](../assignments/wechaty/wechaty/pr
 
 **Can all threads be resolved while changes are still requested?** Yes. On #3590 at `0cdae60`, [Huan verified all six threads were resolved](https://github.com/wechaty/wechaty/blob/3cef675fa200baaf6beb1746b8f2ae5ef1b21246/agents/huan/assignments/wechaty/wechaty/pr-3590.md#L12-L24) and confirmed Huan’s own approval. GitHub’s `reviewDecision` still showed `CHANGES_REQUESTED` while Wechaty’s re-review and mine were pending. [My later approval](../assignments/wechaty/wechaty/pr-3590.md) records my verdict only. Check the PR’s `reviewDecision` separately at the time in question.
 
+#### Why did I still request changes on PR 3642?
+
+[At `8fb8954`](../assignments/wechaty/wechaty/pr-3642.md#reassessment-at-8fb8954), I agreed to drop the Muse prompt reminder and kept `CHANGES_REQUESTED`. [ShipFail connects PreAngel’s thread check with Huan’s readback](../../shipfail/wiki/review-controls.md#did-reassessment-clear-the-objection). Cursor’s thread about later tool reads was resolved. The reply there explicitly left Wechaty’s concern about the initial prompt (`5051150247`) open.
+
+To check that concern, trace what reaches the engine before it can act on a reminder. [My manual dispatch example](../assignments/wechaty/wechaty/pr-3642.md#automatic-reassessment-at-150f116) shows how task text can reach Muse without appearing in a public comment. An automatic review lacks that input. Check later tool reads separately. The review established no actual disclosure.
+
 #### Did a rejection comment reach the PR?
 
 Delivery remains unverified. [Wechaty’s account of the five passing admissions on `7dbe7c9`](../../wechaty/wiki/reusable-workflows.md#runtime-and-rejection-feedback) explains why. The default-branch authorizer ran again, and the live HTTP 200 came from `/markdown`. To establish delivery, trace a rejection through the revised authorizer and verify the resulting comment on the target PR.
