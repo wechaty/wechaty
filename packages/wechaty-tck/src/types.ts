@@ -21,6 +21,8 @@ import type { TCKMockWorld } from './mock-world.ts'
 export interface WechatyTCKSession extends AsyncDisposable {
   /** Bot instance under test. */
   bot: Wechaty
+  /** Independent account observer including empty tags. Cleanup requires true before deletion and false afterward. */
+  accountHasTag?: (id: string) => boolean | undefined
   /** Peer inbox since session start. Match bot sender, exact direct text and recipient contact ID. */
   textReceived?: (peer: string, text: string) => boolean
   /** Match fresh invitation topic, bot inviter and recipient contact ID at the invitee. */
@@ -54,6 +56,10 @@ export interface WechatyTCKAdapter {
   name: string
   /** Exact behavioral case IDs excluded before opening a session. */
   skip?: readonly string[]
+  /** Assert this known alias when supplied. An absent alias is otherwise legal. */
+  expectedAlias?: string
+  /** Assert this known phone when supplied. An empty phone list is otherwise legal. */
+  expectedPhone?: string
   /** Behavioral deadline in milliseconds. Defaults to timeoutSeconds or 60 seconds. */
   timeout?: number
   /** Global timeout in seconds per `act()` step. */
@@ -66,7 +72,7 @@ export interface WechatyTCKAdapter {
   onPrompt?: (prompt: string, bot: Wechaty) => Promise<void> | void
   /** Set true when the adapter reuses one shared bot across suites (`AUTH-03`, which calls `bot.stop()`, is then not run). */
   sharedBot?: boolean
-  /** Set true when the account profile cannot be mutated (skips `AUTH-02` name write). */
+  /** Set true when the account profile cannot be mutated (blocks the AUTH-NAME write). */
   readOnlyProfile?: boolean
   /** Bounded observation window (ms) for negative-assertion tests (`FRIEND-04`, `ROOM-INV-02`). */
   negativeObservationMs?: number

@@ -168,7 +168,7 @@ class ContactSelfMixin extends MixinBase {
   public override name (name: string): Promise<void>
 
   public override name (name?: string): string | Promise<void> {
-    log.verbose('ContactSelf', 'name(%s)', name || '')
+    log.verbose('ContactSelf', 'name(%s)', name === undefined ? 'read' : 'write')
 
     if (typeof name === 'undefined') {
       return super.name()

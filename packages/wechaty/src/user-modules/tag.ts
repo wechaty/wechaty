@@ -128,7 +128,7 @@ class TagMixin extends MixinBase {
   async add (
     to: Contact | Favorite,
   ): Promise<void> {
-    log.verbose('Tag', 'add(%s) for %s', to, this.id)
+    log.verbose('Tag', 'add()')
 
     /**
      * Huan(202110): TODO: refactory this design:
@@ -153,7 +153,7 @@ class TagMixin extends MixinBase {
    * await tag.remove(contact)
    */
   async remove (from: Contact | Favorite): Promise<void> {
-    log.verbose('Tag', 'remove(%s) for %s', from, this.id)
+    log.verbose('Tag', 'remove()')
 
     /**
      * Huan(202110): TODO: refactory this design:
