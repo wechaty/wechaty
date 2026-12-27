@@ -152,10 +152,7 @@ export function createSimulatedTCKAdapter (options: SimulatedTCKAdapterOptions):
         act: ({ mock: mockFn, prompt, wait }) => withWatchdog(
           Promise.all([
             Promise.resolve().then(() => (
-              mockFn ? mockFn(runtime.world)
-                : prompt === 'Accept the incoming friend request with hello "tck:add-friend".'
-                  ? runtime.world.acceptRequest?.('tck:add-friend')
-                  : invokeAdapterPrompt(adapter, prompt, runtime.bot)
+              mockFn ? mockFn(runtime.world) : invokeAdapterPrompt(adapter, prompt, runtime.bot)
             )),
             wait,
           ]).then(([, result]) => result),

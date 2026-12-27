@@ -43,9 +43,9 @@ test('wrong post lookup never causes a reaction', async () => {
   assert.deepEqual(result.results.map(r => r.status), ['FAIL','NOT_RUN'])
 })
 
-test('a rejected like is reversed even if its visibility is delayed', async () => {
+test('an unobservable rejected like leaves recovery uncertain', async () => {
   const calls: boolean[] = []
-  const result = await execute({ ...mock, async createSession () {
+  const result = await execute({ ...mock, timeout: 350, async createSession () {
     const s = await mock.createSession()
     s.visibleLike = () => false
     overrideLookup(s, { find: async ({ id }: { id: string }) => ({ id, payload: { id }, tap: async (_type: number, status: boolean) => {
@@ -55,6 +55,7 @@ test('a rejected like is reversed even if its visibility is delayed', async () =
     return s
   } }, ids, posts, /POST-LIKE/)
   assert.deepEqual(calls, [true, false])
+  assert.equal(result.errors.length, 1)
   assert.equal(result.results[0]?.status, 'FAIL')
 })
 
@@ -108,4 +109,26 @@ test('a post wrapper with the wrong payload cannot authorize a reaction', async 
   }, timeout: 100 }, ids, posts, /POST-READ|POST-LIKE/)
   assert.equal(writes, 0)
   assert.deepEqual(r.results.map(row => row.status), ['FAIL','NOT_RUN'])
+})
+
+test('an effect arriving well after rejection is observed and reversed', { timeout: 4000 }, async () => {
+  let liked = false
+  const calls: boolean[] = []
+  const result = await execute({ ...mock, timeout: 1000, async createSession () {
+    const s = await mock.createSession()
+    s.visibleLike = () => liked
+    overrideLookup(s, { find: async ({ id }: { id: string }) => ({ id, payload: { id }, tap: async (_type: number, status: boolean) => {
+      calls.push(status)
+      if (status) {
+        setTimeout(() => { liked = true }, 600)
+        throw new Error('lost acknowledgement')
+      }
+      liked = false
+    } }) })
+    return s
+  } }, ids, posts, /^POST-LIKE$/)
+  assert.deepEqual(calls, [true, false, false])
+  assert.equal(liked, false)
+  assert.equal(result.results[0]?.status, 'FAIL')
+  assert.deepEqual(result.errors, [])
 })
