@@ -9,6 +9,7 @@
     "dist/"
   ],
   "include": [
+    "experiments/**/*.ts",
     "bin/**/*.ts",
     "src/**/*.ts"
   ]

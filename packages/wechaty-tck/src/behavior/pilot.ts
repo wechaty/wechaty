@@ -2,6 +2,7 @@
  * RFC 3344 pilot. Observe one interaction from several perspectives without
  * requiring a sent Message or conflating a member list with a join event.
  */
+import { withWatchdog } from '../helpers.ts'
 import { types } from 'wechaty'
 import type { WechatyTCKAdapter, WechatyTCKSession } from '../types.ts'
 
@@ -20,12 +21,19 @@ export async function observe (t: Trial, id: string, check: () => boolean | Prom
   const end = Date.now() + t.timeout
   do {
     if (t.signal.aborted) return false
-    if (await check()) {
+    let matched = false
+    try {
+      matched = await withWatchdog(Promise.resolve(check()), Math.max(1, end - Date.now()), id)
+    } catch {
+      break
+    }
+    if (matched && !t.signal.aborted && Date.now() <= end) {
       t.record(id, 'PASS')
       return true
     }
-    await pause(15)
+    await pause(Math.min(15, Math.max(0, end - Date.now())))
   } while (Date.now() < end)
+  if (t.signal.aborted) return false
   t.record(id, 'FAIL')
   return false
 }
@@ -61,7 +69,7 @@ export async function invite (t: Trial) {
   try {
     let joined = false
     s.bot.addEventListener('room-join', ({ detail }) => {
-      if (detail.room.id === room.id && detail.inviteeList.some(c => c.id === anna.id)) joined = true
+      if (detail.room.id === room.id && detail.inviter.id === s.bot.currentUser.id && detail.inviteeList.some(c => c.id === anna.id)) joined = true
     }, { signal })
     await cfg.inviteToRoom(room, anna)
     await Promise.all([
@@ -91,10 +99,13 @@ export async function decline (t: Trial) {
   }, { signal })
   await s.bot.Friendship.add(dave, { hello })
   if (!await observe(t, 'FRIEND-DELIVERY-04', received)) return
-  await pause(cfg.negativeObservationMs ?? 200)
+  const window = cfg.negativeObservationMs ?? 200
+  if (!Number.isSafeInteger(window) || window <= 0 || window > t.timeout || signal.aborted) return
+  await pause(window)
+  if (signal.aborted) return
   t.record('FRIEND-04', confirmed ? 'FAIL' : 'PASS')
   if (t.selected('FRIEND-STATE-04')) {
     await dave.sync()
-    t.record('FRIEND-STATE-04', dave.friend() === false ? 'PASS' : 'FAIL')
+    if (!signal.aborted) t.record('FRIEND-STATE-04', dave.friend() === false ? 'PASS' : 'FAIL')
   }
 }

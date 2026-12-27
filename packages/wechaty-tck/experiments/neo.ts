@@ -78,7 +78,7 @@ export default {
     return {
       bot,
       textReceived: (id: string, text: string) => id === peer && puppet.delivered.includes(text),
-      async act ({ prompt, wait }: { prompt: string, wait: Promise<unknown> }) {
+      async act<T> ({ prompt, wait }: { prompt: string, wait: Promise<T> }) {
         if (prompt.includes('tck:inbound-dm')) puppet.inbox.push('tck:inbound-dm')
         return withWatchdog(wait, 2500, 'Neo action')
       },
