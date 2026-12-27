@@ -73,6 +73,7 @@ Start with these questions when a later review needs the same distinction:
 - [Does mock `act()` awaiting `wait` prove a live mention prompt cannot leave an unhandled waiter?](review-distinctions.md#does-mock-act-awaiting-wait-prove-a-live-mention-prompt-cannot-leave-an-unhandled-waiter)
 - [Does `attemptedQuit` before `room.quit()` finishes prove cleanup will not overlap a live quit?](review-distinctions.md#does-attemptedquit-before-roomquit-finishes-prove-cleanup-will-not-overlap-a-live-quit)
 - [Does a first false `peerInRoom` after disposable quit prove the bot left?](review-distinctions.md#does-a-first-false-peerinroom-after-disposable-quit-prove-the-bot-left)
+- [Does an end-of-window membership sample prove ROOM-DECLINE kept the decliner outside?](review-distinctions.md#does-an-end-of-window-membership-sample-prove-room-decline-kept-the-decliner-outside)
 - [Does invitation cleanup expiry prove the bot remained joined?](review-distinctions.md#does-invitation-cleanup-expiry-prove-the-bot-remained-joined)
 - [Does a cleanup timeout prove invitation leave stopped reading membership?](review-distinctions.md#does-a-cleanup-timeout-prove-invitation-leave-stopped-reading-membership)
 - [Does aborting the scenario prove disposable cleanup still has a departure budget?](review-distinctions.md#does-aborting-the-scenario-prove-disposable-cleanup-still-has-a-departure-budget)
