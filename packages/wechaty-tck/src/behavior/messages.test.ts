@@ -43,3 +43,30 @@ test('a stalled preview cannot hide a working original', async () => {
   } }, messages.flatMap(s => s.ids), messages, /^MSG-IMAGE/)
   assert.deepEqual(r.results.map(c => c.status), ['PASS','FAIL','PASS'])
 })
+
+test('mutated card and throwing download cannot pass or disappear', async () => {
+  const r = await execute({ ...mock, timeout: 200, async createSession () {
+    const s = await mock.createSession()
+    const p = s.bot.puppet
+    const send = p.messageSendLocation.bind(p)
+    p.messageSendLocation = async (id, card) => send(id, Object.assign(card, { latitude: 0 }))
+    p.messageFile = async () => { throw new Error('lost') }
+    return s
+  } }, messages.flatMap(s => s.ids), messages, /MSG-CARD-02|MSG-FILE/)
+  assert.deepEqual(r.results.map(c => c.status), ['FAIL','PASS','FAIL'])
+})
+
+test('a recall must identify the copy seen by the recipient', async () => {
+  const r = await execute({ ...mock, timeout: 200, async createSession () {
+    const s = await mock.createSession()
+    const source = s.responderMessages!
+    s.responderMessages = signal => {
+      const stream = source(signal)
+      return (async function * () {
+        for await (const m of stream) yield { ...m, id: "different-copy" }
+      })()
+    }
+    return s
+  } }, messages.flatMap(s => s.ids), messages, /^MSG-ACT-02$/)
+  assert.equal(r.results[0]?.status, 'FAIL')
+})

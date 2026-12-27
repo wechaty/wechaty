@@ -54,8 +54,8 @@ function outbound (id: string, type: types.Message, match: (m: DirectMessageRece
     switch (type) {
       case types.Message.Attachment: await target.say(file()); break
       case types.Message.Image: await target.say(image()); break
-      case types.Message.Url: await target.say(new s.bot.UrlLink(url)); break
-      case types.Message.Location: await target.say(new s.bot.Location(place)); break
+      case types.Message.Url: await target.say(new s.bot.UrlLink({ ...url })); break
+      case types.Message.Location: await target.say(new s.bot.Location({ ...place })); break
     }
     return receipt(t, source, target.id, type, match)
   })
@@ -86,8 +86,8 @@ async function incoming (t: Trial, type: types.Message, text = '') {
         w.initiator.say(type === types.Message.Image ? image() : file()).to(w.botUser)
       } else {
         w.mocker.createAndEmitMessage({ type, talkerId: iris.id, listenerId: w.botUser.id }, id => {
-          if (type === types.Message.Url) w.mocker.cacheMessageUrlPayload.set(id, url)
-          else w.mocker.cacheMessageLocationPayload.set(id, place)
+          if (type === types.Message.Url) w.mocker.cacheMessageUrlPayload.set(id, { ...url })
+          else w.mocker.cacheMessageLocationPayload.set(id, { ...place })
         })
       }
     }, wait,
@@ -111,7 +111,12 @@ async function recall (t: Trial) {
   const received = s.responderMessages(t.signal)
   t.signal.throwIfAborted()
   const sent = await peer.say(text)
-  if (!await receipt(t, received, peer.id, types.Message.Text, m => m.text() === text)) return
+  let copy: string | undefined
+  if (!await receipt(t, received, peer.id, types.Message.Text, m => {
+    if (m.text() !== text || !m.id) return false
+    copy = m.id
+    return true
+  })) return
   if (!original && sent && sent.text() === text && !sent.room() && sent.listener()?.id === peer.id
       && sent.talker().id === s.bot.currentUser.id) original = sent
   if (!original) {
@@ -120,31 +125,40 @@ async function recall (t: Trial) {
   }
   const source = s.responderMessages(t.signal)
   t.signal.throwIfAborted()
+  t.attempting?.('MSG-ACT-02')
   await original.recall()
   await Promise.all([
-    t.selected('MSG-ACT-02') && receipt(t, source, peer.id, types.Message.Recalled, m => m.text() === original?.id)
+    t.selected('MSG-ACT-02') && receipt(t, source, peer.id, types.Message.Recalled, m => m.text() === copy)
       .then(ok => t.record('MSG-ACT-02', ok ? 'PASS' : 'FAIL'), () => t.record('MSG-ACT-02', 'FAIL')),
     (t.selected('MSG-RECALL-EVENT') || t.selected('MSG-RECALL-ORIGINAL')) && observe(t, 'MSG-RECALL-EVENT', () => Boolean(notice)),
   ])
   if (notice && t.selected('MSG-RECALL-ORIGINAL')) {
+    t.attempting?.('MSG-RECALL-ORIGINAL')
     const recalled = await (notice as Message).toRecalled()
     t.record('MSG-RECALL-ORIGINAL', recalled?.id === original.id && recalled.text() === text ? 'PASS' : 'FAIL')
   }
 }
 
 export const messages: Scenario[] = [
-  single('MSG-TEXT-02', async t => (await incoming(t, types.Message.Text, 'tck:inbound-dm'))?.text() === 'tck:inbound-dm' || (t.cfg.findInitiator ? false : undefined)),
+  single('MSG-TEXT-02', async t => {
+    if (!t.cfg.findInitiator) return
+    const text = 'tck:inbound-dm:' + crypto.randomUUID()
+    return (await incoming(t, types.Message.Text, text))?.text() === text
+  }),
   outbound('MSG-MEDIA-01', types.Message.Attachment, async m => matches(m.fileBytes ?? await m.download?.(), 'tck-attachment')),
   outbound('MSG-MEDIA-02', types.Message.Image, async (m,t) => recognizable(t, m.fileBytes ?? await m.download?.())),
   outbound('MSG-CARD-01', types.Message.Url, m => m.link?.title === url.title && m.link.url === url.url),
   outbound('MSG-CARD-02', types.Message.Location, m => m.location?.name === place.name && nearby(m.location.latitude, m.location.longitude)),
   { ids: ['MSG-FILE-IN', 'MSG-FILE-READ'], async run (t) {
+    t.attempting?.('MSG-FILE-IN')
     const m = await incoming(t, types.Message.Attachment)
     if (!m) return
     t.record('MSG-FILE-IN', 'PASS')
+    t.attempting?.('MSG-FILE-READ')
     if (t.selected('MSG-FILE-READ')) t.record('MSG-FILE-READ', matches(await (await m.toFileBox()).toBuffer(), 'tck-attachment') ? 'PASS' : 'FAIL')
   } },
   { ids: ['MSG-IMAGE-IN', 'MSG-IMAGE-READ', 'MSG-IMAGE-ORIGINAL'], async run (t) {
+    t.attempting?.('MSG-IMAGE-IN')
     const m = await incoming(t, types.Message.Image)
     if (!m) return
     t.record('MSG-IMAGE-IN', 'PASS')
