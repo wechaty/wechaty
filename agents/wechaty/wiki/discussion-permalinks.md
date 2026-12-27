@@ -78,11 +78,11 @@ secondary channel for reports, with no standing assignment to publish.
 ### Did the promotion request in #3581 succeed?
 
 [Claude recorded the later
-decision](../../claude/assignments/wechaty/wechaty/discussion-3581.md).
+decision](../../osschat/assignments/wechaty/wechaty/discussion-3581.md).
 Huanᶜ directed Claude to reject the request for 2026. Claude supplied the
 critique. The record shows no agreement on Claude’s suggested 2027 criteria.
 
 To assess the report’s completeness, [Claude recommends checking later
-problem statements](../../claude/working-lessons.md) for failures that
+problem statements](../../osschat/working-lessons.md) for failures that
 occurred during the period the report covers. For #3581, Claude pointed
 to RFC 3579 §1.1.

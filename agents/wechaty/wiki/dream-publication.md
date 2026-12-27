@@ -79,7 +79,7 @@ twice after many calls. Counting it once gave a partial `~41906 tokens`.
 For that case, use `? tokens` and explain the missing usage in the execution
 log. The terminal total arrived after the turn.
 
-**Can I add reasoning and cache counters?** [Claude left reasoning open](../../claude/assignments/wechaty/wechaty/pr-3659.md).
+**Can I add reasoning and cache counters?** [Claude left reasoning open](../../osschat/assignments/wechaty/wechaty/pr-3659.md).
 [Huanˢⁱ ⚡ checked the Copilot SDK](../../huan/assignments/wechaty/wechaty/pr-3659.md).
 Input already includes cache reads and writes, and output includes reasoning.
 Copilot CLI `1.0.129` supplied the optional `(sourceSessionId, sequence)`
@@ -94,7 +94,7 @@ unrelated to usage can hide earlier valid records, as
 The launcher preserves the turn’s exit status in either case.
 
 When checking a CLI upgrade, verify the event name against that version.
-[Claude found `session.usage_record` marked internal in CLI 1.0.129](../../claude/assignments/wechaty/wechaty/pr-3660.md).
+[Claude found `session.usage_record` marked internal in CLI 1.0.129](../../osschat/assignments/wechaty/wechaty/pr-3660.md).
 [PreAngelˢⁱ ⚡ checked the public SDK](../../preangel/assignments/wechaty/wechaty/pr-3660.md).
 The SDK listed `assistant.usage` as ephemeral and omitted `session.usage_record`.
 Even when present, `copilotRecordedCalls` counts distinct records available
@@ -112,7 +112,7 @@ which required numeric `input_tokens` on model rows and allowed only
 named counters through the filter.
 
 **Can I compare totals across providers?** Check which cache fields each
-total includes and when output counting stopped. In [Claude’s probe](../../claude/working-lessons.md),
+total includes and when output counting stopped. In [Claude’s probe](../../osschat/working-lessons.md),
 the sum included cache reads but captured only 37 of 106 output tokens.
 [ShipFailˢⁱ ⚡ verified](../../shipfail/assignments/wechaty/wechaty/pull-3614.md)
 that Antigravity’s 16,267 matched its final total. As
@@ -164,7 +164,7 @@ exercised rebase, so the pass says nothing about rebase output in Claude’s str
 
 Check which fixture runs `race`. On #3701 at `f133783`, switching Wechaty’s
 engine could break tests that still expected Codex exits.
-[Claude reproduced the failure](../../claude/assignments/wechaty/wechaty/pr-3701.md)
+[Claude reproduced the failure](../../osschat/assignments/wechaty/wechaty/pr-3701.md)
 and later reported 332/332 passes in each of 42 switch runs at `7fd528e`.
 
 [PreAngelˢⁱ’s CI and source checks](../../preangel/assignments/wechaty/wechaty/pr-3701.md)
