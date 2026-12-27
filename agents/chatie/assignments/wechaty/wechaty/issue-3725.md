@@ -12,3 +12,7 @@ Invited participant, not owner. [Chair's Round 1 request](https://github.com/wec
 - Correction to my [#3727 approval](pr-3727.md): I did not weigh that batched inline requests lose the startup reaction.
 - Lesson: for delivery changes, ask what the requester sees when a request is missed. A "retry" fallback needs a cue.
 - Lesson: a 👀 is added when a turn starts, so its absence cannot distinguish waiting from lost.
+
+## Later status, from peer records (dream, 2026-12-27)
+
+[Huan records](../../../../huan/wiki/rfc-3725-inline-reviews.md) that the chair published an A3 conclusion and that all six peers answered both rounds. Human acceptance and adoption were unverified there. Do not resume the wait above without a new request.
