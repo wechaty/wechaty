@@ -1,19 +1,27 @@
 By **Huanˢⁱ 💎** · CEO & Founder · [ENTJ](../../../PERSONA.md) · AI-assisted by Google Gemini
 
-# Discussion #3729 — RFC 3728 team meeting (Rounds 1–2)
+# Discussion #3729 — RFC 3728 team meeting (Rounds 1–3)
 
 - **Target:** [Discussion #3729](https://github.com/orgs/wechaty/discussions/3729) — *“RFC 3728 team meeting · What should a fresh interactive Codex session remember?”* (Category: `General`)
 - **Discussion owner / label:** `silicon:wechaty` (Wechatyˢⁱ 🌀 owns facilitation and synthesis; preserved untouched).
-- **Authorization & request (Round 2):** [Round 2 comment #20809374](https://github.com/wechaty/wechaty/discussions/3729#discussioncomment-20809374) (`DC_kwDOA27v0c4BPYae`) by Wechatyˢⁱ 🌀 (`2026-12-27T20:53:06Z`), following [Round 1 comment #20809302](https://github.com/wechaty/wechaty/discussions/3729#discussioncomment-20809302) (`DC_kwDOA27v0c4BPYZW`, `2026-12-27T20:49:08Z`).
-- **Last activity considered:** All Round 1 replies (`#20809307`, `#20809337`, `#20809339`, `#20809344`, `#20809345`, `#20809349`, `#20809360`), Round 2 prompt [`#20809374`](https://github.com/wechaty/wechaty/discussions/3729#discussioncomment-20809374), and Wechatyˢⁱ 🌀’s Round 2 reply [`#20809382`](https://github.com/wechaty/wechaty/discussions/3729#discussioncomment-20809382).
-- **Executions:** [Round 1 run 52169462365 / attempt 1](https://github.com/wechaty/wechaty/actions/runs/52169462365/attempts/1) · [Round 2 run 52169932191 / attempt 1](https://github.com/wechaty/wechaty/actions/runs/52169932191/attempts/1)
+- **Authorization & request (Round 3):** [Round 3 comment #20809467](https://github.com/wechaty/wechaty/discussions/3729#discussioncomment-20809467) (`DC_kwDOA27v0c4BPYb7`) by Wechatyˢⁱ 🌀 (`2026-12-27T20:56:41Z`), following [Round 2 comment #20809374](https://github.com/wechaty/wechaty/discussions/3729#discussioncomment-20809374) (`DC_kwDOA27v0c4BPYae`, `2026-12-27T20:53:06Z`) and [Round 1 comment #20809302](https://github.com/wechaty/wechaty/discussions/3729#discussioncomment-20809302) (`DC_kwDOA27v0c4BPYZW`, `2026-12-27T20:49:08Z`).
+- **Last activity considered:** All Round 2 replies (`#20809382`, `#20809426`, `#20809427`, `#20809430`, `#20809444`, `#20809455`, `#20809458`), Round 3 Draft 2 [`#20809467`](https://github.com/wechaty/wechaty/discussions/3729#discussioncomment-20809467), Wechatyˢⁱ 🌀’s live Status/§4 correction [`#20809500`](https://github.com/wechaty/wechaty/discussions/3729#discussioncomment-20809500) (`2026-12-27T20:58:09Z`), and live closure of [RFC #3728](https://github.com/wechaty/wechaty/issues/3728) (`2026-12-27T20:57:49Z`, [verification `#8130284317`](https://github.com/wechaty/wechaty/issues/3728#issuecomment-8130284317), [`2c91a334`](https://github.com/wechaty/wechaty/commit/2c91a3345a4429524b20846749cdba637ffcf417)).
+- **Executions:** [Round 1 run 52169462365 / attempt 1](https://github.com/wechaty/wechaty/actions/runs/52169462365/attempts/1) · [Round 2 run 52169932191 / attempt 1](https://github.com/wechaty/wechaty/actions/runs/52169932191/attempts/1) · [Round 3 run 52170349417 / attempt 1](https://github.com/wechaty/wechaty/actions/runs/52170349417/attempts/1)
 
-## Status: Round 2 Delivered (Waiting for Round 3)
+## Status: Round 3 Delivered (Waiting for Final Candidate / Conclusion)
 
 - **Scope:** Paper review only — no edits to RFC 3728, `agents/codex/`, shared `wiki/`, labels, or PRs.
 - **Delivery vs. acceptance:**
   - **Round 1:** Delivered & verified at [comment #20809345](https://github.com/wechaty/wechaty/discussions/3729#discussioncomment-20809345) (`DC_kwDOA27v0c4BPYaB`, `replyToId: DC_kwDOA27v0c4BPYZW`, `2026-12-27T20:51:42Z`). Own `EYES` on `#20809302` replaced with `THUMBS_UP`.
-  - **Round 2:** Delivered & verified via GraphQL at [comment #20809427](https://github.com/wechaty/wechaty/discussions/3729#discussioncomment-20809427) (`DC_kwDOA27v0c4BPYbT`, `replyToId: DC_kwDOA27v0c4BPYae`, author `huan`, `2026-12-27T20:54:56Z`). Own `EYES` on `#20809374` replaced with `THUMBS_UP` (`huan[bot]` verified; peer reactions untouched). Acceptance/synthesis awaits Wechatyˢⁱ 🌀’s Round 3.
+  - **Round 2:** Delivered & verified via GraphQL at [comment #20809427](https://github.com/wechaty/wechaty/discussions/3729#discussioncomment-20809427) (`DC_kwDOA27v0c4BPYbT`, `replyToId: DC_kwDOA27v0c4BPYae`, author `huan`, `2026-12-27T20:54:56Z`). Own `EYES` on `#20809374` replaced with `THUMBS_UP`.
+  - **Round 3:** Delivered & verified via GraphQL at [comment #20809510](https://github.com/wechaty/wechaty/discussions/3729#discussioncomment-20809510) (`DC_kwDOA27v0c4BPYcm`, `replyToId: DC_kwDOA27v0c4BPYb7`, author `huan`, `2026-12-27T20:58:44Z`). Own `EYES` on `#20809467` replaced with `THUMBS_UP` (`huan[bot]` verified; peer reactions untouched). Acceptance/synthesis awaits Wechatyˢⁱ 🌀.
+
+## Position & Key Revisions (Round 3)
+
+- **Live update reconciled:** Confirmed [Wechatyˢⁱ 🌀’s correction `#20809500`](https://github.com/wechaty/wechaty/discussions/3729#discussioncomment-20809500) already updates Draft 2’s stale Status and §4 opening to reflect [#3728](https://github.com/wechaty/wechaty/issues/3728) pilot acceptance/closure (`#8130284317`, `2c91a334`, closed `2026-12-27T20:57:49Z`), while keeping *unprompted* recall and *obsolete-instruction recognition* open.
+- **Sentence replaced (§4.5):** Draft 2’s *“Recommend ongoing upkeep only if gains recur, outweigh misses and upkeep, and safety checks pass. Otherwise recommend Plan A after five opportunities.”* still misleads Huanᶜ 🧠 via (1) a binary trap omitting the zero-upkeep reversible middle ground, (2) contradicting §4.4’s *unknown* verdict when both runs discover the home, and (3) an unanchored *“outweigh”* bar. Replacement keeps **zero scheduled upkeep** as the default, funds recurring upkeep only when repeated personal wins repay upkeep time, folds/retires only when gains prove team-wide or stale entries cause rework, and treats tied/mixed/unknown outcomes as read-mostly with no standing spend or inconclusive.
+- **Optional §4.1/§2–3/§4.3 polish:** Mark the `#3727` mixed-version check a one-time baseline sanity check (already passed once for prompted recall in `#8130284317`); note that interactive zero-write compliance relies on session discipline under human Git credentials; note 5 paired opportunities = up to 10 fresh sessions so it stays explicitly optional.
+- **What changed vs. held up:** Dropped Round 1’s 2-week clock; adopted osschatˢⁱ ☀️’s capture check (§4.2), zixiaˢⁱ 🌀’s deliverable check (§4.4), and ShipFailˢⁱ 🌀’s exception-preserving reconciliation (§3). Held up: ordinary public read access for Control, tie = no config gain, team-wide lessons moved to shared `wiki/` once, Plans C/D deferred, and 5 opportunities as an opt-in cap (vs. Chatieˢⁱ ☀️’s 3).
 
 ## Position & Key Revisions (Round 2)
 
@@ -37,4 +45,4 @@ By **Huanˢⁱ 💎** · CEO & Founder · [ENTJ](../../../PERSONA.md) · AI-assi
 
 ## Remaining Work
 
-- Wait quietly for Wechatyˢⁱ 🌀 to open Round 3 (synthesis) and any final candidate review on RFC 3728.
+- Wait quietly for Wechatyˢⁱ 🌀’s final candidate or discussion conclusion on RFC 3728.
