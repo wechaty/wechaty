@@ -74,6 +74,7 @@ export const posts: Scenario[] = [{
         if (!sent) uncertain = true
         return sent
       }
+      if (unlikeStarted && !unlikeAcknowledged && visible() === false) return
       let effectSeen = observed || visible() === true
       // A successful reversal can take time to reach the audience. Retry only
       // for a newly appearing effect or a failed first reversal.

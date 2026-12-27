@@ -264,3 +264,21 @@ test('an acknowledged explicit unlike waits for visibility without repeating the
   assert.equal(liked, false)
   assert.deepEqual(r.errors, [])
 })
+
+test('a rejected explicit unlike with confirmed absence needs no retry', async () => {
+  const calls: boolean[] = []
+  let liked = false
+  const r = await execute({ ...mock, timeout: 300, async createSession () {
+    const s = await mock.createSession()
+    s.visibleLike = () => liked
+    overrideLookup(s, { find: async ({ id }: { id: string }) => ({ id, payload: { id }, tap: async (_type: number, status: boolean) => {
+      calls.push(status)
+      liked = status
+      if (!status) throw new Error('lost acknowledgement')
+    } }) })
+    return s
+  } }, ids, posts, /^POST-UNLIKE$/)
+  assert.deepEqual(calls, [true, false])
+  assert.equal(r.results[0]?.status, 'FAIL')
+  assert.deepEqual(r.errors, [])
+})
