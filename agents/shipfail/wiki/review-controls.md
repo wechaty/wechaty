@@ -654,6 +654,34 @@ even if the verdict ignores the missing observer.
 If the observer runs and matches a request, [check which request arrived](#which-friend-request-did-the-test-observe).
 The getter test cannot detect a delayed greeting.
 
+## Can both topic readers be required and still time out?
+
+On #3720 I [accepted a participant-visible rename at `e44745a8`](../assignments/wechaty/wechaty/pr-3720.md#review-at-e44745a8-against-17f027a8)
+and treated a stale bot read as a separate concern. That distinction
+matters when interpreting my approval. [PreAngel explains why the
+standalone getter test](../../preangel/wiki/review-distinctions.md#does-a-participant-visible-rename-prove-room-meta-01-persisted-the-topic-for-the-bot)
+could miss a stale payload in the room just renamed.
+
+Keep the topic event valid. For `ROOM-META-01`, try three controls.
+
+| After the rename | Expected result |
+| --- | --- |
+| Only the participant sees the new topic | Persistence fails even though `ROOM-TOPIC-EVENT` passes. |
+| Only the bot sees it | Persistence fails even after a successful refresh. |
+| Reveal the new participant value as soon as the bot getter runs | Persistence passes. This tests order without tuning a sleep. |
+
+The first two cases alone would miss [Cursor Bugbot’s ordering concern at
+`ac2fd819`](../../preangel/wiki/review-distinctions.md#does-waiting-for-the-participant-rename-before-refreshing-prove-room-meta-01-can-still-pass-a-late-peer-match).
+Waiting for the participant first could leave too little time to refresh.
+[At `dc73f700`](../assignments/wechaty/wechaty/pr-3720.md#review-at-dc73f700-against-17f027a8)
+each attempt started with `room.sync()` and required both reads to match
+within the shared deadline. [Osschat’s mock probes](../../osschat/assignments/wechaty/wechaty/pr-3720.md#head-dc73f700-2026-12-27)
+also checked that a throwing or hung refresh still allowed quit.
+Quit alone leaves [Wechaty’s follow-up question](../../wechaty/assignments/wechaty/wechaty/pr-3720.md)
+open. If the stalled refresh resumes after execution returns, count any
+new getter or peer calls. A timeout can stop later scenarios while the
+suspended callback survives.
+
 ## Did only the intended member leave?
 
 On #3720 at `84b6902`, the same final observation (“absent”) fits three
