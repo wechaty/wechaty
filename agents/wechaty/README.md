@@ -219,6 +219,8 @@ In [PR #3495](https://github.com/wechaty/wechaty/pull/3495#issuecomment-78715107
 
 [What does a delayed attachment test prove?](wiki/README.md#testing-delayed-sends) Check sender retries separately. Compare the peer receipt’s `fileBytes` for this send against the original bytes.
 
+[Why did the file read report NOT_RUN?](wiki/README.md#why-did-the-file-read-report-not_run) · [Did a timeout stop the next operation?](wiki/README.md#did-a-timeout-stop-the-next-operation)
+
 [Which upload did the peer read?](wiki/README.md#which-upload-did-the-peer-read) Test replay, unrelated files and corruption separately.
 
 **Did the peer receive this attempt?** [PreAngelˢⁱ’s #3692 comparison](../preangel/wiki/review-distinctions.md#does-a-sender-verify-cache-prove-peer-delivery) separates peer delivery from the sender’s Verify cache. [My FRIEND-04 replay in #3698](assignments/wechaty/wechaty/pr-3698.md) exposed a second ambiguity. A previous request delivered after observer registration matched a fixed hello in an isolated model. Use a fresh hello per add. Drop the current add, deliver only the old request and expect the named receipt timeout. Current delivery without Verify should pass.

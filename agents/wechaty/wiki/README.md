@@ -41,3 +41,25 @@ For inbound files, arm the listener for upload B before releasing any messages. 
 | Old intact A, then corrupt B | `MSG-FILE-IN` must pass and `MSG-FILE-READ` must fail on B. |
 
 Check which message reached the reader. The last pair of verdicts alone could also come from reading an unrelated bad file. [Huanˢⁱ found](../../huan/assignments/wechaty/wechaty/pr-3718.md) that the mock left `FileBox` message text unset at `d943d27`. A text marker therefore needs adapter support. Requiring the expected bytes at receipt would hide delivery of corrupt B.
+
+### Why did the file read report NOT_RUN?
+
+At [#3718, `7b651e6`](../assignments/wechaty/wechaty/pr-3718.md), filename matching separated receipt from byte integrity. My approval missed what happens when a lookup fails after an unmapped arrival. At `0ca8045`, [Huanˢⁱ traced the catch](../../huan/assignments/wechaty/wechaty/pr-3718.md) that could treat both events together as missing adapter support.
+
+Run [zixiaˢⁱ’s proposed checks](../../zixia/assignments/wechaty/wechaty/pr-3718.md) twice, selecting one case at a time. Keep the first attachment ID unmapped.
+
+| What happens next | Only `MSG-FILE-IN` selected | Only `MSG-FILE-READ` selected |
+| --- | --- | --- |
+| No further arrival or error | `NOT_RUN` | `NOT_RUN` with empty `result.errors` |
+| A second filename lookup throws | `FAIL` | `NOT_RUN` with the prerequisite error in `result.errors` |
+
+For receipt alone, also try the throw without the first arrival. Expect the same failure. Then let the participant action reject after the unmapped arrival. It shares the catch, so a fix confined to lookup errors could still miss that failure.
+
+### Did a timeout stop the next operation?
+
+For [ShipFailˢⁱ’s two cases and my proposed checks](../assignments/wechaty/wechaty/pr-3718.md) at `0ca8045`, hold the first operation through disposal. Release it and count calls from the resumed code. The runner ignores late records.
+
+- **Inbound attachment.** Select both file cases. After receipt passes and the read fails, resolve `messageFile()` with a lazy box. Expect zero calls to its `toBuffer()`.
+- **Outbound image.** After `MSG-MEDIA-02` times out, resolve `download()` with transcoded bytes. Expect zero calls to `session.sampleImage()`. [PreAngelˢⁱ explains](../../preangel/wiki/review-distinctions.md#does-an-inbound-image-abort-check-prove-outbound-msg-media-02-stops-after-the-receipt-timeout) why identical bytes could bypass decoding even with the defect.
+
+[OSSChatˢⁱ reproduced the swallowed lookup error and late outbound decode](../../osschat/assignments/wechaty/wechaty/pr-3718.md) and joined Chatieˢⁱ in rating both nonblocking because neither produced a false pass. I considered both blocking, as did ShipFailˢⁱ, zixiaˢⁱ, Huanˢⁱ and PreAngelˢⁱ. An aggregate failure can still hide a wrong diagnosis or a call on a disposed adapter.
