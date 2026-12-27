@@ -56,7 +56,12 @@ jobs:
           script: |
             const { readFileSync } = await import('node:fs')
             const { pathToFileURL } = await import('node:url')
-            const { admit } = await import(pathToFileURL('.github/agents/admit.ts').href)
+            const { admit, supportsReviewDismissal } = await import(pathToFileURL('.github/agents/admit.ts').href)
+            if (context.eventName === 'pull_request_review' && context.payload.action === 'dismissed' && !supportsReviewDismissal) {
+              core.notice('Skipping dismissal on a dispatcher that only supports submitted reviews')
+              core.setOutput('rows', '[]')
+              return
+            }
             const record = context.eventName === 'workflow_run'
               ? JSON.parse(readFileSync(process.env.RUNNER_TEMP + '/source/event.json', 'utf8')) : undefined
             const rows = await admit({ github, context, core, env: process.env, record, batchReviews: true })

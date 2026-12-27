@@ -5,6 +5,9 @@ import { originalEvent } from './event.ts'
 import { liveReviewTarget, reviewBatch } from './review.ts'
 import { authorize, hasMention, ownerLabelId } from './authorize.ts'
 
+// A merge-ref workflow may load an older dispatcher from the default branch.
+export const supportsReviewDismissal = true
+
 /** Batch owner notifications only for workflows that support review continuations. */
 export async function admit({ github, context, core, env, record = undefined, batchReviews = false }) {
   const event = context.eventName === 'workflow_run' ? originalEvent(context, record) : context

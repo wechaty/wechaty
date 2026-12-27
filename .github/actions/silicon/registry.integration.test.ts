@@ -95,6 +95,25 @@ test('default-branch events have one recorder and direct reviews stay separate',
   }
 })
 
+test('merge-ref workflow keeps dismissals away from submission-only dispatchers', async () => {
+  const script = agent.jobs.admit.steps.find(step => step.id === 'select').with.script
+    .replace(/await import\(.*\)/g, 'dispatcher')
+  for (const action of ['submitted', 'dismissed']) {
+    for (const supported of [false, true]) {
+      let calls = 0
+      const dispatcher = {
+        ...(supported ? { supportsReviewDismissal: true } : {}),
+        admit() { calls++; return [] },
+      }
+      await runInNewContext('(async () => {' + script + '})()', {
+        dispatcher, context: { eventName: 'pull_request_review', payload: { action } },
+        core: { info() {}, notice() {}, setOutput() {} }, github: {}, process: { env: {} },
+      })
+      assert.equal(calls, action === 'submitted' || supported ? 1 : 0)
+    }
+  }
+})
+
 test('only implicit review continuations revalidate ownership before credentials', () => {
   const select = agent.jobs.admit.steps.find(step => step.id === 'select').with.script
   assert.match(select, /batchReviews: true/)
