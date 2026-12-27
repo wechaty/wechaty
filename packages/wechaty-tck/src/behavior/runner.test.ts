@@ -189,3 +189,17 @@ test('provider rejection keeps its code at the deadline after a negative poll', 
   } }])
   assert.equal(r.results[0]?.reason, 'action failed (code 14)')
 })
+
+test('late negative prerequisite leaves excluded delivery blocked without a provider error', async () => {
+  const cases = ['FRIEND-DELIVERY-04','FRIEND-04','FRIEND-STATE-04']
+  const r = await execute({ ...mock, timeout: 120, skip: ['FRIEND-DELIVERY-04'] }, cases, [{
+    ids: cases, async run (t) {
+      await observe(t, 'FRIEND-DELIVERY-04', async () => {
+        await new Promise(resolve => setTimeout(resolve, 150))
+        return false
+      })
+    },
+  }])
+  assert.deepEqual(r.errors, [])
+  assert.deepEqual(r.results.map(x => x.status), ['SKIPPED','NOT_RUN','NOT_RUN'])
+})
