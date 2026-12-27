@@ -5,7 +5,8 @@ import service from '../src/node/presets/service.ts'
 import { decline, invite, text } from '../src/behavior/pilot.ts'
 import { withWatchdog } from '../src/helpers.ts'
 
-for (const cfg of [mock, service, ...(process.env['NEO_DIR'] ? [(await import('./neo.ts')).default] : [])]) {
+const configs: import('../src/types.ts').WechatyTCKAdapter[] = [mock, service, ...(process.env['NEO_DIR'] ? [(await import('./neo.ts')).default] : [])]
+for (const cfg of configs) {
   try {
     for (const run of cfg === mock || cfg === service ? [text, invite, decline] : [text]) {
       await using session = await cfg.createSession()
