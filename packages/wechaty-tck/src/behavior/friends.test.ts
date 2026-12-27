@@ -376,3 +376,25 @@ test('filtered outbound confirmation retains lookup, refresh, submission and pro
   assert.equal(r.results[0]?.status, 'PASS')
   assert.deepEqual(r.errors, [])
 })
+
+test('filtered inbound acceptance has time for prompt, refresh, accept and readback', async () => {
+  const delay = () => new Promise(resolve => setTimeout(resolve, 250))
+  const r = await execute({ ...mock, timeout: 300, negativeObservationMs: 1, inboundFriendTarget: { id: 'sara' }, async createSession () {
+    const s = await mock.createSession()
+    s.act = async options => {
+      let accepted = false
+      const detail = {
+        type: () => types.Friendship.Receive,
+        hello: () => options.prompt.split(' ').at(-1),
+        contact: () => ({ id: 'sara', sync: delay, friend: () => accepted }),
+        accept: async () => { await delay(); accepted = true },
+      }
+      s.bot.dispatchEvent(new CustomEvent('friendship', { detail }) as never)
+      await delay()
+      return options.wait
+    }
+    return s
+  } }, ids, friends, /^FRIEND-ACCEPT$/)
+  assert.deepEqual(r.results.map(row => row.status), ['PASS'])
+  assert.deepEqual(r.errors, [])
+})
