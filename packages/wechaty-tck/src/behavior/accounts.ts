@@ -156,6 +156,7 @@ export const accounts: Scenario[] = [
       t.signal.throwIfAborted()
       let pending: Promise<unknown> | undefined
       const restore = async () => {
+        const deadline = Date.now() + t.timeout
         let uncertain = false
         if (pending) {
           try { await withWatchdog(pending.catch(() => undefined), Math.max(1, Math.floor(t.timeout / 2))) }
@@ -171,12 +172,17 @@ export const accounts: Scenario[] = [
           const independent = t.session.accountHasTag?.bind(t.session)
           let seen: boolean
           try {
-            await withWatchdog(t.session.bot.Contact.tags(), Math.max(1, Math.floor(t.timeout / 8)))
             seen = independent?.(tag.id) === true
           } finally {
-            await withWatchdog(t.session.bot.Tag.delete(tag), Math.max(1, Math.floor(t.timeout / 4)))
+            // Share the remaining cleanup time with verification. A late
+            // deletion must not start a fresh lookup on a disposed session.
+            const remaining = deadline - Date.now()
+            if (remaining <= 0) throw new GError('Tag cleanup expired', { code: Code.Internal })
+            await withWatchdog(t.session.bot.Tag.delete(tag), remaining)
           }
+          if (Date.now() >= deadline) throw new GError('Tag cleanup expired', { code: Code.Internal })
           const after = await t.session.bot.Contact.tags()
+          if (Date.now() >= deadline) throw new GError('Tag cleanup expired', { code: Code.Internal })
           if (!seen || after.some(item => item.id === tag.id) || independent?.(tag.id) !== false) {
             throw new GError('Temporary tag deletion unverified', { code: Code.Internal })
           }
