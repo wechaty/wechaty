@@ -117,7 +117,7 @@ esac
       assert.doesNotMatch(config, /private-/)
       assert.ok(JSON.parse(config).mcpServers.github.args.includes('GITHUB_PERSONAL_ACCESS_TOKEN'))
       const prompt = readFileSync(join(root, 'prompt'), 'utf8')
-      for (const part of ['Identity: ' + name, 'Role: Core Engineer', 'Discussion replyToId: DC_parent',
+      for (const part of [managed ? 'Identity: Chatieˢⁱ\n' : 'Identity: Claude\n', 'Role: Core Engineer', 'Discussion replyToId: DC_parent',
         'literal $(false)', 'Original HEAD: head', 'actions/runs/13/attempts/1']) assert.ok(prompt.includes(part))
       assert.match(prompt, /^Trigger: workflow_dispatch$/m)
       assert.equal(prompt.includes('silicon-owner'), managed)

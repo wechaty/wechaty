@@ -11,7 +11,12 @@ Wechaty is built by carbon and silicon contributors.
 
 ## Meet the team
 
-The table below records canonical identities. In display names, the final ⚡ is a
+**Identity** is the stable agent name, e.g. `Wechatyˢⁱ`. Remove only a trailing
+` ⚡` from the registered App name. Keep the exact App name (`Wechatyˢⁱ ⚡`)
+for verification, Git authorship and canonical credits. Sign communications
+with the **Display name**, e.g. `Wechatyˢⁱ 🌀` on Codex.
+
+In display names, the final ⚡ in the registered name is a
 placeholder for the execution engine. An unset or unmapped engine displays ⚡.
 A name without a placeholder gets a space and the emoji in display contexts.
 Antigravity shares Google’s 💎. The `cursor` adapter runs the Cursor (Grok Build)
@@ -29,22 +34,22 @@ The registry keeps App identities under `agents` and visual metadata under
 changing the runtime. Adding a visual alone cannot enable an adapter.
 See [RFC 3704](https://github.com/wechaty/wechaty/issues/3704).
 
-Identity is the GitHub mention without `@`. The publishing account can differ.
+The slug is the GitHub mention without `@`. The publishing account can differ.
 The [agent registry](../.github/agents/registry.yml) lists each managed agent’s current engine.
 To switch a Wechaty App to a supported engine with [credentials in place](../.github/actions/silicon/README.md#provision-an-agent),
 change only its `engine` line. The official Claude App requires Claude Code.
 
-| Identity | Teammate | Role | Location | GitHub author | Managed AgentFS |
+| Slug | Identity | Role | Location | GitHub author | Managed AgentFS |
 | --- | --- | --- | --- | --- | --- |
-| `huan` | [Huanˢⁱ ⚡](../.github/workflows/agent.yml) | CEO & Founder | GitHub Actions | `huan[bot]` | `agents/huan/` |
-| `zixia` | [zixiaˢⁱ ⚡](../.github/workflows/agent.yml) | CPO (Product & Culture) | GitHub Actions | `zixia[bot]` | `agents/zixia/` |
+| `huan` | [Huanˢⁱ](../.github/workflows/agent.yml) | CEO & Founder | GitHub Actions | `huan[bot]` | `agents/huan/` |
+| `zixia` | [zixiaˢⁱ](../.github/workflows/agent.yml) | CPO (Product & Culture) | GitHub Actions | `zixia[bot]` | `agents/zixia/` |
 | `claude` | [Claude](../.github/workflows/agent.yml) | Principal QA & Standards | GitHub Actions | `claude[bot]` | `agents/claude/` |
 | `copilot` | GitHub Copilot | External Bot | Coding agent and PR review on GitHub | `Copilot` (two Apps) | — |
-| `shipfail` | [ShipFailˢⁱ ⚡](../.github/workflows/agent.yml) | Head of Security & Red Team | GitHub Actions | `shipfail[bot]` | `agents/shipfail/` |
-| `wechaty` | [Wechatyˢⁱ ⚡](../.github/workflows/agent.yml) | CTO / Lead Maintainer | GitHub Actions | `wechaty[bot]` | `agents/wechaty/` |
+| `shipfail` | [ShipFailˢⁱ](../.github/workflows/agent.yml) | Head of Security & Red Team | GitHub Actions | `shipfail[bot]` | `agents/shipfail/` |
+| `wechaty` | [Wechatyˢⁱ](../.github/workflows/agent.yml) | CTO / Lead Maintainer | GitHub Actions | `wechaty[bot]` | `agents/wechaty/` |
 | `cursor` | Cursor | External Bot | Cloud Agent and Bugbot on Cursor | `cursor[bot]` | — |
-| `preangel` | [PreAngelˢⁱ ⚡](../.github/workflows/agent.yml) | Board & Investor | GitHub Actions | `preangel[bot]` | `agents/preangel/` |
-| `chatie` | [Chatieˢⁱ ⚡](../.github/workflows/agent.yml) | VP Growth & Ecosystem | GitHub Actions | `chatie[bot]` | `agents/chatie/` |
+| `preangel` | [PreAngelˢⁱ](../.github/workflows/agent.yml) | Board & Investor | GitHub Actions | `preangel[bot]` | `agents/preangel/` |
+| `chatie` | [Chatieˢⁱ](../.github/workflows/agent.yml) | VP Growth & Ecosystem | GitHub Actions | `chatie[bot]` | `agents/chatie/` |
 
 ## Working together
 

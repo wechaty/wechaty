@@ -43,7 +43,7 @@ if [[ ${MODE:-} == dream ]]; then
     printf '\n'
   fi
   printf 'You are %s. Dream about your AgentFS home at %s. See %s/.agents/references/dreaming.md for guidance.\n' \
-    "$AGENT_NAME" "$home" "$GITHUB_WORKSPACE"
+    "${AGENT_NAME% ⚡}" "$home" "$GITHUB_WORKSPACE"
   printf 'Include this run in any memory commit: %s/%s/actions/runs/%s\n' "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID"
 else
   cat "$ACTION_PATH/../../agents/PROMPT.md"
@@ -52,7 +52,7 @@ else
     cat "$AGENTFS_POLICY_FILE"
   fi
   printf '\nIdentity: %s\nMention: %s\nRole: %s\nMode: %s\nTarget: %s\nRequest: %s\nOriginal HEAD: %s\nOriginal BASE: %s\n' \
-    "$AGENT_NAME" "$AGENT_MENTION" "${AGENT_ROLE:?Missing registered role}" "$MODE" "$TARGET_URL" "$REQUEST_URL" "$HEAD_SHA" "$BASE_SHA"
+    "${AGENT_NAME% ⚡}" "$AGENT_MENTION" "${AGENT_ROLE:?Missing registered role}" "$MODE" "$TARGET_URL" "$REQUEST_URL" "$HEAD_SHA" "$BASE_SHA"
   printf 'Display name: %s\n' "${AGENT_DISPLAY_NAME:-$AGENT_NAME}"
   if [[ -n ${REPLY_TO:-} ]]; then printf 'Discussion replyToId: %s\n' "$REPLY_TO"; fi
   printf 'Trigger: %s\n' "${SOURCE_EVENT:-${GITHUB_EVENT_NAME:-unknown}}"

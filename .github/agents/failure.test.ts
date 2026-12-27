@@ -2,6 +2,7 @@
  * Covers formatting, safe links and native publication routes. */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { team } from './registry.ts'
 import { failureNotice, failureTarget, publishFailure } from './failure.ts'
 
 const execution = 'https://github.com/wechaty/wechaty/actions/runs/123/attempts/1'
@@ -24,12 +25,29 @@ test('failure notice rejects noncanonical or sensitive links', () => {
     assert.throws(() => failureNotice('Claude', 'execution', url), { name: 'Error', message: 'Invalid execution link' })
   }
 })
+test('both publishers accept every registered engine display name', () => {
+  for (const { displayName } of team) {
+    assert.ok(failureNotice(displayName, 'setup', execution, 'workflow').endsWith('notification for ' + displayName + ')'))
+    for (const stage of ['setup', 'execution', 'persistence'] as const) {
+      const body = failureNotice(displayName, stage, execution)
+      assert.ok(body.endsWith('— ' + displayName))
+      assert.ok(body.includes('Failure stage: ' + stage))
+      assert.ok(body.includes(execution))
+    }
+  }
+  assert.ok(failureNotice('Agent ☀️', 'execution', execution).includes('Agent ☀️'))
+})
+
 test('failure notice rejects unsafe identity text', () => {
+  for (const name of ['@team 🌀', 'Bad\nName 💎', 'Bad 🌀 extra', 'Bad [link] 🪐', 'a'.repeat(80) + ' 🐙']) {
+    assert.throws(() => failureNotice(name, 'setup', execution), /Invalid agent identity/)
+  }
   assert.throws(() => failureNotice('@claude', 'execution', execution), /Invalid agent identity/)
 })
 
 test('workflow publisher is explicitly attributed', () => {
   assert.ok(failureNotice('Claude', 'execution', execution, 'workflow').endsWith('GitHub Actions (infrastructure notification for Claude)'))
+  assert.ok(failureNotice('Agent 🌊', 'execution', execution).endsWith('— Agent 🌊'))
   assert.ok(failureNotice('Claude', 'execution', execution).endsWith('— Claude'))
 })
 

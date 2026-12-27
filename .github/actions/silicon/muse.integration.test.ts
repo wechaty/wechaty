@@ -101,7 +101,7 @@ for (const scenario of ['success', 'invalid', 'wrong-host', 'mcp-error', ...Obje
         assert.match(read('prompt'), /Discussion replyToId: DC_parent\n/)
         assert.doesNotMatch(read('prompt'), /AI Co-Founder|COMMENT only/)
         assert.match(read('prompt'), /Keep fixture evidence\.[\s\S]*Identity:/)
-        assert.match(read('prompt'), /Identity: ShipFailˢⁱ ⚡\nMention: @shipfail\nRole: Specialist[\s\S]*inspect \$\(false\)/)
+        assert.match(read('prompt'), /Identity: ShipFailˢⁱ\nMention: @shipfail\nRole: Specialist[\s\S]*inspect \$\(false\)/)
       }
     } finally { rmSync(root, { recursive: true, force: true }) }
   })

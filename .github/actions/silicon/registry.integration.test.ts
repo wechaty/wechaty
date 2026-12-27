@@ -184,7 +184,7 @@ test('each published team row matches the registered identity', () => {
   for (const entry of team) {
     const app = identity(entry)
     const row = lines.find(line => line.startsWith('| `' + app.slug + '` |'))
-    for (const value of [app.bot, app.name, app.role, app.memory]) assert.ok(row?.includes(value), value)
+    for (const value of [app.bot, '[' + app.name.replace(/ ⚡$/u, '') + ']', app.role, app.memory]) assert.ok(row?.includes(value), value)
   }
 })
 
