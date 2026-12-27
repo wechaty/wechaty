@@ -67,13 +67,14 @@ test('one batch preserves every addressed source across pages and does not dupli
   assert.equal(f.reads(), 2)
   assert.deepEqual(rows.map(r => r.slug).sort(), ['wechaty', 'zixia'])
   assert.ok(rows.every(r => r.queue === 'interaction'))
-  assert.doesNotMatch(JSON.stringify(rows), /original|first|second/)
+  assert.ok(!/original|first|second/.test(JSON.stringify(rows)))
   const owner = rows.find(r => r.slug === 'wechaty')
   assert.equal(restore(f.context, owner, undefined).task, '')
   f.payload.review.body = 'replacement'
   assert.match(await f.task(owner), /existing owner assignment/)
   assert.match(await f.task(owner), /original.*discussion_r101.*first.*second/s)
-  assert.doesNotMatch(await f.task(rows.find(r => r.slug === 'zixia')), /original|second|edited|foreign/)
+  const peerTask = await f.task(rows.find(r => r.slug === 'zixia'))
+  assert.ok(!/original|second|edited|foreign/.test(peerTask))
   await assert.rejects(f.task({ ...owner, review_id: 100 }), /Wrong review/)
 })
 
@@ -94,7 +95,7 @@ test('a missing collaborator cannot give orders or suppress the owner wake', asy
   const rows = await f.run()
   assert.deepEqual(rows.map(r => [r.slug, r.queue]), [['wechaty', 'continuation']])
   assert.deepEqual(f.requests, {})
-  assert.doesNotMatch(await f.task(rows[0]), /change the target/)
+  assert.ok(!(await f.task(rows[0])).includes('change the target'))
 })
 
 test('dismissal uses the dismissing actor without replaying mentions', async () => {

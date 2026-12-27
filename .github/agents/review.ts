@@ -1,7 +1,6 @@
 /** RFC 3725. Collect one published review before fan-out. Keep request text in
  * the run's snapshot and reuse the normal explicit and ownership checks. */
 import assert from 'node:assert/strict'
-import { setTimeout as delay } from 'node:timers/promises'
 import { hasMention, ownerLabelId, wakesOwner } from './authorize.ts'
 
 // lastEditedAt distinguishes actual text edits from unrelated updated_at changes.
@@ -45,6 +44,8 @@ async function readComments(github, payload) {
     after = pageInfo.endCursor
   } while (after)
 }
+
+const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms))
 
 /** Bind explicit requests to the submitter. Dismissals have a different actor
  * and can only resume ownership, never replay the dismissed review. */
