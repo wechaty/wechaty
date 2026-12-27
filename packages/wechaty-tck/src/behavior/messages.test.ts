@@ -28,9 +28,9 @@ test('all messaging observations run on the mock and decoded quadrants allow col
   await using session = await mock.createSession()
   const t = { session, cfg: mock, timeout: 200, signal: new AbortController().signal, selected: () => true, record: () => {} }
   session.sampleImage = async () => Uint8Array.of(215,10,5, 0,240,0, 5,10,240, 240,210,15)
-  assert.equal(await recognizable(t, Uint8Array.of(1)), true)
+  assert.equal(await recognizable(t, Uint8Array.of(1), [240,20,20, 20,240,20, 20,20,240, 240,240,20], ''), true)
   session.sampleImage = async () => new Uint8Array(12)
-  assert.equal(await recognizable(t, Uint8Array.of(1)), false)
+  assert.equal(await recognizable(t, Uint8Array.of(1), [240,20,20, 20,240,20, 20,20,240, 240,240,20], ''), false)
 })
 
 test('a stalled preview cannot hide a working original', async () => {
@@ -69,4 +69,36 @@ test('a recall must identify the copy seen by the recipient', async () => {
     return s
   } }, messages.flatMap(s => s.ids), messages, /^MSG-ACT-02$/)
   assert.equal(r.results[0]?.status, 'FAIL')
+})
+
+test('lost sends cannot reuse a previous attachment, image or card', async () => {
+  const saved = new Map<number, import('../types.ts').DirectMessageReceipt>()
+  const cfg = { ...mock, timeout: 200, async createSession () {
+    const s = await mock.createSession()
+    const source = s.responderMessages!
+    s.responderMessages = signal => {
+      const stream = source(signal)
+      return (async function * () {
+        for await (const m of stream) {
+          const prior = saved.get(m.type())
+          saved.set(m.type(), { ...m, fileBytes: await m.download?.() })
+          yield prior ?? m
+        }
+      })()
+    }
+    return s
+  } }
+  for (const expected of ['PASS','FAIL']) {
+    const r = await execute(cfg, messages.flatMap(s => s.ids), messages, /^MSG-(MEDIA|CARD)/)
+    assert.deepEqual(r.results.map(x => x.status), Array(4).fill(expected))
+  }
+})
+
+test('a stale participant filename cannot establish receipt', async () => {
+  const r = await execute({ ...mock, timeout: 120, async createSession () {
+    const s = await mock.createSession()
+    s.inboundMediaName = () => 'previous.txt'
+    return s
+  } }, messages.flatMap(s => s.ids), messages, /^MSG-(IMAGE|FILE)-IN$/)
+  assert.deepEqual(r.results.map(x => x.status), ['FAIL','FAIL'])
 })

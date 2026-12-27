@@ -128,6 +128,7 @@ export function createSimulatedTCKAdapter (options: SimulatedTCKAdapterOptions):
           return () => received
         },
         accepterMessages: signal => runtime.world.accepter.events('message', { signal }),
+        inboundMediaName: id => runtime.world.mocker.cacheFileBoxPayload.get(id)?.name,
         responderMessages: signal => {
           const { responder, mocker } = runtime.world
           // Subscribe eagerly. Decode the world's delivered record independently
