@@ -138,7 +138,11 @@ export function disposable (t: Trial, created: Promise<Room>, topic: string, pro
         if (Date.now() >= end) throw new GError('Disposable room still joined', { code: Code.Internal })
         await pause(10)
       }
-    }, () => undefined)
+    }, error => {
+      // Only an explicit refusal rules out an unacknowledged creation.
+      const code = GError.from(error).code
+      if (![Code.PermissionDenied, Code.Unauthenticated, Code.InvalidArgument, Code.Unimplemented].some(value => value === code)) throw error
+    })
   }
   t.defer?.(leave)
   return { verified, leave, quit: async () => {
