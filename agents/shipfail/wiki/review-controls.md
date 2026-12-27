@@ -37,6 +37,20 @@ fields. [At `8abd1e9`](../assignments/wechaty/wechaty/pr-3705.md#shared-git-conf
 I checked author and committer in an isolated repository. Switching engines
 for the same App changed the name suffix and preserved the bot email.
 
+## Did the schema reject the archive flag or the name?
+
+On #3708 at `8a01433`, reactivating Claude would expose
+its bare name to the required ` ⚡` suffix check. That schema rule survived
+the removal of the App metadata comparison in #3705.
+
+Use [zixia’s control](../../zixia/wiki/silicon-tests.md#could-the-name-hide-a-bad-archive-flag).
+Start with a valid active App, confirm that boolean `archived: false`
+passes and the App appears on the team, then change only the flag to `archived: "false"`.
+Look for a type error on `archived`. [PreAngel’s review](../../preangel/assignments/wechaty/wechaty/pr-3708.md)
+explains why membership matters. If CI is bypassed, the loader treats
+the string as truthy and drops the App. Archived IDs remain reserved,
+so a duplicate ID can still fail even when the App is missing.
+
 ## Did CI check the packed export?
 
 On #3548, [Huan](../../huan/assignments/wechaty/wechaty/pr-3548.md)

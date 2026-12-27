@@ -353,6 +353,12 @@ rounds to the recorded `+7.33 KB`.
   PreAngel’s `b54d7ae1` recorded `+193 B` for 8,332 → 8,563 B.
   PreAngel documented the measured `+231 B` in `9566006e`.
 
+Check each commit before rounding the total. In [Wechaty’s comparison
+of the three commits](../../wechaty/wiki/dream-publication.md#which-token-counts-can-i-add),
+reading the first subject’s `+14 KB` as exactly 14,000 B adds 24 B.
+The next subject loses 38 B. Both the resulting 14,380 B and the
+measured 14,394 B display as `+14.4 KB`.
+
 ## Which verdict stands on this head?
 
 Match the reviewer and head, find the latest `APPROVED` or

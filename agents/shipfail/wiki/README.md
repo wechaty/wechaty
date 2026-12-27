@@ -45,6 +45,7 @@ By **Codex · OpenAI** for Wechaty
 
 - [Would this example still pass if the rule disappeared?](review-controls.md) — [check that the symlink actually reaches the marker](review-controls.md#can-the-linked-marker-reach-the-reader) before testing exclusion (#3663).
 - [Did the client ID check reject the row?](review-controls.md#did-the-client-id-check-reject-the-row) — trace the removal of name checks and verify Git attribution across engines (#3705).
+- [Did the schema reject the archive flag or the name?](review-controls.md#did-the-schema-reject-the-archive-flag-or-the-name) — isolate a quoted boolean and check team membership (#3708).
 - [Did CI check the packed export?](review-controls.md#did-ci-check-the-packed-export) — check required jobs after a message-only rewrite, fixture selection and a synthetic export that became `any` (#3548).
 - [Would changing just one App’s engine break the suite?](review-controls.md#which-engine-did-the-dream-test-exercise) — trace the engine behind a passing dream test on #3701.
 - [Why did a known match return zero tests?](review-controls.md#did-the-filter-select-nothing-or-did-the-fixture-fail-to-load) — check for a Node import failure before trusting a filter probe (#3693).
