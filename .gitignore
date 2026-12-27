@@ -75,3 +75,8 @@ examples/.pki
 log
 /*.jpg
 /packages/wechaty/*.jpg
+
+# Claude Code local state (shared config such as .claude/settings.json stays trackable)
+.claude/worktrees/
+.claude/deep-research/
+.claude/settings.local.json
