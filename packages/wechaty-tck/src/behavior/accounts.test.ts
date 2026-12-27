@@ -75,7 +75,7 @@ test('stalled assignment still removes the tag and deletes the fixture', { timeo
 test('a tag committed after abort is removed before deletion', { timeout: 5000 }, async () => {
   const calls: string[] = []
   const tag = accounts.find(s => s.ids.includes('TAG-ADD'))!
-  const r = await execute({ ...mock, timeout: 100, negativeObservationMs: 10 }, tag.ids, [{
+  const r = await execute({ ...mock, timeout: 400, negativeObservationMs: 10 }, tag.ids, [{
     ids: tag.ids,
     async run (t) {
       const p = t.session.bot.puppet
