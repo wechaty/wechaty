@@ -21,6 +21,8 @@ import type { TCKMockWorld } from './mock-world.ts'
 export interface WechatyTCKSession extends AsyncDisposable {
   /** Bot instance under test. */
   bot: Wechaty
+  /** Independent account observer. Only explicit false confirms absence of the temporary tag. */
+  accountHasTag?: (id: string) => boolean | undefined
   /** Peer inbox since session start. Match bot sender, exact direct text and recipient contact ID. */
   textReceived?: (peer: string, text: string) => boolean
   /** Match fresh invitation topic, bot inviter and recipient contact ID at the invitee. */

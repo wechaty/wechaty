@@ -166,9 +166,16 @@ export const accounts: Scenario[] = [
           if (await check().catch(() => true)) await withWatchdog(tag.remove(c), Math.max(1, Math.floor(t.timeout / 8)))
           if (await check()) throw new GError("Tag restoration failed", { code: Code.Internal })
         } finally {
-          await t.session.bot.Tag.delete(tag)
-          if ((await t.session.bot.Contact.tags()).some(item => item.id === tag.id)) {
-            throw new GError('Temporary tag remains after deletion', { code: Code.Internal })
+          // Reserve time for deletion even if the pre-delete account view stalls.
+          const list = () => t.session.bot.Contact.tags().then(tags => tags.map(item => item.id))
+          const before: string[] = await withWatchdog(list(), Math.max(1, Math.floor(t.timeout / 8))).catch(() => [])
+          await withWatchdog(t.session.bot.Tag.delete(tag), Math.max(1, Math.floor(t.timeout / 4)))
+          const after = await list()
+          const independent = t.session.accountHasTag
+          const verified = independent ? independent(tag.id) === false
+            : before.some(id => id !== tag.id && after.includes(id))
+          if (!before.includes(tag.id) || after.includes(tag.id) || !verified) {
+            throw new GError('Temporary tag deletion unverified', { code: Code.Internal })
           }
         }
         if (uncertain) throw new GError('Tag assignment still pending', { code: Code.Internal })
