@@ -20,6 +20,7 @@ async function change<T> (t: Trial, read: () => Promise<T>, write: (v: T) => Pro
   const target = next(original)
   t.signal.throwIfAborted()
   let pending: Promise<void> | undefined
+  let rejected = false
   const restore = async () => {
     // Allow a delayed commit to settle before rolling it back. A provider
     // without cancellation cannot guarantee recovery beyond this budget.
@@ -28,8 +29,8 @@ async function change<T> (t: Trial, read: () => Promise<T>, write: (v: T) => Pro
       try { await withWatchdog(pending.catch(() => undefined), Math.max(1, Math.floor(t.timeout / 2))) }
       catch { uncertain = true }
     }
-    if (!uncertain) {
-      try { if (JSON.stringify(await read()) === JSON.stringify(original)) return }
+    if (rejected && !uncertain) {
+      try { if (JSON.stringify(await withWatchdog(read(), Math.max(1, Math.floor(t.timeout / 4)))) === JSON.stringify(original)) return }
       catch { /* Restore when the current state cannot be established. */ }
     }
     await write(original)
@@ -40,7 +41,7 @@ async function change<T> (t: Trial, read: () => Promise<T>, write: (v: T) => Pro
   // Register before mutation. A write may take effect and then never resolve.
   t.defer?.(restore)
   try {
-    pending = write(target)
+    pending = write(target).catch(error => { rejected = true; throw error })
     await pending
     t.signal.throwIfAborted()
     return JSON.stringify(await read()) === JSON.stringify(target)
