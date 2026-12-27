@@ -129,3 +129,13 @@ test('a rejected acceptance without membership does not block later checks', asy
   assert.deepEqual(r.results.map(x => x.status), ['FAIL','PASS'])
   assert.deepEqual(r.errors, [])
 })
+
+test('rejected announcement write fails publication alone', async () => {
+  const r = await execute({ ...mock, async createSession () {
+    const s = await mock.createSession()
+    s.bot.puppet.roomAnnounce = async () => { throw new Error('refused') }
+    return s
+  } }, rooms.flatMap(s => s.ids), rooms, /^ROOM-ANNOUNCE$/)
+  assert.equal(r.results[0]?.status, 'FAIL')
+  assert.deepEqual(r.errors, [])
+})

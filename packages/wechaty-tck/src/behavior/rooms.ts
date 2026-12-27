@@ -196,7 +196,7 @@ export const rooms: Scenario[] = [
     if (!t.session.peerAnnouncement) return
     const value = crypto.randomUUID()
     t.signal.throwIfAborted()
-    t.attempting?.('ROOM-NOTICE')
+    t.attempting?.('ROOM-ANNOUNCE')
     await room.announce(value)
     await observe(t, 'ROOM-ANNOUNCE', () => t.session.peerAnnouncement!(room.id) === value)
   }),
