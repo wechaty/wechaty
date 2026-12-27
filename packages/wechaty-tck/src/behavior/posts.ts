@@ -75,7 +75,20 @@ export const posts: Scenario[] = [{
         if (!sent) uncertain = true
         return sent
       }
-      if (unlikeStarted && !unlikeAcknowledged && visible() === false) return
+      if (unlikeStarted && !unlikeAcknowledged) {
+        // A lost acknowledgement and a refused removal look identical.
+        // Only a successful audience read may authorize another write.
+        while (true) {
+          const remaining = writeDeadline - Date.now()
+          if (remaining <= 0) throw new GError('Unlike outcome unknown', { code: Code.Internal })
+          try {
+            const present = s.visibleLike!(key)
+            if (present === false) return
+            if (present === true) break
+          } catch { /* Retry the read within the cleanup budget. */ }
+          await pause(Math.min(10, remaining))
+        }
+      }
       let effectSeen = observed || visible() === true
       // A successful reversal can take time to reach the audience. Retry only
       // for a newly appearing effect or a failed first reversal.

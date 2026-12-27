@@ -81,12 +81,13 @@ mutations. Use a dedicated initially unliked post for reactions when publication
 is skipped. The offline Neo comparison in the source checkout uses scripted I/O
 and a separate built checkout, with no live account or credentials.
 
-For the accepting invitee, provide `initialRoomMembers` from a trusted fixture
+For room invitations, provide `initialRoomMembers` from a trusted fixture
 that knows the initial membership independently of delayed bot and peer reads.
-If the roster is unavailable or unexpected, the invitation is blocked.
-For temporary tags, ensure the account lists the detached tag before deletion.
-Provide `accountHasTag` from an independent observer or retain a known reference
-tag across deletion. Unverified cleanup stops subsequent sessions.
+An unknown or unexpected roster blocks invitation writes. A received invitation
+can still be observed without accepting it.
+For temporary tags, provide `accountHasTag` from an independent observer
+that sees detached tags. It must confirm presence immediately before deletion
+and absence afterwards. Unverified cleanup stops subsequent sessions.
 
 When migrating an adapter without post support, configure
 `skip: ['POST-01', 'POST-READ', 'POST-LIKE', 'POST-UNLIKE']`. Missing

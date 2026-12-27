@@ -266,7 +266,7 @@ test('an acknowledged explicit unlike waits for visibility without repeating the
 })
 
 test('a rejected unlike requires a matching audience read before retry or exit', async () => {
-  for (const applied of [true, false]) {
+  for (const applied of [true, false]) for (const outage of ['none', 'once', 'permanent']) {
     const calls: boolean[] = []
     const trace: string[] = []
     let liked = false
@@ -274,7 +274,13 @@ test('a rejected unlike requires a matching audience read before retry or exit',
       const s = await mock.createSession()
       overrideLookup(s, { find: async ({ id }: { id: string }) => {
         s.visibleLike = key => {
-          if (key === id && calls.length >= 2) trace.push(liked ? 'present' : 'absent')
+          if (key === id && calls.length >= 2) {
+            if (outage === 'permanent' || (outage === 'once' && trace.at(-1) === 'rejected')) {
+              if (trace.at(-1) !== 'unavailable') trace.push('unavailable')
+              throw new Error('missed audience read')
+            }
+            trace.push(liked ? 'present' : 'absent')
+          }
           return liked
         }
         return { id, payload: { id }, tap: async (_type: number, status: boolean) => {
@@ -290,10 +296,17 @@ test('a rejected unlike requires a matching audience read before retry or exit',
       } })
       return s
     } }, ids, posts, /^POST-UNLIKE$/)
-    assert.deepEqual(calls, applied ? [true, false] : [true, false, false])
-    assert.deepEqual(trace, applied ? ['rejected', 'absent'] : ['rejected', 'present', 'retry', 'absent'])
-    assert.equal(liked, false)
     assert.equal(r.results[0]?.status, 'FAIL')
+    const prefix = outage === 'none' ? ['rejected'] : ['rejected', 'unavailable']
+    if (outage === 'permanent') {
+      assert.deepEqual(calls, [true, false])
+      assert.deepEqual(trace, prefix)
+      assert.equal(r.errors.length, 1)
+      continue
+    }
+    assert.deepEqual(calls, applied ? [true, false] : [true, false, false])
+    assert.deepEqual(trace, applied ? [...prefix, 'absent'] : [...prefix, 'present', 'retry', 'absent'])
+    assert.equal(liked, false)
     assert.deepEqual(r.errors, [])
   }
 })
