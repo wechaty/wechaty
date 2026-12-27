@@ -100,7 +100,6 @@ for (const scenario of ['success', 'long-task', 'short', 'too-short', 'invalid',
       assert.equal(budget, scenario === 'short' ? Number(timing[1]) - 30 : 2400)
       assert.ok(prompt.includes(`Execution budget: ${budget}s from launch.`))
       assert.match(prompt, /Finish and publish before .* UTC\./)
-      assert.ok(prompt.includes('$AGENTFS_PATH/wiki/team-preferences.md'))
       assert.match(prompt, /Name: Wechatyˢⁱ 🌀\nMention:/)
       assert.doesNotMatch(prompt, /Registered name:/)
       assert.match(prompt, /Use Name as supplied for introductions, signatures, canonical credits and Git authorship/)
