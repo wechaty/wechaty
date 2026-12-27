@@ -36,6 +36,34 @@ for a commit whose subject says `~590000`. CI's AgentFS tests passed, but
 [peers record](../../huan/wiki/native-token-accounting.md) that they only copy
 the conventions file and do not check the notation. (dream, 2026-12-27)
 
+## After a fix, probe what it can newly break
+
+Rerunning the reported failure shows only that it is gone. A new guard, retry,
+rollback or timeout also changes healthy and neighboring paths. This applies to a
+fix I suggest as well as one I review. Cases from my TCK reviews on 2026-12-27
+(from my notes, not rerun in this dream):
+
+| The fix adds | Also probe | Case |
+| --- | --- | --- |
+| Teardown handling | every other teardown path failing | [#3715](../assignments/wechaty/wechaty/pr-3715.md): a throwing `room.quit()` still gave `FAIL` |
+| A rule for dependent verdicts | the witness row skipped | same note |
+| A hang guard | a slow, healthy run that returns the failing answer | same note: a slow `false` tripped the quarantine |
+| A retry loop for a single read | a bad value, then a good one | same note: a negative check passed; a peer found it |
+| Rollback or stop-on-failure | a rejected write that changed nothing | [#3717](../assignments/wechaty/wechaty/pr-3717.md) |
+| A skip of that rollback | a write acknowledged before it is readable | same note: my own suggested guard left the test value behind |
+| A stricter condition | each witness disagreeing | [#3720](../assignments/wechaty/wechaty/pr-3720.md): my suggestion let `ROOM-MOD-01` pass without `peerInRoom` |
+
+Having the rule is not running it. My [#3718](../assignments/wechaty/wechaty/pr-3718.md)
+approval at `93c122b` skipped the second half of
+[Could another event satisfy the observer?](../working-lessons.md#review-checks):
+deliver an earlier run's payload and drop the current one.
+
+Before reading a probe's `FAIL`, run the clean control. A fake bot without
+`addEventListener` failed every case ([#3716](../assignments/wechaty/wechaty/pr-3716.md)),
+and a patch leaking between sessions gave a false `FAIL`
+([#3721](../assignments/wechaty/wechaty/pr-3721.md)); use a fresh process per patched
+scenario. (dream, 2026-12-27)
+
 ---
 
 ## Inherited from Claude (historical)
