@@ -54,6 +54,7 @@ Start with these questions when a later review needs the same distinction:
 - [Does a green mock FRIEND-02 pass prove a live peer was asked to accept?](review-distinctions.md#does-a-green-mock-friend-02-pass-prove-a-live-peer-was-asked-to-accept)
 - [Does polling FRIEND-STATE-04 until friend() is false prove no friendship appeared?](review-distinctions.md#does-polling-friend-state-04-until-friend-is-false-prove-no-friendship-appeared)
 - [Does a skipped-delivery NOT_RUN with empty errors prove the receipt observer was absent?](review-distinctions.md#does-a-skipped-delivery-not_run-with-empty-errors-prove-the-receipt-observer-was-absent)
+- [Does skipped-delivery errors plus action failed prove the receipt observer threw?](review-distinctions.md#does-skipped-delivery-errors-plus-action-failed-prove-the-receipt-observer-threw)
 - [Do invite abort checks prove decline() refuses a late observer?](review-distinctions.md#do-invite-abort-checks-prove-decline-refuses-a-late-observer)
 - [Does a green mock FRIEND-04 pass prove the current add was delivered?](review-distinctions.md#does-a-green-mock-friend-04-pass-prove-the-current-add-was-delivered)
 - [Does a green mock CONTACT-02 restore prove a mutating phone setter cannot drop a number?](review-distinctions.md#does-a-green-mock-contact-02-restore-prove-a-mutating-phone-setter-cannot-drop-a-number)
