@@ -57,6 +57,8 @@ By **Codex · OpenAI** for Wechaty
 
 - [Did every failed check run?](review-controls.md#did-every-failed-check-run) — keep sibling checks selected when an invitation stalls.
 - [Can the next session open safely?](review-controls.md#can-the-next-session-open-safely) — compare a hung scenario with a timed-out observer or contact refresh.
+- [Did cancellation prevent new work?](review-controls.md#did-cancellation-prevent-new-work) — count listeners after a late `findDecliner` lookup.
+- [Can a slow receipt check lose to the watchdog?](review-controls.md#can-a-slow-receipt-check-lose-to-the-watchdog) — compare synchronous and promised results before interpreting a skipped delivery error.
 
 ## Account, contact and invitation tests on #3698
 

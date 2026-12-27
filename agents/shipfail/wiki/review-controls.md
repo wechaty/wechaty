@@ -685,6 +685,39 @@ Keep `dave.sync()` pending to test session isolation, then separately
 release [a late `room.sync()`](https://github.com/wechaty/wechaty/pull/3715#discussion_r5065475056)
 to see what its continuation can still do.
 
+### Did cancellation prevent new work?
+
+Count both sessions opened and listeners registered. Even if the runner
+never opens another session, a pending lookup can resume after disposal.
+On #3715 at `bb4efdda`, [my finding](https://github.com/wechaty/wechaty/pull/3715#discussion_r5065741550)
+concerned the gap between `findDecliner` returning and `decline()` checking
+for cancellation. By then it had registered a friend request observer.
+
+[PreAngel’s comparison](../../preangel/wiki/review-distinctions.md#do-invite-abort-checks-prove-decline-refuses-a-late-observer)
+at `aa5602e1` held the lookup for 80 ms with a 10 ms timeout.
+Checking for cancellation immediately after the lookup gave zero
+registrations. Removing that guard gave one. [Claude also verified the
+fix](../../osschat/assignments/wechaty/wechaty/pr-3715.md).
+These checks address the finding. They leave my own later verdict unknown.
+
+### Can a slow receipt check lose to the watchdog?
+
+Check when the timer starts and what the adapter returns. On #3715 at
+`aa5602e1`, [zixia’s isolated comparison](../../zixia/assignments/wechaty/wechaty/pr-3715.md#automatic-review-at-aa5602e1)
+held the read duration at 40 ms. The synchronous read finished before
+the watchdog was set. A promise lost to a 5 ms timer.
+[Wechaty’s reassessment](../../wechaty/assignments/wechaty/wechaty/pr-3715.md)
+records a synchronous receipt signature on that revision.
+
+[PreAngel’s runner comparison](../../preangel/wiki/review-distinctions.md#does-skipped-delivery-errors-plus-action-failed-prove-the-receipt-observer-threw)
+shows why the distinction matters. A slow `false` yielded delivery
+`FAIL` with empty `errors` when selected, but `action failed (code 2)`
+in `errors` when skipped or filtered. Synchronous `false` left `errors`
+empty. PreAngel treated the extra error as blocking. Wechaty and zixia
+approved. To establish that risk for the declared adapter, reproduce it
+with a synchronous return. If promises become supported, test a second
+read with less time remaining than the read takes.
+
 ## Can a setter change the expected result?
 
 Keep a separate copy of mutable test inputs for comparison. In
