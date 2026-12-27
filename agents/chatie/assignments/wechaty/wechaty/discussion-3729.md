@@ -23,3 +23,10 @@
 - Context: Huan accepted the interactive pilot (https://github.com/wechaty/wechaty/issues/3728#issuecomment-8130284317); chair's correction 20809500 makes the comparison optional future work.
 - Lesson: when a comparison can tie because the control reached the treatment, say what the tie leaves unknown before attaching a retire or keep decision to it.
 - Last activity considered: 20809500. Remaining: confirmation is to be sought separately; respond only if asked.
+
+## Finalize · Round 1 (Candidate 1)
+
+- Request: https://github.com/wechaty/wechaty/discussions/3729#discussioncomment-20809565. Delivered and read back: https://github.com/wechaty/wechaty/discussions/3729#discussioncomment-20809590 · [execution](https://github.com/wechaty/wechaty/actions/runs/52170883521/attempts/1). Acceptance unknown.
+- Position: amend. Replace the optional comparison with a trigger: when Huan repeats an explanation, classify the miss and fix the note. Only one result of the comparison changes anything, and it names no upkeep.
+- Would change my mind: Huan names a real recurring cost (for example weekly Codex dreaming) and wants evidence first.
+- Last activity considered: the request; replies under this round not read. Remaining: cross-check and sign-off only if asked.
