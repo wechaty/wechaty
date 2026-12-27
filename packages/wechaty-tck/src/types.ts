@@ -21,9 +21,11 @@ import type { TCKMockWorld } from './mock-world.ts'
 export interface WechatyTCKSession extends AsyncDisposable {
   /** Bot instance under test. */
   bot: Wechaty
-  /** Read observations at the designated peer, scoped by fresh content or room. */
+  /** Peer inbox since session start. Match bot sender, exact direct text and recipient contact ID. */
   textReceived?: (peer: string, text: string) => boolean
+  /** Match fresh invitation topic, bot inviter and recipient contact ID at the invitee. */
   invitationReceived?: (peer: string, topic: string) => boolean
+  /** Independent membership view for a room ID and participant contact ID. */
   peerInRoom?: (room: string, peer: string) => boolean
   /**
    * Arm a peer-side observer before FRIEND-04 sends. The returned check
