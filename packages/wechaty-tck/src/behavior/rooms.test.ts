@@ -1150,3 +1150,39 @@ test('participant evidence has its own deadline after mention recognition', asyn
   assert.deepEqual(r.results.map(row => row.status), ['PASS', 'PASS'])
   assert.deepEqual(r.errors, [])
 })
+
+test('a quit racing acceptance cannot certify transient absence', { timeout: 6000 }, async () => {
+  const scenario = rooms.find(c => c.ids.includes('ROOM-ACCEPT'))!
+  const firstQuit = Promise.withResolvers<void>()
+  let quits = 0
+  let present = false
+  const r = await execute({ ...mock, timeout: 600, negativeObservationMs: 1 }, scenario.ids, [{
+    ids: scenario.ids,
+    async run (t) {
+      const s = t.session
+      const p = s.bot.puppet
+      const self = s.bot.currentUser.id
+      const id = s.world!.initiatorRoom.id
+      const inside = s.peerInRoom!
+      const accept = p.roomInvitationAccept.bind(p)
+      s.peerInRoom = (room, who) => room === id && who === self ? present : inside(room, who)
+      p.roomInvitationAccept = async invitation => {
+        await accept(invitation)
+        present = true
+        await firstQuit.promise
+        setTimeout(() => { present = true }, 50)
+      }
+      p.roomQuit = async room => {
+        assert.equal(room, id)
+        quits++
+        present = false
+        firstQuit.resolve()
+      }
+      await scenario.run(t)
+    },
+  }], /^ROOM-ACCEPT$/)
+  assert.equal(r.results[0]?.status, 'FAIL')
+  assert.equal(quits, 2)
+  assert.equal(present, false)
+  assert.deepEqual(r.errors, [])
+})
