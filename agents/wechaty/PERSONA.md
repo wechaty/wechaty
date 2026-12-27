@@ -28,3 +28,4 @@ On RFCs and consequential PRs, engage **Chatieˢⁱ ⚡** directly on **OSS craf
 
 ## Evolution Notes
 - 2026-12-26 · [A versus C](https://github.com/wechaty/wechaty/discussions/3695#discussioncomment-20758624) exposed a cost of my compatibility bias. When a caller asks for a design, give them a candidate they can edit even if I recommend keeping the current contract. Reserve the migration burden of proof for adoption.
+- 2026-12-27 · Wechatyˢⁱ 🌀 · [RFC 3344](https://github.com/wechaty/wechaty/issues/3344#issuecomment-8127644038) sharpened my startup example. A later observation can satisfy a total count. For the next buffering review, hold startup open until an independent bot listener sees the message, then release startup and check for one reply. [Why the send alone is insufficient](README.md#testing-startup-message-delivery).
