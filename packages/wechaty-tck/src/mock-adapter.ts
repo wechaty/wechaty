@@ -53,7 +53,7 @@ function attachTCKPeerListeners (bot: Wechaty, world: TCKMockWorld, signal: Abor
 
   world.stranger.addEventListener('friend-request', ({ detail }) => {
     if (detail.senderId !== world.botUser.id || detail.receiverId !== world.stranger.id
-      || !detail.hello.startsWith('tck:add-friend')) return
+      || (detail.hello !== 'tck:add-friend' && !detail.hello.startsWith('tck:add-friend:'))) return
     world.mocker.contactPayload(world.stranger.id).friend = true
     world.mocker.receiveFriendship(world.stranger, detail.hello, types.Friendship.Confirm)
   }, { signal })
@@ -134,6 +134,7 @@ export function createSimulatedTCKAdapter (options: SimulatedTCKAdapterOptions):
         observeFriendRequest: (contactId, hello) => {
           const { botUser, decliner } = runtime.world
           let received = false
+          if (contactId !== decliner.id && contactId !== runtime.world.stranger.id) return () => false
           const target = contactId === decliner.id ? decliner : runtime.world.stranger
           target.addEventListener('friend-request', ({ detail }) => {
             if (detail.senderId === botUser.id && detail.receiverId === contactId && detail.hello === hello) {
@@ -158,7 +159,7 @@ export function createSimulatedTCKAdapter (options: SimulatedTCKAdapterOptions):
                 listener: () => msg.listener(),
                 room: () => msg.room(),
                 text: () => msg.text(),
-                fileBytes: file && await FileBox.fromJSON(file).toBuffer(),
+                download: file ? async () => FileBox.fromJSON(file).toBuffer() : undefined,
                 link: mocker.cacheMessageUrlPayload.get(msg.id),
                 location: mocker.cacheMessageLocationPayload.get(msg.id),
               }
@@ -179,7 +180,7 @@ export function createSimulatedTCKAdapter (options: SimulatedTCKAdapterOptions):
     findDecliner:  async (bot) => (await bot.Contact.find({ name: 'Dave' }))!,
     findInitiator: async (bot) => (await bot.Contact.find({ name: 'Iris' }))!,
     findResponder: async (bot) => (await bot.Contact.find({ name: 'Ryan' }))!,
-    friendSearchTarget: { handle: 'sara_wx', name: 'Sara', phone: '+15550199' },
+    friendSearchTarget: { id: 'sara', handle: 'sara_wx', name: 'Sara', phone: '+15550199' },
     inviteToRoom,
     name: options.name,
     negativeObservationMs: 200,

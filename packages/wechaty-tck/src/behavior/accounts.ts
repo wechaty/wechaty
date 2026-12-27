@@ -14,16 +14,23 @@ export function single (id: string, check: (t: Trial) => Promise<boolean | undef
 }
 
 /** Avoid tests passing on the initial value. Re-read after both writes. */
-async function change<T> (read: () => Promise<T>, write: (v: T) => Promise<void>, next: (v: T) => T) {
+async function change<T> (t: Trial, read: () => Promise<T>, write: (v: T) => Promise<void>, next: (v: T) => T) {
   const original = await read()
   const target = next(original)
+  t.signal.throwIfAborted()
   let changed = false
   try {
     await write(target)
     changed = JSON.stringify(await read()) === JSON.stringify(target)
   } finally {
-    await write(original)
-    if (JSON.stringify(await read()) !== JSON.stringify(original)) changed = false
+    const restore = async () => {
+      await write(original)
+      if (JSON.stringify(await read()) !== JSON.stringify(original)) {
+        throw new GError('Account restoration failed', { code: Code.Internal })
+      }
+    }
+    if (t.cleanup) await t.cleanup(restore)
+    else await restore()
   }
   return changed
 }
@@ -57,10 +64,11 @@ export const accounts: Scenario[] = [
   },
   single('AUTH-SELF', async ({ session: { bot } }) => Boolean(bot.currentUser.id)),
   single('AUTH-02', async ({ session: { bot } }) => Boolean(bot.currentUser.name())),
-  single('AUTH-NAME', async ({ session: { bot }, cfg }) => {
+  single('AUTH-NAME', async t => {
+    const { session: { bot }, cfg } = t
     if (cfg.readOnlyProfile) return
     const self = bot.currentUser
-    return change(async () => { await self.sync(); return self.name() },
+    return change(t, async () => { await self.sync(); return self.name() },
       async name => { await self.name(name) }, old => old === 'TCK Bot' ? 'TCK Bot 2' : 'TCK Bot')
   }),
   single('AUTH-03', async ({ cfg, session: { bot } }) => {
@@ -81,44 +89,50 @@ export const accounts: Scenario[] = [
     const c = await peer(t)
     await c.sync()
     const value = await c.alias()
-    return t.cfg.expectedAlias === undefined ? typeof value === 'string' : value === t.cfg.expectedAlias
+    return t.cfg.expectedAlias === undefined ? value === undefined || typeof value === 'string' : value === t.cfg.expectedAlias
   }),
   single('CONTACT-ALIAS', async t => {
     const c = await peer(t)
-    return change(async () => { await c.sync(); return await c.alias() ?? null },
+    return change(t, async () => { await c.sync(); return await c.alias() ?? null },
       async v => { await captureBotError(t.session.bot, () => v === null ? c.alias(null) : c.alias(v)) }, () => 'TCK-' + crypto.randomUUID().slice(0, 8))
   }),
   single('CONTACT-PHONE', async t => {
     const c = await peer(t)
     await c.sync()
     const values = await c.phone()
-    return t.cfg.expectedPhone === undefined ? values.length > 0 : values.includes(t.cfg.expectedPhone)
+    return t.cfg.expectedPhone === undefined ? Array.isArray(values) : values.includes(t.cfg.expectedPhone)
   }),
   single('CONTACT-PHONE-WRITE', async t => {
     const c = await peer(t)
-    return change(async () => { await c.sync(); return [...await c.phone()] },
-      v => captureBotError(t.session.bot, () => c.phone([...v])), old => [old[0] === '+15550199' ? '+15550198' : '+15550199'])
+    return change(t, async () => { await c.sync(); return [...await c.phone()] },
+      v => captureBotError(t.session.bot, () => c.phone([...v])), old => [...old, old.includes('+15550105') ? '+15550106' : '+15550105'])
   }),
   {
     ids: ['CONTACT-03', 'TAG-ADD', 'TAG-LIST', 'TAG-REMOVE'],
     async run (t) {
       const c = await peer(t)
       const tag = await t.session.bot.Tag.get('tck-' + crypto.randomUUID().slice(0, 8))
-      t.record('CONTACT-03', tag?.id ? 'PASS' : 'FAIL')
-      if (!tag || !['TAG-ADD', 'TAG-LIST', 'TAG-REMOVE'].some(t.selected)) return
+      if (!tag) { t.record('CONTACT-03', 'FAIL'); return }
       const assigned = async () => (await c.tags()).some(item => item.id === tag.id)
       if (await assigned()) return
+      t.signal.throwIfAborted()
       let added = false
       try {
         await tag.add(c)
         added = await assigned()
+        t.record('CONTACT-03', added ? 'PASS' : 'FAIL')
         t.record('TAG-ADD', added ? 'PASS' : 'FAIL')
         if (added && t.selected('TAG-LIST')) t.record('TAG-LIST', await assigned() ? 'PASS' : 'FAIL')
       } finally {
-        await tag.remove(c)
-        const removed = !await assigned()
-        if (added && t.selected('TAG-REMOVE')) t.record('TAG-REMOVE', removed ? 'PASS' : 'FAIL')
-        else if (!removed) throw new GError('Tag restoration failed', { code: Code.Internal })
+        const clean = async () => {
+          await tag.remove(c)
+          const removed = !await assigned()
+          if (added && t.selected('TAG-REMOVE')) t.record('TAG-REMOVE', removed ? 'PASS' : 'FAIL')
+          if (!removed) throw new GError('Tag restoration failed', { code: Code.Internal })
+          await t.session.bot.Tag.delete(tag)
+        }
+        if (t.cleanup) await t.cleanup(clean)
+        else await clean()
       }
     },
   },

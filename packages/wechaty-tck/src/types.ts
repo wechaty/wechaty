@@ -19,6 +19,8 @@ export interface DirectMessageReceipt {
   id: string
   /** Read from the receiving account for the corresponding media or card type. */
   fileBytes?: Uint8Array
+  /** Lazily read only a matching attachment. */
+  download?: () => Promise<Uint8Array>
   link?: { title: string, url: string }
   location?: { name: string, latitude: number, longitude: number }
   type(): types.Message
@@ -36,6 +38,8 @@ export interface WechatyTCKSession extends AsyncDisposable {
   bot: Wechaty
   /** Subscribe before sending. Buffer receipts until read and release on abort or iterator return. */
   responderMessages?: (signal: AbortSignal) => AsyncIterable<DirectMessageReceipt>
+  /** Decode RGB centers of top-left, top-right, bottom-left, bottom-right quadrants for transcoded images. */
+  sampleImage?: (bytes: Uint8Array) => Promise<Uint8Array>
   /** Forwarding destination. Uses the same subscription contract as responderMessages. */
   accepterMessages?: (signal: AbortSignal) => AsyncIterable<DirectMessageReceipt>
   /** Peer inbox since session start. Match bot sender, exact direct text and recipient contact ID. */
@@ -47,9 +51,9 @@ export interface WechatyTCKSession extends AsyncDisposable {
   roomMessage?: (roomId: string, text: string, mention?: string) => boolean
   peerAnnouncement?: (roomId: string) => string | undefined
   /**
-   * Arm a peer-side observer before FRIEND-04 sends. The returned check
+   * Arm a peer-side observer for the addressed stranger (FRIEND-02) or decliner (FRIEND-04). The returned check
    * reports only matching requests received since registration. Dispose
-   * any listeners with the session. Without this hook FRIEND-04 is not run.
+   * any listeners with the session. Without this hook delivery is unobserved and dependent negatives are blocked.
    */
   observeFriendRequest?: (contactId: string, hello: string) => () => boolean
   /** Present for simulated puppets; never exposes `Puppet`. */
@@ -73,7 +77,9 @@ export interface WechatyTCKAdapter {
   name: string
   /** Exact behavioral case IDs excluded before opening a session. */
   skip?: readonly string[]
+  /** Assert this known alias when supplied. An absent alias is otherwise legal. */
   expectedAlias?: string
+  /** Assert this known phone when supplied. An empty phone list is otherwise legal. */
   expectedPhone?: string
   /** Dedicated, pre-existing conversation. Never used for moderation or cleanup. */
   findTestRoom?: (bot: Wechaty) => Promise<Room | undefined>
@@ -89,7 +95,7 @@ export interface WechatyTCKAdapter {
   onPrompt?: (prompt: string, bot: Wechaty) => Promise<void> | void
   /** Set true when the adapter reuses one shared bot across suites (`AUTH-03`, which calls `bot.stop()`, is then not run). */
   sharedBot?: boolean
-  /** Set true when the account profile cannot be mutated (skips `AUTH-02` name write). */
+  /** Set true when the account profile cannot be mutated (blocks the AUTH-NAME write). */
   readOnlyProfile?: boolean
   /** Bounded observation window (ms) for negative-assertion tests (`FRIEND-04`, `ROOM-INV-02`). */
   negativeObservationMs?: number
@@ -105,9 +111,9 @@ export interface WechatyTCKAdapter {
   /** Optional initiator role (`Iris`): sends `tck:inbound-dm` and room invites. */
   findInitiator?: (bot: Wechaty) => Promise<Contact>
   /** Optional non-friend target (`Sara`) for `Friendship.search()` & `FRIEND-01..04`. */
-  friendSearchTarget?: { phone?: string; handle?: string; name?: string }
+  friendSearchTarget?: { id?: string; phone?: string; handle?: string; name?: string }
   /** Optional separate stranger target for inbound `FRIEND-03` on shared live bots. */
-  inboundFriendTarget?: { phone?: string; handle?: string; name?: string }
+  inboundFriendTarget?: { id?: string; phone?: string; handle?: string; name?: string }
   /**
    * Optional trigger for `ROOM-INV-01..02`: the bot invites `contact` to `room`.
    *

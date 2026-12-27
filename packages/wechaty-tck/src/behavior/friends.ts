@@ -8,8 +8,12 @@ import type { Scenario } from './runner.ts'
 /** Resolve only the configured stranger before a write. */
 async function stranger (t: Trial, inbound = false) {
   const target = (inbound && t.cfg.inboundFriendTarget) || t.cfg.friendSearchTarget
+  if (target?.id) {
+    const known = await t.session.bot.Contact.find({ id: target.id })
+    return known?.id === target.id && !known.friend() ? known : undefined
+  }
   if (!target || (!target.handle && !target.phone)) return
-  const c = await t.session.bot.Friendship.search(target.handle ? { handle: target.handle } : { phone: target.phone! })
+  const c = await t.session.bot.Friendship.search(target.phone ? { phone: target.phone } : { handle: target.handle! })
   if (!c || (target.name && c.name() !== target.name) || c.friend()) return
   return c
 }
@@ -20,7 +24,7 @@ function search (id: string, key: 'phone' | 'handle') {
     const target = t.cfg.friendSearchTarget
     if (!target?.[key]) return
     const found = await t.session.bot.Friendship.search(key === 'phone' ? { phone: target[key] } : { handle: target[key] })
-    return Boolean(found && (!target.name || found.name() === target.name))
+    return Boolean(found && (!target.id || found.id === target.id) && (!target.name || found.name() === target.name))
   })
 }
 
@@ -31,17 +35,18 @@ export const friends: Scenario[] = [
     async run (t) {
       const s = t.session
       const c = await stranger(t)
-      if (!c || !s.observeFriendRequest) return
+      if (!c) return
       const hello = 'tck:add-friend:' + crypto.randomUUID()
-      const received = s.observeFriendRequest(c.id, hello)
+      const received = t.selected('FRIEND-02') && s.observeFriendRequest?.(c.id, hello)
+      if (!received && !t.selected('FRIEND-ADDED') && !t.selected('FRIEND-CONFIRM')) return
       let confirmed = false
       s.bot.addEventListener('friendship', ({ detail: f }) => {
         if (f.type() === types.Friendship.Confirm && f.contact().id === c.id) confirmed = true
       }, { signal: t.signal })
       t.signal.throwIfAborted()
-      await s.bot.Friendship.add(c, { hello })
+      await s.act({ prompt: 'Designated stranger: accept the request with greeting ' + hello, wait: s.bot.Friendship.add(c, { hello }) })
       await Promise.all([
-        observe(t, 'FRIEND-02', received),
+        received && observe(t, 'FRIEND-02', received),
         t.selected('FRIEND-CONFIRM') && observe(t, 'FRIEND-CONFIRM', () => confirmed),
         t.selected('FRIEND-ADDED') && observe(t, 'FRIEND-ADDED', async () => { await c.sync(); return c.friend() === true }),
       ])
