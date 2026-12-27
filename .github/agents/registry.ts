@@ -14,6 +14,7 @@ export function readRegistry(input: string) {
   assert(entries && !Array.isArray(entries) && typeof entries === 'object', 'Expected App mapping')
   const apps = Object.keys(entries).map(slug => {
     const { name, role, engine, id, bot_id: botId, client_id } = entries[slug]
+    assert(entries[slug].archived === undefined || typeof entries[slug].archived === 'boolean', 'Invalid archive flag for ' + slug)
     assert(/^[a-z][a-z0-9-]*$/.test(slug), 'Invalid App slug')
     assert([name, role, client_id].every(s => typeof s === 'string' && s.trim() && !/[\r\n]/.test(s)), slug)
     assert([id, botId].every(n => Number.isSafeInteger(n) && n > 0), slug)
@@ -21,11 +22,13 @@ export function readRegistry(input: string) {
     if (slug === 'claude') assert.equal(engine, 'claude', 'Claude uses its external App exchange')
     return { slug, id, botId, name, client_id, role, engine }
   })
-  assert(apps.length, 'Empty registry')
   for (const key of ['id', 'botId', 'client_id'] as const) {
     assert.equal(new Set(apps.map(a => a[key])).size, apps.length, 'Duplicate ' + key)
   }
-  return apps
+  // Reserve all IDs above, but only active registrations participate in routing and launch.
+  const active = apps.filter(app => !entries[app.slug].archived)
+  assert(active.length, 'Empty registry')
+  return active
 }
 
 // Browser contract tests read the same source through their local test server.

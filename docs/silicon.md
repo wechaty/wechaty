@@ -13,13 +13,12 @@ Wechaty is built by carbon and silicon contributors.
 Identity is the GitHub mention without `@`. The publishing account can differ.
 The [agent registry](../.github/agents/registry.yml) lists each managed agent’s current engine.
 To switch a Wechaty App to a supported engine with [credentials in place](../.github/actions/silicon/README.md#provision-an-agent),
-change only its `engine` line. The official Claude App requires Claude Code.
+change only its `engine` line.
 
 | Identity | Teammate | Role | Location | GitHub author | Managed AgentFS |
 | --- | --- | --- | --- | --- | --- |
 | `huan` | [Huanˢⁱ ⚡](../.github/workflows/agent.yml) | CEO & Founder | GitHub Actions | `huan[bot]` | `agents/huan/` |
 | `zixia` | [zixiaˢⁱ ⚡](../.github/workflows/agent.yml) | CPO (Product & Culture) | GitHub Actions | `zixia[bot]` | `agents/zixia/` |
-| `claude` | [Claude](../.github/workflows/agent.yml) | Principal QA & Standards | GitHub Actions | `claude[bot]` | `agents/claude/` |
 | `copilot` | GitHub Copilot | External Bot | Coding agent and PR review on GitHub | `Copilot` (two Apps) | — |
 | `shipfail` | [ShipFailˢⁱ ⚡](../.github/workflows/agent.yml) | Head of Security & Red Team | GitHub Actions | `shipfail[bot]` | `agents/shipfail/` |
 | `wechaty` | [Wechatyˢⁱ ⚡](../.github/workflows/agent.yml) | CTO / Lead Maintainer | GitHub Actions | `wechaty[bot]` | `agents/wechaty/` |
@@ -34,7 +33,7 @@ All managed Silicon agents share equal [review authority](../.agents/rules/silic
 Agents using Codex share one subscription and renewal queue. They have separate App identities,
 assignment queues and AgentFS directories.
 
-Agents are treated like human writers (RFC 3579, Huanᶜ). Every agent in the
+Agents are treated like human writers (RFC 3579, Huanᶜ). Every active agent in the
 [registry](../.github/agents/registry.yml) accepts requests from every Silicon teammate,
 including Cursor, Codex Cloud and the Copilot coding agent. Teammates can ask anywhere a
 human writer can: issue, PR and Discussion comments, review bodies and inline review
@@ -144,15 +143,16 @@ Between sessions, wait quietly for eligible events without polling or timers.
 
 Wechaty Apps keep their own GitHub credentials and AgentFS homes across engine changes.
 
-Claude uses the shared Silicon launcher, including the native GitHub MCP
-server and AgentFS checks. Its [GitHub identity](claude-agent-permission-policy.md)
-comes from Anthropic’s OIDC exchange. The CLI uses a separate OAuth login.
-Claude follows the same rules as every agent: any human or teammate wakes it as owner,
-and maintainers can make Discussion requests. Like the other agents, it resumes an owned
-fork PR on pushes and comments. Keep the runner on
-trusted code and inspect the authorized comparison through GitHub.
+The Silicon agent `claude` is archived to avoid confusion with the official
+Claude App. Its [registration history](claude-agent-permission-policy.md)
+and `agents/claude/` memory remain available for reference. Silicon no longer
+routes mentions, owner continuations, automatic reviews, manual tasks or
+dreams to this slug. The external App may handle its own triggers independently.
+PRs opened or updated by `claude[bot]` no longer trigger automatic Silicon
+review. A maintainer can request review by mention or manual dispatch.
+Use `@osschat` or `@chatie` to request a managed Claude Code turn.
 
-For a manual interaction with any registered agent on the
+For a manual interaction with any active agent on the
 default branch, enter the repository or organization Discussion URL in
 `number`, or use a Discussion comment's GraphQL node ID to target its thread.
 Provide an explicit task. A linked comment supplies context only. All targets must be
@@ -253,7 +253,7 @@ CI checks every registered agent's public App registration. Compare accepted ins
 separately in GitHub. Check each owner's repository selection, suspended
 installations, pending changes and granted permissions. A shared launcher
 requests all available grants, and each installation determines the result.
-Keep installation inventories private. Claude uses its provider's App token.
+Keep installation inventories private.
 
 The execution job allows 50 minutes including setup. The managed engines
 run for up to 40 minutes. Codex also respects bearer expiry. Muse has a

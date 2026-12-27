@@ -193,7 +193,7 @@ test('dispatch semantics and invalid targets', async () => {
 
 // App installations are not human collaborators; automatic review grants are distinct from peer grants.
 test('trusted bot automatic events bypass only bot collaborator checks', async () => {
-  const bot = { login: 'claude[bot]', type: 'Bot' }
+  const bot = { login: 'osschat[bot]', type: 'Bot' }
   const f = fixture('pull_request', { pr: { user: bot }, payload: { sender: bot }, env: { GITHUB_TRIGGERING_ACTOR: bot.login } })
   f.args.context.actor = bot.login
   await authorize(f.args)
@@ -216,7 +216,7 @@ test('untrusted and self bot automatic events are rejected', async () => {
 })
 
 test('literal mention boundaries', () => {
-  for (const body of ['@huan', '@huan.', '(@huan)', '@huan[bot]', 'hello @HUAN!', 'line one\n@huan', '@claude @huan']) {
+  for (const body of ['@huan', '@huan.', '(@huan)', '@huan[bot]', 'hello @HUAN!', 'line one\n@huan', '@osschat @huan']) {
     assert.equal(hasMention(body, '@huan'), true, body)
   }
   for (const body of ['@huanx', '@huan-other', 'user@huan.com', '@@huan', 'no mention']) {
@@ -231,18 +231,18 @@ test('literal mention boundaries', () => {
   assert.equal(hasMention('@hX review', '@h.'), false)
 })
 
-test('Claude uses the same literal mention and human authorization contract', async () => {
-  for (const body of ['@huan @claude review', 'Hey @CLAUDE, review', 'Please review, @claude']) {
-    const f = fixture('issue_comment', { source: { body }, env: { MENTION: '@claude' } })
+test('OSSChat uses the same literal mention and human authorization contract', async () => {
+  for (const body of ['@huan @osschat review', 'Hey @OSSCHAT, review', 'Please review, @osschat']) {
+    const f = fixture('issue_comment', { source: { body }, env: { MENTION: '@osschat' } })
     await authorize(f.args)
     assert.equal(f.output.authorized, 'true')
   }
-  for (const body of ['@claude-other', 'user@claude.com', '@huan review']) {
-    const f = fixture('issue_comment', { source: { body }, env: { MENTION: '@claude' } })
+  for (const body of ['@osschat-other', 'user@osschat.com', '@huan review']) {
+    const f = fixture('issue_comment', { source: { body }, env: { MENTION: '@osschat' } })
     await authorize(f.args)
     assert.deepEqual(f.output, {})
   }
-  const f = fixture('issue_comment', { source: { body: 'Hey @claude, review' }, env: { MENTION: '@claude' }, denied: 'rerunner' })
+  const f = fixture('issue_comment', { source: { body: 'Hey @osschat, review' }, env: { MENTION: '@osschat' }, denied: 'rerunner' })
   await assert.rejects(authorize(f.args), /write permission/)
   assert.deepEqual(f.output, {})
 })
@@ -287,8 +287,8 @@ test('ShipFail reviews current same-repository PRs and skips drafts, forks and u
 })
 
 for (const [self, peer] of [
-  ['huan', 'zixia'], ['wechaty', 'zixia'], ['shipfail', 'zixia'], ['claude', 'zixia'],
-  ['zixia', 'huan'], ['zixia', 'wechaty'], ['zixia', 'claude'], ['zixia', 'shipfail'],
+  ['huan', 'zixia'], ['wechaty', 'zixia'], ['shipfail', 'zixia'], ['osschat', 'zixia'],
+  ['zixia', 'huan'], ['zixia', 'wechaty'], ['zixia', 'osschat'], ['zixia', 'shipfail'],
   ['huan', 'shipfail'], ['shipfail', 'huan'], ['huan', 'wechaty'], ['shipfail', 'wechaty'],
 ]) {
   test(self + ' can review ' + peer + ' PRs without accepting self reviews or mismatched senders', async () => {
@@ -326,7 +326,7 @@ for (const [self, peer] of [
 const bots = {
   zixia: { type: 'Bot', login: 'zixia[bot]', id: 370614204 },
   huan: { type: 'Bot', login: 'huan[bot]', id: 360579530 },
-  claude: { type: 'Bot', login: 'claude[bot]', id: 209825114 },
+  osschat: { type: 'Bot', login: 'osschat[bot]', id: 59444924 },
   shipfail: { type: 'Bot', login: 'shipfail[bot]', id: 360028649 },
   wechaty: { type: 'Bot', login: 'wechaty[bot]', id: 59394408 },
   cursor: { type: 'Bot', login: 'cursor[bot]', id: 206951365 },
@@ -334,7 +334,7 @@ const bots = {
   copilot: { type: 'Bot', login: 'Copilot', id: 198982749 },
 }
 
-const localTargets = ['huan', 'zixia', 'claude', 'shipfail', 'wechaty']
+const localTargets = ['huan', 'zixia', 'osschat', 'shipfail', 'wechaty']
 
 for (const target of localTargets) {
   test(target + ' checks the same automatic review and dispatch boundaries', async () => {
@@ -404,7 +404,7 @@ function ownedIssue(slug = 'huan', sender = reporter) {
 
 for (const slug of ['huan', 'shipfail', 'zixia', 'wechaty']) {
   test(slug + ' evaluates human and local agent evidence without granting the sender authority', async () => {
-    for (const sender of [reporter, bots.claude]) {
+    for (const sender of [reporter, bots.osschat]) {
       const f = ownedIssue(slug, sender)
       await authorize(f.args)
       assert.equal(f.output.authorized, 'true')
@@ -422,19 +422,18 @@ for (const slug of ['huan', 'shipfail', 'zixia', 'wechaty']) {
 
 /** RFC 3579 I1: other bots stay evidence. Otherwise every CI comment restarts the owner. External
  * teammates are part of the Silicon team (Huanᶜ, rev. 8.9) and wake owners like local agents. */
-for (const slug of ['huan', 'shipfail', 'zixia', 'wechaty', 'claude']) {
+for (const slug of ['huan', 'shipfail', 'zixia', 'wechaty', 'osschat']) {
   test(slug + ' is woken by teammates but not by other bots on owned issues, PR conversations or Discussions', async () => {
     for (const sender of [bots.cursor, bots.codex, bots.copilot]) {
       for (const f of [ownedIssue(slug, sender), ownedConversation(slug, sender)]) {
         await authorize(f.args)
         assert.equal(f.output.owned_issue, 'true', sender.login)
       }
-      if (slug === 'claude') continue
       const thread = discussionRequest(slug, sender)
       await authorize(thread.args)
       assert.equal(thread.output.owned_discussion, 'true', sender.login)
     }
-    const external = [helper, { id: 99, login: 'github-actions[bot]', type: 'Bot' },
+    const external = [helper, { id: 209825114, login: 'claude[bot]', type: 'Bot' }, { id: 99, login: 'github-actions[bot]', type: 'Bot' },
       { id: 1, login: 'cursor[bot]', type: 'Bot' }]
     for (const sender of external) {
       const issue = ownedIssue(slug, sender)
@@ -460,7 +459,7 @@ function ownedConversation(slug = 'huan', sender = reporter, pr = {}) {
   return { ...f, live }
 }
 
-for (const slug of ['huan', 'shipfail', 'zixia', 'wechaty', 'claude']) {
+for (const slug of ['huan', 'shipfail', 'zixia', 'wechaty', 'osschat']) {
   test(slug + ' resumes an owned PR conversation on the live head without replaying the comment', async () => {
     for (const sender of [reporter, slug === 'huan' ? bots.zixia : bots.huan]) {
       const f = ownedConversation(slug, sender)
@@ -475,7 +474,7 @@ for (const slug of ['huan', 'shipfail', 'zixia', 'wechaty', 'claude']) {
     }
     const fork = ownedConversation(slug, reporter, { head: { sha: 'external', repo: { full_name: 'fork/repo' } } })
     await authorize(fork.args)
-    // Claude follows the same fork rules as every agent (RFC 3579 rev. 8.9).
+    // OSSChat follows the same fork rules as every agent (RFC 3579 rev. 8.9).
     assert.equal(fork.output.mode, 'review')
     assert.equal(fork.output.sha, 'external')
   })
@@ -521,23 +520,23 @@ test('a closed PR without a head repository stops silently instead of posting fe
   assert.deepEqual(f.output, {}); assert.deepEqual(f.notices, [])
 })
 
-test('Claude resumes owned issues like every agent, without replaying their instructions', async () => {
-  for (const sender of [reporter, bots.huan, bots.codex, helper, bots.claude]) {
-    const f = ownedIssue('claude', sender)
+test('OSSChat resumes owned issues like every agent, without replaying their instructions', async () => {
+  for (const sender of [reporter, bots.huan, bots.codex, helper, bots.osschat]) {
+    const f = ownedIssue('osschat', sender)
     await authorize(f.args)
-    if (sender !== helper && sender !== bots.claude) {
+    if (sender !== helper && sender !== bots.osschat) {
       assert.equal(f.output.owned_issue, 'true')
     } else assert.deepEqual(f.output, {})
   }
   for (const locked of [false, true]) {
-    const closed = ownedIssue('claude', reporter)
+    const closed = ownedIssue('osschat', reporter)
     closed.context.payload.issue.state = closed.issue.state = 'closed'
     closed.issue.locked = locked
     await authorize(closed.args)
     assert.deepEqual(closed.output, {}, 'a closed or locked thread stops every agent (rev. 8.8)')
   }
-  // R2: like every owner, Claude wakes for any human, whose comment stays evidence; no write check.
-  const reader = ownedIssue('claude', reporter)
+  // R2: like every owner, OSSChat wakes for any human, whose comment stays evidence; no write check.
+  const reader = ownedIssue('osschat', reporter)
   reader.args.github.rest.repos.getCollaboratorPermissionLevel = async () => { throw new Error('Unexpected check') }
   await authorize(reader.args)
   assert.equal(reader.output.owned_issue, 'true')
@@ -835,7 +834,7 @@ for (const [name, sender] of Object.entries(bots)) {
   }
 }
 
-for (const order of [['claude', 'shipfail'], ['shipfail', 'claude']]) {
+for (const order of [['osschat', 'shipfail'], ['shipfail', 'osschat']]) {
   test('B02 fresh Huan after each reply and follow-up, first ' + order[0], async () => {
     for (const [index, name] of [...order, order[0]].entries()) {
       const reply = publication(index + 1, bots[name], '@huan evidence from ' + name)
@@ -863,15 +862,15 @@ test('reject unverified peers and invalid events', async () => {
     a => { a.context.payload.sender = { ...bots.codex, login: 'codex[bot]' }; a.context.payload.comment.user = { ...bots.codex, login: 'codex[bot]' }; a.context.actor = 'codex[bot]'; a.env.GITHUB_TRIGGERING_ACTOR = 'codex[bot]' },
     a => { a.context.payload.sender = { ...bots.copilot, id: 175728472 }; a.context.payload.comment.user = { ...bots.copilot, id: 175728472 }; a.context.actor = 'Copilot'; a.env.GITHUB_TRIGGERING_ACTOR = 'Copilot' },
     a => { a.context.payload.comment.user = bots.shipfail },
-    a => { a.context.payload.comment.body = '@claude-other' },
+    a => { a.context.payload.comment.body = '@osschat-other' },
   ]) {
-    const f = peerRequest('claude', publication(1, bots.huan, '@claude assess'))
+    const f = peerRequest('osschat', publication(1, bots.huan, '@osschat assess'))
     change(f.args)
     await authorize(f.args)
     assert.deepEqual(f.output, {}, String(change))
   }
   // RFC 3579 rev. 8.9: GitHub lets only writers rerun, so a rerun rechecks only the original request.
-  const rerun = peerRequest('claude', publication(1, bots.huan, '@claude assess'))
+  const rerun = peerRequest('osschat', publication(1, bots.huan, '@osschat assess'))
   Object.assign(rerun.args.env, { GITHUB_RUN_ATTEMPT: '2', GITHUB_TRIGGERING_ACTOR: 'maintainer' })
   await authorize(rerun.args)
   assert.equal(rerun.output.authorized, 'true')
@@ -923,7 +922,7 @@ function discussionRequest(slug = 'huan', sender = reporter, body = 'private evi
 
 for (const slug of ['huan', 'shipfail', 'wechaty', 'zixia']) {
   test(slug + ' resumes live discussion ownership for human and local agent replies without trusting their content', async () => {
-    for (const sender of [reporter, bots.claude]) {
+    for (const sender of [reporter, bots.osschat]) {
       const f = discussionRequest(slug, sender)
       await authorize(f.args)
       assert.equal(f.output.owned_discussion, 'true')
@@ -1026,7 +1025,7 @@ test('Discussion reruns recheck the original requester, for humans and teammates
 
 for (const slug of ['huan', 'shipfail', 'wechaty', 'zixia']) {
   test(slug + ' stops on closed assignments, for humans and agents alike (RFC 3579 I1, rev. 8.8)', async () => {
-    for (const sender of [reporter, bots.claude]) {
+    for (const sender of [reporter, bots.osschat]) {
       const issue = ownedIssue(slug, sender)
       issue.issue.state = issue.context.payload.issue.state = 'closed'
       const thread = discussionRequest(slug, sender)
@@ -1147,7 +1146,7 @@ test('Discussion reopening follows live ownership without replaying a mention or
 /** A manual task comes from the writer even when the linked comment is untrusted. */
 function manualDiscussion(input = 'DC_source') {
   const f = fixture('workflow_dispatch', { payload: { repository: { default_branch: 'main' } },
-    env: { MENTION: '@claude', INPUT_MODE: 'interaction', INPUT_NUMBER: input, INPUT_TASK: 'answer here' } })
+    env: { MENTION: '@osschat', INPUT_MODE: 'interaction', INPUT_NUMBER: input, INPUT_TASK: 'answer here' } })
   const live = { id: 'D_target', number: 7, repository: { nameWithOwner: 'owner/repo' },
     closed: false, locked: false, url: 'https://github.com/orgs/owner/discussions/7' }
   Object.assign(f.args.context, { ref: 'refs/heads/main', sha: 'trusted' })
@@ -1185,8 +1184,8 @@ for (const slug of localTargets) {
   })
 }
 
-test('Claude accepts maintain on Discussion requests like every agent (RFC 3579 R1, rev. 8.9)', async () => {
-  for (const mention of ['@claude', '@wechaty']) {
+test('OSSChat accepts maintain on Discussion requests like every agent (RFC 3579 R1, rev. 8.9)', async () => {
+  for (const mention of ['@osschat', '@wechaty']) {
     for (const f of [manualDiscussion(), discussionRequest(mention.slice(1), reporter, mention + ' help')]) {
       f.args.env.MENTION = mention
       f.args.github.rest.repos.getCollaboratorPermissionLevel = async () => ({ data: { permission: 'maintain' } })
@@ -1270,4 +1269,9 @@ test('one PR separates automatic, explicit and owner requests before queueing', 
       assert.equal(/private input|run this code/.test(task), false)
     } else assert.equal(task, source.body)
   }
+})
+
+test('a request to the official Claude App does not launch a Silicon turn', async () => {
+  const { args } = fixture('issue_comment', { source: { body: '@claude review' } })
+  assert.deepEqual(await admit(args), [])
 })

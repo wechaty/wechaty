@@ -1,10 +1,13 @@
 /** Recover request prose only inside the admitted turn. No API calls or new admission. */
 import assert from 'node:assert/strict'
 import { originalEvent } from './event.ts'
+import { team } from './registry.ts'
 
 export function restore(context, row, record) {
   const event = context.eventName === 'workflow_run' ? originalEvent(context, record) : context
   assert(row.run === String(context.runId) && row.source_event === event.eventName, 'Wrong assignment source')
+  // The default branch may have archived this agent while the assignment waited.
+  assert(team.some(app => app.slug === row.slug), 'Inactive agent')
   const p = event.payload
   let task = ''
   if (row.queue === 'manual') task = p.inputs?.task?.trim() ?? ''

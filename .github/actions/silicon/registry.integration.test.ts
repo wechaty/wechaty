@@ -187,3 +187,16 @@ test('each published team row matches the registered identity', () => {
     for (const value of [app.bot, app.name, app.role, app.memory]) assert.ok(row?.includes(value), value)
   }
 })
+
+test('archiving preserves App IDs and does not archive its engine', () => {
+  const source = read('../../agents/registry.yml')
+  const { claude } = load(source)
+  assert.equal(claude.archived, true)
+  assert.ok(!team.some(app => app.slug === 'claude'))
+  assert.throws(() => resolveAgent({ SLUG: 'claude', MENTION: '@claude', AGENT_NAME: claude.name,
+    ENGINE: claude.engine, CLIENT_ID: claude.client_id }), /identity mismatch/)
+  assert.throws(() => readRegistry(source.replace('archived: true', 'archived: "false"')), /archive flag/)
+  assert.throws(() => readRegistry(source + 'duplicate: {name: Other, role: Test, engine: claude, id: ' + claude.id +
+    ', bot_id: 1, client_id: other}\n'), /Duplicate id/)
+  assert.ok(readRegistry(source.replace('archived: true', 'archived: false')).some(app => app.slug === 'claude'))
+})

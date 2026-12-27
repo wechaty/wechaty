@@ -5,7 +5,7 @@
 import { team } from './registry.ts'
 
 // #3393 pilot + #3486 external peer expansion. GitHub bot user IDs (not App IDs), verified via GitHub API.
-// Routing includes Claude. Only the managed registry can supply App credentials.
+// Only active registrations can be local targets or trusted local senders.
 const localPeers = new Map(team
   .map(({ slug, name }) => ['@' + slug, { slug, name }] as const))
 const peerSenders = [
