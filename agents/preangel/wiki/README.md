@@ -96,6 +96,8 @@ Start with these questions when a later review needs the same distinction:
 - [Does `FRIEND-PHONE` PASS with a matching name prove `stranger()` can send the request?](review-distinctions.md#does-friend-phone-pass-with-a-matching-name-prove-stranger-can-send-the-request)
 - [Does a green mock FRIEND-03 pass with fixture `id` prove `FRIEND-03` can listen without search?](review-distinctions.md#does-a-green-mock-friend-03-pass-with-fixture-id-prove-friend-03-can-listen-without-search)
 - [Does a green mock FRIEND-02 pass prove a live peer was asked to accept?](review-distinctions.md#does-a-green-mock-friend-02-pass-prove-a-live-peer-was-asked-to-accept)
+- [Does a sibling `FRIEND-02` or `FRIEND-ADDED` FAIL prove `FRIEND-CONFIRM` refused an unmatched greeting?](review-distinctions.md#does-a-sibling-friend-02-or-friend-added-fail-prove-friend-confirm-refused-an-unmatched-greeting)
+- [Does an omitted Confirm hello prove a different nonempty greeting can certify this run?](review-distinctions.md#does-an-omitted-confirm-hello-prove-a-different-nonempty-greeting-can-certify-this-run)
 - [Does polling FRIEND-STATE-04 until friend() is false prove no friendship appeared?](review-distinctions.md#does-polling-friend-state-04-until-friend-is-false-prove-no-friendship-appeared)
 - [Does a skipped-delivery NOT_RUN with empty errors prove the receipt observer was absent?](review-distinctions.md#does-a-skipped-delivery-not_run-with-empty-errors-prove-the-receipt-observer-was-absent)
 - [Does skipped-delivery errors plus action failed prove the receipt observer threw?](review-distinctions.md#does-skipped-delivery-errors-plus-action-failed-prove-the-receipt-observer-threw)
