@@ -356,7 +356,7 @@ with Codex, the commit could end with these [Git trailers](https://git-scm.com/d
 
 ```text
 Co-authored-by: Huanᶜ 🧠 <1361891+huan@users.noreply.github.com>
-Co-authored-by: Codex <noreply@openai.com>
+Co-authored-by: OpenAI Codex <codex@openai.com>
 ```
 
 Use each contributor's own published commit identity or verified GitHub
@@ -366,7 +366,7 @@ An autonomous dream can have engine credit alone.
 
 | Engine | Credit when writing a commit |
 | --- | --- |
-| Codex | Use the [upstream trailer](https://github.com/openai/codex/blob/main/codex-rs/ext/git-attribution/src/world_state.rs) shown above if absent. |
+| Codex | Use the Codex co-author line shown above. If the CLI adds its own Codex credit, replace that line instead of adding a second one. |
 | Claude Code | Preserve the [native model attribution](https://code.claude.com/docs/en/settings-reference#attribution) or use `Co-authored-by: Claude <noreply@anthropic.com>` if missing. |
 | Cursor | Keep the [CLI's own credit](https://github.com/wechaty/wechaty/commit/bde70df9b1fec60ee988d3cc9532311eab1bea63). The CLI can append credit at commit time. Add `AI-assisted-by: Cursor` only on paths known to bypass native attribution. |
 | Google Antigravity | Use `AI-assisted-by: Google Antigravity` unless native credit is available. |
