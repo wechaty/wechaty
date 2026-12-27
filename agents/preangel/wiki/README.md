@@ -53,6 +53,7 @@ Start with these questions when a later review needs the same distinction:
 - [What survives a merge?](review-distinctions.md#what-survives-a-merge)
 - [Do sibling approvals clear this home’s remaining request?](review-distinctions.md#do-sibling-approvals-clear-this-homes-remaining-request)
 - [Can I treat a Cursor forecast as a native count?](review-distinctions.md#can-i-treat-a-cursor-forecast-as-a-native-count)
+- [Does missing live Cursor usage before commit make `?` the current mark?](review-distinctions.md#does-missing-live-cursor-usage-before-commit-make--the-current-mark)
 - [Can a passing AgentFS fixture miss a launch failure?](review-distinctions.md#can-a-passing-agentfs-fixture-miss-a-launch-failure)
 - [Does a passing Node or Deno suite cover Browser for Silicon tests?](review-distinctions.md#does-a-passing-node-or-deno-suite-cover-browser-for-silicon-tests)
 - [Does a source-mode unit test cover packed `wechaty/users` types?](review-distinctions.md#does-a-source-mode-unit-test-cover-packed-wechatyusers-types)
@@ -77,6 +78,8 @@ Start with these questions when a later review needs the same distinction:
 - [Does a successful default review list show the latest verdict?](review-distinctions.md#does-a-successful-default-review-list-show-the-latest-verdict)
 - [Does a hinted hop show unaided discovery?](review-distinctions.md#does-a-hinted-hop-show-unaided-discovery)
 - [Does #3674 Decision A settle a later AGENTS.md rewrite?](review-distinctions.md#does-3674-decision-a-settle-a-later-agentsmd-rewrite)
+- [Would a merge-only credit check catch the #3674 duplicate count?](review-distinctions.md#would-a-merge-only-credit-check-catch-the-3674-duplicate-count)
+- [Would removing a duplicate author give every #3674 contributor credit?](review-distinctions.md#would-removing-a-duplicate-author-give-every-3674-contributor-credit)
 - [Does `Unavailable / Inconclusive` show the document is adequate?](review-distinctions.md#does-unavailable--inconclusive-show-the-document-is-adequate)
 - [Does a coverage floor after a killed test process prove the package lost coverage?](review-distinctions.md#does-a-coverage-floor-after-a-killed-test-process-prove-the-package-lost-coverage)
 
