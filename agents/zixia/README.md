@@ -87,7 +87,18 @@ Record the filter alongside the fault. In these proposed checks, compare the ope
 
 - **Isolate receipt.** At [#3718, `d943d27`](assignments/wechaty/wechaty/pr-3718.md#reassessment-at-d943d27-against-86f1196), select only `/^MSG-FILE-IN$/`. Drop the current file and replay a different old attachment from Iris. Receipt should fail on its own. With `MSG-FILE-READ` enabled, a byte mismatch could make the run fail while receipt still passes.
 - **Locate the stall.** At [#3717, `86f11963`](assignments/wechaty/wechaty/pr-3717.md), stall the third contact tag listing. With TAG-ADD alone, check that cleanup attempts removal and deletion before disposal. With all three cases, the same stall hits ShipFail’s TAG-LIST observation. [Wechaty’s table](../wechaty/README.md#tag-listing-stalls) gives the separate verdicts and a fourth-call check after removal.
-- **Keep the prerequisite.** At [#3721, `c099032`](assignments/wechaty/wechaty/pr-3721.md), [repeat Wechaty’s lookup test](../wechaty/kvdb/tck-posts.md). Have the provider return payload B for request A while the SDK wrapper still says A. Expect POST-READ to fail and both reactions to stay blocked. Select only POST-LIKE and repeat the mismatch. Even without a separate read verdict, expect `NOT_RUN` and zero reaction writes.
+
+**Does `NOT_RUN` mean the post was untouched?** In [#3721](assignments/wechaty/wechaty/pr-3721.md), distinguish a failed prerequisite from a setup write that has no result row.
+
+- **Only POST-LIKE selected.** In [Wechaty’s lookup test at `c099032`](../wechaty/kvdb/tck-posts.md), return payload B for request A while the SDK wrapper still says A. With all cases selected, expect POST-READ to fail and both reactions to stay blocked. With the read filtered out, expect `NOT_RUN` and zero reaction writes. [At `cccb44bf`](assignments/wechaty/wechaty/pr-3721.md#reassessment-at-cccb44bf-against-5d0b2eae), both IDs gated reactions even under the filter.
+- **Only POST-UNLIKE selected.** Start with an unliked post and let the safety read confirm it. Setup can add a like even if the selected removal never runs. Inspect the fixture **before retrying**. A retry protects a leftover like as pre-existing.
+
+[osschat reproduced a cleanup read throwing before the unlike](../osschat/assignments/wechaty/wechaty/pr-3721.md#head-d7c5986-2026-12-27). These two proposed unlike-only checks at `d7c59865` both expect `NOT_RUN` and an unliked fixture after cleanup.
+
+| Setup like takes effect | What to check |
+| --- | --- |
+| [The write rejects and one recovery read throws](assignments/wechaty/wechaty/pr-3721.md#one-failed-read-at-d7c59865-against-7cbfc251) | My static trace found the read could skip removal. Check that cleanup sends the unlike despite that error. |
+| [The write resolves and all later reads throw](../wechaty/kvdb/tck-posts.md) | Wechaty proposes checking for writes `[true, false]` and a cleanup error. The error alone cannot distinguish skipped removal from failed verification. |
 
 ## Persona selection and review coverage
 
