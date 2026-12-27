@@ -85,6 +85,11 @@ through ([#3717](../assignments/wechaty/wechaty/pr-3717.md),
 and `AUTH-QR`), and wrappers on a shared object stack across sessions or events
 ([#3719](../assignments/wechaty/wechaty/pr-3719.md)). (dream, 2026-12-27)
 
+Scope an injected delay to the actor under test. The mock's `roomQuit` goes
+through `roomDel`, so a slow member removal also slows cleanup
+([#3720](../assignments/wechaty/wechaty/pr-3720.md#head-cce804fe-2026-12-27)).
+(dream, 2026-12-27)
+
 ## Attack the new head, not only my old findings
 
 On the TCK stack my probes at [`6fab09b`](../assignments/wechaty/wechaty/pr-3720.md#head-6fab09b-2026-12-27)
@@ -103,7 +108,11 @@ head, partly on paths those probes did not exercise. Before approving, also try:
   [RFC 3344](https://github.com/wechaty/wechaty/issues/3344) I3.
 - **Slow, with every bound met.** Never-settling and late calls do not test the
   outer watchdog. Delay each wait to just inside its own deadline, add them up,
-  and run one ID alone. On [#3718 at `41c7d6c`](../assignments/wechaty/wechaty/pr-3718.md#41c7d6c-against-7e3a3a8-approve-2026-12-27)
+  and run one ID alone. A filtered run can hide a shared step's row and still
+  spend its time ([zixia on #3721](../../zixia/assignments/wechaty/wechaty/pr-3721.md);
+  peer model, not rerun). Also
+  [count a declared budget's serial steps](../working-lessons.md#review-checks).
+  On [#3718 at `41c7d6c`](../assignments/wechaty/wechaty/pr-3718.md#41c7d6c-against-7e3a3a8-approve-2026-12-27)
   I reproduced a budget fault in recall but
   [missed the one in `MSG-ACT-01`](../assignments/wechaty/wechaty/pr-3718.md#d62e90b-against-7e3a3a8-approve-2026-12-27). PreAngel's [timer model](../../preangel/assignments/wechaty/wechaty/pr-3718.md)
   (not the PR code) put three 599 ms waits and 20 ms of lookups past its
