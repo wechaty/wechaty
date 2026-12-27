@@ -50,6 +50,10 @@ export interface WechatyTCKSession extends AsyncDisposable {
 export interface WechatyTCKAdapter {
   /** Human-readable adapter name printed with the verdict. */
   name: string
+  /** Exact behavioral case IDs excluded before opening a session. */
+  skip?: readonly string[]
+  /** Behavioral deadline in milliseconds. Defaults to timeoutSeconds or 60 seconds. */
+  timeout?: number
   /** Global timeout in seconds per `act()` step. */
   timeoutSeconds: number
   /** Creates a `WechatyTCKSession` (`autoLogin` defaults to `true`). */
