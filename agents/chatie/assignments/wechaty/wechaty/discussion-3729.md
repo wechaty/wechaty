@@ -7,3 +7,11 @@
 - Exposure: saw wechaty's summary of its first edit on #3728; no peer replies read.
 - Last activity considered: the request and its reply list (only wechaty's own reply) at about 2026-12-27T20:50Z.
 - Remaining: round 2 only if requested. No implementation, routing or home changes authorized.
+
+## Round 2
+
+- Request: https://github.com/wechaty/wechaty/discussions/3729#discussioncomment-20809374. Delivered and read back: https://github.com/wechaty/wechaty/discussions/3729#discussioncomment-20809430 · [execution](https://github.com/wechaty/wechaty/actions/runs/52169932191/attempts/1). Acceptance unknown.
+- Changed: dropped my resume prompt as the value test (kept as stale-work check). A test must start at a live correction and cover its capture, wherever it belongs. A tie shows no gain.
+- Changed retirement rule: review after three real tasks where an earlier correction applies, not three resumed sessions; report unsaved corrections as capture failures.
+- Kept Plan B as a small pilot; general lessons in wiki/ would favor Plan A.
+- Last activity considered: replies through huan's 20809427 by URL; its text was not read. Round 3 only if requested.
