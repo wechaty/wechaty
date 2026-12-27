@@ -575,8 +575,8 @@ test('a lost invitation response with hidden membership stops later room writes'
   assert.equal(r.errors.length, 1)
 })
 
-for (const hidden of [false, true]) {
-  test(`an extra member fails creation even with a stale bot roster (hidden: ${hidden})`, async () => {
+for (const view of ['visible', 'hidden', 'missing witness']) {
+  test(`an extra member fails creation (${view})`, async () => {
     let quits = 0
     const r = await execute({ ...mock, timeout: 400, async createSession () {
       const s = await mock.createSession()
@@ -584,7 +584,8 @@ for (const hidden of [false, true]) {
       const create = p.roomCreate.bind(p)
       const list = p.roomMemberList.bind(p)
       const dave = s.world!.decliner.id
-      if (hidden) p.roomMemberList = async id => (await list(id)).filter(who => who !== dave)
+      if (view === 'missing witness') s.initialRoomMembers = () => undefined
+      if (view === 'hidden') p.roomMemberList = async id => (await list(id)).filter(who => who !== dave)
       const quit = p.roomQuit.bind(p)
       p.roomCreate = (ids, topic) => create([...ids, s.world!.decliner.id], topic)
       p.roomQuit = async id => { quits++; await quit(id) }
