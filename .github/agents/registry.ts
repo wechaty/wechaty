@@ -91,11 +91,8 @@ export function noticeName({ slug, name, engine }: Pick<Agent, 'slug' | 'name' |
 
 /** Match the selected credential adapter, identity and runtime before launch. */
 export function resolveAgent(env: Record<string, string | undefined>) {
-  // Pre-migration queue entries have no App ID. Never fall back after an ID mismatch.
-  const agent = team.find(a => env['QUEUED_APP_ID']
-    ? String(a.id) === env['QUEUED_APP_ID']
-    : a.slug === env['SLUG'])
-  if (!agent || agent.slug !== env['SLUG'] || agent.client_id !== env['CLIENT_ID'] || agent.engine !== env['ENGINE'] ||
+  const agent = team.find(a => a.slug === env['SLUG'])
+  if (!agent || agent.client_id !== env['CLIENT_ID'] || agent.engine !== env['ENGINE'] ||
       identity(agent).mention !== env['MENTION'] || registeredName(agent.slug) !== env['AGENT_NAME']) {
     throw new Error('GitHub App identity mismatch')
   }

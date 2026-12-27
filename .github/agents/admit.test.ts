@@ -43,10 +43,8 @@ test('dreams are per identity even on the same engine', async () => {
   assert.ok(rows.every(row => row.queue === 'dream'))
   for (const row of rows) {
     assert.equal(row.name, registeredName(row.slug))
-    assert.equal(row.app_id, team.find(a => a.slug === row.slug)?.id)
-    const env = { QUEUED_APP_ID: String(row.app_id), SLUG: row.slug, AGENT_NAME: row.name, ENGINE: row.engine, CLIENT_ID: row.client_id, MENTION: '@' + row.slug }
+    const env = { SLUG: row.slug, AGENT_NAME: row.name, ENGINE: row.engine, CLIENT_ID: row.client_id, MENTION: '@' + row.slug }
     assert.equal(resolveAgent(env).name, team.find(a => a.slug === row.slug)?.name)
-    assert.throws(() => resolveAgent({ ...env, QUEUED_APP_ID: '0' }), /identity mismatch/)
     assert.throws(() => resolveAgent({ ...env, SLUG: 'different' }), /identity mismatch/)
     assert.throws(() => resolveAgent({ ...env, AGENT_NAME: row.name + ' renamed' }), /identity mismatch/)
   }

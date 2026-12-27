@@ -27,7 +27,7 @@ value for Git authorship, canonical credits and GitHub verification. The launche
 provides it as **Registered name**.
 
 Actions job labels use the GitHub login, e.g. `wechaty[bot]`.
-Queued jobs identify the App by numeric GitHub App ID. Older jobs use the slug.
+Queued jobs use the App slug for lookup. A slug change requires a routing migration.
 The queue keeps the exact App spelling for drift checks. The launcher checks
 the slug, client ID, mention, engine and spelling before using the current
 hydrated name. A visual change alone cannot reject a waiting job.

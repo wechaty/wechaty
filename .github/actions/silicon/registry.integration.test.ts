@@ -245,6 +245,5 @@ test('queued registrations survive an emoji change and legacy Claude keeps its b
   assert.notEqual(before.name, current.name)
   const env = { SLUG: before.slug, ENGINE: before.engine, CLIENT_ID: before.client_id, MENTION: '@claude', AGENT_NAME: raw.name }
   assert.equal(resolveAgent(env).name, current.name)
-  assert.equal(resolveAgent({ ...env, QUEUED_APP_ID: String(before.id) }).name, current.name)
   assert.throws(() => resolveAgent({ ...env, AGENT_NAME: 'Claude ⚡' }), /identity mismatch/)
 })

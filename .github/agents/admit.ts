@@ -15,7 +15,7 @@ export async function admit({ github, context, core, env, record = undefined }) 
   const agents = manual ? team.filter(a => a.slug === inputs.agent) : team
   assert(agents.length, 'Unknown agent')
   const rows = []
-  for (const { slug, id, engine, client_id } of agents) {
+  for (const { slug, engine, client_id } of agents) {
     const fields: Record<string, string> = {}
     const output = { notice: core.notice, warning: core.warning, setOutput(key, value) { fields[key] = value } }
     try {
@@ -35,7 +35,7 @@ export async function admit({ github, context, core, env, record = undefined }) 
       : ['pull_request', 'pull_request_target'].includes(eventName) ? 'automatic'
       : fields.owned_issue === 'true' || fields.owned_discussion === 'true' ? 'continuation' : fields.mode
     // Queue the exact registration so a visual edit cannot invalidate a waiting turn.
-    rows.push({ ...fields, slug, app_id: id, name: registeredName(slug), engine, client_id, queue, source_event: eventName, run: String(context.runId) })
+    rows.push({ ...fields, slug, name: registeredName(slug), engine, client_id, queue, source_event: eventName, run: String(context.runId) })
   }
   // Nobody else reports an empty manual request or dream, so a green run must mean that an agent was admitted.
   if (manual || dream) assert(rows.length, 'No agent was authorized')
