@@ -264,3 +264,26 @@ test('stalled media and forward writes block reuse only on shared bots', async (
     }
   }
 })
+
+test('filtering to the recalled original preserves the prerequisite time budgets', async () => {
+  const delay = () => new Promise(resolve => setTimeout(resolve, 510))
+  const r = await execute({ ...mock, timeout: 600, negativeObservationMs: 10, async createSession () {
+    const s = await mock.createSession()
+    const p = s.bot.puppet
+    const send = p.messageSendText.bind(p)
+    const recall = p.messageRecall.bind(p)
+    const open = s.responderMessages!
+    s.responderMessages = signal => {
+      const source = open(signal)
+      return (async function * () { await delay(); yield * source })()
+    }
+    p.messageSendText = async (...args) => { await delay(); return send(...args) }
+    p.messageRecall = async id => { await delay(); return recall(id) }
+    s.bot.addEventListener('message', ({ detail: m }) => {
+      const original = m.toRecalled.bind(m)
+      m.toRecalled = async () => { await delay(); return original() }
+    })
+    return s
+  } }, messages.flatMap(c => c.ids), messages, /^MSG-RECALL-ORIGINAL$/)
+  assert.equal(r.results[0]?.status, 'PASS')
+})
