@@ -20,6 +20,8 @@ export interface TCKMockWorld extends mock.MockWorld {
   initiator: mock.ContactMock
   initiatorRoom: mock.RoomMock
   responder: mock.ContactMock
+  /** Accept only the request matching the current prompt. */
+  acceptRequest?: (hello: string) => void
   stranger: mock.ContactMock
 }
 

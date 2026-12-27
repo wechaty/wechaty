@@ -1,3 +1,4 @@
+import { ScanStatus } from 'wechaty'
 /** Account state is verified through refreshed SDK reads. Write tests restore
  * the exact original value even when verification fails. */
 import { GError, Code } from 'gerror'
@@ -64,7 +65,7 @@ export const accounts: Scenario[] = [
       const s = t.session
       let scanned = false
       let login = false
-      s.bot.addEventListener('scan', e => { if (!login && e.detail.qrcode) scanned = true }, { signal: t.signal })
+      s.bot.addEventListener('scan', e => { if (!login && e.detail.status === ScanStatus.Waiting && e.detail.qrcode?.trim()) scanned = true }, { signal: t.signal })
       s.bot.addEventListener('login', () => { login = true }, { signal: t.signal })
       const cold = !s.bot.isLoggedIn
       t.attempting?.('AUTH-01')
@@ -154,7 +155,12 @@ export const accounts: Scenario[] = [
           const check = () => withWatchdog(assigned(), Math.max(1, Math.floor(t.timeout / 8)))
           if (await check().catch(() => true)) await withWatchdog(tag.remove(c), Math.max(1, Math.floor(t.timeout / 8)))
           if (await check()) throw new GError("Tag restoration failed", { code: Code.Internal })
-        } finally { await t.session.bot.Tag.delete(tag) }
+        } finally {
+          await t.session.bot.Tag.delete(tag)
+          if ((await t.session.bot.Contact.tags()).some(item => item.id === tag.id)) {
+            throw new GError('Temporary tag remains after deletion', { code: Code.Internal })
+          }
+        }
         if (uncertain) throw new GError('Tag assignment still pending', { code: Code.Internal })
       }
       t.defer?.(restore)

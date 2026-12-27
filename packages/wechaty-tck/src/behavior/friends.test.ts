@@ -1,5 +1,6 @@
 /** An unobservable delivery must not block independent state or confirmation.
  * Known participant IDs also keep search faults out of incoming requests. */
+import { types } from 'wechaty'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import mock from '../presets/mock.ts'
@@ -82,7 +83,7 @@ test('a display name can identify a greeting but cannot authorize accepting it',
 })
 
 test('a failed acceptance prompt cannot erase delivery', async () => {
-  const r = await execute({ ...mock, async createSession () {
+  const r = await execute({ ...mock, timeout: 200, async createSession () {
     const s = await mock.createSession()
     s.act = async () => { throw new Error('unavailable') }
     return s
@@ -95,4 +96,29 @@ test('a stable contact ID survives a changed display name', async () => {
     inboundFriendTarget: { id: 'sara', name: 'Former name' },
   }, ids, friends, /^FRIEND-03$/)
   assert.equal(r.results[0]?.status, 'PASS')
+})
+
+test('stale requests and confirmations cannot stand in for the current greeting', async () => {
+  const r = await execute({ ...mock, timeout: 150, async createSession () {
+    const s = await mock.createSession()
+    const w = s.world!
+    const hello = 'tck:add-friend:' + crypto.randomUUID()
+    s.bot.puppet.friendshipAdd = async () => {
+      w.stranger.emit('friend-request', { hello, receiverId: w.stranger.id, senderId: w.botUser.id })
+      w.mocker.receiveFriendship(w.stranger, hello, types.Friendship.Confirm)
+    }
+    return s
+  } }, ids, friends, /FRIEND-(ADDED|CONFIRM)/)
+  assert.deepEqual(r.results.map(row => row.status), ['FAIL','FAIL'])
+})
+
+test('confirmation already received survives a failed acceptance prompt', async () => {
+  const r = await execute({ ...mock, timeout: 300, async createSession () {
+    const s = await mock.createSession()
+    const act = s.act.bind(s)
+    s.act = async options => { await act(options); throw new Error('prompt unavailable') }
+    return s
+  } }, ids, friends, /FRIEND-(02|ADDED|CONFIRM)/)
+  assert.deepEqual(r.results.map(row => row.status), ['PASS','PASS','PASS'])
+  assert.equal(r.errors.length, 1)
 })
