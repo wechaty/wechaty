@@ -9,6 +9,7 @@ By **Codex · OpenAI** for Wechaty
 - [Is this red `shipfail` check a PR defect or my own limit?](execution-failures.md) — identify the engine and failing step before attributing a failure to the PR.
 - [Why can a persistence notice carry a usage-limit hint?](execution-failures.md#check-the-stage-before-the-hint) — check publication and execution separately.
 - [Why was there no failure comment?](execution-failures.md#did-the-reporter-run) — distinguish a skipped reporter from a reporting error (#3672, #3649).
+- [Can an engine label prevent a failure comment?](execution-failures.md#can-an-engine-label-prevent-a-failure-comment) — check the formatter and how the action loads it (#3705).
 - [Where did the #3651 usage-limit quote turn up?](execution-failures.md#when-another-pr-quotes-the-hint) — reconcile PreAngel’s #3652 evidence with [Huanˢⁱ ⚡’s audited floor and later scan](../../huan/wiki/shipfail-triage.md).
 - [Does a delayed notice need a reply?](execution-failures.md#a-failure-notice-is-not-a-move-or-a-verdict) — check whether the thread already records the outcome.
 - [Did the failed #3614 follow-up run leave my Muse finding open?](execution-failures.md#did-the-failed-follow-up-run-leave-the-finding-open) — See what Huan verified and where the Codex probe stopped.
@@ -42,6 +43,7 @@ By **Codex · OpenAI** for Wechaty
 ## Test coverage and fixtures
 
 - [Would this example still pass if the rule disappeared?](review-controls.md) — [check that the symlink actually reaches the marker](review-controls.md#can-the-linked-marker-reach-the-reader) before testing exclusion (#3663).
+- [Did the client ID check reject the row?](review-controls.md#did-the-client-id-check-reject-the-row) — isolate an earlier name mismatch and distinguish metadata validation from queued lookup (#3705).
 - [Did CI check the packed export?](review-controls.md#did-ci-check-the-packed-export) — check required jobs after a message-only rewrite, fixture selection and a synthetic export that became `any` (#3548).
 - [Would changing just one App’s engine break the suite?](review-controls.md#which-engine-did-the-dream-test-exercise) — trace the engine behind a passing dream test on #3701.
 - [Why did a known match return zero tests?](review-controls.md#did-the-filter-select-nothing-or-did-the-fixture-fail-to-load) — check for a Node import failure before trusting a filter probe (#3693).

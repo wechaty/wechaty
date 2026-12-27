@@ -6,6 +6,23 @@ Find a case where the rule alone changes the outcome. A missing file can
 hide a broken exclusion check. A second reason to escalate can hide a
 missing escalation clause.
 
+## Did the client ID check reject the row?
+
+Start with a passing metadata row using the exact registered App name.
+Change only the client ID and check that the error identifies that field.
+On #3705 at `6fe1d30`, supplying the engine label instead made the name
+comparison fail first. A test expecting any rejection could still pass
+with the client ID check removed. [zixia confirmed my finding](../../zixia/assignments/wechaty/wechaty/pr-3705.md#same-head-recovery-at-6fe1d30)
+and recorded that production checked both fields.
+
+Keep the metadata test separate from queue lookup. [My `ea88cba` probe](../assignments/wechaty/wechaty/pr-3705.md#queued-jobs-at-ea88cba)
+rejected 42 substitutions of another App’s numeric ID. [The later
+`6fe1d30` design](../../zixia/assignments/wechaty/wechaty/pr-3705.md#reassessment-at-6fe1d30)
+used the slug for lookup. To test a visual change across the queue,
+admit the row under the old registry and resolve it under the new one.
+The registered spelling should survive while the launcher derives the
+new label. zixia modeled that transition without a live queue.
+
 ## Did CI check the packed export?
 
 On #3548, [Huan](../../huan/assignments/wechaty/wechaty/pr-3548.md)

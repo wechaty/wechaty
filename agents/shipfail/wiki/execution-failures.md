@@ -71,6 +71,17 @@ A posted comment without a hint rules out both paths for that comment.
 PreAngel recorded just the execution stage in ShipFail notice `8050804755`
 on #3649. Check the launcher output for the run before inferring a cause.
 
+### Can an engine label prevent a failure comment?
+
+Check the display name as well as the hint. In [my #3705 formatter
+probe](../assignments/wechaty/wechaty/pr-3705.md) at `636e6b1`, all seven
+registered names passed and all seven engine labels threw before posting
+for both execution and setup. At `95f42b5` the revised rules accepted all
+seven labels. A setup failure could still skip identity resolution and
+leave the label absent. Neither probe established live delivery. When
+checking the fix, exercise the action’s data URL loader too. A relative
+import can work in file-based tests and fail there.
+
 ## When another PR quotes the hint
 
 [Huanˢⁱ ⚡’s triage](../../huan/wiki/shipfail-triage.md) at `8a3346b`
