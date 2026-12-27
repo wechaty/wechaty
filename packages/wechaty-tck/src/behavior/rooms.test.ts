@@ -12,12 +12,22 @@ test('silent invitations, mentions, removal and topic writes fail independently'
     const p = s.bot.puppet
     p.roomAdd = async () => { called.add('roomAdd') }
     p.messageSendText = async () => { called.add('messageSendText') }
-    p.roomDel = async () => { called.add('roomDel') }
+    const remove = p.roomDel.bind(p)
+    p.roomDel = async (room, who) => {
+      if (who === s.bot.currentUser.id) return remove(room, who)
+      called.add('roomDel')
+    }
     const read = p.roomTopic.bind(p)
     Object.assign(p, { roomTopic: async (id: string, topic?: string) => { if (topic) called.add('topic'); return read(id) } })
     return s
   } }
-  const result = await execute(cfg, rooms.flatMap(s => s.ids), rooms, /ROOM-(INV-02|MSG-01|MOD-01|META-01|DECLINE|NO-JOIN)/)
+  // Run each fault in isolation. A refresh still in flight at its deadline
+  // must not cause another control to be skipped by the session guard.
+  const runs = []
+  for (const pattern of [/ROOM-(INV-02|DECLINE|NO-JOIN)/, /ROOM-MSG-01/, /ROOM-MOD-01/, /ROOM-META-01/]) {
+    runs.push(await execute(cfg, rooms.flatMap(s => s.ids), rooms, pattern))
+  }
+  const result = { errors: runs.flatMap(r => r.errors), results: runs.flatMap(r => r.results) }
   assert.deepEqual([...called].sort(), ['messageSendText','roomAdd','roomDel','topic'])
   assert.deepEqual(result.errors, [])
   assert.equal(result.results.filter(r => r.status === 'FAIL').length, 4)
@@ -29,4 +39,46 @@ test('all 20 room checks run on disposable mock fixtures', async () => {
   assert.deepEqual(r.errors, [])
   assert.deepEqual(r.results.filter(c => c.status !== 'PASS'), [])
   assert.equal(r.results.length, 20)
+})
+
+test('silent quit is a cleanup failure even when creation passed', async () => {
+  const r = await execute({ ...mock, timeout: 100, async createSession () {
+    const s = await mock.createSession()
+    s.bot.puppet.roomQuit = async () => {}
+    return s
+  } }, rooms.flatMap(s => s.ids), rooms, /^ROOM-LIFE-01$/)
+  assert.equal(r.results[0]?.status, 'PASS')
+  assert.equal(r.errors.length, 1)
+})
+
+test('peer evidence contradicting local absence prevents false passes', async () => {
+  const r = await execute({ ...mock, timeout: 100, async createSession () {
+    const s = await mock.createSession()
+    const inside = s.peerInRoom!
+    s.peerInRoom = (id, who) => who === 'anna' || who === 'dave' || inside(id, who)
+    return s
+  } }, rooms.flatMap(s => s.ids), rooms, /^ROOM-(MOD-01|DECLINE)$/)
+  assert.deepEqual(r.results.map(x => x.status), ['FAIL','FAIL'])
+})
+
+test('late acceptance is reversed before disposal', { timeout: 4000 }, async () => {
+  let quits = 0
+  const scenario = rooms.find(r => r.ids.includes('ROOM-ACCEPT'))!
+  const r = await execute({ ...mock, timeout: 120, negativeObservationMs: 10 }, scenario.ids, [{
+    ids: scenario.ids,
+    async run (t) {
+      const p = t.session.bot.puppet
+      const accept = p.roomInvitationAccept.bind(p)
+      const quit = p.roomQuit.bind(p)
+      p.roomInvitationAccept = async id => {
+        await new Promise<void>(resolve => t.signal.addEventListener('abort', () => setTimeout(resolve, 5), { once: true }))
+        await accept(id)
+      }
+      p.roomQuit = async id => { quits++; await quit(id) }
+      await scenario.run(t)
+    },
+  }], /^ROOM-ACCEPT$/)
+  assert.equal(r.results[0]?.status, 'FAIL')
+  assert.equal(quits, 1)
+  assert.deepEqual(r.errors, [])
 })
