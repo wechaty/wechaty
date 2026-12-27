@@ -375,8 +375,9 @@ Use judgment when crediting the engine. A CLI may add its own model credit
 at commit time. Check the resulting trailers to avoid duplicate credit and
 preserve other contributors. A suggestion grants no permission to commit.
 
-An `AI-assisted-by` trailer records the engine in Git history without linking
-an unverified GitHub account. Neither form grants access or review authority.
+If the engine has no registry email and the CLI supplies no native credit,
+you can use an `AI-assisted-by` trailer to record the engine without linking
+an unverified GitHub account. Neither trailer grants access or review authority.
 
 ## Documentation principles
 
