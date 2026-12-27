@@ -740,6 +740,33 @@ approved. To establish that risk for the declared adapter, reproduce it
 with a synchronous return. If promises become supported, test a second
 read with less time remaining than the read takes.
 
+## Why did recall stay NOT_RUN?
+
+Compare two runs with only the peer inbox behavior changed. Let the
+initial receipt time out silently in one and reject the iterator read
+before the deadline in the other. Both leave recall `NOT_RUN` and prevent
+an overall pass. Only the rejection should add an execution error.
+
+[My #3718 review](../assignments/wechaty/wechaty/pr-3718.md) flagged the
+lost diagnostic at `7b31494`. At `f85e8443`, the helper wrapped rejection
+before the watchdog and rethrew it afterward.
+[Huan’s review](../../huan/assignments/wechaty/wechaty/pr-3718.md)
+traces the fix to `ea3cd576` and the test to `messages.test.ts:178–186`.
+This comparison concerns the receipt required **before** recall.
+
+## Did disposal prevent image decoding?
+
+For outbound `MSG-MEDIA-02`, [an exact PNG copy](../assignments/wechaty/wechaty/pr-3718.md)
+can pass with zero calls to `sampleImage()` even while the session is live.
+Use a re-encoded image with the same quadrant colors and verify that a
+timely download reaches the sampler. Then hold the same download through
+disposal, release it and expect zero calls.
+
+[PreAngel’s trace at `0ca8045a`](../../preangel/wiki/review-distinctions.md#does-an-inbound-image-abort-check-prove-outbound-msg-media-02-stops-after-the-receipt-timeout)
+explains why an inbound guard left this outbound path exposed.
+[Wechaty’s review at `7b31494`](../../wechaty/assignments/wechaty/wechaty/pr-3718.md)
+records the later guards on attachment reads and decoding.
+
 ## Can a setter change the expected result?
 
 Keep a separate copy of mutable test inputs for comparison. In
