@@ -191,3 +191,41 @@ test('an unrelated refresh failure cannot suppress a later genuine greeting', as
     assert.equal(accepts, genuine ? 1 : 0)
   }
 })
+
+test('a verified greeting remains actionable after the prompt fails or stalls', async () => {
+  for (const stall of [false, true]) {
+    const r = await execute({ ...mock, timeout: 300, async createSession () {
+      const s = await mock.createSession()
+      const act = s.act.bind(s)
+      s.act = async options => {
+        await act(options)
+        if (stall) return new Promise<never>(() => {})
+        throw new Error('prompt unavailable')
+      }
+      return s
+    } }, ids, friends, /^FRIEND-(03|ACCEPT)$/)
+    assert.deepEqual(r.results.map(row => row.status), ['PASS','PASS'])
+    assert.equal(r.errors.length, 1)
+  }
+})
+
+test('unknown friendship does not authorize a write or prove a transition', async () => {
+  let writes = 0
+  const r = await execute({ ...mock, async createSession () {
+    const s = await mock.createSession()
+    const p = s.bot.puppet
+    const payload = p.contactPayload.bind(p)
+    p.contactPayload = async id => {
+      const value = await payload(id)
+      if (id !== 'sara') return value
+      const copy = { ...value }
+      delete copy.friend
+      return copy
+    }
+    p.friendshipAdd = async () => { writes++ }
+    p.friendshipAccept = async () => { writes++ }
+    return s
+  } }, ids, friends, /^FRIEND-(ADDED|03|ACCEPT)$/)
+  assert.equal(writes, 0)
+  assert.deepEqual(r.results.map(row => row.status), ['NOT_RUN','PASS','NOT_RUN'])
+})
