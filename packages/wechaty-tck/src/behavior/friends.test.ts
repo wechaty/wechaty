@@ -62,7 +62,7 @@ test('a wrong phone search result never receives a request', async () => {
     return s
   } }, ids, friends, /FRIEND-(PHONE|02)/)
   assert.equal(attempts, 0)
-  assert.deepEqual(r.results.map(x => x.status), ['FAIL','NOT_RUN'])
+  assert.deepEqual(r.results.map(x => x.status), ['NOT_RUN','NOT_RUN'])
 })
 
 test('a known phone-search result needs no address book phone and filtered add failures are attributed', async () => {
@@ -74,4 +74,18 @@ test('a known phone-search result needs no address book phone and filtered add f
     return s
   } }, ids, friends, /FRIEND-(PHONE|ADDED)/)
   assert.deepEqual(r.results.map(x => x.status), ['PASS','FAIL'])
+})
+
+test('a display name can identify a greeting but cannot authorize accepting it', async () => {
+  const r = await execute({ ...mock, inboundFriendTarget: { name: 'Sara', phone: 'missing' }, timeout: 100, negativeObservationMs: 10 }, ids, friends, /FRIEND-(03|ACCEPT)/)
+  assert.deepEqual(r.results.map(x => x.status), ['PASS','NOT_RUN'])
+})
+
+test('a failed acceptance prompt cannot erase delivery', async () => {
+  const r = await execute({ ...mock, async createSession () {
+    const s = await mock.createSession()
+    s.act = async () => { throw new Error('unavailable') }
+    return s
+  } }, ids, friends, /FRIEND-(02|ADDED)/)
+  assert.equal(r.results[0]?.status, 'PASS')
 })
