@@ -154,3 +154,22 @@ test('an acknowledged like arriving after the first cleanup is reversed', { time
   assert.equal(result.results[0]?.status, 'FAIL')
   assert.deepEqual(result.errors, [])
 })
+
+test('a failed audience or an unseen acknowledged like still requires compensation', async () => {
+  for (const unavailable of [true, false]) {
+    const calls: boolean[] = []
+    const result = await execute({ ...mock, timeout: 180, async createSession () {
+      const s = await mock.createSession()
+      s.visibleLike = () => {
+        if (unavailable && calls.length) throw new Error('audience disconnected')
+        return false
+      }
+      overrideLookup(s, { find: async ({ id }: { id: string }) => ({ id, payload: { id }, tap: async (_type: number, status: boolean) => {
+        calls.push(status)
+      } }) })
+      return s
+    } }, ids, posts, /^POST-LIKE$/)
+    assert.deepEqual(calls, [true, false])
+    assert.equal(result.errors.length, 1)
+  }
+})

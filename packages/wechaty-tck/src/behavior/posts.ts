@@ -46,12 +46,13 @@ export const posts: Scenario[] = [{
       // Reserve part of the runner's cleanup budget for compensation and verification.
       const deadline = Date.now() + t.timeout * 0.9
       let uncertain = false
-      let rejected = false
       if (pending) {
-        try { await withWatchdog(pending.catch(() => { rejected = true }), Math.max(1, Math.floor(t.timeout / 3))) }
+        try { await withWatchdog(pending.catch(() => undefined), Math.max(1, Math.floor(t.timeout / 3))) }
         catch { uncertain = true }
       }
-      let effectSeen = observed || s.visibleLike!(key)
+      let effectSeen = observed
+      try { effectSeen ||= s.visibleLike!(key) }
+      catch { uncertain = true } // A broken observer must never prevent compensation.
       await post.tap(types.Tap.Like, false)
       // An unobserved write may become visible after compensation.
       let retried = false
@@ -65,7 +66,7 @@ export const posts: Scenario[] = [{
         }
         await pause(10)
       }
-      if (uncertain || (rejected && !effectSeen) || s.visibleLike!(key)) throw new GError('Like restoration failed', { code: Code.Internal })
+      if (uncertain || !effectSeen || s.visibleLike!(key)) throw new GError('Like restoration failed', { code: Code.Internal })
     }
     t.defer?.(restore)
     try {
