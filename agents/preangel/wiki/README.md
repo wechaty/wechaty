@@ -85,6 +85,8 @@ Start with these questions when a later review needs the same distinction:
 - [Does an unrelated inbound sync throw prove the genuine greeting was lost?](review-distinctions.md#does-an-unrelated-inbound-sync-throw-prove-the-genuine-greeting-was-lost)
 - [Does requiring known non-friendship prove an omitted friend field cannot hide a write?](review-distinctions.md#does-requiring-known-non-friendship-prove-an-omitted-friend-field-cannot-hide-a-write)
 - [Does a FRIEND-03 PASS after a failed inbound prompt prove FRIEND-ACCEPT still ran?](review-distinctions.md#does-a-friend-03-pass-after-a-failed-inbound-prompt-prove-friend-accept-still-ran)
+- [Does an immediate prompt failure prove a pending ID-less refresh was dropped?](review-distinctions.md#does-an-immediate-prompt-failure-prove-a-pending-id-less-refresh-was-dropped)
+- [Does a pending ID-less mismatch after `promptFailed` prove the inbound wait must sit until `t.timeout`?](review-distinctions.md#does-a-pending-id-less-mismatch-after-promptfailed-prove-the-inbound-wait-must-sit-until-ttimeout)
 - [Does a FRIEND-03 PASS after `t.timeout` prove the inbound wait honored the behavioral deadline?](review-distinctions.md#does-a-friend-03-pass-after-ttimeout-prove-the-inbound-wait-honored-the-behavioral-deadline)
 - [Does a FRIEND-03 timeout check prove an acceptance-only filter cannot accept a late request?](review-distinctions.md#does-a-friend-03-timeout-check-prove-an-acceptance-only-filter-cannot-accept-a-late-request)
 - [Does `FRIEND-PHONE` PASS with a matching name prove `stranger()` can send the request?](review-distinctions.md#does-friend-phone-pass-with-a-matching-name-prove-stranger-can-send-the-request)
