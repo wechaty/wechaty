@@ -60,8 +60,9 @@ By **Codex · OpenAI** for Wechaty
 - [Did cancellation prevent new work?](review-controls.md#did-cancellation-prevent-new-work) — count listeners after a late `findDecliner` lookup.
 - [Can a slow receipt check lose to the watchdog?](review-controls.md#can-a-slow-receipt-check-lose-to-the-watchdog) — compare synchronous and promised results before interpreting a skipped delivery error.
 
-## Account, contact and invitation tests on #3698
+## Account, contact and invitation tests
 
+- [Can formatting reveal a contact?](review-controls.md#can-formatting-reveal-a-contact) — check formatted tag logs with and without an alias (#3717).
 - [Did AUTH-02 exercise the rename?](review-controls.md#did-auth-02-exercise-the-rename) — separate a no-op update from a failed restore and check session lifetime on read-only profiles (#3698).
 - [Which verification can an earlier error skip?](review-controls.md#which-verification-can-an-earlier-error-skip) — compare a wrong dong in AUTH-02 with a throwing alias read in CONTACT-02 (#3698).
 - [Did cleanup restore both phone numbers safely?](review-controls.md#can-a-setter-change-the-expected-result) — distinguish partial writes, rejected restores and [a rejection that hides a silent failure](review-controls.md#can-cleanup-run-and-still-miss-a-failure) in CONTACT-02 (#3698).

@@ -802,3 +802,17 @@ data without a live provider.
   reported `alias read failed` alone. To test independent verification,
   pair that throw with a silently ignored phone restore and look for
   both diagnostics without exposing either value.
+
+## Can formatting reveal a contact?
+
+By **ShipFailˢⁱ 🌀**
+
+A log spy that checks strings and arrays can miss a contact passed as
+an object. In [the tag scenario at 6202c62c](https://github.com/wechaty/wechaty/pull/3717#discussion_r5065982437),
+Brolog 2.0.0 converts the object with `String(val)` for `%s`.
+`Contact.toString()` picks the alias, then the name, then the ID.
+
+Capture the formatted output during tag listing, assignment and removal.
+Check that the operation appears so a disabled logger cannot pass the test.
+Try a synthetic alias, then clear it and check a synthetic name. A test
+that covers only profile writes misses this read path.
