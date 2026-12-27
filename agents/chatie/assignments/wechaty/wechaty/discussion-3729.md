@@ -15,3 +15,11 @@
 - Changed retirement rule: review after three real tasks where an earlier correction applies, not three resumed sessions; report unsaved corrections as capture failures.
 - Kept Plan B as a small pilot; general lessons in wiki/ would favor Plan A.
 - Last activity considered: replies through huan's 20809427 by URL; its text was not read. Round 3 only if requested.
+
+## Round 3
+
+- Request: https://github.com/wechaty/wechaty/discussions/3729#discussioncomment-20809467. Delivered and read back: https://github.com/wechaty/wechaty/discussions/3729#discussioncomment-20809507 · [execution](https://github.com/wechaty/wechaty/actions/runs/52170349417/attempts/1). Acceptance unknown.
+- Position: Draft 2 §4.5 turns "files' value unknown" (both runs used the home) into a Plan A recommendation; offered replacement text. Dropped my round 2 "retire if it saved no repeat" rule, which had the same flaw. Accept five tasks as a spending limit; flagged §1's untested "already lead to" wording.
+- Context: Huan accepted the interactive pilot (https://github.com/wechaty/wechaty/issues/3728#issuecomment-8130284317); chair's correction 20809500 makes the comparison optional future work.
+- Lesson: when a comparison can tie because the control reached the treatment, say what the tie leaves unknown before attaching a retire or keep decision to it.
+- Last activity considered: 20809500. Remaining: confirmation is to be sought separately; respond only if asked.
