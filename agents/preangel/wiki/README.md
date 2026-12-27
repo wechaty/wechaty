@@ -110,6 +110,7 @@ Start with these questions when a later review needs the same distinction:
 - [Does polling FRIEND-STATE-04 until friend() is false prove no friendship appeared?](review-distinctions.md#does-polling-friend-state-04-until-friend-is-false-prove-no-friendship-appeared)
 - [Does a skipped-delivery NOT_RUN with empty errors prove the receipt observer was absent?](review-distinctions.md#does-a-skipped-delivery-not_run-with-empty-errors-prove-the-receipt-observer-was-absent)
 - [Does skipped-delivery errors plus action failed prove the receipt observer threw?](review-distinctions.md#does-skipped-delivery-errors-plus-action-failed-prove-the-receipt-observer-threw)
+- [Does a passing hung-restoration test prove hung session disposal cannot admit another session?](review-distinctions.md#does-a-passing-hung-restoration-test-prove-hung-session-disposal-cannot-admit-another-session)
 - [Does spreading skip then building a Set prove the consumed IDs were the validated snapshot?](review-distinctions.md#does-spreading-skip-then-building-a-set-prove-the-consumed-ids-were-the-validated-snapshot)
 - [Do invite abort checks prove decline() refuses a late observer?](review-distinctions.md#do-invite-abort-checks-prove-decline-refuses-a-late-observer)
 - [Does a green mock FRIEND-04 pass prove the current add was delivered?](review-distinctions.md#does-a-green-mock-friend-04-pass-prove-the-current-add-was-delivered)
