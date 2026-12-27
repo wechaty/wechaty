@@ -288,7 +288,7 @@ export const messages: Scenario[] = [
     if (!m) return
     const source = s.accepterMessages(t.signal)
     t.signal.throwIfAborted()
-    await m.forward(peer)
+    await withWatchdog(m.forward(peer), t.timeout, 'forward')
     return receipt(t, source, peer.id, types.Message.Text, msg => msg.text() === text)
   }),
   { ids: ['MSG-ACT-02', 'MSG-RECALL-EVENT', 'MSG-RECALL-ORIGINAL'], run: recall },

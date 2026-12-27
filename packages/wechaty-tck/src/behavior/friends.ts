@@ -108,23 +108,35 @@ export const friends: Scenario[] = [
         }, { signal: t.signal })
       })
       t.attempting?.('FRIEND-03')
+      let incoming: Friendship | undefined
       const wait = withWatchdog(request, t.timeout)
         .catch(error => { throw refreshError ?? error })
-        .then(f => { t.record('FRIEND-03', 'PASS'); return f })
+        .then(f => { incoming = f; t.record('FRIEND-03', 'PASS'); return f })
       void wait.catch(() => undefined) // A prompt may reject before it subscribes.
-      const incoming = await withWatchdog(t.session.act({
-        wait, prompt: 'Send a friend request with greeting ' + hello,
-        mock: w => { w.mocker.receiveFriendship(w.stranger, hello, types.Friendship.Receive) },
-      }), t.timeout)
-      if (!t.selected('FRIEND-ACCEPT') || (!target.id && !target.handle)) return
-      t.signal.throwIfAborted()
-      t.attempting?.('FRIEND-ACCEPT')
-      const c = incoming.contact()
-      await c.sync()
-      if (!matches(c, target) || c.friend() !== false) return
-      t.signal.throwIfAborted()
-      await incoming.accept()
-      await observe(t, 'FRIEND-ACCEPT', async () => { await c.sync(); return c.friend() === true })
+      let failure: { error: unknown } | undefined
+      try {
+        await withWatchdog(t.session.act({
+          wait, prompt: 'Send a friend request with greeting ' + hello,
+          mock: w => { w.mocker.receiveFriendship(w.stranger, hello, types.Friendship.Receive) },
+        }), t.timeout)
+        await wait
+      } catch (error) {
+        if (!incoming) throw error
+        failure = { error }
+      }
+      // Only the correlated event authorizes acceptance, even if the prompt fails.
+      if (incoming && t.selected('FRIEND-ACCEPT') && (target.id || target.handle)) {
+        t.signal.throwIfAborted()
+        t.attempting?.('FRIEND-ACCEPT')
+        const c = incoming.contact()
+        await c.sync()
+        if (matches(c, target) && c.friend() === false) {
+          t.signal.throwIfAborted()
+          await incoming.accept()
+          await observe(t, 'FRIEND-ACCEPT', async () => { await c.sync(); return c.friend() === true })
+        } else if (failure) t.record('FRIEND-ACCEPT', 'NOT_RUN')
+      }
+      if (failure) throw failure.error
     },
   },
 ]
