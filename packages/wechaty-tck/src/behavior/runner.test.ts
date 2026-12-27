@@ -160,3 +160,14 @@ test('a slow negative observation can settle after its deadline without blocking
   ])
   assert.deepEqual(run.results.map(row => row.status), ['FAIL','PASS'])
 })
+
+test('failed prerequisite observer survives excluded delivery without leaking details', async () => {
+  const r = await execute({ ...mock, skip: ['FRIEND-DELIVERY-04'], async createSession () {
+    const s = await mock.createSession()
+    s.observeFriendRequest = () => () => { throw new Error('private') }
+    return s
+  } }, ids, pilots, /^FRIEND/)
+  assert.equal(r.errors.length, 1)
+  assert.equal(JSON.stringify(r).includes('private'), false)
+  assert.deepEqual(r.results.map(x => x.status), ['SKIPPED','NOT_RUN','NOT_RUN'])
+})

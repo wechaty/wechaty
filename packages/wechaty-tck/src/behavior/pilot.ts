@@ -27,6 +27,7 @@ export interface Trial {
 export async function observe (t: Trial, id: string, check: () => boolean | Promise<boolean>, once = false) {
   const end = Date.now() + t.timeout
   let pending: Promise<boolean> | undefined
+  let answered = false
   // Drain the last read separately from the evidence deadline, before reuse.
   t.defer?.(async () => { await pending?.catch(() => undefined) })
   do {
@@ -35,8 +36,12 @@ export async function observe (t: Trial, id: string, check: () => boolean | Prom
     try {
       pending = Promise.resolve(check())
       matched = await withWatchdog(pending, Math.max(1, end - Date.now()), id)
+      answered = true
     } catch (error) {
-      if (!t.signal.aborted) t.record(id, 'FAIL', error)
+      if (!t.signal.aborted) {
+        if (!t.selected(id)) throw error
+        t.record(id, 'FAIL', answered && Date.now() >= end ? undefined : error)
+      }
       return false
     }
     if (matched && !t.signal.aborted && Date.now() <= end) {
@@ -123,6 +128,7 @@ export async function decline (t: Trial) {
   const { cfg, session: s, signal } = t
   if (!cfg.findDecliner || !s.observeFriendRequest) return
   const dave = await cfg.findDecliner(s.bot)
+  signal.throwIfAborted()
   const hello = 'tck:decline:' + crypto.randomUUID()
   const received = s.observeFriendRequest(dave.id, hello)
   let confirmed = false

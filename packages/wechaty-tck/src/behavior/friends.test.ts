@@ -89,3 +89,10 @@ test('a failed acceptance prompt cannot erase delivery', async () => {
   } }, ids, friends, /FRIEND-(02|ADDED)/)
   assert.equal(r.results[0]?.status, 'PASS')
 })
+
+test('a stable contact ID survives a changed display name', async () => {
+  const r = await execute({ ...mock, timeout: 100, negativeObservationMs: 20,
+    inboundFriendTarget: { id: 'sara', name: 'Former name' },
+  }, ids, friends, /^FRIEND-03$/)
+  assert.equal(r.results[0]?.status, 'PASS')
+})
