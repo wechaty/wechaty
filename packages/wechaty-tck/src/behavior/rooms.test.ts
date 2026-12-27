@@ -575,22 +575,32 @@ test('a participant-visible rename with stale bot reads fails only persistence',
   assert.deepEqual(r.results.map(row => row.status), ['FAIL', 'PASS'])
 })
 
+// Intercept creation on this bot only. Room's static methods are shared.
+function onCreatedRoom (bot: import('wechaty').Wechaty, inspect: (room: import('wechaty').Room) => void) {
+  const Room = bot.Room
+  const create: typeof Room.create = async (...args) => {
+    const room = await Room.create(...args)
+    inspect(room)
+    return room
+  }
+  Object.defineProperty(bot, 'Room', {
+    value: new Proxy(Room, { get: (target, key) => key === 'create' ? create : Reflect.get(target, key) }),
+  })
+}
+
 test('bot topic read-back can start while the participant view is pending', async () => {
   const r = await execute({ ...mock, timeout: 400, async createSession () {
     const s = await mock.createSession()
-    const create = s.bot.Room.create.bind(s.bot.Room)
     const topic = s.peerTopic!
     let read = false
-    s.bot.Room.create = async (...args) => {
-      const room = await create(...args)
+    onCreatedRoom(s.bot, room => {
       const original = room.topic.bind(room)
       Object.assign(room, { topic: async (value?: string) => {
         if (value !== undefined) return original(value)
         read = true
         return original()
       } })
-      return room
-    }
+    })
     s.peerTopic = id => {
       const value = topic(id)
       return value?.startsWith('updated-') && !read ? undefined : value
@@ -598,4 +608,52 @@ test('bot topic read-back can start while the participant view is pending', asyn
     return s
   } }, rooms.flatMap(s => s.ids), rooms, /^ROOM-META-01$/)
   assert.equal(r.results[0]?.status, 'PASS')
+})
+
+test('a peer-visible announcement cannot mask a stale bot getter', async () => {
+  const r = await execute({ ...mock, timeout: 300, async createSession () {
+    const s = await mock.createSession()
+    const p = s.bot.puppet
+    const announce = p.roomAnnounce.bind(p)
+    Object.assign(p, { roomAnnounce: async (id: string, value?: string) =>
+      value === undefined ? 'stale' : announce(id, value) })
+    return s
+  } }, rooms.flatMap(c => c.ids), rooms, /^ROOM-ANNOUNCE$/)
+  assert.equal(r.results[0]?.status, 'FAIL')
+})
+
+test('a late rename read cannot start another read after disposal', async () => {
+  for (const stall of ['sync', 'getter']) {
+    const release = Promise.withResolvers<void>()
+    const reads: string[] = []
+    const r = await execute({ ...mock, timeout: 300, async createSession () {
+      const s = await mock.createSession()
+      const peer = s.peerTopic!
+      let next = ''
+      onCreatedRoom(s.bot, room => {
+        const sync = room.sync.bind(room)
+        room.sync = async () => {
+          if (!next || reads.length) return sync()
+          reads.push('sync')
+          if (stall === 'sync') await release.promise
+        }
+        Object.assign(room, { topic: async (value?: string) => {
+          if (value !== undefined) { next = value; return }
+          reads.push('getter')
+          if (stall === 'getter') await release.promise
+          return next
+        } })
+      })
+      s.peerTopic = id => {
+        if (!next) return peer(id)
+        reads.push('peer')
+        return next
+      }
+      return s
+    } }, rooms.flatMap(c => c.ids), rooms, /^ROOM-META-01$/)
+    release.resolve()
+    await new Promise(resolve => setTimeout(resolve, 10))
+    assert.equal(r.results[0]?.status, 'FAIL')
+    assert.deepEqual(reads, stall === 'sync' ? ['sync'] : ['sync', 'getter'])
+  }
 })

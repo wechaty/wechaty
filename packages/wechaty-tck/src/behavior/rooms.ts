@@ -230,7 +230,10 @@ export const rooms: Scenario[] = [
     await Promise.all([
       t.selected('ROOM-META-01') && t.session.peerTopic && observe(t, 'ROOM-META-01', async () => {
         await room.sync()
-        return await room.topic() === next && t.session.peerTopic!(room.id) === next
+        t.signal.throwIfAborted()
+        const topic = await room.topic()
+        t.signal.throwIfAborted()
+        return topic === next && t.session.peerTopic!(room.id) === next
       }),
       t.selected('ROOM-TOPIC-EVENT') && observe(t, 'ROOM-TOPIC-EVENT', () => seen),
     ])
@@ -248,7 +251,11 @@ export const rooms: Scenario[] = [
     t.signal.throwIfAborted()
     t.attempting?.('ROOM-ANNOUNCE')
     await room.announce(value)
-    await observe(t, 'ROOM-ANNOUNCE', () => t.session.peerAnnouncement!(room.id) === value)
+    await observe(t, 'ROOM-ANNOUNCE', async () => {
+      const announcement = await room.announce()
+      t.signal.throwIfAborted()
+      return announcement === value && t.session.peerAnnouncement!(room.id) === value
+    })
   }),
   temporary(['ROOM-MOD-01','ROOM-LEAVE-EVENT'], async (t, room) => {
     const bot = t.session.bot
