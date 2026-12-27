@@ -265,11 +265,12 @@ test('late scans earn no credit and readiness timeout releases later sessions', 
 })
 
 test('a silent deletion cannot hide behind an incomplete account tag list', async () => {
-  for (const fault of ['healthy', 'healthy-members', 'truthful', 'empty', 'members', 'after', 'stalled']) {
+  for (const fault of ['healthy', 'healthy-members', 'truthful', 'empty', 'members', 'after', 'observer error']) {
     let deletes = 0
     let kept = false
     const r = await execute({ ...mock, timeout: 500, async createSession () {
       const s = await mock.createSession()
+      if (fault === 'observer error') s.accountHasTag = () => { throw new Error('observer failed') }
       if (fault === 'healthy') s.accountHasTag = function (this: typeof s, id) {
         return this.world!.mocker.cacheTagContacts.has(id)
       }
@@ -283,7 +284,6 @@ test('a silent deletion cannot hide behind an incomplete account tag list', asyn
       }
       p.tagContactList = async id => {
         if (id) return list(id)
-        if (fault === 'stalled' && !deletes) return new Promise<string[]>(() => {})
         if (fault === 'empty' || (fault === 'after' && deletes)) return []
         const tags = await list()
         return fault.endsWith('members') ? tags.filter(t => s.world!.mocker.cacheTagContacts.get(t)?.size) : tags
@@ -330,4 +330,24 @@ test('an untrusted account list cannot certify tag cleanup or authorize another 
     assert.deepEqual(r.results.map(row => row.status), ['PASS', 'NOT_RUN'])
     assert.equal(r.errors.length, 1)
   }
+})
+
+test('healthy tag deletion and final listing share the remaining cleanup time', async () => {
+  const r = await execute({ ...mock, timeout: 1000, async createSession () {
+    const s = await mock.createSession()
+    const p = s.bot.puppet
+    const list = p.tagContactList.bind(p)
+    const drop = p.tagContactDelete.bind(p)
+    p.tagContactList = async contact => {
+      if (!contact) await new Promise(resolve => setTimeout(resolve, 200))
+      return list(contact)
+    }
+    p.tagContactDelete = async id => {
+      await new Promise(resolve => setTimeout(resolve, 300))
+      await drop(id)
+    }
+    return s
+  } }, ids, accounts, /^TAG-ADD$/)
+  assert.equal(r.results[0]?.status, 'PASS')
+  assert.deepEqual(r.errors, [])
 })
