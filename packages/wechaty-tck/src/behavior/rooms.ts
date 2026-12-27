@@ -229,9 +229,8 @@ export const rooms: Scenario[] = [
     await room.topic(next)
     await Promise.all([
       t.selected('ROOM-META-01') && t.session.peerTopic && observe(t, 'ROOM-META-01', async () => {
-        if (t.session.peerTopic!(room.id) !== next) return false
         await room.sync()
-        return await room.topic() === next
+        return await room.topic() === next && t.session.peerTopic!(room.id) === next
       }),
       t.selected('ROOM-TOPIC-EVENT') && observe(t, 'ROOM-TOPIC-EVENT', () => seen),
     ])

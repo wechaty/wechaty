@@ -574,3 +574,28 @@ test('a participant-visible rename with stale bot reads fails only persistence',
   } }, rooms.flatMap(s => s.ids), rooms, /^ROOM-(META-01|TOPIC-EVENT)$/)
   assert.deepEqual(r.results.map(row => row.status), ['FAIL', 'PASS'])
 })
+
+test('bot topic read-back can start while the participant view is pending', async () => {
+  const r = await execute({ ...mock, timeout: 400, async createSession () {
+    const s = await mock.createSession()
+    const create = s.bot.Room.create.bind(s.bot.Room)
+    const topic = s.peerTopic!
+    let read = false
+    s.bot.Room.create = async (...args) => {
+      const room = await create(...args)
+      const original = room.topic.bind(room)
+      Object.assign(room, { topic: async (value?: string) => {
+        if (value !== undefined) return original(value)
+        read = true
+        return original()
+      } })
+      return room
+    }
+    s.peerTopic = id => {
+      const value = topic(id)
+      return value?.startsWith('updated-') && !read ? undefined : value
+    }
+    return s
+  } }, rooms.flatMap(s => s.ids), rooms, /^ROOM-META-01$/)
+  assert.equal(r.results[0]?.status, 'PASS')
+})
