@@ -2,6 +2,7 @@
  * RFC 3344 pilot. Observe one interaction from several perspectives without
  * requiring a sent Message or conflating a member list with a join event.
  */
+import { Code, GError } from 'gerror'
 import { withWatchdog } from '../helpers.ts'
 import { types } from 'wechaty'
 import type { WechatyTCKAdapter, WechatyTCKSession } from '../types.ts'
@@ -88,7 +89,7 @@ export async function invite (t: Trial) {
   if (cfg.findTestRoom && !protectedRoom) return
   signal.throwIfAborted()
   const creating = s.bot.Room.create(members, topic).then(room => {
-    if (room.id === protectedRoom?.id) throw new Error('Protected room collision')
+    if (room.id === protectedRoom?.id) throw new GError('Protected room collision', { code: Code.Internal })
     return room
   })
   // Attach cleanup to the pending creation itself before awaiting it.

@@ -105,7 +105,7 @@ export function createSimulatedTCKAdapter (options: SimulatedTCKAdapterOptions):
       }, { signal: ac.signal })
       const messages = new Map<string, readonly string[]>()
       const existing = runtime.world.ensureRoom({
-        id: 'existing@chatroom', topic: 'Existing room', ownerId: responder.id,
+        id: 'existing@chatroom', topic: 'Existing room', ownerId: botUser.id,
         memberIdList: [responder.id, accepter.id, botUser.id],
       })
       runtime.world.mocker.cacheRoomAnnounce.set(existing.id, 'Fixture notice')
@@ -121,6 +121,7 @@ export function createSimulatedTCKAdapter (options: SimulatedTCKAdapterOptions):
           const m = runtime.world.mocker.cacheMessagePayload.get(id)
           return Boolean(m && 'mentionIdList' in m && m.mentionIdList?.includes(who))
         },
+        peerTopic: id => id === existing.id ? existing.payload.topic : undefined,
         peerAnnouncement: id => runtime.world.mocker.cacheRoomAnnounce.get(id),
         act: ({ mock: mockFn, prompt, wait }) => withWatchdog(
           Promise.all([

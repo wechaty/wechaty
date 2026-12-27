@@ -139,3 +139,26 @@ test('rejected announcement write fails publication alone', async () => {
   assert.equal(r.results[0]?.status, 'FAIL')
   assert.deepEqual(r.errors, [])
 })
+
+test('topic read avoids creation and membership writes require a witness', async () => {
+  let writes = 0
+  const r = await execute({ ...mock, async createSession () {
+    const s = await mock.createSession()
+    delete s.peerInRoom
+    s.bot.puppet.roomCreate = async () => { writes++; throw new Error('denied') }
+    return s
+  } }, rooms.flatMap(s => s.ids), rooms, /^ROOM-(TOPIC|MOD-01|DECLINE)$/)
+  assert.equal(writes, 0)
+  assert.deepEqual(r.results.map(x => x.status), ['NOT_RUN','PASS','NOT_RUN'])
+})
+
+test('an invitation mapping can arrive after the event', async () => {
+  let reads = 0
+  const r = await execute({ ...mock, timeout: 200, negativeObservationMs: 10, async createSession () {
+    const s = await mock.createSession()
+    const map = s.invitedRoomId!
+    s.invitedRoomId = id => ++reads === 1 ? undefined : map(id)
+    return s
+  } }, rooms.flatMap(s => s.ids), rooms, /^ROOM-INV-03$/)
+  assert.equal(r.results[0]?.status, 'PASS')
+})
