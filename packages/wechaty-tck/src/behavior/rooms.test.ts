@@ -544,3 +544,19 @@ test('a lost invitation response with hidden membership stops later room writes'
   assert.deepEqual(r.results.map(row => row.status), ['FAIL','NOT_RUN'])
   assert.equal(r.errors.length, 1)
 })
+
+test('an extra member fails creation while the disposable group is still cleaned up', async () => {
+  let quits = 0
+  const r = await execute({ ...mock, timeout: 400, async createSession () {
+    const s = await mock.createSession()
+    const p = s.bot.puppet
+    const create = p.roomCreate.bind(p)
+    const quit = p.roomQuit.bind(p)
+    p.roomCreate = (ids, topic) => create([...ids, s.world!.decliner.id], topic)
+    p.roomQuit = async id => { quits++; await quit(id) }
+    return s
+  } }, rooms.flatMap(c => c.ids), rooms, /^ROOM-LIFE-01$/)
+  assert.equal(quits, 1)
+  assert.deepEqual(r.errors, [])
+  assert.equal(r.results[0]?.status, 'FAIL')
+})
