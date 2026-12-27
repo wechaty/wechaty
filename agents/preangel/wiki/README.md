@@ -78,6 +78,7 @@ Start with these questions when a later review needs the same distinction:
 - [Does `attemptedQuit` before `room.quit()` finishes prove cleanup will not overlap a live quit?](review-distinctions.md#does-attemptedquit-before-roomquit-finishes-prove-cleanup-will-not-overlap-a-live-quit)
 - [Does a first false `peerInRoom` after disposable quit prove the bot left?](review-distinctions.md#does-a-first-false-peerinroom-after-disposable-quit-prove-the-bot-left)
 - [Does a rejected `Room.create()` prove cleanup can succeed with no leftover group?](review-distinctions.md#does-a-rejected-roomcreate-prove-cleanup-can-succeed-with-no-leftover-group)
+- [Does a rejected `ROOM-ACCEPT` prove cleanup can succeed with no leftover membership?](review-distinctions.md#does-a-rejected-room-accept-prove-cleanup-can-succeed-with-no-leftover-membership)
 - [Does an end-of-window membership sample prove ROOM-DECLINE kept the decliner outside?](review-distinctions.md#does-an-end-of-window-membership-sample-prove-room-decline-kept-the-decliner-outside)
 - [Does invitation cleanup expiry prove the bot remained joined?](review-distinctions.md#does-invitation-cleanup-expiry-prove-the-bot-remained-joined)
 - [Does a cleanup timeout prove invitation leave stopped reading membership?](review-distinctions.md#does-a-cleanup-timeout-prove-invitation-leave-stopped-reading-membership)
