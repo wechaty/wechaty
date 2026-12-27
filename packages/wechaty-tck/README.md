@@ -44,7 +44,7 @@ export default {
 ```
 
 The timeout is in milliseconds and defaults to the adapter's legacy
-`timeoutSeconds` or 60 seconds. Use `negativeObservationMs` for the interval
+`timeoutSeconds` or 60 seconds. It applies per step. Allow time for all steps\nand cleanup when setting a CI job limit. For example, room moderation can\nuse 13 minutes at the default before cleanup starts.\nUse `negativeObservationMs` for the interval
 after witnessed delivery. Supply appropriate human deadlines on live accounts.
 The short mock window assumes controlled participants.
 
