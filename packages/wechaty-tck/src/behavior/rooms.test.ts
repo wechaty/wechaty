@@ -1218,3 +1218,45 @@ test('moderation retains setup time before removal and independent observation',
   assert.equal(removals, 1)
   assert.deepEqual(r.errors, [])
 })
+
+test('decline keeps the receipt and negative window with either filter', async () => {
+  const scenario = rooms.find(s => s.ids.includes('ROOM-DECLINE'))!
+  for (const filter of [/^(ROOM-DECLINE|NEXT)$/, /^(ROOM-.*|NEXT)$/]) {
+    let quits = 0
+    let visible = 0
+    const delay = () => new Promise(resolve => setTimeout(resolve, 240))
+    const r = await execute({ ...mock, timeout: 250, negativeObservationMs: 10,
+      async findAccepter (bot) { await delay(); return mock.findAccepter!(bot) },
+      async findResponder (bot) { await delay(); return mock.findResponder(bot) },
+      async findTestRoom (bot) { await delay(); return mock.findTestRoom!(bot) },
+      async findDecliner (bot) { await delay(); return mock.findDecliner!(bot) },
+      async inviteToRoom (room, contact) {
+        await delay()
+        await mock.inviteToRoom!(room, contact)
+        visible = Date.now() + 175
+      },
+      async createSession () {
+        const s = await mock.createSession()
+        const p = s.bot.puppet
+        const create = p.roomCreate.bind(p)
+        const quit = p.roomQuit.bind(p)
+        const topic = s.peerTopic!
+        const received = s.invitationReceived!
+        let ready = 0
+        p.roomCreate = async (...args) => {
+          await delay()
+          const id = await create(...args)
+          ready = Date.now() + 175
+          return id
+        }
+        s.peerTopic = id => Date.now() >= ready ? topic(id) : undefined
+        s.invitationReceived = (...args) => Date.now() >= visible && received(...args)
+        p.roomQuit = async id => { quits++; await quit(id) }
+        return s
+      },
+    }, [...scenario.ids, 'NEXT'], [scenario, { ids: ['NEXT'], async run (t) { t.record('NEXT', 'PASS') } }], filter)
+    assert.equal(quits, 1)
+    assert.deepEqual(r.results.map(row => row.status), filter.test('ROOM-INV-02') ? ['PASS','PASS','PASS','PASS'] : ['PASS','PASS'])
+    assert.deepEqual(r.errors, [])
+  }
+})
