@@ -2,7 +2,7 @@
  * without publication. Never mutate an existing like owned by the operator. */
 import { Code, GError } from 'gerror'
 import { types } from 'wechaty'
-import { observe } from './pilot.ts'
+import { observe, pause } from './pilot.ts'
 import type { Scenario } from './runner.ts'
 
 export const posts: Scenario[] = [{
@@ -26,8 +26,12 @@ export const posts: Scenario[] = [{
     if (!post || post.id !== id || !s.visibleLike || (!t.selected('POST-LIKE') && !t.selected('POST-UNLIKE')) || s.visibleLike(id)) return
     const key = id
     t.signal.throwIfAborted()
+    let removed = false
     const restore = async () => {
-      if (s.visibleLike!(key)) await post.tap(types.Tap.Like, false)
+      if (removed) return
+      await post.tap(types.Tap.Like, false)
+      const deadline = Date.now() + t.timeout
+      while (s.visibleLike!(key) && Date.now() < deadline) await pause(15)
       if (s.visibleLike!(key)) throw new GError('Like restoration failed', { code: Code.Internal })
     }
     t.defer?.(restore)
@@ -36,7 +40,7 @@ export const posts: Scenario[] = [{
       const liked = await observe(t, 'POST-LIKE', () => s.visibleLike!(key))
       if (liked && t.selected('POST-UNLIKE')) {
         await post.tap(types.Tap.Like, false)
-        await observe(t, 'POST-UNLIKE', () => s.visibleLike!(key) === false)
+        removed = await observe(t, 'POST-UNLIKE', () => s.visibleLike!(key) === false)
       }
     } finally {
       if (!t.defer) await restore()

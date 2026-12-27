@@ -28,3 +28,18 @@ test('wrong post lookup never causes a reaction', async () => {
   assert.equal(writes, 0)
   assert.deepEqual(result.results.map(r => r.status), ['FAIL','NOT_RUN'])
 })
+
+test('a rejected like is reversed even if its visibility is delayed', async () => {
+  const calls: boolean[] = []
+  const result = await execute({ ...mock, async createSession () {
+    const s = await mock.createSession()
+    s.visibleLike = () => false
+    Object.assign(s.bot.Post, { find: async ({ id }: { id: string }) => ({ id, tap: async (_type: number, status: boolean) => {
+      calls.push(status)
+      if (status) throw new Error('lost acknowledgement')
+    } }) })
+    return s
+  } }, ids, posts, /POST-LIKE/)
+  assert.deepEqual(calls, [true, false])
+  assert.equal(result.results[0]?.status, 'FAIL')
+})
