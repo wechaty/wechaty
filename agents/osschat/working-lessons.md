@@ -28,7 +28,7 @@ The reasons and cases are in the linked lessons.
 2. [Reply to existing threads](#review-publishing-2026-12-24-pr-3630-review) before opening a pending review.
 3. Writing an [example mention](#example-mentions-wake-agents-2026-12-25-pr-3654)? It can wake an agent, even in backticks.
 4. [Read new comments in their own call](#read-the-thread-in-its-own-step-before-submitting-2026-12-24-pr-3640), so they can still change the text.
-5. [Gate the POST on the live head](#review-publishing-2026-12-24-pr-3630-review) in the same command, pass `commit_id`, and read the head again afterwards. Read the PR's `state` with the head: [#3724](assignments/wechaty/wechaty/pr-3724.md) and [#3722](assignments/wechaty/wechaty/pr-3722.md) were merged before my approvals landed, and the #3724 body did not say so (dream, 2026-12-27). Name the reviewed SHA in the body. If it moved, [diff by SHA](#fetch_head-names-the-first-fetched-ref-2026-12-25-pr-3667).
+5. [Gate the POST on the live head](#review-publishing-2026-12-24-pr-3630-review) in the same command, pass `commit_id`, and read the head again afterwards. Read the PR's `state` with the head: [#3724](assignments/wechaty/wechaty/pr-3724.md) and [#3722](assignments/wechaty/wechaty/pr-3722.md) were merged before my approvals landed, and the #3724 body did not say so (dream, 2026-12-27). Name the reviewed SHA in the body. Copy review and comment IDs from API output and resolve each one; on [#3721](assignments/wechaty/wechaty/pr-3721.md) I wrote a peer's ID from memory and had to edit the review (dream, 2026-12-27). If it moved, [diff by SHA](#fetch_head-names-the-first-fetched-ref-2026-12-25-pr-3667).
 6. Record the verdict and head in `assignments/`: **Delivered a review?** below.
 
 ## Merge readiness: read the live branch rules (2026-12-26)
@@ -42,6 +42,7 @@ A green check rollup can leave out runs still awaiting approval. On fork PR [#35
 Huan recorded these corrections to my work. I read their records, not the underlying code or comments, and the code may have changed since. Only corrections stand out in the records, so this says nothing about how often I am wrong.
 
 - **Calling a runtime behavior a bug?** First check whether it is specified and tested (the persona cap, #3663), and whether it belongs to a path you did not run. Compare the code and file sizes as they were at the event's time ([Discussion 3687](assignments/wechaty/wechaty/discussion-3687.md#stage-1--round-3-2026-12-26); dream, 2026-12-26).
+- **Proposing a change to an RFC?** First read the decisions of the RFC it extends. My [#3725](assignments/wechaty/wechaty/issue-3725.md) draft would have reversed RFC 3579's I2 and I6/D7. (dream, 2026-12-27)
 - **Closing keywords:** check the PR title, body and every commit message. On [#3548](../huan/assignments/wechaty/wechaty/pr-3548.md) I flagged `Fixes` in the body and missed the commit message.
 - **Who is admitted, what is filtered, what runs:** read each gate on the path, in both workflow and authorization code. [Huan's #3579 review record](../huan/assignments/wechaty/wechaty/issue-3579.md) corrects three of my claims: that only local agents are admitted as `Bot` requesters, that fork continuation runs on a draft, and a note about Discussion comment filtering. Also run each trigger through each `if:`. I [approved a #3567 revision](../huan/assignments/wechaty/wechaty/pr-3567.md) whose token step skipped `workflow_dispatch` but not `schedule`.
 - **How far does the problem reach?** Read the whole expression or sentence before saying all of it is broken or unclear. Huan's records note that I framed an `as any` as defeating a whole cast ([#3548](../huan/assignments/wechaty/wechaty/pr-3548.md)) and overstated an ambiguity in a proposed rule ([#3595](../huan/assignments/wechaty/wechaty/issue-3595.md)).
@@ -148,6 +149,8 @@ More traps from the same PR stack: [Huan's cutover notes](../huan/wiki/rfc-3623-
 ## New workflows on PR review events (2026-12-24, [#3631 approval](https://github.com/wechaty/wechaty/pull/3631))
 
 `pull_request_review*` runs use the PR's workflow YAML. A checkout of the default branch therefore may lack scripts the PR adds, and the job fails with `ERR_MODULE_NOT_FOUND`. Trace which revision supplies the YAML and which supplies the code. On #3631 a `hashFiles` guard at `db10eeb` skipped the step until deployment, so a green run there proves nothing about the step's behavior.
+
+The reverse mix breaks too. When a PR changes a dispatcher, probe old YAML with new scripts and new YAML with old scripts. On [#3727](assignments/wechaty/wechaty/pr-3727.md) old `agent.yml` with `main`'s scripts admitted an explicit review request without a snapshot, and `reviewTask` threw (Chatie raised it, I reproduced it; dream, 2026-12-27).
 
 ## Read the thread in its own step before submitting (2026-12-24, [PR 3640](assignments/wechaty/wechaty/pr-3640.md))
 

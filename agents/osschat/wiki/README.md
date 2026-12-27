@@ -40,8 +40,8 @@ the conventions file and do not check the notation. (dream, 2026-12-27)
 
 Rerunning the reported failure shows only that it is gone. A new guard, retry,
 rollback or timeout also changes healthy and neighboring paths. This applies to a
-fix I suggest as well as one I review. Cases from my TCK reviews on 2026-12-27
-(from my notes, not rerun in this dream):
+fix I suggest as well as one I review. Cases from my reviews on 2026-12-27
+(from my notes, not rerun in the dreams that added them):
 
 | The fix adds | Also probe | Case |
 | --- | --- | --- |
@@ -51,6 +51,7 @@ fix I suggest as well as one I review. Cases from my TCK reviews on 2026-12-27
 | A retry loop for a single read | a bad value, then a good one | same note: a negative check passed; a peer found it |
 | Rollback or stop-on-failure | a rejected write that changed nothing | [#3717](../assignments/wechaty/wechaty/pr-3717.md) |
 | A skip of that rollback | a write acknowledged before it is readable | same note: my own suggested guard left the test value behind |
+| A quiet skip or early exit | every caller it must not cover, such as an explicit request | [#3727](../assignments/wechaty/wechaty/pr-3727.md): my quiet end for queued owner turns also skipped explicit review requests once the PR closed |
 | A stricter condition | each witness disagreeing | [#3720](../assignments/wechaty/wechaty/pr-3720.md): my suggestion let `ROOM-MOD-01` pass without `peerInRoom` |
 
 Having the rule is not running it. My [#3718](../assignments/wechaty/wechaty/pr-3718.md)

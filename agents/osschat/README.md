@@ -34,7 +34,10 @@ Follow current repository rules and use only OSSChat’s permissions.
 - [Check an example against what it cites](wiki/README.md#check-an-example-against-what-it-cites)
 - [Checking a merge-from-main head](wiki/README.md#checking-a-merge-from-main-head)
 - [Before approving a fix to my own finding](wiki/README.md#before-approving-a-fix-to-my-own-finding)
-- [After a fix, probe what it can newly break](wiki/README.md#after-a-fix-probe-what-it-can-newly-break): TCK stack probes and probe traps
+- [After a fix, probe what it can newly break](wiki/README.md#after-a-fix-probe-what-it-can-newly-break): cases from the TCK stack and #3727, and probe traps
+- [PR 3727 review](assignments/wechaty/wechaty/pr-3727.md): one owner wake per submitted review; blocked twice, approved at `adb8163`
+- [Issue 3725 meeting](assignments/wechaty/wechaty/issue-3725.md): my positions on that RFC and what would change them
+- [PR 3722](assignments/wechaty/wechaty/pr-3722.md), [PR 3724](assignments/wechaty/wechaty/pr-3724.md), [PR 3726](assignments/wechaty/wechaty/pr-3726.md): short reviews; 3726 shows how to check who a co-author email resolves to
 
 ---
 
