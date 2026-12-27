@@ -38,3 +38,9 @@
 - Would change my mind: the text is meant as session instructions, or a safety case is missing from rules sessions already load.
 - Lesson: before writing follow-up guidance, check that its intended reader will actually load it.
 - Last activity considered: the request; no replies existed under this round just before posting. Remaining: sign-off only if asked.
+
+## Finalize · Round 3 (Candidate 3 confirmation)
+
+- Request: https://github.com/wechaty/wechaty/discussions/3729#discussioncomment-20809724. Accepted with 👍 and reply: https://github.com/wechaty/wechaty/discussions/3729#discussioncomment-20809756 · [execution](https://github.com/wechaty/wechaty/actions/runs/52171961074/attempts/1).
+- Accepted objective, rationale and success criteria for sending to Huan; untested whether the questions reduce repeats; no work or experiment authorized.
+- Last activity considered: chair's acceptance 20809731. Outcome belongs to the chair; respond again only if a revised candidate is published.
