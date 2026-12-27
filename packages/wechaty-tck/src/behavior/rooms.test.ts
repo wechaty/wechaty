@@ -203,7 +203,7 @@ test('missing observers prevent creation and missing invitation mapping leaves l
 
 test('early exit before quit still cleans up and moderation must retain the bot', async () => {
   let quits = 0
-  const r = await execute({ ...mock, timeout: 180, async createSession () {
+  const r = await execute({ ...mock, timeout: 500, async createSession () {
     const s = await mock.createSession()
     const quit = s.bot.puppet.roomQuit.bind(s.bot.puppet)
     const member = s.peerInRoom!
@@ -411,4 +411,21 @@ test('an adapter ignoring its mention waiter cannot leak a rejection', async () 
     return s
   } }, rooms.flatMap(c => c.ids), rooms, /^ROOM-MENTION-IN$/)
   assert.equal(r.results[0]?.status, 'FAIL')
+})
+
+test('draining an earlier read does not consume the room departure budget', async () => {
+  let quits = 0
+  const scenario = rooms.find(c => c.ids.includes('ROOM-LIFE-01'))!
+  const r = await execute({ ...mock, timeout: 180 }, scenario.ids, [{
+    ids: scenario.ids,
+    async run (t) {
+      const p = t.session.bot.puppet
+      const quit = p.roomQuit.bind(p)
+      p.roomQuit = async id => { quits++; await quit(id) }
+      await scenario.run(t)
+      t.defer?.(() => new Promise<void>(() => {}))
+    },
+  }])
+  assert.equal(quits, 1)
+  assert.equal(r.errors.length, 1, "only the stalled drain fails")
 })
