@@ -53,6 +53,7 @@ else
   fi
   printf '\nIdentity: %s\nMention: %s\nRole: %s\nMode: %s\nTarget: %s\nRequest: %s\nOriginal HEAD: %s\nOriginal BASE: %s\n' \
     "$AGENT_NAME" "$AGENT_MENTION" "${AGENT_ROLE:?Missing registered role}" "$MODE" "$TARGET_URL" "$REQUEST_URL" "$HEAD_SHA" "$BASE_SHA"
+  printf 'Display name: %s\n' "${AGENT_DISPLAY_NAME:-$AGENT_NAME}"
   if [[ -n ${REPLY_TO:-} ]]; then printf 'Discussion replyToId: %s\n' "$REPLY_TO"; fi
   printf 'Trigger: %s\n' "${SOURCE_EVENT:-${GITHUB_EVENT_NAME:-unknown}}"
   printf 'Task/focus: '

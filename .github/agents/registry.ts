@@ -1,4 +1,4 @@
-/** Public identities only. GitHub-hosted Ubuntu includes Mike Farah's yq v4. */
+/** Public App identities and execution-engine visuals. Display labels never authorize a run. GitHub-hosted Ubuntu includes Mike Farah's yq v4. */
 import assert from 'node:assert/strict'
 
 const url = new URL('./registry.yml', import.meta.url)
@@ -8,10 +8,31 @@ const reader = native ? await import('node:child_process') : await import('js-ya
 /** Reject duplicates in the source before JSON conversion could hide them. */
 export function readRegistry(input: string) {
   const unique = '[.. | select(kind == "map") | keys | ((length == (unique | length)) and (map(kind == "scalar" and tag == "!!str" and . != "<<") | all))] | all'
-  const entries = 'execFileSync' in reader ? JSON.parse(reader.execFileSync('yq', ['eval-all', '-o=json', '[.] | select(length == 1) | .[0] | select(' + unique + ')', '-'], {
+  const document = 'execFileSync' in reader ? JSON.parse(reader.execFileSync('yq', ['eval-all', '-o=json', '[.] | select(length == 1) | .[0] | select(' + unique + ')', '-'], {
     input, encoding: 'utf8', timeout: 5000,
   })) : reader.load(input)
-  assert(entries && !Array.isArray(entries) && typeof entries === 'object', 'Expected App mapping')
+  assert.deepEqual(Object.keys(document).sort(), ['agents', 'engines'])
+  const { agents: entries, engines } = document
+  for (const section of [entries, engines]) {
+    assert(section && !Array.isArray(section) && typeof section === 'object', 'Expected registry mapping')
+  }
+  const visuals = new Map<string, string>()
+  for (const key of Object.keys(engines)) {
+    const item = engines[key]
+    assert(/^[a-z][a-z0-9-]*$/.test(key), 'Invalid visual key')
+    if (Object.hasOwn(item, 'visual')) {
+      assert.deepEqual(Object.keys(item), ['visual'])
+      assert(typeof item.visual === 'string' && Object.hasOwn(engines, item.visual)
+        && !Object.hasOwn(engines[item.visual], 'visual'), 'Expected direct visual reference for ' + key)
+      continue
+    }
+    assert([item.company, item.agent, item.symbol].every(v => typeof v === 'string' && v.trim() && !/[\r\n]/.test(v)), key)
+    assert(typeof item.color === 'string' && /^#[\da-f]{6}$/i.test(item.color), key)
+    assert(typeof item.emoji === 'string' && /^\p{RGI_Emoji}$/v.test(item.emoji), 'Invalid engine emoji for ' + key)
+  }
+  for (const key of Object.keys(engines)) {
+    visuals.set(key, engines[engines[key].visual ?? key].emoji)
+  }
   const apps = Object.keys(entries).map(slug => {
     const { name, role, engine, id, bot_id: botId, client_id } = entries[slug]
     assert(/^[a-z][a-z0-9-]*$/.test(slug), 'Invalid App slug')
@@ -19,13 +40,18 @@ export function readRegistry(input: string) {
     assert([id, botId].every(n => Number.isSafeInteger(n) && n > 0), slug)
     assert(['antigravity', 'muse', 'codex', 'claude', 'cursor', 'copilot'].includes(engine), 'Unknown engine for ' + slug)
     if (slug === 'claude') assert.equal(engine, 'claude', 'Claude uses its external App exchange')
-    return { slug, id, botId, name, client_id, role, engine }
+    return { slug, id, botId, name, client_id, role, engine, displayName: displayName(name, visuals.get(engine)) }
   })
   assert(apps.length, 'Empty registry')
   for (const key of ['id', 'botId', 'client_id'] as const) {
     assert.equal(new Set(apps.map(a => a[key])).size, apps.length, 'Duplicate ' + key)
   }
   return apps
+}
+
+/** Render only the final placeholder, starting from the exact GitHub App name. */
+export function displayName(name: string, emoji = '⚡') {
+  return name.replace(/ ⚡$/u, '') + ' ' + emoji
 }
 
 // Browser contract tests read the same source through their local test server.

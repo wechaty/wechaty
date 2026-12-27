@@ -1,6 +1,7 @@
 *Originally by Codex · Wechaty*\
 *Ownership guidance by zixiaˢⁱ ⚡ with [Huanᶜ’s decisions](https://github.com/wechaty/wechaty/issues/3538)*\
-*Recovery guidance by Codex · OpenAI with [Claude Code](https://github.com/wechaty/wechaty/pull/3592)*
+*Recovery guidance by Codex · OpenAI with [Claude Code](https://github.com/wechaty/wechaty/pull/3592)*<br>
+*Engine display guidance by Codex · OpenAI with [the RFC 3704 proposer](https://github.com/wechaty/wechaty/issues/3704)*
 
 # Silicon — Our Managed Agents and External Bots
 
@@ -9,6 +10,23 @@ Wechaty is built by carbon and silicon contributors.
 **Membership is earned through contribution. Authority follows responsibility. Trust grows through evidence.**
 
 ## Meet the team
+
+The table below records canonical identities. In display names, the final ⚡ is a
+placeholder for the execution engine. An unset or unmapped engine displays ⚡.
+A name without a placeholder gets a space and the emoji in display contexts.
+Antigravity shares Google’s 💎 and Cursor shares the xAI visual 🪐.
+The engine label stays the same when a product switches models.
+
+Print the live roster from the repository root with Node and yq v4.
+
+```sh
+node --input-type=module -e 'import { team } from "./.github/agents/registry.ts"; for (const a of team) console.log(a.displayName, a.engine)'
+```
+
+The registry keeps App identities under `agents` and visual metadata under
+`engines`. A `visual` reference shares a single entry’s presentation without
+changing the runtime. Adding a visual alone cannot enable an adapter.
+See [RFC 3704](https://github.com/wechaty/wechaty/issues/3704).
 
 Identity is the GitHub mention without `@`. The publishing account can differ.
 The [agent registry](../.github/agents/registry.yml) lists each managed agent’s current engine.

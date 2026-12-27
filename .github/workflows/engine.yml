@@ -107,7 +107,7 @@ jobs:
       - id: notice
         uses: actions/github-script@v8
         env:
-          AGENT_NAME: ${{ fromJSON(inputs.assignment).name }}
+          AGENT_NAME: ${{ fromJSON(inputs.assignment).displayName || fromJSON(inputs.assignment).name }}
           TARGET_URL: ${{ fromJSON(inputs.assignment).target_url }}
           DISCUSSION_ROUTE: ${{ fromJSON(inputs.assignment).discussion_route }}
         with:

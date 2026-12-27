@@ -74,7 +74,7 @@ for (const scenario of ['success', 'long-task', 'short', 'too-short', 'invalid',
           OPENAI_API_KEY: 'fake-metered', CODEX_API_KEY: 'fake-metered', CODEX_ACCESS_TOKEN: 'fake-login', MUSE_AUTH_JSON: 'other-login',
           GH_TOKEN: 'fake-installation', APP_PRIVATE_KEY: 'fake-private', CODEX_ACCESS_JSON: auth, GITHUB_RUN_ATTEMPT: '1',
           GITHUB_ENV: 'blocked', GITHUB_REPOSITORY: 'wechaty/wechaty', GITHUB_RUN_ID: '42', GITHUB_STEP_SUMMARY: join(root, 'summary'),
-          MCP_IMAGE: 'github-image', AGENT_ROLE: 'Core Engineer', AGENT_NAME: 'Wechatyˢⁱ ⚡', AGENT_MENTION: '@wechaty', MODE: 'interaction',
+          MCP_IMAGE: 'github-image', AGENT_ROLE: 'Core Engineer', AGENT_NAME: 'Wechatyˢⁱ ⚡', AGENT_DISPLAY_NAME: 'Wechatyˢⁱ 🌀', AGENT_MENTION: '@wechaty', MODE: 'interaction',
           GITHUB_EVENT_NAME: 'issue_comment', TARGET_URL: 'target', REQUEST_URL: '', HEAD_SHA: 'head', BASE_SHA: 'base',
         },
       })
@@ -100,6 +100,7 @@ for (const scenario of ['success', 'long-task', 'short', 'too-short', 'invalid',
       assert.ok(prompt.includes(`Execution budget: ${budget}s from launch.`))
       assert.match(prompt, /Finish and publish before .* UTC\./)
       assert.match(prompt, /Identity: Wechatyˢⁱ ⚡/)
+      assert.match(prompt, /Display name: Wechatyˢⁱ 🌀/)
       assert.doesNotMatch(prompt, /Discussion replyToId:/)
       assert.match(prompt, /Role: Core Engineer/)
       assert.match(prompt, /^Trigger: issue_comment$/m)
