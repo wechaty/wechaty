@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import mock from '../presets/mock.ts'
 import { execute } from './runner.ts'
-import { messages } from './messages.ts'
+import { messages, recognizable } from './messages.ts'
 import { FileBox } from 'file-box'
 
 test('media corruption, lost forwards and silent recalls fail their own observation', async () => {
@@ -19,4 +19,16 @@ test('media corruption, lost forwards and silent recalls fail their own observat
   assert.deepEqual(result.results.map(r => [r.id, r.status]), [
     ['MSG-FILE-IN', 'PASS'], ['MSG-FILE-READ', 'FAIL'], ['MSG-ACT-01', 'FAIL'], ['MSG-ACT-02', 'FAIL'],
   ])
+})
+
+test('all messaging observations run on the mock and decoded quadrants allow color drift', async () => {
+  const result = await execute(mock, messages.flatMap(s => s.ids), messages)
+  assert.deepEqual(result.errors, [])
+  assert.equal(result.results.filter(r => r.status === 'PASS').length, 16)
+  await using session = await mock.createSession()
+  const t = { session, cfg: mock, timeout: 200, signal: new AbortController().signal, selected: () => true, record: () => {} }
+  session.sampleImage = async () => Uint8Array.of(215,10,5, 0,240,0, 5,10,240, 240,210,15)
+  assert.equal(await recognizable(t, Uint8Array.of(1)), true)
+  session.sampleImage = async () => new Uint8Array(12)
+  assert.equal(await recognizable(t, Uint8Array.of(1)), false)
 })
