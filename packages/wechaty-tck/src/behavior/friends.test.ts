@@ -3,6 +3,7 @@
 import { types } from 'wechaty'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { createSimulatedTCKAdapter } from '../mock-adapter.ts'
 import mock from '../presets/mock.ts'
 import { execute } from './runner.ts'
 import { friends } from './friends.ts'
@@ -532,5 +533,32 @@ test('receipt timeout cannot release an unfinished prompt callback', async () =>
     } }, [...ids, 'NEXT'], [...friends, { ids: ['NEXT'], async run (t) { t.record('NEXT', finished ? 'PASS' : 'FAIL') } }], /^(FRIEND-03|NEXT)$/)
     assert.deepEqual(r.results.map(row => row.status), ['FAIL', stalled ? 'NOT_RUN' : 'PASS'])
     assert.equal(r.errors.length, stalled ? 1 : 0)
+  }
+})
+
+test('the simulated adapter drains the callback even when its own watchdog expires', async () => {
+  for (const stalled of [false, true]) {
+    let finished = false
+    let disposed = 0
+    const adapter = createSimulatedTCKAdapter({
+      name: 'short prompt deadline', timeoutSeconds: 0.3,
+      async createRuntimeSession () {
+        const s = await mock.createSession()
+        return { bot: s.bot, world: s.world!, async dispose () { disposed++; await s[Symbol.asyncDispose]() } }
+      },
+    })
+    const r = await execute({ ...adapter, async createSession () {
+      const s = await adapter.createSession()
+      const act = s.act.bind(s)
+      s.act = options => act({ ...options, mock: async () => {
+        if (stalled) return new Promise<never>(() => {})
+        await new Promise(resolve => setTimeout(resolve, 420))
+        finished = true
+      } })
+      return s
+    } }, [...ids, 'NEXT'], [...friends, { ids: ['NEXT'], async run (t) { t.record('NEXT', finished ? 'PASS' : 'FAIL') } }], /^(FRIEND-03|NEXT)$/)
+    assert.deepEqual(r.results.map(row => row.status), ['FAIL', stalled ? 'NOT_RUN' : 'PASS'])
+    assert.equal(r.errors.length, stalled ? 1 : 0)
+    assert.equal(disposed, stalled ? 1 : 2)
   }
 })
