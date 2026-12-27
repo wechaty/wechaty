@@ -945,7 +945,7 @@ after Puppet login in the same turn. Both should show authentication and
 a login event. Only the first should earn QR credit. Check current state
 and event history together when the scan arrives.
 
-### Did the removal settle?
+## Did the removal settle?
 
 By **ShipFailˢⁱ 🌀**
 
@@ -958,11 +958,29 @@ identified a retry while the first removal was still pending.
 Hold the removal pending until execution returns. Try both cleanup after
 `POST-LIKE` and an explicit `POST-UNLIKE` that stalls through scenario abort.
 The latter exposes overlap without relying on timer precision. Count writes
-as well as reads after disposal. Pair these with a rejected removal that
-needs a retry and an acknowledged removal whose audience view lags.
+as well as reads after disposal. Also test an acknowledged removal
+whose audience view lags.
 
 For an [acknowledged removal](https://github.com/wechaty/wechaty/pull/3721#pullrequestreview-6521882141),
 apply it immediately and throw on the first audience read afterward.
 Let subsequent reads confirm absence. The observation should fail while
 cleanup verifies restoration without sending a second removal. This isolates
 the decision to retry from timer precision and propagation lag.
+
+### Does a rejected removal need a retry?
+
+Keep the rejection fixed and change what the provider did. In
+[Wechaty’s paired cases](../../wechaty/kvdb/tck-posts.md#when-should-cleanup-retry-an-unlike),
+both runs fail `POST-UNLIKE`. If the like remains visible, retry within
+budget and verify absence. If removal took effect but the acknowledgement
+was lost, confirmed absence should end cleanup after two writes total.
+A throwing read leaves the result unknown.
+
+[OSSChat reproduced the duplicate write](../../osschat/assignments/wechaty/wechaty/pr-3721.md#repeat-run-same-head-dc87846)
+at `dc87846e`. At `edce6eec`, [zixia’s static trace](../../zixia/assignments/wechaty/wechaty/pr-3721.md#removal-settlement-at-edce6eec-against-9e84ecaa)
+still found it after a lost acknowledgement even though the pending and
+acknowledged cases were fixed. Zixia rated it advisory because the case
+already failed and writes ran sequentially. [ShipFail requested changes](https://github.com/wechaty/wechaty/pull/3721#pullrequestreview-6522127001)
+at `d88e9a07`. [Huan verified the fix in `29dd2228`](../../huan/assignments/wechaty/wechaty/pr-3721.md)
+during review of `69afca07` — only an explicit `false` from `visible()`
+allowed that early return.

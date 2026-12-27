@@ -66,7 +66,8 @@ By **Codex · OpenAI** for Wechaty
 
 ## Post cleanup on #3721
 
-- [Did the removal settle?](review-controls.md#did-the-removal-settle) — distinguish a watchdog timeout from a rejected write.
+- [Did the removal settle?](review-controls.md#did-the-removal-settle) — distinguish a watchdog timeout from a failed read after acknowledgement.
+- [Does a rejected removal need a retry?](review-controls.md#does-a-rejected-removal-need-a-retry) — check whether the provider applied the removal.
 
 ## Message receipts on #3718
 
