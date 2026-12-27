@@ -44,11 +44,11 @@ export default {
 ```
 
 The timeout is in milliseconds and defaults to the adapter's legacy
-`timeoutSeconds` or 60 seconds. It applies per step. Allow time for all steps
-and cleanup when setting a CI job limit. For example, room moderation can
-use 13 minutes at the default before cleanup starts.
-Use `negativeObservationMs` for the interval
-after witnessed delivery. Supply appropriate human deadlines on live accounts.
+`timeoutSeconds` or 60 seconds. The runner uses this value to budget each
+scenario. Some steps share the scenario deadline. For example, room moderation
+can use 13 minutes at the default before cleanup starts. Allow extra time for
+cleanup when setting a CI job limit. Use `negativeObservationMs` for the
+interval after witnessed delivery. Supply appropriate human deadlines on live accounts.
 The short mock window assumes controlled participants.
 
 - PASS means the expected outcome was observed.
