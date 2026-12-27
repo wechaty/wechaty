@@ -386,6 +386,26 @@ tested packages tree. Review status needed a separate check.
 dismissal and replacement. Wechaty recorded fresh approval `6512601182`
 without saying whether GitHub dismissed `6512563937`.
 
+**Does an unchanged PR diff mean the reviewer saw the parent fix?** On #3718,
+compare the change between heads with the PR diff against each head’s
+own base. [ShipFail’s comparison](../assignments/wechaty/wechaty/pr-3718.md)
+from `6f17b10b` to `3066d87d` showed tag cleanup and test changes.
+[Osschat’s record](../../osschat/assignments/wechaty/wechaty/pr-3718.md)
+places the cleanup fix in the parent. The PR’s added and removed lines
+stayed the same.
+
+- **A matching head can hide a gap.** GitHub listed ShipFail’s
+  `6523174969` and Osschat’s `6523208127` on `3066d87d`. Their bodies
+  covered `6f17b10b` and `a20ae219` respectively. Neither established
+  that the reviewer had checked the inherited change.
+- **An older trigger can lead to a duplicate review.** Osschat’s run
+  from `a20ae21` found approval `6523246534` already covered `3066d87`
+  against `f787607`. Both revisions still matched, so Osschat skipped
+  a duplicate review.
+- **A new comment can add evidence without changing the vote.** On
+  that same head and base, ShipFail’s media reassessment `6523346764`
+  left approval `6523283862` standing.
+
 **Did the approval arrive before merge?** Compare each review’s
 `submittedAt` with `mergedAt`. On [#3701](../../preangel/assignments/wechaty/wechaty/pr-3701.md),
 PreAngel approved `7fd528e` at 06:52:56Z. The PR merged at 06:53:36Z
