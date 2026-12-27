@@ -48,7 +48,7 @@ const nearby = (latitude: number, longitude: number) =>
  * tolerances in the TCK so a decoder cannot simply report success.
  */
 export async function recognizable (t: Trial, data: Uint8Array | undefined, expected: number[], png: string) {
-  if (!data?.length) return false
+  if (t.signal.aborted || !data?.length) return false
   if (matches(data, atob(png))) return true
   if (!t.session.sampleImage) return false
   const pixels = await t.session.sampleImage(data)
@@ -59,6 +59,7 @@ export async function recognizable (t: Trial, data: Uint8Array | undefined, expe
 async function receipt (t: Trial, source: AsyncIterable<DirectMessageReceipt>, peer: string, type: types.Message, match: (m: DirectMessageReceipt, trial: Trial) => boolean | Promise<boolean>) {
   return withWatchdog((async () => {
     for await (const msg of source) {
+      if (t.signal.aborted) return false
       if (!msg.room() && msg.listener()?.id === peer && msg.talker().id === t.session.bot.currentUser.id
           && msg.type() === type
         && await match(msg, t)) return true
@@ -118,7 +119,7 @@ async function incoming (t: Trial, type: types.Message, text = '', f = fixture()
     }, { signal })
   })
   signal.throwIfAborted()
-  return withWatchdog(s.act({
+  const action = s.act({
     prompt: 'Iris: send a direct message to the bot. ' + (text || (
       type === types.Message.Url ? 'URL card ' + JSON.stringify(url)
         : type === types.Message.Location ? 'Location card ' + JSON.stringify(place)
@@ -136,10 +137,14 @@ async function incoming (t: Trial, type: types.Message, text = '', f = fixture()
         })
       }
     }, wait,
-  }), t.timeout).catch(error => {
-    if (unmapped && !mapped) return undefined
-    throw error
   })
+  const outcome = await withWatchdog(action.then(message => ({ message }), error => ({ error })), t.timeout)
+    .catch(error => {
+      if (unmapped && !mapped) return undefined
+      throw error
+    })
+  if (outcome && 'error' in outcome) throw outcome.error
+  return outcome?.message
 }
 
 /** Recall requires a delivered source. Obtain it via the public API or outbound event. */
@@ -172,13 +177,13 @@ async function recall (t: Trial) {
     try { original = await withWatchdog(echoed.promise, t.timeout, 'outbound recall source') }
     catch { return }
   }
-  const source = s.responderMessages(t.signal)
   t.signal.throwIfAborted()
+  const source = t.selected('MSG-ACT-02') ? s.responderMessages(t.signal) : undefined
   t.attempting?.('MSG-ACT-02')
   recalling = true
   await original.recall()
   await Promise.all([
-    t.selected('MSG-ACT-02') && receipt(t, source, peer.id, types.Message.Recalled, m => m.text() === copy)
+    source && receipt(t, source, peer.id, types.Message.Recalled, m => m.text() === copy)
       .then(ok => t.record('MSG-ACT-02', ok ? 'PASS' : 'FAIL'), () => t.record('MSG-ACT-02', 'FAIL')),
     (t.selected('MSG-RECALL-EVENT') || t.selected('MSG-RECALL-ORIGINAL')) && observe(t, 'MSG-RECALL-EVENT', () => Boolean(notice)),
   ])
@@ -206,7 +211,11 @@ export const messages: Scenario[] = [
     if (!m) return
     t.record('MSG-FILE-IN', 'PASS')
     t.attempting?.('MSG-FILE-READ')
-    if (t.selected('MSG-FILE-READ')) t.record('MSG-FILE-READ', matches(await (await m.toFileBox()).toBuffer(), f.contents) ? 'PASS' : 'FAIL')
+    if (t.selected('MSG-FILE-READ')) {
+      const box = await m.toFileBox()
+      t.signal.throwIfAborted()
+      t.record('MSG-FILE-READ', matches(await box.toBuffer(), f.contents) ? 'PASS' : 'FAIL')
+    }
   } },
   { ids: ['MSG-IMAGE-IN', 'MSG-IMAGE-READ', 'MSG-IMAGE-ORIGINAL'], async run (t) {
     t.attempting?.('MSG-IMAGE-IN')

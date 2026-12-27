@@ -261,7 +261,7 @@ export function puppetImplementation (
     },
 
     contactSelfName: async (req: { name: string }) => {
-      log.verbose('PuppetServiceImpl', 'contactSelfName("%s")', req.name)
+      log.verbose('PuppetServiceImpl', 'contactSelfName()')
       await puppet.contactSelfName(req.name)
       return {}
     },

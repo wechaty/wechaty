@@ -26,20 +26,22 @@ export interface Trial {
 export async function observe (t: Trial, id: string, check: () => boolean | Promise<boolean>, once = false) {
   const end = Date.now() + t.timeout
   let pending: Promise<boolean> | undefined
-  let answered = false
   // Drain the last read separately from the evidence deadline, before reuse.
   t.defer?.(async () => { await pending?.catch(() => undefined) })
   do {
     if (t.signal.aborted) return false
     let matched = false
+    let expired = false
     try {
       pending = Promise.resolve(check())
-      matched = await withWatchdog(pending, Math.max(1, end - Date.now()), id)
-      answered = true
+      const outcome = await withWatchdog(pending.then(value => ({ value }), error => ({ error })), Math.max(1, end - Date.now()), id)
+        .catch(error => { expired = true; throw error })
+      if ('error' in outcome) throw outcome.error
+      matched = outcome.value
     } catch (error) {
       if (!t.signal.aborted) {
         if (!t.selected(id)) throw error
-        t.record(id, 'FAIL', answered && Date.now() >= end ? undefined : error)
+        t.record(id, 'FAIL', expired ? undefined : error)
       }
       return false
     }

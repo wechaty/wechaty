@@ -1,4 +1,5 @@
 /** Exercise all account contracts in each runtime, including the restoration path. */
+import { ScanStatus } from 'wechaty'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import mock from '../presets/mock.ts'
@@ -200,5 +201,18 @@ test('missing original name prevents writes and hanging removal still deletes th
   assert.equal(writes, 0)
   assert.equal(deletes, 1)
   assert.deepEqual(r.results.map(row => row.status), ['FAIL','PASS'])
+  assert.equal(r.errors.length, 1)
+})
+
+test('a cancelled scan cannot earn QR credit and silent tag deletion leaves a cleanup error', async () => {
+  const r = await execute({ ...mock, timeout: 200, async createSession (options) {
+    const s = await mock.createSession(options)
+    const world = s.world!
+    const scan = world.mocker.scan.bind(world.mocker)
+    world.mocker.scan = code => scan(code, ScanStatus.Cancel)
+    s.bot.puppet.tagContactDelete = async () => {}
+    return s
+  } }, ids, accounts, /^AUTH-(LOGIN|QR|READY)$|^TAG-ADD$/)
+  assert.deepEqual(r.results.map(x => x.status), ['PASS','PASS','FAIL','PASS'])
   assert.equal(r.errors.length, 1)
 })
