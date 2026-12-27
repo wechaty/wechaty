@@ -95,19 +95,22 @@ export const friends: Scenario[] = [
       if (!target?.id && !target?.name && !target?.handle) return
       if (!t.selected('FRIEND-03') && !target.id && !target.handle) return
       const hello = 'tck:hello:' + crypto.randomUUID()
-      const request = new Promise<Friendship>((resolve, reject) => {
+      let refreshError: unknown
+      const request = new Promise<Friendship>(resolve => {
         t.session.bot.addEventListener('friendship', ({ detail: f }) => {
           if (f.type() !== types.Friendship.Receive || f.hello() !== hello) return
           const c = f.contact()
           if (target.id) {
             if (matches(c, target)) resolve(f)
           } else {
-            void c.sync().then(() => { if (matches(c, target)) resolve(f) }).catch(reject)
+            void c.sync().then(() => { if (matches(c, target)) resolve(f) }).catch(error => { refreshError = error })
           }
         }, { signal: t.signal })
       })
       t.attempting?.('FRIEND-03')
-      const wait = withWatchdog(request, t.timeout).then(f => { t.record('FRIEND-03', 'PASS'); return f })
+      const wait = withWatchdog(request, t.timeout)
+        .catch(error => { throw refreshError ?? error })
+        .then(f => { t.record('FRIEND-03', 'PASS'); return f })
       void wait.catch(() => undefined) // A prompt may reject before it subscribes.
       const incoming = await withWatchdog(t.session.act({
         wait, prompt: 'Send a friend request with greeting ' + hello,
