@@ -14,6 +14,10 @@ test('unknown IDs and missing registrations precede session creation', async () 
   const cfg = { ...mock, async createSession () { starts++; return mock.createSession() } }
   await assert.rejects(execute({ ...cfg, skip: ['typo'] }, ids, pilots))
   assert.ok((await execute(cfg, ids, pilots.slice(1))).errors.length)
+  let reads = 0
+  const skip = Object.defineProperty([""], 0, { get: () => ++reads === 1 ? "ROOM-INV-01" : "typo" })
+  const once = await execute({ ...cfg, skip }, ids, pilots, /^ROOM-INV-01$/)
+  assert.equal(once.results[0]?.status, "SKIPPED")
   const skipped = await execute({ ...cfg, skip: ids }, ids, pilots)
   assert.equal(skipped.results.filter(r => r.status === 'SKIPPED').length, ids.length)
   assert.equal(starts, 0)
