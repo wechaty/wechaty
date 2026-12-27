@@ -55,6 +55,7 @@ export async function execute (cfg: WechatyTCKAdapter, inventory: readonly strin
     let blocked = stopped ? 'prior session did not settle' : 'missing prerequisite or peer observer'
     if (active.length && !stopped) {
       let invalid = false
+      let attempted = scenario.ids.length === 1 ? scenario.ids[0] : undefined
       let opened = false
       let settled = false
       const opening = Promise.resolve().then(() => cfg.createSession({ autoLogin: scenario.autoLogin ?? true })).finally(() => { settled = true })
@@ -71,6 +72,8 @@ export async function execute (cfg: WechatyTCKAdapter, inventory: readonly strin
           const trial: Trial = {
             cfg, session, window, signal: ac.signal, timeout,
             cleanup,
+            attempting: id => { attempted = id },
+            unsafe: () => { stopped = true },
             defer: operation => { deferred.push(operation) },
             selected: id => !ac.signal.aborted && active.includes(id),
             record (id, status) {
@@ -113,9 +116,9 @@ export async function execute (cfg: WechatyTCKAdapter, inventory: readonly strin
         }
         blocked = invalid ? 'invalid scenario result' : reason
         if (!invalid) {
-          const pending = active.filter(key => !outcomes.has(key))
-          if (!pending.length) errors.push(reason + ': ' + active.join(', '))
-          for (const id of pending) outcomes.set(id, { id, status: 'FAIL', reason })
+          if (opened && attempted && active.includes(attempted) && !outcomes.has(attempted)) {
+            outcomes.set(attempted, { id: attempted, status: 'FAIL', reason })
+          } else errors.push(reason + ': ' + active.join(', '))
         }
       }
     }
