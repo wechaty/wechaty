@@ -93,7 +93,6 @@ export function disposable (t: Trial, created: Promise<Room>, topic: string, pro
   let quitting: Promise<void> | undefined
   // A late creation or quit can settle after the runner has disposed the session.
   let cutoff = Infinity
-  t.signal.addEventListener('abort', () => { cutoff = Date.now() + t.timeout * 0.9 }, { once: true })
   const remaining = () => {
     if (Date.now() >= cutoff) throw new GError('Room cleanup deadline exceeded', { code: Code.Internal })
   }
@@ -107,25 +106,29 @@ export function disposable (t: Trial, created: Promise<Room>, topic: string, pro
     }
     throw new GError('Unverified disposable room', { code: Code.Internal })
   })
-  const leave = () => created.then(async room => {
-    // A known fixture collision fails creation but has no disposable membership.
-    if (room.id === protectedId) return
-    await verified
-    if (quitting) {
-      await quitting.catch(() => undefined)
+  const leave = () => {
+    // Each deferred read has its own drain budget before this operation starts.
+    cutoff = Date.now() + t.timeout * 0.9
+    return created.then(async room => {
+      // A known fixture collision fails creation but has no disposable membership.
+      if (room.id === protectedId) return
+      await verified
+      if (quitting) {
+        await quitting.catch(() => undefined)
+        remaining()
+        if (t.session.peerInRoom?.(room.id, self) === false) return
+      }
       remaining()
-      if (t.session.peerInRoom?.(room.id, self) === false) return
-    }
-    remaining()
-    await room.quit()
-    const end = Date.now() + t.timeout / 2
-    while (true) {
-      remaining()
-      if (t.session.peerInRoom?.(room.id, self) === false) return
-      if (Date.now() >= end) throw new GError('Disposable room still joined', { code: Code.Internal })
-      await pause(10)
-    }
-  }, () => undefined)
+      await room.quit()
+      const end = Date.now() + t.timeout / 2
+      while (true) {
+        remaining()
+        if (t.session.peerInRoom?.(room.id, self) === false) return
+        if (Date.now() >= end) throw new GError('Disposable room still joined', { code: Code.Internal })
+        await pause(10)
+      }
+    }, () => undefined)
+  }
   t.defer?.(leave)
   return { verified, leave, quit: async () => {
     const room = await verified
