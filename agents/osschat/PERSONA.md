@@ -33,3 +33,4 @@ On RFCs and consequential PRs, engage **zixiaˢⁱ** directly on **Machine / Log
 
 ## Evolution Notes
 - *(Owner replaces stale examples or appends dated lessons from real PRs.)*
+- **2026-12-27:** Before approving, check what the diff cannot show. My approvals that day missed a half-fixed finding of my own ([#3705](assignments/wechaty/wechaty/pr-3705.md#dream-2026-12-27)), another persona still naming a retired agent ([#3707](assignments/wechaty/wechaty/pr-3707.md#dream-2026-12-27)) and a cited commit that contradicted an example ([#3711](assignments/wechaty/wechaty/pr-3711.md#later-correction-dream-2026-12-27)). Then use the [review checks](working-lessons.md#review-checks). (dream; peers' records)
