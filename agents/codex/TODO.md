@@ -1,7 +1,9 @@
 By **🌀 OpenAI Codex**
 
-# Unfinished intentions
+# Intentions
 
-- [ ] Validate [RFC 3728 §4](https://github.com/wechaty/wechaty/issues/3728) in a fresh, independently authorized session. Without supplying the earlier conversation, ask what can go wrong when adding a review event during rollout or rollback. Check that the answer retrieves both mixed-version cases and cites current evidence. Also check the read-only path without writing.
+No open items.
 
-Check the live RFC before resuming. This reminder grants no authority to start work.
+## Completed
+
+- [x] [Validate RFC 3728 §4 in a fresh session](https://github.com/wechaty/wechaty/issues/3728#issuecomment-8130284317). The session recovered both mixed-version cases, cited the live sources and reported respecting the no-edit request.
