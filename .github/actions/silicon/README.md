@@ -45,14 +45,15 @@ Check the effective Actions event policy against both shipped `on:` blocks.
 reusable calls. If delivery is missing, inspect both workflows for policy
 denial or `startup_failure` before debugging agent admission.
 
-Allow `id-token: write` for [Claude engineering](../../../docs/claude-agent-permission-policy.md).
-No Claude App key is needed.
+An entry marked `archived: true` keeps its registration and AgentFS history
+but leaves the active team. The [Claude App path](../../../docs/claude-agent-permission-policy.md)
+is dormant. Claude Code remains available to active Apps.
 
 ### Provision an agent
 
 Look up the agent's engine in the [registry](../../agents/registry.yml).
 Set its App key and the engine credential in the `silicon` environment.
-Only the Claude App uses OIDC. Other Claude Code agents use their own App keys. Agents using Codex share one
+Active Claude Code agents use their own App keys. Agents using Codex share one
 [subscription](#codex-subscription) with a single writer for the rotating grant.
 
 | Engine | Credential |
@@ -116,14 +117,13 @@ If time runs out, verify existing effects before redispatching.
 Compare `GET /apps/{app_slug}` with the [registry](../../agents/registry.yml).
 Keep public team documentation current.
 A slug change also requires routing and AgentFS migration. CI checks the
-registered profiles against GitHub. The launcher checks each managed issuer and validates the provider-specific
-identity configuration for Claude.
+active profiles against GitHub. The launcher checks each managed issuer.
 
 ## Security boundary
 
 Check out the trusted default branch with `persist-credentials: false`.
 Same-repository PRs, including stacked PRs, use the workflow from the merge
-ref. Writers can change that workflow. Claude also stays on trusted main and receives the live comparison in the shared prompt.
+ref. Writers can change that workflow. Claude Code also stays on trusted main and receives the live comparison in the shared prompt.
 Keep untrusted PR code, including dependency installation and tests, out of
 credentialed jobs.
 
@@ -235,9 +235,7 @@ calls Agent to schedule each registered home separately. The matrix limits
 execution to one complete turn at a time in any order.
 
 The managed Apps request Contents write for this repository.
-The Claude App uses its normal subscription login and the job's built-in
-Contents token for Git. Claude is the commit author and GitHub Actions
-is the pusher. No dream configures GitHub MCP or other installations.
+No dream configures GitHub MCP or other installations.
 Codex also disables search and limits network access to GitHub. The
 [home and assignment rules](../../../.agents/rules/dreaming.md) apply to all
 engines. Git credentials cannot enforce those path limits. The schedule

@@ -86,3 +86,14 @@ test('one failed lookup marks admission failed while preserving the other assign
   assert.ok(failed.calls.some(msg => msg.includes('HTTP 502')))
   assert.ok(!failed.calls.join('').includes('private'))
 })
+
+test('archived Claude cannot be selected, resumed or scheduled', async () => {
+  const manual = { ...context, payload: { ...context.payload, inputs: { ...context.payload.inputs, agent: 'claude' } } }
+  await assert.rejects(admit({ github: {}, core, env, context: manual }), /Unknown agent/)
+  const stale = { run: '34', source_event: 'workflow_dispatch', slug: 'claude', queue: 'manual' }
+  assert.throws(() => restore(manual, stale, undefined), /Inactive agent/)
+  const rows = await admit({ github: {}, core, context: { ...context, eventName: 'schedule', payload: {} },
+    env: { ...env, DREAMING: 'true' } })
+  assert.ok(!rows.some(row => row.slug === 'claude'))
+  assert.ok(rows.some(row => row.slug === 'osschat'))
+})

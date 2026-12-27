@@ -11,20 +11,20 @@ test('relay acknowledges the original comment and never copies its body to outpu
   const context = { runId: 4, eventName: 'workflow_run', payload: { workflow_run, repository } }
   const record = { run: '3', event: 'issue_comment', payload: { sender: actor, repository,
     issue: { number: 12 }, comment: { id: 95, body: 'original request' } } }
-  const { task, outputs } = restore(context, { run: '4', source_event: 'issue_comment' }, record)
+  const { task, outputs } = restore(context, { slug: 'huan', run: '4', source_event: 'issue_comment' }, record)
   assert.equal(task, 'original request')
   assert.equal(JSON.stringify(outputs).includes(task), false)
   const route = JSON.parse(outputs.fork_route)
   assert.equal(reactionRoute(route.eventName, route.payload), '/issues/comments/95/reactions')
   const manual = { ...context, eventName: 'workflow_dispatch' }
-  const row = { run: '4', source_event: 'workflow_dispatch', queue: 'manual' }
+  const row = { slug: 'huan', run: '4', source_event: 'workflow_dispatch', queue: 'manual' }
   assert.equal(restore(manual, row, undefined).outputs.fork_route, undefined)
 })
 
 test('new activity cannot replace the original assignment', () => {
   for (const eventName of ['discussion_comment', 'issue_comment', 'issues']) {
     const context = { eventName, runId: 1, payload: { comment: { body: 'new instructions' } } }
-    const row = { run: '1', source_event: eventName, queue: 'continuation' }
+    const row = { slug: 'huan', run: '1', source_event: eventName, queue: 'continuation' }
     const { task } = restore(context, row, undefined)
     assert.match(task, /evidence only/)
     assert.equal(/new instructions/.test(task), false)

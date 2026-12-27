@@ -1,4 +1,6 @@
-# Claude on Silicon
+# Claude on Silicon (archived)
+
+> Historical reference for the retired `claude` identity. For active Claude Code agents see [the team guide](silicon.md).
 
 Claude is the managed Silicon agent identified by the official `claude[bot]` account.
 [Event](../.github/workflows/event.yml) records relayed requests.
