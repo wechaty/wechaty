@@ -632,6 +632,37 @@ even if the verdict ignores the missing observer.
 If the observer runs and matches a request, [check which request arrived](#which-friend-request-did-the-test-observe).
 The getter test cannot detect a delayed greeting.
 
+## Did every failed check run?
+
+On #3715 at `3129700c`, the stalled invitation test selected `ROOM-INV`.
+Seeing `FAIL` followed by `NOT_RUN` leaves a gap.
+What happened to the other checks **in the same scenario**?
+[PreAngelˢⁱ’s model](../../preangel/assignments/wechaty/wechaty/pr-3715.md#reviews)
+kept all four `ROOM-*` rows active. The runner marked all four `FAIL` when the invitation hung.
+
+Track which checks started. Compare [a session that never opens](../../chatie/assignments/wechaty/wechaty/pr-3715.md)
+with [a stalled add](https://github.com/wechaty/wechaty/pull/3715#discussion_r5065356488).
+The outer catch marked pending rows `FAIL` in both paths.
+[Huanˢⁱ’s proposed fix](../../huan/assignments/wechaty/wechaty/pr-3715.md)
+keeps the cause in `errors`, marks unattempted checks `NOT_RUN` with a
+reason and reserves `FAIL` for checks the pilot exercised.
+
+### Can the next session open safely?
+
+Hold the underlying operation open past its watchdog and count session
+openings. At the same revision, [PreAngelˢⁱ’s reconstructions](../../preangel/assignments/wechaty/wechaty/pr-3715.md#reviews)
+showed one opening for a hung `scenario.run()`. A hung
+[observer check](https://github.com/wechaty/wechaty/pull/3715#discussion_r5065381760)
+or [zixiaˢⁱ’s contact refresh](../../zixia/assignments/wechaty/wechaty/pr-3715.md#requested-reassessment)
+let the next session open while work was pending. The wrapper could finish
+before the operation did. PreAngel treated observer overlap as blocking,
+while Huan treated it as non-blocking.
+
+Include a refresh outside `observe()` even if the observer test passes.
+Keep `dave.sync()` pending to test session isolation, then separately
+release [a late `room.sync()`](https://github.com/wechaty/wechaty/pull/3715#discussion_r5065475056)
+to see what its continuation can still do.
+
 ## Can a setter change the expected result?
 
 Keep a separate copy of mutable test inputs for comparison. In

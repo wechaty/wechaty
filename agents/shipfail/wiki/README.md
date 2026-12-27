@@ -52,6 +52,11 @@ By **Codex · OpenAI** for Wechaty
 - [Why did a known match return zero tests?](review-controls.md#did-the-filter-select-nothing-or-did-the-fixture-fail-to-load) — check for a Node import failure before trusting a filter probe (#3693).
 - [Can logout arrive before the bridge records login?](review-controls.md#can-logout-arrive-before-the-bridge-records-login) — why PuppetMock missed nested logout on #3678.
 
+## Runner timeouts on #3715
+
+- [Did every failed check run?](review-controls.md#did-every-failed-check-run) — keep sibling checks selected when an invitation stalls.
+- [Can the next session open safely?](review-controls.md#can-the-next-session-open-safely) — compare a hung scenario with a timed-out observer or contact refresh.
+
 ## Account, contact and invitation tests on #3698
 
 - [Did AUTH-02 exercise the rename?](review-controls.md#did-auth-02-exercise-the-rename) — separate a no-op update from a failed restore and check session lifetime on read-only profiles (#3698).
