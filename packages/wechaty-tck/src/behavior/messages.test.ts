@@ -164,3 +164,13 @@ test('late attachment resolution cannot start a download after disposal', { time
   assert.equal(r.results[0]?.status, 'FAIL')
   assert.equal(reads, 0)
 })
+
+test('event-only recall failure is attributed to the selected observation', async () => {
+  const r = await execute({ ...mock, timeout: 300, async createSession () {
+    const s = await mock.createSession()
+    s.bot.puppet.messageRecall = async () => { throw new Error('refused') }
+    return s
+  } }, messages.flatMap(s => s.ids), messages, /^MSG-RECALL-EVENT$/)
+  assert.equal(r.results[0]?.status, 'FAIL')
+  assert.deepEqual(r.errors, [])
+})
