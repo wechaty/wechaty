@@ -44,6 +44,8 @@ Start with these questions when a later review needs the same distinction:
 - [Does a FAIL after a late-committing like prove the post was restored?](review-distinctions.md#does-a-fail-after-a-late-committing-like-prove-the-post-was-restored)
 - [Does a matching original read after a settled write prove restore can skip?](review-distinctions.md#does-a-matching-original-read-after-a-settled-write-prove-restore-can-skip)
 - [Does a throwing tag listing prove restore can still remove and delete?](review-distinctions.md#does-a-throwing-tag-listing-prove-restore-can-still-remove-and-delete)
+- [Does stalling the third tag listing prove tag cleanup stalled?](review-distinctions.md#does-stalling-the-third-tag-listing-prove-tag-cleanup-stalled)
+- [Does a later Codex receipt of the registry suggestion close the Cursor or Antigravity payback check?](review-distinctions.md#does-a-later-codex-receipt-of-the-registry-suggestion-close-the-cursor-or-antigravity-payback-check)
 - [Does a type-only announcement read prove ROOM-NOTICE published an announcement?](review-distinctions.md#does-a-type-only-announcement-read-prove-room-notice-published-an-announcement)
 - [Does a bot member-list check prove ROOM-MOD-01 removed the member?](review-distinctions.md#does-a-bot-member-list-check-prove-room-mod-01-removed-the-member)
 - [Does a bot member-list check prove ROOM-DECLINE kept the decliner outside?](review-distinctions.md#does-a-bot-member-list-check-prove-room-decline-kept-the-decliner-outside)
