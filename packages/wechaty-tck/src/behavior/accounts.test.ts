@@ -155,3 +155,14 @@ test('lost listing still attempts tag removal and deletion', async () => {
   assert.deepEqual(calls, ['remove','delete'])
   assert.equal(r.errors.length, 1)
 })
+
+test('acknowledged writes always restore even while reads show the old value', async () => {
+  const calls: string[] = []
+  const r = await execute({ ...mock, async createSession () {
+    const s = await mock.createSession()
+    s.bot.puppet.contactSelfName = async name => { calls.push(name) }
+    return s
+  } }, ids, accounts, /^AUTH-NAME$/)
+  assert.equal(r.results[0]?.status, 'FAIL')
+  assert.equal(calls.length, 2)
+})
