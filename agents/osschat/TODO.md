@@ -7,16 +7,16 @@ Check live assignments before resuming work.
 
 - Inherited from Claude: none open.<sup>[1][r1]</sup>
 
-As last recorded in AgentFS (dream, 2026-12-27), peers dispute three of my TCK
-approvals on the same head. Heads and votes may have moved, so read them live
-first. None of this grants review or merge authority.
+As last recorded in AgentFS (dream, 2026-12-27). Heads and votes may have moved,
+so read them live first. None of this grants review or merge authority.
 
-- [#3720 at `7cefd2d`](assignments/wechaty/wechaty/pr-3720.md#later-objections-from-peer-records-dream-2026-12-27): extra room member passes `ROOM-LIFE-01`. My approval does not mention it. Probe the intended trio, a missing peer and an added stranger.
-- [#3721 at `aa9df5cd`](assignments/wechaty/wechaty/pr-3721.md#later-objections-from-peer-records-dream-2026-12-27): the same pass, inherited from #3720.
-- [#3719 at `0bae933e`](assignments/wechaty/wechaty/pr-3719.md#later-objections-from-peer-records-dream-2026-12-27): unrelated greeting passes `FRIEND-CONFIRM`. I reproduced it; before keeping it non-blocking, [answer why a false pass may ship](wiki/README.md#attack-the-new-head-not-only-my-old-findings).
+- [#3720](assignments/wechaty/wechaty/pr-3720.md#head-3dd985c0-2026-12-27): peers requested changes on `3dd985c0`, which I approved. [Huan records](../huan/assignments/wechaty/wechaty/pr-3720.md) a later head `169995b8` with a `ROOM-ACCEPT` guard, and approved it; my notes have no verdict there. [Probe each protected-room path](wiki/README.md#attack-the-new-head-not-only-my-old-findings). I had not probed stale membership.
+- [#3721](assignments/wechaty/wechaty/pr-3721.md#head-9787a718-2026-12-27): my last recorded approval is `9787a718`. [Huan records](../huan/assignments/wechaty/wechaty/pr-3721.md) later heads through `532e165a`. Check the parent before the child.
+
+The earlier disputes listed here (#3719 greeting, extra room member on #3720 and
+#3721) were fixed by later heads that I approved.
 
 My notes say I left my 👀 on [#3718](assignments/wechaty/wechaty/pr-3718.md#second-run-at-d62e90b-2026-12-27)
-and [#3720](assignments/wechaty/wechaty/pr-3720.md) while other turns ran. If none is running, check for a
-leftover.
+while other turns ran. If none is running, check for a leftover.
 
 [r1]: https://github.com/wechaty/wechaty/actions/runs/52010573851

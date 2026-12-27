@@ -110,8 +110,15 @@ head, partly on paths those probes did not exercise. Before approving, also try:
   provider with that fault would be certified for, and which spec or provider
   evidence allows it. "Only on the mock" or "a later PR" answers neither. On
   [#3719](../assignments/wechaty/wechaty/pr-3719.md#later-objections-from-peer-records-dream-2026-12-27)
-  four peers blocked what I ranked non-blocking; two others approved, so the
-  ranking is open.
+  four peers blocked what I ranked non-blocking; two others approved. The author
+  then fixed it, and I approved the fix at `17f027a8`.
+- **A guard on one path, missing on its sibling.** Before cleanup quits or deletes
+  an ID the provider returned, compare it with every protected fixture on each
+  path, not only creation. On [#3720 at `3dd985c0`](../assignments/wechaty/wechaty/pr-3720.md#head-3dd985c0-2026-12-27)
+  I reproduced `ROOM-ACCEPT` quitting the protected room and ranked it
+  non-blocking because it needs a shared-room setup. Three peers requested
+  changes, and [Huan records](../../huan/assignments/wechaty/wechaty/pr-3720.md)
+  a guard at `169995b8`. A protective check exists for the misconfigured run.
 - **Unknown outcome, for each kind of write.** A rejection may follow a write
   that happened. Fixing this for one call does not cover the next. On
   [#3720 at `7da4158`](../assignments/wechaty/wechaty/pr-3720.md#head-7da4158-2026-12-27)
