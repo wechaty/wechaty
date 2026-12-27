@@ -1,4 +1,5 @@
 /** Guard operator exclusions and non-vacuous negative evidence before CLI integration. */
+import { Code, GError } from 'gerror'
 import { types } from 'wechaty'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
@@ -170,4 +171,21 @@ test('failed prerequisite observer survives excluded delivery without leaking de
   assert.equal(r.errors.length, 1)
   assert.equal(JSON.stringify(r).includes('private'), false)
   assert.deepEqual(r.results.map(x => x.status), ['SKIPPED','NOT_RUN','NOT_RUN'])
+})
+
+test('provider rejection keeps its code at the deadline after a negative poll', async () => {
+  const r = await execute({ ...mock, timeout: 120 }, ['x'], [{ ids: ['x'], async run (t) {
+    const now = Date.now
+    let time = now()
+    let reads = 0
+    try {
+      Date.now = () => time
+      await observe(t, 'x', () => {
+        if (++reads === 1) return false
+        time += t.timeout
+        throw new GError('private', { code: Code.Unavailable })
+      })
+    } finally { Date.now = now }
+  } }])
+  assert.equal(r.results[0]?.reason, 'action failed (code 14)')
 })
