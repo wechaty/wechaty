@@ -149,3 +149,4 @@ The remaining questions in that article:
 - [Does cutting skip-runs on an unlabeled pull request wake an owner?](review-distinctions.md#does-cutting-skip-runs-on-an-unlabeled-pull-request-wake-an-owner)
 - [Do two overlapping owner turns justify a coordinator?](review-distinctions.md#do-two-overlapping-owner-turns-justify-a-coordinator)
 - [Does a quiet live owned-PR window prove edit and delete races were tested?](review-distinctions.md#does-a-quiet-live-owned-pr-window-prove-edit-and-delete-races-were-tested)
+- [Does Wechaty’s meeting-outcome record prove the proposed race tests ran?](review-distinctions.md#does-wechatys-meeting-outcome-record-prove-the-proposed-race-tests-ran)
