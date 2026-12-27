@@ -26,7 +26,10 @@ async function sample (run: (t: Trial) => Promise<void>, alter?: (t: Trial) => v
 }
 
 test('direct delivery and reply survive void returns, silent sends fail', async () => {
-  assert.deepEqual(await sample(text), { 'MSG-TEXT-01': 'PASS', 'MSG-REPLY-01': 'PASS' })
+  assert.deepEqual(await sample(text, ({ session }) => {
+    const send = session.bot.puppet.messageSendText.bind(session.bot.puppet)
+    session.bot.puppet.messageSendText = async (...args) => { await send(...args) }
+  }), { 'MSG-TEXT-01': 'PASS', 'MSG-REPLY-01': 'PASS' })
   const lost = await sample(text, ({ session }) => {
     session.bot.puppet.messageSendText = async () => { session.world!.responder.say('tck:dong').to(session.world!.botUser) }
   })
@@ -64,5 +67,33 @@ test('stalled and late checks cannot pass after their own deadline', { timeout: 
       await observe({ ...t, timeout: 10 }, 'slow', check)
     })
     assert.equal(report['slow'], 'FAIL')
+  }
+})
+
+test('aborting a witnessed request invalidates both negative observations', async () => {
+  const ac = new AbortController()
+  const values = await sample(async t => {
+    await decline({ ...t, signal: ac.signal, record (id, status) { t.record(id, status); ac.abort() } })
+  })
+  assert.deepEqual(values, { 'FRIEND-DELIVERY-04': 'PASS' })
+})
+
+test('wrong inviter fails only the event, a rejected refresh fails only membership', async () => {
+  for (const fail of ['ROOM-JOIN-EVENT-01', 'ROOM-MEMBER-01']) {
+    const values = await sample(invite, t => {
+      const { session } = t
+      if (fail === 'ROOM-JOIN-EVENT-01') {
+        session.bot.addEventListener('room-join', e => {
+          Object.defineProperty(e, 'detail', { value: { ...e.detail, inviter: { id: 'iris' } } })
+        })
+      } else {
+        t.cfg = { ...mock, async inviteToRoom (room, contact) {
+          await mock.inviteToRoom!(room, contact)
+          room.has = async () => { throw new GError('refresh') }
+        } }
+      }
+    })
+    assert.equal(Object.keys(values).length, 4)
+    assert.deepEqual(Object.keys(values).filter(id => values[id] !== 'PASS'), [fail])
   }
 })

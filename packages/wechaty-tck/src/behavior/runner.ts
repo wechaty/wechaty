@@ -30,12 +30,12 @@ function settings (cfg: WechatyTCKAdapter, inventory: readonly string[]) {
     || !Array.isArray(skip) || [...skip].some(id => !inventory.includes(id))) {
     throw new GError('Invalid deadline or unknown skip ID', { code: Code.InvalidArgument })
   }
-  return { timeout, skip: new Set<string>(skip) }
+  return { timeout, window, skip: new Set<string>(skip) }
 }
 
 /** Compare all registrations before filtering. A skipped ID still needs a real test. */
 export async function execute (cfg: WechatyTCKAdapter, inventory: readonly string[], scenarios: Scenario[], pattern?: RegExp) {
-  const { timeout, skip } = settings(cfg, inventory)
+  const { timeout, window, skip } = settings(cfg, inventory)
   const registered = scenarios.flatMap(s => s.ids)
   const errors: string[] = []
   const results: Result[] = []
@@ -46,7 +46,7 @@ export async function execute (cfg: WechatyTCKAdapter, inventory: readonly strin
   }
   if (errors.length) return { errors, results }
   for (const scenario of scenarios) {
-    const ids = scenario.ids.filter(id => !pattern || pattern.test(id))
+    const ids = scenario.ids.filter(id => !pattern || new RegExp(pattern).test(id))
     const active = ids.filter(id => !skip.has(id))
     const outcomes = new Map<string, Result>()
     for (const id of ids) if (skip.has(id)) outcomes.set(id, { id, status: 'SKIPPED', reason: 'configured skip' })
@@ -58,8 +58,8 @@ export async function execute (cfg: WechatyTCKAdapter, inventory: readonly strin
         try {
           watchUnexpectedErrors(session.bot)
           const trial: Trial = {
-            cfg, session, signal: ac.signal, timeout,
-            selected: id => active.includes(id),
+            cfg, session, window, signal: ac.signal, timeout,
+            selected: id => !ac.signal.aborted && active.includes(id),
             record (id, status) {
               if (ac.signal.aborted) return
               if (!scenario.ids.includes(id) || status === 'SKIPPED' || (active.includes(id) && outcomes.has(id))) {
@@ -68,19 +68,25 @@ export async function execute (cfg: WechatyTCKAdapter, inventory: readonly strin
               if (active.includes(id)) outcomes.set(id, { id, status })
             },
           }
-          await withWatchdog(scenario.run(trial), timeout * (2 + active.length) + (cfg.negativeObservationMs ?? 200), 'scenario')
+          await withWatchdog(scenario.run(trial), timeout * (2 + active.length) + window, 'scenario')
         } finally {
           ac.abort()
-          await withWatchdog(Promise.resolve(session[Symbol.asyncDispose]()), Math.max(10_000, timeout), 'dispose')
+          try {
+            await withWatchdog(Promise.resolve(session[Symbol.asyncDispose]()), Math.max(10_000, timeout), 'dispose')
+          } catch {
+            errors.push('Session cleanup failed for ' + active.join(', '))
+          }
         }
-      } catch {
+      } catch (error) {
+        const phase = ac.signal.aborted ? "action" : "session"
+        const reason = phase + " failed (code " + GError.from(error).code + ")"
         if (!ac.signal.aborted) {
           ac.abort()
           void opening.then(session => session[Symbol.asyncDispose]()).catch(() => undefined)
         }
         const id = active.find(key => !outcomes.has(key))
-        if (id) outcomes.set(id, { id, status: 'FAIL', reason: 'session or action failed' })
-        else errors.push('Scenario or cleanup failed: ' + active.join(', '))
+        if (id) outcomes.set(id, { id, status: 'FAIL', reason })
+        else errors.push(reason + ': ' + active.join(', '))
       }
     }
     for (const id of ids) results.push(outcomes.get(id) ?? { id, status: 'NOT_RUN', reason: 'missing prerequisite or peer observer' })
