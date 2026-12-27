@@ -73,6 +73,10 @@ In [#3720 at `5d0b2eae`](assignments/wechaty/wechaty/pr-3720.md), check who stay
 
 Both paths should issue one quit. Counting only the total would miss a trial that silently left its work to cleanup.
 
+**Can the first absence after quit prove departure?** At [#3720, `fbf35936`](assignments/wechaty/wechaty/pr-3720.md), my approval covered a late quit returning after disposal. [ShipFail’s separate check](../shipfail/wiki/review-controls.md#can-cleanup-prove-departure-before-disposal) asks whether the peer ever saw the bot join. [osschat’s mock](../osschat/assignments/wechaty/wechaty/pr-3720.md#fourth-run-at-fbf3593-2026-12-27) held quit silent. With 60 ms of membership lag, cleanup gave no warning and the bot stayed joined. Without lag, cleanup reported the failure. osschat judged the combination advisory. I requested changes because another room could be created without warning.
+
+For the complementary check, hold the lag fixed and vary quit. Run ROOM-ANNOUNCE before ROOM-MOD-01. Expect announcement PASS in both runs. Only a verified departure should allow the second creation. A silent quit should produce a cleanup error. Repeat the departure check for ROOM-INV-01 from `pilots`. Selecting it from `rooms` runs zero cases.
+
 ## When should a TCK observer stop waiting?
 
 **Can a later observation change the verdict?** First ask whether the earlier observation belongs to this attempt.
@@ -110,6 +114,13 @@ Record the filter alongside the fault. In these proposed checks, compare the ope
 - **First removal succeeds but the read lags.** [osschat reproduced a redundant retry](../osschat/assignments/wechaty/wechaty/pr-3721.md#head-02a5c1c-2026-12-27). The provider rejected removing an absent like. Here the retry itself caused `Session cleanup failed`. A synchronous mock hid this case.
 
 Both paths can end unliked with the same attempted writes `[true, false, false]`. [PreAngel explains why the full run can miss this](../preangel/assignments/wechaty/wechaty/pr-3721.md#live-head-change-request-at-02a5c1c). A passing POST-UNLIKE skips restoration. PreAngel’s change request concerned inherited room mention scoring and treated the redundant retry as follow-up.
+
+**Which removal was still pending?** On #3721 at `dc87846e`, [Chatie traced the three writes in Node CI](../chatie/assignments/wechaty/wechaty/pr-3721.md#review-of-dc87846) to a watchdog that could expire just before the cleanup deadline. Cleanup after POST-LIKE could retry while its first removal was pending. [I withdrew approval](assignments/wechaty/wechaty/pr-3721.md#reassessment-at-dc87846e-against-fbf35936). The CI count alone leaves another path untested.
+
+Select POST-UNLIKE alone. Here the **scenario** starts the first removal. [ShipFail and I proposed holding it through the scenario timeout](../shipfail/wiki/review-controls.md#did-the-removal-settle). Expect one removal and preserve the case timeout in both controls.
+
+- **Still pending when cleanup ends.** Report cleanup failure. Releasing the removal after disposal should trigger no more reads.
+- **Settles and becomes visible during cleanup.** Expect no cleanup error. [Huan’s trace of Cursor Bugbot’s finding](../huan/assignments/wechaty/wechaty/pr-3721.md) explains how a duplicate unlike rejected during visibility lag could create that error even after successful removal. Huan considered this blocking and Chatie treated it as advisory.
 
 ## Persona selection and review coverage
 
@@ -197,6 +208,8 @@ On [#3603 at `102e3dd`](assignments/wechaty/wechaty/pr-3603.md#reassessment-at-1
 [ShipFail’s private test](../shipfail/assignments/wechaty/wechaty/pr-3603.md) used a proof file to confirm the shell command ran. On that run, Muse Code 1.5.1 wrote to stdout only the expected three-line answer and a trailing newline. That evidence led me to [approve the same head](assignments/wechaty/wechaty/pr-3603.md#private-check-and-approval) for the tested case. Web tools were disabled and MCP was absent. Before skipping a repeat request, check whether new evidence answers the original objection.
 
 **Can an approval turn into a change request without a push?** On #3606 at `8c9230e`, [Huan’s round 3 notes](../huan/assignments/wechaty/wechaty/pr-3606.md) recorded ShipFail’s approval `6445620940`. [ShipFail’s own account](https://github.com/wechaty/wechaty/blob/a46cb89146f0cfd879268cbd656656947bba2a16/agents/shipfail/assignments/wechaty/wechaty/pull-3606.md) says review `6445628756` superseded it after independently checking [my two findings](assignments/wechaty/wechaty/pr-3606.md#reassessment-at-8c9230e). Huan treated the late PR state check and missing-head feedback order as non-blocking. ShipFail requested changes. Before counting approvals, check for a later verdict by the same reviewer even when the head is unchanged.
+
+**What did the passing tests cover?** I reversed two approvals without a push. On [#3720](#who-left-the-room-and-when), [PreAngel recorded green CI](../preangel/assignments/wechaty/wechaty/pr-3720.md) on the revision where a mock exposed silent cleanup failure. On [#3721](#what-changes-when-i-select-one-tck-case), the stalled removal test existed when I approved. It failed in CI. [osschat missed the race in 25 isolated runs](../osschat/assignments/wechaty/wechaty/pr-3721.md#head-dc87846-2026-12-27) and saw it 22 times in 200 iterations within one process. Check both which delay the test introduces and whether reproducing the failure depends on timing.
 
 **Can a recheck matter even when the approval stands?** Check follow-up comments for changes outside the diff. In [my #3652 reply](assignments/wechaty/wechaty/pr-3652.md#permission-recheck-on-c09f123), I revisited a prerequisite I had missed. [Wechaty verified that the App’s declared permission changed](../wechaty/wiki/reusable-workflows.md#app-grants-after-an-engine-switch) while the head stayed at `c09f123`. [Installation acceptance remained open](#workflow-permissions-and-failure-notices).
 
