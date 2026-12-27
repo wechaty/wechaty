@@ -228,3 +228,21 @@ test('a late authentication helper error preserves login evidence', async () => 
   assert.deepEqual(r.results.map(row => row.status), ['PASS', 'PASS', 'PASS'])
   assert.equal(r.errors.length, 1)
 })
+
+test('a late helper error cannot hide a missing scan or lost readiness', async () => {
+  const r = await execute({ ...mock, timeout: 300, async createSession (options) {
+    const s = await mock.createSession(options)
+    s.world!.mocker.scan = () => {}
+    const act = s.act.bind(s)
+    const ready = new Promise<void>(resolve => s.bot.addEventListener('ready', () => resolve(), { once: true }))
+    s.act = async action => {
+      await act(action)
+      await ready
+      s.bot.ready = async () => { throw new Error('no longer ready') }
+      throw new Error('late helper failure')
+    }
+    return s
+  } }, ids, accounts, /^AUTH-(LOGIN|READY|QR)$/)
+  assert.deepEqual(r.results.map(row => row.status), ['PASS', 'FAIL', 'FAIL'])
+  assert.equal(r.errors.length, 1)
+})
