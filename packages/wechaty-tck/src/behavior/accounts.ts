@@ -65,7 +65,7 @@ export const accounts: Scenario[] = [
       const s = t.session
       let scanned = false
       let login = false
-      s.bot.addEventListener('scan', e => { if (!login && e.detail.status === ScanStatus.Waiting && e.detail.qrcode?.trim()) scanned = true }, { signal: t.signal })
+      s.bot.addEventListener('scan', e => { if (!login && !s.bot.isLoggedIn && e.detail.status === ScanStatus.Waiting && e.detail.qrcode?.trim()) scanned = true }, { signal: t.signal })
       s.bot.addEventListener('login', () => { login = true }, { signal: t.signal })
       const cold = !s.bot.isLoggedIn
       t.attempting?.('AUTH-01')
@@ -93,7 +93,7 @@ export const accounts: Scenario[] = [
         t.selected('AUTH-LOGIN') && observe(t, 'AUTH-LOGIN', () => s.bot.isLoggedIn),
         t.selected('AUTH-EVENT') && observe(t, 'AUTH-EVENT', () => login),
         t.selected('AUTH-QR') && observe(t, 'AUTH-QR', () => scanned),
-        t.selected('AUTH-READY') && observe(t, 'AUTH-READY', async () => { await s.bot.ready(); return true }),
+        t.selected('AUTH-READY') && observe(t, 'AUTH-READY', async () => { await s.bot.ready({ signal: t.signal }); return true }),
       ])
       if (failure) throw failure.error
     },

@@ -246,3 +246,20 @@ test('a late helper error cannot hide a missing scan or lost readiness', async (
   assert.deepEqual(r.results.map(row => row.status), ['PASS', 'FAIL', 'FAIL'])
   assert.equal(r.errors.length, 1)
 })
+
+test('late scans earn no credit and readiness timeout releases later sessions', async () => {
+  const r = await execute({ ...mock, timeout: 250, async createSession (options) {
+    const s = await mock.createSession(options)
+    if (options?.autoLogin === false) {
+      const w = s.world!
+      const scan = w.mocker.scan.bind(w.mocker)
+      w.mocker.scan = () => { w.mocker.login(w.botUser); scan('late') }
+      s.bot.ready = async options => new Promise<void>((_, reject) => {
+        options?.signal?.addEventListener('abort', () => reject(options.signal?.reason), { once: true })
+      })
+    }
+    return s
+  } }, ids, accounts, /^AUTH-(READY|QR|SELF)$/)
+  assert.deepEqual(r.results.map(row => row.status), ['FAIL','FAIL','PASS'])
+  assert.deepEqual(r.errors, [])
+})
