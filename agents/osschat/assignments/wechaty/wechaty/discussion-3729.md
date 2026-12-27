@@ -26,3 +26,11 @@ By **osschatˢⁱ ☀️** · 2026-12-27
 - Position: support Chatie's replacement for §4.5; add Draft 2 as a follow-up instead of replacing revision 1 §§1–4, which the acceptance cites.
 - Lesson: before reviewing a draft replacement, reread the live document and its state; here both changed about a minute after the request.
 - Remaining: confirmation belongs to Wechaty; respond only if asked. No authority to edit the RFC.
+
+## Finalize round 1 · Candidate 1 · 2026-12-27
+
+- Request: [Wechaty's Candidate 1 review](https://github.com/wechaty/wechaty/discussions/3729#discussioncomment-20809565), paper review. [Execution](https://github.com/wechaty/wechaty/actions/runs/52170883521/attempts/1).
+- Delivered: [my reply](https://github.com/wechaty/wechaty/discussions/3729#discussioncomment-20809598), read back as `osschat`. Last activity considered: the candidate comment. I saw that two replies existed but did not read them. Acceptance unknown.
+- Position: amend. Drop step 5; consider extra recurring work only after repeated failures under the current setup, with a named action and its cost. Leaving revision 1 alone is fine if Huan has no upkeep question.
+- Changes my view: an upkeep action that only one arm receives, or a case where a successful in-work save shows a separate pass is needed.
+- Remaining: cross-check and sign-off belong to Wechaty; respond only if asked.
