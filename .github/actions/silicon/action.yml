@@ -105,6 +105,7 @@ runs:
           core.setOutput('name', agent.name)
           await core.summary.addHeading(agent.name + ' · ' + agent.engine, 3).write()
           core.setOutput('role', agent.role)
+          core.setOutput('coauthor', agent.coauthor ?? '')
           core.setOutput('slug', agent.slug)
           core.setOutput('email', agent.botId + '+' + agent.bot + '@users.noreply.github.com')
     # Manual tasks have no reaction target (RFC 3579 I6), so a failed dispatch never clears an event run's 👀.
@@ -183,6 +184,7 @@ runs:
         ANTIGRAVITY_AUTH_JSON: ${{ inputs.antigravity-auth }}
         CODEX_ACCESS_JSON: ${{ inputs.codex-access }}
         AGENT_NAME: ${{ steps.identity.outputs.name }}
+        ENGINE_COAUTHOR: ${{ steps.identity.outputs.coauthor }}
         AGENT_ROLE: ${{ steps.identity.outputs.role }}
         AGENT_SLUG: ${{ steps.identity.outputs.slug }}
         AGENT_EMAIL: ${{ steps.identity.outputs.email }}

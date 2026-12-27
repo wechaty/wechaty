@@ -129,7 +129,7 @@ run `npm ci` and `npm run test:silicon` from the repository root with Mike Farah
 When adding an executable engine, update both the schema enum and the runtime
 allowlist. The schema checks slug syntax, text fields, numeric IDs, archive flags
 and the active name suffix. Agent jobs run without Ajv. They require mappings,
-direct visual references, valid emoji, supported adapters, the Claude App’s
+direct engine aliases, valid emoji, supported adapters, the Claude App’s
 designated adapter, unique IDs and at least one active agent.
 
 Compare `GET /apps/{app_slug}` with the [registry](../../agents/registry.yml).

@@ -1,7 +1,7 @@
-/** Public App identities and execution-engine visuals. Display labels never authorize a run. GitHub-hosted Ubuntu includes Mike Farah's yq v4. */
+/** Public App identities and execution-engine metadata. Display labels never authorize a run. GitHub-hosted Ubuntu includes Mike Farah's yq v4. */
 import assert from 'node:assert/strict'
 
-/** Only these adapters can run. Visual keys alone never enable execution. */
+/** Only these adapters can run. Registry keys alone never enable execution. */
 export const executableEngines = Object.freeze(['antigravity', 'muse', 'codex', 'claude', 'cursor', 'copilot'])
 
 const url = new URL('./registry.yml', import.meta.url)
@@ -19,15 +19,16 @@ export function readRegistry(input: string) {
   for (const section of [entries, engines]) {
     assert(section && typeof section === 'object' && !Array.isArray(section), 'Expected registry mapping')
   }
-  const visuals = new Map<string, string>()
+  const metadata = new Map<string, { emoji: string, coauthor?: string }>()
   for (const key of Object.keys(engines)) {
     const item = engines[key]
-    const target = Object.hasOwn(item, 'visual') ? item.visual : key
+    const target = Object.hasOwn(item, 'alias') ? item.alias : key
     assert(typeof target === 'string' && Object.hasOwn(engines, target)
-      && !Object.hasOwn(engines[target], 'visual'), 'Expected direct visual reference for ' + key)
-    const { emoji } = engines[target]
+      && !Object.hasOwn(engines[target], 'alias'), 'Expected direct engine alias for ' + key)
+    const { emoji, company, email } = engines[target]
     assert(typeof emoji === 'string' && /^\p{RGI_Emoji}$/v.test(emoji), 'Invalid engine emoji for ' + key)
-    visuals.set(key, emoji)
+    const name = target.charAt(0).toUpperCase() + target.slice(1)
+    metadata.set(key, { emoji, coauthor: email ? `${company} ${name} <${email}>` : undefined })
   }
   const apps = Object.keys(entries).map(slug => {
     const { name, role, engine, id, bot_id: botId, client_id } = entries[slug]
@@ -40,7 +41,10 @@ export function readRegistry(input: string) {
   }
   const active = apps.filter(app => !entries[app.slug].archived)
   assert(active.length, 'Empty registry')
-  return active.map(app => ({ ...app, name: app.name.replace(/⚡$/u, visuals.get(app.engine) ?? '⚡') }))
+  return active.map(app => {
+    const engine = metadata.get(app.engine)
+    return { ...app, name: app.name.replace(/⚡$/u, engine?.emoji ?? '⚡'), coauthor: engine?.coauthor }
+  })
 }
 
 // Browser contract tests read the same source through their local test server.

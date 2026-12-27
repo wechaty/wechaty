@@ -13,17 +13,17 @@
       "additionalProperties": { "$ref": "#/definitions/agent" }
     },
     "engines": {
-      "description": "Visuals only. An engine can reuse another entry's visual directly.",
+      "description": "An alias shares all metadata with a concrete engine.",
       "type": "object",
       "propertyNames": { "$ref": "#/definitions/slug" },
       "additionalProperties": {
         "oneOf": [
-          { "$ref": "#/definitions/visual" },
+          { "$ref": "#/definitions/metadata" },
           {
             "type": "object",
-            "required": ["visual"],
+            "required": ["alias"],
             "additionalProperties": false,
-            "properties": { "visual": { "$ref": "#/definitions/slug" } }
+            "properties": { "alias": { "$ref": "#/definitions/slug" } }
           }
         ]
       }
@@ -56,15 +56,15 @@
         }
       }
     },
-    "visual": {
+    "metadata": {
       "type": "object",
-      "required": ["emoji", "symbol", "company", "agent", "color"],
+      "required": ["emoji", "symbol", "company", "color"],
       "additionalProperties": false,
       "properties": {
         "emoji": { "$ref": "#/definitions/text" },
         "symbol": { "$ref": "#/definitions/text" },
-        "company": { "$ref": "#/definitions/text" },
-        "agent": { "$ref": "#/definitions/text" },
+        "company": { "type": "string", "pattern": "^[^\\s<>](?:[^<>\\r\\n\\u2028\\u2029]*[^\\s<>])?$" },
+        "email": { "type": "string", "pattern": "^[A-Za-z0-9_+%-]+(?:\\.[A-Za-z0-9_+%-]+)*@[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*(?:\\.[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*)+$" },
         "color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" }
       }
     }

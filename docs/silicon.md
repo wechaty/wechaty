@@ -43,9 +43,10 @@ Print the live roster from the repository root with Node and yq v4.
 node --input-type=module -e 'import { team } from "./.github/agents/registry.ts"; for (const a of team) console.log(a.name, a.engine)'
 ```
 
-The registry keeps App identities under `agents` and visual metadata under
-`engines`. A `visual` reference shares a single entry’s presentation without
-changing the runtime. Adding a visual alone cannot enable an adapter.
+The registry keeps App identities under `agents` and metadata under `engines`.
+An `alias` points directly to one concrete engine and shares all its metadata.
+For example, 💎 Antigravity uses the Gemini emoji and suggested credit while
+the `antigravity` adapter still runs. Metadata cannot enable an adapter.
 See [RFC 3704](https://github.com/wechaty/wechaty/issues/3704).
 
 The slug is the GitHub mention without `@`. The publishing account can differ.
@@ -364,17 +365,19 @@ Use each contributor's own published commit identity or verified GitHub
 If you cannot verify it, credit the contribution by name in the body.
 An autonomous dream can have engine credit alone.
 
-| Engine | Credit when writing a commit |
-| --- | --- |
-| Codex | Use the Codex co-author line shown above. If the CLI adds its own Codex credit, replace that line instead of adding a second one. |
-| Claude Code | Preserve the [native model attribution](https://code.claude.com/docs/en/settings-reference#attribution) or use `Co-authored-by: Claude <noreply@anthropic.com>` if missing. |
-| Cursor | Keep the [CLI's own credit](https://github.com/wechaty/wechaty/commit/bde70df9b1fec60ee988d3cc9532311eab1bea63). The CLI can append credit at commit time. Add `AI-assisted-by: Cursor` only on paths known to bypass native attribution. |
-| Google Antigravity | Use `AI-assisted-by: Google Antigravity` unless native credit is available. |
-| GitHub Copilot CLI | Use `AI-assisted-by: GitHub Copilot CLI` unless native credit is available. |
-| Meta Muse Code | Use `AI-assisted-by: Meta Muse Code` unless native credit is available. |
+The [engine registry](../.github/agents/registry.yml) supplies an optional
+public commit `email`. When present, the common prompt suggests one complete
+`Co-authored-by` line using the company, the resolved key with its first
+letter capitalized, and the email. Without an email the prompt omits the
+suggestion. See [RFC 3723](https://github.com/wechaty/wechaty/issues/3723).
 
-An `AI-assisted-by` trailer records the engine in Git history without linking
-an unverified GitHub account. Neither form grants access or review authority.
+Use judgment when crediting the engine. A CLI may add its own model credit
+at commit time. Check the resulting trailers to avoid duplicate credit and
+preserve other contributors. A suggestion grants no permission to commit.
+
+If the engine has no registry email and the CLI supplies no native credit,
+you can use an `AI-assisted-by` trailer to record the engine without linking
+an unverified GitHub account. Neither trailer grants access or review authority.
 
 ## Documentation principles
 
