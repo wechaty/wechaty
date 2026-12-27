@@ -102,3 +102,17 @@ test('filtered delivery failure blocks dependent negatives without losing the er
   assert.equal(result.errors.length, 1)
   assert.deepEqual(result.results.map(r => r.status), ['SKIPPED','NOT_RUN','NOT_RUN'])
 })
+
+test('timed out restoration blocks all later sessions', { timeout: 4000 }, async () => {
+  let opened = 0
+  const run = await execute({ ...mock, timeout: 50, async createSession () {
+    opened++
+    return mock.createSession()
+  } }, ['x','y'], ['x','y'].map(id => ({ ids: [id], async run (t) {
+    t.defer!(() => new Promise<void>(() => {}))
+    t.record(id, 'PASS')
+  } })))
+  assert.equal(opened, 1)
+  assert.equal(run.errors.length, 1)
+  assert.deepEqual(run.results.map(row => row.status), ['PASS','NOT_RUN'])
+})
