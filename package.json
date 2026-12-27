@@ -52,6 +52,7 @@
     "@web/dev-server-rollup": "^1.0.1",
     "@web/test-runner": "^1.0.1",
     "@web/test-runner-playwright": "^1.0.2",
+    "ajv": "^8.21.0",
     "chai": "^6.3.0",
     "gerror": "2.5.0",
     "github-slugger": "2.0.0",

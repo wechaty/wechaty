@@ -1,3 +1,4 @@
+# yaml-language-server: $schema=./registry.schema.json
 # Visuals only. Executable adapters are validated separately in registry.ts.
 engines:
   codex: { emoji: "🌀", symbol: "❉", company: OpenAI, agent: Codex, color: "#10A37F" }

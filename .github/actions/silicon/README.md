@@ -122,6 +122,13 @@ its duration and UTC deadline. Allow at least 30 seconds of useful execution.
 If time runs out, verify existing effects before redispatching.
 ## Changing an App
 
+The [JSON Schema](../../agents/registry.schema.json) supplies editor hints and
+checks the complete registry in Node CI. Run the same check from the repository root
+with `node --test .github/actions/silicon/registry.schema.test.ts` after `npm ci`.
+When adding an executable engine, update both the schema enum and the runtime
+allowlist. Agent jobs run without Ajv. They check routing fields, unique IDs,
+direct visual references and output emoji independently of descriptive metadata.
+
 Compare `GET /apps/{app_slug}` with the [registry](../../agents/registry.yml).
 Every active App name must end in ` ⚡`. The loader replaces only the final ⚡
 for prompts, notices, signatures and Git authorship. Verify the App slug,

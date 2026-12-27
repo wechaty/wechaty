@@ -223,7 +223,7 @@ agents:
     assert.throws(() => readRegistry(fixture('cursor').replace('visual: gemini', 'visual: ' + invalid)), /visual reference/)
   }
   assert.throws(() => readRegistry(fixture('cursor').replace('🪐', 'plain text')), /engine emoji/)
-  assert.throws(() => readRegistry(fixture('cursor').replace('#000000', 'invalid')))
+  assert.equal(readRegistry(fixture('cursor').replace('#000000', 'invalid')).at(-1)?.name, 'Sampleˢⁱ 🪐')
 })
 
 test('a skipped identity step still supplies admitted fields to the workflow publisher', () => {

@@ -11,27 +11,17 @@ export function readRegistry(input: string) {
   const document = 'execFileSync' in reader ? JSON.parse(reader.execFileSync('yq', ['eval-all', '-o=json', '[.] | select(length == 1) | .[0] | select(' + unique + ')', '-'], {
     input, encoding: 'utf8', timeout: 5000,
   })) : reader.load(input)
-  assert.deepEqual(Object.keys(document).sort(), ['agents', 'engines'])
+  // CI validates the full schema. At launch check the fields used for routing and output.
   const { agents: entries, engines } = document
-  for (const section of [entries, engines]) {
-    assert(section && !Array.isArray(section) && typeof section === 'object', 'Expected registry mapping')
-  }
   const visuals = new Map<string, string>()
   for (const key of Object.keys(engines)) {
     const item = engines[key]
-    assert(/^[a-z][a-z0-9-]*$/.test(key), 'Invalid visual key')
-    if (Object.hasOwn(item, 'visual')) {
-      assert.deepEqual(Object.keys(item), ['visual'])
-      assert(typeof item.visual === 'string' && Object.hasOwn(engines, item.visual)
-        && !Object.hasOwn(engines[item.visual], 'visual'), 'Expected direct visual reference for ' + key)
-      continue
-    }
-    assert([item.company, item.agent, item.symbol].every(v => typeof v === 'string' && v.trim() && !/[\r\n]/.test(v)), key)
-    assert(typeof item.color === 'string' && /^#[\da-f]{6}$/i.test(item.color), key)
-    assert(typeof item.emoji === 'string' && /^\p{RGI_Emoji}$/v.test(item.emoji), 'Invalid engine emoji for ' + key)
-  }
-  for (const key of Object.keys(engines)) {
-    visuals.set(key, engines[engines[key].visual ?? key].emoji)
+    const target = Object.hasOwn(item, 'visual') ? item.visual : key
+    assert(typeof target === 'string' && Object.hasOwn(engines, target)
+      && !Object.hasOwn(engines[target], 'visual'), 'Expected direct visual reference for ' + key)
+    const { emoji } = engines[target]
+    assert(typeof emoji === 'string' && /^\p{RGI_Emoji}$/v.test(emoji), 'Invalid engine emoji for ' + key)
+    visuals.set(key, emoji)
   }
   const apps = Object.keys(entries).map(slug => {
     const { archived } = entries[slug]
