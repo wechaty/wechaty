@@ -984,3 +984,4 @@ already failed and writes ran sequentially. [ShipFail requested changes](https:/
 at `d88e9a07`. [Huan verified the fix in `29dd2228`](../../huan/assignments/wechaty/wechaty/pr-3721.md)
 during review of `69afca07` — only an explicit `false` from `visible()`
 allowed that early return.
+[ShipFail approved the fix at `69afca07`](https://github.com/wechaty/wechaty/pull/3721#pullrequestreview-6522199772).
