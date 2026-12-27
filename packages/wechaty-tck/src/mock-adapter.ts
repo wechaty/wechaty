@@ -120,7 +120,7 @@ export function createSimulatedTCKAdapter (options: SimulatedTCKAdapterOptions):
       })
       runtime.world.mocker.cacheRoomAnnounce.set(existing.id, 'Fixture notice')
       existing.addEventListener('message', ({ detail: m }) => {
-        if (m.talker().id === botUser.id && m.payload.roomId === existing.id && existing.payload.memberIdList.includes(responder.id)) {
+        if (m.type() === types.Message.Text && m.talker().id === botUser.id && m.payload.roomId === existing.id && existing.payload.memberIdList.includes(responder.id)) {
           messages.set(m.text() ?? '', ('mentionIdList' in m.payload && m.payload.mentionIdList) || [])
         }
       }, { signal: ac.signal })

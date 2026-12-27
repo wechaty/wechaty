@@ -11,8 +11,7 @@ import type { Scenario } from './runner.ts'
 function temporary (ids: string[], run: (t: Trial, room: Room, topic: string, quit: () => Promise<void>) => Promise<void>): Scenario {
   return { ids, async run (t) {
     const bot = t.session.bot
-    if (!t.cfg.findAccepter || !t.session.peerInRoom) return
-    if (ids.includes('ROOM-META-01') && !t.session.peerTopic && !t.selected('ROOM-TOPIC-EVENT')) return
+    if (!t.cfg.findAccepter || !t.session.peerInRoom || !t.session.peerTopic) return
     if (ids.includes('ROOM-ANNOUNCE') && !t.session.peerAnnouncement) return
     if (ids.includes('ROOM-DECLINE') && (!t.cfg.findDecliner || !t.cfg.inviteToRoom || !t.session.invitationReceived)) return
     const people = [await t.cfg.findResponder(bot), await t.cfg.findAccepter(bot)]
@@ -25,6 +24,7 @@ function temporary (ids: string[], run: (t: Trial, room: Room, topic: string, qu
     t.attempting?.(ids.find(t.selected)!)
     const creation = bot.Room.create(people, topic).then(room => {
       if (room.id === protectedRoom?.id) throw new GError('Protected room collision', { code: Code.Internal })
+      if (t.session.peerTopic?.(room.id) !== topic) throw new GError('Unverified disposable room', { code: Code.Internal })
       return room
     })
     let attemptedQuit = false
@@ -76,10 +76,10 @@ function conversation (id: string, inbound: boolean, mention: boolean) {
         else resolve(m.text() === text)
       }, { signal: t.signal })
     })
-    const received = await s.act({
+    const received = await withWatchdog(s.act({
       wait, prompt: 'Responder: send ' + text + (mention ? ' mentioning the bot' : '') + ' in the test room',
       mock: w => { w.responder.say(text, mention ? [w.botUser] : []).to(w.mocker.RoomMock.load(room.id)) },
-    })
+    }), t.timeout)
     if (!mention || !received || !messageId) return received
     const copy = messageId
     await observe(t, id, () => s.structuredMention!(copy, s.bot.currentUser.id))
@@ -130,6 +130,7 @@ export const rooms: Scenario[] = [
   { ids: ['ROOM-INV-03','ROOM-ACCEPT'], async run (t) {
     const s = t.session
     if (!t.cfg.findInitiator || !s.invitedRoomId) return
+    if (!t.selected('ROOM-INV-03') && !s.peerInRoom) return
     const iris = await t.cfg.findInitiator(s.bot)
     t.signal.throwIfAborted()
     t.attempting?.(t.selected('ROOM-INV-03') ? 'ROOM-INV-03' : 'ROOM-ACCEPT')
@@ -258,15 +259,15 @@ export const rooms: Scenario[] = [
     const s = t.session
     const id = s.bot.currentUser.id
     let left = false
-    s.bot.addEventListener('room-leave', ({ detail: e }) => {
-      if (e.room.id === room.id && e.leaverList.some(c => c.id === id)) left = true
-    }, { signal: t.signal })
     const witness = await t.cfg.findResponder(s.bot)
     const present = s.peerInRoom?.(room.id, id) && s.peerInRoom(room.id, witness.id)
     const departed = () => s.peerInRoom!(room.id, id) === false && s.peerInRoom!(room.id, witness.id)
     if (!present) return
     t.signal.throwIfAborted()
     t.attempting?.(t.selected('ROOM-QUIT') ? 'ROOM-QUIT' : 'ROOM-QUIT-PEER')
+    s.bot.addEventListener('room-leave', ({ detail: e }) => {
+      if (e.room.id === room.id && e.leaverList.some(c => c.id === id)) left = true
+    }, { signal: t.signal })
     await quit()
     await Promise.all([
       t.selected('ROOM-QUIT') && observe(t, 'ROOM-QUIT', () => left && departed()),

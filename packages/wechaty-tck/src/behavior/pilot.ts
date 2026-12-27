@@ -87,7 +87,7 @@ export async function text (t: Trial) {
 /** Keep the room alive until all three independent membership signals settle. */
 export async function invite (t: Trial) {
   const { cfg, session: s, signal } = t
-  if (!cfg.findAccepter || !cfg.findInitiator || !cfg.inviteToRoom) return
+  if (!s.peerTopic || !cfg.findAccepter || !cfg.findInitiator || !cfg.inviteToRoom) return
   const anna = await cfg.findAccepter(s.bot)
   const topic = 'TCK ' + crypto.randomUUID()
   signal.throwIfAborted()
@@ -100,6 +100,7 @@ export async function invite (t: Trial) {
   signal.throwIfAborted()
   const creating = s.bot.Room.create(members, topic).then(room => {
     if (room.id === protectedRoom?.id) throw new GError('Protected room collision', { code: Code.Internal })
+    if (s.peerTopic?.(room.id) !== topic) throw new GError('Unverified disposable room', { code: Code.Internal })
     return room
   })
   // Attach cleanup to the pending creation itself before awaiting it.
