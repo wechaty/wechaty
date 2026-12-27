@@ -354,3 +354,26 @@ test('unlike keeps lookup and both audience deadlines under either filter', asyn
     assert.deepEqual(r.errors, [])
   }
 })
+
+test('only explicit absence authorizes a reaction write', async () => {
+  for (const baseline of [undefined, true, false]) {
+    let liked = baseline
+    const writes: boolean[] = []
+    const r = await execute({ ...mock, testPostId: 'fixture', async createSession () {
+      const s = await mock.createSession()
+      // Simulate an untyped adapter with a cold cache.
+      Object.assign(s, { visibleLike: () => liked })
+      overrideLookup(s, { find: async ({ id }: { id: string }) => ({
+        id, payload: { id }, tap: async (_type: number, status: boolean) => {
+          writes.push(status)
+          liked = status
+        },
+      }) })
+      return s
+    } }, ids, posts, /^POST-(LIKE|UNLIKE)$/)
+    assert.deepEqual(writes, baseline === false ? [true, false] : [])
+    assert.equal(liked, baseline)
+    assert.deepEqual(r.results.map(row => row.status), baseline === false ? ['PASS','PASS'] : ['NOT_RUN','NOT_RUN'])
+    assert.deepEqual(r.errors, [])
+  }
+})

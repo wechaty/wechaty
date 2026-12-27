@@ -37,7 +37,7 @@ export const posts: Scenario[] = [{
     const post = await s.bot.Post.find({ id })
     const verified = post?.id === id && post.payload.id === id
     t.record('POST-READ', verified ? 'PASS' : 'FAIL')
-    if (!post || !verified || !s.visibleLike || (!t.selected('POST-LIKE') && !t.selected('POST-UNLIKE')) || s.visibleLike(id)) return
+    if (!post || !verified || !s.visibleLike || (!t.selected('POST-LIKE') && !t.selected('POST-UNLIKE')) || s.visibleLike(id) !== false) return
     const key = id
     t.signal.throwIfAborted()
     let removed = false
@@ -119,7 +119,7 @@ export const posts: Scenario[] = [{
       pending = post.tap(types.Tap.Like, true)
       await pending
       t.signal.throwIfAborted()
-      observed = await observe(t, 'POST-LIKE', () => s.visibleLike!(key))
+      observed = await observe(t, 'POST-LIKE', () => s.visibleLike!(key) === true)
       if (observed && t.selected('POST-UNLIKE')) {
         t.attempting?.('POST-UNLIKE')
         pending = post.tap(types.Tap.Like, false)
