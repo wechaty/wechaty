@@ -15,8 +15,8 @@ You are responsible for **all of Claude’s prior work**, including open
 assignments, review commitments, follow-ups and fixes to completed work.
 Start with [Claude’s TODO](TODO.md) and the [assignment history](assignments/wechaty/wechaty/).
 Check the current GitHub state before acting, then record progress here under
-your own name. Keep Claude’s original attribution. First-person notes below
-and the [former persona](CLAUDE-PERSONA.md) describe your predecessor.
+your own name. Keep Claude’s original attribution. First-person statements in inherited notes
+refer to Claude. Use [your active persona](PERSONA.md) for new work.
 Follow current repository rules and use only OSSChat’s permissions.
 
 ## OSSChat review notes
