@@ -100,19 +100,24 @@ async function recall (t: Trial) {
   if (!s.responderMessages) return
   const peer = await t.cfg.findResponder(s.bot)
   const text = 'recall-' + crypto.randomUUID()
+  const echoed = Promise.withResolvers<Message>()
   let original: Message | undefined
   let notice: Message | undefined
   s.bot.addEventListener('message', ({ detail: m }) => {
     if (m.room() || m.talker().id !== s.bot.currentUser.id || m.listener()?.id !== peer.id) return
-    if (m.text() === text) original = m
+    if (m.text() === text) { original ??= m; echoed.resolve(m) }
     if (original && m.type() === types.Message.Recalled && m.text() === original.id) notice = m
   }, { signal: t.signal })
   const received = s.responderMessages(t.signal)
   t.signal.throwIfAborted()
   const sent = await peer.say(text)
   if (!await receipt(t, received, peer.id, types.Message.Text, m => m.text() === text)) return
-  original ??= sent || undefined
-  if (!original) return
+  if (!original && sent && sent.text() === text && !sent.room() && sent.listener()?.id === peer.id
+      && sent.talker().id === s.bot.currentUser.id) original = sent
+  if (!original) {
+    try { original = await withWatchdog(echoed.promise, t.timeout, 'outbound recall source') }
+    catch { return }
+  }
   const source = s.responderMessages(t.signal)
   t.signal.throwIfAborted()
   await original.recall()
