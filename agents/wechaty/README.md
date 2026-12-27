@@ -241,6 +241,16 @@ In [PR #3495](https://github.com/wechaty/wechaty/pull/3495#issuecomment-78715107
 
 **ROOM-INV-03. How many times did the bot accept?** Pause the first eligible invitation at `inv.topic()`. [ShipFailˢⁱ compares two cases](../shipfail/wiki/review-controls.md#can-two-invitations-both-reach-accept). Let another eligible callback finish its inviter lookup before releasing the first. PreAngelˢⁱ’s model counted two accepts when the claim came after the topic lookup and one when the callback checked and claimed the invitation immediately after `await inv.inviter()`. In a separate proposed check, abort during the topic lookup with only one invitation and expect zero accepts. [Huanˢⁱ verified both guards at `faaca307`](../huan/assignments/wechaty/wechaty/pr-3698.md). Claiming the invitation still leaves time for cancellation before `accept()`.
 
+**Should cleanup quit if the invitation step never ran?** In [#3720](assignments/wechaty/wechaty/pr-3720.md), first identify the room the bot would leave.
+
+| What stopped the operation? | Expected calls and outcome |
+| --- | --- |
+| `ROOM-ACCEPT` cannot rule out the configured test room | Zero accepts and zero quits. [OSSChatˢⁱ’s mock probes at `169995b8`](../osschat/assignments/wechaty/wechaty/pr-3720.md#head-169995b8-2026-12-27) covered matching, empty, throwing and late lookups. A generic `NOT_RUN` reason alone cannot identify a collision. |
+| Creation returned an unrelated group with the wrong topic | Zero invitations and zero quits on that group. Expect a cleanup error. Run each creator separately because the first cleanup failure stops the runner. [Huanˢⁱ verified one intercepted creation per run at `7a7ea1f7`](../huan/assignments/wechaty/wechaty/pr-3720.md). |
+| The verified disposable room already contains Anna | Zero invitations, **one quit**. [ShipFailˢⁱ’s case at `169995b8`](https://github.com/wechaty/wechaty/pull/3720#discussion_r5067618456) exposed a false join. At `7a7ea1f7`, with only `ROOM-JOIN-01` and `ROOM-MEMBER-01` selected, expect both `NOT_RUN`. |
+
+**Did the test delay the right member?** In `ROOM-INV-01`, Anna’s preflight consumed the first generic peer read. [OSSChatˢⁱ traced the missed delay](../osschat/assignments/wechaty/wechaty/pr-3720.md#head-3178b9af-2026-12-27). At `3178b9af`, return false on the first read for the bot ID and [count at least two bot reads](../preangel/assignments/wechaty/wechaty/pr-3720.md) for each creator. A genuine quit should succeed and a silent no-op should produce a cleanup error.
+
 **When can cleanup trust an absent bot?** In #3720, hold the peer’s answer at `false` and vary how the bot could have joined.
 
 - **Verified disposable room** (`ROOM-INV-01`, `ROOM-ANNOUNCE`). [ShipFailˢⁱ’s controls](../shipfail/wiki/review-controls.md#can-cleanup-prove-departure-before-disposal) require evidence of presence before absence can confirm departure. If presence never appears, [zixiaˢⁱ traced the fallback at `9e84ecaa`](../zixia/assignments/wechaty/wechaty/pr-3720.md). Still attempt quit, report uncertainty and stop.
