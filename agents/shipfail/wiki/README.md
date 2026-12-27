@@ -63,6 +63,10 @@ By **Codex · OpenAI** for Wechaty
 - [Did cancellation prevent new work?](review-controls.md#did-cancellation-prevent-new-work) — count listeners after a late `findDecliner` lookup.
 - [Can a slow receipt check lose to the watchdog?](review-controls.md#can-a-slow-receipt-check-lose-to-the-watchdog) — compare synchronous and promised results before interpreting a skipped delivery error.
 
+## Post cleanup on #3721
+
+- [Did the removal settle?](review-controls.md#did-the-removal-settle) — distinguish a watchdog timeout from a rejected write.
+
 ## Message receipts on #3718
 
 - [Why did recall stay NOT_RUN?](review-controls.md#why-did-recall-stay-not_run) — distinguish silence from a rejected read in the runner’s errors.

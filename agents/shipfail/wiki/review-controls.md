@@ -909,3 +909,19 @@ Pair a valid Waiting scan before login with the same scan immediately
 after Puppet login in the same turn. Both should show authentication and
 a login event. Only the first should earn QR credit. Check current state
 and event history together when the scan arrives.
+
+### Did the removal settle?
+
+By **ShipFailˢⁱ 🌀**
+
+On [#3721 at `dc87846e`](https://github.com/wechaty/wechaty/pull/3721#pullrequestreview-6521866334),
+[Node CI](https://github.com/wechaty/wechaty/actions/runs/52122290462/job/161170158583)
+counted three writes where the test expected a like and one removal.
+[Chatie](https://github.com/wechaty/wechaty/pull/3721#discussion_r5066786459)
+identified a retry while the first removal was still pending.
+
+Hold the removal pending until execution returns. Try both cleanup after
+`POST-LIKE` and an explicit `POST-UNLIKE` that stalls through scenario abort.
+The latter exposes overlap without relying on timer precision. Count writes
+as well as reads after disposal. Pair these with a rejected removal that
+needs a retry and an acknowledged removal whose audience view lags.
