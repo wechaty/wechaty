@@ -11,6 +11,7 @@ export interface Trial {
   cfg: WechatyTCKAdapter
   session: WechatyTCKSession
   signal: AbortSignal
+  window?: number
   timeout: number
   record: (id: string, status: Status) => void
   selected: (id: string) => boolean
@@ -52,6 +53,7 @@ export async function text (t: Trial) {
     if (!m.room() && m.talker().id === peer.id && m.listener()?.id === s.bot.currentUser.id
       && m.text() === 'tck:dong:' + token) reply = true
   }, { signal })
+  signal.throwIfAborted()
   await peer.say(content)
   await Promise.all([
     s.textReceived && observe(t, 'MSG-TEXT-01', () => s.textReceived!(peer.id, content)),
@@ -65,12 +67,15 @@ export async function invite (t: Trial) {
   if (!cfg.findAccepter || !cfg.findInitiator || !cfg.inviteToRoom || !s.invitationReceived) return
   const anna = await cfg.findAccepter(s.bot)
   const topic = 'TCK ' + crypto.randomUUID()
-  const room = await s.bot.Room.create([await cfg.findResponder(s.bot), await cfg.findInitiator(s.bot)], topic)
+  const members = [await cfg.findResponder(s.bot), await cfg.findInitiator(s.bot)]
+  signal.throwIfAborted()
+  const room = await s.bot.Room.create(members, topic)
   try {
     let joined = false
     s.bot.addEventListener('room-join', ({ detail }) => {
       if (detail.room.id === room.id && detail.inviter.id === s.bot.currentUser.id && detail.inviteeList.some(c => c.id === anna.id)) joined = true
     }, { signal })
+    signal.throwIfAborted()
     await cfg.inviteToRoom(room, anna)
     await Promise.all([
       observe(t, 'ROOM-INV-01', () => s.invitationReceived!(anna.id, topic)),
@@ -97,10 +102,11 @@ export async function decline (t: Trial) {
   s.bot.addEventListener('friendship', ({ detail: f }) => {
     if (f.contact().id === dave.id && f.type() === types.Friendship.Confirm) confirmed = true
   }, { signal })
+  signal.throwIfAborted()
   await s.bot.Friendship.add(dave, { hello })
   if (!await observe(t, 'FRIEND-DELIVERY-04', received)) return
-  const window = cfg.negativeObservationMs ?? 200
-  if (!Number.isSafeInteger(window) || window <= 0 || window > t.timeout || signal.aborted) return
+  const window = t.window ?? cfg.negativeObservationMs ?? 200
+  if (!Number.isSafeInteger(window) || window <= 0 || signal.aborted) return
   await pause(window)
   if (signal.aborted) return
   t.record('FRIEND-04', confirmed ? 'FAIL' : 'PASS')

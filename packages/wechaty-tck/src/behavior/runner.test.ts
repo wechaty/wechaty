@@ -32,3 +32,14 @@ test('explicit skip preserves successful siblings and filtering never creates ex
   const run = await execute({ ...mock, skip: ['ROOM-JOIN-EVENT-01'] }, ids, pilots, /^ROOM/)
   assert.deepEqual(run.results.map(r => r.status), ['PASS', 'PASS', 'PASS', 'SKIPPED'])
 })
+
+test('cleanup does not claim a blocked case, global patterns match every ID', async () => {
+  const run = await execute({ ...mock, async createSession () {
+    const s = await mock.createSession()
+    const close = s[Symbol.asyncDispose].bind(s)
+    s[Symbol.asyncDispose] = async () => { await close(); throw new Error('private') }
+    return s
+  } }, ['a','b'], [{ ids: ['a','b'], async run () {} }], /./g)
+  assert.deepEqual(run.results.map(r => r.status), ['NOT_RUN', 'NOT_RUN'])
+  assert.deepEqual(run.errors, ['Session cleanup failed for a, b'])
+})
