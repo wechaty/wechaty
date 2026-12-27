@@ -211,3 +211,23 @@ test('early exit before quit still cleans up and moderation must retain the bot'
   assert.equal(quits, 2)
   assert.deepEqual(r.results.map(x => x.status), ['FAIL','NOT_RUN'])
 })
+
+test('a bot-only topic update cannot prove a participant saw the rename', async () => {
+  const r = await execute({ ...mock, timeout: 300, async createSession () {
+    const s = await mock.createSession()
+    const p = s.bot.puppet
+    const read = p.roomTopic.bind(p)
+    const local = new Map<string, string>()
+    const payload = p.roomPayload.bind(p)
+    p.roomPayload = async id => {
+      const room = await payload(id)
+      return { ...room, topic: local.get(id) ?? room.topic }
+    }
+    Object.assign(p, { roomTopic: async (id: string, value?: string) => {
+      if (value !== undefined) local.set(id, value)
+      return local.get(id) ?? read(id)
+    } })
+    return s
+  } }, rooms.flatMap(s => s.ids), rooms, /^ROOM-META-01$/)
+  assert.equal(r.results[0]?.status, 'FAIL')
+})

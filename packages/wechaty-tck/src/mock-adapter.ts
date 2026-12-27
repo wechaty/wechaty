@@ -131,7 +131,7 @@ export function createSimulatedTCKAdapter (options: SimulatedTCKAdapterOptions):
           const m = runtime.world.mocker.cacheMessagePayload.get(id)
           return Boolean(m && 'mentionIdList' in m && m.mentionIdList?.includes(who))
         },
-        peerTopic: id => id === existing.id ? existing.payload.topic : undefined,
+        peerTopic: id => runtime.world.mocker.cacheRoomPayload.get(id)?.topic,
         peerAnnouncement: id => runtime.world.mocker.cacheRoomAnnounce.get(id),
         act: ({ mock: mockFn, prompt, wait }) => withWatchdog(
           Promise.all([
