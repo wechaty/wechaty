@@ -1,4 +1,5 @@
 /** Faults must be observable even with successful room setup and local echoes. */
+import { Code, GError } from 'gerror'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import mock from '../presets/mock.ts'
@@ -498,4 +499,25 @@ test('invitation receipt alone never reads the negative observation window', asy
   }], /^ROOM-INV-02$/)
   assert.equal(r.results[0]?.status, 'PASS')
   assert.deepEqual(r.errors, [])
+})
+
+test('a lost room creation response stops later writes while a refusal does not', async () => {
+  for (const lost of [true, false]) {
+    let calls = 0
+    const r = await execute({ ...mock, timeout: 500, async createSession () {
+      const s = await mock.createSession()
+      const p = s.bot.puppet
+      const create = p.roomCreate.bind(p)
+      p.roomCreate = async (...args) => {
+        if (++calls > 1) return create(...args)
+        if (!lost) throw new GError('denied', { code: Code.PermissionDenied })
+        await create(...args)
+        throw new GError('response lost', { code: Code.DeadlineExceeded })
+      }
+      return s
+    } }, rooms.flatMap(c => c.ids), rooms, /^ROOM-(LIFE-01|ANNOUNCE)$/)
+    assert.equal(calls, lost ? 1 : 2)
+    assert.equal(r.errors.length, lost ? 1 : 0)
+    assert.deepEqual(r.results.map(row => row.status), ['FAIL', lost ? 'NOT_RUN' : 'PASS'])
+  }
 })
