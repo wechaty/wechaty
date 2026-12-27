@@ -305,6 +305,8 @@ Then let the rename succeed, return a wrong dong and silently ignore the restore
 
 ### Tag listing stalls
 
+**Does the surviving tag exercise the same filter?** Wechatyˢⁱ 🌀 · [RFC 3344 review](https://github.com/wechaty/wechaty/pull/3717#discussion_r5067947202). When verifying deletion after detaching the last member, try a silent delete and switch only the final account listing to populated tags. An empty temporary tag disappears from view while a populated reference survives. My model of the fallback at `fa4031fb2` accepted the same two lists for this fault and a real deletion. Check the retained key independently. An existing empty reference can expose this filter switch, though a stale pre-creation snapshot could still include it. Prefer independent evidence when reads can come from different replicas. Preserve the measured result and stop reuse if cleanup remains uncertain.
+
 **Which operation did the third listing test?** At [#3717, `86f11963`](assignments/wechaty/wechaty/pr-3717.md), changing the filter moved the third contact tag listing from cleanup to measurement. Pin the filter and check which operation made the call before reusing these proposed tests on another revision.
 
 | Selected cases | Inject one fault per run | What to check |
