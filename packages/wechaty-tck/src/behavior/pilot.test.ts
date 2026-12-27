@@ -98,3 +98,17 @@ test('wrong inviter fails only the event, a rejected refresh fails only membersh
     assert.deepEqual(Object.keys(values).filter(id => values[id] !== 'PASS'), [fail])
   }
 })
+
+test('the first unexpected friendship cannot be erased by a later refresh', async () => {
+  let reads = 0
+  const r = await sample(decline, t => {
+    const lookup = t.cfg.findDecliner!
+    t.cfg = { ...t.cfg, async findDecliner (bot) {
+      const dave = await lookup(bot)
+      dave.friend = () => ++reads === 1
+      return dave
+    } }
+  })
+  assert.equal(r['FRIEND-STATE-04'], 'FAIL')
+  assert.equal(reads, 1)
+})

@@ -57,8 +57,8 @@ export async function execute (cfg: WechatyTCKAdapter, inventory: readonly strin
       let invalid = false
       let attempted = scenario.ids.length === 1 ? scenario.ids[0] : undefined
       let opened = false
-      let settled = false
-      const opening = Promise.resolve().then(() => cfg.createSession({ autoLogin: scenario.autoLogin ?? true })).finally(() => { settled = true })
+      let rejected = false
+      const opening = Promise.resolve().then(() => cfg.createSession({ autoLogin: scenario.autoLogin ?? true })).catch(error => { rejected = true; throw error })
       try {
         const session = await withWatchdog(opening, Math.max(10_000, timeout), 'session')
         const deferred: Array<() => Promise<void>> = []
@@ -73,7 +73,6 @@ export async function execute (cfg: WechatyTCKAdapter, inventory: readonly strin
             cfg, session, window, signal: ac.signal, timeout,
             cleanup,
             attempting: id => { attempted = id },
-            unsafe: () => { stopped = true },
             defer: operation => { deferred.push(operation) },
             selected: id => !ac.signal.aborted && active.includes(id),
             record (id, status, error) {
@@ -107,7 +106,7 @@ export async function execute (cfg: WechatyTCKAdapter, inventory: readonly strin
         const reason = phase + " failed (code " + GError.from(error).code + ")"
         if (!ac.signal.aborted) {
           ac.abort()
-          if (!settled) {
+          if (!rejected) {
             stopped = true
             try {
               await withWatchdog(opening.then(session => session[Symbol.asyncDispose]()), timeout, 'late disposal')
