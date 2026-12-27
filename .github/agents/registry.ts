@@ -1,6 +1,9 @@
 /** Public App identities and execution-engine visuals. Display labels never authorize a run. GitHub-hosted Ubuntu includes Mike Farah's yq v4. */
 import assert from 'node:assert/strict'
 
+/** Only these adapters can run. Visual keys alone never enable execution. */
+export const executableEngines = Object.freeze(['antigravity', 'muse', 'codex', 'claude', 'cursor', 'copilot'])
+
 const url = new URL('./registry.yml', import.meta.url)
 const native = url.protocol === 'file:'
 const reader = native ? await import('node:child_process') : await import('js-yaml')
@@ -30,7 +33,7 @@ export function readRegistry(input: string) {
     assert(/^[a-z][a-z0-9-]*$/.test(slug), 'Invalid App slug')
     assert([name, role, client_id].every(s => typeof s === 'string' && s.trim() && !/[\r\n]/.test(s)), slug)
     assert([id, botId].every(n => Number.isSafeInteger(n) && n > 0), slug)
-    assert(['antigravity', 'muse', 'codex', 'claude', 'cursor', 'copilot'].includes(engine), 'Unknown engine for ' + slug)
+    assert(executableEngines.includes(engine), 'Unknown engine for ' + slug)
     if (slug === 'claude') assert.equal(engine, 'claude', 'Claude uses its external App exchange')
     return { slug, id, botId, name, client_id, role, engine }
   })

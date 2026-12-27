@@ -5,10 +5,15 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { runInNewContext } from 'node:vm'
 import { dump, load } from 'js-yaml'
-import { readRegistry, identity, registry, team, resolveAgent, verifyMetadata } from '../../agents/registry.ts'
+import { executableEngines, readRegistry, identity, registry, team, resolveAgent, verifyMetadata } from '../../agents/registry.ts'
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8')
 const action = load(read('action.yml'))
+
+test('the editor schema and launcher allow the same executable engines', () => {
+  const schema = JSON.parse(read('../../agents/registry.schema.json'))
+  assert.deepEqual(new Set(schema.definitions.agent.properties.engine.enum), new Set(executableEngines))
+})
 
 test('managed App IDs, slugs and clients are unique', () => {
   for (const field of ['id', 'slug', 'client_id'] as const) {
