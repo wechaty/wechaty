@@ -62,7 +62,7 @@ export async function text (t: Trial) {
 /** Keep the room alive until all three independent membership signals settle. */
 export async function invite (t: Trial) {
   const { cfg, session: s, signal } = t
-  if (!cfg.findAccepter || !cfg.findInitiator || !cfg.inviteToRoom || !s.invitationReceived) return
+  if (!cfg.findAccepter || !cfg.findInitiator || !cfg.inviteToRoom) return
   const anna = await cfg.findAccepter(s.bot)
   const topic = 'TCK ' + crypto.randomUUID()
   const room = await s.bot.Room.create([await cfg.findResponder(s.bot), await cfg.findInitiator(s.bot)], topic)
@@ -73,7 +73,7 @@ export async function invite (t: Trial) {
     }, { signal })
     await cfg.inviteToRoom(room, anna)
     await Promise.all([
-      observe(t, 'ROOM-INV-01', () => s.invitationReceived!(anna.id, topic)),
+      s.invitationReceived && observe(t, 'ROOM-INV-01', () => s.invitationReceived!(anna.id, topic)),
       s.peerInRoom && t.selected('ROOM-JOIN-01') && observe(t, 'ROOM-JOIN-01', () => s.peerInRoom!(room.id, anna.id)),
       t.selected('ROOM-MEMBER-01') && observe(t, 'ROOM-MEMBER-01', async () => {
         await room.sync()
@@ -100,12 +100,17 @@ export async function decline (t: Trial) {
   await s.bot.Friendship.add(dave, { hello })
   if (!await observe(t, 'FRIEND-DELIVERY-04', received)) return
   const window = cfg.negativeObservationMs ?? 200
-  if (!Number.isSafeInteger(window) || window <= 0 || window > t.timeout || signal.aborted) return
+  if (signal.aborted) return
+  if (!Number.isSafeInteger(window) || window <= 0 || window > 86_400_000) {
+    t.record('FRIEND-04', 'NOT_RUN')
+    t.record('FRIEND-STATE-04', 'NOT_RUN')
+    return
+  }
   await pause(window)
   if (signal.aborted) return
   t.record('FRIEND-04', confirmed ? 'FAIL' : 'PASS')
   if (t.selected('FRIEND-STATE-04')) {
-    await dave.sync()
+    await withWatchdog(dave.sync(), t.timeout, 'decliner refresh')
     if (!signal.aborted) t.record('FRIEND-STATE-04', dave.friend() === false ? 'PASS' : 'FAIL')
   }
 }
