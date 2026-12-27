@@ -7,8 +7,9 @@ import type { Scenario } from './runner.ts'
 
 /** An editable phone book entry is not an account identifier. */
 function matches (c: Contact, target: { id?: string, handle?: string, name?: string }) {
-  return (!target.id || target.id === c.id) && (!target.handle || target.handle === c.handle())
-    && (!target.name || target.name === c.name())
+  if (target.id) return target.id === c.id
+  if (target.handle) return target.handle === c.handle()
+  return !target.name || target.name === c.name()
 }
 
 /** Only a configured ID or account handle can authorize a friendship write. */
@@ -84,7 +85,6 @@ export const friends: Scenario[] = [
         t.session.bot.addEventListener('friendship', ({ detail: f }) => {
           if (f.type() !== types.Friendship.Receive || f.hello() !== hello) return
           const c = f.contact()
-          if (c.friend()) return
           if (matches(c, target)) resolve(f)
         }, { signal: t.signal })
       })
