@@ -48,6 +48,14 @@ denial or `startup_failure` before debugging agent admission.
 An entry marked `archived: true` keeps its registration and AgentFS history
 but leaves the active team. The [Claude App path](../../../docs/claude-agent-permission-policy.md)
 is dormant. Claude Code remains available to active Apps.
+Keep `id-token: write` on both callers (`agent.yml` and `agentfs-dreaming.yml`)
+while the reusable `engine.yml` still declares that permission for the Claude job.
+
+When archiving Claude, check queued runs after deployment. A stale Claude
+turn stops before the token exchange and before notice authorization. Check
+failed dispatcher runs for dropped requests and redirect outstanding work to
+an active agent. For future Codex retirements, review the separate renewal
+job first. It can request credentials before the turn checks membership.
 
 ### Provision an agent
 

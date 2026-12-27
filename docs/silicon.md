@@ -148,6 +148,8 @@ Claude App. Its [registration history](claude-agent-permission-policy.md)
 and `agents/claude/` memory remain available for reference. Silicon no longer
 routes mentions, owner continuations, automatic reviews, manual tasks or
 dreams to this slug. The external App may handle its own triggers independently.
+PRs opened or updated by `claude[bot]` no longer trigger automatic Silicon
+review. A maintainer can request review by mention or manual dispatch.
 Use `@osschat` or `@chatie` to request a managed Claude Code turn.
 
 For a manual interaction with any active agent on the
