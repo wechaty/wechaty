@@ -236,3 +236,12 @@ test('one bounded card read proves each inbound link and location', async () => 
   assert.deepEqual(r.results.map(row => row.status), ['PASS','PASS'])
   assert.deepEqual([links, locations], [1, 1])
 })
+
+test('a stalled forward cannot block independent recall checks', async () => {
+  const r = await execute({ ...mock, timeout: 200, negativeObservationMs: 10, async createSession () {
+    const s = await mock.createSession()
+    s.bot.puppet.messageForward = async () => new Promise<never>(() => {})
+    return s
+  } }, messages.flatMap(c => c.ids), messages, /^MSG-(ACT-0[12]|RECALL-.*)$/)
+  assert.deepEqual(r.results.map(row => row.status), ['FAIL','PASS','PASS','PASS'])
+})
