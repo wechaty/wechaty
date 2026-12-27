@@ -155,15 +155,26 @@ test('name-only acceptance never prompts and a late receipt cannot pass', async 
   assert.equal(late.results[0]?.status, 'FAIL')
 })
 
-test('confirmation survives a stalled acknowledgement', async () => {
-  const r = await execute({ ...mock, timeout: 150, async createSession () {
-    const s = await mock.createSession()
-    const act = s.act.bind(s)
-    s.act = async options => { await act(options); return new Promise<never>(() => {}) }
-    return s
-  } }, ids, friends, /^FRIEND-CONFIRM$/)
-  assert.equal(r.results[0]?.status, 'PASS')
-  assert.equal(r.errors.length, 1)
+test('a prompt must drain before session reuse in either direction', async () => {
+  for (const id of ['FRIEND-CONFIRM', 'FRIEND-03']) {
+    for (const stalled of [true, false]) {
+      let settled = false
+      const r = await execute({ ...mock, timeout: 300, async createSession () {
+        const s = await mock.createSession()
+        const act = s.act.bind(s)
+        s.act = async options => {
+          const result = await act(options)
+          if (stalled) return new Promise<never>(() => {})
+          await new Promise(resolve => setTimeout(resolve, 400))
+          settled = true
+          return result
+        }
+        return s
+      } }, [...ids, 'NEXT'], [...friends, { ids: ['NEXT'], async run (t) { t.record('NEXT', settled ? 'PASS' : 'FAIL') } }], new RegExp('^(' + id + '|NEXT)$'))
+      assert.deepEqual(r.results.map(row => row.status), ['PASS', stalled ? 'NOT_RUN' : 'PASS'])
+      assert.equal(r.errors.length, stalled ? 2 : 1)
+    }
+  }
 })
 
 test('an unrelated refresh failure cannot suppress a later genuine greeting', async () => {
@@ -205,7 +216,7 @@ test('a verified greeting remains actionable after the prompt fails or stalls', 
       return s
     } }, ids, friends, /^FRIEND-(03|ACCEPT)$/)
     assert.deepEqual(r.results.map(row => row.status), ['PASS','PASS'])
-    assert.equal(r.errors.length, 1)
+    assert.equal(r.errors.length, stall ? 2 : 1)
   }
 })
 
@@ -429,4 +440,76 @@ test('a stalled submission preserves receipt and prevents session reuse', async 
   assert.deepEqual(r.results.map(row => row.status), ['PASS', 'NOT_RUN'])
   assert.equal(sessions, 1)
   assert.ok(r.errors.some(error => error.includes('cleanup')))
+})
+
+test('early confirmation survives a lost acknowledgement under both filters', async () => {
+  for (const mode of ['reject', 'stall', 'wrong', 'silent', 'delayed']) {
+    for (const filter of [/^FRIEND-02$/, /^FRIEND-CONFIRM$/, /^FRIEND-ADDED$/, /^FRIEND-(02|ADDED|CONFIRM)$/]) {
+      let prompts = 0
+      const r = await execute({ ...mock, timeout: 300, negativeObservationMs: 1, async createSession () {
+        const s = await mock.createSession()
+        const act = s.act
+        s.act = options => { prompts++; return act(options) }
+        const add = s.bot.puppet.friendshipAdd.bind(s.bot.puppet)
+        s.bot.puppet.friendshipAdd = async (id, options) => {
+          const hello = typeof options === 'string' ? options : options?.hello ?? ''
+          const greeting = mode === 'wrong' ? 'stale' : hello
+          const wait = new Promise<void>(resolve => {
+            s.bot.addEventListener('friendship', ({ detail }) => {
+              if (detail.type() === types.Friendship.Confirm && detail.hello() === greeting) resolve()
+            })
+          })
+          await add(id, options)
+          await act({ prompt: 'peer accepts independently', wait: mode === 'silent' || mode === 'delayed' ? Promise.resolve() : wait, mock: w => {
+            if (mode === 'silent') { w.mocker.contactPayload(w.stranger.id).friend = true; return }
+            if (mode === 'delayed' && filter.test('FRIEND-02') && !filter.test('FRIEND-ADDED')) return
+            if (mode === 'delayed') { setTimeout(() => w.acceptRequest?.(hello), 40); return }
+            if (mode === 'wrong') w.mocker.receiveFriendship(w.stranger, greeting, types.Friendship.Confirm)
+            else w.acceptRequest?.(hello)
+          } })
+          if (mode === 'stall') return new Promise<never>(() => {})
+          throw new Error('lost acknowledgement')
+        }
+        return s
+      } }, ids, friends, filter)
+      for (const row of r.results) {
+        const missing = row.id === 'FRIEND-CONFIRM' && (mode === 'wrong' || mode === 'silent')
+          || row.id === 'FRIEND-ADDED' && mode === 'wrong'
+        assert.equal(row.status, missing ? 'FAIL' : 'PASS', mode + ' ' + row.id)
+      }
+      assert.equal(r.errors.length, mode === 'stall' ? 2 : 1)
+      assert.equal(prompts, 0)
+    }
+  }
+})
+
+test('a competing identity refresh must drain before the next scenario', async () => {
+  for (const stalled of [true, false]) {
+    let drained = false
+    let sessions = 0
+    const r = await execute({ ...mock, timeout: 250, inboundFriendTarget: { handle: 'sara_wx' }, async createSession () {
+      sessions++
+      const s = await mock.createSession()
+      s.act = async options => {
+        for (const handle of ['dave_wx', 'sara_wx']) {
+          const detail = {
+            type: () => types.Friendship.Receive,
+            hello: () => options.prompt.split(' ').at(-1),
+            contact: () => ({ handle: () => handle, sync: async () => {
+              if (handle === 'sara_wx') return
+              if (stalled) return new Promise<void>(() => {})
+              await new Promise(resolve => setTimeout(resolve, 50))
+              drained = true
+            } }),
+          }
+          s.bot.dispatchEvent(new CustomEvent('friendship', { detail }) as never)
+        }
+        return options.wait
+      }
+      return s
+    } }, [...ids, 'NEXT'], [...friends, { ids: ['NEXT'], async run (t) { t.record('NEXT', drained ? 'PASS' : 'FAIL') } }], /^(FRIEND-03|NEXT)$/)
+    assert.deepEqual(r.results.map(row => row.status), ['PASS', stalled ? 'NOT_RUN' : 'PASS'])
+    assert.equal(sessions, stalled ? 1 : 2)
+    assert.equal(r.errors.length, stalled ? 1 : 0)
+  }
 })

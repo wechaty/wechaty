@@ -575,21 +575,27 @@ test('a lost invitation response with hidden membership stops later room writes'
   assert.equal(r.errors.length, 1)
 })
 
-test('an extra member fails creation while the disposable group is still cleaned up', async () => {
-  let quits = 0
-  const r = await execute({ ...mock, timeout: 400, async createSession () {
-    const s = await mock.createSession()
-    const p = s.bot.puppet
-    const create = p.roomCreate.bind(p)
-    const quit = p.roomQuit.bind(p)
-    p.roomCreate = (ids, topic) => create([...ids, s.world!.decliner.id], topic)
-    p.roomQuit = async id => { quits++; await quit(id) }
-    return s
-  } }, rooms.flatMap(c => c.ids), rooms, /^ROOM-LIFE-01$/)
-  assert.equal(quits, 1)
-  assert.deepEqual(r.errors, [])
-  assert.equal(r.results[0]?.status, 'FAIL')
-})
+for (const view of ['visible', 'hidden', 'missing witness']) {
+  test(`an extra member fails creation (${view})`, async () => {
+    let quits = 0
+    const r = await execute({ ...mock, timeout: 400, async createSession () {
+      const s = await mock.createSession()
+      const p = s.bot.puppet
+      const create = p.roomCreate.bind(p)
+      const list = p.roomMemberList.bind(p)
+      const dave = s.world!.decliner.id
+      if (view === 'missing witness') s.initialRoomMembers = () => undefined
+      if (view === 'hidden') p.roomMemberList = async id => (await list(id)).filter(who => who !== dave)
+      const quit = p.roomQuit.bind(p)
+      p.roomCreate = (ids, topic) => create([...ids, s.world!.decliner.id], topic)
+      p.roomQuit = async id => { quits++; await quit(id) }
+      return s
+    } }, rooms.flatMap(c => c.ids), rooms, /^ROOM-LIFE-01$/)
+    assert.equal(quits, 1)
+    assert.deepEqual(r.errors, [])
+    assert.equal(r.results[0]?.status, 'FAIL')
+  })
+}
 
 test('a participant-visible rename with stale bot reads fails only persistence', async () => {
   const r = await execute({ ...mock, timeout: 300, async createSession () {
@@ -917,4 +923,22 @@ test('an unknown incoming roster preserves receipt and blocks acceptance', async
   assert.deepEqual(writes, [])
   assert.deepEqual(r.results.map(row => row.status), ['PASS', 'NOT_RUN'])
   assert.deepEqual(r.errors, [])
+})
+
+test('a missing creation witness blocks scoring and still cleans up any created room', async () => {
+  for (const configured of [false, true]) {
+    let quits = 0
+    const r = await execute({ ...mock, async createSession () {
+      const s = await mock.createSession()
+      if (configured) s.initialRoomMembers = () => undefined
+      else delete s.initialRoomMembers
+      const p = s.bot.puppet
+      const quit = p.roomQuit.bind(p)
+      p.roomQuit = async id => { quits++; await quit(id) }
+      return s
+    } }, rooms.flatMap(c => c.ids), rooms, /^ROOM-LIFE-01$/)
+    assert.equal(quits, configured ? 1 : 0)
+    assert.deepEqual(r.errors, [])
+    assert.equal(r.results[0]?.status, 'NOT_RUN')
+  }
 })

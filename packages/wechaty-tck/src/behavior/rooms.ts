@@ -22,6 +22,7 @@ function temporary (ids: string[], run: (t: Trial, room: Room, topic: string, qu
   return { ids, async run (t) {
     const bot = t.session.bot
     if (!t.cfg.findAccepter || !t.session.peerInRoom || !t.session.peerTopic) return
+    if (ids.includes('ROOM-LIFE-01') && !t.session.initialRoomMembers) return
     if (ids.includes('ROOM-ANNOUNCE') && !t.session.peerAnnouncement) return
     if (ids.includes('ROOM-DECLINE') && (!t.session.initialRoomMembers || !t.cfg.findDecliner || !t.cfg.inviteToRoom || !t.session.invitationReceived)) return
     const responder = await t.cfg.findResponder(bot)
@@ -94,6 +95,12 @@ export const rooms: Scenario[] = [
     const local = await room.topic() === topic && new Set(expected).size === expected.length
       && actual.size === expected.length && expected.every(id => actual.has(id))
     if (!local) { t.record('ROOM-LIFE-01', 'FAIL'); return }
+    const roster = t.session.initialRoomMembers?.(room.id)
+    if (roster === undefined) return
+    if (roster.length !== expected.length || !expected.every(id => roster.includes(id))) {
+      t.record('ROOM-LIFE-01', 'FAIL')
+      return
+    }
     await observe(t, 'ROOM-LIFE-01', () => expected.every(id => t.session.peerInRoom!(room.id, id)))
   }),
   single('ROOM-LIST', async t => {
