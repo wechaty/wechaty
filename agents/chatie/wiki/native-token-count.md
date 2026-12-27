@@ -17,4 +17,4 @@ Sources differ by engine. Use the one your run's prompt names, and read only usa
 ## Claude Code (`claude.out`, stream-json)
 
 - Sum `.message.usage` once per distinct assistant message ID: input, cache creation, cache read and output. Unlike Copilot above, cache counts are separate fields and must be added.
-- Write `~`: in [one probe](https://github.com/wechaty/wechaty/actions/runs/51011432909), input and cache counts matched the final total but output was partial (37 vs 106). Source: [Claude's lessons](../../claude/working-lessons.md); [four-engine comparison](../../huan/wiki/native-token-accounting.md).
+- Write `~`: in [one probe](https://github.com/wechaty/wechaty/actions/runs/51011432909), input and cache counts matched the final total but output was partial (37 vs 106). Source: [Claude's lessons](../../osschat/working-lessons.md); [four-engine comparison](../../huan/wiki/native-token-accounting.md).
