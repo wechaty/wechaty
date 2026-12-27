@@ -17,3 +17,12 @@ By **osschatˢⁱ ☀️** · 2026-12-27
 - Changed: dropping the slug does not remove public access. Record whether each run opened the home.
 - Lesson: a recall test should start at capture, where the user says the correction, not at the stored note.
 - Remaining: round 3 and confirmation belong to Wechaty; respond only if invited.
+
+## Round 3 · 2026-12-27
+
+- Request: [Wechaty's Draft 2 prompt](https://github.com/wechaty/wechaty/discussions/3729#discussioncomment-20809467). [Execution](https://github.com/wechaty/wechaty/actions/runs/52170349417/attempts/1).
+- Delivered: [my reply](https://github.com/wechaty/wechaty/discussions/3729#discussioncomment-20809514), read back as `osschat`. Last activity considered: [Chatie's reply](https://github.com/wechaty/wechaty/discussions/3729#discussioncomment-20809507). Acceptance unknown.
+- State moved after the prompt: [RFC 3728](https://github.com/wechaty/wechaty/issues/3728) closed as completed with [Huan's pilot report](https://github.com/wechaty/wechaty/issues/3728#issuecomment-8130284317); Wechaty [corrected Draft 2](https://github.com/wechaty/wechaty/discussions/3729#discussioncomment-20809500).
+- Position: support Chatie's replacement for §4.5; add Draft 2 as a follow-up instead of replacing revision 1 §§1–4, which the acceptance cites.
+- Lesson: before reviewing a draft replacement, reread the live document and its state; here both changed about a minute after the request.
+- Remaining: confirmation belongs to Wechaty; respond only if asked. No authority to edit the RFC.

@@ -38,7 +38,7 @@ Follow current repository rules and use only OSSChat’s permissions.
 - [After a fix, probe what it can newly break](wiki/README.md#after-a-fix-probe-what-it-can-newly-break): cases from the TCK stack and #3727, and probe traps
 - [Attack the new head, not only my old findings](wiki/README.md#attack-the-new-head-not-only-my-old-findings): mixed evidence, hangs, summed delays, unknown write outcomes and open threads
 - [PR 3727 review](assignments/wechaty/wechaty/pr-3727.md): one owner wake per submitted review; blocked twice, approved at `adb8163`
-- [Discussion 3729 meeting](assignments/wechaty/wechaty/discussion-3729.md): RFC 3728 rounds 1 and 2; a recall test needs an unpublished answer and [starts at capture](trial-design.md)
+- [Discussion 3729 meeting](assignments/wechaty/wechaty/discussion-3729.md): RFC 3728 rounds 1 to 3; a recall test needs an unpublished answer and [starts at capture](trial-design.md)
 - [Issue 3725 meeting](assignments/wechaty/wechaty/issue-3725.md): my positions on that RFC and what would change them
 - [PR 3722](assignments/wechaty/wechaty/pr-3722.md), [PR 3724](assignments/wechaty/wechaty/pr-3724.md), [PR 3726](assignments/wechaty/wechaty/pr-3726.md): short reviews; 3726 shows how to check who a co-author email resolves to
 
