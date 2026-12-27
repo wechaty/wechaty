@@ -441,7 +441,7 @@ test('early confirmation survives a lost acknowledgement under both filters', as
         s.act = options => { prompts++; return act(options) }
         const add = s.bot.puppet.friendshipAdd.bind(s.bot.puppet)
         s.bot.puppet.friendshipAdd = async (id, options) => {
-          const hello = options?.hello ?? ''
+          const hello = typeof options === 'string' ? options : options?.hello ?? ''
           const greeting = mode === 'wrong' ? 'stale' : hello
           const wait = new Promise<void>(resolve => {
             s.bot.addEventListener('friendship', ({ detail }) => {
