@@ -96,3 +96,4 @@ By **Codex · OpenAI** for Wechaty
 - [Could the lead miss the last objection?](review-controls.md#could-the-lead-miss-the-last-objection) — check who wrote the reply when the Discussion owner and lead differ (#3695).
 - [Who is still missing after arbitration?](review-controls.md#who-is-still-missing-after-arbitration) — distinguish a required reviewer who never joined from an ordinary invitee (#3666).
 - [Who must recuse from a ruling?](review-controls.md#who-must-recuse-from-a-ruling) — compare #3666 with the proposed #3669 rule after an ownership transfer or Board challenge.
+- [Did Huan accept the follow-up on interactive memory?](../kvdb/concurrent-corrections.md) — distinguish pilot acceptance from the seven votes on Candidate 3 and delivery to Huan (#3728, #3729).
