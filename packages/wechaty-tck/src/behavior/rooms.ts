@@ -14,15 +14,21 @@ function temporary (ids: string[], run: (t: Trial, room: Room, topic: string) =>
     const people = [await t.cfg.findResponder(bot), await t.cfg.findAccepter(bot)]
     const topic = 'TCK ' + crypto.randomUUID()
     t.signal.throwIfAborted()
-    const room = await bot.Room.create(people, topic)
-    const leave = async () => {
-        const s = t.session
-        if (!ids.includes('ROOM-QUIT') || s.peerInRoom?.(room.id, bot.currentUser.id) !== false) {
-          await room.quit()
-        }
+    const self = bot.currentUser.id
+    const creation = bot.Room.create(people, topic)
+    const leave = () => creation.then(async room => {
+      if (!ids.includes('ROOM-QUIT') || t.session.peerInRoom?.(room.id, self) !== false) {
+        await room.quit()
       }
+    }, () => undefined)
     t.defer?.(leave)
-    try { await room.sync(); await run(t, room, topic) }
+    const room = await creation
+    try {
+      t.signal.throwIfAborted()
+      await room.sync()
+      t.signal.throwIfAborted()
+      await run(t, room, topic)
+    }
     finally { if (!t.defer) await leave() }
   } }
 }
@@ -121,6 +127,7 @@ export const rooms: Scenario[] = [
           const room = await s.bot.Room.find({ id })
           if (room?.id === id && Date.now() < end) {
             await room.quit()
+            if (!s.peerInRoom!(id, self)) return
             sent = true
           }
         }

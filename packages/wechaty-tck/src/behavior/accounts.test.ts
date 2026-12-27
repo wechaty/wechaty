@@ -53,3 +53,20 @@ test('a name write that applies then stalls is rolled back before disposal', { t
   assert.equal(r.results[0]?.status, 'FAIL')
   assert.deepEqual(calls, ['applied','restored','dispose'])
 })
+
+test('stalled assignment still removes the tag and deletes the fixture', { timeout: 5000 }, async () => {
+  const calls: string[] = []
+  const r = await execute({ ...mock, timeout: 80, negativeObservationMs: 10, async createSession () {
+    const s = await mock.createSession()
+    const p = s.bot.puppet
+    const add = p.tagContactAdd.bind(p)
+    const remove = p.tagContactRemove.bind(p)
+    const drop = p.tagContactDelete.bind(p)
+    p.tagContactAdd = async (...args) => { await add(...args); calls.push('add'); await new Promise<void>(() => {}) }
+    p.tagContactRemove = async (...args) => { await remove(...args); calls.push('remove') }
+    p.tagContactDelete = async (...args) => { await drop(...args); calls.push('delete') }
+    return s
+  } }, ids, accounts, /^TAG-ADD$/)
+  assert.equal(r.results[0]?.status, 'FAIL')
+  assert.deepEqual(calls, ['add','remove','delete'])
+})
