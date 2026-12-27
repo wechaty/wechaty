@@ -329,3 +329,28 @@ test('final peer evidence can confirm removal after the write budget closes', as
   assert.equal(writes, 2)
   assert.deepEqual(r.errors, [])
 })
+
+test('unlike keeps lookup and both audience deadlines under either filter', async () => {
+  for (const filter of [/^POST-UNLIKE$/, /^POST-(LIKE|UNLIKE)$/]) {
+    const writes: boolean[] = []
+    let liked = false
+    const delay = () => new Promise(resolve => setTimeout(resolve, 350))
+    const r = await execute({ ...mock, testPostId: 'fixture', timeout: 500, negativeObservationMs: 1, async createSession () {
+      const s = await mock.createSession()
+      s.visibleLike = () => liked
+      overrideLookup(s, { find: async ({ id }: { id: string }) => {
+        await delay()
+        return { id, payload: { id }, tap: async (_type: number, status: boolean) => {
+          writes.push(status)
+          await delay()
+          setTimeout(() => { liked = status }, 350)
+        } }
+      } })
+      return s
+    } }, ids, posts, filter)
+    assert.deepEqual(writes, [true, false])
+    assert.equal(liked, false)
+    assert.equal(r.results.find(row => row.id === 'POST-UNLIKE')?.status, 'PASS')
+    assert.deepEqual(r.errors, [])
+  }
+})

@@ -7,6 +7,8 @@ import { observe, pause } from './pilot.ts'
 import type { Scenario } from './runner.ts'
 
 export const posts: Scenario[] = [{
+  // Build, publish, audience, lookup, then two writes and their audience checks.
+  phases: 8,
   ids: ['POST-01','POST-READ','POST-LIKE','POST-UNLIKE'],
   async run (t) {
     const s = t.session
