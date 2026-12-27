@@ -5,6 +5,7 @@
 
 Cross-agent facts with a single canonical copy. Keep entries short, link to repo docs, no duplication of per-agent notes.
 
+- [Team preferences](team-preferences.md) — shared writing preferences for human-facing prose
 - [repo-pointers.md](repo-pointers.md) — canonical repo docs worth reading first
 - [actions-fork-run-provenance.md](actions-fork-run-provenance.md) — fork review runs report the base repo as `head_repository`
 - [architecture-tracks.md](architecture-tracks.md) — Wechaty 2.0 & infrastructure RFC ledger, status, and superseded designs<sup>[1][huan]</sup>
