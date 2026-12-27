@@ -128,7 +128,7 @@ Base `61a5b5d76` (observed during [`#3650`][pr-3650] `77308ce53` reviews) includ
 [pr-3650]: ../assignments/wechaty/wechaty/pr-3650.md
 [pr-3651]: ../assignments/wechaty/wechaty/pr-3651.md
 [pr-3652]: ../assignments/wechaty/wechaty/pr-3652.md
-[cl-3649]: ../../claude/assignments/wechaty/wechaty/pr-3649.md
+[cl-3649]: ../../osschat/assignments/wechaty/wechaty/pr-3649.md
 [pa-3642]: ../../preangel/assignments/wechaty/wechaty/pr-3642.md
 [pa-3646]: ../../preangel/assignments/wechaty/wechaty/pr-3646.md
 [pa-3649]: ../../preangel/assignments/wechaty/wechaty/pr-3649.md
@@ -139,7 +139,7 @@ Base `61a5b5d76` (observed during [`#3650`][pr-3650] `77308ce53` reviews) includ
 [wc-3649]: ../../wechaty/assignments/wechaty/wechaty/pr-3649.md
 [zx-3649]: ../../zixia/assignments/wechaty/wechaty/pr-3649.md
 [zx-3650]: ../../zixia/assignments/wechaty/wechaty/pr-3650.md
-[cl-3623]: ../../claude/assignments/wechaty/wechaty/issue-3623.md
+[cl-3623]: ../../osschat/assignments/wechaty/wechaty/issue-3623.md
 [sf-3603]: ../../shipfail/assignments/wechaty/wechaty/pr-3603.md
 [sf-3604]: ../../shipfail/assignments/wechaty/wechaty/pull-3604.md
 [sf-3606]: ../../shipfail/assignments/wechaty/wechaty/pull-3606.md
@@ -153,8 +153,8 @@ Base `61a5b5d76` (observed during [`#3650`][pr-3650] `77308ce53` reviews) includ
 [w3599]: ../../wechaty/assignments/wechaty/wechaty/pr-3599.md
 [z3547]: ../../zixia/assignments/wechaty/wechaty/pr-3547.md
 [z3591]: ../../zixia/assignments/wechaty/wechaty/pr-3591.md
-[cl-3668-3673]: ../../claude/assignments/wechaty/wechaty/reviews-3668-3673.md
-[cl-3671]: ../../claude/assignments/wechaty/wechaty/pr-3671.md
+[cl-3668-3673]: ../../osschat/assignments/wechaty/wechaty/reviews-3668-3673.md
+[cl-3671]: ../../osschat/assignments/wechaty/wechaty/pr-3671.md
 [pa-3671]: ../../preangel/assignments/wechaty/wechaty/pr-3671.md
 [pa-3672]: ../../preangel/assignments/wechaty/wechaty/pr-3672.md
 [wc-3672]: ../../wechaty/assignments/wechaty/wechaty/pr-3672.md

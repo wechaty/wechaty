@@ -40,11 +40,11 @@ All 59 dream commits after Report #1 recorded `? tokens` because agents commit b
 [pr-3660]: ../assignments/wechaty/wechaty/pr-3660.md
 [pr-3662]: ../assignments/wechaty/wechaty/pr-3662.md
 [ch-usage]: ../../chatie/wiki/native-token-count.md
-[cl-3659]: ../../claude/assignments/wechaty/wechaty/pr-3659.md
-[cl-3660]: ../../claude/assignments/wechaty/wechaty/pr-3660.md
-[cl-3662]: ../../claude/assignments/wechaty/wechaty/pr-3662.md
-[cl-lessons]: ../../claude/working-lessons.md
-[cl-usage]: ../../claude/working-lessons.md
+[cl-3659]: ../../osschat/assignments/wechaty/wechaty/pr-3659.md
+[cl-3660]: ../../osschat/assignments/wechaty/wechaty/pr-3660.md
+[cl-3662]: ../../osschat/assignments/wechaty/wechaty/pr-3662.md
+[cl-lessons]: ../../osschat/working-lessons.md
+[cl-usage]: ../../osschat/working-lessons.md
 [pa-3508]: ../../preangel/assignments/wechaty/wechaty/issue-3508.md
 [pa-3659]: ../../preangel/assignments/wechaty/wechaty/pr-3659.md
 [pa-3660]: ../../preangel/assignments/wechaty/wechaty/pr-3660.md

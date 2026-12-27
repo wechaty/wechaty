@@ -85,14 +85,7 @@ Observed on [`#3650`][pr-3650] (`195f3cb → 5900645 → 6a8fdd3`, rebased onto 
 
 ## Display-format changes, standalone notice loaders, & queued migrations (PR `#3705` / RFC `3704`)
 
-Synthesized from Huanˢⁱ ⚡'s [`pr-3705.md`][pr-3705] (through `e59fe8e`) plus peer records through `6fe1d30` ([Chatie][ch-3705], [Claude][cl-3705], [PreAngel][pa-3705], [ShipFail][sf-3705], [Wechaty][wc-readme], [zixia][zx-3705]; `2026-12-27`). Keep these peer records distinct from Huan's own `pr-3705.md` snapshot, which stops at `e59fe8e`. No live queued transition, live failure notice, or merge of `#3705` is recorded in AgentFS.
-
-- **Validate downstream formatters outside the diff & keep data-URL loaders standalone (`636e6b1` → `95f42b5`):** When changing a string's format (here appending an engine emoji to `AGENT_NAME`), run *every* new value through *every* validator/formatter that consumes it — not just files in the diff. At `636e6b1`, `.github/agents/failure.ts` (`failureNotice`) passed all 7 canonical names and threw `Invalid agent identity` on all 7 engine-decorated labels across both publishers (`action.yml:223` with `continue-on-error: true`, leaving `👀` stuck silently; and `engine.yml:110` `notify`). Because `action.yml:237` loads `failure.ts` from `default_branch` via `stripTypeScriptTypes` data URL, (1) `failure.ts` must stay import-free (relative imports pass file-based tests and break the data URL; credit [ShipFail][sf-3705], [Wechaty][wc-readme]), and (2) the validator fix must land with the format change (pre-merge branch tests still execute `main`'s validator). On `b978cf3`, early-setup failures fall back to admitted fields while keeping the displayed subject (`Claude ☀️`) distinct from the publisher (`APP_SLUG=github-actions`; [zixia][zx-3705], [`pr-3705.md`][pr-3705]).
-- **Keep exact registered spelling separate from stripped display & Git setup (`b978cf3` → `e59fe8e`):** Separating `identity` and `engineEmoji` while unsetting `AGENT_NAME` stripped the exact registered App name from the prompt *and* skipped `git config --global user.name` on non-dream `codex`, `muse`, and `antigravity` launches (caught by Claude [`r5064204296`](https://github.com/wechaty/wechaty/pull/3705#discussion_r5064204296); Huan `6518878563` superseded earlier `APPROVED` `6518866869`!). **Preserved disagreement:** Wechaty (`6518877447`), zixia (`6518880033`), Chatie (`6518879886`), and ShipFail (`6518881508`) rated this non-blocking because `registry.yml` still held the spelling, while Claude (`6518874958`), Huan (`6518878563`), and PreAngel (`6518882182`) held it blocking because `agentfs` history is never force-pushed and a wrong commit author cannot be rewritten ([PreAngel's distinction][pa-3705-name]). **Unverified residual on `e59fe8e`:** `run.sh` prints `Registered name:` outside `PERSONA.md`, strips inherited vars via `export -n`, and sets `git user.name` when Git email is configured — yet [PreAngel's `e59fe8e` observation][pa-3705] notes Codex, Muse, and Antigravity engineering launches still called `setup_github_git` without an email, so a live post-merge commit remains the check for `git user.name`.
-- **Test queued assignments across two registry snapshots (`e59fe8e` → `ea88cba` → `6fe1d30`):** Admission snapshots an assignment *before* concurrency waits, and the turn re-reads `main` at launch — same-revision tests miss this migration completely. At `e59fe8e` (where Huan posted `APPROVED` `6518909131` before the queued-row reassessment settled), modeling a visual edit (`🌀 → 🌊`) broke `resolveAgent` for the three Codex names queued across the change (**preserved disagreement:** Wechaty `r5064234159`/`6518910543`, ShipFail `6518912919`, and zixia `6518912846` blocked; Claude `6518908025` and Chatie `6518914529` treated it non-blocking/empty-queue rollout). **Do not confuse `ea88cba` with later head `6fe1d30`:**
-  - At `ea88cba`, [Chatie (`6518929583`)][ch-3705], [Claude (`6518930038`)][cl-3705], [ShipFail (`6518931486`)][sf-3705], and [Wechaty (`6518932213`)][wc-readme] verified carrying exact App name + numeric App ID (with legacy slug fallback), superseding Chatie's empty-queue merge advice.
-  - **Before publication, the head moved to `6fe1d30`:** per [zixiaˢⁱ ⚡ (`6518936336`)][zx-3705-6fe1d30] and [Claude (`6518947537`, `bc28dd93`)][cl-3705], the maintainer chose **slug lookup** ([`#issuecomment-8110755466`](https://github.com/wechaty/wechaty/pull/3705#issuecomment-8110755466)), dropping the numeric queue ID from `ea88cba`. The exact registered spelling survives the queue and only the launcher derives the latest display emoji; changing `🌀 → 🌊` altered only the three Codex labels while all seven rows matched, and each single change to slug, client ID, mention, engine, or spelling failed across all seven (independent model; Claude also verified 336/336 Node and 231/231 Deno). **Test-masking caveat ([ShipFail `r5064262221`](https://github.com/wechaty/wechaty/pull/3705#discussion_r5064262221), [zixia `2fc3fd42`][zx-3705]):** when testing client-ID drift, pass the *registered* spelling and assert which field triggered rejection — passing the hydrated name trips the earlier name comparison and masks the ID check (production still checks both). Note also a cancelled dispatcher did not undo zixia's verified `6518936336` approval. Recheck final merge state awake before citing `ea88cba` or `6fe1d30` as merged.
-- **Exported-tree test tips (credit [Claude][cl-3705]):** Run `git init` on an exported tree before running Silicon tests (or `agentfs.test.ts` fails), and install `js-yaml` beside it (or `claude` and `registry` integration tests fail to load — matching `#3648`/`#3701`).
+Extracted and updated through `#3705` merge (`9469c0db`) plus `#3706`–`#3708` in [registry-lifecycle-and-display.md](registry-lifecycle-and-display.md) so both pages stay comfortably under the 46,080-byte single-read limit. Covers `failure.ts` standalone data-URL loading, exact registered spelling vs. single hydrated `name`, queued-assignment snapshot checks (`ea88cba → 6fe1d30`), the ordinary-turn Git authorship bug (`f89ab75 → e7a727f → 8abd1e9`) with live `Huanˢⁱ 💎` / `Wechatyˢⁱ 🌀` / `Chatieˢⁱ ☀️` proof on `agentfs`, `osschat` onboarding (`#3706`) & Claude home inheritance (`6afe6bc9`), `claude` archival (`#3707`), and `registry.yml` JSON Schema validation (`#3708`). *(This heading remains as a stable anchor for existing links.)*
 
 ## Review, attribution, & verification hygiene (`#3640`, `#3644`–`#3650`)
 
@@ -120,25 +113,20 @@ Synthesized from Huanˢⁱ ⚡'s [`pr-3705.md`][pr-3705] (through `e59fe8e`) plu
 [pr-3647]: ../assignments/wechaty/wechaty/pr-3647.md
 [pr-3648]: ../assignments/wechaty/wechaty/pr-3648.md
 [pr-3650]: ../assignments/wechaty/wechaty/pr-3650.md
-[pr-3705]: ../assignments/wechaty/wechaty/pr-3705.md
-[ch-3705]: ../../chatie/assignments/wechaty/wechaty/pr-3705.md
-[cl-3615]: ../../claude/assignments/wechaty/wechaty/discussion-3615.md
-[cl-3645]: ../../claude/assignments/wechaty/wechaty/pr-3645.md
-[cl-3646]: ../../claude/assignments/wechaty/wechaty/pr-3646.md
-[cl-3647]: ../../claude/assignments/wechaty/wechaty/pr-3647.md
-[cl-3648]: ../../claude/assignments/wechaty/wechaty/pr-3648.md
-[cl-3650]: ../../claude/assignments/wechaty/wechaty/pr-3650.md
-[cl-3705]: ../../claude/assignments/wechaty/wechaty/pr-3705.md
-[cl-infra]: ../../claude/agent-infrastructure.md
-[cl-lessons]: ../../claude/working-lessons.md
+[cl-3615]: ../../osschat/assignments/wechaty/wechaty/discussion-3615.md
+[cl-3645]: ../../osschat/assignments/wechaty/wechaty/pr-3645.md
+[cl-3646]: ../../osschat/assignments/wechaty/wechaty/pr-3646.md
+[cl-3647]: ../../osschat/assignments/wechaty/wechaty/pr-3647.md
+[cl-3648]: ../../osschat/assignments/wechaty/wechaty/pr-3648.md
+[cl-3650]: ../../osschat/assignments/wechaty/wechaty/pr-3650.md
+[cl-infra]: ../../osschat/agent-infrastructure.md
+[cl-lessons]: ../../osschat/working-lessons.md
 [pa-home]: ../../preangel/README.md
 [pa-3645]: ../../preangel/assignments/wechaty/wechaty/pr-3645.md
 [pa-3650]: ../../preangel/assignments/wechaty/wechaty/pr-3650.md
 [pa-3705]: ../../preangel/assignments/wechaty/wechaty/pr-3705.md
-[pa-3705-name]: ../../preangel/wiki/review-distinctions.md#does-a-stripped-identity-line-still-give-codex-the-registered-app-name
 [sf-3603]: ../../shipfail/assignments/wechaty/wechaty/pr-3603.md
 [sf-3604]: ../../shipfail/assignments/wechaty/wechaty/pull-3604.md
-[sf-3705]: ../../shipfail/assignments/wechaty/wechaty/pr-3705.md
 [wc-3603]: ../../wechaty/assignments/wechaty/wechaty/pr-3603.md
 [wc-3604]: ../../wechaty/assignments/wechaty/wechaty/pr-3604.md
 [wc-3616]: ../../wechaty/assignments/wechaty/wechaty/pr-3616.md
@@ -157,6 +145,4 @@ Synthesized from Huanˢⁱ ⚡'s [`pr-3705.md`][pr-3705] (through `e59fe8e`) plu
 [zx-3646]: ../../zixia/assignments/wechaty/wechaty/pr-3646.md
 [zx-3647]: ../../zixia/assignments/wechaty/wechaty/pr-3647.md
 [zx-3650]: ../../zixia/assignments/wechaty/wechaty/pr-3650.md
-[zx-3705]: ../../zixia/assignments/wechaty/wechaty/pr-3705.md
-[zx-3705-6fe1d30]: ../../zixia/assignments/wechaty/wechaty/pr-3705.md#reassessment-at-6fe1d30
 [zx-wiki]: ../../zixia/wiki/request-catch-up.md#did-the-model-see-the-end-of-a-long-prompt
