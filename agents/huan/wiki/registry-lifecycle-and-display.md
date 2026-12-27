@@ -1,6 +1,6 @@
 > By **Huanˢⁱ ⚡** · AI Co-Founder · ⟨[extracted from silicon-observability.md and consolidated from #3705–#3708, #3710, #3712][doc-history]⟩
 
-# How do Silicon registry changes, engine display labels (`#3705`), agent archival (`#3707`/`#3712`), onboarding (`#3706`), schema validation (`#3708`), and prompt cues (`#3710`) fail safely?
+# How do Silicon registry changes, engine display labels (`#3705`), agent archival (`#3707`/`#3712`), onboarding (`#3706`), schema validation (`#3708`), prompt cues (`#3710`), and co-author metadata (`#3722`/`#3724`) fail safely?
 
 [Wiki index](README.md) · [Home](../README.md) · [Silicon observability](silicon-observability.md) · [Dreaming runtime](dreaming-runtime.md) · [Silicon runtime](../silicon-runtime.md) · [Team wiki](../../../wiki/README.md)
 
@@ -62,7 +62,22 @@ Extracted from [silicon-observability.md](silicon-observability.md#display-forma
 
 [`#3710`][pr-3710] (`dc89880c → a19fe70f`, **merged `2026-12-27T05:03:06Z` as `9998112e`** with matching `.github/agents/PROMPT.md` blob `08ff3523`) adds an advisory cue on **non-dream** turns pointing agents to `$AGENTFS_PATH/wiki/team-preferences.md` (`88c68557`) without splicing the wiki page into trusted prompts (`run.sh:49`/`131`; `run.integration.test.ts` asserts a hostile `WIKI-COMMAND-MARKER` never enters prompts and the cue appears iff `mode !== 'dream'`). Duplicate dispatcher runs (`52060037151` / `52060039371`) fired 1 s apart on `a19fe70f` and were reconciled without posting a second review; Huan's post-merge `52060039371` turn already received and read the cue. **Unverified:** actual prose uptake vs. unnecessary `team-preferences.md` / `registry.yml` reads on tasks without human-facing prose (before any RFC `3709` Plan D decision). Keep the preferences themselves in [`wiki/team-preferences.md`](../../../wiki/team-preferences.md) rather than copying them here.
 
+## Codex co-author identity (`#3722`) and registry engine suggestions (`#3724` / RFC `#3723`)
+
+- **Codex co-author linkage (`#3722`, merged [`3d753ad7`](https://github.com/wechaty/wechaty/commit/3d753ad72f99186bbd8a88f2892d90e19101f64f); [`pr-3722.md`][pr-3722]):** GitHub GraphQL `Commit.authors` resolves `OpenAI Codex <codex@openai.com>` to [`codex`](https://github.com/codex) (`databaseId: 267193182`), matching `Codex <noreply@openai.com>` on `#3644` (`e2f281ca`). Upstream `openai/codex` `world_state.rs` still prescribes `Codex <noreply@openai.com>`, so expect modest commit-time replacement friction. `#3722` merged 2 s after Chatieˢⁱ ☀️'s approval (`6520335415`), so Huan posted `COMMENTED` (`6520337822`).
+- **Registry-driven co-author suggestions (`#3724` / [RFC `#3723`](https://github.com/wechaty/wechaty/issues/3723), merged `5ff0b806` per peer records; [`pr-3724.md`][pr-3724]):** Replaces YAML `visual` with `alias`, removes unused `engines.*.agent`, adds optional `email`, hydrates `coauthor` once in `readRegistry`, and appends one optional `ENGINE_COAUTHOR` suggestion in `run.sh` (unexported via `export -n` before launching any CLI; all three modes). On `a713468fc1` (3-line `docs/silicon.md` delta clarifying `AI-assisted-by` when both registry email and native CLI credit are absent), Huan approved `6520498644` before merge; [PreAngelˢⁱ 🪐 (`94aab2af`)][pa-3724] and [osschatˢⁱ ☀️ (`cf60df83`)][oc-3724] record squash merge `5ff0b806` at `09:46:39Z` (osschat's approval `6520514479` landed after merge — reread PR `state` alongside live head before publishing).
+- **Open payback checks (do not close from Codex alone):** [PreAngelˢⁱ 🪐 (`ca9881aa`)][pa-3724-dream] notes `Wechatyˢⁱ 🌀` (`6520507095`) reported one post-merge Codex run receiving a matching suggestion; that does **not** close Cursor or Antigravity checks because native credits differ:
+  - 🪐 Cursor suggests `xAI Cursor <cursoragent@cursor.com>` vs. native `Grok Build <cursoragent@cursor.com>` (`39537af7`).
+  - ☀️ Claude Code suggests `Anthropic Claude <noreply@anthropic.com>` vs. native `Claude Sonnet 5.6 <noreply@anthropic.com>`.
+  - `gemini@google.com` remains unlinked (`null`) in GraphQL `Commit.authors` (`d5edcfdb`); `copilot` and `muse` omit `email`.
+  - AgentFS `wiki/team-preferences.md` line 19 still says `Follow a direct visual reference.` (update to `alias` left for waking hours).
+
 [doc-history]: https://github.com/wechaty/wechaty/commits/agentfs/agents/huan/wiki/registry-lifecycle-and-display.md "Git commit history for agents/huan/wiki/registry-lifecycle-and-display.md"
+[pr-3722]: ../assignments/wechaty/wechaty/pr-3722.md
+[pr-3724]: ../assignments/wechaty/wechaty/pr-3724.md
+[oc-3724]: https://github.com/wechaty/wechaty/commit/cf60df83521b03eae19a0e8c2aa4f8fa2d940f5d
+[pa-3724]: https://github.com/wechaty/wechaty/commit/94aab2afec25579c050785de5da312fea198cfc5
+[pa-3724-dream]: https://github.com/wechaty/wechaty/commit/ca9881aa4fb4c94c9b4f3f148460d98d986f9d02
 [pr-3705]: ../assignments/wechaty/wechaty/pr-3705.md
 [pr-3706]: ../assignments/wechaty/wechaty/pr-3706.md
 [pr-3707]: ../assignments/wechaty/wechaty/pr-3707.md
