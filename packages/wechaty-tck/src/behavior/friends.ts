@@ -96,6 +96,8 @@ export const friends: Scenario[] = [
       if (!t.selected('FRIEND-03') && !target.id && !target.handle) return
       const hello = 'tck:hello:' + crypto.randomUUID()
       let refreshError: unknown
+      let refreshing = 0
+      let promptFailed = false
       let incoming: Friendship | undefined
       const end = Date.now() + t.timeout
       const request = new Promise<Friendship>(resolve => {
@@ -107,12 +109,13 @@ export const friends: Scenario[] = [
           resolve(f)
         }
         t.session.bot.addEventListener('friendship', ({ detail: f }) => {
-          if (f.type() !== types.Friendship.Receive || f.hello() !== hello) return
+          if (promptFailed || f.type() !== types.Friendship.Receive || f.hello() !== hello) return
           const c = f.contact()
           if (target.id) {
             if (matches(c, target)) receive(f)
           } else {
-            void c.sync().then(() => { if (matches(c, target)) receive(f) }).catch(error => { refreshError = error })
+            refreshing++
+            void c.sync().then(() => { if (matches(c, target)) receive(f) }).catch(error => { refreshError = error }).finally(() => { refreshing-- })
           }
         }, { signal: t.signal })
       })
@@ -128,6 +131,9 @@ export const friends: Scenario[] = [
         }), t.timeout)
         await wait
       } catch (error) {
+        promptFailed = true
+        // Finish only candidates received before the prompt failed, within the original deadline.
+        if (!incoming && refreshing) await wait.catch(() => undefined)
         if (!incoming) throw error
         failure = { error }
       }

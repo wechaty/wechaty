@@ -261,3 +261,23 @@ test('failed acceptance does not erase a separate prompt error', async () => {
   assert.deepEqual(r.results.map(row => row.status), ['PASS','FAIL'])
   assert.equal(r.errors.length, 1)
 })
+
+test('an in-flight handle verification survives prompt rejection', async () => {
+  const r = await execute({ ...mock, timeout: 250, inboundFriendTarget: { handle: 'sara_wx' }, async createSession () {
+    const s = await mock.createSession()
+    s.act = options => {
+      let accepted = false
+      const detail = {
+        type: () => types.Friendship.Receive,
+        hello: () => options.prompt.split(' ').at(-1),
+        contact: () => ({ id: "sara", handle: () => 'sara_wx', sync: async () => { await new Promise(resolve => setTimeout(resolve, 20)) }, friend: () => accepted }),
+        accept: async () => { accepted = true },
+      }
+      s.bot.dispatchEvent(new CustomEvent('friendship', { detail }) as never)
+      throw new Error('prompt unavailable')
+    }
+    return s
+  } }, ids, friends, /^FRIEND-(03|ACCEPT)$/)
+  assert.deepEqual(r.results.map(row => row.status), ["PASS","PASS"])
+  assert.equal(r.errors.length, 1)
+})
