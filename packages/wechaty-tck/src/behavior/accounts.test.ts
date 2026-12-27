@@ -58,7 +58,7 @@ test('a name write that applies then stalls is rolled back before disposal', { t
 
 test('stalled assignment still removes the tag and deletes the fixture', { timeout: 5000 }, async () => {
   const calls: string[] = []
-  const r = await execute({ ...mock, timeout: 80, negativeObservationMs: 10, async createSession () {
+  const r = await execute({ ...mock, timeout: 800, negativeObservationMs: 10, async createSession () {
     const s = await mock.createSession()
     const p = s.bot.puppet
     const add = p.tagContactAdd.bind(p)
@@ -214,5 +214,17 @@ test('a cancelled scan cannot earn QR credit and silent tag deletion leaves a cl
     return s
   } }, ids, accounts, /^AUTH-(LOGIN|QR|READY)$|^TAG-ADD$/)
   assert.deepEqual(r.results.map(x => x.status), ['PASS','PASS','FAIL','PASS'])
+  assert.equal(r.errors.length, 1)
+})
+
+test('a late authentication helper error preserves login evidence', async () => {
+  const r = await execute({ ...mock, async createSession (options) {
+    const s = await mock.createSession(options)
+    const act = s.act.bind(s)
+    const loggedIn = new Promise<void>(resolve => s.bot.addEventListener('login', () => resolve(), { once: true }))
+    s.act = async action => { await act(action); await loggedIn; throw new Error('late helper failure') }
+    return s
+  } }, ids, accounts, /^AUTH-(01|LOGIN|EVENT)$/)
+  assert.deepEqual(r.results.map(row => row.status), ['PASS', 'PASS', 'PASS'])
   assert.equal(r.errors.length, 1)
 })

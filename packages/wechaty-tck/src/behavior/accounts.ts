@@ -65,6 +65,8 @@ export const accounts: Scenario[] = [
       const s = t.session
       let scanned = false
       let login = false
+      let ready = false
+      s.bot.addEventListener('ready', () => { ready = true }, { signal: t.signal })
       s.bot.addEventListener('scan', e => { if (!login && e.detail.status === ScanStatus.Waiting && e.detail.qrcode?.trim()) scanned = true }, { signal: t.signal })
       s.bot.addEventListener('login', () => { login = true }, { signal: t.signal })
       const cold = !s.bot.isLoggedIn
@@ -75,11 +77,20 @@ export const accounts: Scenario[] = [
         t.record('AUTH-01', cold ? 'PASS' : 'FAIL')
         return
       }
-      await s.act({
-        prompt: 'Authenticate the test account.',
-        mock: async w => { await started; w.mocker.scan('tck:scan'); await w.loginReady() },
-        wait: started.then(() => t.record('AUTH-01', cold ? 'PASS' : 'FAIL')),
-      })
+      try {
+        await s.act({
+          prompt: 'Authenticate the test account.',
+          mock: async w => { await started; w.mocker.scan('tck:scan'); await w.loginReady() },
+          wait: started.then(() => t.record('AUTH-01', cold ? 'PASS' : 'FAIL')),
+        })
+      } catch (error) {
+        // A helper can reject after login. Credit only evidence already observed.
+        if (s.bot.isLoggedIn) t.record('AUTH-LOGIN', 'PASS')
+        if (login) t.record('AUTH-EVENT', 'PASS')
+        if (scanned) t.record('AUTH-QR', 'PASS')
+        if (ready) t.record('AUTH-READY', 'PASS')
+        throw error
+      }
       await Promise.all([
         t.selected('AUTH-LOGIN') && observe(t, 'AUTH-LOGIN', () => s.bot.isLoggedIn),
         t.selected('AUTH-EVENT') && observe(t, 'AUTH-EVENT', () => login),
