@@ -96,22 +96,29 @@ export const friends: Scenario[] = [
       if (!t.selected('FRIEND-03') && !target.id && !target.handle) return
       const hello = 'tck:hello:' + crypto.randomUUID()
       let refreshError: unknown
+      let incoming: Friendship | undefined
+      const end = Date.now() + t.timeout
       const request = new Promise<Friendship>(resolve => {
+        // Commit the first match before a synchronous prompt failure can unwind.
+        const receive = (f: Friendship) => {
+          if (incoming || t.signal.aborted || Date.now() >= end) return
+          incoming = f
+          t.record('FRIEND-03', 'PASS')
+          resolve(f)
+        }
         t.session.bot.addEventListener('friendship', ({ detail: f }) => {
           if (f.type() !== types.Friendship.Receive || f.hello() !== hello) return
           const c = f.contact()
           if (target.id) {
-            if (matches(c, target)) resolve(f)
+            if (matches(c, target)) receive(f)
           } else {
-            void c.sync().then(() => { if (matches(c, target)) resolve(f) }).catch(error => { refreshError = error })
+            void c.sync().then(() => { if (matches(c, target)) receive(f) }).catch(error => { refreshError = error })
           }
         }, { signal: t.signal })
       })
       t.attempting?.('FRIEND-03')
-      let incoming: Friendship | undefined
       const wait = withWatchdog(request, t.timeout)
         .catch(error => { throw refreshError ?? error })
-        .then(f => { incoming = f; t.record('FRIEND-03', 'PASS'); return f })
       void wait.catch(() => undefined) // A prompt may reject before it subscribes.
       let failure: { error: unknown } | undefined
       try {

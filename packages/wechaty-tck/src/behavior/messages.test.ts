@@ -245,3 +245,22 @@ test('a stalled forward cannot block independent recall checks', async () => {
   } }, messages.flatMap(c => c.ids), messages, /^MSG-(ACT-0[12]|RECALL-.*)$/)
   assert.deepEqual(r.results.map(row => row.status), ['FAIL','PASS','PASS','PASS'])
 })
+
+test('stalled media and forward writes block reuse only on shared bots', async () => {
+  for (const sharedBot of [false, true]) {
+    for (const media of [true, false]) {
+      const r = await execute({ ...mock, sharedBot, timeout: 200, negativeObservationMs: 10, async createSession () {
+        const s = await mock.createSession()
+        // Contact.say is lifecycle-tracked. Let disposal release the blocked provider.
+        const pending = Promise.withResolvers<void>()
+        const dispose = s[Symbol.asyncDispose].bind(s)
+        s[Symbol.asyncDispose] = async () => { pending.resolve(); await dispose() }
+        s.bot.puppet.messageSendFile = async () => pending.promise
+        s.bot.puppet.messageForward = async () => new Promise<never>(() => {})
+        return s
+      } }, messages.flatMap(c => c.ids), messages, media ? /^MSG-(MEDIA-01|FILE-IN)$/ : /^MSG-ACT-0[12]$/)
+      assert.deepEqual(r.results.map(row => row.status), ['FAIL', sharedBot ? 'NOT_RUN' : 'PASS'])
+      assert.equal(r.errors.length, sharedBot ? 1 : 0)
+    }
+  }
+})
