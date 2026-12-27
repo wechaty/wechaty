@@ -11,9 +11,22 @@
  * `./mock-world.ts` (zero `Puppet` imports).
  */
 
-import type { Contact, Room, Wechaty } from 'wechaty'
+import type { types, Contact, Room, Wechaty } from 'wechaty'
 
 import type { TCKMockWorld } from './mock-world.ts'
+
+export interface DirectMessageReceipt {
+  id: string
+  /** Read from the receiving account for the corresponding media or card type. */
+  fileBytes?: Uint8Array
+  link?: { title: string, url: string }
+  location?: { name: string, latitude: number, longitude: number }
+  type(): types.Message
+  text(): string | undefined
+  talker(): { id: string }
+  listener(): { id: string } | undefined
+  room(): unknown
+}
 
 /**
  * Isolated (or shared-session) TCK execution handle with `AsyncDisposable` cleanup.
@@ -21,6 +34,10 @@ import type { TCKMockWorld } from './mock-world.ts'
 export interface WechatyTCKSession extends AsyncDisposable {
   /** Bot instance under test. */
   bot: Wechaty
+  /** Subscribe before sending. Buffer receipts until read and release on abort or iterator return. */
+  responderMessages?: (signal: AbortSignal) => AsyncIterable<DirectMessageReceipt>
+  /** Forwarding destination. Uses the same subscription contract as responderMessages. */
+  accepterMessages?: (signal: AbortSignal) => AsyncIterable<DirectMessageReceipt>
   /** Peer inbox since session start. Match bot sender, exact direct text and recipient contact ID. */
   textReceived?: (peer: string, text: string) => boolean
   /** Match fresh invitation topic, bot inviter and recipient contact ID at the invitee. */
