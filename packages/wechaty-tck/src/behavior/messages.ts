@@ -94,12 +94,26 @@ async function incoming (t: Trial, type: types.Message, text = '', f = fixture()
   const media = type === types.Message.Image || type === types.Message.Attachment
   if (media && !s.inboundMediaName) return
   const iris = await t.cfg.findInitiator(s.bot)
-  const wait = new Promise<Message>(resolve => {
+  signal.throwIfAborted()
+  let unmapped = false
+  let mapped = false
+  const wait = new Promise<Message>((resolve, reject) => {
     s.bot.addEventListener('message', ({ detail: msg }) => {
-      if (msg.talker().id === iris.id && !msg.room() && msg.listener()?.id === s.bot.currentUser.id
-        && msg.type() === type
-        && (!media || s.inboundMediaName!(msg.id) === token + (type === types.Message.Image ? '.png' : '.txt'))
-        && (!text || msg.text() === text)) resolve(msg)
+      if (msg.talker().id !== iris.id || msg.room() || msg.listener()?.id !== s.bot.currentUser.id
+        || msg.type() !== type || (text && msg.text() !== text)) return
+      if (media) {
+        try {
+          const name = s.inboundMediaName!(msg.id)
+          if (name === undefined) { unmapped = true; return }
+          mapped = true
+          if (name !== token + (type === types.Message.Image ? '.png' : '.txt')) return
+        } catch (error) { reject(error); return }
+      }
+      if (type === types.Message.Url) {
+        void msg.toUrlLink().then(link => { if (link.url() === url.url) resolve(msg) }).catch(reject)
+      } else if (type === types.Message.Location) {
+        void msg.toLocation().then(loc => { if (loc.name() === place.name) resolve(msg) }).catch(reject)
+      } else resolve(msg)
     }, { signal })
   })
   signal.throwIfAborted()
@@ -121,7 +135,10 @@ async function incoming (t: Trial, type: types.Message, text = '', f = fixture()
         })
       }
     }, wait,
-  }), t.timeout)
+  }), t.timeout).catch(error => {
+    if (unmapped && !mapped) return undefined
+    throw error
+  })
 }
 
 /** Recall requires a delivered source. Obtain it via the public API or outbound event. */
