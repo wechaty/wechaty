@@ -146,10 +146,12 @@ export const friends: Scenario[] = [
       t.attempting?.('FRIEND-03')
       const wait = withWatchdog(request, t.timeout)
         .catch(error => { throw refreshError ?? error })
-      void wait.catch(() => undefined) // A prompt may reject before it subscribes.
+      // A rejected receipt must not short-circuit an adapter's Promise.all
+      // while its prompt callback is still running. Score the original wait below.
+      const settled = wait.catch(() => undefined)
       try {
         await bounded(t, t.session.act({
-          wait, prompt: 'Send a friend request with greeting ' + hello,
+          wait: settled, prompt: 'Send a friend request with greeting ' + hello,
           mock: w => { w.mocker.receiveFriendship(w.stranger, hello, types.Friendship.Receive) },
         }))
         await wait
