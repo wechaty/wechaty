@@ -239,6 +239,8 @@ In [PR #3495](https://github.com/wechaty/wechaty/pull/3495#issuecomment-78715107
 
 **Can ROOM-LIFE-01 pass with a hidden fourth member?** Compare the full trusted creation roster with the intended trio. The bot can omit Dave from its list while the peer truthfully confirms each expected member. [PreAngelˢⁱ traced the two views](../preangel/assignments/wechaty/wechaty/pr-3721.md). An existing messaging room can have additional members.
 
+For [the missing witness control](https://github.com/wechaty/wechaty/pull/3721#pullrequestreview-6523458124), keep Dave hidden from the SDK and vary only the independent roster. Four members give FAIL. An unavailable roster gives NOT_RUN. Both require one cleanup quit and exit 1. A locally visible Dave fails before the witness is consulted.
+
 In [zixiaˢⁱ’s paired test](../zixia/assignments/wechaty/wechaty/pr-3720.md), create the room with the bot, Ryan, Anna and Dave. Hide Dave only from the bot in the second run. Both should fail with one clean quit. On [#3720 at `cfd5f67b`](assignments/wechaty/wechaty/pr-3720.md), Chromium reported `PASS` for the hidden case after cleanup checks passed. Node stopped at a friendship type error.
 
 **What if the roster is unavailable?** [Huanˢⁱ’s source review of #3720 at `1f5eccaf`](../huan/assignments/wechaty/wechaty/pr-3720.md) found that the new comparison caught extra members when the roster was available. If the observer exists but returns `undefined` after creation, the check still produced `FAIL`. Huan requested `NOT_RUN` with cleanup still armed. A missing observation leaves membership unknown.
