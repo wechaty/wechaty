@@ -470,15 +470,19 @@ test('a delayed invitation quit cannot read membership after disposal', async ()
 test('initial absence cannot prove departure from a disposable room', async () => {
   for (const cases of [pilots, rooms]) {
     for (const silent of [true, false]) {
+      let botReads = 0
       const r = await execute({ ...mock, timeout: 350, async createSession () {
         const s = await mock.createSession()
         const member = s.peerInRoom!
-        let reads = 0
-        s.peerInRoom = (id, who) => ++reads > 1 && member(id, who)
+        s.peerInRoom = (id, who) => {
+          if (who === s.bot.currentUser.id && ++botReads === 1) return false
+          return member(id, who)
+        }
         if (silent) s.bot.puppet.roomQuit = async () => {}
         return s
       } }, cases.flatMap(c => c.ids), cases, /^ROOM-(INV-01|ANNOUNCE)$/)
       assert.equal(r.results[0]?.status, 'PASS')
+      assert.ok(botReads >= 2)
       assert.equal(r.errors.length, silent ? 1 : 0)
     }
   }
