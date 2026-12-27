@@ -15,17 +15,15 @@ function temporary (ids: string[], run: (t: Trial, room: Room, topic: string) =>
     const topic = 'TCK ' + crypto.randomUUID()
     t.signal.throwIfAborted()
     const room = await bot.Room.create(people, topic)
-    try { await room.sync(); await run(t, room, topic) }
-    finally {
-      const leave = async () => {
+    const leave = async () => {
         const s = t.session
         if (!ids.includes('ROOM-QUIT') || s.peerInRoom?.(room.id, bot.currentUser.id) !== false) {
           await room.quit()
         }
       }
-      if (t.cleanup) await t.cleanup(leave)
-      else await leave()
-    }
+    t.defer?.(leave)
+    try { await room.sync(); await run(t, room, topic) }
+    finally { if (!t.defer) await leave() }
   } }
 }
 
@@ -113,19 +111,28 @@ export const rooms: Scenario[] = [
     const self = s.bot.currentUser.id
     if (!id || !s.peerInRoom || s.peerInRoom(id, self) !== false || !s.peerInRoom(id, iris.id)) return
     t.signal.throwIfAborted()
+    const leave = async () => {
+      if (!s.peerInRoom!(id, self)) return
+      const end = Date.now() + t.timeout
+      let sent = false
+      while (Date.now() < end) {
+        if (sent && !s.peerInRoom!(id, self)) return
+        if (!sent) {
+          const room = await s.bot.Room.find({ id })
+          if (room?.id === id && Date.now() < end) {
+            await room.quit()
+            sent = true
+          }
+        }
+        await pause(20)
+      }
+      throw new GError('Invited room cleanup failed', { code: Code.Internal })
+    }
+    t.defer?.(leave)
     try {
       await invite.accept()
       await observe(t, 'ROOM-ACCEPT', () => s.peerInRoom!(id, self))
-    } finally {
-      const leave = async () => {
-        if (!s.peerInRoom!(id, self)) return
-        const room = await s.bot.Room.find({ id })
-        if (room) await room.quit()
-        if (s.peerInRoom!(id, self)) throw new GError('Invited room cleanup failed', { code: Code.Internal })
-      }
-      if (t.cleanup) await t.cleanup(leave)
-      else await leave()
-    }
+    } finally { if (!t.defer) await leave() }
   } },
   temporary(['ROOM-TOPIC','ROOM-META-01','ROOM-TOPIC-EVENT'], async (t, room, topic) => {
     if (t.selected('ROOM-TOPIC')) t.record('ROOM-TOPIC', await room.topic() === topic ? 'PASS' : 'FAIL')
@@ -135,6 +142,7 @@ export const rooms: Scenario[] = [
     t.session.bot.addEventListener('room-topic', ({ detail: e }) => {
       if (e.room.id === room.id && e.newTopic === next && e.changer.id === t.session.bot.currentUser.id) seen = true
     }, { signal: t.signal })
+    t.signal.throwIfAborted()
     await room.topic(next)
     await Promise.all([
       t.selected('ROOM-META-01') && observe(t, 'ROOM-META-01', async () => { await room.sync(); return await room.topic() === next }),
