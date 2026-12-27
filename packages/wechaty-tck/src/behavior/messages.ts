@@ -151,9 +151,11 @@ export const messages: Scenario[] = [
     for (const id of ['MSG-IMAGE-READ','MSG-IMAGE-ORIGINAL']) {
       if (!t.selected(id)) continue
       try {
-        const box = await (id === 'MSG-IMAGE-READ' ? m.toImage().hd() : m.toImage().artwork())
-        const data = await box.toBuffer()
-        const valid = id === 'MSG-IMAGE-READ' ? await recognizable(t, data) : matches(data, atob(png))
+        const valid = await withWatchdog((async () => {
+          const box = await (id === 'MSG-IMAGE-READ' ? m.toImage().hd() : m.toImage().artwork())
+          const data = await box.toBuffer()
+          return id === 'MSG-IMAGE-READ' ? recognizable(t, data) : matches(data, atob(png))
+        })(), t.timeout, id)
         t.record(id, valid ? 'PASS' : 'FAIL')
       } catch { t.record(id, 'FAIL') }
     }
