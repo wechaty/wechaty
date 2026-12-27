@@ -3,7 +3,7 @@
 engines:
   codex: { emoji: "🌀", symbol: "❉", company: OpenAI, email: codex@openai.com, color: "#10A37F" }
   claude: { emoji: "☀️", symbol: "✳", company: Anthropic, email: noreply@anthropic.com, color: "#D97757" }
-  gemini: { emoji: "💎", symbol: "✦", company: Google, email: gemini@google.com, color: "#8E75FF" }
+  gemini: { emoji: "💎", symbol: "✦", company: Google, email: antigravity@google.com, color: "#8E75FF" }
   cursor: { emoji: "🪐", symbol: "⌀", company: xAI, email: cursoragent@cursor.com, color: "#000000" }
   copilot: { emoji: "🐙", symbol: "◉", company: GitHub, color: "#238636" }
   muse: { emoji: "🦋", symbol: "∞", company: Meta, color: "#0866FF" }
