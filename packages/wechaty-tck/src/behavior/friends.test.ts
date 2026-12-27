@@ -430,3 +430,71 @@ test('a stalled submission preserves receipt and prevents session reuse', async 
   assert.equal(sessions, 1)
   assert.ok(r.errors.some(error => error.includes('cleanup')))
 })
+
+test('early confirmation survives a lost acknowledgement under both filters', async () => {
+  for (const mode of ['reject', 'stall', 'wrong']) {
+    for (const filter of [/^FRIEND-CONFIRM$/, /^FRIEND-(02|ADDED|CONFIRM)$/]) {
+      let prompts = 0
+      const r = await execute({ ...mock, timeout: 300, negativeObservationMs: 1, async createSession () {
+        const s = await mock.createSession()
+        const act = s.act
+        s.act = options => { prompts++; return act(options) }
+        const add = s.bot.puppet.friendshipAdd.bind(s.bot.puppet)
+        s.bot.puppet.friendshipAdd = async (id, options) => {
+          const hello = options?.hello ?? ''
+          const greeting = mode === 'wrong' ? 'stale' : hello
+          const wait = new Promise<void>(resolve => {
+            s.bot.addEventListener('friendship', ({ detail }) => {
+              if (detail.type() === types.Friendship.Confirm && detail.hello() === greeting) resolve()
+            })
+          })
+          await add(id, options)
+          await act({ prompt: 'peer accepts independently', wait, mock: w => {
+            if (mode === 'wrong') w.mocker.receiveFriendship(w.stranger, greeting, types.Friendship.Confirm)
+            else w.acceptRequest?.(hello)
+          } })
+          if (mode === 'stall') return new Promise<never>(() => {})
+          throw new Error('lost acknowledgement')
+        }
+        return s
+      } }, ids, friends, filter)
+      if (mode === 'wrong') assert.notEqual(r.results.find(row => row.id === 'FRIEND-CONFIRM')?.status, 'PASS')
+      else {
+        assert.deepEqual(r.results.map(row => row.status), filter.test('FRIEND-02') ? ['PASS','PASS','PASS'] : ['PASS'])
+        assert.equal(r.errors.length, mode === 'stall' ? 2 : 1)
+      }
+      assert.equal(prompts, 0)
+    }
+  }
+})
+
+test('a competing identity refresh must drain before the next scenario', async () => {
+  for (const stalled of [true, false]) {
+    let drained = false
+    let sessions = 0
+    const r = await execute({ ...mock, timeout: 250, inboundFriendTarget: { handle: 'sara_wx' }, async createSession () {
+      sessions++
+      const s = await mock.createSession()
+      s.act = async options => {
+        for (const handle of ['dave_wx', 'sara_wx']) {
+          const detail = {
+            type: () => types.Friendship.Receive,
+            hello: () => options.prompt.split(' ').at(-1),
+            contact: () => ({ handle: () => handle, sync: async () => {
+              if (handle === 'sara_wx') return
+              if (stalled) return new Promise<void>(() => {})
+              await new Promise(resolve => setTimeout(resolve, 50))
+              drained = true
+            } }),
+          }
+          s.bot.dispatchEvent(new CustomEvent('friendship', { detail }) as never)
+        }
+        return options.wait
+      }
+      return s
+    } }, [...ids, 'NEXT'], [...friends, { ids: ['NEXT'], async run (t) { t.record('NEXT', drained ? 'PASS' : 'FAIL') } }], /^(FRIEND-03|NEXT)$/)
+    assert.deepEqual(r.results.map(row => row.status), ['PASS', stalled ? 'NOT_RUN' : 'PASS'])
+    assert.equal(sessions, stalled ? 1 : 2)
+    assert.equal(r.errors.length, stalled ? 1 : 0)
+  }
+})
