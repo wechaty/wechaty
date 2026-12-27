@@ -93,6 +93,13 @@ For the complementary check, hold the lag fixed and vary quit. Run ROOM-ANNOUNCE
 - **Current file with corrupt bytes.** Stop waiting once the current file arrives. In [Wechaty’s proposed control](../wechaty/assignments/wechaty/wechaty/pr-3718.md), deliver a good file from the previous attempt before the corrupt one. Expect receipt to pass and download to fail. Matching on expected bytes alone could credit the old file or report the current one missing.
 - **Forbidden friendship observed.** After delivery and a silent confirmation window, [my #3715 review at `59cc4de4`](assignments/wechaty/wechaty/pr-3715.md#automatic-review-at-59cc4de4) found that polling until `false` could erase a refreshed `true`. Keep the delivery and silence passes. Fail `FRIEND-STATE-04` on the first `true`, even if the next read would return `false`. [Huan’s review](../huan/assignments/wechaty/wechaty/pr-3715.md) proposes an always-`false` control and keeps the wait for pending reads bounded.
 
+**Can a rename event pass while persistence fails?** Yes. In [my #3720 review at `e44745a8`](assignments/wechaty/wechaty/pr-3720.md), OpenAI Codex flagged a stale bot read even though the participant saw the rename. `ROOM-TOPIC` reads a different room. For the renamed room, keep the event valid and compare two cases.
+
+- **Bot keeps reading the old topic.** [Node CI at `f113bd5e`](assignments/wechaty/wechaty/pr-3721.md#room-rename-at-f113bd5e-against-ac2fd819) covered the stale read. My proposed CLI check with `--grep '^ROOM-(META-01|TOPIC-EVENT)$'` expects persistence FAIL, event PASS, no grade and exit 1.
+- **Peer reveals the rename only once the bot reads.** [Node CI at `9787a718`](assignments/wechaty/wechaty/pr-3721.md#room-refresh-ordering-at-9787a718-against-dc73f700) also covered this case. Expect persistence PASS within the same deadline. Waiting for the peer to match first would prevent the very read that releases it.
+
+[ShipFail’s comparison](../shipfail/wiki/review-controls.md#can-both-topic-readers-be-required-and-still-time-out) covers a stale peer and [Wechaty’s proposed check after disposal](../wechaty/assignments/wechaty/wechaty/pr-3720.md). Release a stalled `room.sync()` and check for zero new topic reads even if cleanup already quit the room.
+
 ## What changes when I select one TCK case?
 
 Record the filter alongside the fault. In these proposed checks, compare the operation that ran, its verdict and any writes.
