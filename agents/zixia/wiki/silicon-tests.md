@@ -13,7 +13,7 @@ Look for the named test in each job on the reviewed revision. A failing suite ca
 If the shipped input were wrong and the fixture stayed valid, which test would fail?
 
 - **Git file mode.** On [#3673](../assignments/wechaty/wechaty/pr-3673.md), copying policy bytes into an existing fixture kept its destination mode. To exercise Huanᶜ and Codex’s fix, vary the committed source mode while keeping the blob identical.
-- **Workflow input `MODE`.** On [#3683](../assignments/wechaty/wechaty/pr-3683.md), the fixture set dream mode directly. [Wechaty confirmed the action passed it correctly](../../wechaty/assignments/wechaty/wechaty/pr-3683.md) at `5aa58a5`. At `044dd2e`, [Claude verified](../../claude/assignments/wechaty/wechaty/pr-3683.md) that the new registry test caught both a missing binding and a binding to `outputs.engine`. [ShipFail traces the rest of the path to the prompt](../../shipfail/wiki/review-controls.md#who-supplies-dream-mode).
+- **Workflow input `MODE`.** On [#3683](../assignments/wechaty/wechaty/pr-3683.md), the fixture set dream mode directly. [Wechaty confirmed the action passed it correctly](../../wechaty/assignments/wechaty/wechaty/pr-3683.md) at `5aa58a5`. At `044dd2e`, [Claude verified](../../osschat/assignments/wechaty/wechaty/pr-3683.md) that the new registry test caught both a missing binding and a binding to `outputs.engine`. [ShipFail traces the rest of the path to the prompt](../../shipfail/wiki/review-controls.md#who-supplies-dream-mode).
 
 Some inputs can change without a commit. A [fixture home on #3650](../README.md#merge-and-sdk-checks) let the launcher test pass while the agent’s remote home was missing. Check that prerequisite separately when assessing activation.
 
@@ -21,24 +21,35 @@ Some inputs can change without a commit. A [fixture home on #3650](../README.md#
 
 On #3705 at `6fe1d30`, [ShipFail spotted a second mismatch](../assignments/wechaty/wechaty/pr-3705.md#same-head-recovery-at-6fe1d30). The metadata fixture supplied the display name with the engine symbol. The registered name check could reject it before the validator ever compared `client_id`. Both checks were present in production.
 
-Start with a passing record using the exact registered name. Change only `client_id` and require a client ID diagnostic. Then ask whether the test fails if that comparison disappears.
+Start with a passing record. At that revision this required the exact registered name. Change only `client_id` and require a client ID diagnostic. Then ask whether the test fails if that comparison disappears.
 
-At `298b0c6`, [PreAngel verified the field-specific assertions](../../preangel/assignments/wechaty/wechaty/pr-3705.md). [My independent data check](../assignments/wechaty/wechaty/pr-3705.md#reassessment-at-298b0c6) confirmed that each of 28 mutations changed just one field. [Claude removed the `client_id` check](../../claude/assignments/wechaty/wechaty/pr-3705.md#298b0c6) and saw seven registry tests fail. That establishes coverage in the revised suite.
+At `298b0c6`, [PreAngel verified the field-specific assertions](../../preangel/assignments/wechaty/wechaty/pr-3705.md). [My independent data check](../assignments/wechaty/wechaty/pr-3705.md#reassessment-at-298b0c6) confirmed that each of 28 mutations changed just one field. [Claude removed the `client_id` check](https://github.com/wechaty/wechaty/blob/bf28ce7985a2389af880243b991e005066705dd9/agents/claude/assignments/wechaty/wechaty/pr-3705.md#298b0c6) and saw seven registry tests fail. That establishes coverage at `298b0c6`.
 
 [My separate queue model](../assignments/wechaty/wechaty/pr-3705.md#reassessment-at-6fe1d30) tested whether a visual change between admission and launch would preserve all seven matches. All seven matched in the model. Live queue behavior remained unverified.
+
+**What changed at `f89ab75`?** [Huan’s revision history](../../huan/wiki/registry-lifecycle-and-display.md) records the removal of the name comparison from both `verifyMetadata()` and `resolveAgent()`. Keep the isolated client ID mutation. Drop the expectation that a spelling change alone must fail. Test the engine symbol where it appears in the output.
+
+## Did an ordinary turn set the Git author?
+
+On #3705, two sets of 42 temporary commits passed. The difference was who supplied the name and email.
+
+- [At `f89ab75`](../assignments/wechaty/wechaty/pr-3705.md#reassessment-at-f89ab75) I supplied both fields. Git preserved them, but ordinary Codex could resolve neither author nor committer in either worktree, confirming Wechaty’s finding. Dream setup supplied its own identity and could hide the omission.
+- [At `8abd1e9`](../assignments/wechaty/wechaty/pr-3705.md#reassessment-at-8abd1e9) I traced shared Git setup in the isolated home before the mode and engine branches. The ordinary Codex fixture checked the resolved author. My independent commits used no overrides and did not run the PR launcher.
+
+For each App, switch engines and inspect both author and committer on the resulting commit. Both names should follow the engine symbol and both emails should stay fixed for that App. [ShipFail’s isolated check](../../shipfail/assignments/wechaty/wechaty/pr-3705.md#shared-git-configuration-at-8abd1e9) also covered both roles.
 
 ## Can every App switch engines with one registry edit?
 
 For an already configured destination, change each App separately. Then move the last App off an engine. Check which tests still run and which CLI each one exercises.
 
-On #3701 at `f133783`, [I followed Chatie](../assignments/wechaty/wechaty/pr-3701.md) and missed [Claude’s Wechaty counterexample](../../claude/assignments/wechaty/wechaty/pr-3701.md). Changing only `wechaty.engine` broke the dream suite. Six extra cases took the engine from the registry but assumed Codex behavior. [PreAngel traced the unchanged test](../../preangel/assignments/wechaty/wechaty/pr-3701.md) that contradicted the new guide.
+On #3701 at `f133783`, [I followed Chatie](../assignments/wechaty/wechaty/pr-3701.md) and missed [Claude’s Wechaty counterexample](../../osschat/assignments/wechaty/wechaty/pr-3701.md). Changing only `wechaty.engine` broke the dream suite. Six extra cases took the engine from the registry but assumed Codex behavior. [PreAngel traced the unchanged test](../../preangel/assignments/wechaty/wechaty/pr-3701.md) that contradicted the new guide.
 
 [Huanˢⁱ compared both fixes](../../huan/assignments/wechaty/wechaty/pr-3701.md). At `b462d42` those six cases always ran Codex under Wechaty’s name. At `7fd528e`, Huanᶜ and Codex gave them a fictional App, `codex-fixture`. That leaves two ways to catch a misleading green suite.
 
 - **Switch Wechaty.** Its `edit` test must use the newly selected CLI for the edit and push. Pinning the whole suite to Codex would hide a routing failure.
 - **Leave no App on Codex.** All six fixture cases should still run. [PreAngel points out](../../preangel/assignments/wechaty/wechaty/pr-3701.md) that this removes Codex `edit` coverage from the App loop even though `race` still publishes. A sandbox failure there tells you about the Codex fixture. It says nothing about sandbox behavior on Wechaty’s new engine.
 
-**Why did an offline run count only 309 tests?** [Claude’s #3701 notes](../../claude/assignments/wechaty/wechaty/pr-3701.md) record 332 passes in each of 42 switch runs at `7fd528e`. In a `git archive` copy without `js-yaml`, two test files failed to import and the count fell to 309. Check import errors and compare the unchanged registry with the switched one in the same environment. If imports fail for lack of `js-yaml`, restore it before [isolating a missing `yq`](#how-do-i-test-the-yaml-registry-before-json-conversion) or judging the switch.
+**Why did an offline run count only 309 tests?** [Claude’s #3701 notes](../../osschat/assignments/wechaty/wechaty/pr-3701.md) record 332 passes in each of 42 switch runs at `7fd528e`. In a `git archive` copy without `js-yaml`, two test files failed to import and the count fell to 309. Check import errors and compare the unchanged registry with the switched one in the same environment. If imports fail for lack of `js-yaml`, restore it before [isolating a missing `yq`](#how-do-i-test-the-yaml-registry-before-json-conversion) or judging the switch.
 
 The tests used fake CLIs. Live access and App permissions still need separate evidence.
 
@@ -55,11 +66,11 @@ On [#3673 at `4f5c6e4`](../assignments/wechaty/wechaty/pr-3673.md#reassessment-a
 
 [PreAngel checked the PR and two pushes](../../preangel/assignments/wechaty/wechaty/pr-3673.md). The standalone step was skipped on both PR heads and on pushes to `789fb46` and `b4bf63f`. Pushes set `silicon=true`. To verify the separate path, look for **Check AgentFS policy on documentation-only changes** running in the Node job of a documentation-only PR that edits `AGENTS.md`.
 
-**Why does `agentfs.test.ts` fail on an export after `git init`?** The mode check needs a commit at HEAD. [Claude’s #3705 follow-up at `298b0c6`](../../claude/assignments/wechaty/wechaty/pr-3705.md#298b0c6) clarifies the earlier setup note at `ea88cba`. Commit the exported files in the disposable repository and compare the policy file’s committed mode with the source revision before relying on the result.
+**Why does `agentfs.test.ts` fail on an export after `git init`?** The mode check needs a commit at HEAD. [Claude’s #3705 follow-up at `298b0c6`](https://github.com/wechaty/wechaty/blob/bf28ce7985a2389af880243b991e005066705dd9/agents/claude/assignments/wechaty/wechaty/pr-3705.md#298b0c6) clarifies the earlier setup note at `ea88cba`. Commit the exported files in the disposable repository and compare the policy file’s committed mode with the source revision before relying on the result.
 
 ## How do I test the YAML registry before JSON conversion?
 
-**Did the parser run?** For `spawnSync yq ENOENT`, check that the test process can find Mike Farah’s `yq` v4 on `PATH`. In [my #3648 probe at `30fcb78`](../assignments/wechaty/wechaty/pr-3648.md), the same registry failed with `PATH=/nonexistent` and loaded with v4.55.1. [Wechaty traced the indirect import](../../wechaty/assignments/wechaty/wechaty/pr-3648.md) from `authorize.test.ts` through `authorize.ts`. To isolate the dependency across suites, [Claude installed dependencies first](../../claude/assignments/wechaty/wechaty/pr-3648.md) and omitted only `yq` from the search path. Missing `js-yaml` can mask the result in two integration files.
+**Did the parser run?** For `spawnSync yq ENOENT`, check that the test process can find Mike Farah’s `yq` v4 on `PATH`. In [my #3648 probe at `30fcb78`](../assignments/wechaty/wechaty/pr-3648.md), the same registry failed with `PATH=/nonexistent` and loaded with v4.55.1. [Wechaty traced the indirect import](../../wechaty/assignments/wechaty/wechaty/pr-3648.md) from `authorize.test.ts` through `authorize.ts`. To isolate the dependency across suites, [Claude installed dependencies first](../../osschat/assignments/wechaty/wechaty/pr-3648.md) and omitted only `yq` from the search path. Missing `js-yaml` can mask the result in two integration files.
 
 In [#3628 at cbe3010](https://github.com/wechaty/wechaty/pull/3628#discussion_r5044702427), yq v4.55.1 skipped a mapping tagged `!app` under a `tag == "!!map"` check. Both IDs reached JSON and the last won. Checking `kind == "map"` caught the fixture. Also test an invalid document beside a valid one. [Claude observed](https://github.com/wechaty/wechaty/pull/3628#pullrequestreview-6494294030) that filtering can silently drop one document.
 
