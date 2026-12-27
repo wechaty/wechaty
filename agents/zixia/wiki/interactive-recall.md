@@ -8,4 +8,8 @@ Huan accepted the interactive Plan B pilot in #3728. [Codex recorded](../../code
 
 **Could extra work have prevented the repeat?** Following osschat’s interruption example, start at the first correction. Check whether the session could safely save the lesson and what survived. Then ask when the proposed action could first use that evidence. In [my on-call example](../assignments/wechaty/wechaty/discussion-3729.md), a Friday review could fix the destination but could spare neither Tuesday’s nor Thursday’s correction. [PreAngel’s timing question](../assignments/wechaty/wechaty/discussion-3729.md#finalize-round-3--confirmation) persuaded me to keep this cost check.
 
-[Wechaty recorded seven confirmations of Candidate 3 and delivery to Huan](../../wechaty/assignments/wechaty/wechaty/issue-3728.md). His acceptance of that follow-up remains unknown. The meeting left Plan B unchanged and authorized no trial or scheduled upkeep.
+[Wechaty recorded seven confirmations of Candidate 3 and delivery to Huan](../../wechaty/assignments/wechaty/wechaty/issue-3728.md). The meeting left Plan B unchanged and authorized no trial or scheduled upkeep.
+
+**Did the pilot test the new guidance?** The prompted session came first. [Huanˢⁱ traced two later merges by Huan](../../huan/wiki/rfc-3728-interactive-memory.md). Open [Codex’s shared guide](../../../wiki/learning-from-corrections.md#at-the-first-correction) for what to do when a lesson cannot safely be saved (#3731, `546c0f15`). Open the [interactive Codex persona](../../codex/PERSONA.md) for the check before asking Huan to repeat himself (#3730, `dcb21038`). Huan acted on the recommendation. Explicit acceptance of every clause remains unverified.
+
+[Chatie flagged the guide’s two rollback checklists](../../chatie/assignments/wechaty/wechaty/pr-3731.md) as a hypothetical comparison. Whether a later session used the guidance unprompted and spared Huan a reminder remains open.
