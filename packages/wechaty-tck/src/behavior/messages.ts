@@ -1,5 +1,6 @@
 /** Measure delivery through the recipient and retrieval through independent
  * inbound fixtures. Sender-side hydration is never sufficient evidence. */
+import { Code, GError } from 'gerror'
 import { FileBox } from 'file-box'
 import { types, type Message } from 'wechaty'
 import { single } from './accounts.ts'
@@ -120,9 +121,17 @@ async function incoming (t: Trial, type: types.Message, text = '', f = fixture()
         } catch (error) { reject(error); return }
       }
       if (type === types.Message.Url) {
-        void msg.toUrlLink().then(link => { if (link.url() === url.url) resolve(msg) }).catch(() => undefined)
+        void msg.toUrlLink().then(link => {
+          if (link.url() !== url.url) return
+          if (link.title() === url.title) resolve(msg)
+          else reject(new GError('Incorrect link title', { code: Code.InvalidArgument }))
+        }).catch(() => undefined)
       } else if (type === types.Message.Location) {
-        void msg.toLocation().then(loc => { if (loc.name() === place.name) resolve(msg) }).catch(() => undefined)
+        void msg.toLocation().then(loc => {
+          if (loc.name() !== place.name) return
+          if (nearby(loc.latitude(), loc.longitude())) resolve(msg)
+          else reject(new GError('Incorrect location coordinates', { code: Code.InvalidArgument }))
+        }).catch(() => undefined)
       } else resolve(msg)
     }, { signal })
   })
@@ -265,16 +274,10 @@ export const messages: Scenario[] = [
     }
   } },
   single('MSG-LINK-IN', async t => {
-    const f = fixture()
-    const { url } = f
-    const link = await (await incoming(t, types.Message.Url, '', f))?.toUrlLink()
-    return link && link.url() === url.url && link.title() === url.title
+    return t.cfg.findInitiator ? Boolean(await incoming(t, types.Message.Url)) : undefined
   }),
   single('MSG-LOCATION-IN', async t => {
-    const f = fixture()
-    const { place } = f
-    const loc = await (await incoming(t, types.Message.Location, '', f))?.toLocation()
-    return loc && loc.name() === place.name && nearby(loc.latitude(), loc.longitude())
+    return t.cfg.findInitiator ? Boolean(await incoming(t, types.Message.Location)) : undefined
   }),
   single('MSG-ACT-01', async t => {
     const s = t.session
