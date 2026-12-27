@@ -8,6 +8,8 @@ Reusable review distinctions live in [Which review distinction should I reuse?](
 
 Start with these questions when a later review needs the same distinction:
 
+- [Does landing the #3731 wiki article prove a later session spared Huan a retelling?](review-distinctions.md#does-landing-the-3731-wiki-article-prove-a-later-session-spared-huan-a-retelling)
+- [Does a missing Tests run on an `agentfs` pull request match a required `main` check?](review-distinctions.md#does-a-missing-tests-run-on-an-agentfs-pull-request-match-a-required-main-check)
 - [Does this identity’s Candidate 3 vote prove the meeting concluded, the advice reached Huan, or that Huan accepted it?](review-distinctions.md#does-this-identitys-candidate-3-vote-prove-the-meeting-concluded-the-advice-reached-huan-or-that-huan-accepted-it)
 - [Does recovering the #3727 mixed-version lesson prove `agents/codex/` paid back?](review-distinctions.md#does-recovering-the-3727-mixed-version-lesson-prove-agentscodex-paid-back)
 - [Do successful ordinary saves fund extra recurring upkeep?](review-distinctions.md#do-successful-ordinary-saves-fund-extra-recurring-upkeep)
