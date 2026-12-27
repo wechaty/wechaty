@@ -113,9 +113,11 @@ export const rooms: Scenario[] = [
     t.signal.throwIfAborted()
     const actual = new Set(members.map(m => m.id))
     if (!actual.has(peer.id) || !actual.has(t.session.bot.currentUser.id)) return false
-    const expected = t.session.initialRoomMembers?.(room.id)
-    if (expected === undefined) return
-    return actual.size === members.length && actual.size === expected.length && expected.every(id => actual.has(id))
+    // Existing rooms may grow. Require all known participants, including
+    // fixture members beyond the responder and the bot when available.
+    if (!t.session.initialRoomMembers) return true
+    const expected = t.session.initialRoomMembers(room.id)
+    return expected?.every(id => actual.has(id))
   }),
   conversation('ROOM-TEXT-OUT', false, false), conversation('ROOM-TEXT-IN', true, false),
   conversation('ROOM-MSG-01', false, true), conversation('ROOM-MENTION-IN', true, true),

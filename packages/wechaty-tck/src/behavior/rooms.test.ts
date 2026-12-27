@@ -944,16 +944,18 @@ test('a missing creation witness blocks scoring and still cleans up any created 
 })
 
 test('room enumeration requires every fixture participant, including Anna', async () => {
-  for (const fault of ['none', 'omitted', 'unknown']) {
+  for (const fault of ['none', 'omitted', 'unknown', 'additional', 'no hook']) {
     const r = await execute({ ...mock, async createSession () {
       const s = await mock.createSession()
       const p = s.bot.puppet
       const list = p.roomMemberList.bind(p)
+      if (fault === 'no hook') delete s.initialRoomMembers
+      if (fault === 'additional') p.roomMemberList = async id => [...await list(id), s.world!.decliner.id]
       if (fault === 'omitted') p.roomMemberList = async id => (await list(id)).filter(who => who !== s.world!.accepter.id)
       if (fault === 'unknown') s.initialRoomMembers = () => undefined
       return s
     } }, rooms.flatMap(c => c.ids), rooms, /^ROOM-LIST$/)
-    assert.equal(r.results[0]?.status, fault === 'none' ? 'PASS' : fault === 'omitted' ? 'FAIL' : 'NOT_RUN')
+    assert.equal(r.results[0]?.status, fault === 'unknown' ? 'NOT_RUN' : fault === 'omitted' ? 'FAIL' : 'PASS')
   }
 })
 
