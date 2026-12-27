@@ -562,3 +562,49 @@ test('the simulated adapter drains the callback even when its own watchdog expir
     assert.equal(disposed, stalled ? 1 : 2)
   }
 })
+
+test('an acceptance that exceeds its deadline drains before disposal', async () => {
+  for (const stalled of [false, true]) {
+    let finished = false
+    let disposed = false
+    const r = await execute({ ...mock, timeout: 250, inboundFriendTarget: { id: 'sara' }, async createSession () {
+      const s = await mock.createSession()
+      const dispose = s[Symbol.asyncDispose].bind(s)
+      s[Symbol.asyncDispose] = async () => { disposed = true; await dispose() }
+      s.act = async options => {
+        const detail = {
+          type: () => types.Friendship.Receive,
+          hello: () => options.prompt.split(' ').at(-1),
+          contact: () => ({ id: 'sara', sync: async () => {}, friend: () => false }),
+          accept: async () => {
+            if (stalled) return new Promise<never>(() => {})
+            await new Promise(resolve => setTimeout(resolve, 350))
+            finished = !disposed
+          },
+        }
+        s.bot.dispatchEvent(new CustomEvent('friendship', { detail }) as never)
+        return options.wait
+      }
+      return s
+    } }, ids, friends, /^FRIEND-ACCEPT$/)
+    assert.equal(r.results[0]?.status, 'FAIL')
+    assert.equal(disposed, true)
+    assert.equal(finished, !stalled)
+    assert.equal(r.errors.length, stalled ? 1 : 0)
+  }
+})
+
+test('direct simulated disposal waits for a callback after act rejects', async () => {
+  const s = await mock.createSession()
+  let finished = false
+  try {
+    await assert.rejects(s.act({
+      prompt: 'reject before completion',
+      wait: Promise.reject(new Error('receipt failed')),
+      mock: async () => { await new Promise(resolve => setTimeout(resolve, 100)); finished = true },
+    }))
+  } finally {
+    await s[Symbol.asyncDispose]()
+  }
+  assert.equal(finished, true)
+})
