@@ -100,6 +100,7 @@ async function incoming (t: Trial, type: types.Message, text = '', f = fixture()
   let unmapped = false
   let mapped = false
   const wait = new Promise<Message>((resolve, reject) => {
+    signal.addEventListener('abort', () => reject(signal.reason), { once: true })
     s.bot.addEventListener('message', ({ detail: msg }) => {
       if (msg.talker().id !== iris.id || msg.room() || msg.listener()?.id !== s.bot.currentUser.id
         || msg.type() !== type || (text && msg.text() !== text)) return
@@ -112,13 +113,25 @@ async function incoming (t: Trial, type: types.Message, text = '', f = fixture()
         } catch (error) { reject(error); return }
       }
       if (type === types.Message.Url) {
-        void msg.toUrlLink().then(link => { if (link.url() === url.url) resolve(msg) }).catch(reject)
+        void msg.toUrlLink().then(link => { if (link.url() === url.url) resolve(msg) }).catch(() => undefined)
       } else if (type === types.Message.Location) {
-        void msg.toLocation().then(loc => { if (loc.name() === place.name) resolve(msg) }).catch(reject)
+        void msg.toLocation().then(loc => { if (loc.name() === place.name) resolve(msg) }).catch(() => undefined)
       } else resolve(msg)
     }, { signal })
   })
   signal.throwIfAborted()
+  // Arm the evidence deadline before the adapter starts its own timer.
+  // A lookup rejection is an actual failure even after an unmapped arrival.
+  const evidence = withWatchdog(wait.then(message => ({ message }), error => ({ error })), t.timeout)
+    .catch(error => {
+      if (unmapped && !mapped) return undefined
+      throw error
+    }).then(outcome => {
+      if (outcome && 'error' in outcome) throw outcome.error
+      return outcome?.message
+    })
+  // An adapter may reject its prompt before subscribing to the waiter.
+  void evidence.catch(() => undefined)
   const action = s.act({
     prompt: 'Iris: send a direct message to the bot. ' + (text || (
       type === types.Message.Url ? 'URL card ' + JSON.stringify(url)
@@ -136,15 +149,9 @@ async function incoming (t: Trial, type: types.Message, text = '', f = fixture()
           else w.mocker.cacheMessageLocationPayload.set(id, { ...place })
         })
       }
-    }, wait,
+    }, wait: evidence,
   })
-  const outcome = await withWatchdog(action.then(message => ({ message }), error => ({ error })), t.timeout)
-    .catch(error => {
-      if (unmapped && !mapped) return undefined
-      throw error
-    })
-  if (outcome && 'error' in outcome) throw outcome.error
-  return outcome?.message
+  return withWatchdog(action, t.timeout)
 }
 
 /** Recall requires a delivered source. Obtain it via the public API or outbound event. */
@@ -179,7 +186,7 @@ async function recall (t: Trial) {
   }
   t.signal.throwIfAborted()
   const source = t.selected('MSG-ACT-02') ? s.responderMessages(t.signal) : undefined
-  t.attempting?.('MSG-ACT-02')
+  t.attempting?.(source ? 'MSG-ACT-02' : t.selected('MSG-RECALL-EVENT') ? 'MSG-RECALL-EVENT' : 'MSG-RECALL-ORIGINAL')
   recalling = true
   await original.recall()
   await Promise.all([
