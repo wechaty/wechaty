@@ -51,6 +51,7 @@ test('a name write that applies then stalls is rolled back before disposal', { t
     return s
   } }, ids, accounts, /^AUTH-NAME$/)
   assert.equal(r.results[0]?.status, 'FAIL')
+  assert.equal(r.errors.length, 1, 'unsettled remote write makes recovery uncertain')
   assert.deepEqual(calls, ['applied','restored','dispose'])
 })
 
