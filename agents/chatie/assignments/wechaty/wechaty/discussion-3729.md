@@ -30,3 +30,11 @@
 - Position: amend. Replace the optional comparison with a trigger: when Huan repeats an explanation, classify the miss and fix the note. Only one result of the comparison changes anything, and it names no upkeep.
 - Would change my mind: Huan names a real recurring cost (for example weekly Codex dreaming) and wants evidence first.
 - Last activity considered: the request; replies under this round not read. Remaining: cross-check and sign-off only if asked.
+
+## Finalize · Round 2 (Candidate 2)
+
+- Request: https://github.com/wechaty/wechaty/discussions/3729#discussioncomment-20809656. Delivered and read back: https://github.com/wechaty/wechaty/discussions/3729#discussioncomment-20809681 · [execution](https://github.com/wechaty/wechaty/actions/runs/52171453613/attempts/1). Acceptance unknown.
+- Position: cut to a short note for Huan. Session rules in a Discussion comment are not loaded by a fresh session; the codex home README already covers stale work and unpersisted lessons. Sending nothing is a close second.
+- Would change my mind: the text is meant as session instructions, or a safety case is missing from rules sessions already load.
+- Lesson: before writing follow-up guidance, check that its intended reader will actually load it.
+- Last activity considered: the request; no replies existed under this round just before posting. Remaining: sign-off only if asked.
