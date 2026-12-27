@@ -98,7 +98,7 @@ function conversation (id: string, inbound: boolean, mention: boolean) {
     const copy = messageId
     await observe(t, id, () => s.structuredMention!(copy, s.bot.currentUser.id))
     return undefined
-  })
+  }, 4) // Room lookup, peer lookup, message action and participant evidence.
 }
 
 export const rooms: Scenario[] = [

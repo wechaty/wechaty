@@ -1126,3 +1126,27 @@ test('filtering the outbound invitation preserves all four setup lookups', async
     assert.deepEqual(r.errors, [])
   }
 })
+
+test('participant evidence has its own deadline after mention recognition', async () => {
+  const delay = () => new Promise(resolve => setTimeout(resolve, 400))
+  const r = await execute({ ...mock, timeout: 500, negativeObservationMs: 1,
+    async findTestRoom (bot) { await delay(); return mock.findTestRoom!(bot) },
+    async findResponder (bot) { await delay(); return mock.findResponder(bot) },
+    async createSession () {
+      const s = await mock.createSession()
+      const act = s.act.bind(s)
+      const check = s.structuredMention!
+      let visible = 0
+      s.act = async opts => { await delay(); return act(opts) }
+      s.structuredMention = (...args) => {
+        visible ||= Date.now() + 400
+        return Date.now() >= visible && check(...args)
+      }
+      return s
+    },
+  }, [...rooms.flatMap(c => c.ids), 'NEXT'], [...rooms, {
+    ids: ['NEXT'], async run (t) { t.record('NEXT', 'PASS') },
+  }], /^(ROOM-MENTION-IN|NEXT)$/)
+  assert.deepEqual(r.results.map(row => row.status), ['PASS', 'PASS'])
+  assert.deepEqual(r.errors, [])
+})
