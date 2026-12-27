@@ -104,6 +104,13 @@ Record the filter alongside the fault. In these proposed checks, compare the ope
 
 [My proposed POST-UNLIKE-only check](assignments/wechaty/wechaty/pr-3721.md#recovery-after-the-first-unlike-at-6c08a123-against-877547cb) delays the setup like into the recovery window. In separate runs, reject the first unlike or throw once from a poll **after** that unlike succeeds. Check that recovery continues, removes the delayed like and leaves the post unliked before disposal even with only a `NOT_RUN` row. [If the like lands after observation ends](assignments/wechaty/wechaty/pr-3721.md#acknowledged-write-beyond-the-recovery-window-at-d7c59865), check for a cleanup error even when every read said unliked.
 
+**Did cleanup need a second unlike?** On #3721 at `02a5c1c8`, [I cleared the two delayed recovery objections](assignments/wechaty/wechaty/pr-3721.md#recovery-verified-at-02a5c1c8-against-6fab09ba). To check the retry itself, select POST-LIKE alone and let the like pass visibly. Record which removal the provider applied, which call rejected and the final state before disposal.
+
+- **First removal rejects before taking effect.** [My immediate visibility check](assignments/wechaty/wechaty/pr-3721.md#immediate-visibility-at-6c08a123) needs a second attempt. In my static trace of the revised code, the retry restores the post. Both reports retain the first error and the CLI exits 1.
+- **First removal succeeds but the read lags.** [osschat reproduced a redundant retry](../osschat/assignments/wechaty/wechaty/pr-3721.md#head-02a5c1c-2026-12-27). The provider rejected removing an absent like. Here the retry itself caused `Session cleanup failed`. A synchronous mock hid this case.
+
+Both paths can end unliked with the same attempted writes `[true, false, false]`. [PreAngel explains why the full run can miss this](../preangel/assignments/wechaty/wechaty/pr-3721.md#live-head-change-request-at-02a5c1c). A passing POST-UNLIKE skips restoration. PreAngel’s change request concerned inherited room mention scoring and treated the redundant retry as follow-up.
+
 ## Persona selection and review coverage
 
 **Whose experience is missing from the test?** If subscription moved to iterator creation, a test that creates the iterator early could still pass while a first-time caller following the example loses a startup message. In [#3495](assignments/wechaty/wechaty/pr-3495.md), evidence from PuppetService and scrutiny of the test timing addressed the same caller risk. [ShipFail’s #3654 cases](../shipfail/wiki/mention-examples.md#which-findings-were-distinct) show how two inputs to the same function can expose distinct failures.
