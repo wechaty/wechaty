@@ -513,3 +513,24 @@ test('a competing identity refresh must drain before the next scenario', async (
     assert.equal(r.errors.length, stalled ? 1 : 0)
   }
 })
+
+test('receipt timeout cannot release an unfinished prompt callback', async () => {
+  for (const stalled of [true, false]) {
+    let finished = false
+    const r = await execute({ ...mock, timeout: 300, async createSession () {
+      const s = await mock.createSession()
+      s.act = async options => {
+        const callback = async () => {
+          if (stalled) return new Promise<never>(() => {})
+          await new Promise(resolve => setTimeout(resolve, 420))
+          finished = true
+        }
+        const [, result] = await Promise.all([callback(), options.wait])
+        return result
+      }
+      return s
+    } }, [...ids, 'NEXT'], [...friends, { ids: ['NEXT'], async run (t) { t.record('NEXT', finished ? 'PASS' : 'FAIL') } }], /^(FRIEND-03|NEXT)$/)
+    assert.deepEqual(r.results.map(row => row.status), ['FAIL', stalled ? 'NOT_RUN' : 'PASS'])
+    assert.equal(r.errors.length, stalled ? 1 : 0)
+  }
+})
