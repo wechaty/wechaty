@@ -238,6 +238,27 @@ describe('wechaty-tck service preset', () => {
       return { output, verdict: JSON.parse(fs.readFileSync(jsonPath, 'utf8')) }
     }
     try {
+      const hiddenMember = await run([
+        "import { mockPreset } from 'wechaty-tck'",
+        'let quits = 0',
+        'export default { ...mockPreset, async createSession(options) {',
+        '  const session = await mockPreset.createSession(options)',
+        '  const p = session.bot.puppet',
+        '  const dave = session.world.decliner.id',
+        '  const create = p.roomCreate.bind(p)',
+        '  const list = p.roomMemberList.bind(p)',
+        '  const quit = p.roomQuit.bind(p)',
+        '  p.roomCreate = (ids, topic) => create([...ids, dave], topic)',
+        '  p.roomMemberList = async id => (await list(id)).filter(who => who !== dave)',
+        '  p.roomQuit = async id => { quits++; await quit(id) }',
+        '  return session',
+        '}, teardown() { console.log("creation quits=" + quits) } }',
+      ].join('\n'), '^ROOM-LIFE-01$')
+      assert.match(hiddenMember.output, /creation quits=1\b/)
+      assert.equal(hiddenMember.verdict.verdict, 'FAIL')
+      assert.equal(hiddenMember.verdict.failed, 1)
+      assert.equal(hiddenMember.verdict.cases[0].id, 'ROOM-LIFE-01')
+
       const invalid = await run([
         "import { mockPreset } from 'wechaty-tck'",
         "export default { ...mockPreset, skip: ['POST-1'] }",

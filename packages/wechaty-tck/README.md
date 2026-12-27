@@ -81,7 +81,11 @@ mutations. Use a dedicated initially unliked post for reactions when publication
 is skipped. The offline Neo comparison in the source checkout uses scripted I/O
 and a separate built checkout, with no live account or credentials.
 
-For room invitations, provide `initialRoomMembers` from a trusted fixture
+For `ROOM-LIFE-01`, provide `initialRoomMembers` to verify the exact roster
+at creation. A missing witness leaves an otherwise correct creation unscored.
+For `ROOM-LIST`, the bot must list all known participants. Additional members
+are allowed in existing rooms. Without the hook only the responder and bot
+are known. For invitations, use the same hook with a trusted fixture
 that reports current membership immediately before the invitation. A snapshot
 from room creation can be stale. Use a source independent of bot and peer reads.
 An unknown or unexpected roster blocks invitation writes. A received invitation
