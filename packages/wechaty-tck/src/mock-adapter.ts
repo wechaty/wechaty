@@ -160,6 +160,7 @@ export function createSimulatedTCKAdapter (options: SimulatedTCKAdapterOptions):
           `${options.name} act`,
         ),
         bot: runtime.bot,
+        accountHasTag: id => runtime.world.mocker.cacheTagContacts.has(id),
         textReceived: (id, text) => id === responder.id && texts.has(text),
         invitationReceived: (id, topic) => id === accepter.id ? invitations.has(topic) : id === decliner.id && invitations.has('decline:' + topic),
         invitedRoomId: id => {
@@ -168,6 +169,7 @@ export function createSimulatedTCKAdapter (options: SimulatedTCKAdapterOptions):
           return invitation?.receiverId === botUser.id && invitation.inviterId === runtime.world.initiator.id
             && room === runtime.world.initiatorRoom.id ? room : undefined
         },
+        initialRoomMembers: id => runtime.world.mocker.cacheRoomPayload.get(id)?.memberIdList.slice(),
         peerInRoom: (room, id) => runtime.world.mocker.RoomMock.load(room).payload.memberIdList.includes(id),
         observeFriendRequest: (contactId, hello) => {
           const { botUser, decliner } = runtime.world

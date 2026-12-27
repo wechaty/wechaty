@@ -207,3 +207,23 @@ test('late negative prerequisite leaves excluded delivery blocked without a prov
   assert.deepEqual(r.errors, [])
   assert.deepEqual(r.results.map(x => x.status), ['SKIPPED','NOT_RUN','NOT_RUN'])
 })
+
+test('hung session disposal stops the next scenario even with no deferred cleanup', { timeout: 25_000 }, async () => {
+  let opened = 0
+  let disposals = 0
+  const run = await execute({ ...mock, timeout: 500, async createSession () {
+    opened++
+    const s = await mock.createSession()
+    const close = s[Symbol.asyncDispose].bind(s)
+    s[Symbol.asyncDispose] = async () => {
+      await close()
+      disposals++
+      if (disposals === 1) await new Promise<void>(() => {})
+    }
+    return s
+  } }, ['x', 'y'], ['x', 'y'].map(id => ({ ids: [id], async run (t) { t.record(id, 'PASS') } })))
+  assert.equal(disposals, 1)
+  assert.equal(opened, 1)
+  assert.deepEqual(run.results.map(row => row.status), ['PASS', 'NOT_RUN'])
+  assert.deepEqual(run.errors, ['Session cleanup failed for x'])
+})

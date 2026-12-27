@@ -37,3 +37,16 @@ test('cleanup and bot errors preserve grade while malformed inventories never ea
   assert.equal(score(rows.slice(0, 1), 'a|b').verdict, 'FAIL')
   assert.match(render(score(rows.slice(0, 1), 'a')), /filtered by --grep "a"/)
 })
+
+test('text and JSON preserve each input verdict even with equal totals or duplicate IDs', () => {
+  for (const second of ['b', 'a']) {
+    const input: Result[] = [{ id: second, status: 'FAIL' }, { id: 'a', status: 'PASS' }]
+    const pairs = (items: Result[]) => items.map(({ id, status }) => [id, status]).sort()
+    const expected = pairs(input)
+    const card = score(input)
+    const text = [...render(card).matchAll(/^(PASS|FAIL|NOT_RUN|SKIPPED) +\[([^\]]+)\]/gm)]
+      .map(([, status, id]) => [id, status]).sort()
+    assert.deepEqual(text, expected)
+    assert.deepEqual(pairs(JSON.parse(JSON.stringify(card)).cases), expected)
+  }
+})
