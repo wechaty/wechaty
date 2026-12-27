@@ -149,3 +149,14 @@ test('a rejected invitation fails delivery alone', async () => {
   const r = await execute({ ...mock, async inviteToRoom () { throw new Error('refused') } }, ids, pilots, /^ROOM/)
   assert.deepEqual(r.results.map(x => x.status), ['FAIL','NOT_RUN','NOT_RUN','NOT_RUN'])
 })
+
+test('a slow negative observation can settle after its deadline without blocking reuse', async () => {
+  const run = await execute({ ...mock, timeout: 80 }, ['x','y'], [
+    { ids: ['x'], async run (t) { await observe(t, 'x', async () => {
+      await new Promise(resolve => setTimeout(resolve, 95))
+      return true
+    }) } },
+    { ids: ['y'], async run (t) { t.record('y', 'PASS') } },
+  ])
+  assert.deepEqual(run.results.map(row => row.status), ['FAIL','PASS'])
+})
