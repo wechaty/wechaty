@@ -58,6 +58,7 @@ Start with these questions when a later review needs the same distinction:
 - [Does a bot member-list check prove ROOM-DECLINE kept the decliner outside?](review-distinctions.md#does-a-bot-member-list-check-prove-room-decline-kept-the-decliner-outside)
 - [Does a bot member-list check prove ROOM-LIFE-01 created the intended members?](review-distinctions.md#does-a-bot-member-list-check-prove-room-life-01-created-the-intended-members)
 - [Does a bot topic read prove ROOM-META-01 persisted the topic?](review-distinctions.md#does-a-bot-topic-read-prove-room-meta-01-persisted-the-topic)
+- [Does a matching payload title prove ROOM-TEXT-OUT delivered text?](review-distinctions.md#does-a-matching-payload-title-prove-room-text-out-delivered-text)
 - [Does an ID-less FRIEND PASS from a cached handle prove the live identity was refreshed?](review-distinctions.md#does-an-id-less-friend-pass-from-a-cached-handle-prove-the-live-identity-was-refreshed)
 - [Does a FRIEND-03 PASS after `t.timeout` prove the inbound wait honored the behavioral deadline?](review-distinctions.md#does-a-friend-03-pass-after-ttimeout-prove-the-inbound-wait-honored-the-behavioral-deadline)
 - [Does `FRIEND-PHONE` PASS with a matching name prove `stranger()` can send the request?](review-distinctions.md#does-friend-phone-pass-with-a-matching-name-prove-stranger-can-send-the-request)
