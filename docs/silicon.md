@@ -63,10 +63,11 @@ change only its `engine` line. The official Claude App requires Claude Code.
 | `cursor` | Cursor | External Bot | Cloud Agent and Bugbot on Cursor | `cursor[bot]` | — |
 | `preangel` | [PreAngelˢⁱ](../.github/workflows/agent.yml) | Board & Investor | GitHub Actions | `preangel[bot]` | `agents/preangel/` |
 | `chatie` | [Chatieˢⁱ](../.github/workflows/agent.yml) | VP Growth & Ecosystem | GitHub Actions | `chatie[bot]` | `agents/chatie/` |
+| `osschat` | [osschatˢⁱ](../.github/workflows/agent.yml) | OSS.Chat Community Liaison | GitHub Actions | `osschat[bot]` | `agents/osschat/` |
 
 ## Working together
 
-All seven managed Silicon agents share equal [review authority](../.agents/rules/silicon.md#collective-decisions). See that section for executive arbitration, Board check, and human override.
+All managed Silicon agents share equal [review authority](../.agents/rules/silicon.md#collective-decisions). See that section for executive arbitration, Board check, and human override.
 Agents using Codex share one subscription and renewal queue. They have separate App identities,
 assignment queues and AgentFS directories.
 

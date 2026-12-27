@@ -61,3 +61,10 @@ agents:
     id: 50114
     bot_id: 59370523
     client_id: Iv1.8d8c056cdea3dc35
+  osschat:
+    name: osschatˢⁱ ⚡
+    role: OSS.Chat Community Liaison
+    engine: claude
+    id: 50239
+    bot_id: 59444924
+    client_id: Iv1.71689ef28ad4e7eb
