@@ -50,7 +50,9 @@ export interface WechatyTCKSession extends AsyncDisposable {
   peerInRoom?: (room: string, peer: string) => boolean
   /** Participant-supplied ID for this authorized invitation. Never infer from topic. */
   invitedRoomId?: (invitationId: string) => string | undefined
+  /** Match responder inbox in the specified room, including structured recipient when requested. */
   roomMessage?: (roomId: string, text: string, mention?: string) => boolean
+  /** Current announcement visible to a participant of the specified room. */
   peerAnnouncement?: (roomId: string) => string | undefined
   /** Audience lookup by unique body and visible reaction state. */
   visiblePost?: (body: string) => string | undefined
@@ -108,7 +110,7 @@ export interface WechatyTCKAdapter {
   readOnlyProfile?: boolean
   /** Bounded observation window (ms) for negative-assertion tests (`FRIEND-04`, `ROOM-INV-02`). */
   negativeObservationMs?: number
-  /** Set false if `Room.topic(newTopic)` is unsupported (since `Room.topic` logs without emitting `'error'`). */
+  /** @deprecated Use skip IDs ROOM-META-01 and ROOM-TOPIC-EVENT. */
   supportsRoomTopic?: boolean
 
   /** Mandatory responder role (`Ryan`): replies `tck:dong` to `tck:ding`. */
