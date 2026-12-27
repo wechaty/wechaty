@@ -65,7 +65,7 @@ export const friends: Scenario[] = [
       s.bot.addEventListener('friendship', ({ detail: f }) => {
         if (f.type() !== types.Friendship.Confirm || f.contact().id !== c.id) return
         const greeting = f.hello()
-        if (!greeting.startsWith('tck:') || greeting === hello) confirmed = true
+        if (greeting === '' || greeting === hello) confirmed = true
       }, { signal: t.signal })
       t.signal.throwIfAborted()
       t.attempting?.(received ? 'FRIEND-02' : t.selected('FRIEND-ADDED') ? 'FRIEND-ADDED' : 'FRIEND-CONFIRM')

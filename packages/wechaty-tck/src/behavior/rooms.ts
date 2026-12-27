@@ -18,7 +18,7 @@ async function membershipReady (t: Trial, present: () => boolean) {
 }
 
 /** Create a unique disposable room and always leave it after observation. */
-function temporary (ids: string[], run: (t: Trial, room: Room, topic: string, quit: () => Promise<void>) => Promise<void>): Scenario {
+function temporary (ids: string[], run: (t: Trial, room: Room, topic: string, quit: () => Promise<void>, expected: readonly string[]) => Promise<void>): Scenario {
   return { ids, async run (t) {
     const bot = t.session.bot
     if (!t.cfg.findAccepter || !t.session.peerInRoom || !t.session.peerTopic) return
@@ -31,13 +31,14 @@ function temporary (ids: string[], run: (t: Trial, room: Room, topic: string, qu
     if (t.cfg.findTestRoom && !protectedRoom) return
     t.signal.throwIfAborted()
     t.attempting?.(ids.find(t.selected)!)
+    const expected = [bot.currentUser.id, ...people.map(c => c.id)]
     const { verified, leave, quit } = disposable(t, bot.Room.create(people, topic), topic, protectedRoom?.id)
     const room = await verified
     try {
       t.signal.throwIfAborted()
       await room.sync()
       t.signal.throwIfAborted()
-      await run(t, room, topic, quit)
+      await run(t, room, topic, quit, expected)
     }
     finally { if (!t.defer) await leave() }
   } }
@@ -84,13 +85,12 @@ function conversation (id: string, inbound: boolean, mention: boolean) {
 }
 
 export const rooms: Scenario[] = [
-  temporary(['ROOM-LIFE-01'], async (t, room, topic) => {
-    const { bot } = t.session
-    const members = [bot.currentUser, await t.cfg.findResponder(bot), await t.cfg.findAccepter!(bot)]
-    const actual = await room.memberAll()
-    const local = await room.topic() === topic && members.every(c => actual.some(a => c.id === a.id))
+  temporary(['ROOM-LIFE-01'], async (t, room, topic, _quit, expected) => {
+    const actual = new Set((await room.memberAll()).map(c => c.id))
+    const local = await room.topic() === topic && new Set(expected).size === expected.length
+      && actual.size === expected.length && expected.every(id => actual.has(id))
     if (!local) { t.record('ROOM-LIFE-01', 'FAIL'); return }
-    await observe(t, 'ROOM-LIFE-01', () => members.every(c => t.session.peerInRoom!(room.id, c.id)))
+    await observe(t, 'ROOM-LIFE-01', () => expected.every(id => t.session.peerInRoom!(room.id, id)))
   }),
   single('ROOM-LIST', async t => {
     const room = await t.cfg.findTestRoom?.(t.session.bot)
