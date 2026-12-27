@@ -378,8 +378,9 @@ test('filtered outbound confirmation retains lookup, refresh, submission and pro
 })
 
 test('filtered inbound acceptance has time for prompt, refresh, accept and readback', async () => {
-  const delay = () => new Promise(resolve => setTimeout(resolve, 250))
-  const r = await execute({ ...mock, timeout: 300, negativeObservationMs: 1, inboundFriendTarget: { id: 'sara' }, async createSession () {
+  // 1.6 s exceeds three 500 ms phases but leaves 100 ms per stage for scheduling.
+  const delay = () => new Promise(resolve => setTimeout(resolve, 400))
+  const r = await execute({ ...mock, timeout: 500, negativeObservationMs: 1, inboundFriendTarget: { id: 'sara' }, async createSession () {
     const s = await mock.createSession()
     s.act = async options => {
       let accepted = false
