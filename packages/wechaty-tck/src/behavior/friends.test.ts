@@ -229,3 +229,23 @@ test('unknown friendship does not authorize a write or prove a transition', asyn
   assert.equal(writes, 0)
   assert.deepEqual(r.results.map(row => row.status), ['NOT_RUN','PASS','NOT_RUN'])
 })
+
+test('a synchronous verified receipt survives immediate prompt rejection', async () => {
+  const r = await execute({ ...mock, timeout: 250, inboundFriendTarget: { id: 'sara' }, async createSession () {
+    const s = await mock.createSession()
+    s.act = options => {
+      let accepted = false
+      const detail = {
+        type: () => types.Friendship.Receive,
+        hello: () => options.prompt.split(' ').at(-1),
+        contact: () => ({ id: "sara", sync: async () => {}, friend: () => accepted }),
+        accept: async () => { accepted = true },
+      }
+      s.bot.dispatchEvent(new CustomEvent('friendship', { detail }) as never)
+      throw new Error('prompt unavailable')
+    }
+    return s
+  } }, ids, friends, /^FRIEND-(03|ACCEPT)$/)
+  assert.deepEqual(r.results.map(row => row.status), ["PASS","PASS"])
+  assert.equal(r.errors.length, 1)
+})
