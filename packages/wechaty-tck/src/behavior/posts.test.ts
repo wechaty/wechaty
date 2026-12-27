@@ -282,3 +282,22 @@ test('a rejected explicit unlike with confirmed absence needs no retry', async (
   assert.equal(r.results[0]?.status, 'FAIL')
   assert.deepEqual(r.errors, [])
 })
+
+test('final peer evidence can confirm removal after the write budget closes', async () => {
+  const scenario = posts[0]!
+  let writes = 0
+  const r = await execute({ ...mock, timeout: 800 }, ids, [{
+    ids,
+    async run (t) {
+      let visibleUntil = Infinity
+      t.session.visibleLike = () => writes > 0 && Date.now() < visibleUntil
+      overrideLookup(t.session, { find: async ({ id }: { id: string }) => ({ id, payload: { id }, tap: async (_type: number, status: boolean) => {
+        writes++
+        if (!status) visibleUntil = Date.now() + 725
+      } }) })
+      await scenario.run(t)
+    },
+  }], /^POST-LIKE$/)
+  assert.equal(writes, 2)
+  assert.deepEqual(r.errors, [])
+})

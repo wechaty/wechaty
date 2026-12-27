@@ -44,8 +44,9 @@ export const posts: Scenario[] = [{
     let unlikeStarted = false
     const restore = async () => {
       if (removed) return
-      // Reserve part of the runner's cleanup budget for compensation and verification.
-      const deadline = Date.now() + t.timeout * 0.9
+      // Stop writes early, reserving the rest of cleanup for final peer evidence.
+      const deadline = Date.now() + t.timeout
+      const writeDeadline = deadline - t.timeout * 0.1
       let uncertain = false
       let unlikeAcknowledged = false
       if (pending) {
@@ -63,7 +64,7 @@ export const posts: Scenario[] = [{
         catch { uncertain = true; return undefined }
       }
       const compensate = async () => {
-        const remaining = Math.floor(deadline - Date.now())
+        const remaining = Math.floor(writeDeadline - Date.now())
         if (remaining <= 0) throw new GError('Like cleanup deadline exceeded', { code: Code.Internal })
         // Only a settled provider rejection is retryable. A watchdog expiry
         // leaves the write in flight and must end cleanup immediately.
@@ -82,15 +83,20 @@ export const posts: Scenario[] = [{
       let retried = false
       while (Date.now() < deadline) {
         const liked = visible()
-        if (liked === false && effectSeen) break
-        if (liked && !retried && (!effectSeen || !sent)) {
+        if (liked === false && effectSeen) {
+          if (!uncertain) return
+          break
+        }
+        if (liked && !retried && (!effectSeen || !sent) && Date.now() < writeDeadline) {
           effectSeen = true
           retried = true
           await compensate()
         }
-        await pause(10)
+        const remaining = deadline - Date.now()
+        if (remaining <= 1) break
+        await pause(Math.min(10, remaining - 1))
       }
-      if (uncertain || !effectSeen || Date.now() >= deadline || s.visibleLike!(key)) throw new GError('Like restoration failed', { code: Code.Internal })
+      throw new GError('Like restoration failed', { code: Code.Internal })
     }
     t.defer?.(restore)
     try {
