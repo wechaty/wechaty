@@ -182,3 +182,23 @@ test('a hanging tag list fails independently and a broken baseline blocks assign
     assert.deepEqual(r.results.map(x => x.status), failAt === 1 ? ['NOT_RUN','NOT_RUN','NOT_RUN'] : ['PASS','FAIL','PASS'])
   }
 })
+
+test('missing original name prevents writes and hanging removal still deletes the fixture', async () => {
+  let writes = 0
+  let deletes = 0
+  const r = await execute({ ...mock, timeout: 150, async createSession () {
+    const s = await mock.createSession()
+    const self = s.bot.currentUser
+    Object.assign(self, { name: (value?: string) => { if (value !== undefined) writes++; return '' } })
+    const p = s.bot.puppet
+    const remove = p.tagContactRemove.bind(p)
+    const drop = p.tagContactDelete.bind(p)
+    p.tagContactRemove = async (...args) => { await remove(...args); await new Promise<void>(() => {}) }
+    p.tagContactDelete = async (...args) => { deletes++; await drop(...args) }
+    return s
+  } }, ids, accounts, /^AUTH-NAME$|^TAG-ADD$/)
+  assert.equal(writes, 0)
+  assert.equal(deletes, 1)
+  assert.deepEqual(r.results.map(row => row.status), ['FAIL','PASS'])
+  assert.equal(r.errors.length, 1)
+})
