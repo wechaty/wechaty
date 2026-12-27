@@ -101,7 +101,9 @@ export function createSimulatedTCKAdapter (options: SimulatedTCKAdapterOptions):
       const ac = new AbortController()
       // A receipt or the adapter watchdog can settle act before its callback.
       const callbacks = new Set<Promise<unknown>>()
+      let drainRequested = false
       function track<T> (callback: Promise<T>) {
+        drainRequested = false
         callbacks.add(callback)
         const done = () => { callbacks.delete(callback) }
         void callback.then(done, done)
@@ -203,10 +205,17 @@ export function createSimulatedTCKAdapter (options: SimulatedTCKAdapterOptions):
           })()
         },
         world: runtime.world,
-        drainPrompts: async () => { await Promise.allSettled(callbacks) },
+        drainPrompts: async () => { drainRequested = true; await Promise.allSettled(callbacks) },
         [Symbol.asyncDispose]: async () => {
           ac.abort()
-          await runtime.dispose()
+          try {
+            // Direct callers lack the runner's separate cleanup deadline.
+            if (!drainRequested && callbacks.size) {
+              await withWatchdog(Promise.allSettled(callbacks), options.timeoutSeconds * 1000, 'prompt cleanup')
+            }
+          } finally {
+            await runtime.dispose()
+          }
         },
       }
     },
