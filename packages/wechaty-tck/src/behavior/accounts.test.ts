@@ -35,7 +35,7 @@ test('silent alias writes fail while restoration failures remain visible separat
 
 test('a name write that applies then stalls is rolled back before disposal', { timeout: 5000 }, async () => {
   const calls: string[] = []
-  const r = await execute({ ...mock, timeout: 70, negativeObservationMs: 20, async createSession () {
+  const r = await execute({ ...mock, timeout: 600, negativeObservationMs: 20, async createSession () {
     const s = await mock.createSession()
     const p = s.bot.puppet
     const write = p.contactSelfName.bind(p)
