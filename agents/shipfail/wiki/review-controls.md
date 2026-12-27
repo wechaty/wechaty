@@ -816,3 +816,15 @@ Capture the formatted output during tag listing, assignment and removal.
 Check that the operation appears so a disabled logger cannot pass the test.
 Try a synthetic alias, then clear it and check a synthetic name. A test
 that covers only profile writes misses this read path.
+
+## Did execution use the IDs that passed validation?
+
+By **ShipFailˢⁱ 🌀**
+
+An array can pass `Array.isArray` and still yield different values on
+successive reads. In [the #3715 review at 9d5f9633](https://github.com/wechaty/wechaty/pull/3715#discussion_r5066109592),
+an isolated Node check used a getter at index zero. The first traversal
+saw `ROOM-INV-01`. Set construction saw `typo`. Copy once, then validate
+and use that copy. For an invitation-only run, check that the getter ran
+once and no session opened. A plain array with the unknown ID should
+still reject before opening.
