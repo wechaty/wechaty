@@ -16,7 +16,14 @@ function temporary (ids: string[], run: (t: Trial, room: Room, topic: string) =>
     const topic = 'TCK ' + crypto.randomUUID()
     t.signal.throwIfAborted()
     const self = bot.currentUser.id
-    const creation = bot.Room.create(people, topic)
+    const protectedRoom = await t.cfg.findTestRoom?.(bot)
+    if (t.cfg.findTestRoom && !protectedRoom) return
+    t.signal.throwIfAborted()
+    t.attempting?.(ids.find(t.selected)!)
+    const creation = bot.Room.create(people, topic).then(room => {
+      if (room.id === protectedRoom?.id) throw new GError('Protected room collision', { code: Code.Internal })
+      return room
+    })
     const leave = () => creation.then(async room => {
       if (!ids.includes('ROOM-QUIT') || t.session.peerInRoom?.(room.id, self) !== false) {
         await room.quit()
@@ -55,9 +62,11 @@ function conversation (id: string, inbound: boolean, mention: boolean) {
       await observe(t, id, () => s.roomMessage!(room.id, text, mention ? peer.id : undefined))
       return
     }
+    if (mention && !s.structuredMention) return
     const wait = new Promise<boolean>((resolve, reject) => {
       s.bot.addEventListener('message', ({ detail: m }) => {
         if (m.room()?.id !== room.id || m.talker().id !== peer.id || !m.text().includes(text)) return
+        if (mention && !s.structuredMention!(m.id, s.bot.currentUser.id)) return resolve(false)
         if (mention) void m.mentionSelf().then(resolve, reject)
         else resolve(m.text() === text)
       }, { signal: t.signal })
@@ -107,7 +116,7 @@ export const rooms: Scenario[] = [
   }),
   { ids: ['ROOM-INV-03','ROOM-ACCEPT'], async run (t) {
     const s = t.session
-    if (!t.cfg.findInitiator) return
+    if (!t.cfg.findInitiator || !s.invitedRoomId) return
     const iris = await t.cfg.findInitiator(s.bot)
     t.attempting?.('ROOM-INV-03')
     const invite = await s.act({
@@ -115,7 +124,7 @@ export const rooms: Scenario[] = [
       mock: w => { w.mocker.receiveRoomInvitation(w.initiatorRoom, w.initiator, w.botUser.id) },
       wait: new Promise<RoomInvitation>(resolve => {
         s.bot.addEventListener('room-invite', ({ detail }) => {
-          void detail.inviter().then(c => { if (c.id === iris.id) resolve(detail) }, () => undefined)
+          void detail.inviter().then(c => { if (c.id === iris.id && s.invitedRoomId?.(detail.id)) resolve(detail) }, () => undefined)
         }, { signal: t.signal })
       }),
     })
@@ -174,15 +183,20 @@ export const rooms: Scenario[] = [
       t.selected('ROOM-TOPIC-EVENT') && observe(t, 'ROOM-TOPIC-EVENT', () => seen),
     ])
   }),
-  temporary(['ROOM-NOTICE','ROOM-ANNOUNCE'], async (t, room) => {
+  single('ROOM-NOTICE', async t => {
+    const room = await t.cfg.findTestRoom?.(t.session.bot)
+    if (!room) return
+    const expected = t.session.peerAnnouncement?.(room.id)
+    if (!expected) return
+    return await room.announce() === expected
+  }),
+  temporary(['ROOM-ANNOUNCE'], async (t, room) => {
+    if (!t.session.peerAnnouncement) return
     const value = crypto.randomUUID()
     t.signal.throwIfAborted()
     t.attempting?.('ROOM-NOTICE')
     await room.announce(value)
-    await Promise.all([
-      t.selected('ROOM-NOTICE') && observe(t, 'ROOM-NOTICE', async () => await room.announce() === value),
-      t.selected('ROOM-ANNOUNCE') && t.session.peerAnnouncement && observe(t, 'ROOM-ANNOUNCE', () => t.session.peerAnnouncement!(room.id) === value),
-    ])
+    await observe(t, 'ROOM-ANNOUNCE', () => t.session.peerAnnouncement!(room.id) === value)
   }),
   temporary(['ROOM-MOD-01','ROOM-LEAVE-EVENT'], async (t, room) => {
     const bot = t.session.bot

@@ -87,7 +87,13 @@ export async function invite (t: Trial) {
   const topic = 'TCK ' + crypto.randomUUID()
   const members = [await cfg.findResponder(s.bot), await cfg.findInitiator(s.bot)]
   signal.throwIfAborted()
-  const creating = s.bot.Room.create(members, topic)
+  const protectedRoom = await cfg.findTestRoom?.(s.bot)
+  if (cfg.findTestRoom && !protectedRoom) return
+  signal.throwIfAborted()
+  const creating = s.bot.Room.create(members, topic).then(room => {
+    if (room.id === protectedRoom?.id) throw new Error('Protected room collision')
+    return room
+  })
   // Attach cleanup to the pending creation itself before awaiting it.
   t.defer?.(() => creating.then(room => room.quit(), () => undefined))
   const room = await creating

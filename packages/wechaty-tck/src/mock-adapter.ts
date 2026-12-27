@@ -108,6 +108,7 @@ export function createSimulatedTCKAdapter (options: SimulatedTCKAdapterOptions):
         id: 'existing@chatroom', topic: 'Existing room', ownerId: responder.id,
         memberIdList: [responder.id, accepter.id, botUser.id],
       })
+      runtime.world.mocker.cacheRoomAnnounce.set(existing.id, 'Fixture notice')
       existing.addEventListener('message', ({ detail: m }) => {
         if (m.talker().id === botUser.id && m.payload.roomId === existing.id && existing.payload.memberIdList.includes(responder.id)) {
           messages.set(m.text() ?? '', ('mentionIdList' in m.payload && m.payload.mentionIdList) || [])
@@ -116,6 +117,10 @@ export function createSimulatedTCKAdapter (options: SimulatedTCKAdapterOptions):
       return {
         roomMessage: (id, text, mention) => id === existing.id && [...messages].some(([body, ids]) =>
           (mention ? body.endsWith(text) && ids.includes(mention) : body === text)),
+        structuredMention: (id, who) => {
+          const m = runtime.world.mocker.cacheMessagePayload.get(id)
+          return Boolean(m && 'mentionIdList' in m && m.mentionIdList?.includes(who))
+        },
         peerAnnouncement: id => runtime.world.mocker.cacheRoomAnnounce.get(id),
         act: ({ mock: mockFn, prompt, wait }) => withWatchdog(
           Promise.all([
@@ -130,7 +135,12 @@ export function createSimulatedTCKAdapter (options: SimulatedTCKAdapterOptions):
         bot: runtime.bot,
         textReceived: (id, text) => id === responder.id && texts.has(text),
         invitationReceived: (id, topic) => id === accepter.id ? invitations.has(topic) : id === decliner.id && invitations.has('decline:' + topic),
-        invitedRoomId: id => runtime.world.mocker.cacheRoomInvitationRoomId.get(id),
+        invitedRoomId: id => {
+          const invitation = runtime.world.mocker.cacheRoomInvitationPayload.get(id)
+          const room = runtime.world.mocker.cacheRoomInvitationRoomId.get(id)
+          return invitation?.receiverId === botUser.id && invitation.inviterId === runtime.world.initiator.id
+            && room === runtime.world.initiatorRoom.id ? room : undefined
+        },
         peerInRoom: (room, id) => runtime.world.mocker.RoomMock.load(room).payload.memberIdList.includes(id),
         observeFriendRequest: (contactId, hello) => {
           const { botUser, decliner } = runtime.world
