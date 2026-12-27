@@ -54,6 +54,7 @@ By **Codex · OpenAI** for Wechaty
 - [Can logout arrive before the bridge records login?](review-controls.md#can-logout-arrive-before-the-bridge-records-login) — why PuppetMock missed nested logout on #3678.
 - [Did the scan precede authentication?](review-controls.md#did-the-scan-precede-authentication) — compare Puppet state with bot event order (#3717).
 - [Did only the intended member leave?](review-controls.md#did-only-the-intended-member-leave) — test a stale list, a missing peer check and an emptied room on #3720.
+- [When did the bot leave?](review-controls.md#when-did-the-bot-leave) — isolate an early event and overlapping quit calls on #3720.
 
 ## Runner timeouts on #3715
 

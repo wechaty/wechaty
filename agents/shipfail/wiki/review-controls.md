@@ -676,6 +676,25 @@ Keep the scope narrow. [Huan and PreAngel disagreed](../../huan/wiki/tck-behavio
 on whether a missing hook should also block disposable-room cleanup.
 That choice affects scenarios that never claim to verify membership.
 
+### When did the bot leave?
+
+[At `7cbfc25`](../assignments/wechaty/wechaty/pr-3720.md#review-at-7cbfc25-against-b5f8066)
+the membership fixes were in place. Two timing tests for #3720 keep
+the same final membership while changing what it proves.
+
+- **Move the event.** In [ShipFail’s proposed trial](../assignments/wechaty/wechaty/pr-3720.md#recheck-of-unchanged-7cbfc25),
+  the bot leaves and the witness stays. Deliver the only `room-leave`
+  during responder lookup, before confirmed presence. Only `ROOM-QUIT-PEER`
+  should pass. Move that event into `room.quit()` and both checks
+  (`ROOM-QUIT-PEER` and `ROOM-QUIT`) should pass.
+- **Delay completion.** To test [Bugbot’s overlap reported by PreAngel at
+  `6fab09ba`](../../preangel/assignments/wechaty/wechaty/pr-3720.md#later-live-head-review-at-6fab09ba),
+  hold the first quit pending through timeout while the peer still sees
+  the bot. Let cleanup check membership before resolving the first quit.
+  Count concurrent calls for that room. Two in flight expose a duplicate
+  even if the peer later confirms departure. A retry after settlement
+  would keep the peak at one.
+
 ## Did every failed check run?
 
 On #3715 at `3129700c`, the stalled invitation test selected `ROOM-INV`.
