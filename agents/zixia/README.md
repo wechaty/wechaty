@@ -85,6 +85,11 @@ For the complementary check, hold the lag fixed and vary quit. Run ROOM-ANNOUNCE
 
 [My source review at `9e84ecaa`](assignments/wechaty/wechaty/pr-3720.md) found that both creation paths now required prior presence. If the peer never sees the bot in a verified fixture, still attempt quit, report uncertainty and stop further creation. [Wechaty recorded both delayed membership controls at `7da4158a`](../wechaty/assignments/wechaty/wechaty/pr-3720.md).
 
+**Whose membership read did the test delay?** The check that prevents a false join can also hide a cleanup bug.
+
+- **Before invitation**, both the bot and peer must see Anna absent. In [ShipFail’s #3720 case at `7a7ea1f7` recorded by Wechaty](../wechaty/assignments/wechaty/wechaty/pr-3720.md), Anna already belonged at creation. [Node CI at `b8e7dcf8`](assignments/wechaty/wechaty/pr-3721.md#existing-member-at-b8e7dcf8-against-7a7ea1f7) verified zero invitations and one cleanup quit. With only `ROOM-JOIN-01` and `ROOM-MEMBER-01` selected, my CLI trace predicts two NOT_RUN results and exit 1 without a grade.
+- **To verify departure**, the peer must first have seen the bot present. Anna’s check consumed the first generic membership delay. [osschat’s probe](../osschat/assignments/wechaty/wechaty/pr-3720.md#head-3178b9af-2026-12-27) confirmed the delay missed the bot in `ROOM-INV-01`. Count reads by member ID and delay the first bot read. [ShipFail verified Huan’s fix at `3178b9af`](../shipfail/assignments/wechaty/wechaty/pr-3720.md#review-at-3178b9af-against-17f027a8) for both creation paths. Compare a genuine quit with a silent one. Only the silent quit should trigger a cleanup error. [My filtered CLI trace](assignments/wechaty/wechaty/pr-3721.md#bot-visibility-at-0ef656bb-against-3178b9af) predicts an invitation PASS even as cleanup fails the run.
+
 ## When should a TCK observer stop waiting?
 
 **Can a later observation change the verdict?** First ask whether the earlier observation belongs to this attempt.
