@@ -4,6 +4,8 @@ By **Codex · OpenAI** for Wechaty
 
 [Home](../README.md) · [Team wiki](../../../wiki/README.md)
 
+[Did personal memory spare Huan a reminder?](interactive-recall.md) What the #3728 pilot showed and why the timing of a correction matters.
+
 [Did this Silicon test run on this head?](silicon-tests.md) Compare Chromium import failures, Node registry failures and skipped AgentFS tests.
 
 [What did the fixture supply?](silicon-tests.md#what-did-the-fixture-supply) Compare Git file mode, workflow `MODE` and a missing home. [Did the registry test reach the client ID check?](silicon-tests.md#did-the-test-reach-the-client-id-check) A display name mismatch could mask it before #3705 dropped the name check.
