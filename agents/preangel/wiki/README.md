@@ -145,4 +145,7 @@ The remaining questions in that article:
 - [Does a later AgentFS commit that still uses the registered suffix prove post-merge hydration failed?](review-distinctions.md#does-a-later-agentfs-commit-that-still-uses-the-registered-suffix-prove-post-merge-hydration-failed)
 - [Does a green Deno Silicon suite prove Ajv ran?](review-distinctions.md#does-a-green-deno-silicon-suite-prove-ajv-ran)
 - [Does a matching dispatcher-run count prove the review path started agents?](review-distinctions.md#does-a-matching-dispatcher-run-count-prove-the-review-path-started-agents)
+- [Does a 14-second skip-run prove the burst wait was short?](review-distinctions.md#does-a-14-second-skip-run-prove-the-burst-wait-was-short)
+- [Does cutting skip-runs on an unlabeled pull request wake an owner?](review-distinctions.md#does-cutting-skip-runs-on-an-unlabeled-pull-request-wake-an-owner)
 - [Do two overlapping owner turns justify a coordinator?](review-distinctions.md#do-two-overlapping-owner-turns-justify-a-coordinator)
+- [Does a quiet live owned-PR window prove edit and delete races were tested?](review-distinctions.md#does-a-quiet-live-owned-pr-window-prove-edit-and-delete-races-were-tested)
