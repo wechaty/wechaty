@@ -942,3 +942,56 @@ test('a missing creation witness blocks scoring and still cleans up any created 
     assert.equal(r.results[0]?.status, 'NOT_RUN')
   }
 })
+
+test('room enumeration requires every fixture participant, including Anna', async () => {
+  for (const fault of ['none', 'omitted', 'unknown', 'additional', 'no hook']) {
+    const r = await execute({ ...mock, async createSession () {
+      const s = await mock.createSession()
+      const p = s.bot.puppet
+      const list = p.roomMemberList.bind(p)
+      if (fault === 'no hook') delete s.initialRoomMembers
+      if (fault === 'additional') p.roomMemberList = async id => [...await list(id), s.world!.decliner.id]
+      if (fault === 'omitted') p.roomMemberList = async id => (await list(id)).filter(who => who !== s.world!.accepter.id)
+      if (fault === 'unknown') s.initialRoomMembers = () => undefined
+      return s
+    } }, rooms.flatMap(c => c.ids), rooms, /^ROOM-LIST$/)
+    assert.equal(r.results[0]?.status, fault === 'unknown' ? 'NOT_RUN' : fault === 'omitted' ? 'FAIL' : 'PASS')
+  }
+})
+
+test('an empty room notice is observable and differs from an unavailable witness', async () => {
+  for (const value of ['', 'stale', undefined]) {
+    const r = await execute({ ...mock, async createSession () {
+      const s = await mock.createSession()
+      s.peerAnnouncement = () => value === undefined ? undefined : ''
+      Object.assign(s.bot.puppet, { roomAnnounce: async () => value })
+      return s
+    } }, rooms.flatMap(c => c.ids), rooms, /^ROOM-NOTICE$/)
+    assert.equal(r.results[0]?.status, value === undefined ? 'NOT_RUN' : value === '' ? 'PASS' : 'FAIL')
+  }
+})
+
+test('inbound room prompts drain independently of missing receipts', async () => {
+  for (const id of ['ROOM-TEXT-IN', 'ROOM-MENTION-IN', 'ROOM-INV-03']) {
+    for (const mode of ['done', 'late', 'stalled']) {
+      let finished = false
+      const r = await execute({ ...mock, timeout: 250, async createSession () {
+        const s = await mock.createSession()
+        s.act = async options => {
+          const prompt = async () => {
+            if (mode === 'stalled') return new Promise<never>(() => {})
+            if (mode === 'late') await new Promise(resolve => setTimeout(resolve, 350))
+            finished = true
+          }
+          const [, result] = await Promise.all([prompt(), options.wait])
+          return result
+        }
+        return s
+      } }, [...rooms.flatMap(c => c.ids), 'NEXT'], [...rooms, {
+        ids: ['NEXT'], async run (t) { t.record('NEXT', finished ? 'PASS' : 'FAIL') },
+      }], new RegExp('^(' + id + '|NEXT)$'))
+      assert.deepEqual(r.results.map(row => row.status), ['FAIL', mode === 'stalled' ? 'NOT_RUN' : 'PASS'], id + ' ' + mode)
+      assert.equal(r.errors.length, mode === 'stalled' ? 1 : 0)
+    }
+  }
+})

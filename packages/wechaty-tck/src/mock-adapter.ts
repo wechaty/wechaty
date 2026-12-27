@@ -99,6 +99,14 @@ export function createSimulatedTCKAdapter (options: SimulatedTCKAdapterOptions):
     createSession: async ({ autoLogin = true } = {}) => {
       const runtime = await options.createRuntimeSession({ autoLogin })
       const ac = new AbortController()
+      // A receipt or the adapter watchdog can settle act before its callback.
+      const callbacks = new Set<Promise<unknown>>()
+      function track<T> (callback: Promise<T>) {
+        callbacks.add(callback)
+        const done = () => { callbacks.delete(callback) }
+        void callback.then(done, done)
+        return callback
+      }
       attachTCKPeerListeners(runtime.bot, runtime.world, ac.signal)
       const texts = new Set<string>()
       const invitations = new Set<string>()
@@ -151,9 +159,9 @@ export function createSimulatedTCKAdapter (options: SimulatedTCKAdapterOptions):
         visibleLike: id => runtime.world.mocker.cacheTapPayload.get(id)?.[types.Tap.Like]?.contactId.includes(botUser.id) ?? false,
         act: ({ mock: mockFn, prompt, wait }) => withWatchdog(
           Promise.all([
-            Promise.resolve().then(() => (
+            track(Promise.resolve().then(() => (
               mockFn ? mockFn(runtime.world) : invokeAdapterPrompt(adapter, prompt, runtime.bot)
-            )),
+            ))),
             wait,
           ]).then(([, result]) => result),
           options.timeoutSeconds * 1000,
@@ -208,6 +216,7 @@ export function createSimulatedTCKAdapter (options: SimulatedTCKAdapterOptions):
           })()
         },
         world: runtime.world,
+        drainPrompts: async () => { await Promise.allSettled(callbacks) },
         [Symbol.asyncDispose]: async () => {
           ac.abort()
           await runtime.dispose()
