@@ -470,19 +470,29 @@ test('a delayed invitation quit cannot read membership after disposal', async ()
 test('initial absence cannot prove departure from a disposable room', async () => {
   for (const cases of [pilots, rooms]) {
     for (const silent of [true, false]) {
-      let botReads = 0
+      const answers = new Map<string, boolean[]>()
+      let beforeQuit: boolean[] | undefined
       const r = await execute({ ...mock, timeout: 350, async createSession () {
         const s = await mock.createSession()
         const member = s.peerInRoom!
         s.peerInRoom = (id, who) => {
-          if (who === s.bot.currentUser.id && ++botReads === 1) return false
-          return member(id, who)
+          if (who !== s.bot.currentUser.id) return member(id, who)
+          const reads = answers.get(id) ?? []
+          const answer = reads.length > 0 && member(id, who)
+          reads.push(answer)
+          answers.set(id, reads)
+          return answer
         }
-        if (silent) s.bot.puppet.roomQuit = async () => {}
+        const quit = s.bot.puppet.roomQuit.bind(s.bot.puppet)
+        s.bot.puppet.roomQuit = async id => {
+          beforeQuit ??= [...(answers.get(id) ?? [])]
+          if (!silent) await quit(id)
+        }
         return s
       } }, cases.flatMap(c => c.ids), cases, /^ROOM-(INV-01|ANNOUNCE)$/)
       assert.equal(r.results[0]?.status, 'PASS')
-      assert.ok(botReads >= 2)
+      assert.equal(beforeQuit?.[0], false)
+      assert.equal(beforeQuit?.at(-1), true)
       assert.equal(r.errors.length, silent ? 1 : 0)
     }
   }
@@ -782,4 +792,62 @@ test('a late topic refresh cannot start a getter after disposal', async () => {
   assert.equal(r.results[0]?.status, 'FAIL')
   assert.equal(refreshes, 1)
   assert.equal(getters, 0)
+})
+
+test('two lagging membership views cannot credit a silent invitation', async () => {
+  let invites = 0
+  let quits = 0
+  let botLag = false
+  let peerLag = false
+  const r = await execute({ ...mock, timeout: 500, async createSession () {
+    const s = await mock.createSession()
+    const p = s.bot.puppet
+    const anna = s.world!.accepter.id
+    const create = p.roomCreate.bind(p)
+    const list = p.roomMemberList.bind(p)
+    const peer = s.peerInRoom!
+    const quit = p.roomQuit.bind(p)
+    p.roomCreate = (ids, topic) => create([...ids, anna], topic)
+    // Release existing membership only when the silent invitation is attempted.
+    p.roomMemberList = async id => {
+      const ids = await list(id)
+      if (invites || !ids.includes(anna)) return ids
+      botLag = true
+      return ids.filter(who => who !== anna)
+    }
+    s.peerInRoom = (id, who) => {
+      if (invites || who !== anna) return peer(id, who)
+      peerLag = peer(id, who)
+      return false
+    }
+    p.roomQuit = async id => { quits++; await quit(id) }
+    return s
+  }, async inviteToRoom () { invites++ } }, pilots.flatMap(c => c.ids), pilots, /^ROOM-(JOIN|MEMBER)-01$/)
+  assert.ok(botLag && peerLag)
+  assert.deepEqual(r.results.map(row => row.status), ['NOT_RUN', 'NOT_RUN'])
+  assert.equal(invites, 0)
+  assert.equal(quits, 1)
+  assert.deepEqual(r.errors, [])
+})
+
+test('an unavailable room baseline never authorizes an invitation', async () => {
+  for (const configured of [true, false]) {
+    let creates = 0
+    let quits = 0
+    let invites = 0
+    const r = await execute({ ...mock, timeout: 500, async createSession () {
+      const s = await mock.createSession()
+      if (configured) s.initialRoomMembers = () => undefined
+      else delete s.initialRoomMembers
+      const p = s.bot.puppet
+      const create = p.roomCreate.bind(p)
+      const quit = p.roomQuit.bind(p)
+      p.roomCreate = (ids, topic) => { creates++; return create(ids, topic) }
+      p.roomQuit = async id => { quits++; await quit(id) }
+      return s
+    }, async inviteToRoom () { invites++ } }, pilots.flatMap(c => c.ids), pilots, /^ROOM-(JOIN|MEMBER)-01$/)
+    assert.deepEqual(r.results.map(row => row.status), ['NOT_RUN', 'NOT_RUN'])
+    assert.deepEqual([creates, invites, quits], configured ? [1, 0, 1] : [0, 0, 0])
+    assert.deepEqual(r.errors, [])
+  }
 })

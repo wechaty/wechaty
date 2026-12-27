@@ -50,6 +50,9 @@ export interface WechatyTCKSession extends AsyncDisposable {
   textReceived?: (peer: string, text: string) => boolean
   /** Match fresh invitation topic, bot inviter and recipient contact ID at the invitee. */
   invitationReceived?: (peer: string, topic: string) => boolean
+  /** Trusted fixture roster before invitation, independent of delayed bot and peer views.
+   * Return undefined when the room baseline cannot be established. */
+  initialRoomMembers?: (roomId: string) => readonly string[] | undefined
   /** Independent membership view for a room ID and participant contact ID. */
   peerInRoom?: (room: string, peer: string) => boolean
   /** Participant-supplied ID for this authorized invitation. Never infer from topic. */

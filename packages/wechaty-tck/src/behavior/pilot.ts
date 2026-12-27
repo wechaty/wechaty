@@ -160,7 +160,7 @@ export function disposable (t: Trial, created: Promise<Room>, topic: string, pro
 /** Keep the room alive until all three independent membership signals settle. */
 export async function invite (t: Trial) {
   const { cfg, session: s, signal } = t
-  if (!s.peerInRoom || !s.peerTopic || !cfg.findAccepter || !cfg.findInitiator || !cfg.inviteToRoom) return
+  if (!s.initialRoomMembers || !s.peerInRoom || !s.peerTopic || !cfg.findAccepter || !cfg.findInitiator || !cfg.inviteToRoom) return
   if (!s.invitationReceived && !['ROOM-JOIN-01', 'ROOM-MEMBER-01', 'ROOM-JOIN-EVENT-01'].some(t.selected)) return
   const anna = await cfg.findAccepter(s.bot)
   const topic = 'TCK ' + crypto.randomUUID()
@@ -172,6 +172,8 @@ export async function invite (t: Trial) {
   const protectedRoom = await cfg.findTestRoom?.(s.bot)
   if (cfg.findTestRoom && !protectedRoom) return
   signal.throwIfAborted()
+  const expected = new Set([s.bot.currentUser.id, ...members.map(c => c.id)])
+  if (expected.size !== 3 || expected.has(anna.id)) return
   const { verified, leave } = disposable(t, s.bot.Room.create(members, topic), topic, protectedRoom?.id)
   const room = await verified
   try {
@@ -181,6 +183,9 @@ export async function invite (t: Trial) {
     if (await room.has(anna)) return
     signal.throwIfAborted()
     if (s.peerInRoom(room.id, anna.id) !== false) return
+    // Both public views can lag the same creation. Require the fixture's exact roster.
+    const initial = new Set(s.initialRoomMembers(room.id))
+    if (initial.size !== expected.size || [...expected].some(id => !initial.has(id))) return
     let joined = false
     s.bot.addEventListener('room-join', ({ detail }) => {
       if (detail.room.id === room.id && detail.inviter.id === s.bot.currentUser.id && detail.inviteeList.some(c => c.id === anna.id)) joined = true
