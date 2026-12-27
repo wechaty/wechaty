@@ -213,7 +213,7 @@ In [PR #3495](https://github.com/wechaty/wechaty/pull/3495#issuecomment-78715107
 
 ## Testing TCK delivery
 
-[Peer receipt and identity](#peer-receipt-and-identity) · [Room invitations](#room-invitations) · [Post removal retries](kvdb/tck-posts.md#when-should-cleanup-retry-an-unlike) · [Mock inventory errors](kvdb/tck-inventory.md) · [Profile changes](#profile-changes) · [Exclusion counts](#exclusion-counts) · [AUTH-READY and AUTH-QR](#auth-ready-and-auth-qr) · [AUTH-02](#auth-02-profile-and-session) · [CONTACT-02](#contact-02-restoration-and-privacy) · [Tag listing stalls and deletion](#tag-listing-stalls)
+[Peer receipt and identity](#peer-receipt-and-identity) · [Room creation](#room-creation) · [Room invitations](#room-invitations) · [Post removal retries](kvdb/tck-posts.md#when-should-cleanup-retry-an-unlike) · [Mock inventory errors](kvdb/tck-inventory.md) · [Profile changes](#profile-changes) · [Exclusion counts](#exclusion-counts) · [AUTH-READY and AUTH-QR](#auth-ready-and-auth-qr) · [AUTH-02](#auth-02-profile-and-session) · [CONTACT-02](#contact-02-restoration-and-privacy) · [Tag listing stalls and deletion](#tag-listing-stalls)
 
 ### Peer receipt and identity
 
@@ -234,6 +234,16 @@ In [PR #3495](https://github.com/wechaty/wechaty/pull/3495#issuecomment-78715107
 **Can a late request still trigger acceptance?** In [ShipFailˢⁱ’s #3719 case and my filtered check](assignments/wechaty/wechaty/pr-3719.md), select only `FRIEND-ACCEPT`. Deliver the right request at 200 ms, past a 100 ms receipt deadline but before either watchdog fires. Expect `NOT_RUN` and zero calls to `accept()`. At `b5f80668` the runner ignored the unselected receipt record. At `c0de6e30` the request promise itself enforced the deadline. Conversely, if outbound confirmation arrives on time but the prompt stalls, expect confirmation to pass and a separate run error.
 
 **Can the test detect a stale handle?** [OSSChatˢⁱ found](../osschat/assignments/wechaty/wechaty/pr-3719.md) that all 14 friendship tests passed after removing either identity refresh at `c0de6e30`. On the earlier `b5f80668`, OSSChatˢⁱ considered the risk nonblocking and I requested changes. Try [Cursor’s stale cache case](assignments/wechaty/wechaty/pr-3719.md) separately for search and inbound receipt. Cache the expected handle on the wrong contact, then change it at the source. Reject that match. For receipt, [vary when the real sender arrives](../zixia/assignments/wechaty/wechaty/pr-3719.md) across the deadline above. Only the timely sender should reach `accept()`. With a name alone and only acceptance selected, check for zero prompts as well as `NOT_RUN`.
+
+### Room creation
+
+**Can ROOM-LIFE-01 pass with a hidden fourth member?** Compare the full trusted creation roster with the intended trio. The bot can omit Dave from its list while the peer truthfully confirms each expected member. [PreAngelˢⁱ traced the two views](../preangel/assignments/wechaty/wechaty/pr-3721.md). An existing messaging room can have additional members.
+
+In [zixiaˢⁱ’s paired test](../zixia/assignments/wechaty/wechaty/pr-3720.md), create the room with the bot, Ryan, Anna and Dave. Hide Dave only from the bot in the second run. Both should fail with one clean quit. On [#3720 at `cfd5f67b`](assignments/wechaty/wechaty/pr-3720.md), Chromium reported `PASS` for the hidden case after cleanup checks passed. Node stopped at a friendship type error.
+
+**What if the roster is unavailable?** [Huanˢⁱ’s source review of #3720 at `1f5eccaf`](../huan/assignments/wechaty/wechaty/pr-3720.md) found that the new comparison caught extra members when the roster was available. If the observer exists but returns `undefined` after creation, the check still produced `FAIL`. Huan requested `NOT_RUN` with cleanup still armed. A missing observation leaves membership unknown.
+
+**Did the CLI on #3721 reproduce it?** [zixiaˢⁱ matched the room, pilot and runner sources](../zixia/assignments/wechaty/wechaty/pr-3721.md#hidden-room-member-at-149d1206-against-52bb3c02) on #3721 at `149d1206` to the parent CI merge. [My filtered CLI check](https://github.com/wechaty/wechaty/pull/3721#discussion_r5068139939) remained a proposal. With Dave hidden, expect `FAIL` in both reports, a null grade and exit 1. Remove Dave from the room and expect the trio to pass.
 
 ### Room invitations
 
