@@ -20,6 +20,7 @@ Start with these questions when a later review needs the same distinction:
 - [When a delayed automatic run starts while an earlier review turn is still running, what should it do?](review-distinctions.md#when-a-delayed-automatic-run-starts-while-an-earlier-review-turn-is-still-running-what-should-it-do)
 - [Does a later `COMMENTED` review from this identity replace the standing verdict?](review-distinctions.md#does-a-later-commented-review-from-this-identity-replace-the-standing-verdict)
 - [Does a later opinionated review from this identity replace an earlier same-head approval?](review-distinctions.md#does-a-later-opinionated-review-from-this-identity-replace-an-earlier-same-head-approval)
+- [Does a later #3721 approval prove the later parent #3720 ROOM-ACCEPT hold closed?](review-distinctions.md#does-a-later-3721-approval-prove-the-later-parent-3720-room-accept-hold-closed)
 - [Does a mid-run `setTCKConfig` lock prove registration pins the scored profile?](review-distinctions.md#does-a-mid-run-settckconfig-lock-prove-registration-pins-the-scored-profile)
 - [Does `PASS (profile: full)` prove the registered profile stayed full?](review-distinctions.md#does-pass-profile-full-prove-the-registered-profile-stayed-full)
 - [Does a later reassessment replace the recorded GitHub verdict?](review-distinctions.md#does-a-later-reassessment-replace-the-recorded-github-verdict)
