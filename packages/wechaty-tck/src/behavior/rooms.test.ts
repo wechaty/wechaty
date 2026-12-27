@@ -560,3 +560,17 @@ test('an extra member fails creation while the disposable group is still cleaned
   assert.deepEqual(r.errors, [])
   assert.equal(r.results[0]?.status, 'FAIL')
 })
+
+test('a participant-visible rename with stale bot reads fails only persistence', async () => {
+  const r = await execute({ ...mock, timeout: 300, async createSession () {
+    const s = await mock.createSession()
+    const p = s.bot.puppet
+    const payload = p.roomPayload.bind(p)
+    p.roomPayload = async id => {
+      const room = await payload(id)
+      return room.topic.startsWith('updated-') ? { ...room, topic: 'stale' } : room
+    }
+    return s
+  } }, rooms.flatMap(s => s.ids), rooms, /^ROOM-(META-01|TOPIC-EVENT)$/)
+  assert.deepEqual(r.results.map(row => row.status), ['FAIL', 'PASS'])
+})
