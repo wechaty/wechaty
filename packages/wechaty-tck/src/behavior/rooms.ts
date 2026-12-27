@@ -113,14 +113,24 @@ export const rooms: Scenario[] = [
     t.attempting?.(t.selected('ROOM-INV-02') ? 'ROOM-INV-02' : t.selected('ROOM-DECLINE') ? 'ROOM-DECLINE' : 'ROOM-NO-JOIN')
     await cfg.inviteToRoom(room, peer)
     if (!await observe(t, 'ROOM-INV-02', () => s.invitationReceived!(peer.id, topic))) return
-    await pause(t.window ?? 200)
+    const until = Date.now() + (t.window ?? 200)
+    let member = false
+    let readFailed = false
+    while (Date.now() < until) {
+      signal.throwIfAborted()
+      if (t.selected('ROOM-DECLINE') && !member && !readFailed) {
+        try { member = s.peerInRoom!(room.id, peer.id) }
+        catch (error) { t.record('ROOM-DECLINE', 'FAIL', error); readFailed = true }
+      }
+      await pause(Math.min(10, Math.max(1, until - Date.now())))
+    }
     signal.throwIfAborted()
     t.record('ROOM-NO-JOIN', joined ? 'FAIL' : 'PASS')
-    if (t.selected('ROOM-DECLINE')) {
+    if (t.selected('ROOM-DECLINE') && !readFailed) {
       t.attempting?.('ROOM-DECLINE')
       await room.sync()
       signal.throwIfAborted()
-      t.record('ROOM-DECLINE', await room.has(peer) || s.peerInRoom?.(room.id, peer.id) === true ? 'FAIL' : 'PASS')
+      t.record('ROOM-DECLINE', member || await room.has(peer) || s.peerInRoom?.(room.id, peer.id) === true ? 'FAIL' : 'PASS')
     }
   }),
   { ids: ['ROOM-INV-03','ROOM-ACCEPT'], async run (t) {
@@ -159,7 +169,10 @@ export const rooms: Scenario[] = [
     let pending: Promise<void> | undefined
     let rejected = false
     const leave = async () => {
-      const end = Date.now() + t.timeout * 0.9
+      // Stop initiating work early, but allow the last membership check
+      // through the actual cleanup deadline when a write settles late.
+      const deadline = Date.now() + t.timeout
+      const end = deadline - t.timeout * 0.1
       let uncertain = Boolean(pending)
       if (pending) {
         const settle = pending.finally(() => { uncertain = false }).catch(() => undefined)
@@ -167,7 +180,7 @@ export const rooms: Scenario[] = [
         catch { /* The write may still settle while we verify membership. */ }
       }
       while (Date.now() < end - 15 && !s.peerInRoom!(id, self)) await pause(10)
-      if (Date.now() >= end) throw new GError("Invitation cleanup expired", { code: Code.Internal })
+      if (Date.now() >= deadline) throw new GError("Invitation cleanup expired", { code: Code.Internal })
       if (rejected && !uncertain && !s.peerInRoom!(id, self)) return
       if (!s.peerInRoom!(id, self)) throw new GError('Unverified invitation outcome', { code: Code.Internal })
       let sent = false
@@ -179,7 +192,7 @@ export const rooms: Scenario[] = [
           if (room?.id === id && Date.now() < end) {
             sentWhilePending = uncertain
             await room.quit()
-            if (Date.now() >= end) break
+            if (Date.now() >= deadline) break
             if (!uncertain && !s.peerInRoom!(id, self)) return
             sent = true
           }

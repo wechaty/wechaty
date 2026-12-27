@@ -113,13 +113,24 @@ export function disposable (t: Trial, created: Promise<Room>, topic: string, pro
       // A known fixture collision fails creation but has no disposable membership.
       if (room.id === protectedId) return
       await verified
+      // The explicit quit scenario already verified presence before its write.
+      let present = Boolean(quitting)
       if (quitting) {
         await quitting.catch(() => undefined)
         remaining()
         if (t.session.peerInRoom?.(room.id, self) === false) return
       }
+      // Reserve time to leave even if the membership witness never catches up.
+      const until = Date.now() + Math.max(0, (cutoff - Date.now()) / 3)
+      while (!present && Date.now() < until) {
+        remaining()
+        try { present = t.session.peerInRoom?.(room.id, self) === true }
+        catch { break }
+        if (!present) await pause(10)
+      }
       remaining()
       await room.quit()
+      if (!present) throw new GError('Room membership was never verified', { code: Code.Internal })
       const end = Date.now() + t.timeout / 2
       while (true) {
         remaining()

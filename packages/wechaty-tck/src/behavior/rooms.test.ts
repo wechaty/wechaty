@@ -203,16 +203,20 @@ test('missing observers prevent creation and missing invitation mapping leaves l
 
 test('early exit before quit still cleans up and moderation must retain the bot', async () => {
   let quits = 0
-  const r = await execute({ ...mock, timeout: 500, async createSession () {
+  const cfg = { ...mock, timeout: 500, async createSession () {
     const s = await mock.createSession()
     const quit = s.bot.puppet.roomQuit.bind(s.bot.puppet)
     const member = s.peerInRoom!
     s.peerInRoom = (id, who) => who !== s.bot.currentUser.id && member(id, who)
     s.bot.puppet.roomQuit = async id => { quits++; await quit(id) }
     return s
-  } }, rooms.flatMap(s => s.ids), rooms, /^ROOM-(MOD-01|QUIT-PEER)$/)
+  } }
+  for (const [pattern, status] of [[/^ROOM-MOD-01$/, 'FAIL'], [/^ROOM-QUIT-PEER$/, 'NOT_RUN']] as const) {
+    const r = await execute(cfg, rooms.flatMap(s => s.ids), rooms, pattern)
+    assert.equal(r.results[0]?.status, status)
+    assert.equal(r.errors.length, 1, 'missing presence leaves cleanup uncertain')
+  }
   assert.equal(quits, 2)
-  assert.deepEqual(r.results.map(x => x.status), ['FAIL','NOT_RUN'])
 })
 
 test('a bot-only topic update cannot prove a participant saw the rename', async () => {
@@ -447,4 +451,38 @@ test('a delayed invitation quit cannot read membership after disposal', async ()
   assert.equal(quits, 1)
   assert.equal(r.errors.length, 1)
   assert.equal(reads, before)
+})
+
+test('initial absence cannot prove departure from a disposable room', async () => {
+  for (const cases of [pilots, rooms]) {
+    for (const silent of [true, false]) {
+      const r = await execute({ ...mock, timeout: 350, async createSession () {
+        const s = await mock.createSession()
+        const member = s.peerInRoom!
+        let reads = 0
+        s.peerInRoom = (id, who) => ++reads > 1 && member(id, who)
+        if (silent) s.bot.puppet.roomQuit = async () => {}
+        return s
+      } }, cases.flatMap(c => c.ids), cases, /^ROOM-(INV-01|ANNOUNCE)$/)
+      assert.equal(r.results[0]?.status, 'PASS')
+      assert.equal(r.errors.length, silent ? 1 : 0)
+    }
+  }
+})
+
+test('a transient member without a join event fails only decline', async () => {
+  const r = await execute({ ...mock, timeout: 400, negativeObservationMs: 200, async createSession () {
+    const s = await mock.createSession()
+    const member = s.peerInRoom!
+    const delivered = s.invitationReceived!
+    let start = 0
+    s.invitationReceived = (id, topic) => {
+      if (!delivered(id, topic)) return false
+      start = Date.now()
+      return true
+    }
+    s.peerInRoom = (id, who) => who === 'dave' ? Date.now() - start >= 20 && Date.now() - start < 180 : member(id, who)
+    return s
+  } }, rooms.flatMap(c => c.ids), rooms, /^ROOM-(DECLINE|NO-JOIN)$/)
+  assert.deepEqual(r.results.map(row => row.status), ['FAIL','PASS'])
 })
