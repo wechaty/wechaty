@@ -13,8 +13,6 @@ export interface Trial {
   signal: AbortSignal
   /** Attribute action failures only to the operation already attempted. */
   attempting?: (id: string) => void
-  /** A timed-out provider call may still be using the shared bot. */
-  unsafe?: () => void
   window?: number
   /** Register restoration before a write. Runner executes it once before disposal even on timeout. */
   defer?: (operation: () => Promise<void>) => void
@@ -25,30 +23,26 @@ export interface Trial {
 }
 
 /** Poll fresh evidence only until the local deadline or scenario disposal. */
-export async function observe (t: Trial, id: string, check: () => boolean | Promise<boolean>) {
+export async function observe (t: Trial, id: string, check: () => boolean | Promise<boolean>, once = false) {
   const end = Date.now() + t.timeout
+  let pending: Promise<boolean> | undefined
+  // Drain the last read separately from the evidence deadline, before reuse.
+  t.defer?.(async () => { await pending?.catch(() => undefined) })
   do {
     if (t.signal.aborted) return false
     let matched = false
     try {
-      let settled = false
-      const pending = Promise.resolve(check()).finally(() => { settled = true })
-      try { matched = await withWatchdog(pending, Math.max(1, end - Date.now()), id) }
-      finally {
-        // Keep the evidence deadline strict. Allow a final slow read to drain
-        // before deciding that the shared session is unsafe to reuse.
-        if (!settled) {
-          try { await withWatchdog(pending.catch(() => undefined), t.timeout, 'drain') }
-          catch { t.unsafe?.() }
-        }
-      }
-    } catch {
-      break
+      pending = Promise.resolve(check())
+      matched = await withWatchdog(pending, Math.max(1, end - Date.now()), id)
+    } catch (error) {
+      if (!t.signal.aborted) t.record(id, 'FAIL', error)
+      return false
     }
     if (matched && !t.signal.aborted && Date.now() <= end) {
       t.record(id, 'PASS')
       return true
     }
+    if (once) break
     await pause(Math.min(15, Math.max(0, end - Date.now())))
   } while (Date.now() < end)
   if (t.signal.aborted) return false
@@ -85,7 +79,10 @@ export async function invite (t: Trial) {
   if (!cfg.findAccepter || !cfg.findInitiator || !cfg.inviteToRoom) return
   const anna = await cfg.findAccepter(s.bot)
   const topic = 'TCK ' + crypto.randomUUID()
-  const members = [await cfg.findResponder(s.bot), await cfg.findInitiator(s.bot)]
+  signal.throwIfAborted()
+  const responder = await cfg.findResponder(s.bot)
+  signal.throwIfAborted()
+  const members = [responder, await cfg.findInitiator(s.bot)]
   signal.throwIfAborted()
   const protectedRoom = await cfg.findTestRoom?.(s.bot)
   if (cfg.findTestRoom && !protectedRoom) return
@@ -110,6 +107,7 @@ export async function invite (t: Trial) {
       s.peerInRoom && t.selected('ROOM-JOIN-01') && observe(t, 'ROOM-JOIN-01', () => s.peerInRoom!(room.id, anna.id)),
       t.selected('ROOM-MEMBER-01') && observe(t, 'ROOM-MEMBER-01', async () => {
         await room.sync()
+        signal.throwIfAborted()
         return room.has(anna)
       }),
       t.selected('ROOM-JOIN-EVENT-01') && observe(t, 'ROOM-JOIN-EVENT-01', () => joined),
@@ -134,12 +132,8 @@ export async function decline (t: Trial) {
   t.attempting?.('FRIEND-DELIVERY-04')
   try { await s.bot.Friendship.add(dave, { hello }) }
   catch (error) {
-    if (t.selected('FRIEND-DELIVERY-04')) t.record('FRIEND-DELIVERY-04', 'FAIL')
-    else {
-      t.record('FRIEND-04', 'NOT_RUN')
-      t.record('FRIEND-STATE-04', 'NOT_RUN')
-      throw error
-    }
+    if (!t.selected('FRIEND-DELIVERY-04')) throw error
+    t.record('FRIEND-DELIVERY-04', 'FAIL', error)
     return
   }
   if (!await observe(t, 'FRIEND-DELIVERY-04', received)) return
@@ -159,6 +153,6 @@ export async function decline (t: Trial) {
     await observe(t, 'FRIEND-STATE-04', async () => {
       await dave.sync()
       return dave.friend() === false
-    })
+    }, true)
   }
 }

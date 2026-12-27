@@ -40,6 +40,8 @@ export interface WechatyTCKSession extends AsyncDisposable {
   responderMessages?: (signal: AbortSignal) => AsyncIterable<DirectMessageReceipt>
   /** Decode RGB centers of top-left, top-right, bottom-left, bottom-right quadrants for transcoded images. */
   sampleImage?: (bytes: Uint8Array) => Promise<Uint8Array>
+  /** Original name observed by the sending participant, keyed by the delivered message. */
+  inboundMediaName?: (messageId: string) => string | undefined
   /** Forwarding destination. Uses the same subscription contract as responderMessages. */
   accepterMessages?: (signal: AbortSignal) => AsyncIterable<DirectMessageReceipt>
   /** Peer inbox since session start. Match bot sender, exact direct text and recipient contact ID. */

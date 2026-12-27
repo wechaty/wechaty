@@ -20,7 +20,7 @@ async function change<T> (t: Trial, read: () => Promise<T>, write: (v: T) => Pro
   const target = next(original)
   t.signal.throwIfAborted()
   let pending: Promise<void> | undefined
-  let rejected = false
+  let unchanged = false
   const restore = async () => {
     // Allow a delayed commit to settle before rolling it back. A provider
     // without cancellation cannot guarantee recovery beyond this budget.
@@ -29,10 +29,7 @@ async function change<T> (t: Trial, read: () => Promise<T>, write: (v: T) => Pro
       try { await withWatchdog(pending.catch(() => undefined), Math.max(1, Math.floor(t.timeout / 2))) }
       catch { uncertain = true }
     }
-    if (rejected && !uncertain) {
-      try { if (JSON.stringify(await withWatchdog(read(), Math.max(1, Math.floor(t.timeout / 4)))) === JSON.stringify(original)) return }
-      catch { /* Restore when the current state cannot be established. */ }
-    }
+    if (unchanged) return
     await write(original)
     if (JSON.stringify(await read()) !== JSON.stringify(original) || uncertain) {
       throw new GError('Account restoration failed', { code: Code.Internal })
@@ -41,8 +38,15 @@ async function change<T> (t: Trial, read: () => Promise<T>, write: (v: T) => Pro
   // Register before mutation. A write may take effect and then never resolve.
   t.defer?.(restore)
   try {
-    pending = write(target).catch(error => { rejected = true; throw error })
-    await pending
+    pending = write(target)
+    try { await pending }
+    catch (error) {
+      if (!t.signal.aborted) {
+        try { unchanged = JSON.stringify(await withWatchdog(read(), t.timeout)) === JSON.stringify(original) }
+        catch { /* Unknown state requires compensation. */ }
+      }
+      throw error
+    }
     t.signal.throwIfAborted()
     return JSON.stringify(await read()) === JSON.stringify(target)
   } finally {
@@ -134,7 +138,6 @@ export const accounts: Scenario[] = [
     ids: ['CONTACT-03', 'TAG-ADD', 'TAG-LIST', 'TAG-REMOVE'],
     async run (t) {
       const c = await peer(t)
-      t.attempting?.(t.selected('TAG-ADD') ? 'TAG-ADD' : 'CONTACT-03')
       const tag = await t.session.bot.Tag.get('tck-' + crypto.randomUUID().slice(0, 8))
       if (!tag) { t.record('CONTACT-03', 'FAIL'); return }
       const assigned = async () => (await c.tags()).some(item => item.id === tag.id)
@@ -148,13 +151,15 @@ export const accounts: Scenario[] = [
           catch { uncertain = true }
         }
         try {
-          if (await assigned().catch(() => true)) await tag.remove(c)
-          if (await assigned()) throw new GError("Tag restoration failed", { code: Code.Internal })
+          const check = () => withWatchdog(assigned(), Math.max(1, Math.floor(t.timeout / 8)))
+          if (await check().catch(() => true)) await tag.remove(c)
+          if (await check()) throw new GError("Tag restoration failed", { code: Code.Internal })
         } finally { await t.session.bot.Tag.delete(tag) }
         if (uncertain) throw new GError('Tag assignment still pending', { code: Code.Internal })
       }
       t.defer?.(restore)
       try {
+        t.attempting?.(t.selected('TAG-ADD') ? 'TAG-ADD' : 'CONTACT-03')
         pending = tag.add(c)
         await pending
         t.signal.throwIfAborted()
@@ -162,8 +167,7 @@ export const accounts: Scenario[] = [
         t.record('CONTACT-03', added ? 'PASS' : 'FAIL')
         t.record('TAG-ADD', added ? 'PASS' : 'FAIL')
         if (added && t.selected('TAG-LIST')) {
-          try { t.record('TAG-LIST', await assigned() ? 'PASS' : 'FAIL') }
-          catch { t.record('TAG-LIST', 'FAIL') }
+          await observe(t, 'TAG-LIST', assigned, true)
         }
         if (added && t.selected('TAG-REMOVE')) {
           t.attempting?.('TAG-REMOVE')
