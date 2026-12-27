@@ -5,10 +5,21 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { runInNewContext } from 'node:vm'
 import { dump, load } from 'js-yaml'
-import { readRegistry, identity, registry, team, resolveAgent, verifyMetadata } from '../../agents/registry.ts'
+import { executableEngines, readRegistry, identity, registry, team, resolveAgent, verifyMetadata } from '../../agents/registry.ts'
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8')
 const action = load(read('action.yml'))
+
+test('the editor schema and launcher allow the same executable engines', () => {
+  const schema = JSON.parse(read('../../agents/registry.schema.json'))
+  assert.deepEqual(new Set(schema.definitions.agent.properties.engine.enum), new Set(executableEngines))
+})
+
+test('a list of visuals cannot silently replace the engine mapping', () => {
+  const source = load(read('../../agents/registry.yml'))
+  source.engines = [{ emoji: '🌀' }]
+  assert.throws(() => readRegistry(dump(source)), /Expected registry mapping/)
+})
 
 test('managed App IDs, slugs and clients are unique', () => {
   for (const field of ['id', 'slug', 'client_id'] as const) {
@@ -214,16 +225,13 @@ agents:
   }
   assert.equal(readRegistry(fixture('cursor').replace('🪐', '🌊')).at(-1)?.name, 'Sampleˢⁱ 🌊')
   assert.equal(readRegistry(fixture('cursor').replace(/^  cursor: .*$/m, '')).at(-1)?.name, 'Sampleˢⁱ ⚡')
-  for (const name of ['Example', 'Example⚡', 'Example ⚡ extra', 'Example  ⚡', ' ⚡']) {
-    assert.throws(() => readRegistry(fixture('cursor').replace('Sampleˢⁱ ⚡', JSON.stringify(name))), /Expected trailing/)
-  }
   assert.equal(readRegistry(fixture('cursor').replace('Sampleˢⁱ ⚡', 'A ⚡ B ⚡')).at(-1)?.name, 'A ⚡ B 🪐')
   assert.throws(() => readRegistry(fixture('grok')), /Unknown engine/)
   for (const invalid of ['antigravity', 'missing']) {
     assert.throws(() => readRegistry(fixture('cursor').replace('visual: gemini', 'visual: ' + invalid)), /visual reference/)
   }
   assert.throws(() => readRegistry(fixture('cursor').replace('🪐', 'plain text')), /engine emoji/)
-  assert.throws(() => readRegistry(fixture('cursor').replace('#000000', 'invalid')))
+  assert.equal(readRegistry(fixture('cursor').replace('#000000', 'invalid')).at(-1)?.name, 'Sampleˢⁱ 🪐')
 })
 
 test('a skipped identity step still supplies admitted fields to the workflow publisher', () => {
@@ -253,8 +261,14 @@ test('archiving preserves App IDs and does not archive its engine', () => {
   assert.ok(!team.some(app => app.slug === 'claude'))
   assert.throws(() => resolveAgent({ SLUG: 'claude', MENTION: '@claude', AGENT_NAME: claude.name,
     ENGINE: claude.engine, CLIENT_ID: claude.client_id }), /identity mismatch/)
-  assert.throws(() => readRegistry(source.replace('archived: true', 'archived: "false"')), /archive flag/)
   assert.throws(() => readRegistry(source + '  duplicate: {name: Other ⚡, role: Test, engine: claude, id: ' + claude.id +
     ', bot_id: 1, client_id: other}\n'), /Duplicate id/)
-  assert.throws(() => readRegistry(source.replace('archived: true', 'archived: false')), /Expected trailing/)
+})
+
+test('the launcher requires an active team and the correct Claude adapter', () => {
+  const { agents: { claude } } = load(read('../../agents/registry.yml'))
+  const source = { agents: { claude }, engines: {} }
+  assert.throws(() => readRegistry(dump(source)), /Empty registry/)
+  claude.engine = 'codex'
+  assert.throws(() => readRegistry(dump(source)), /external App exchange/)
 })

@@ -1,6 +1,9 @@
 /** Public App identities and execution-engine visuals. Display labels never authorize a run. GitHub-hosted Ubuntu includes Mike Farah's yq v4. */
 import assert from 'node:assert/strict'
 
+/** Only these adapters can run. Visual keys alone never enable execution. */
+export const executableEngines = Object.freeze(['antigravity', 'muse', 'codex', 'claude', 'cursor', 'copilot'])
+
 const url = new URL('./registry.yml', import.meta.url)
 const native = url.protocol === 'file:'
 const reader = native ? await import('node:child_process') : await import('js-yaml')
@@ -11,36 +14,24 @@ export function readRegistry(input: string) {
   const document = 'execFileSync' in reader ? JSON.parse(reader.execFileSync('yq', ['eval-all', '-o=json', '[.] | select(length == 1) | .[0] | select(' + unique + ')', '-'], {
     input, encoding: 'utf8', timeout: 5000,
   })) : reader.load(input)
-  assert.deepEqual(Object.keys(document).sort(), ['agents', 'engines'])
+  // CI owns field formats. At launch check lookups, executable adapters and cross-record invariants.
   const { agents: entries, engines } = document
   for (const section of [entries, engines]) {
-    assert(section && !Array.isArray(section) && typeof section === 'object', 'Expected registry mapping')
+    assert(section && typeof section === 'object' && !Array.isArray(section), 'Expected registry mapping')
   }
   const visuals = new Map<string, string>()
   for (const key of Object.keys(engines)) {
     const item = engines[key]
-    assert(/^[a-z][a-z0-9-]*$/.test(key), 'Invalid visual key')
-    if (Object.hasOwn(item, 'visual')) {
-      assert.deepEqual(Object.keys(item), ['visual'])
-      assert(typeof item.visual === 'string' && Object.hasOwn(engines, item.visual)
-        && !Object.hasOwn(engines[item.visual], 'visual'), 'Expected direct visual reference for ' + key)
-      continue
-    }
-    assert([item.company, item.agent, item.symbol].every(v => typeof v === 'string' && v.trim() && !/[\r\n]/.test(v)), key)
-    assert(typeof item.color === 'string' && /^#[\da-f]{6}$/i.test(item.color), key)
-    assert(typeof item.emoji === 'string' && /^\p{RGI_Emoji}$/v.test(item.emoji), 'Invalid engine emoji for ' + key)
-  }
-  for (const key of Object.keys(engines)) {
-    visuals.set(key, engines[engines[key].visual ?? key].emoji)
+    const target = Object.hasOwn(item, 'visual') ? item.visual : key
+    assert(typeof target === 'string' && Object.hasOwn(engines, target)
+      && !Object.hasOwn(engines[target], 'visual'), 'Expected direct visual reference for ' + key)
+    const { emoji } = engines[target]
+    assert(typeof emoji === 'string' && /^\p{RGI_Emoji}$/v.test(emoji), 'Invalid engine emoji for ' + key)
+    visuals.set(key, emoji)
   }
   const apps = Object.keys(entries).map(slug => {
-    const { archived } = entries[slug]
-    assert(archived === undefined || typeof archived === 'boolean', 'Invalid archive flag for ' + slug)
     const { name, role, engine, id, bot_id: botId, client_id } = entries[slug]
-    assert(/^[a-z][a-z0-9-]*$/.test(slug), 'Invalid App slug')
-    assert([name, role, client_id].every(s => typeof s === 'string' && s.trim() && !/[\r\n]/.test(s)), slug)
-    assert([id, botId].every(n => Number.isSafeInteger(n) && n > 0), slug)
-    assert(['antigravity', 'muse', 'codex', 'claude', 'cursor', 'copilot'].includes(engine), 'Unknown engine for ' + slug)
+    assert(executableEngines.includes(engine), 'Unknown engine for ' + slug)
     if (slug === 'claude') assert.equal(engine, 'claude', 'Claude uses its external App exchange')
     return { slug, id, botId, name, client_id, role, engine }
   })
@@ -49,10 +40,7 @@ export function readRegistry(input: string) {
   }
   const active = apps.filter(app => !entries[app.slug].archived)
   assert(active.length, 'Empty registry')
-  return active.map(app => {
-    assert(/\S ⚡$/u.test(app.name), 'Expected trailing ⚡ for ' + app.slug)
-    return { ...app, name: app.name.replace(/⚡$/u, visuals.get(app.engine) ?? '⚡') }
-  })
+  return active.map(app => ({ ...app, name: app.name.replace(/⚡$/u, visuals.get(app.engine) ?? '⚡') }))
 }
 
 // Browser contract tests read the same source through their local test server.

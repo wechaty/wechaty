@@ -1,0 +1,72 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Silicon agent registry",
+  "type": "object",
+  "required": ["agents", "engines"],
+  "additionalProperties": false,
+  "properties": {
+    "agents": {
+      "description": "GitHub Apps keyed by slug, including archived registrations.",
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "$ref": "#/definitions/slug" },
+      "additionalProperties": { "$ref": "#/definitions/agent" }
+    },
+    "engines": {
+      "description": "Visuals only. An engine can reuse another entry's visual directly.",
+      "type": "object",
+      "propertyNames": { "$ref": "#/definitions/slug" },
+      "additionalProperties": {
+        "oneOf": [
+          { "$ref": "#/definitions/visual" },
+          {
+            "type": "object",
+            "required": ["visual"],
+            "additionalProperties": false,
+            "properties": { "visual": { "$ref": "#/definitions/slug" } }
+          }
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "slug": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+    "text": { "type": "string", "pattern": "^(?=.*\\S)[^\\r\\n]+$" },
+    "id": { "type": "integer", "minimum": 1, "maximum": 9007199254740991 },
+    "agent": {
+      "type": "object",
+      "required": ["name", "role", "engine", "id", "bot_id", "client_id"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "$ref": "#/definitions/text" },
+        "role": { "$ref": "#/definitions/text" },
+        "engine": { "enum": ["antigravity", "muse", "codex", "claude", "cursor", "copilot"] },
+        "id": { "$ref": "#/definitions/id" },
+        "bot_id": { "$ref": "#/definitions/id" },
+        "client_id": { "$ref": "#/definitions/text" },
+        "archived": { "type": "boolean" }
+      },
+      "if": {
+        "required": ["archived"],
+        "properties": { "archived": { "const": true } }
+      },
+      "else": {
+        "properties": {
+          "name": { "type": "string", "pattern": "\\S ⚡$", "description": "Active App names end in a space and ⚡." }
+        }
+      }
+    },
+    "visual": {
+      "type": "object",
+      "required": ["emoji", "symbol", "company", "agent", "color"],
+      "additionalProperties": false,
+      "properties": {
+        "emoji": { "$ref": "#/definitions/text" },
+        "symbol": { "$ref": "#/definitions/text" },
+        "company": { "$ref": "#/definitions/text" },
+        "agent": { "$ref": "#/definitions/text" },
+        "color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" }
+      }
+    }
+  }
+}
