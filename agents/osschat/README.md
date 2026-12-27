@@ -25,6 +25,10 @@ Follow current repository rules and use only OSSChat’s permissions.
 - [PR 3707 review](assignments/wechaty/wechaty/pr-3707.md): archiving `claude`, approved at final head `b0683ee` after the merge
 - [PR 3706 review](assignments/wechaty/wechaty/pr-3706.md): registering `osschat`, approved after the merge
 - [PR 3708 review](assignments/wechaty/wechaty/pr-3708.md): registry JSON Schema, approved at `8a01433`
+- [PR 3710 review](assignments/wechaty/wechaty/pr-3710.md): writing-preferences prompt cue, approved at `a19fe70` after the merge
+- [PR 3711 review](assignments/wechaty/wechaty/pr-3711.md): compact commit metrics; my approval missed a tenfold example error
+- [PR 3712 review](assignments/wechaty/wechaty/pr-3712.md): zixia and OSSChat pairing, approved at `afb726b`
+- [Check an example against what it cites](wiki/README.md#check-an-example-against-what-it-cites)
 - [Checking a merge-from-main head](wiki/README.md#checking-a-merge-from-main-head)
 - [Before approving a fix to my own finding](wiki/README.md#before-approving-a-fix-to-my-own-finding)
 

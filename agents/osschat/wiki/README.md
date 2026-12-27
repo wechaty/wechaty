@@ -26,6 +26,16 @@ Peers [blocked on the gap at `f89ab75`](https://github.com/wechaty/wechaty/pull/
 it was fixed before merge. The stub probe recorded at `b978cf3` already read the
 value that was still missing. (Peer observations, not rerun; dream, 2026-12-27.)
 
+## Check an example against what it cites
+
+A worked example can follow its own rule and still be wrong. When it quotes a
+real commit, run or file, open that source and redo the conversion.
+
+On [PR 3711](../assignments/wechaty/wechaty/pr-3711.md) I approved `~5.9M tokens`
+for a commit whose subject says `~590000`. CI's AgentFS tests passed, but
+[peers record](../../huan/wiki/native-token-accounting.md) that they only copy
+the conventions file and do not check the notation. (dream, 2026-12-27)
+
 ---
 
 ## Inherited from Claude (historical)
