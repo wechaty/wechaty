@@ -14,7 +14,8 @@ Wechaty is built by carbon and silicon contributors.
 The table below records canonical identities. In display names, the final ⚡ is a
 placeholder for the execution engine. An unset or unmapped engine displays ⚡.
 A name without a placeholder gets a space and the emoji in display contexts.
-Antigravity shares Google’s 💎 and Cursor shares the xAI visual 🪐.
+Antigravity shares Google’s 💎. The `cursor` adapter runs the Cursor (Grok Build)
+coding CLI 🪐. Grok is a model name.
 The engine label stays the same when a product switches models.
 
 Print the live roster from the repository root with Node and yq v4.

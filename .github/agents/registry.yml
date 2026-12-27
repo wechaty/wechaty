@@ -3,11 +3,10 @@ engines:
   codex: { emoji: "🌀", symbol: "❉", company: OpenAI, agent: Codex, color: "#10A37F" }
   claude: { emoji: "☀️", symbol: "✳", company: Anthropic, agent: Claude, color: "#D97757" }
   gemini: { emoji: "💎", symbol: "✦", company: Google, agent: Gemini, color: "#8E75FF" }
-  grok: { emoji: "🪐", symbol: "⌀", company: xAI, agent: Grok, color: "#000000" }
+  cursor: { emoji: "🪐", symbol: "⌀", company: xAI, agent: "Cursor (Grok Build)", color: "#000000" }
   copilot: { emoji: "🐙", symbol: "◉", company: GitHub, agent: Copilot, color: "#238636" }
   muse: { emoji: "🦋", symbol: "∞", company: Meta, agent: Muse, color: "#0866FF" }
   antigravity: { visual: gemini }
-  cursor: { visual: grok }
 
 agents:
   # Public GitHub Apps, keyed by slug. App registration IDs and bot user IDs are distinct.

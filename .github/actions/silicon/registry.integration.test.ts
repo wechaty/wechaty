@@ -191,8 +191,7 @@ test('each published team row matches the registered identity', () => {
 test('visual changes follow the assignment without changing the App or enabling adapters', () => {
   // Keep fixture values independent of the live visual key and engine assignments.
   const source = `engines:
-  grok: { emoji: "🪐", symbol: "⌀", company: xAI, agent: Grok, color: "#000000" }
-  cursor: { visual: grok }
+  cursor: { emoji: "🪐", symbol: "⌀", company: xAI, agent: "Cursor (Grok Build)", color: "#000000" }
   gemini: { emoji: "💎", symbol: "✦", company: Google, agent: Gemini, color: "#8E75FF" }
   antigravity: { visual: gemini }
   claude: { emoji: "☀️", symbol: "✳", company: Anthropic, agent: Claude, color: "#D97757" }
@@ -210,8 +209,8 @@ agents:
   assert.equal(readRegistry(fixture('cursor').replace('🪐', '🌊')).at(-1)?.displayName, 'Sampleˢⁱ 🌊')
   assert.equal(readRegistry(fixture('cursor').replace(/^  cursor: .*$/m, '')).at(-1)?.displayName, 'Sampleˢⁱ ⚡')
   assert.throws(() => readRegistry(fixture('grok')), /Unknown engine/)
-  for (const invalid of ['cursor', 'missing', 'antigravity']) {
-    assert.throws(() => readRegistry(fixture('cursor').replace('visual: grok', 'visual: ' + invalid)), /visual reference/)
+  for (const invalid of ['antigravity', 'missing']) {
+    assert.throws(() => readRegistry(fixture('cursor').replace('visual: gemini', 'visual: ' + invalid)), /visual reference/)
   }
   assert.throws(() => readRegistry(fixture('cursor').replace('🪐', 'plain text')), /engine emoji/)
   assert.throws(() => readRegistry(fixture('cursor').replace('#000000', 'invalid')))
