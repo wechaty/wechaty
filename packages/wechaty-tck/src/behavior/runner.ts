@@ -83,7 +83,10 @@ export async function execute (cfg: WechatyTCKAdapter, inventory: readonly strin
               if (active.includes(id)) outcomes.set(id, { id, status })
             },
           }
-          await withWatchdog(scenario.run(trial), timeout * (2 + active.length) + window, 'scenario')
+          let finished = false
+          const action = scenario.run(trial).finally(() => { finished = true })
+          try { await withWatchdog(action, timeout * (2 + active.length) + window, 'scenario') }
+          finally { if (!finished) stopped = true }
         } finally {
           ac.abort()
           for (const operation of deferred.reverse()) await cleanup(operation)
