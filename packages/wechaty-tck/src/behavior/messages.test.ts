@@ -184,3 +184,23 @@ test('a rejected prerequisite inbox leaves recall unrun with an execution error'
   assert.equal(r.results[0]?.status, 'NOT_RUN')
   assert.equal(r.errors.length, 1)
 })
+
+test('a broken second inbox does not block bot recall evidence', async () => {
+  let calls = 0
+  const r = await execute({ ...mock, timeout: 400, async createSession () {
+    const s = await mock.createSession()
+    const open = s.responderMessages!
+    let opened = false
+    s.responderMessages = signal => {
+      if (opened) throw new Error('second inbox unavailable')
+      opened = true
+      return open(signal)
+    }
+    const p = s.bot.puppet
+    const recall = p.messageRecall.bind(p)
+    p.messageRecall = async id => { calls++; return recall(id) }
+    return s
+  } }, messages.flatMap(s => s.ids), messages, /^MSG-(ACT-02|RECALL-.*)$/)
+  assert.equal(calls, 1)
+  assert.deepEqual(r.results.map(row => row.status), ['FAIL','PASS','PASS'])
+})

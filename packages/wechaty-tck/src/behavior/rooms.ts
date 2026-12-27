@@ -4,7 +4,7 @@ import { Code, GError } from 'gerror'
 import { types, type Room, type RoomInvitation } from 'wechaty'
 import { withWatchdog } from '../helpers.ts'
 import { single } from './accounts.ts'
-import { observe, pause, type Trial } from './pilot.ts'
+import { disposable, observe, pause, type Trial } from './pilot.ts'
 import type { Scenario } from './runner.ts'
 
 /** Create a unique disposable room and always leave it after observation. */
@@ -17,34 +17,17 @@ function temporary (ids: string[], run: (t: Trial, room: Room, topic: string, qu
     const people = [await t.cfg.findResponder(bot), await t.cfg.findAccepter(bot)]
     const topic = 'TCK ' + crypto.randomUUID()
     t.signal.throwIfAborted()
-    const self = bot.currentUser.id
     const protectedRoom = await t.cfg.findTestRoom?.(bot)
     if (t.cfg.findTestRoom && !protectedRoom) return
     t.signal.throwIfAborted()
     t.attempting?.(ids.find(t.selected)!)
-    const creation = bot.Room.create(people, topic).then(room => {
-      if (room.id === protectedRoom?.id) throw new GError('Protected room collision', { code: Code.Internal })
-      if (t.session.peerTopic?.(room.id) !== topic) throw new GError('Unverified disposable room', { code: Code.Internal })
-      return room
-    })
-    let attemptedQuit = false
-    const leave = () => creation.then(async room => {
-      if (!attemptedQuit || t.session.peerInRoom?.(room.id, self) !== false) {
-        await room.quit()
-        const deadline = Date.now() + t.timeout / 2
-        while (t.session.peerInRoom?.(room.id, self) !== false) {
-          if (Date.now() >= deadline) throw new GError('Disposable room still joined', { code: Code.Internal })
-          await pause(10)
-        }
-      }
-    }, () => undefined)
-    t.defer?.(leave)
-    const room = await creation
+    const { verified, leave, quit } = disposable(t, bot.Room.create(people, topic), topic, protectedRoom?.id)
+    const room = await verified
     try {
       t.signal.throwIfAborted()
       await room.sync()
       t.signal.throwIfAborted()
-      await run(t, room, topic, async () => { attemptedQuit = true; await room.quit() })
+      await run(t, room, topic, quit)
     }
     finally { if (!t.defer) await leave() }
   } }
@@ -134,22 +117,24 @@ export const rooms: Scenario[] = [
     const iris = await t.cfg.findInitiator(s.bot)
     t.signal.throwIfAborted()
     t.attempting?.(t.selected('ROOM-INV-03') ? 'ROOM-INV-03' : 'ROOM-ACCEPT')
+    const wait = withWatchdog(new Promise<RoomInvitation>((resolve, reject) => {
+      t.signal.addEventListener('abort', () => reject(t.signal.reason), { once: true })
+      s.bot.addEventListener('room-invite', ({ detail }) => {
+        void detail.inviter().then(async c => {
+          if (c.id !== iris.id) return
+          const end = Date.now() + t.timeout
+          while (!t.signal.aborted && Date.now() < end) {
+            if (s.invitedRoomId?.(detail.id)) return resolve(detail)
+            await pause(15)
+          }
+        }, () => undefined).catch(reject)
+      }, { signal: t.signal })
+    }), t.timeout, 'authorized room invitation')
+    void wait.catch(() => undefined) // The prompt can fail before subscribing.
     const invite = await s.act({
       prompt: 'Initiator: invite the bot into the designated test room.',
       mock: w => { w.mocker.receiveRoomInvitation(w.initiatorRoom, w.initiator, w.botUser.id) },
-      wait: withWatchdog(new Promise<RoomInvitation>((resolve, reject) => {
-        t.signal.addEventListener('abort', () => reject(t.signal.reason), { once: true })
-        s.bot.addEventListener('room-invite', ({ detail }) => {
-          void detail.inviter().then(async c => {
-            if (c.id !== iris.id) return
-            const end = Date.now() + t.timeout
-            while (!t.signal.aborted && Date.now() < end) {
-              if (s.invitedRoomId?.(detail.id)) return resolve(detail)
-              await pause(15)
-            }
-          }, () => undefined).catch(reject)
-        }, { signal: t.signal })
-      }), t.timeout, 'authorized room invitation'),
+      wait,
     })
     t.record('ROOM-INV-03','PASS')
     if (!t.selected('ROOM-ACCEPT')) return
@@ -167,7 +152,7 @@ export const rooms: Scenario[] = [
         try { await withWatchdog(settle, Math.max(1, Math.floor(t.timeout / 2))) }
         catch { /* The write may still settle while we verify membership. */ }
       }
-      while (!s.peerInRoom!(id, self) && Date.now() < end - t.timeout / 3) await pause(10)
+      while (!s.peerInRoom!(id, self) && Date.now() < end - 15) await pause(10)
       if (rejected && !uncertain && !s.peerInRoom!(id, self)) return
       if (!s.peerInRoom!(id, self)) throw new GError('Unverified invitation outcome', { code: Code.Internal })
       let sent = false
@@ -220,7 +205,6 @@ export const rooms: Scenario[] = [
   single('ROOM-NOTICE', async t => {
     const room = await t.cfg.findTestRoom?.(t.session.bot)
     if (!room) return
-    if (room.owner()?.id !== t.session.bot.currentUser.id) return
     const expected = t.session.peerAnnouncement?.(room.id)
     if (!expected) return
     return await room.announce() === expected

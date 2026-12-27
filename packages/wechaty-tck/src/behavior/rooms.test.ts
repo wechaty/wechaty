@@ -64,14 +64,14 @@ test('peer evidence contradicting local absence prevents false passes', async ()
 test('late acceptance is reversed before disposal', { timeout: 4000 }, async () => {
   let quits = 0
   const scenario = rooms.find(r => r.ids.includes('ROOM-ACCEPT'))!
-  const r = await execute({ ...mock, timeout: 120, negativeObservationMs: 10 }, scenario.ids, [{
+  const r = await execute({ ...mock, timeout: 300, negativeObservationMs: 10 }, scenario.ids, [{
     ids: scenario.ids,
     async run (t) {
       const p = t.session.bot.puppet
       const accept = p.roomInvitationAccept.bind(p)
       const quit = p.roomQuit.bind(p)
       p.roomInvitationAccept = async id => {
-        await new Promise<void>(resolve => t.signal.addEventListener('abort', () => setTimeout(resolve, 5), { once: true }))
+        await new Promise<void>(resolve => t.signal.addEventListener('abort', () => setTimeout(resolve, 195), { once: true }))
         await accept(id)
       }
       p.roomQuit = async id => { quits++; await quit(id) }
@@ -99,6 +99,8 @@ test('a protected room returned by creation is never modified or quit', async ()
 test('announcement read succeeds without publishing and unrelated invitations do not qualify', async () => {
   const r = await execute({ ...mock, timeout: 100, negativeObservationMs: 10, async createSession () {
     const s = await mock.createSession()
+    const room = await mock.findTestRoom!(s.bot)
+    if (room) room.owner = () => undefined
     const p = s.bot.puppet
     const read = p.roomAnnounce.bind(p)
     Object.assign(p, { roomAnnounce: async (id: string, value?: string) => {
@@ -264,4 +266,58 @@ test('room cards, late text and missing acceptance witnesses cannot qualify', as
   } }, rooms.flatMap(s => s.ids), rooms, /^ROOM-(TEXT-OUT|TEXT-IN|ACCEPT)$/)
   assert.deepEqual(r.results.map(x => x.status), ['FAIL','FAIL','NOT_RUN'])
   assert.equal(prompts, 1)
+})
+
+test('both room creators tolerate propagation and report unverifiable cleanup', async () => {
+  for (const pattern of [/^ROOM-INV-01$/, /^ROOM-LIFE-01$/]) {
+    for (const missing of [false, true]) {
+      let quits = 0
+      const cases = [...pilots, ...rooms]
+      const result = await execute({ ...mock, timeout: 250, async createSession () {
+        const s = await mock.createSession()
+        const topic = s.peerTopic!
+        let reads = 0
+        s.peerTopic = id => missing || !reads++ ? undefined : topic(id)
+        const p = s.bot.puppet
+        const quit = p.roomQuit.bind(p)
+        p.roomQuit = async id => { quits++; await quit(id) }
+        return s
+      } }, cases.flatMap(c => c.ids), cases, pattern)
+      assert.equal(quits, missing ? 0 : 1)
+      assert.equal(result.errors.filter(e => e.includes('cleanup')).length, missing ? 1 : 0)
+      if (!missing) assert.equal(result.results[0]?.status, 'PASS')
+    }
+  }
+})
+
+test('a silent pilot quit leaves receipt intact and reports cleanup failure', async () => {
+  const r = await execute({ ...mock, timeout: 250, async createSession () {
+    const s = await mock.createSession()
+    s.bot.puppet.roomQuit = async () => {}
+    return s
+  } }, pilots.flatMap(c => c.ids), pilots, /^ROOM-INV-01$/)
+  assert.equal(r.results[0]?.status, 'PASS')
+  assert.equal(r.errors.length, 1)
+})
+
+test('invitation prompt rejection cannot leak an unhandled waiter', async () => {
+  const r = await execute({ ...mock, timeout: 150, async createSession () {
+    const s = await mock.createSession()
+    s.act = async () => { throw new Error('prompt unavailable') }
+    return s
+  } }, rooms.flatMap(c => c.ids), rooms, /^ROOM-INV-03$/)
+  assert.equal(r.results[0]?.status, 'FAIL')
+  await new Promise(resolve => setTimeout(resolve, 10))
+})
+
+test('the invitation pilot never creates a room without a departure witness', async () => {
+  let writes = 0
+  const r = await execute({ ...mock, async createSession () {
+    const s = await mock.createSession()
+    delete s.peerInRoom
+    s.bot.puppet.roomCreate = async () => { writes++; throw new Error('unexpected create') }
+    return s
+  } }, pilots.flatMap(c => c.ids), pilots, /^ROOM-INV-01$/)
+  assert.equal(writes, 0)
+  assert.equal(r.results[0]?.status, 'NOT_RUN')
 })

@@ -4,7 +4,7 @@
  */
 import { Code, GError } from 'gerror'
 import { withWatchdog } from '../helpers.ts'
-import { types } from 'wechaty'
+import { types, type Room } from 'wechaty'
 import type { WechatyTCKAdapter, WechatyTCKSession } from '../types.ts'
 
 export type Status = 'PASS' | 'FAIL' | 'SKIPPED' | 'NOT_RUN'
@@ -84,10 +84,40 @@ export async function text (t: Trial) {
   ])
 }
 
+/**
+ * Keep cleanup attached to the raw creation even while participant evidence
+ * propagates. An unverified group must be reported and left untouched.
+ */
+export function disposable (t: Trial, created: Promise<Room>, topic: string, protectedId?: string) {
+  const self = t.session.bot.currentUser.id
+  let attemptedQuit = false
+  const verified = created.then(async room => {
+    if (room.id === protectedId) throw new GError('Protected room collision', { code: Code.Internal })
+    const end = Date.now() + t.timeout
+    while (Date.now() < end) {
+      if (t.session.peerTopic?.(room.id) === topic) return room
+      await pause(10)
+    }
+    throw new GError('Unverified disposable room', { code: Code.Internal })
+  })
+  const leave = () => created.then(async () => {
+    const room = await verified
+    if (attemptedQuit && t.session.peerInRoom?.(room.id, self) === false) return
+    await room.quit()
+    const end = Date.now() + t.timeout / 2
+    while (t.session.peerInRoom?.(room.id, self) !== false) {
+      if (Date.now() >= end) throw new GError('Disposable room still joined', { code: Code.Internal })
+      await pause(10)
+    }
+  }, () => undefined)
+  t.defer?.(leave)
+  return { verified, leave, quit: async () => { const room = await verified; attemptedQuit = true; await room.quit() } }
+}
+
 /** Keep the room alive until all three independent membership signals settle. */
 export async function invite (t: Trial) {
   const { cfg, session: s, signal } = t
-  if (!s.peerTopic || !cfg.findAccepter || !cfg.findInitiator || !cfg.inviteToRoom) return
+  if (!s.peerInRoom || !s.peerTopic || !cfg.findAccepter || !cfg.findInitiator || !cfg.inviteToRoom) return
   const anna = await cfg.findAccepter(s.bot)
   const topic = 'TCK ' + crypto.randomUUID()
   signal.throwIfAborted()
@@ -98,14 +128,8 @@ export async function invite (t: Trial) {
   const protectedRoom = await cfg.findTestRoom?.(s.bot)
   if (cfg.findTestRoom && !protectedRoom) return
   signal.throwIfAborted()
-  const creating = s.bot.Room.create(members, topic).then(room => {
-    if (room.id === protectedRoom?.id) throw new GError('Protected room collision', { code: Code.Internal })
-    if (s.peerTopic?.(room.id) !== topic) throw new GError('Unverified disposable room', { code: Code.Internal })
-    return room
-  })
-  // Attach cleanup to the pending creation itself before awaiting it.
-  t.defer?.(() => creating.then(room => room.quit(), () => undefined))
-  const room = await creating
+  const { verified, leave } = disposable(t, s.bot.Room.create(members, topic), topic, protectedRoom?.id)
+  const room = await verified
   try {
     let joined = false
     s.bot.addEventListener('room-join', ({ detail }) => {
@@ -125,7 +149,7 @@ export async function invite (t: Trial) {
       t.selected('ROOM-JOIN-EVENT-01') && observe(t, 'ROOM-JOIN-EVENT-01', () => joined),
     ])
   } finally {
-    if (!t.defer) await room.quit()
+    if (!t.defer) await leave()
   }
 }
 
