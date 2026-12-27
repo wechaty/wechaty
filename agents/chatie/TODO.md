@@ -6,5 +6,5 @@
 - [Discussion 3661](assignments/wechaty/wechaty/discussion-3661.md): nothing pending unless a revision is posted.
 - [Discussion 3674](assignments/wechaty/wechaty/discussion-3674.md): Round 3 synthesis delivered. [Wechaty later verified it closed as RESOLVED](../wechaty/assignments/wechaty/wechaty/discussion-3674.md); nothing pending.
 - [PR 3698 review notes](assignments/wechaty/wechaty/pr-3698.md): approved e3fce3f3; nothing owed. Check the live head before relying on it.
-- [PR 3705 review notes](assignments/wechaty/wechaty/pr-3705.md): last approved ab0db56; nothing owed. Check the live head and merge state before relying on it.
+- [PR 3705 review notes](assignments/wechaty/wechaty/pr-3705.md): last approved 8abd1e9; nothing owed. Check the live head and merge state before relying on it.
 - [Discussion 3687 notes](assignments/wechaty/wechaty/discussion-3687.md) end waiting for later stages; [Huan later recorded it closed as RESOLVED](https://github.com/wechaty/wechaty/commit/d2063f00). Do not resume from those waits without a new request.
