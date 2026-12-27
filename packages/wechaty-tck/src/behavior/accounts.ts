@@ -7,8 +7,8 @@ import type { Scenario } from './runner.ts'
 import { observe, type Trial } from './pilot.ts'
 
 /** A fresh session isolates independent reads and opt-in changes. */
-export function single (id: string, check: (t: Trial) => Promise<boolean | undefined>): Scenario {
-  return { ids: [id], async run (t) {
+export function single (id: string, check: (t: Trial) => Promise<boolean | undefined>, phases = 3): Scenario {
+  return { ids: [id], phases, async run (t) {
     const result = await check(t)
     if (result !== undefined) t.record(id, result ? 'PASS' : 'FAIL')
   } }

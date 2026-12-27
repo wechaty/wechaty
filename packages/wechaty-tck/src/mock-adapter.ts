@@ -9,6 +9,7 @@
  * define how their `Wechaty` + `TCKMockWorld` instance is constructed and disposed.
  */
 
+import { FileBox } from 'file-box'
 import { types, type Contact, type Room, type Wechaty } from 'wechaty'
 
 import { invokeAdapterPrompt, withWatchdog } from './helpers.ts'
@@ -126,6 +127,30 @@ export function createSimulatedTCKAdapter (options: SimulatedTCKAdapterOptions):
             }
           }, { signal: ac.signal })
           return () => received
+        },
+        accepterMessages: signal => runtime.world.accepter.events('message', { signal }),
+        inboundMediaName: id => runtime.world.mocker.cacheFileBoxPayload.get(id)?.name,
+        responderMessages: signal => {
+          const { responder, mocker } = runtime.world
+          // Subscribe eagerly. Decode the world's delivered record independently
+          // of the sending SDK's file, URL and location accessors.
+          const messages = responder.events('message', { signal })
+          return (async function * () {
+            for await (const msg of messages) {
+              const file = mocker.cacheFileBoxPayload.get(msg.id)
+              yield {
+                id: msg.id,
+                type: () => msg.type(),
+                talker: () => msg.talker(),
+                listener: () => msg.listener(),
+                room: () => msg.room(),
+                text: () => msg.text(),
+                download: file ? async () => FileBox.fromJSON(file).toBuffer() : undefined,
+                link: mocker.cacheMessageUrlPayload.get(msg.id),
+                location: mocker.cacheMessageLocationPayload.get(msg.id),
+              }
+            }
+          })()
         },
         world: runtime.world,
         [Symbol.asyncDispose]: async () => {

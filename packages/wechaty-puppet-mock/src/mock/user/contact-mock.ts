@@ -157,6 +157,7 @@ class ContactMock extends ContactEventEmitter {
           case '.sil':
             basePayload.type = PUPPET.types.Message.Audio
             break
+          case 'text/plain':
           case '.txt':
           case '.doc':
           case '.pdf':

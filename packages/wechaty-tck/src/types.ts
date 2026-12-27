@@ -11,9 +11,24 @@
  * `./mock-world.ts` (zero `Puppet` imports).
  */
 
-import type { Contact, Room, Wechaty } from 'wechaty'
+import type { types, Contact, Room, Wechaty } from 'wechaty'
 
 import type { TCKMockWorld } from './mock-world.ts'
+
+export interface DirectMessageReceipt {
+  id: string
+  /** Read from the receiving account for the corresponding media or card type. */
+  fileBytes?: Uint8Array
+  /** Lazily read only a matching attachment. */
+  download?: () => Promise<Uint8Array>
+  link?: { title: string, url: string }
+  location?: { name: string, latitude: number, longitude: number }
+  type(): types.Message
+  text(): string | undefined
+  talker(): { id: string }
+  listener(): { id: string } | undefined
+  room(): unknown
+}
 
 /**
  * Isolated (or shared-session) TCK execution handle with `AsyncDisposable` cleanup.
@@ -21,6 +36,14 @@ import type { TCKMockWorld } from './mock-world.ts'
 export interface WechatyTCKSession extends AsyncDisposable {
   /** Bot instance under test. */
   bot: Wechaty
+  /** Subscribe before sending. Buffer receipts until read and release on abort or iterator return. */
+  responderMessages?: (signal: AbortSignal) => AsyncIterable<DirectMessageReceipt>
+  /** Decode RGB centers of top-left, top-right, bottom-left, bottom-right quadrants for transcoded images. */
+  sampleImage?: (bytes: Uint8Array) => Promise<Uint8Array>
+  /** Map the bot-side message ID to the sending participant’s original filename. Return undefined if the two accounts cannot be correlated. */
+  inboundMediaName?: (messageId: string) => string | undefined
+  /** Forwarding destination. Uses the same subscription contract as responderMessages. */
+  accepterMessages?: (signal: AbortSignal) => AsyncIterable<DirectMessageReceipt>
   /** Independent account observer including empty tags. Cleanup requires true before deletion and false afterward. */
   accountHasTag?: (id: string) => boolean | undefined
   /** Peer inbox since session start. Match bot sender, exact direct text and recipient contact ID. */
