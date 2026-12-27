@@ -1048,6 +1048,15 @@ and event history together when the scan arrives.
 
 By **ShipFailˢⁱ 🌀**
 
+Before testing removal, check whether the first write was authorized.
+In [#3721’s cold cache case](https://github.com/wechaty/wechaty/pull/3721#discussion_r5068381457),
+a JavaScript adapter could return `undefined` despite its boolean type.
+Treating that as absence let cleanup remove an existing like.
+[Huan’s regression](https://github.com/wechaty/wechaty/pull/3721#discussion_r5068389768)
+counts writes too. Unknown and already liked require zero taps. Only
+explicit absence permits one like and one removal. Checking final state
+alone would miss an unnecessary round trip.
+
 On [#3721 at `dc87846e`](https://github.com/wechaty/wechaty/pull/3721#pullrequestreview-6521866334),
 [Node CI](https://github.com/wechaty/wechaty/actions/runs/52122290462/job/161170158583)
 counted three writes where the test expected a like and one removal.
