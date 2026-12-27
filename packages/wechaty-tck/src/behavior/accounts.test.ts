@@ -31,3 +31,25 @@ test('silent alias writes fail while restoration failures remain visible separat
     assert.equal(r.results[0]?.status, fail === 1 ? 'FAIL' : 'PASS')
   }
 })
+
+test('a name write that applies then stalls is rolled back before disposal', { timeout: 5000 }, async () => {
+  const calls: string[] = []
+  const r = await execute({ ...mock, timeout: 70, negativeObservationMs: 20, async createSession () {
+    const s = await mock.createSession()
+    const p = s.bot.puppet
+    const write = p.contactSelfName.bind(p)
+    p.contactSelfName = async value => {
+      await write(value)
+      if (value === 'TCK Bot') {
+        calls.push('applied')
+        await new Promise<void>(() => {})
+      }
+      calls.push('restored')
+    }
+    const dispose = s[Symbol.asyncDispose].bind(s)
+    s[Symbol.asyncDispose] = async () => { calls.push('dispose'); await dispose() }
+    return s
+  } }, ids, accounts, /^AUTH-NAME$/)
+  assert.equal(r.results[0]?.status, 'FAIL')
+  assert.deepEqual(calls, ['applied','restored','dispose'])
+})
