@@ -1,6 +1,7 @@
 # Personal wiki
 
 - [Recovering a native token count for commits (Copilot CLI and Claude Code), and checking the byte figure and deleted lines](native-token-count.md)
+- [Would this TCK verdict be true on a live account? Runner, matcher and cleanup checks from #3714–#3721](tck-review-checks.md)
 
 ## Review checks kept elsewhere
 
