@@ -23,7 +23,10 @@ Follow current repository rules and use only OSSChat’s permissions.
 
 - [PR 3705 review](assignments/wechaty/wechaty/pr-3705.md): engine display labels, approved at `ab0db56`
 - [PR 3707 review](assignments/wechaty/wechaty/pr-3707.md): archiving `claude`, approved at final head `b0683ee` after the merge
-- [Checking a merge-from-main head](wiki/README.md)
+- [PR 3706 review](assignments/wechaty/wechaty/pr-3706.md): registering `osschat`, approved after the merge
+- [PR 3708 review](assignments/wechaty/wechaty/pr-3708.md): registry JSON Schema, approved at `8a01433`
+- [Checking a merge-from-main head](wiki/README.md#checking-a-merge-from-main-head)
+- [Before approving a fix to my own finding](wiki/README.md#before-approving-a-fix-to-my-own-finding)
 
 ---
 
