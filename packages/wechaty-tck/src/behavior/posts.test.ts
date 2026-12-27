@@ -5,6 +5,20 @@ import { execute } from './runner.ts'
 import { posts } from './posts.ts'
 import mock from '../presets/mock.ts'
 
+// The SDK can share the Post constructor across successive bot sessions.
+// Scope the lookup fault to the session without changing that constructor.
+function overrideLookup (s: Awaited<ReturnType<typeof mock.createSession>>, methods: object) {
+  const bot = s.bot
+  const post = Object.assign(Object.create(bot.Post), methods)
+  Object.assign(s, { bot: new Proxy(bot, {
+    get (target, key) {
+      if (key === 'Post') return post
+      const value = Reflect.get(target, key)
+      return typeof value === 'function' ? value.bind(target) : value
+    },
+  }) })
+}
+
 const ids = posts.flatMap(s => s.ids)
 
 test('unlike can run alone and unavailable publication leaves other checks intact', async () => {
@@ -22,7 +36,7 @@ test('wrong post lookup never causes a reaction', async () => {
   let writes = 0
   const result = await execute({ ...mock, async createSession () {
     const session = await mock.createSession()
-    Object.assign(session.bot.Post, { find: async () => ({ id: 'other', tap: async () => { writes++ } }) })
+    overrideLookup(session, { find: async () => ({ id: 'other', tap: async () => { writes++ } }) })
     return session
   } }, ids, posts, /POST-READ|POST-LIKE/)
   assert.equal(writes, 0)
@@ -34,7 +48,7 @@ test('a rejected like is reversed even if its visibility is delayed', async () =
   const result = await execute({ ...mock, async createSession () {
     const s = await mock.createSession()
     s.visibleLike = () => false
-    Object.assign(s.bot.Post, { find: async ({ id }: { id: string }) => ({ id, tap: async (_type: number, status: boolean) => {
+    overrideLookup(s, { find: async ({ id }: { id: string }) => ({ id, payload: { id }, tap: async (_type: number, status: boolean) => {
       calls.push(status)
       if (status) throw new Error('lost acknowledgement')
     } }) })
@@ -51,7 +65,7 @@ test('post cleanup waits for a late write before reversing it', { timeout: 5000 
     ids,
     async run (t) {
       t.session.visibleLike = () => commits.at(-1) ?? false
-      Object.assign(t.session.bot.Post, { find: async ({ id }: { id: string }) => ({ id, tap: async (_type: number, status: boolean) => {
+      overrideLookup(t.session, { find: async ({ id }: { id: string }) => ({ id, payload: { id }, tap: async (_type: number, status: boolean) => {
         if (status) await new Promise<void>(resolve => t.signal.addEventListener('abort', () => setTimeout(resolve, 5), { once: true }))
         commits.push(status)
       } }) })
@@ -72,4 +86,26 @@ test('publication-only selection never requests a fallback fixture', async () =>
     return s
   } }, ids, posts, /^POST-01$/)
   assert.equal(requests, 0)
+})
+
+test('a stalled publication leaves independent fixture checks runnable', async () => {
+  const r = await execute({ ...mock, timeout: 120, negativeObservationMs: 20, async createSession () {
+    const s = await mock.createSession()
+    s.bot.puppet.postPublish = async () => new Promise<string>(resolve => setTimeout(() => resolve('late'), 1100))
+    return s
+  } }, ids, posts)
+  assert.deepEqual(r.results.map(row => row.status), ['FAIL','PASS','PASS','PASS'])
+})
+
+test('a post wrapper with the wrong payload cannot authorize a reaction', async () => {
+  let writes = 0
+  const r = await execute({ ...mock, async createSession () {
+    const s = await mock.createSession()
+    overrideLookup(s, { find: async ({ id }: { id: string }) => ({
+      id, payload: { id: 'other' }, tap: async () => { writes++ },
+    }) })
+    return s
+  }, timeout: 100 }, ids, posts, /POST-READ|POST-LIKE/)
+  assert.equal(writes, 0)
+  assert.deepEqual(r.results.map(row => row.status), ['FAIL','NOT_RUN'])
 })

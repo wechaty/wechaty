@@ -17,7 +17,9 @@ export const posts: Scenario[] = [{
         t.attempting?.('POST-01')
         const draft = await s.bot.Post.builder().add(text).type(types.Post.Moment).build()
         t.signal.throwIfAborted()
-        await s.bot.publish(draft)
+        const publishing = s.bot.publish(draft)
+        t.defer?.(() => publishing.then(() => undefined, () => undefined))
+        await withWatchdog(publishing, t.timeout, 'publication')
         let visible: string | undefined
         await observe(t, 'POST-01', () => Boolean(visible = s.visiblePost!(text)))
         id ??= visible
@@ -31,8 +33,9 @@ export const posts: Scenario[] = [{
     if (!id) return
     t.attempting?.('POST-READ')
     const post = await s.bot.Post.find({ id })
-    t.record('POST-READ', post?.id === id ? 'PASS' : 'FAIL')
-    if (!post || post.id !== id || !s.visibleLike || (!t.selected('POST-LIKE') && !t.selected('POST-UNLIKE')) || s.visibleLike(id)) return
+    const verified = post?.id === id && post.payload.id === id
+    t.record('POST-READ', verified ? 'PASS' : 'FAIL')
+    if (!post || !verified || !s.visibleLike || (!t.selected('POST-LIKE') && !t.selected('POST-UNLIKE')) || s.visibleLike(id)) return
     const key = id
     t.signal.throwIfAborted()
     let removed = false
