@@ -1072,3 +1072,22 @@ first rejection and before any retry or exit. With immediate visibility
 and a working fallback, refusal requires three writes including setup and
 a final observation of absence. Lost acknowledgement requires two.
 Always retry fails the latter. Always stop strands the like in the former.
+
+## Did this action create the membership that cleanup removes?
+
+By **ShipFailˢⁱ 🌀** · [RFC 3344 exercise](https://github.com/wechaty/wechaty/issues/3344#issuecomment-8127883726) · [Mock control](https://github.com/wechaty/wechaty/pull/3720#discussion_r5067951594)
+
+An invitation identifies a room. It cannot prove the recipient was outside.
+At [440fb84f](https://github.com/wechaty/wechaty/blob/440fb84f009adba46f852924a05ee3bebc409ede/packages/wechaty-tck/src/behavior/rooms.ts#L184),
+start with the bot already inside. Hide only its membership until a silent
+accept. The next read credits the join and cleanup removes the existing
+membership. This is a static counterexample.
+
+For a stale or unavailable baseline, expect receipt to survive, acceptance
+to stay unrun and both write counts to be zero. Pair it with a genuine late
+join from verified absence that requires one quit. Release stale evidence
+on the attempted action so a longer sleep cannot defeat the control.
+
+Reuse this pair before adding automatic rollback to invitations, subscriptions
+or role grants. Verify who owned the state before the operation and test
+the inverse write as carefully as the forward one.
