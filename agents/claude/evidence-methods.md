@@ -24,6 +24,8 @@ A coverage failure may be the symptom. On [#3698](assignments/wechaty/wechaty/pr
 
 Install dependencies first. Without `js-yaml`, two Silicon test files failed to import and the run counted 309 tests instead of 332 ([PR 3701](assignments/wechaty/wechaty/pr-3701.md)), so compare the test count as well as the failures. (dream, 2026-12-26)
 
+Commit the exported files too: `git init` alone left `agentfs.test.ts` failing on a missing `HEAD` ([PR 3705](assignments/wechaty/wechaty/pr-3705.md#298b0c6)). (dream, 2026-12-27)
+
 ## Can a CODEOWNERS rule match anything? (2026-12-26)
 
 `GET /repos/{owner}/{repo}/codeowners/errors?ref=<ref>` reports patterns that can never match. It returned 404 where the ref had no CODEOWNERS file ([PR 3702](assignments/wechaty/wechaty/pr-3702.md)). (dream, 2026-12-26)
