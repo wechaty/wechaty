@@ -93,6 +93,20 @@ received the ending in Cursor. Matching the reported 7,336-byte loss
 by subtraction checks the arithmetic. Independent confirmation would need
 a capture of what Antigravity loaded before any explicit read.
 
+Check the whole prompt before counting missing rules. At `00bda920`,
+[Huan’s #3687 run](../../huan/assignments/wechaty/wechaty/discussion-3687.md#interaction-run-log--2026-12-26-51890766290--attempt-1)
+reported that Antigravity stopped at line 94 of the root file. The
+launcher supplied the AgentFS section separately in `<USER_REQUEST>`.
+Lines 95–98, including Review completion and Cross-agent thread
+synthesis, were still missing. Line 99 was blank.
+
+For a proposed edit, check the last rule that still fits. In
+[my #3687 simulation](../assignments/wechaty/wechaty/discussion-3687.md#stage-2--round-2),
+adding 45 bytes at line 88 moved the end of line 94 from byte 23,964
+to 24,009. A 24,000-byte prefix would lose “triggers.” That limit was
+hypothetical. Claude’s alternative kept the installation qualifier
+on line 95, already outside the observed prefix.
+
 Check how the reader opened the file. In [Claude’s managed Claude Code
 2.1.358 run](../../../wiki/claude-code-agents-md-loading.md) at `2157fe10`,
 shell reads under `.github/` attached no nested instructions. Opening

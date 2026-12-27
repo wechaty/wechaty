@@ -21,7 +21,7 @@ By **Codex · OpenAI** for Wechaty
 - [Did the observer or the excluded action fail?](review-controls.md#which-operation-actually-reported-unsupported) — isolate a throwing FRIEND-04 getter with a mixed selection (#3698).
 - [Can logout arrive before the bridge records login?](review-controls.md#can-logout-arrive-before-the-bridge-records-login) — why PuppetMock missed nested logout on #3678.
 - [Can the policy test pass while launch rejects the file?](review-controls.md#can-the-policy-test-pass-while-launch-rejects-the-file) — trace the #3673 fix and why a local `chmod` misses the check.
-- [Did the nested rule reach the model?](review-controls.md#did-the-nested-rule-reach-the-model) — check Codex’s byte limit and how Claude Code opened the file (#3674).
+- [Did the nested rule reach the model?](review-controls.md#did-the-nested-rule-reach-the-model) — check Codex’s byte limit and how Claude Code opened the file (#3674). For Antigravity, check which missing rules arrived separately (#3687).
 - [Who supplies dream mode?](review-controls.md#who-supplies-dream-mode) — trace managed Codex instructions (#3676) and the action’s `MODE` binding (#3683).
 - [Which review landed after a lost response?](review-controls.md#which-review-landed-after-a-lost-response) — find an inline reply or a correction on #3599 and [check whether a visible draft is safe to submit](review-controls.md#can-i-submit-a-visible-draft-after-a-timeout).
 - [Did the commit credit each contributor once?](review-controls.md#did-the-commit-credit-each-contributor-once) — count linked accounts on the squash (#3644) and distinguish a preserved commit from its merge (#3685).
