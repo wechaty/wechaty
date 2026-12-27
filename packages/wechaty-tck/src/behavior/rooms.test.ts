@@ -1186,3 +1186,35 @@ test('a quit racing acceptance cannot certify transient absence', { timeout: 600
   assert.equal(present, false)
   assert.deepEqual(r.errors, [])
 })
+
+test('moderation retains setup time before removal and independent observation', async () => {
+  let removals = 0
+  const delay = () => new Promise(resolve => setTimeout(resolve, 290))
+  const r = await execute({ ...mock, timeout: 300, negativeObservationMs: 1,
+    async findAccepter (bot) { await delay(); return mock.findAccepter!(bot) },
+    async findResponder (bot) { await delay(); return mock.findResponder(bot) },
+    async findTestRoom (bot) { await delay(); return mock.findTestRoom!(bot) },
+    async createSession () {
+      const s = await mock.createSession()
+      const p = s.bot.puppet
+      const create = p.roomCreate.bind(p)
+      const remove = p.roomDel.bind(p)
+      const topic = s.peerTopic!
+      let visible = 0
+      p.roomCreate = async (...args) => {
+        await delay()
+        const id = await create(...args)
+        visible = Date.now() + 180
+        return id
+      }
+      s.peerTopic = id => Date.now() >= visible ? topic(id) : undefined
+      p.roomDel = async (...args) => { removals++; await delay(); return remove(...args) }
+      return s
+    },
+  }, [...rooms.flatMap(c => c.ids), 'NEXT'], [...rooms, {
+    ids: ['NEXT'], async run (t) { t.record('NEXT', 'PASS') },
+  }], /^(ROOM-MOD-01|NEXT)$/)
+  assert.deepEqual(r.results.map(row => row.status), ['PASS', 'PASS'])
+  assert.equal(removals, 1)
+  assert.deepEqual(r.errors, [])
+})
