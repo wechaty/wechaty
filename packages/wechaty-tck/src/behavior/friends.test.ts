@@ -165,3 +165,29 @@ test('confirmation survives a stalled acknowledgement', async () => {
   assert.equal(r.results[0]?.status, 'PASS')
   assert.equal(r.errors.length, 1)
 })
+
+test('an unrelated refresh failure cannot suppress a later genuine greeting', async () => {
+  for (const genuine of [true, false]) {
+    let refreshes = 0
+    let accepts = 0
+    const r = await execute({ ...mock, timeout: 300, inboundFriendTarget: { handle: 'sara_wx' }, async createSession () {
+      const s = await mock.createSession()
+      const act = s.act.bind(s)
+      const accept = s.bot.puppet.friendshipAccept.bind(s.bot.puppet)
+      s.bot.puppet.friendshipAccept = async id => { accepts++; await accept(id) }
+      s.bot.addEventListener('friendship', ({ detail: f }) => {
+        if (f.contact().id === 'dave') f.contact().sync = async () => { refreshes++; throw new Error('unavailable') }
+      })
+      s.act = opts => act({ ...opts, mock: async w => {
+        const hello = opts.prompt.split(' ').at(-1)!
+        w.mocker.receiveFriendship(w.decliner, hello, types.Friendship.Receive)
+        await new Promise(resolve => setTimeout(resolve, 30))
+        if (genuine) await opts.mock?.(w)
+      } })
+      return s
+    } }, ids, friends, /^FRIEND-(03|ACCEPT)$/)
+    assert.equal(refreshes, 1)
+    assert.deepEqual(r.results.map(row => row.status), genuine ? ['PASS','PASS'] : ['FAIL','NOT_RUN'])
+    assert.equal(accepts, genuine ? 1 : 0)
+  }
+})
