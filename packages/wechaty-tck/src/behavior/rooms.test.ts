@@ -257,6 +257,8 @@ test('an unrelated second group is never quit or used to invite a participant', 
 
 test('room cards, late text and missing acceptance witnesses cannot qualify', async () => {
   let prompts = 0
+  let sends = 0
+  const release = Promise.withResolvers<void>()
   const r = await execute({ ...mock, timeout: 150, negativeObservationMs: 10, async createSession () {
     const s = await mock.createSession()
     delete s.peerInRoom
@@ -265,13 +267,19 @@ test('room cards, late text and missing acceptance witnesses cannot qualify', as
     const act = s.act.bind(s)
     s.act = async options => {
       prompts++
-      await new Promise(resolve => setTimeout(resolve, 250))
+      await release.promise
+      const responder = s.world!.responder
+      const say = responder.say.bind(responder)
+      responder.say = (...args) => { sends++; return say(...args) }
       return act(options)
     }
     return s
   } }, rooms.flatMap(s => s.ids), rooms, /^ROOM-(TEXT-OUT|TEXT-IN|ACCEPT)$/)
   assert.deepEqual(r.results.map(x => x.status), ['FAIL','FAIL','NOT_RUN'])
   assert.equal(prompts, 1)
+  release.resolve()
+  await new Promise(resolve => setTimeout(resolve, 20))
+  assert.equal(sends, 0)
 })
 
 test('both room creators tolerate propagation and report unverifiable cleanup', async () => {
@@ -656,4 +664,56 @@ test('a late rename read cannot start another read after disposal', async () => 
     assert.equal(r.results[0]?.status, 'FAIL')
     assert.deepEqual(reads, stall === 'sync' ? ['sync'] : ['sync', 'getter'])
   }
+})
+
+test('acceptance and cleanup require a distinct room when a fixture is configured', async () => {
+  for (const fixture of ['protected', 'missing', 'distinct']) {
+    const calls: string[] = []
+    let id = ''
+    const r = await execute({ ...mock, timeout: 400,
+      async findTestRoom (bot) {
+        if (fixture === 'distinct') return mock.findTestRoom!(bot)
+        if (fixture === 'missing') return
+        const room = await bot.Room.find({ id })
+        assert.equal(room?.id, id)
+        return room
+      },
+      async createSession () {
+        const s = await mock.createSession()
+        id = s.world!.initiatorRoom.id
+        const p = s.bot.puppet
+        const accept = p.roomInvitationAccept.bind(p)
+        const quit = p.roomQuit.bind(p)
+        p.roomInvitationAccept = async invitation => { calls.push('accept'); await accept(invitation) }
+        p.roomQuit = async room => { calls.push('quit'); await quit(room) }
+        return s
+      },
+    }, rooms.flatMap(c => c.ids), rooms, /^ROOM-(INV-03|ACCEPT)$/)
+    assert.deepEqual(calls, fixture === 'distinct' ? ['accept', 'quit'] : [])
+    assert.deepEqual(r.results.map(row => row.status), ['PASS', fixture === 'distinct' ? 'PASS' : 'NOT_RUN'])
+    assert.deepEqual(r.errors, [])
+  }
+})
+
+test('a late moderation check cannot trigger another read after disposal', async () => {
+  const release = Promise.withResolvers<void>()
+  let reads = 0
+  const r = await execute({ ...mock, timeout: 300, async createSession () {
+    const s = await mock.createSession()
+    onCreatedRoom(s.bot, room => {
+      const has = room.has.bind(room)
+      room.has = async contact => {
+        if (reads) { reads++; return true }
+        if (await has(contact)) return true
+        reads++
+        await release.promise
+        return false
+      }
+    })
+    return s
+  } }, rooms.flatMap(c => c.ids), rooms, /^ROOM-MOD-01$/)
+  release.resolve()
+  await new Promise(resolve => setTimeout(resolve, 30))
+  assert.equal(r.results[0]?.status, 'FAIL')
+  assert.equal(reads, 1)
 })
