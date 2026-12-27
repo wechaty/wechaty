@@ -167,10 +167,10 @@ export const friends: Scenario[] = [
         t.attempting?.('FRIEND-ACCEPT')
         try {
           const c = incoming.contact()
-          await c.sync()
+          await bounded(t, c.sync())
           if (matches(c, target) && c.friend() === false) {
             t.signal.throwIfAborted()
-            await incoming.accept()
+            await bounded(t, incoming.accept())
             await observe(t, 'FRIEND-ACCEPT', async () => { await c.sync(); return c.friend() === true })
           } else if (failure) t.record('FRIEND-ACCEPT', 'NOT_RUN')
         } catch (error) {

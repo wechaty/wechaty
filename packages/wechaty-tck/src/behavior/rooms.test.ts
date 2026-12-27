@@ -944,18 +944,20 @@ test('a missing creation witness blocks scoring and still cleans up any created 
 })
 
 test('room enumeration requires every fixture participant, including Anna', async () => {
-  for (const fault of ['none', 'omitted', 'unknown', 'additional', 'no hook']) {
+  for (const fault of ['none', 'omitted', 'unknown', 'additional', 'no hook', 'duplicate', 'empty']) {
     const r = await execute({ ...mock, async createSession () {
       const s = await mock.createSession()
       const p = s.bot.puppet
       const list = p.roomMemberList.bind(p)
+      if (fault === 'empty') s.initialRoomMembers = () => []
+      if (fault === 'duplicate') p.roomMemberList = async id => [...await list(id), s.bot.currentUser.id]
       if (fault === 'no hook') delete s.initialRoomMembers
       if (fault === 'additional') p.roomMemberList = async id => [...await list(id), s.world!.decliner.id]
       if (fault === 'omitted') p.roomMemberList = async id => (await list(id)).filter(who => who !== s.world!.accepter.id)
       if (fault === 'unknown') s.initialRoomMembers = () => undefined
       return s
     } }, rooms.flatMap(c => c.ids), rooms, /^ROOM-LIST$/)
-    assert.equal(r.results[0]?.status, fault === 'unknown' ? 'NOT_RUN' : fault === 'omitted' ? 'FAIL' : 'PASS')
+    assert.equal(r.results[0]?.status, ['unknown', 'empty'].includes(fault) ? 'NOT_RUN' : ['omitted', 'duplicate'].includes(fault) ? 'FAIL' : 'PASS')
   }
 })
 
@@ -993,5 +995,107 @@ test('inbound room prompts drain independently of missing receipts', async () =>
       assert.deepEqual(r.results.map(row => row.status), ['FAIL', mode === 'stalled' ? 'NOT_RUN' : 'PASS'], id + ' ' + mode)
       assert.equal(r.errors.length, mode === 'stalled' ? 1 : 0)
     }
+  }
+})
+
+test('a successful invitation does not release an unrelated inviter lookup', async () => {
+  for (const stalled of [false, true]) {
+    let finished = false
+    let signal: AbortSignal | undefined
+    const r = await execute({ ...mock, timeout: 300, async createSession () {
+      const s = await mock.createSession()
+      const act = s.act.bind(s)
+      s.act = options => {
+        const detail = { inviter: async (admitted: AbortSignal) => {
+          signal = admitted
+          if (stalled) return new Promise<never>(() => {})
+          await new Promise(resolve => setTimeout(resolve, 100))
+          finished = true
+          return { id: 'unrelated' }
+        } }
+        s.bot.dispatchEvent(new CustomEvent('room-invite', { detail }) as never)
+        return act(options)
+      }
+      return s
+    } }, [...rooms.flatMap(c => c.ids), 'NEXT'], [...rooms, {
+      ids: ['NEXT'], async run (t) { t.record('NEXT', finished ? 'PASS' : 'FAIL') },
+    }], /^(ROOM-INV-03|NEXT)$/)
+    assert.equal(signal?.aborted, true)
+    assert.deepEqual(r.results.map(row => row.status), ['PASS', stalled ? 'NOT_RUN' : 'PASS'])
+    assert.equal(r.errors.length, stalled ? 1 : 0)
+  }
+})
+
+test('mention recognition must drain independently of its prompt', async () => {
+  for (const stalled of [false, true]) {
+    let finished = false
+    const r = await execute({ ...mock, timeout: 300, async createSession () {
+      const s = await mock.createSession()
+      s.bot.addEventListener('message', ({ detail }) => {
+        detail.mentionSelf = async () => {
+          if (stalled) return new Promise<never>(() => {})
+          await new Promise(resolve => setTimeout(resolve, 420))
+          finished = true
+          return true
+        }
+      })
+      return s
+    } }, [...rooms.flatMap(c => c.ids), 'NEXT'], [...rooms, {
+      ids: ['NEXT'], async run (t) { t.record('NEXT', finished ? 'PASS' : 'FAIL') },
+    }], /^(ROOM-MENTION-IN|NEXT)$/)
+    assert.deepEqual(r.results.map(row => row.status), ['FAIL', stalled ? 'NOT_RUN' : 'PASS'])
+    assert.equal(r.errors.length, stalled ? 1 : 0)
+  }
+})
+
+test('a filtered departure retains the setup, membership and write budgets', async () => {
+  const delay = async () => { await new Promise(resolve => setTimeout(resolve, 200)) }
+  const r = await execute({ ...mock, timeout: 300, negativeObservationMs: 1,
+    async findResponder (bot) { await delay(); return mock.findResponder(bot) },
+    async findAccepter (bot) { await delay(); return mock.findAccepter!(bot) },
+    async findTestRoom (bot) { await delay(); return mock.findTestRoom!(bot) },
+    async createSession () {
+      const s = await mock.createSession()
+      const p = s.bot.puppet
+      const create = p.roomCreate.bind(p)
+      p.roomCreate = async (...args) => { await delay(); return create(...args) }
+      return s
+    },
+  }, rooms.flatMap(c => c.ids), rooms, /^ROOM-QUIT-PEER$/)
+  assert.deepEqual(r.results.map(row => row.status), ['PASS'])
+  assert.deepEqual(r.errors, [])
+})
+
+test('filtering invitation receipt preserves time for four successful stages', async () => {
+  for (const filter of [/^ROOM-ACCEPT$/, /^ROOM-(INV-03|ACCEPT)$/]) {
+    let quits = 0
+    const delay = () => new Promise(resolve => setTimeout(resolve, 400))
+    const r = await execute({ ...mock, timeout: 500, negativeObservationMs: 1, async createSession () {
+      const s = await mock.createSession()
+      const p = s.bot.puppet
+      const act = s.act.bind(s)
+      const accept = p.roomInvitationAccept.bind(p)
+      const quit = p.roomQuit.bind(p)
+      const inside = s.peerInRoom!
+      const self = s.bot.currentUser.id
+      let irisVisible = 0
+      let selfVisible = 0
+      s.act = async options => {
+        await delay()
+        irisVisible = Date.now() + 400
+        return act(options)
+      }
+      p.roomInvitationAccept = async id => {
+        await delay()
+        await accept(id)
+        selfVisible = Date.now() + 400
+      }
+      s.peerInRoom = (room, who) => Date.now() >= (who === self ? selfVisible : irisVisible) && inside(room, who)
+      p.roomQuit = async id => { quits++; await quit(id) }
+      return s
+    } }, rooms.flatMap(c => c.ids), rooms, filter)
+    assert.deepEqual(r.results.map(row => row.status), filter.test('ROOM-INV-03') ? ['PASS','PASS'] : ['PASS'])
+    assert.deepEqual(r.errors, [])
+    assert.equal(quits, 1)
   }
 })

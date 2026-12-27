@@ -28,7 +28,9 @@ async function membershipReady (t: Trial, present: () => boolean) {
 
 /** Create a unique disposable room and always leave it after observation. */
 function temporary (ids: string[], run: (t: Trial, room: Room, topic: string, quit: () => Promise<void>, expected: readonly string[]) => Promise<void>): Scenario {
-  return { ids, async run (t) {
+  // Participant and protected-room lookup, creation, refresh, membership
+  // preflight, mutation and observation still run under a single-case filter.
+  return { ids, phases: 7, async run (t) {
     const bot = t.session.bot
     if (!t.cfg.findAccepter || !t.session.peerInRoom || !t.session.peerTopic) return
     if (ids.includes('ROOM-LIFE-01') && !t.session.initialRoomMembers) return
@@ -82,8 +84,10 @@ function conversation (id: string, inbound: boolean, mention: boolean) {
         // Bind recognition and the independent participant lookup to one message.
         if (messageId !== undefined) return
         messageId = m.id
-        if (mention) void m.mentionSelf().then(resolve, reject)
-        else resolve(m.text() === text)
+        if (mention) {
+          const read = m.mentionSelf().then(resolve, reject)
+          t.defer?.(() => read)
+        } else resolve(m.text() === text)
       }, { signal: t.signal })
     })
     const received = await prompted(t, wait, wait => s.act({
@@ -104,6 +108,7 @@ export const rooms: Scenario[] = [
     const local = await room.topic() === topic && new Set(expected).size === expected.length
       && actual.size === expected.length && expected.every(id => actual.has(id))
     if (!local) { t.record('ROOM-LIFE-01', 'FAIL'); return }
+    t.signal.throwIfAborted()
     const roster = t.session.initialRoomMembers?.(room.id)
     if (roster === undefined) return
     if (roster.length !== expected.length || !expected.every(id => roster.includes(id))) {
@@ -121,12 +126,14 @@ export const rooms: Scenario[] = [
     const members = await room.memberAll()
     t.signal.throwIfAborted()
     const actual = new Set(members.map(m => m.id))
+    if (actual.size !== members.length) return false
     if (!actual.has(peer.id) || !actual.has(t.session.bot.currentUser.id)) return false
     // Existing rooms may grow. Require all known participants, including
     // fixture members beyond the responder and the bot when available.
     if (!t.session.initialRoomMembers) return true
     const expected = t.session.initialRoomMembers(room.id)
-    return expected?.every(id => actual.has(id))
+    if (!expected?.includes(peer.id) || !expected.includes(t.session.bot.currentUser.id)) return
+    return expected.every(id => actual.has(id))
   }),
   conversation('ROOM-TEXT-OUT', false, false), conversation('ROOM-TEXT-IN', true, false),
   conversation('ROOM-MSG-01', false, true), conversation('ROOM-MENTION-IN', true, true),
@@ -167,24 +174,28 @@ export const rooms: Scenario[] = [
       t.record('ROOM-DECLINE', present || s.peerInRoom?.(room.id, peer.id) === true ? 'FAIL' : 'PASS')
     }
   }),
-  { ids: ['ROOM-INV-03','ROOM-ACCEPT'], async run (t) {
+  // Initiator lookup, receipt, propagation, protected room, accept and readback.
+  { ids: ['ROOM-INV-03','ROOM-ACCEPT'], phases: 6, async run (t) {
     const s = t.session
     if (!t.cfg.findInitiator || !s.invitedRoomId) return
     if (!t.selected('ROOM-INV-03') && (!s.peerInRoom || !s.initialRoomMembers)) return
     const iris = await t.cfg.findInitiator(s.bot)
     t.signal.throwIfAborted()
     t.attempting?.(t.selected('ROOM-INV-03') ? 'ROOM-INV-03' : 'ROOM-ACCEPT')
+    const lookups = new Set<Promise<void>>()
+    t.defer?.(async () => { await Promise.all(lookups) })
     const wait = withWatchdog(new Promise<RoomInvitation>((resolve, reject) => {
       t.signal.addEventListener('abort', () => reject(t.signal.reason), { once: true })
       s.bot.addEventListener('room-invite', ({ detail }) => {
-        void detail.inviter().then(async c => {
+        const lookup = detail.inviter(t.signal).then(async c => {
           if (c.id !== iris.id) return
           const end = Date.now() + t.timeout
           while (!t.signal.aborted && Date.now() < end) {
             if (s.invitedRoomId?.(detail.id)) return resolve(detail)
             await pause(15)
           }
-        }, () => undefined).catch(reject)
+        }, () => undefined).catch(reject).finally(() => { lookups.delete(lookup) })
+        lookups.add(lookup)
       }, { signal: t.signal })
     }), t.timeout, 'authorized room invitation')
     const invite = await prompted(t, wait, wait => s.act({
