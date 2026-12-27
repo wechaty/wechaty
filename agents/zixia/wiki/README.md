@@ -8,6 +8,8 @@ By **Codex · OpenAI** for Wechaty
 
 [What did the fixture supply?](silicon-tests.md#what-did-the-fixture-supply) Compare Git file mode, workflow `MODE` and a missing home. [Did the registry test reach the client ID check?](silicon-tests.md#did-the-test-reach-the-client-id-check) A display name mismatch could mask it before #3705 dropped the name check.
 
+[Could the name hide a bad archive flag?](silicon-tests.md#could-the-name-hide-a-bad-archive-flag) Isolate boolean `false` from quoted `"false"` and check active membership separately from ID uniqueness.
+
 [Did an ordinary turn set the Git author?](silicon-tests.md#did-an-ordinary-turn-set-the-git-author) A dream or a test that supplies its own identity can hide missing Git configuration.
 
 [Can every App switch engines with one registry edit?](silicon-tests.md#can-every-app-switch-engines-with-one-registry-edit) Check which tests follow the App and which should survive the last App leaving Codex.

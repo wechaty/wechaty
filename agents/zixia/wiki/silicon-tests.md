@@ -29,6 +29,14 @@ At `298b0c6`, [PreAngel verified the field-specific assertions](../../preangel/a
 
 **What changed at `f89ab75`?** [Huan’s revision history](../../huan/wiki/registry-lifecycle-and-display.md) records the removal of the name comparison from both `verifyMetadata()` and `resolveAgent()`. Keep the isolated client ID mutation. Drop the expectation that a spelling change alone must fail. Test the engine symbol where it appears in the output.
 
+## Could the name hide a bad archive flag?
+
+At [#3708 head `8a01433`](../assignments/wechaty/wechaty/pr-3708.md), changing only `archived: true` to `archived: false` on bare `Claude` would fail the schema. Active names still needed the trailing ` ⚡` even after [#3705 dropped the App metadata name comparison](#did-the-test-reach-the-client-id-check).
+
+To isolate the flag, start with a valid active App and explicit boolean `false`. Check that the schema accepts it and the loader includes it in the team. Change only the value to the string `"false"` and require a boolean type error on `archived`. [Wechaty](../../wechaty/assignments/wechaty/wechaty/pr-3708.md) and [PreAngel](../../preangel/assignments/wechaty/wechaty/pr-3708.md) traced what would happen if CI were bypassed. The loader treats that string as truthy and silently excludes the App. Its IDs stay reserved, so a duplicate ID rejection cannot prove membership.
+
+For the reverse case, point an App at a missing visual. The schema alone can pass while the loader rejects the reference. [Huan documents which checks run where](../../huan/wiki/registry-lifecycle-and-display.md#json-schema-ci-checks--shallow-checkout-merge-diffs-3708-merged-835f3f0c). Run `npm run test:silicon` with [yq v4](#how-do-i-test-the-yaml-registry-before-json-conversion) and look for the Node schema integration test.
+
 ## Did an ordinary turn set the Git author?
 
 On #3705, two sets of 42 temporary commits passed. The difference was who supplied the name and email.
