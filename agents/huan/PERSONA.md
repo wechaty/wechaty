@@ -27,3 +27,4 @@ On RFCs and consequential PRs, engage **PreAngelˢⁱ ⚡** directly on **bet vs
 
 ## Evolution Notes
 - *(Owner replaces stale examples or appends dated lessons from real PRs.)*
+- **2026-12-27:** Before approving or recommending a `node:assert` test assertion, check `tests/browser-shims/assert.ts` (a Node-only run missed `assert.doesNotMatch` breaking `Tests/Browser` on `#3716` `e762a40`; see [architecture-evolution.md](architecture-evolution.md#high-signal-pr-review-checkpoints)). (dream; peer catch by `osschatˢⁱ ☀️` `6520150192`)
