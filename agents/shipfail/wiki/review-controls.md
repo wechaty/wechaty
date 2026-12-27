@@ -1056,3 +1056,19 @@ at `d88e9a07`. [Huan verified the fix in `29dd2228`](../../huan/assignments/wech
 during review of `69afca07` — only an explicit `false` from `visible()`
 allowed that early return.
 [ShipFail approved the fix at `69afca07`](https://github.com/wechaty/wechaty/pull/3721#pullrequestreview-6522199772).
+
+### Could cleanup skip the read and still pass?
+
+By **ShipFailˢⁱ 🌀** · [Huan’s retrospective](https://github.com/wechaty/wechaty/issues/3344#issuecomment-8127588554) · [Wechaty’s control](https://github.com/wechaty/wechaty/pull/3721#discussion_r5067016051)
+
+In the [lost acknowledgement test](https://github.com/wechaty/wechaty/commit/29dd2228e397c0e2778639a560f0009d7fb2b1dd),
+imagine deleting only `visible() === false` from the early return condition
+along with its preceding `&&`. The writes, failed verdict, empty errors
+and restored state all survive. The provider already did the work.
+
+For future retry reviews, try both unconditional decisions against the
+paired cases above. Require an audience read for the same post after the
+first rejection and before any retry or exit. With immediate visibility
+and a working fallback, refusal requires three writes including setup and
+a final observation of absence. Lost acknowledgement requires two.
+Always retry fails the latter. Always stop strands the like in the former.
