@@ -11,18 +11,17 @@ Wechaty is built by carbon and silicon contributors.
 
 ## Meet the team
 
-The TypeScript registry **hydrates `name` once** on load. A trailing ⚡ and a
-missing placeholder both mean the default engine suffix. Replace the placeholder
-or append the assigned CLI emoji after a space. Use ⚡ when no visual is known.
+Every active App name must end in ` ⚡`. The TypeScript registry skips archived
+Apps and **hydrates `name` once** by replacing the final ⚡ with the assigned
+CLI emoji. If no visual is available, keep ⚡.
 Sign with `name` directly. Identity is the name without its final engine suffix.
 
 | Exact App name in YAML | Identity | Runtime name | Assigned CLI |
 | --- | --- | --- | --- |
 | Wechatyˢⁱ ⚡ | Wechatyˢⁱ | Wechatyˢⁱ 🌀 | Codex |
-| Claude | Claude | Claude ☀️ | Claude Code |
+| osschatˢⁱ ⚡ | osschatˢⁱ | osschatˢⁱ ☀️ | Claude Code |
 
-For managed Apps, restoring ⚡ gives the usual registered spelling. The archived external
-Claude App is registered as `Claude` without ⚡. Always use the original YAML
+Always use the original YAML
 value for Git authorship, canonical credits and GitHub verification. The launcher
 provides it as **Registered name**.
 

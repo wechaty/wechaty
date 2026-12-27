@@ -177,7 +177,7 @@ test('each engine job keeps its own grants and the native cleanup path', () => {
 
 test('registration accepts one new App and rejects ambiguous or unsupported identities', () => {
   const source = read('../../agents/registry.yml')
-  const extra = '  example: {id: 1, bot_id: 2, name: Example, client_id: test, role: Specialist, engine: codex}\n'
+  const extra = '  example: {id: 1, bot_id: 2, name: Example ⚡, client_id: test, role: Specialist, engine: codex}\n'
   assert.equal(readRegistry(source + extra).at(-1)?.slug, 'example')
   for (const invalid of [extra + extra, '---\n' + extra + extra,
     extra.replace('{id: 1', '{"<<": {id: 3}, id: 1'),
@@ -217,11 +217,10 @@ agents:
   }
   assert.equal(readRegistry(fixture('cursor').replace('🪐', '🌊')).at(-1)?.name, 'Sampleˢⁱ 🌊')
   assert.equal(readRegistry(fixture('cursor').replace(/^  cursor: .*$/m, '')).at(-1)?.name, 'Sampleˢⁱ ⚡')
-  assert.equal(readRegistry(fixture('claude').replace('Sampleˢⁱ ⚡', 'Claude')).at(-1)?.name, 'Claude ☀️')
-  for (const name of ['Example', 'A ⚡ B ⚡']) {
-    const app = readRegistry(fixture('cursor').replace('Sampleˢⁱ ⚡', name)).at(-1)
-    assert.equal(app.name, name === 'Example' ? 'Example 🪐' : 'A ⚡ B 🪐')
+  for (const name of ['Example', 'Example⚡', 'Example ⚡ extra', 'Example  ⚡', ' ⚡']) {
+    assert.throws(() => readRegistry(fixture('cursor').replace('Sampleˢⁱ ⚡', JSON.stringify(name))), /Expected trailing/)
   }
+  assert.equal(readRegistry(fixture('cursor').replace('Sampleˢⁱ ⚡', 'A ⚡ B ⚡')).at(-1)?.name, 'A ⚡ B 🪐')
   assert.throws(() => readRegistry(fixture('grok')), /Unknown engine/)
   for (const invalid of ['antigravity', 'missing']) {
     assert.throws(() => readRegistry(fixture('cursor').replace('visual: gemini', 'visual: ' + invalid)), /visual reference/)
@@ -259,7 +258,7 @@ test('archiving preserves App IDs and does not archive its engine', () => {
   assert.throws(() => resolveAgent({ SLUG: 'claude', MENTION: '@claude', AGENT_NAME: claude.name,
     ENGINE: claude.engine, CLIENT_ID: claude.client_id }), /identity mismatch/)
   assert.throws(() => readRegistry(source.replace('archived: true', 'archived: "false"')), /archive flag/)
-  assert.throws(() => readRegistry(source + '  duplicate: {name: Other, role: Test, engine: claude, id: ' + claude.id +
+  assert.throws(() => readRegistry(source + '  duplicate: {name: Other ⚡, role: Test, engine: claude, id: ' + claude.id +
     ', bot_id: 1, client_id: other}\n'), /Duplicate id/)
-  assert.ok(readRegistry(source.replace('archived: true', 'archived: false')).some(app => app.slug === 'claude'))
+  assert.throws(() => readRegistry(source.replace('archived: true', 'archived: false')), /Expected trailing/)
 })

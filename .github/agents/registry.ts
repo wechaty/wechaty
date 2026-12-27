@@ -42,16 +42,18 @@ function parseRegistry(input: string) {
     assert([id, botId].every(n => Number.isSafeInteger(n) && n > 0), slug)
     assert(['antigravity', 'muse', 'codex', 'claude', 'cursor', 'copilot'].includes(engine), 'Unknown engine for ' + slug)
     if (slug === 'claude') assert.equal(engine, 'claude', 'Claude uses its external App exchange')
-    // A missing placeholder (external Claude) and trailing ⚡ hydrate identically.
-    const hydrated = name.replace(/ ⚡$/u, '') + ' ' + (visuals.get(engine) ?? '⚡')
-    return { slug, id, botId, name: hydrated, client_id, role, engine }
+    return { slug, id, botId, name, client_id, role, engine }
   })
   for (const key of ['id', 'botId', 'client_id'] as const) {
     assert.equal(new Set(apps.map(a => a[key])).size, apps.length, 'Duplicate ' + key)
   }
   const active = apps.filter(app => !entries[app.slug].archived)
   assert(active.length, 'Empty registry')
-  return { apps: active, entries }
+  const hydrated = active.map(app => {
+    assert(/\S ⚡$/u.test(app.name), 'Expected trailing ⚡ for ' + app.slug)
+    return { ...app, name: app.name.replace(/⚡$/u, visuals.get(app.engine) ?? '⚡') }
+  })
+  return { apps: hydrated, entries }
 }
 
 /** Hydrate each name once. Downstream assignments carry only the ready-to-use name. */
@@ -65,7 +67,7 @@ const { apps: team, entries } = parseRegistry(native
   : await (await fetch(url)).text())
 export { team }
 
-/** GitHub verification and Git authorship require the exact source spelling, including bare Claude. */
+/** GitHub verification and Git authorship require the exact source spelling. */
 export function registeredName(slug: string): string {
   assert(Object.hasOwn(entries, slug), 'Unknown App slug')
   return entries[slug].name
