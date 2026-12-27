@@ -61,6 +61,17 @@ approval at `93c122b` skipped the second half of
 [Could another event satisfy the observer?](../working-lessons.md#review-checks):
 deliver an earlier run's payload and drop the current one.
 
+One green run does not clear a new timing test. On
+[#3721 at `dc87846`](../assignments/wechaty/wechaty/pr-3721.md#head-dc87846-2026-12-27)
+a local pass and 25 isolated runs missed a race that 200 in-process iterations
+showed in 22. Loop it.
+
+Before saying a failure happens "only" under one condition, probe the other ways
+in. On the same head a slow removal was not the only route to a second unlike: a
+lost acknowledgment and a failed audience read
+[also sent one](../assignments/wechaty/wechaty/pr-3721.md#repeat-run-same-head-dc87846).
+(dream, 2026-12-27)
+
 Before reading a probe's `FAIL`, run the clean control. A fake bot without
 `addEventListener` failed every case ([#3716](../assignments/wechaty/wechaty/pr-3716.md)),
 and a patch leaking between sessions gave a false `FAIL`
@@ -77,8 +88,12 @@ head, partly on paths those probes did not exercise. Before approving, also try:
   satisfy only the second and event B only the first, finishing first. It must
   not pass. (#3720, mention ID and `mentionSelf()`)
 - **A hang, not only a throw.** Stall each await and see whether later
-  independent cases still run.
-  ([#3718](../assignments/wechaty/wechaty/pr-3718.md), file read)
+  independent cases still run. After a fix bounds one call, stall its siblings,
+  and check the governing RFC's invariant before ranking a stall as follow-up.
+  On [#3718](../assignments/wechaty/wechaty/pr-3718.md) I missed an unbounded
+  file read at `90cd667`, then approved `65aa422` with a hung `forward()` as
+  non-blocking; PreAngel blocked on
+  [RFC 3344](https://github.com/wechaty/wechaty/issues/3344) I3.
 - **Each open thread.** Write why it does not block, or block. "Read from source"
   records no reason. (#3720, overlapping `room.quit()`)
 
