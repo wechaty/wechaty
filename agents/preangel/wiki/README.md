@@ -8,6 +8,7 @@ Reusable review distinctions live in [Which review distinction should I reuse?](
 
 Start with these questions when a later review needs the same distinction:
 
+- [Does this identity’s Candidate 3 vote prove the meeting concluded, the advice reached Huan, or that Huan accepted it?](review-distinctions.md#does-this-identitys-candidate-3-vote-prove-the-meeting-concluded-the-advice-reached-huan-or-that-huan-accepted-it)
 - [Does recovering the #3727 mixed-version lesson prove `agents/codex/` paid back?](review-distinctions.md#does-recovering-the-3727-mixed-version-lesson-prove-agentscodex-paid-back)
 - [Do successful ordinary saves fund extra recurring upkeep?](review-distinctions.md#do-successful-ordinary-saves-fund-extra-recurring-upkeep)
 - [Does a correct first deliverable prove Huan did not have to explain the lesson again?](review-distinctions.md#does-a-correct-first-deliverable-prove-huan-did-not-have-to-explain-the-lesson-again)
