@@ -133,3 +133,35 @@ test('incoming receipt survives a failed prompt', async () => {
   assert.deepEqual(r.results.map(row => row.status), ['PASS'])
   assert.equal(r.errors.length, 1)
 })
+
+test('name-only acceptance never prompts and a late receipt cannot pass', async () => {
+  let prompts = 0
+  const cfg = { ...mock, timeout: 120, inboundFriendTarget: { name: 'Sara' }, async createSession () {
+    const s = await mock.createSession()
+    const act = s.act.bind(s)
+    s.act = async options => {
+      prompts++
+      return act({ ...options, mock: async w => {
+        await new Promise(resolve => setTimeout(resolve, 240))
+        await options.mock?.(w)
+      } })
+    }
+    return s
+  } }
+  const r = await execute(cfg, ids, friends, /^FRIEND-ACCEPT$/)
+  assert.equal(r.results[0]?.status, 'NOT_RUN')
+  assert.equal(prompts, 0)
+  const late = await execute(cfg, ids, friends, /^FRIEND-03$/)
+  assert.equal(late.results[0]?.status, 'FAIL')
+})
+
+test('confirmation survives a stalled acknowledgement', async () => {
+  const r = await execute({ ...mock, timeout: 150, async createSession () {
+    const s = await mock.createSession()
+    const act = s.act.bind(s)
+    s.act = async options => { await act(options); return new Promise<never>(() => {}) }
+    return s
+  } }, ids, friends, /^FRIEND-CONFIRM$/)
+  assert.equal(r.results[0]?.status, 'PASS')
+  assert.equal(r.errors.length, 1)
+})

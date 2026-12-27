@@ -56,8 +56,8 @@ export async function recognizable (t: Trial, data: Uint8Array | undefined, expe
 }
 
 /** Ignore unrelated inbox traffic and bound async iteration even if the peer is silent. */
-async function receipt (t: Trial, source: AsyncIterable<DirectMessageReceipt>, peer: string, type: types.Message, match: (m: DirectMessageReceipt, trial: Trial) => boolean | Promise<boolean>) {
-  return withWatchdog((async () => {
+async function receipt (t: Trial, source: AsyncIterable<DirectMessageReceipt>, peer: string, type: types.Message, match: (m: DirectMessageReceipt, trial: Trial) => boolean | Promise<boolean>, prerequisite = false) {
+  const reading = (async () => {
     for await (const msg of source) {
       if (t.signal.aborted) return false
       if (!msg.room() && msg.listener()?.id === peer && msg.talker().id === t.session.bot.currentUser.id
@@ -65,7 +65,13 @@ async function receipt (t: Trial, source: AsyncIterable<DirectMessageReceipt>, p
         && await match(msg, t)) return true
     }
     return false
-  })(), t.timeout, 'receipt')
+  })()
+  if (!prerequisite) return withWatchdog(reading, t.timeout, 'receipt')
+  // Silence blocks recall. A broken inbox must surface as an execution error.
+  const outcome = await withWatchdog(reading.then(value => ({ value }), error => ({ error })), t.timeout)
+    .catch(() => ({ value: false }))
+  if ('error' in outcome) throw outcome.error
+  return outcome.value
 }
 
 /** Each outbound case arms its own subscription before the write. */
@@ -74,6 +80,7 @@ function outbound (id: string, type: types.Message, match: (m: DirectMessageRece
     const s = t.session
     if (!s.responderMessages) return
     const target = await t.cfg.findResponder(s.bot)
+    t.signal.throwIfAborted()
     const source = s.responderMessages(t.signal)
     t.signal.throwIfAborted()
     const f = fixture()
@@ -122,7 +129,7 @@ async function incoming (t: Trial, type: types.Message, text = '', f = fixture()
   signal.throwIfAborted()
   // Arm the evidence deadline before the adapter starts its own timer.
   // A lookup rejection is an actual failure even after an unmapped arrival.
-  const evidence = withWatchdog(wait.then(message => ({ message }), error => ({ error })), t.timeout)
+  const evidence = withWatchdog(wait.then(message => ({ message }), error => ({ error })), Math.min(t.timeout, t.cfg.timeoutSeconds * 1000))
     .catch(error => {
       if (unmapped && !mapped) return undefined
       throw error
@@ -159,6 +166,7 @@ async function recall (t: Trial) {
   const s = t.session
   if (!s.responderMessages) return
   const peer = await t.cfg.findResponder(s.bot)
+  t.signal.throwIfAborted()
   const text = 'recall-' + crypto.randomUUID()
   const echoed = Promise.withResolvers<Message>()
   let original: Message | undefined
@@ -177,7 +185,7 @@ async function recall (t: Trial) {
     if (m.text() !== text || !m.id) return false
     copy = m.id
     return true
-  }).catch(() => false)) return
+  }, true)) return
   if (!original && sent && sent.text() === text && !sent.room() && sent.listener()?.id === peer.id
       && sent.talker().id === s.bot.currentUser.id) original = sent
   if (!original) {

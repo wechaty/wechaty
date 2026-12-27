@@ -174,3 +174,13 @@ test('event-only recall failure is attributed to the selected observation', asyn
   assert.equal(r.results[0]?.status, 'FAIL')
   assert.deepEqual(r.errors, [])
 })
+
+test('a rejected prerequisite inbox leaves recall unrun with an execution error', async () => {
+  const r = await execute({ ...mock, timeout: 200, async createSession () {
+    const s = await mock.createSession()
+    s.responderMessages = async function * () { throw new Error('closed inbox') }
+    return s
+  } }, messages.flatMap(s => s.ids), messages, /^MSG-ACT-02$/)
+  assert.equal(r.results[0]?.status, 'NOT_RUN')
+  assert.equal(r.errors.length, 1)
+})
