@@ -23,3 +23,17 @@ test('first incomplete level caps grade, independent of later passes', () => {
   assert.equal(score(rows.map(r => ({ ...r, status: 'SKIPPED' }))).verdict, 'FAIL')
   assert.equal(score([], 'typo').verdict, 'FAIL')
 })
+
+test('cleanup and bot errors preserve grade while malformed inventories never earn one', () => {
+  const card = report('mock', catalog, rows, ['Session cleanup failed for a'], { count: 1, groups: [{ count: 1, message: 'private', code: 14, codeName: 'Unavailable' }] })
+  assert.equal(card.grade, 5)
+  assert.equal(card.verdict, 'FAIL')
+  assert.match(render(card), /cleanup failed/)
+  assert.match(render(card), /Unavailable/)
+  assert.doesNotMatch(render(card), /private/)
+  for (const id of ['other', 'constructor', 'toString', 'a']) {
+    assert.equal(score([...rows, { id, status: 'PASS' }]).verdict, 'FAIL')
+  }
+  assert.equal(score(rows.slice(0, 1), 'a|b').verdict, 'FAIL')
+  assert.match(render(score(rows.slice(0, 1), 'a')), /filtered by --grep "a"/)
+})
