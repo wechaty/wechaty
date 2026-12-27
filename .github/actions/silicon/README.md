@@ -123,8 +123,9 @@ If time runs out, verify existing effects before redispatching.
 ## Changing an App
 
 The [JSON Schema](../../agents/registry.schema.json) supplies editor hints and
-checks the complete registry in Node CI. Run the same check from the repository root
-with `node --test .github/actions/silicon/registry.schema.integration.test.ts` after `npm ci`.
+checks the registry structure in Node CI. Before launching an edited registry,
+run `npm ci` and `npm run test:silicon` from the repository root with Mike Farah’s
+`yq` v4 on `PATH`. This checks both the schema and the runtime rules below.
 When adding an executable engine, update both the schema enum and the runtime
 allowlist. Agent jobs run without Ajv. They check routing fields, unique IDs,
 direct visual references and output emoji independently of descriptive metadata.

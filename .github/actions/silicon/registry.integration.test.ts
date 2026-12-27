@@ -15,6 +15,12 @@ test('the editor schema and launcher allow the same executable engines', () => {
   assert.deepEqual(new Set(schema.definitions.agent.properties.engine.enum), new Set(executableEngines))
 })
 
+test('a list of visuals cannot silently replace the engine mapping', () => {
+  const source = load(read('../../agents/registry.yml'))
+  source.engines = [{ emoji: '🌀' }]
+  assert.throws(() => readRegistry(dump(source)), /Expected registry mapping/)
+})
+
 test('managed App IDs, slugs and clients are unique', () => {
   for (const field of ['id', 'slug', 'client_id'] as const) {
     assert.equal(new Set(registry.map(a => a[field])).size, registry.length)

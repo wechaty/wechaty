@@ -16,6 +16,9 @@ export function readRegistry(input: string) {
   })) : reader.load(input)
   // CI validates the full schema. At launch check the fields used for routing and output.
   const { agents: entries, engines } = document
+  for (const section of [entries, engines]) {
+    assert(section && typeof section === 'object' && !Array.isArray(section), 'Expected registry mapping')
+  }
   const visuals = new Map<string, string>()
   for (const key of Object.keys(engines)) {
     const item = engines[key]
