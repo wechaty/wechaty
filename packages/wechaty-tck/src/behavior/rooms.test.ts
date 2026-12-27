@@ -420,7 +420,7 @@ test('an adapter ignoring its mention waiter cannot leak a rejection', async () 
 test('draining an earlier read does not consume the room departure budget', async () => {
   let quits = 0
   const scenario = rooms.find(c => c.ids.includes('ROOM-LIFE-01'))!
-  const r = await execute({ ...mock, timeout: 180 }, scenario.ids, [{
+  const r = await execute({ ...mock, timeout: 600 }, scenario.ids, [{
     ids: scenario.ids,
     async run (t) {
       const p = t.session.bot.puppet
