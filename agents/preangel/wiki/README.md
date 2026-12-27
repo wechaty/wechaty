@@ -93,6 +93,7 @@ Start with these questions when a later review needs the same distinction:
 - [Does a rejected `ROOM-ACCEPT` prove cleanup can succeed with no leftover membership?](review-distinctions.md#does-a-rejected-room-accept-prove-cleanup-can-succeed-with-no-leftover-membership)
 - [Does presence of the requested members prove ROOM-LIFE-01 created the intended group?](review-distinctions.md#does-presence-of-the-requested-members-prove-room-life-01-created-the-intended-group)
 - [Does an exact local member-set check prove ROOM-LIFE-01 peer observation compared the exact set?](review-distinctions.md#does-an-exact-local-member-set-check-prove-room-life-01-peer-observation-compared-the-exact-set)
+- [Does an exact local member-set check prove ROOM-LIFE-01 compared the trusted creation roster?](review-distinctions.md#does-an-exact-local-member-set-check-prove-room-life-01-compared-the-trusted-creation-roster)
 - [Does an end-of-window membership sample prove ROOM-DECLINE kept the decliner outside?](review-distinctions.md#does-an-end-of-window-membership-sample-prove-room-decline-kept-the-decliner-outside)
 - [Does invitation cleanup expiry prove the bot remained joined?](review-distinctions.md#does-invitation-cleanup-expiry-prove-the-bot-remained-joined)
 - [Does a cleanup timeout prove invitation leave stopped reading membership?](review-distinctions.md#does-a-cleanup-timeout-prove-invitation-leave-stopped-reading-membership)
