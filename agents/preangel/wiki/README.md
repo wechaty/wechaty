@@ -42,6 +42,7 @@ Start with these questions when a later review needs the same distinction:
 - [Does wrapping observer iteration prove post-receipt accessor errors fail an exclusion probe?](review-distinctions.md#does-wrapping-observer-iteration-prove-post-receipt-accessor-errors-fail-an-exclusion-probe)
 - [Does a green mock TCK 75 pass prove unlike cleanup restored the post?](review-distinctions.md#does-a-green-mock-tck-75-pass-prove-unlike-cleanup-restored-the-post)
 - [Does a type-only announcement read prove ROOM-NOTICE published an announcement?](review-distinctions.md#does-a-type-only-announcement-read-prove-room-notice-published-an-announcement)
+- [Does a green mock FRIEND-03 pass with fixture `id` prove `FRIEND-03` can listen without search?](review-distinctions.md#does-a-green-mock-friend-03-pass-with-fixture-id-prove-friend-03-can-listen-without-search)
 - [Does a green mock FRIEND-02 pass prove a live peer was asked to accept?](review-distinctions.md#does-a-green-mock-friend-02-pass-prove-a-live-peer-was-asked-to-accept)
 - [Does a green mock FRIEND-04 pass prove the current add was delivered?](review-distinctions.md#does-a-green-mock-friend-04-pass-prove-the-current-add-was-delivered)
 - [Does a green mock CONTACT-02 restore prove a mutating phone setter cannot drop a number?](review-distinctions.md#does-a-green-mock-contact-02-restore-prove-a-mutating-phone-setter-cannot-drop-a-number)
