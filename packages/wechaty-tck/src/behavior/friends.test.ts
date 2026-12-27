@@ -249,3 +249,15 @@ test('a synchronous verified receipt survives immediate prompt rejection', async
   assert.deepEqual(r.results.map(row => row.status), ["PASS","PASS"])
   assert.equal(r.errors.length, 1)
 })
+
+test('failed acceptance does not erase a separate prompt error', async () => {
+  const r = await execute({ ...mock, timeout: 350, async createSession () {
+    const s = await mock.createSession()
+    const act = s.act.bind(s)
+    s.act = async options => { await act(options); throw new Error('prompt unavailable') }
+    s.bot.puppet.friendshipAccept = async () => { throw new Error('accept refused') }
+    return s
+  } }, ids, friends, /^FRIEND-(03|ACCEPT)$/)
+  assert.deepEqual(r.results.map(row => row.status), ['PASS','FAIL'])
+  assert.equal(r.errors.length, 1)
+})
