@@ -41,14 +41,21 @@ export const posts: Scenario[] = [{
     let removed = false
     let pending: Promise<void> | undefined
     let observed = false
+    let unlikeStarted = false
     const restore = async () => {
       if (removed) return
       // Reserve part of the runner's cleanup budget for compensation and verification.
       const deadline = Date.now() + t.timeout * 0.9
       let uncertain = false
+      let unlikeAcknowledged = false
       if (pending) {
-        try { await withWatchdog(pending.catch(() => undefined), Math.max(1, Math.floor(t.timeout / 3))) }
-        catch { uncertain = true }
+        try {
+          const resolved = await withWatchdog(pending.then(() => true, () => false), Math.max(1, Math.floor(t.timeout / 3)))
+          unlikeAcknowledged = unlikeStarted && resolved
+        } catch (error) {
+          if (unlikeStarted) throw error // Never overlap an outstanding removal.
+          uncertain = true
+        }
       }
       // A transient failure still counts, but cannot cancel a later reversal.
       const visible = () => {
@@ -58,18 +65,19 @@ export const posts: Scenario[] = [{
       const compensate = async () => {
         const remaining = Math.floor(deadline - Date.now())
         if (remaining <= 0) throw new GError('Like cleanup deadline exceeded', { code: Code.Internal })
-        try {
-          await withWatchdog(post.tap(types.Tap.Like, false), remaining, 'unlike')
-          return true
-        } catch {
-          uncertain = true
-          return false
-        }
+        // Only a settled provider rejection is retryable. A watchdog expiry
+        // leaves the write in flight and must end cleanup immediately.
+        const sent = await withWatchdog(
+          post.tap(types.Tap.Like, false).then(() => true, () => false),
+          remaining, 'unlike',
+        )
+        if (!sent) uncertain = true
+        return sent
       }
       let effectSeen = observed || visible() === true
       // A successful reversal can take time to reach the audience. Retry only
       // for a newly appearing effect or a failed first reversal.
-      const sent = await compensate()
+      const sent = unlikeAcknowledged || await compensate()
       let retried = false
       while (Date.now() < deadline) {
         const liked = visible()
@@ -93,6 +101,7 @@ export const posts: Scenario[] = [{
       if (observed && t.selected('POST-UNLIKE')) {
         t.attempting?.('POST-UNLIKE')
         pending = post.tap(types.Tap.Like, false)
+        unlikeStarted = true
         await pending
         removed = await observe(t, 'POST-UNLIKE', () => s.visibleLike!(key) === false)
       }

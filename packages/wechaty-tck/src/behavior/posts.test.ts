@@ -244,3 +244,23 @@ test('a stalled compensation cannot restart observation after disposal', async (
   assert.equal(writes, 2)
   assert.equal(r.errors.length, 1)
 })
+
+test('an acknowledged explicit unlike waits for visibility without repeating the write', async () => {
+  const calls: boolean[] = []
+  let liked = false
+  const r = await execute({ ...mock, timeout: 300, async createSession () {
+    const s = await mock.createSession()
+    s.visibleLike = () => liked
+    overrideLookup(s, { find: async ({ id }: { id: string }) => ({ id, payload: { id }, tap: async (_type: number, status: boolean) => {
+      calls.push(status)
+      if (status) liked = true
+      else if (calls.length > 2) throw new Error('duplicate removal')
+      else setTimeout(() => { liked = false }, 420)
+    } }) })
+    return s
+  } }, ids, posts, /^POST-UNLIKE$/)
+  assert.deepEqual(calls, [true, false])
+  assert.equal(r.results[0]?.status, 'FAIL')
+  assert.equal(liked, false)
+  assert.deepEqual(r.errors, [])
+})
