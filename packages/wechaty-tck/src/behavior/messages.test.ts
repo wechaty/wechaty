@@ -220,3 +220,19 @@ test('stalled attachment lookup or download leaves later message checks runnable
     assert.deepEqual(r.errors, [])
   }
 })
+
+test('one bounded card read proves each inbound link and location', async () => {
+  let links = 0
+  let locations = 0
+  const r = await execute({ ...mock, timeout: 200, negativeObservationMs: 10, async createSession () {
+    const s = await mock.createSession()
+    const p = s.bot.puppet
+    const url = p.messageUrl.bind(p)
+    const location = p.messageLocation.bind(p)
+    p.messageUrl = id => ++links === 1 ? url(id) : new Promise<never>(() => {})
+    p.messageLocation = id => ++locations === 1 ? location(id) : new Promise<never>(() => {})
+    return s
+  } }, messages.flatMap(c => c.ids), messages, /^MSG-(LINK|LOCATION)-IN$/)
+  assert.deepEqual(r.results.map(row => row.status), ['PASS','PASS'])
+  assert.deepEqual([links, locations], [1, 1])
+})
