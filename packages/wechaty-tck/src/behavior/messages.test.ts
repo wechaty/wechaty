@@ -112,3 +112,55 @@ test('unmapped inbound media IDs leave receipt unrun', async () => {
   } }, messages.flatMap(s => s.ids), messages, /^MSG-(IMAGE|FILE)-IN$/)
   assert.deepEqual(r.results.map(x => x.status), ['NOT_RUN','NOT_RUN'])
 })
+
+test('an unmapped attachment cannot hide a subsequent lookup error', async () => {
+  let calls = 0
+  const r = await execute({ ...mock, timeout: 300, async createSession () {
+    const s = await mock.createSession()
+    const act = s.act.bind(s)
+    s.act = options => act({ ...options, mock: async w => {
+      await options.mock?.(w)
+      await options.mock?.(w)
+    } })
+    s.inboundMediaName = () => {
+      if (++calls === 1) return undefined
+      throw new Error('lookup failed')
+    }
+    return s
+  } }, messages.flatMap(s => s.ids), messages, /^MSG-FILE-IN$/)
+  assert.equal(calls, 2)
+  assert.equal(r.results[0]?.status, 'FAIL')
+})
+
+test('event-only recall opens one inbox and disposed sessions never decode images', async () => {
+  let inboxes = 0
+  const r = await execute({ ...mock, async createSession () {
+    const s = await mock.createSession()
+    const source = s.responderMessages!
+    s.responderMessages = signal => { inboxes++; return source(signal) }
+    return s
+  } }, messages.flatMap(s => s.ids), messages, /^MSG-RECALL-EVENT$/)
+  assert.equal(r.results[0]?.status, 'PASS')
+  assert.equal(inboxes, 1)
+  await using session = await mock.createSession()
+  let decoded = 0
+  session.sampleImage = async () => { decoded++; return new Uint8Array() }
+  await recognizable({ session, cfg: mock, timeout: 100, signal: AbortSignal.abort(), selected: () => true, record: () => {} }, Uint8Array.of(1), [], '')
+  assert.equal(decoded, 0)
+})
+
+test('late attachment resolution cannot start a download after disposal', { timeout: 4000 }, async () => {
+  const box = FileBox.fromBase64(btoa('late'), 'late.txt')
+  let reads = 0
+  Object.assign(box, { toBuffer: async () => { reads++; return new Uint8Array() } })
+  const delayed = Promise.withResolvers<typeof box>()
+  const r = await execute({ ...mock, timeout: 100, negativeObservationMs: 10, async createSession () {
+    const s = await mock.createSession()
+    s.bot.puppet.messageFile = async () => delayed.promise
+    return s
+  } }, messages.flatMap(s => s.ids), messages, /^MSG-FILE-READ$/)
+  delayed.resolve(box)
+  await new Promise(resolve => setTimeout(resolve, 20))
+  assert.equal(r.results[0]?.status, 'FAIL')
+  assert.equal(reads, 0)
+})

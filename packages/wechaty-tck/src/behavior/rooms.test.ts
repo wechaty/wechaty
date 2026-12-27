@@ -183,3 +183,31 @@ test('creation cannot pass when an invitee is absent in the peer view', async ()
   } }, rooms.flatMap(s => s.ids), rooms, /^ROOM-LIFE-01$/)
   assert.equal(r.results[0]?.status, 'FAIL')
 })
+
+test('missing observers prevent creation and missing invitation mapping leaves later reads runnable', async () => {
+  let creations = 0
+  const r = await execute({ ...mock, timeout: 160, negativeObservationMs: 10, async createSession () {
+    const s = await mock.createSession()
+    delete s.peerAnnouncement
+    delete s.invitationReceived
+    s.invitedRoomId = () => undefined
+    s.bot.puppet.roomCreate = async () => { creations++; throw new Error('unwanted creation') }
+    return s
+  } }, rooms.flatMap(s => s.ids), rooms, /^ROOM-(DECLINE|INV-03|TOPIC|ANNOUNCE)$/)
+  assert.equal(creations, 0)
+  assert.deepEqual(r.results.map(x => x.status), ['NOT_RUN','FAIL','PASS','NOT_RUN'])
+})
+
+test('early exit before quit still cleans up and moderation must retain the bot', async () => {
+  let quits = 0
+  const r = await execute({ ...mock, timeout: 180, async createSession () {
+    const s = await mock.createSession()
+    const quit = s.bot.puppet.roomQuit.bind(s.bot.puppet)
+    const member = s.peerInRoom!
+    s.peerInRoom = (id, who) => who !== s.bot.currentUser.id && member(id, who)
+    s.bot.puppet.roomQuit = async id => { quits++; await quit(id) }
+    return s
+  } }, rooms.flatMap(s => s.ids), rooms, /^ROOM-(MOD-01|QUIT-PEER)$/)
+  assert.equal(quits, 2)
+  assert.deepEqual(r.results.map(x => x.status), ['FAIL','NOT_RUN'])
+})

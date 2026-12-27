@@ -60,7 +60,9 @@ export const friends: Scenario[] = [
       if (!received && !accept) return
       let confirmed = false
       s.bot.addEventListener('friendship', ({ detail: f }) => {
-        if (f.type() === types.Friendship.Confirm && f.contact().id === c.id) confirmed = true
+        if (f.type() !== types.Friendship.Confirm || f.contact().id !== c.id) return
+        const greeting = f.hello()
+        if (!greeting.startsWith('tck:') || greeting === hello) confirmed = true
       }, { signal: t.signal })
       t.signal.throwIfAborted()
       t.attempting?.(received ? 'FRIEND-02' : t.selected('FRIEND-ADDED') ? 'FRIEND-ADDED' : 'FRIEND-CONFIRM')
@@ -68,11 +70,19 @@ export const friends: Scenario[] = [
       if (received) await observe(t, 'FRIEND-02', received)
       if (!accept || t.signal.aborted) return
       t.attempting?.(t.selected('FRIEND-ADDED') ? 'FRIEND-ADDED' : 'FRIEND-CONFIRM')
-      await s.act({ prompt: 'Designated stranger: accept the request with greeting ' + hello, wait: Promise.resolve() })
-      await Promise.all([
-        t.selected('FRIEND-CONFIRM') && observe(t, 'FRIEND-CONFIRM', () => confirmed),
-        t.selected('FRIEND-ADDED') && observe(t, 'FRIEND-ADDED', async () => { await c.sync(); return c.friend() === true }),
-      ])
+      try {
+        await s.act({
+          prompt: 'Designated stranger: accept the request with greeting ' + hello,
+          mock: w => w.acceptRequest?.(hello),
+          wait: Promise.resolve(),
+        })
+      } finally {
+        // A prompt failure must remain visible without erasing delivered evidence.
+        await Promise.all([
+          t.selected('FRIEND-CONFIRM') && observe(t, 'FRIEND-CONFIRM', () => confirmed),
+          t.selected('FRIEND-ADDED') && observe(t, 'FRIEND-ADDED', async () => { await c.sync(); return c.friend() === true }),
+        ])
+      }
     },
   },
   {

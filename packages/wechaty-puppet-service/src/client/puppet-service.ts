@@ -415,7 +415,7 @@ class PuppetService extends PUPPET.Puppet {
   override contactAlias (contactId: string): Promise<string>
   override contactAlias (contactId: string, alias: string | null): Promise<void>
   override async contactAlias (contactId: string, alias?: string | null): Promise<void | string> {
-    log.verbose('PuppetService', 'contactAlias(%s, %s)', contactId, alias)
+    log.verbose('PuppetService', 'contactAlias()')
     if (typeof alias === 'undefined') {
       const response = await this.grpcManager.client.contactAlias({ id: contactId })
       return response.alias || ''
@@ -426,7 +426,7 @@ class PuppetService extends PUPPET.Puppet {
   override contactPhone (contactId: string): Promise<string[]>
   override contactPhone (contactId: string, phoneList: string[]): Promise<void>
   override async contactPhone (contactId: string, phoneList?: string[]): Promise<void | string[]> {
-    log.verbose('PuppetService', 'contactPhone(%s, %s)', contactId, phoneList)
+    log.verbose('PuppetService', 'contactPhone()')
     if (typeof phoneList === 'undefined') {
       const payload = await this.contactPayload(contactId)
       return payload.phone
@@ -513,7 +513,7 @@ class PuppetService extends PUPPET.Puppet {
   }
 
   override async contactSelfName (name: string): Promise<void> {
-    log.verbose('PuppetService', 'contactSelfName(%s)', name)
+    log.verbose('PuppetService', 'contactSelfName()')
     await this.grpcManager.client.contactSelfName({ name })
   }
 

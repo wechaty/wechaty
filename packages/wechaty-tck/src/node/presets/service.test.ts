@@ -16,6 +16,7 @@ import path from 'node:path'
 import { describe, test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 
+import { log } from 'wechaty'
 import { PuppetMock } from 'wechaty-puppet-mock'
 
 import { waitForMessage } from '../../helpers.ts'
@@ -427,4 +428,30 @@ describe('wechaty-tck service preset', () => {
       await servicePreset.teardown?.()
     }
   })
+})
+
+test('profile writes keep synthetic values out of verbose logs across the service', { timeout: 15000 }, async () => {
+  const verbose = log.verbose
+  const marker = 'private-' + crypto.randomUUID()
+  let observed = false
+  let leaked = false
+  try {
+    await using s = await servicePreset.createSession()
+    const peer = await servicePreset.findResponder(s.bot)
+    log.verbose = (...args) => {
+      observed = true
+      if (args.some(arg => typeof arg === 'string' ? arg.includes(marker) : Array.isArray(arg) && arg.includes(marker))) leaked = true
+    }
+    await peer.alias(marker)
+    await peer.phone([marker])
+    await s.bot.currentUser.name(marker)
+    await peer.alias("TCK peer")
+    await peer.phone(["+15550104"])
+    await s.bot.currentUser.name("Bot User")
+    assert.equal(observed, true)
+    assert.equal(leaked, false)
+  } finally {
+    log.verbose = verbose
+    await servicePreset.teardown?.()
+  }
 })
