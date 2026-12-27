@@ -45,4 +45,11 @@ export const catalog: Catalog = {
   'MSG-ACT-02': [3, 'Recipient observes recall'],
   'MSG-RECALL-EVENT': [3, 'Recall notification'],
   'MSG-RECALL-ORIGINAL': [4, 'Identify recalled content'],
+  'FRIEND-01': [3, 'Search by handle'],
+  'FRIEND-PHONE': [3, 'Search by phone'],
+  'FRIEND-02': [3, 'Deliver friend request'],
+  'FRIEND-ADDED': [3, 'Peer accepted'],
+  'FRIEND-CONFIRM': [3, 'Confirmation event'],
+  'FRIEND-03': [3, 'Incoming request'],
+  'FRIEND-ACCEPT': [3, 'Accept authorized requester'],
 }

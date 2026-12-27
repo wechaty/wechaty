@@ -51,15 +51,23 @@ function attachTCKPeerListeners (bot: Wechaty, world: TCKMockWorld, signal: Abor
     }
   }, { signal })
 
-  bot.addEventListener('friendship', ({ detail: f }) => {
-    if (
-      f.type() === types.Friendship.Verify
-      && f.contact().id === world.stranger.id
-      && f.hello() === 'tck:add-friend'
-    ) {
-      world.mocker.receiveFriendship(world.stranger, f.hello(), types.Friendship.Confirm)
-    }
+  // Either the prompt or the peer receipt can arrive first.
+  const inbox = new Set<string>()
+  let expected: string | undefined
+  const accept = () => {
+    if (signal.aborted || !expected || !inbox.delete(expected)) return
+    const hello = expected
+    expected = undefined
+    world.mocker.contactPayload(world.stranger.id).friend = true
+    world.mocker.receiveFriendship(world.stranger, hello, types.Friendship.Confirm)
+  }
+  world.acceptRequest = hello => { expected = hello; accept() }
+  world.stranger.addEventListener('friend-request', ({ detail }) => {
+    if (detail.senderId !== world.botUser.id || detail.receiverId !== world.stranger.id) return
+    inbox.add(detail.hello)
+    accept()
   }, { signal })
+
 }
 
 /**
@@ -91,6 +99,16 @@ export function createSimulatedTCKAdapter (options: SimulatedTCKAdapterOptions):
     createSession: async ({ autoLogin = true } = {}) => {
       const runtime = await options.createRuntimeSession({ autoLogin })
       const ac = new AbortController()
+      // A receipt or the adapter watchdog can settle act before its callback.
+      const callbacks = new Set<Promise<unknown>>()
+      let drainRequested = false
+      function track<T> (callback: Promise<T>) {
+        drainRequested = false
+        callbacks.add(callback)
+        const done = () => { callbacks.delete(callback) }
+        void callback.then(done, done)
+        return callback
+      }
       attachTCKPeerListeners(runtime.bot, runtime.world, ac.signal)
       const texts = new Set<string>()
       const invitations = new Set<string>()
@@ -105,9 +123,12 @@ export function createSimulatedTCKAdapter (options: SimulatedTCKAdapterOptions):
       return {
         act: ({ mock: mockFn, prompt, wait }) => withWatchdog(
           Promise.all([
-            Promise.resolve().then(() => (
-              mockFn ? mockFn(runtime.world) : invokeAdapterPrompt(adapter, prompt, runtime.bot)
-            )),
+            track(Promise.resolve().then(() => (
+              mockFn ? mockFn(runtime.world)
+                : prompt === 'Accept the incoming friend request with hello "tck:add-friend".'
+                  ? runtime.world.acceptRequest?.('tck:add-friend')
+                  : invokeAdapterPrompt(adapter, prompt, runtime.bot)
+            ))),
             wait,
           ]).then(([, result]) => result),
           options.timeoutSeconds * 1000,
@@ -121,7 +142,9 @@ export function createSimulatedTCKAdapter (options: SimulatedTCKAdapterOptions):
         observeFriendRequest: (contactId, hello) => {
           const { botUser, decliner } = runtime.world
           let received = false
-          decliner.addEventListener('friend-request', ({ detail }) => {
+          if (contactId !== decliner.id && contactId !== runtime.world.stranger.id) return () => false
+          const target = contactId === decliner.id ? decliner : runtime.world.stranger
+          target.addEventListener('friend-request', ({ detail }) => {
             if (detail.senderId === botUser.id && detail.receiverId === contactId && detail.hello === hello) {
               received = true
             }
@@ -153,9 +176,17 @@ export function createSimulatedTCKAdapter (options: SimulatedTCKAdapterOptions):
           })()
         },
         world: runtime.world,
+        drainPrompts: async () => { drainRequested = true; await Promise.allSettled(callbacks) },
         [Symbol.asyncDispose]: async () => {
           ac.abort()
-          await runtime.dispose()
+          try {
+            // Direct callers lack the runner's separate cleanup deadline.
+            if (!drainRequested && callbacks.size) {
+              await withWatchdog(Promise.allSettled(callbacks), options.timeoutSeconds * 1000, 'prompt cleanup')
+            }
+          } finally {
+            await runtime.dispose()
+          }
         },
       }
     },
@@ -165,7 +196,7 @@ export function createSimulatedTCKAdapter (options: SimulatedTCKAdapterOptions):
     findDecliner:  async (bot) => (await bot.Contact.find({ name: 'Dave' }))!,
     findInitiator: async (bot) => (await bot.Contact.find({ name: 'Iris' }))!,
     findResponder: async (bot) => (await bot.Contact.find({ id: 'ryan' }))!,
-    friendSearchTarget: { handle: 'sara_wx', name: 'Sara', phone: '+15550199' },
+    friendSearchTarget: { id: 'sara', handle: 'sara_wx', name: 'Sara', phone: '+15550199' },
     inviteToRoom,
     name: options.name,
     negativeObservationMs: 200,
