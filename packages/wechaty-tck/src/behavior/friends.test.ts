@@ -398,3 +398,17 @@ test('filtered inbound acceptance has time for prompt, refresh, accept and readb
   assert.deepEqual(r.results.map(row => row.status), ['PASS'])
   assert.deepEqual(r.errors, [])
 })
+
+test('a lost submission acknowledgement cannot erase peer receipt', async () => {
+  const r = await execute({ ...mock, async createSession () {
+    const s = await mock.createSession()
+    const add = s.bot.Friendship.add.bind(s.bot.Friendship)
+    s.bot.Friendship.add = async (...args) => {
+      await add(...args)
+      throw new Error('lost acknowledgement')
+    }
+    return s
+  } }, ids, friends, /^FRIEND-02$/)
+  assert.equal(r.results[0]?.status, 'PASS')
+  assert.equal(r.errors.length, 1)
+})
