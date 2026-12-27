@@ -11,7 +11,8 @@ import { withWatchdog } from '../helpers.ts'
 // A 32×32 indexed PNG with four solid quadrants. Only the palette and its
 // checksum vary. A platform decoder may still verify a recompressed copy.
 function picture () {
-  const colors = Array.from(crypto.getRandomValues(new Uint8Array(12)), b => [20, 128, 236][b % 3]!)
+  // Use all 96 random bits for exact copies. Apply tolerance only after decoding.
+  const colors = Array.from(crypto.getRandomValues(new Uint8Array(12)))
   const palette = 'PLTE' + String.fromCharCode(...colors)
   let crc = -1
   for (const byte of palette) {
@@ -51,7 +52,7 @@ export async function recognizable (t: Trial, data: Uint8Array | undefined, expe
   if (matches(data, atob(png))) return true
   if (!t.session.sampleImage) return false
   const pixels = await t.session.sampleImage(data)
-  return pixels.length === expected.length && expected.every((v,i) => Math.abs(v - pixels[i]!) < 54)
+  return pixels.length === expected.length && expected.every((v,i) => Math.abs(v - pixels[i]!) < 36)
 }
 
 /** Ignore unrelated inbox traffic and bound async iteration even if the peer is silent. */

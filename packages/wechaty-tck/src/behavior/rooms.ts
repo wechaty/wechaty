@@ -88,7 +88,9 @@ export const rooms: Scenario[] = [
     const { bot } = t.session
     const members = [bot.currentUser, await t.cfg.findResponder(bot), await t.cfg.findAccepter!(bot)]
     const actual = await room.memberAll()
-    t.record('ROOM-LIFE-01', await room.topic() === topic && members.every(c => actual.some(a => c.id === a.id)) ? 'PASS' : 'FAIL')
+    const local = await room.topic() === topic && members.every(c => actual.some(a => c.id === a.id))
+    if (!local) { t.record('ROOM-LIFE-01', 'FAIL'); return }
+    await observe(t, 'ROOM-LIFE-01', () => members.every(c => t.session.peerInRoom!(room.id, c.id)))
   }),
   single('ROOM-LIST', async t => {
     const room = await t.cfg.findTestRoom?.(t.session.bot)
