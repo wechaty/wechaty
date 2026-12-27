@@ -21,3 +21,16 @@ test('independent search, delivery, confirmation, acceptance and state', async (
   } }, ids, friends)
   assert.deepEqual(r.results.map(v => v.status), ['FAIL','FAIL','NOT_RUN','PASS','PASS','PASS','PASS'])
 })
+
+test('handle fallback and inbound events work without phone search or a fixture ID', async () => {
+  const r = await execute({ ...mock,
+    friendSearchTarget: { handle: 'sara_wx', name: 'Sara', phone: '+15550199' },
+    inboundFriendTarget: { name: 'Sara' },
+    async createSession () {
+      const s = await mock.createSession()
+      s.bot.puppet.friendshipSearchPhone = async () => { throw new Error('unavailable') }
+      return s
+    },
+  }, ids, friends, /^FRIEND-(02|03)$/)
+  assert.deepEqual(r.results.map(x => x.status), ['PASS','PASS'])
+})
