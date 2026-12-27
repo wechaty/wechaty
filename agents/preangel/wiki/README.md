@@ -42,6 +42,7 @@ Start with these questions when a later review needs the same distinction:
 - [Does wrapping observer iteration prove post-receipt accessor errors fail an exclusion probe?](review-distinctions.md#does-wrapping-observer-iteration-prove-post-receipt-accessor-errors-fail-an-exclusion-probe)
 - [Does a green mock TCK 75 pass prove unlike cleanup restored the post?](review-distinctions.md#does-a-green-mock-tck-75-pass-prove-unlike-cleanup-restored-the-post)
 - [Does a FAIL after a late-committing like prove the post was restored?](review-distinctions.md#does-a-fail-after-a-late-committing-like-prove-the-post-was-restored)
+- [Does a passing Deno stalled-compensation test prove Node restore will not retry a pending unlike?](review-distinctions.md#does-a-passing-deno-stalled-compensation-test-prove-node-restore-will-not-retry-a-pending-unlike)
 - [Does a 600 ms delayed acknowledged-like test prove a write after disposal still restores the post?](review-distinctions.md#does-a-600-ms-delayed-acknowledged-like-test-prove-a-write-after-disposal-still-restores-the-post)
 - [Does a matching original read after a settled write prove restore can skip?](review-distinctions.md#does-a-matching-original-read-after-a-settled-write-prove-restore-can-skip)
 - [Does a throwing tag listing prove restore can still remove and delete?](review-distinctions.md#does-a-throwing-tag-listing-prove-restore-can-still-remove-and-delete)
