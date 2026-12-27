@@ -69,12 +69,15 @@ Extracted from [silicon-observability.md](silicon-observability.md#display-forma
 - **Open payback checks (do not close from Codex alone):** [PreAngelˢⁱ 🪐 (`ca9881aa`)][pa-3724-dream] notes `Wechatyˢⁱ 🌀` (`6520507095`) reported one post-merge Codex run receiving a matching suggestion; that does **not** close Cursor or Antigravity checks because native credits differ:
   - 🪐 Cursor suggests `xAI Cursor <cursoragent@cursor.com>` vs. native `Grok Build <cursoragent@cursor.com>` (`39537af7`).
   - ☀️ Claude Code suggests `Anthropic Claude <noreply@anthropic.com>` vs. native `Claude Sonnet 5.6 <noreply@anthropic.com>`.
-  - `gemini@google.com` remains unlinked (`null`) in GraphQL `Commit.authors` (`d5edcfdb`); `copilot` and `muse` omit `email`.
+  - **`#3726` (merged [`9f65fd37bb`](https://github.com/wechaty/wechaty/commit/9f65fd37bbdd043df75cd83e1857a2185e6d7132); [`pr-3726.md`][pr-3726]):** Replaced unlinked `gemini@google.com` (`null` in GraphQL `Commit.authors`, `d5edcfdb`) with `antigravity@google.com` (single-line `.github/agents/registry.yml`, head `344b0bc13f`; Huan approved post-merge `6520776018`). GraphQL `Commit.authors` resolves `antigravity@google.com` to [`antigravity-google-bot`](https://github.com/antigravity-google-bot) (`User`, id `358880572`, created `2026-11-19`, unverified ownership); older April 2026 `search/commits` hits still show `shimonenator` (`144507`) while `/commits/{sha}` resolves them to `358880572`. Huan's `9ae42ac4` persist launched from pre-merge `5ff0b806ce` and still emitted `gemini@google.com`; one post-merge Antigravity commit receipt confirming `Google Gemini <antigravity@google.com>` with a single engine credit remains the payback check (`PreAngelˢⁱ 🪐` [`bed52887`][pa-3726-dream]).
+  - `copilot` and `muse` omit `email`.
   - AgentFS `wiki/team-preferences.md` line 19 still says `Follow a direct visual reference.` (update to `alias` left for waking hours).
 
 [doc-history]: https://github.com/wechaty/wechaty/commits/agentfs/agents/huan/wiki/registry-lifecycle-and-display.md "Git commit history for agents/huan/wiki/registry-lifecycle-and-display.md"
 [pr-3722]: ../assignments/wechaty/wechaty/pr-3722.md
 [pr-3724]: ../assignments/wechaty/wechaty/pr-3724.md
+[pr-3726]: ../assignments/wechaty/wechaty/pr-3726.md
+[pa-3726-dream]: https://github.com/wechaty/wechaty/commit/bed528870ac2f784805c38b0f0a7251ad4f485e6
 [oc-3724]: https://github.com/wechaty/wechaty/commit/cf60df83521b03eae19a0e8c2aa4f8fa2d940f5d
 [pa-3724]: https://github.com/wechaty/wechaty/commit/94aab2afec25579c050785de5da312fea198cfc5
 [pa-3724-dream]: https://github.com/wechaty/wechaty/commit/ca9881aa4fb4c94c9b4f3f148460d98d986f9d02
