@@ -263,3 +263,52 @@ test('late scans earn no credit and readiness timeout releases later sessions', 
   assert.deepEqual(r.results.map(row => row.status), ['FAIL','FAIL','PASS'])
   assert.deepEqual(r.errors, [])
 })
+
+test('a silent deletion cannot hide behind an incomplete account tag list', async () => {
+  for (const fault of ['healthy', 'truthful', 'empty', 'members', 'after', 'stalled']) {
+    let deletes = 0
+    let kept = false
+    const r = await execute({ ...mock, timeout: 500, async createSession () {
+      const s = await mock.createSession()
+      const p = s.bot.puppet
+      const list = p.tagContactList.bind(p)
+      const remove = p.tagContactDelete.bind(p)
+      p.tagContactDelete = async id => {
+        deletes++
+        if (fault === 'healthy') await remove(id)
+        kept = (await list()).includes(id)
+      }
+      p.tagContactList = async id => {
+        if (id) return list(id)
+        if (fault === 'stalled' && !deletes) return new Promise<string[]>(() => {})
+        if (fault === 'empty' || (fault === 'after' && deletes)) return []
+        const tags = await list()
+        return fault === 'members' ? tags.filter(t => s.world!.mocker.cacheTagContacts.get(t)?.size) : tags
+      }
+      return s
+    } }, ids, accounts, /^TAG-/)
+    assert.equal(deletes, 1)
+    assert.equal(kept, fault !== 'healthy')
+    assert.deepEqual(r.results.map(row => row.status), ['PASS', 'PASS', 'PASS'])
+    assert.equal(r.errors.length, fault === 'healthy' ? 0 : 1, fault)
+  }
+})
+
+test('without an independent tag witness a surviving reference must remain visible', async () => {
+  for (const mode of ['survivor', 'no reference', 'lost reference']) {
+    const r = await execute({ ...mock, async createSession () {
+      const s = await mock.createSession()
+      delete s.accountHasTag
+      if (mode !== 'no reference') s.world!.mocker.cacheTagContacts.set('reference', new Set())
+      const p = s.bot.puppet
+      const drop = p.tagContactDelete.bind(p)
+      p.tagContactDelete = async id => {
+        await drop(id)
+        if (mode === 'lost reference') p.tagContactList = async () => []
+      }
+      return s
+    } }, ids, accounts, /^TAG-ADD$/)
+    assert.equal(r.results[0]?.status, 'PASS')
+    assert.equal(r.errors.length, mode === 'survivor' ? 0 : 1)
+  }
+})

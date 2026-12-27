@@ -44,6 +44,8 @@ export interface WechatyTCKSession extends AsyncDisposable {
   inboundMediaName?: (messageId: string) => string | undefined
   /** Forwarding destination. Uses the same subscription contract as responderMessages. */
   accepterMessages?: (signal: AbortSignal) => AsyncIterable<DirectMessageReceipt>
+  /** Independent account observer. Only explicit false confirms absence of the temporary tag. */
+  accountHasTag?: (id: string) => boolean | undefined
   /** Peer inbox since session start. Match bot sender, exact direct text and recipient contact ID. */
   textReceived?: (peer: string, text: string) => boolean
   /** Match fresh invitation topic, bot inviter and recipient contact ID at the invitee. */
