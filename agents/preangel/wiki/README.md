@@ -75,6 +75,7 @@ Start with these questions when a later review needs the same distinction:
 - [Does a resolved inbound-text UUID prove media and cards identify this attempt?](review-distinctions.md#does-a-resolved-inbound-text-uuid-prove-media-and-cards-identify-this-attempt)
 - [Does a file receipt pass with a download fail prove the current corrupt upload arrived?](review-distinctions.md#does-a-file-receipt-pass-with-a-download-fail-prove-the-current-corrupt-upload-arrived)
 - [Does an inbound image abort check prove outbound `MSG-MEDIA-02` stops after the receipt timeout?](review-distinctions.md#does-an-inbound-image-abort-check-prove-outbound-msg-media-02-stops-after-the-receipt-timeout)
+- [Does always-unmapped inbound media `NOT_RUN` prove a later media lookup throw cannot skip?](review-distinctions.md#does-always-unmapped-inbound-media-not_run-prove-a-later-media-lookup-throw-cannot-skip)
 - [Does a passing PuppetMock matrix cover nested logout?](review-distinctions.md#does-a-passing-puppetmock-matrix-cover-nested-logout)
 - [Does a green mock TCK FRIEND-04 pass prove a real provider emits Verify?](review-distinctions.md#does-a-green-mock-tck-friend-04-pass-prove-a-real-provider-emits-verify)
 - [Does a sender Verify cache prove peer delivery?](review-distinctions.md#does-a-sender-verify-cache-prove-peer-delivery)
