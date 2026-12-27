@@ -287,3 +287,48 @@ test('filtering to the recalled original preserves the prerequisite time budgets
   } }, messages.flatMap(c => c.ids), messages, /^MSG-RECALL-ORIGINAL$/)
   assert.equal(r.results[0]?.status, 'PASS')
 })
+
+test('a delayed accepter cannot start a lookup or forward after disposal', async () => {
+  let lookups = 0
+  let forwards = 0
+  const release = Promise.withResolvers<void>()
+  const r = await execute({ ...mock, timeout: 100, negativeObservationMs: 10,
+    async findAccepter (bot) {
+      const peer = await mock.findAccepter!(bot)
+      await release.promise
+      return peer
+    },
+    async findInitiator (bot) { lookups++; return mock.findInitiator!(bot) },
+    async createSession () {
+      const s = await mock.createSession()
+      s.bot.puppet.messageForward = async () => { forwards++ }
+      return s
+    },
+  }, messages.flatMap(c => c.ids), messages, /^MSG-ACT-01$/)
+  release.resolve()
+  await new Promise(resolve => setTimeout(resolve, 30))
+  assert.equal(r.results[0]?.status, 'FAIL')
+  assert.deepEqual([lookups, forwards], [0, 0])
+})
+
+test('forward setup and three timely operations fit even when recall follows', async () => {
+  const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms))
+  const r = await execute({ ...mock, timeout: 600, negativeObservationMs: 10,
+    async findAccepter (bot) { await delay(245); return mock.findAccepter!(bot) },
+    async findInitiator (bot) { await delay(245); return mock.findInitiator!(bot) },
+    async createSession () {
+      const s = await mock.createSession()
+      const act = s.act.bind(s)
+      s.act = async options => { await delay(490); return act(options) }
+      const forward = s.bot.puppet.messageForward.bind(s.bot.puppet)
+      s.bot.puppet.messageForward = async (...args) => { await delay(490); return forward(...args) }
+      const open = s.accepterMessages!
+      s.accepterMessages = signal => {
+        const source = open(signal)
+        return (async function * () { await delay(490); yield * source })()
+      }
+      return s
+    },
+  }, messages.flatMap(c => c.ids), messages, /^MSG-ACT-0[12]$/)
+  assert.deepEqual(r.results.map(row => row.status), ['PASS','PASS'])
+})
