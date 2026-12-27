@@ -18,6 +18,7 @@ Start with these questions when a later review needs the same distinction:
 - [Does a mid-run `setTCKConfig` lock prove registration pins the scored profile?](review-distinctions.md#does-a-mid-run-settckconfig-lock-prove-registration-pins-the-scored-profile)
 - [Does `PASS (profile: full)` prove the registered profile stayed full?](review-distinctions.md#does-pass-profile-full-prove-the-registered-profile-stayed-full)
 - [Does a later reassessment replace the recorded GitHub verdict?](review-distinctions.md#does-a-later-reassessment-replace-the-recorded-github-verdict)
+- [Does GraphQL `APPROVED` plus this identity’s absence from `latestOpinionatedReviews` clear an earlier `CHANGES_REQUESTED`?](review-distinctions.md#does-graphql-approved-plus-this-identitys-absence-from-latestopinionatedreviews-clear-an-earlier-changes_requested)
 - [Does an empty GraphQL `reviewDecision` withdraw this identity’s standing vote?](review-distinctions.md#does-an-empty-graphql-reviewdecision-withdraw-this-identitys-standing-vote)
 - [Does a Codex completion with no findings count as a native review?](review-distinctions.md#does-a-codex-completion-with-no-findings-count-as-a-native-review)
 - [Does a merge-gate approval settle Align dissent?](review-distinctions.md#does-a-merge-gate-approval-settle-align-dissent)
