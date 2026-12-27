@@ -281,3 +281,41 @@ test('an in-flight handle verification survives prompt rejection', async () => {
   assert.deepEqual(r.results.map(row => row.status), ["PASS","PASS"])
   assert.equal(r.errors.length, 1)
 })
+
+test('a failed prompt ends when its last unmatched refresh settles', { timeout: 2000 }, async () => {
+  const r = await execute({ ...mock, timeout: 3000, inboundFriendTarget: { handle: 'sara_wx' }, async createSession () {
+    const s = await mock.createSession()
+    s.act = options => {
+      const detail = {
+        type: () => types.Friendship.Receive,
+        hello: () => options.prompt.split(' ').at(-1),
+        contact: () => ({ handle: () => 'other', sync: async () => new Promise(resolve => setTimeout(resolve, 20)) }),
+      }
+      s.bot.dispatchEvent(new CustomEvent('friendship', { detail }) as never)
+      throw new Error('prompt unavailable')
+    }
+    return s
+  } }, ids, friends, /^FRIEND-03$/)
+  assert.equal(r.results[0]?.status, 'FAIL')
+})
+
+test('a duplicate verified greeting does not refresh identity twice', async () => {
+  let reads = 0
+  const r = await execute({ ...mock, timeout: 500, inboundFriendTarget: { handle: 'sara_wx' }, async createSession () {
+    const s = await mock.createSession()
+    s.act = async options => {
+      const detail = {
+        type: () => types.Friendship.Receive,
+        hello: () => options.prompt.split(' ').at(-1),
+        contact: () => ({ handle: () => 'sara_wx', sync: async () => { reads++ } }),
+      }
+      s.bot.dispatchEvent(new CustomEvent('friendship', { detail }) as never)
+      const receipt = await options.wait
+      s.bot.dispatchEvent(new CustomEvent('friendship', { detail }) as never)
+      return receipt
+    }
+    return s
+  } }, ids, friends, /^FRIEND-03$/)
+  assert.equal(r.results[0]?.status, 'PASS')
+  assert.equal(reads, 1)
+})

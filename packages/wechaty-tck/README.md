@@ -94,3 +94,7 @@ After a room cleanup failure, check the test account for groups created during
 this run with names starting with `TCK` followed by a space. A rename test may have changed the
 name to `updated-` followed by a UUID. Confirm the creation time and expected
 participants before leaving any group. The report omits room IDs for privacy.
+
+If `ROOM-ACCEPT` reports a cleanup failure, ask the initiator to check the
+designated invitation room for the bot before retrying. A timeout can hide
+a successful join, and that room may have an unrelated name.

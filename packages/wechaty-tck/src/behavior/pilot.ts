@@ -84,6 +84,12 @@ export async function text (t: Trial) {
   ])
 }
 
+/** Only a definitive refusal rules out an unacknowledged room write. */
+export function roomWriteRefused (error: unknown) {
+  const code = GError.from(error).code
+  return [Code.PermissionDenied, Code.Unauthenticated, Code.InvalidArgument, Code.Unimplemented].some(value => value === code)
+}
+
 /**
  * Keep cleanup attached to the raw creation even while participant evidence
  * propagates. An unverified group must be reported and left untouched.
@@ -139,9 +145,7 @@ export function disposable (t: Trial, created: Promise<Room>, topic: string, pro
         await pause(10)
       }
     }, error => {
-      // Only an explicit refusal rules out an unacknowledged creation.
-      const code = GError.from(error).code
-      if (![Code.PermissionDenied, Code.Unauthenticated, Code.InvalidArgument, Code.Unimplemented].some(value => value === code)) throw error
+      if (!roomWriteRefused(error)) throw error
     })
   }
   t.defer?.(leave)

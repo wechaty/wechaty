@@ -4,7 +4,7 @@ import { Code, GError } from 'gerror'
 import { types, type Room, type RoomInvitation } from 'wechaty'
 import { withWatchdog } from '../helpers.ts'
 import { single } from './accounts.ts'
-import { disposable, observe, pause, type Trial } from './pilot.ts'
+import { disposable, observe, pause, roomWriteRefused, type Trial } from './pilot.ts'
 import type { Scenario } from './runner.ts'
 
 /** Wait for participant visibility before authorizing a membership change. */
@@ -168,7 +168,7 @@ export const rooms: Scenario[] = [
     if (s.peerInRoom(id, self) !== false) return
     t.signal.throwIfAborted()
     let pending: Promise<void> | undefined
-    let rejected = false
+    let refused = false
     const leave = async () => {
       // Stop initiating work early, but allow the last membership check
       // through the actual cleanup deadline when a write settles late.
@@ -182,7 +182,7 @@ export const rooms: Scenario[] = [
       }
       while (Date.now() < end - 15 && !s.peerInRoom!(id, self)) await pause(10)
       if (Date.now() >= deadline) throw new GError("Invitation cleanup expired", { code: Code.Internal })
-      if (rejected && !uncertain && !s.peerInRoom!(id, self)) return
+      if (refused && !uncertain && !s.peerInRoom!(id, self)) return
       if (!s.peerInRoom!(id, self)) throw new GError('Unverified invitation outcome', { code: Code.Internal })
       let sent = false
       let sentWhilePending = false
@@ -205,7 +205,7 @@ export const rooms: Scenario[] = [
     t.defer?.(leave)
     try {
       t.attempting?.('ROOM-ACCEPT')
-      pending = invite.accept().catch(error => { rejected = true; throw error })
+      pending = invite.accept().catch(error => { refused = roomWriteRefused(error); throw error })
       await pending
       await observe(t, 'ROOM-ACCEPT', () => s.peerInRoom!(id, self))
     } finally { if (!t.defer) await leave() }
