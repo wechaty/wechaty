@@ -178,6 +178,7 @@ test('each engine job keeps its own grants and the native cleanup path', () => {
   assert.equal(action.runs.steps.find(step => step.id === 'agentfs').env.MODE, '${{ steps.context.outputs.mode }}')
   const launch = action.runs.steps.find(step => step.id === 'agent')
   assert.equal(launch.env.TASK, undefined)
+  assert.equal(launch.env.ENGINE_COAUTHOR, '${{ steps.identity.outputs.coauthor }}')
   assert.equal(launch.env.REPLY_TO, '${{ steps.context.outputs.reply_to }}')
   assert.equal(action.runs.steps.at(-1).name, 'Revoke Claude installation token')
   assert.match(action.runs.steps.at(-1).if, /always\(\)/)
@@ -205,13 +206,13 @@ test('each published team row matches the registered identity', () => {
   }
 })
 
-test('visual changes follow the assignment without changing the App or enabling adapters', () => {
-  // Keep fixture values independent of the live visual key and engine assignments.
+test('engine metadata changes follow the assignment without changing the App or enabling adapters', () => {
+  // Keep fixture values independent of the live alias target and engine assignments.
   const source = `engines:
-  cursor: { emoji: "🪐", symbol: "⌀", company: xAI, agent: "Cursor (Grok Build)", color: "#000000" }
-  gemini: { emoji: "💎", symbol: "✦", company: Google, agent: Gemini, color: "#8E75FF" }
-  antigravity: { visual: gemini }
-  claude: { emoji: "☀️", symbol: "✳", company: Anthropic, agent: Claude, color: "#D97757" }
+  cursor: { emoji: "🪐", symbol: "⌀", company: xAI, color: "#000000" }
+  gemini: { emoji: "💎", symbol: "✦", company: Google, email: test@example.org, color: "#8E75FF" }
+  antigravity: { alias: gemini }
+  claude: { emoji: "☀️", symbol: "✳", company: Anthropic, color: "#D97757" }
 agents:
 `
   const fixture = (engine: string) => source + '  sample: {id: 1, bot_id: 2, name: Sampleˢⁱ ⚡, client_id: test, role: Specialist, engine: ' + engine + '}\n'
@@ -221,14 +222,19 @@ agents:
     const app = readRegistry(fixture(engine)).at(-1)
     assert.equal(app.name, 'Sampleˢⁱ ' + emoji)
     assert.equal(app.engine, engine)
-    assert.deepEqual(Object.keys(app).sort(), ['botId', 'client_id', 'engine', 'id', 'name', 'role', 'slug'])
+    assert.equal(app.coauthor, engine === 'antigravity' ? 'Google Gemini <test@example.org>' : undefined)
+    assert.deepEqual(Object.keys(app).sort(), ['botId', 'client_id', 'coauthor', 'engine', 'id', 'name', 'role', 'slug'])
   }
+  const changed = fixture('antigravity').replace('test@example.org', 'new@example.org')
+  assert.equal(readRegistry(changed)[0].coauthor, 'Google Gemini <new@example.org>')
+  const direct = fixture('cursor').replace('company: xAI', 'company: xAI, email: cli@example.org')
+  assert.equal(readRegistry(direct)[0].coauthor, 'xAI Cursor <cli@example.org>')
   assert.equal(readRegistry(fixture('cursor').replace('🪐', '🌊')).at(-1)?.name, 'Sampleˢⁱ 🌊')
   assert.equal(readRegistry(fixture('cursor').replace(/^  cursor: .*$/m, '')).at(-1)?.name, 'Sampleˢⁱ ⚡')
   assert.equal(readRegistry(fixture('cursor').replace('Sampleˢⁱ ⚡', 'A ⚡ B ⚡')).at(-1)?.name, 'A ⚡ B 🪐')
   assert.throws(() => readRegistry(fixture('grok')), /Unknown engine/)
   for (const invalid of ['antigravity', 'missing']) {
-    assert.throws(() => readRegistry(fixture('cursor').replace('visual: gemini', 'visual: ' + invalid)), /visual reference/)
+    assert.throws(() => readRegistry(fixture('cursor').replace('alias: gemini', 'alias: ' + invalid)), /engine alias/)
   }
   assert.throws(() => readRegistry(fixture('cursor').replace('🪐', 'plain text')), /engine emoji/)
   assert.equal(readRegistry(fixture('cursor').replace('#000000', 'invalid')).at(-1)?.name, 'Sampleˢⁱ 🪐')
@@ -244,7 +250,7 @@ test('a skipped identity step still supplies admitted fields to the workflow pub
 test('queued registrations survive an emoji change', () => {
   const previous = load(read('../../agents/registry.yml'))
   const current = team[0]
-  previous.engines[current.engine] = { company: 'Example', agent: 'Example', color: '#123456', symbol: '✳',
+  previous.engines[current.engine] = { company: 'Example', color: '#123456', symbol: '✳',
     emoji: current.name.endsWith('🌊') ? '🌀' : '🌊' }
   const before = readRegistry(dump(previous)).find(a => a.slug === current.slug)
   assert.notEqual(before.name, current.name)

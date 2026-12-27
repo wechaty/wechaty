@@ -17,7 +17,7 @@ test('the shipped registry matches the schema used by YAML editors', () => {
 
 test('reject malformed sections, active names, registrations and visuals', () => {
   const app = { name: 'Sample ⚡', role: 'Test', engine: 'codex', id: 1, bot_id: 2, client_id: 'test', archived: false }
-  const engines = { codex: { emoji: '🌀', symbol: '❉', company: 'OpenAI', agent: 'Codex', color: '#10A37F' } }
+  const engines = { codex: { emoji: '🌀', symbol: '❉', company: 'OpenAI', color: '#10A37F' } }
   const sample = { agents: { sample: app }, engines }
   assert.ok(validate(sample))
   assert.ok(validate({ ...sample, agents: { sample: { ...app, archived: true, name: 'Legacy' } } }))
@@ -31,6 +31,12 @@ test('reject malformed sections, active names, registrations and visuals', () =>
     registration({ bot_id: 0 }), registration({ client_id: ' ' }), registration({ role: undefined }),
     registration({ typo: true }),
     { ...sample, engines: { sample: { ...engines.codex, color: 'invalid' } } },
-    { ...sample, engines: { sample: { visual: 'codex', emoji: '🌀' } } },
+    ...['', 'missing', 'a@b', 'x@y.org\nTrailer: injected', 'x <a@b.org>', null].map(email => ({
+      ...sample, engines: { sample: { ...engines.codex, email } },
+    })),
+    { ...sample, engines: { sample: { ...engines.codex, agent: 'Codex' } } },
+    { ...sample, engines: { sample: { visual: 'codex' } } },
+    { ...sample, engines: { sample: { alias: 'codex', email: 'a@b.org' } } },
+    { ...sample, engines: { sample: { alias: 'codex', emoji: '🌀' } } },
   ]) assert.equal(validate(invalid), false, JSON.stringify(invalid))
 })

@@ -174,6 +174,7 @@ test('launcher scopes the preferences cue by mode and safely includes valid Agen
           GH_TOKEN: 'installation-test-token', GITHUB_PERSONAL_ACCESS_TOKEN: 'installation-test-token',
           ANTIGRAVITY_AUTH_JSON: '{"token":{"refresh_token":"super-secret-env-marker"},"auth_method":"test"}',
           AGENT_ROLE: 'Core Engineer', AGENT_NAME: 'Test agent', AGENT_EMAIL: 'test@example.com', AGENT_MENTION: '@test',
+          ENGINE_COAUTHOR: kind === 'missing' ? '' : 'Google Gemini <engine@example.org>',
           MODE: mode, TARGET_URL: 'https://github.com/owner/repo/pull/1',
           REQUEST_URL: '', HEAD_SHA: 'head', BASE_SHA: 'base',
           MCP_IMAGE: 'ghcr.io/github/github-mcp-server:latest', GITHUB_REPOSITORY: 'owner/repo',
@@ -185,6 +186,9 @@ test('launcher scopes the preferences cue by mode and safely includes valid Agen
       assert.equal(result.status, 0, `${kind} failed: ${result.stderr}`)
       const promptBuf = readFileSync(join(root, 'prompt'))
       const prompt = promptBuf.toString('utf8')
+      assert.deepEqual(prompt.match(/^Suggested engine credit:.*$/gm) ?? [], kind === 'missing' ? [] : [
+        'Suggested engine credit: Co-authored-by: Google Gemini <engine@example.org>',
+      ], kind)
       assert.equal(prompt.includes('$AGENTFS_PATH/wiki/team-preferences.md'), mode !== 'dream', kind)
       assert.doesNotMatch(prompt, /WIKI-COMMAND-MARKER/)
       // Verify valid UTF-8 round-trip (no split multi-byte characters).

@@ -1,13 +1,13 @@
 # yaml-language-server: $schema=./registry.schema.json
-# Visuals only. Executable adapters are validated separately in registry.ts.
+# Shared engine metadata. Executable adapters are validated separately in registry.ts.
 engines:
-  codex: { emoji: "🌀", symbol: "❉", company: OpenAI, agent: Codex, color: "#10A37F" }
-  claude: { emoji: "☀️", symbol: "✳", company: Anthropic, agent: Claude, color: "#D97757" }
-  gemini: { emoji: "💎", symbol: "✦", company: Google, agent: Gemini, color: "#8E75FF" }
-  cursor: { emoji: "🪐", symbol: "⌀", company: xAI, agent: "Cursor (Grok Build)", color: "#000000" }
-  copilot: { emoji: "🐙", symbol: "◉", company: GitHub, agent: Copilot, color: "#238636" }
-  muse: { emoji: "🦋", symbol: "∞", company: Meta, agent: Muse, color: "#0866FF" }
-  antigravity: { visual: gemini }
+  codex: { emoji: "🌀", symbol: "❉", company: OpenAI, email: codex@openai.com, color: "#10A37F" }
+  claude: { emoji: "☀️", symbol: "✳", company: Anthropic, email: noreply@anthropic.com, color: "#D97757" }
+  gemini: { emoji: "💎", symbol: "✦", company: Google, email: gemini@google.com, color: "#8E75FF" }
+  cursor: { emoji: "🪐", symbol: "⌀", company: xAI, email: cursoragent@cursor.com, color: "#000000" }
+  copilot: { emoji: "🐙", symbol: "◉", company: GitHub, color: "#238636" }
+  muse: { emoji: "🦋", symbol: "∞", company: Meta, color: "#0866FF" }
+  antigravity: { alias: gemini }
 
 # Active App names must end in " ⚡". Only active names are hydrated.
 agents:

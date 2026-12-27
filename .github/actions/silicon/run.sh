@@ -101,6 +101,10 @@ SILICON
   fi
 fi > "$private_dir/prompt.md"
 
+if [[ -n "${ENGINE_COAUTHOR:-}" ]]; then
+  printf '\nSuggested engine credit: Co-authored-by: %s\n' "$ENGINE_COAUTHOR" >> "$private_dir/prompt.md"
+fi
+
 # Point the agent at its own live records. Only the agent knows when it is about to commit.
 case "${ENGINE:-antigravity}" in
   codex) usage="$private_dir/codex/sessions JSONL, .payload.usage.total_tokens per distinct .payload.response_id across this turn’s threads" ;;
