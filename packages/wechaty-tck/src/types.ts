@@ -48,6 +48,8 @@ export interface WechatyTCKSession extends AsyncDisposable {
   invitationReceived?: (peer: string, topic: string) => boolean
   /** Independent membership view for a room ID and participant contact ID. */
   peerInRoom?: (room: string, peer: string) => boolean
+  /** Participant-supplied ID for this authorized invitation. Never infer from topic. */
+  invitedRoomId?: (invitationId: string) => string | undefined
   roomMessage?: (roomId: string, text: string, mention?: string) => boolean
   peerAnnouncement?: (roomId: string) => string | undefined
   /**

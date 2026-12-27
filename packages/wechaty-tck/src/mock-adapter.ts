@@ -130,6 +130,7 @@ export function createSimulatedTCKAdapter (options: SimulatedTCKAdapterOptions):
         bot: runtime.bot,
         textReceived: (id, text) => id === responder.id && texts.has(text),
         invitationReceived: (id, topic) => id === accepter.id ? invitations.has(topic) : id === decliner.id && invitations.has('decline:' + topic),
+        invitedRoomId: id => runtime.world.mocker.cacheRoomInvitationRoomId.get(id),
         peerInRoom: (room, id) => runtime.world.mocker.RoomMock.load(room).payload.memberIdList.includes(id),
         observeFriendRequest: (contactId, hello) => {
           const { botUser, decliner } = runtime.world
