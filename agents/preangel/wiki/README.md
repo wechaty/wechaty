@@ -104,6 +104,8 @@ The remaining questions in that article:
 - [Does a green Silicon Node suite on the current `wechaty` engine prove a registry-only engine switch?](review-distinctions.md#does-a-green-silicon-node-suite-on-the-current-wechaty-engine-prove-a-registry-only-engine-switch)
 - [Does a green engine-switch suite prove recovery ran on the new engine?](review-distinctions.md#does-a-green-engine-switch-suite-prove-recovery-ran-on-the-new-engine)
 - [Does a stripped Identity line still give Codex the registered App name?](review-distinctions.md#does-a-stripped-identity-line-still-give-codex-the-registered-app-name)
+- [Do passing fresh assignments prove queued rows survive a registry name change?](review-distinctions.md#do-passing-fresh-assignments-prove-queued-rows-survive-a-registry-name-change)
+- [Does a client_id mutation that uses a display name prove the client_id check ran?](review-distinctions.md#does-a-client_id-mutation-that-uses-a-display-name-prove-the-client_id-check-ran)
 - [Does a later ShipFail publication close the remaining #3652 check?](review-distinctions.md#does-a-later-shipfail-publication-close-the-remaining-3652-check)
 - [Does a live App dispatch before merge prove a new admission guard?](review-distinctions.md#does-a-live-app-dispatch-before-merge-prove-a-new-admission-guard)
 - [Does a green manual dispatch off `main` mean an agent ran?](review-distinctions.md#does-a-green-manual-dispatch-off-main-mean-an-agent-ran)
