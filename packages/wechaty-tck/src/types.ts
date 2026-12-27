@@ -52,6 +52,8 @@ export interface WechatyTCKSession extends AsyncDisposable {
   invitedRoomId?: (invitationId: string) => string | undefined
   /** Match responder inbox in the specified room, including structured recipient when requested. */
   roomMessage?: (roomId: string, text: string, mention?: string) => boolean
+  /** Independent participant evidence of a structured mention on this message. */
+  structuredMention?: (messageId: string, contactId: string) => boolean
   /** Current announcement visible to a participant of the specified room. */
   peerAnnouncement?: (roomId: string) => string | undefined
   /** Audience lookup by unique body and visible reaction state. */

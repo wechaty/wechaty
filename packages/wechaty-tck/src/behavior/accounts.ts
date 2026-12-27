@@ -146,9 +146,10 @@ export const accounts: Scenario[] = [
           try { await withWatchdog(pending.catch(() => undefined), Math.max(1, Math.floor(t.timeout / 2))) }
           catch { uncertain = true }
         }
-        if (await assigned()) await tag.remove(c)
-        if (await assigned()) throw new GError('Tag restoration failed', { code: Code.Internal })
-        await t.session.bot.Tag.delete(tag)
+        try {
+          if (await assigned().catch(() => true)) await tag.remove(c)
+          if (await assigned()) throw new GError("Tag restoration failed", { code: Code.Internal })
+        } finally { await t.session.bot.Tag.delete(tag) }
         if (uncertain) throw new GError('Tag assignment still pending', { code: Code.Internal })
       }
       t.defer?.(restore)

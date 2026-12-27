@@ -82,3 +82,40 @@ test('late acceptance is reversed before disposal', { timeout: 4000 }, async () 
   assert.equal(quits, 1)
   assert.deepEqual(r.errors, [])
 })
+
+test('a protected room returned by creation is never modified or quit', async () => {
+  const calls: string[] = []
+  const r = await execute({ ...mock, timeout: 100, async createSession () {
+    const s = await mock.createSession()
+    s.bot.puppet.roomCreate = async () => 'existing@chatroom'
+    s.bot.puppet.roomDel = async () => { calls.push('remove') }
+    s.bot.puppet.roomQuit = async () => { calls.push('quit') }
+    return s
+  } }, rooms.flatMap(s => s.ids), rooms, /^ROOM-MOD-01$/)
+  assert.deepEqual(calls, [])
+  assert.equal(r.results[0]?.status, 'FAIL')
+})
+
+test('announcement read succeeds without publishing and unrelated invitations do not qualify', async () => {
+  const r = await execute({ ...mock, timeout: 100, negativeObservationMs: 10, async createSession () {
+    const s = await mock.createSession()
+    const p = s.bot.puppet
+    const read = p.roomAnnounce.bind(p)
+    Object.assign(p, { roomAnnounce: async (id: string, value?: string) => {
+      if (value !== undefined) throw new Error('write forbidden')
+      return read(id)
+    } })
+    s.invitedRoomId = () => undefined
+    return s
+  } }, rooms.flatMap(s => s.ids), [...rooms].reverse(), /^ROOM-(INV-03|NOTICE)$/)
+  assert.deepEqual(r.results.map(x => x.status), ['PASS','FAIL'])
+})
+
+test('mention text alone cannot prove structured delivery', async () => {
+  const r = await execute({ ...mock, async createSession () {
+    const s = await mock.createSession()
+    s.structuredMention = () => false
+    return s
+  } }, rooms.flatMap(s => s.ids), rooms, /^ROOM-MENTION-IN$/)
+  assert.equal(r.results[0]?.status, 'FAIL')
+})

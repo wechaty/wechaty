@@ -76,14 +76,16 @@ export async function execute (cfg: WechatyTCKAdapter, inventory: readonly strin
             unsafe: () => { stopped = true },
             defer: operation => { deferred.push(operation) },
             selected: id => !ac.signal.aborted && active.includes(id),
-            record (id, status) {
+            record (id, status, error) {
               if (ac.signal.aborted) return
               if (!scenario.ids.includes(id) || !['PASS','FAIL','NOT_RUN'].includes(status) || (active.includes(id) && outcomes.has(id))) {
                 invalid = true
                 errors.push('Invalid observation for ' + id)
                 throw new GError('Invalid observation for ' + id, { code: Code.Internal })
               }
-              if (active.includes(id)) outcomes.set(id, { id, status })
+              if (active.includes(id)) outcomes.set(id, error === undefined ? { id, status } : {
+                id, status, reason: 'action failed (code ' + GError.from(error).code + ')',
+              })
             },
           }
           let finished = false
