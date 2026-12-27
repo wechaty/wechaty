@@ -3,7 +3,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { team } from './registry.ts'
-import { failureNotice, failureTarget, publishFailure } from './failure.ts'
+import { failureLabel, failureNotice, failureTarget, publishFailure } from './failure.ts'
 
 const execution = 'https://github.com/wechaty/wechaty/actions/runs/123/attempts/1'
 test('failure notice identifies the configured agent, stage and status', () => {
@@ -25,9 +25,17 @@ test('failure notice rejects noncanonical or sensitive links', () => {
     assert.throws(() => failureNotice('Claude', 'execution', url), { name: 'Error', message: 'Invalid execution link' })
   }
 })
+test('setup before identity verification uses admission fields and keeps workflow attribution', () => {
+  const env = { AGENT_NAME: 'Claude', AGENT_IDENTITY: 'Claude', ENGINE_EMOJI: '☀️' }
+  const body = failureNotice(failureLabel(env), 'setup', execution, 'workflow')
+  assert.ok(body.endsWith('GitHub Actions (infrastructure notification for Claude ☀️)'))
+  assert.equal(failureLabel({ AGENT_NAME: 'Claude' }), 'Claude')
+  assert.equal(failureLabel({ AGENT_IDENTITY: 'Agent' }), 'Agent ⚡')
+})
+
 test('both publishers accept every registered engine display name', () => {
   for (const { identity, engineEmoji } of team) {
-    const label = identity + ' ' + engineEmoji
+    const label = failureLabel({ AGENT_IDENTITY: identity, ENGINE_EMOJI: engineEmoji })
     assert.ok(failureNotice(label, 'setup', execution, 'workflow').endsWith('notification for ' + label + ')'))
     for (const stage of ['setup', 'execution', 'persistence'] as const) {
       const body = failureNotice(label, stage, execution)

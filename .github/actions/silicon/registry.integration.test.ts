@@ -220,3 +220,10 @@ agents:
   assert.throws(() => readRegistry(fixture('cursor').replace('🪐', 'plain text')), /engine emoji/)
   assert.throws(() => readRegistry(fixture('cursor').replace('#000000', 'invalid')))
 })
+
+test('a skipped identity step still supplies admitted fields to the workflow publisher', () => {
+  const { env } = action.runs.steps.find(step => step.name === 'Report unsuccessful agent execution')
+  assert.equal(env.AGENT_IDENTITY, '${{ steps.identity.outputs.identity || fromJSON(inputs.assignment).identity }}')
+  assert.equal(env.ENGINE_EMOJI, '${{ steps.identity.outputs.emoji || fromJSON(inputs.assignment).engineEmoji }}')
+  assert.match(env.APP_SLUG, /steps.identity.outcome == 'success' .*\|\| 'github-actions'/)
+})

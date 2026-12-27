@@ -222,7 +222,9 @@ runs:
       continue-on-error: true
       uses: actions/github-script@v8
       env:
-        AGENT_NAME: ${{ steps.identity.outputs.identity && format('{0} {1}', steps.identity.outputs.identity, steps.identity.outputs.emoji) || inputs.agent-name }}
+        AGENT_NAME: ${{ inputs.agent-name }}
+        AGENT_IDENTITY: ${{ steps.identity.outputs.identity || fromJSON(inputs.assignment).identity }}
+        ENGINE_EMOJI: ${{ steps.identity.outputs.emoji || fromJSON(inputs.assignment).engineEmoji }}
         EYES: ${{ steps.ack.outputs.eyes }}
         APP_SLUG: ${{ steps.identity.outcome == 'success' && steps.identity.outputs.slug || 'github-actions' }}
         SOURCE_ROUTE: ${{ steps.context.outputs.discussion_route || steps.context.outputs.fork_route }}
@@ -239,12 +241,12 @@ runs:
             const js = stripTypeScriptTypes(Buffer.from(data.content, 'base64').toString('utf8'))
             return import('data:text/javascript;base64,' + Buffer.from(js).toString('base64'))
           }
-          const { failureNotice, failureTarget, publishFailure } = await loadTrusted('.github/agents/failure.ts')
+          const { failureLabel, failureNotice, failureTarget, publishFailure } = await loadTrusted('.github/agents/failure.ts')
           const route = process.env.SOURCE_ROUTE ? { ...JSON.parse(process.env.SOURCE_ROUTE), repo: context.repo } : context
           const number = failureTarget(route, process.env.TARGET_URL)
           const execution = `https://github.com/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}/attempts/${process.env.GITHUB_RUN_ATTEMPT}`
           const publisher = process.env.APP_SLUG === 'github-actions' ? 'workflow' : 'agent'
-          const body = failureNotice(process.env.AGENT_NAME, process.env.FAILURE_STAGE, execution, publisher, process.env.DIAGNOSTIC_HINT || undefined)
+          const body = failureNotice(failureLabel(process.env), process.env.FAILURE_STAGE, execution, publisher, process.env.DIAGNOSTIC_HINT || undefined)
           const published = await publishFailure(github, route, number, body, process.env.APP_SLUG + '[bot]')
           if (!process.env.EYES || !published) return
           const { removeAcknowledgment } = await loadTrusted('.github/agents/acknowledge.ts')

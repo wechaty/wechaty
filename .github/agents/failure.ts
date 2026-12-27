@@ -4,6 +4,11 @@
 const DIAGNOSTIC_HINTS = ['timeout-or-kill', 'usage-limit', 'authentication', 'access', 'transport', 'unknown'] as const
 export type DiagnosticHint = typeof DIAGNOSTIC_HINTS[number]
 
+/** Use the assigned engine even before token setup. Older assignments carry only the App name. */
+export function failureLabel({ AGENT_IDENTITY, ENGINE_EMOJI, AGENT_NAME }: Record<string, string | undefined>) {
+  return AGENT_IDENTITY ? AGENT_IDENTITY + ' ' + (ENGINE_EMOJI || '⚡') : AGENT_NAME || ''
+}
+
 /**
  * Formats GitHub Markdown for a trusted configured agent display name and failed stage.
  * Requires a canonical HTTPS GitHub Actions run-attempt URL without credentials, query or fragment.
