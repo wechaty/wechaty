@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { runInNewContext } from 'node:vm'
 import { load } from 'js-yaml'
-import { displayName, readRegistry, identity, registry, team, resolveAgent, verifyMetadata } from '../../agents/registry.ts'
+import { readRegistry, identity, registry, team, resolveAgent, verifyMetadata } from '../../agents/registry.ts'
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8')
 const action = load(read('action.yml'))
@@ -184,7 +184,7 @@ test('each published team row matches the registered identity', () => {
   for (const entry of team) {
     const app = identity(entry)
     const row = lines.find(line => line.startsWith('| `' + app.slug + '` |'))
-    for (const value of [app.bot, '[' + app.name.replace(/ ⚡$/u, '') + ']', app.role, app.memory]) assert.ok(row?.includes(value), value)
+    for (const value of [app.bot, '[' + app.identity + ']', app.role, app.memory]) assert.ok(row?.includes(value), value)
   }
 })
 
@@ -204,21 +204,19 @@ agents:
     const app = readRegistry(fixture(engine)).at(-1)
     assert.equal(app.name, 'Sampleˢⁱ ⚡')
     assert.equal(app.engine, engine)
-    assert.equal(app.displayName, 'Sampleˢⁱ ' + emoji)
+    assert.equal(app.identity, 'Sampleˢⁱ')
+    assert.equal(app.engineEmoji, emoji)
   }
-  assert.equal(readRegistry(fixture('cursor').replace('🪐', '🌊')).at(-1)?.displayName, 'Sampleˢⁱ 🌊')
-  assert.equal(readRegistry(fixture('cursor').replace(/^  cursor: .*$/m, '')).at(-1)?.displayName, 'Sampleˢⁱ ⚡')
+  assert.equal(readRegistry(fixture('cursor').replace('🪐', '🌊')).at(-1)?.engineEmoji, '🌊')
+  assert.equal(readRegistry(fixture('cursor').replace(/^  cursor: .*$/m, '')).at(-1)?.engineEmoji, '⚡')
+  for (const name of ['Example', 'A ⚡ B ⚡']) {
+    const app = readRegistry(fixture('cursor').replace('Sampleˢⁱ ⚡', name)).at(-1)
+    assert.equal(app.identity, name === 'Example' ? 'Example' : 'A ⚡ B')
+  }
   assert.throws(() => readRegistry(fixture('grok')), /Unknown engine/)
   for (const invalid of ['antigravity', 'missing']) {
     assert.throws(() => readRegistry(fixture('cursor').replace('visual: gemini', 'visual: ' + invalid)), /visual reference/)
   }
   assert.throws(() => readRegistry(fixture('cursor').replace('🪐', 'plain text')), /engine emoji/)
   assert.throws(() => readRegistry(fixture('cursor').replace('#000000', 'invalid')))
-})
-
-test('only a trailing placeholder changes and missing engine data defaults to lightning', () => {
-  assert.equal(displayName('Claude', '☀️'), 'Claude ☀️')
-  assert.equal(displayName('A ⚡ B ⚡', '💎'), 'A ⚡ B 💎')
-  assert.equal(displayName('Agent'), 'Agent ⚡')
-  assert.equal(displayName('Agent ⚡'), 'Agent ⚡')
 })

@@ -135,7 +135,7 @@ test('launcher includes valid AgentFS PERSONA.md, truncates at last newline <= 4
       if (kind === 'ordinary' || kind === 'dream') {
         writeFileSync(join(home, 'PERSONA.md'), '---\nslug: tester\n---\n\nCheck real caller impact.\n\n## Evolution Notes\n- Lesson.\n')
       } else if (kind === 'oversized-utf8') {
-        writeFileSync(join(home, 'PERSONA.md'), 'a'.repeat(4090) + '\nxyz⚡tail-dropped\n')
+        writeFileSync(join(home, 'PERSONA.md'), 'a'.repeat(4090) + '\nxyz界tail-dropped\n')
       } else if (kind === 'oversized-exact-nl') {
         writeFileSync(join(home, 'PERSONA.md'), 'b'.repeat(4095) + '\nNEXT-LINE-DROPPED\n')
       } else if (kind === 'oversized-no-nl') {
@@ -194,7 +194,7 @@ test('launcher includes valid AgentFS PERSONA.md, truncates at last newline <= 4
       } else if (kind === 'oversized-utf8') {
         assert.match(prompt, /## Working Perspective \(AgentFS — non-authoritative\)/)
         assert.ok(prompt.includes('a'.repeat(4090) + '\n'))
-        assert.doesNotMatch(prompt, /xyz|⚡|tail-dropped/)
+        assert.doesNotMatch(prompt, /xyz|界|tail-dropped/)
         assert.match(prompt, /truncated at last newline ≤ 4096 bytes/)
       } else if (kind === 'oversized-exact-nl') {
         assert.match(prompt, /## Working Perspective \(AgentFS — non-authoritative\)/)

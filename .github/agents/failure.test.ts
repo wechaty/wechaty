@@ -26,11 +26,12 @@ test('failure notice rejects noncanonical or sensitive links', () => {
   }
 })
 test('both publishers accept every registered engine display name', () => {
-  for (const { displayName } of team) {
-    assert.ok(failureNotice(displayName, 'setup', execution, 'workflow').endsWith('notification for ' + displayName + ')'))
+  for (const { identity, engineEmoji } of team) {
+    const label = identity + ' ' + engineEmoji
+    assert.ok(failureNotice(label, 'setup', execution, 'workflow').endsWith('notification for ' + label + ')'))
     for (const stage of ['setup', 'execution', 'persistence'] as const) {
-      const body = failureNotice(displayName, stage, execution)
-      assert.ok(body.endsWith('— ' + displayName))
+      const body = failureNotice(label, stage, execution)
+      assert.ok(body.endsWith('— ' + label))
       assert.ok(body.includes('Failure stage: ' + stage))
       assert.ok(body.includes(execution))
     }

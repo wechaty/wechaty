@@ -19,7 +19,7 @@ export function failureNotice(identity: string, stage: 'setup' | 'execution' | '
   if (url.origin !== 'https://github.com' || !/^\/[\w.-]+\/[\w.-]+\/actions\/runs\/\d+\/attempts\/\d+$/.test(url.pathname) || execution !== url.origin + url.pathname) {
     throw new Error('Invalid execution link')
   }
-  // Strip one registered-style emoji suffix before applying the original safe-name grammar.
+  // Strip one recognized emoji suffix before applying the original safe-name grammar.
   const base = identity.replace(/ \p{RGI_Emoji}$/v, '')
   if ([...identity].length > 80 || !/^[\p{L}\p{N} ⚡🧠_-]{1,80}$/u.test(base)) throw new Error('Invalid agent identity')
   if (stage !== 'setup' && stage !== 'execution' && stage !== 'persistence') throw new Error('Invalid failure stage')

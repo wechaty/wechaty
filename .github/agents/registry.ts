@@ -40,18 +40,13 @@ export function readRegistry(input: string) {
     assert([id, botId].every(n => Number.isSafeInteger(n) && n > 0), slug)
     assert(['antigravity', 'muse', 'codex', 'claude', 'cursor', 'copilot'].includes(engine), 'Unknown engine for ' + slug)
     if (slug === 'claude') assert.equal(engine, 'claude', 'Claude uses its external App exchange')
-    return { slug, id, botId, name, client_id, role, engine, displayName: displayName(name, visuals.get(engine)) }
+    return { slug, id, botId, name, client_id, role, engine, identity: name.replace(/ ⚡$/u, ''), engineEmoji: visuals.get(engine) ?? '⚡' }
   })
   assert(apps.length, 'Empty registry')
   for (const key of ['id', 'botId', 'client_id'] as const) {
     assert.equal(new Set(apps.map(a => a[key])).size, apps.length, 'Duplicate ' + key)
   }
   return apps
-}
-
-/** Render only the final placeholder, starting from the exact GitHub App name. */
-export function displayName(name: string, emoji = '⚡') {
-  return name.replace(/ ⚡$/u, '') + ' ' + emoji
 }
 
 // Browser contract tests read the same source through their local test server.

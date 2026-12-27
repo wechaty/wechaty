@@ -14,7 +14,7 @@ Wechaty is built by carbon and silicon contributors.
 **Identity** is the stable agent name, e.g. `Wechatyˢⁱ`. Remove only a trailing
 ` ⚡` from the registered App name. Keep the exact App name (`Wechatyˢⁱ ⚡`)
 for verification, Git authorship and canonical credits. Sign communications
-with the **Display name**, e.g. `Wechatyˢⁱ 🌀` on Codex.
+with **Identity** followed by a space and **Engine emoji**, e.g. `Wechatyˢⁱ 🌀` on Codex.
 
 In display names, the final ⚡ in the registered name is a
 placeholder for the execution engine. An unset or unmapped engine displays ⚡.
@@ -26,7 +26,7 @@ The engine label stays the same when a product switches models.
 Print the live roster from the repository root with Node and yq v4.
 
 ```sh
-node --input-type=module -e 'import { team } from "./.github/agents/registry.ts"; for (const a of team) console.log(a.displayName, a.engine)'
+node --input-type=module -e 'import { team } from "./.github/agents/registry.ts"; for (const a of team) console.log(a.identity, a.engineEmoji, a.engine)'
 ```
 
 The registry keeps App identities under `agents` and visual metadata under
