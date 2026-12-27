@@ -61,17 +61,17 @@ test('peer evidence contradicting local absence prevents false passes', async ()
   assert.deepEqual(r.results.map(x => x.status), ['FAIL','FAIL'])
 })
 
-test('late acceptance is reversed before disposal', { timeout: 4000 }, async () => {
+test('late acceptance is reversed before disposal', { timeout: 6500 }, async () => {
   let quits = 0
   const scenario = rooms.find(r => r.ids.includes('ROOM-ACCEPT'))!
-  const r = await execute({ ...mock, timeout: 300, negativeObservationMs: 10 }, scenario.ids, [{
+  const r = await execute({ ...mock, timeout: 700, negativeObservationMs: 10 }, scenario.ids, [{
     ids: scenario.ids,
     async run (t) {
       const p = t.session.bot.puppet
       const accept = p.roomInvitationAccept.bind(p)
       const quit = p.roomQuit.bind(p)
       p.roomInvitationAccept = async id => {
-        await new Promise<void>(resolve => t.signal.addEventListener('abort', () => setTimeout(resolve, 195), { once: true }))
+        await new Promise<void>(resolve => t.signal.addEventListener('abort', () => setTimeout(resolve, 455), { once: true }))
         await accept(id)
       }
       p.roomQuit = async id => { quits++; await quit(id) }
@@ -485,4 +485,17 @@ test('a transient member without a join event fails only decline', async () => {
     return s
   } }, rooms.flatMap(c => c.ids), rooms, /^ROOM-(DECLINE|NO-JOIN)$/)
   assert.deepEqual(r.results.map(row => row.status), ['FAIL','PASS'])
+})
+
+test('invitation receipt alone never reads the negative observation window', async () => {
+  const scenario = rooms.find(c => c.ids.includes('ROOM-INV-02'))!
+  const r = await execute(mock, scenario.ids, [{
+    ids: scenario.ids,
+    async run (t) {
+      Object.defineProperty(t, 'window', { get () { throw new Error('unselected observation') } })
+      await scenario.run(t)
+    },
+  }], /^ROOM-INV-02$/)
+  assert.equal(r.results[0]?.status, 'PASS')
+  assert.deepEqual(r.errors, [])
 })

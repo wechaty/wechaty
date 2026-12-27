@@ -135,13 +135,18 @@ export const friends: Scenario[] = [
       if (incoming && t.selected('FRIEND-ACCEPT') && (target.id || target.handle)) {
         t.signal.throwIfAborted()
         t.attempting?.('FRIEND-ACCEPT')
-        const c = incoming.contact()
-        await c.sync()
-        if (matches(c, target) && c.friend() === false) {
-          t.signal.throwIfAborted()
-          await incoming.accept()
-          await observe(t, 'FRIEND-ACCEPT', async () => { await c.sync(); return c.friend() === true })
-        } else if (failure) t.record('FRIEND-ACCEPT', 'NOT_RUN')
+        try {
+          const c = incoming.contact()
+          await c.sync()
+          if (matches(c, target) && c.friend() === false) {
+            t.signal.throwIfAborted()
+            await incoming.accept()
+            await observe(t, 'FRIEND-ACCEPT', async () => { await c.sync(); return c.friend() === true })
+          } else if (failure) t.record('FRIEND-ACCEPT', 'NOT_RUN')
+        } catch (error) {
+          if (!failure) throw error
+          t.record('FRIEND-ACCEPT', 'FAIL', error)
+        }
       }
       if (failure) throw failure.error
     },
