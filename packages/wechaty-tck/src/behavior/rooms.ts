@@ -237,14 +237,16 @@ export const rooms: Scenario[] = [
       let sent = false
       let sentWhilePending = false
       while (Date.now() < end) {
-        if (sent && !uncertain && !s.peerInRoom!(id, self)) return
+        // Absence after a quit racing acceptance cannot prove the final state.
+        // Retry only for a confirmed membership after acceptance settles.
+        if (sent && !sentWhilePending && !s.peerInRoom!(id, self)) return
         if (!sent || (sentWhilePending && !uncertain && s.peerInRoom!(id, self))) {
           const room = await s.bot.Room.find({ id })
           if (room?.id === id && Date.now() < end) {
             sentWhilePending = uncertain
             await room.quit()
             if (Date.now() >= deadline) break
-            if (!uncertain && !s.peerInRoom!(id, self)) return
+            if (!sentWhilePending && !s.peerInRoom!(id, self)) return
             sent = true
           }
         }
