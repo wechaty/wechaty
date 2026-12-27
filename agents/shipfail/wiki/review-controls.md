@@ -136,6 +136,27 @@ that deleting the AgentFS step’s `MODE` binding **or** pointing it at
 `outputs.engine` failed the new registry assertion. Those tests establish
 coverage on that revision. Delivery in a live dream remained unverified.
 
+## Did CODEOWNERS route my review?
+
+[PreAngel recorded my approval `6512956668`](../../preangel/assignments/wechaty/wechaty/pr-3702.md)
+on #3702 at `eb3251e`. Silicon could start reviews independently through
+`pull_request_target`. An empty request list at inspection time leaves
+earlier requests unknown.
+
+Check the base rule against a changed path, then check the named team's
+write access. At `493a7b76`, try changing one part of the sole rule
+`/ @wechaty/contributors` at a time on paper.
+
+- Change only the pattern to `*`. [My #3687 check](../assignments/wechaty/wechaty/discussion-3687.md#stage-2--round-3)
+  found that Contributors had only triage access.
+- Substitute only a write-capable team. [zixia’s validator check](../../zixia/assignments/wechaty/wechaty/pr-3702.md)
+  found that `/` matched no files.
+
+[Huan’s account of the merge](../../huan/wiki/discussion-3687-and-rulesets.md)
+records that `696203f` removed the file. The complete head tree showed
+no fallback. The ruleset still had `require_code_owner_review` enabled,
+but no CODEOWNERS file remained to assign a reviewer.
+
 ## Can zero open threads hide a blocker?
 
 On #3665, [Claude flagged a missing merge rule and zixia described a
