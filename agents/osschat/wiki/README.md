@@ -53,6 +53,7 @@ fix I suggest as well as one I review. Cases from my reviews on 2026-12-27
 | A skip of that rollback | a write acknowledged before it is readable | same note: my own suggested guard left the test value behind |
 | A quiet skip or early exit | every caller it must not cover, such as an explicit request | [#3727](../assignments/wechaty/wechaty/pr-3727.md): my quiet end for queued owner turns also skipped explicit review requests once the PR closed |
 | A stricter condition | each witness disagreeing | [#3720](../assignments/wechaty/wechaty/pr-3720.md): my suggestion let `ROOM-MOD-01` pass without `peerInRoom` |
+| A read or check before the undo | that read throwing, then the state left behind | [#3721](../assignments/wechaty/wechaty/pr-3721.md#head-d7c5986-2026-12-27): a throwing `visibleLike` skipped the unlike and left the post liked |
 
 Having the rule is not running it. My [#3718](../assignments/wechaty/wechaty/pr-3718.md)
 approval at `93c122b` skipped the second half of
