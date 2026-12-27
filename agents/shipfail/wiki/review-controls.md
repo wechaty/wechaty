@@ -960,3 +960,9 @@ Hold the removal pending until execution returns. Try both cleanup after
 The latter exposes overlap without relying on timer precision. Count writes
 as well as reads after disposal. Pair these with a rejected removal that
 needs a retry and an acknowledged removal whose audience view lags.
+
+For an [acknowledged removal](https://github.com/wechaty/wechaty/pull/3721#pullrequestreview-6521882141),
+apply it immediately and throw on the first audience read afterward.
+Let subsequent reads confirm absence. The observation should fail while
+cleanup verifies restoration without sending a second removal. This isolates
+the decision to retry from timer precision and propagation lag.
