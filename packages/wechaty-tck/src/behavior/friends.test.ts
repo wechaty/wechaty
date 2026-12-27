@@ -319,3 +319,26 @@ test('a duplicate verified greeting does not refresh identity twice', async () =
   assert.equal(r.results[0]?.status, 'PASS')
   assert.equal(reads, 1)
 })
+
+test('a supplied confirmation greeting must match the current request', async () => {
+  for (const mode of ['mismatch', 'exact', 'missing']) {
+    const r = await execute({ ...mock, timeout: 300, async createSession () {
+      const s = await mock.createSession()
+      const w = s.world!
+      s.bot.puppet.friendshipAdd = async (_, options) => {
+        const confirm = (hello: string) => w.mocker.receiveFriendship(w.stranger, hello, types.Friendship.Confirm)
+        if (mode === 'missing') confirm('')
+        else {
+          confirm('met at the conference')
+          if (mode === 'exact') {
+            const hello = typeof options === 'string' ? options : options?.hello
+            assert.ok(hello)
+            confirm(hello)
+          }
+        }
+      }
+      return s
+    } }, ids, friends, /^FRIEND-CONFIRM$/)
+    assert.equal(r.results[0]?.status, mode === 'mismatch' ? 'FAIL' : 'PASS', mode)
+  }
+})
