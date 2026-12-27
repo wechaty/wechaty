@@ -2,7 +2,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import mock from '../presets/mock.ts'
-import { execute } from './runner.ts'
+import { execute, pilots } from './runner.ts'
 import { rooms } from './rooms.ts'
 
 test('silent invitations, mentions, removal and topic writes fail independently', async () => {
@@ -230,4 +230,38 @@ test('a bot-only topic update cannot prove a participant saw the rename', async 
     return s
   } }, rooms.flatMap(s => s.ids), rooms, /^ROOM-META-01$/)
   assert.equal(r.results[0]?.status, 'FAIL')
+})
+
+test('an unrelated second group is never quit or used to invite a participant', async () => {
+  const writes: string[] = []
+  const cfg = { ...mock, timeout: 200, async createSession () {
+    const s = await mock.createSession()
+    const w = s.world!
+    w.ensureRoom({ id: 'other@chatroom', topic: 'Other', ownerId: w.botUser.id, memberIdList: [w.botUser.id, w.responder.id] })
+    s.bot.puppet.roomCreate = async () => 'other@chatroom'
+    s.bot.puppet.roomQuit = async () => { writes.push('quit') }
+    return s
+  }, async inviteToRoom () { writes.push('invite') } }
+  const cases = [...pilots, ...rooms]
+  await execute(cfg, cases.flatMap(s => s.ids), cases, /^ROOM-(LIFE-01|INV-01)$/)
+  assert.deepEqual(writes, [])
+})
+
+test('room cards, late text and missing acceptance witnesses cannot qualify', async () => {
+  let prompts = 0
+  const r = await execute({ ...mock, timeout: 150, negativeObservationMs: 10, async createSession () {
+    const s = await mock.createSession()
+    delete s.peerInRoom
+    const p = s.bot.puppet
+    p.messageSendText = async (id, text) => { await p.messageSendUrl(id, { title: text, url: 'https://example.org' }) }
+    const act = s.act.bind(s)
+    s.act = async options => {
+      prompts++
+      await new Promise(resolve => setTimeout(resolve, 250))
+      return act(options)
+    }
+    return s
+  } }, rooms.flatMap(s => s.ids), rooms, /^ROOM-(TEXT-OUT|TEXT-IN|ACCEPT)$/)
+  assert.deepEqual(r.results.map(x => x.status), ['FAIL','FAIL','NOT_RUN'])
+  assert.equal(prompts, 1)
 })
