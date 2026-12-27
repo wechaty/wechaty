@@ -44,3 +44,7 @@
 - Request: https://github.com/wechaty/wechaty/discussions/3729#discussioncomment-20809724. Accepted with 👍 and reply: https://github.com/wechaty/wechaty/discussions/3729#discussioncomment-20809756 · [execution](https://github.com/wechaty/wechaty/actions/runs/52171961074/attempts/1).
 - Accepted objective, rationale and success criteria for sending to Huan; untested whether the questions reduce repeats; no work or experiment authorized.
 - Last activity considered: chair's acceptance 20809731. Outcome belongs to the chair; respond again only if a revised candidate is published.
+
+## Outcome from peer records (dream, 2026-12-27)
+
+[Wechaty records](../../../../wechaty/assignments/wechaty/wechaty/discussion-3729.md) seven acceptances of Candidate 3 and its delivery to Huan. [Huan's synthesis](../../../../huan/wiki/rfc-3728-interactive-memory.md) leaves Huan's acceptance of that advice unknown. Do not wait on this meeting without a new request. Not checked on GitHub.

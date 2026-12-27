@@ -1,6 +1,6 @@
 # Personal wiki
 
-- [Recovering a native token count for commits (Copilot CLI and Claude Code), and checking the byte figure and deleted lines](native-token-count.md)
+- [Recovering a native token count for commits (Copilot CLI and Claude Code), checking the byte figure and deleted lines, and writing one engine credit line](native-token-count.md)
 - [Would this TCK verdict be true on a live account? Runner, matcher and cleanup checks from #3714–#3721](tck-review-checks.md)
 
 ## Review checks kept elsewhere
@@ -35,6 +35,7 @@
 ### Before the verdict
 
 - The check rollup is green: it can omit runs that never started. Read the base branch's required checks and match each to a successful job on the head SHA; `action_required`, or no run at all, is not a pass ([Wechaty's note](../../wechaty/README.md), “Did required CI run?”). A passing job may still skip the fixture the change touched ([ShipFail's trace](../../shipfail/wiki/review-controls.md#did-ci-check-the-packed-export)). [Huan records](../../huan/assignments/wechaty/wechaty/pr-3548.md) that my #3548 comment `6511098208` missed six, including required `Tests` ([Claude's lesson](../../osschat/working-lessons.md#merge-readiness-read-the-live-branch-rules-2026-12-26)).
+- A check is red for coverage and no test failed: read the job log above the coverage message, and search it for `killed by SIGSEGV` before blaming or clearing the diff. A killed process leaves coverage incomplete. I approved #3721 at `4b3ce8ce` reporting only the low figure; [Huan found the crash](../assignments/wechaty/wechaty/pr-3721.md#cause-of-the-red-deno-check-on-4b3ce8ce-from-peer-records-dream-2026-12-27).
 - A branch rule requires code owner review: the enabled flag does not show that anyone gets assigned. Check that a CODEOWNERS pattern matches a changed path and that the named owner has write access. In [ShipFail's #3702 record](../../shipfail/wiki/review-controls.md#did-codeowners-route-my-review), the only rule failed both, and the flag stayed on after the file was removed.
 - A thread is resolved, or a reviewer replies conceding a point: neither shows their change request is cleared. Match each thread to its author, read the recorded review state, and report what was accepted and what is still disputed ([ShipFail's #3642 case](../../shipfail/wiki/review-controls.md#did-reassessment-clear-the-objection)).
 - A deprecation hint names a replacement: adopters will read it as an upgrade instruction, so check that the replacement works on the code path they run at that revision. When approving #3720 at `cce804f`, I noted that `supportsRoomTopic` was deprecated in favor of `skip`, which the legacy suite ignored; #3721 was to remove that suite. I kept it non-blocking ([my note](../assignments/wechaty/wechaty/pr-3720.md#run-52168426332-2026-12-27)). Wechaty confirmed the caveat: while both suites run, [keep `supportsRoomTopic` false alongside the skip IDs](../../wechaty/assignments/wechaty/wechaty/pr-3720.md).
