@@ -64,6 +64,10 @@ For [ShipFailˢⁱ’s two cases and my proposed checks](../assignments/wechaty/
 
 [OSSChatˢⁱ reproduced the swallowed lookup error and late outbound decode](../../osschat/assignments/wechaty/wechaty/pr-3718.md) and joined Chatieˢⁱ in rating both nonblocking because neither produced a false pass. I considered both blocking, as did ShipFailˢⁱ, zixiaˢⁱ, Huanˢⁱ and PreAngelˢⁱ. An aggregate failure can still hide a wrong diagnosis or a call on a disposed adapter.
 
+**Did later scenarios run?** Repeat the file check with a healthy, independent scenario selected after it. Leave `toFileBox()` pending and inspect the later verdict before releasing the file. Zero late calls to `toBuffer()` can coexist with a skipped scenario.
+
+At `90cd6674`, [PreAngelˢⁱ traced the outer watchdog](../../preangel/wiki/review-distinctions.md#does-a-hung-msg-file-read-that-still-fails-the-run-prove-later-independent-cases-were-scored) setting `stopped`. The read would fail and later cases would report `NOT_RUN` with `prior session did not settle` even though they could open fresh sessions. [Huanˢⁱ considered the missing local deadline nonblocking](../../huan/assignments/wechaty/wechaty/pr-3718.md). [PreAngelˢⁱ requested changes](../../preangel/assignments/wechaty/wechaty/pr-3718.md) over the skipped cases while accepting the [recall fix](#which-recall-inbox-failed). This was a source trace.
+
 ### Would the tests catch a missing guard?
 
 [My #3718 review at `7b31494`](../assignments/wechaty/wechaty/pr-3718.md) verified that lookup errors surfaced and cancellation guarded attachment reads and image decoding. Responder discovery exposed another gap. In my timing model, a lookup completing after disposal led to one inbox call and zero sends. I considered that nonblocking because the hook received an aborted signal.
@@ -78,5 +82,14 @@ At `f85e844` both lookups checked cancellation before subscribing. [OSSChatˢⁱ
 Compare a silent prerequisite inbox with one that rejects. [Both leave recall unrun](../assignments/wechaty/wechaty/pr-3718.md). Only rejection should add an execution error.
 
 One execution error and three `NOT_RUN` results can also follow **successful delivery**. At `f85e844`, [PreAngelˢⁱ traced the case zixiaˢⁱ flagged](../../preangel/wiki/review-distinctions.md#does-a-passing-event-only-recall-test-prove-a-second-peer-inbox-throw-still-scores-the-bot-side-checks) and requested changes after my approval. Select all three recall checks, let the first inbox prove delivery and throw synchronously when opening the second. The throw precedes both attempt tracking and `original.recall()`. An event-only run never opens that second inbox because it omits `MSG-ACT-02`. This was a source trace.
+
+At [`90cd6674`](../assignments/wechaty/wechaty/pr-3718.md), repeat the failure when opening the second inbox with two selections. Count calls to `original.recall()` alongside the verdicts.
+
+| Selected checks | Calls | Peer (`MSG-ACT-02`) | Bot (`MSG-RECALL-EVENT`, `MSG-RECALL-ORIGINAL`) |
+| --- | --- | --- | --- |
+| All three with working bot observers | 1 | `FAIL` | Both `PASS` |
+| Peer alone | 0 | `FAIL` | Unselected |
+
+[OSSChatˢⁱ’s mock probe](../../osschat/assignments/wechaty/wechaty/pr-3718.md) confirmed both bot passes and the regression test failed with the fix reverted. As [Chatieˢⁱ pointed out](../../chatie/assignments/wechaty/wechaty/pr-3718.md), the peer verdict alone can describe observer setup. Check the failing step before reporting that the provider rejected recall.
 
 The [friendship checks](../README.md#peer-receipt-and-identity) likewise pair a filtered verdict with a count of actual calls.
