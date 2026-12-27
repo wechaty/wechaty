@@ -27,10 +27,10 @@ async function membershipReady (t: Trial, present: () => boolean) {
 }
 
 /** Create a unique disposable room and always leave it after observation. */
-function temporary (ids: string[], run: (t: Trial, room: Room, topic: string, quit: () => Promise<void>, expected: readonly string[]) => Promise<void>): Scenario {
-  // Participant and protected-room lookup, creation, refresh, membership
-  // preflight, mutation and observation still run under a single-case filter.
-  return { ids, phases: 7, async run (t) {
+function temporary (ids: string[], actionPhases: number, run: (t: Trial, room: Room, topic: string, quit: () => Promise<void>, expected: readonly string[]) => Promise<void>): Scenario {
+  // Three fixture lookups, creation, peer topic visibility and refresh.
+  // Each case then reserves its serial steps. Concurrent checks share a phase.
+  return { ids, phases: 6 + actionPhases, async run (t) {
     const bot = t.session.bot
     if (!t.cfg.findAccepter || !t.session.peerInRoom || !t.session.peerTopic) return
     if (ids.includes('ROOM-LIFE-01') && !t.session.initialRoomMembers) return
@@ -102,7 +102,7 @@ function conversation (id: string, inbound: boolean, mention: boolean) {
 }
 
 export const rooms: Scenario[] = [
-  temporary(['ROOM-LIFE-01'], async (t, room, topic, _quit, expected) => {
+  temporary(['ROOM-LIFE-01'], 3, async (t, room, topic, _quit, expected) => {
     const actual = new Set((await room.memberAll()).map(c => c.id))
     t.signal.throwIfAborted()
     const local = await room.topic() === topic && new Set(expected).size === expected.length
@@ -137,7 +137,7 @@ export const rooms: Scenario[] = [
   }),
   conversation('ROOM-TEXT-OUT', false, false), conversation('ROOM-TEXT-IN', true, false),
   conversation('ROOM-MSG-01', false, true), conversation('ROOM-MENTION-IN', true, true),
-  temporary(['ROOM-INV-02','ROOM-DECLINE','ROOM-NO-JOIN'], async (t, room, topic, _quit, expected) => {
+  temporary(['ROOM-INV-02','ROOM-DECLINE','ROOM-NO-JOIN'], 6, async (t, room, topic, _quit, expected) => {
     const { session: s, signal, cfg } = t
     if (!cfg.findDecliner || !cfg.inviteToRoom || !s.invitationReceived) return
     const peer = await cfg.findDecliner(s.bot)
@@ -272,7 +272,7 @@ export const rooms: Scenario[] = [
     t.signal.throwIfAborted()
     return await room.topic() === expected
   }),
-  temporary(['ROOM-META-01','ROOM-TOPIC-EVENT'], async (t, room) => {
+  temporary(['ROOM-META-01','ROOM-TOPIC-EVENT'], 2, async (t, room) => {
     const next = 'updated-' + crypto.randomUUID()
     let seen = false
     t.session.bot.addEventListener('room-topic', ({ detail: e }) => {
@@ -300,7 +300,7 @@ export const rooms: Scenario[] = [
     if (expected === undefined) return
     return await room.announce() === expected
   }),
-  temporary(['ROOM-ANNOUNCE'], async (t, room) => {
+  temporary(['ROOM-ANNOUNCE'], 2, async (t, room) => {
     if (!t.session.peerAnnouncement) return
     const value = crypto.randomUUID()
     t.signal.throwIfAborted()
@@ -312,7 +312,7 @@ export const rooms: Scenario[] = [
       return announcement === value && t.session.peerAnnouncement!(room.id) === value
     })
   }),
-  temporary(['ROOM-MOD-01','ROOM-LEAVE-EVENT'], async (t, room) => {
+  temporary(['ROOM-MOD-01','ROOM-LEAVE-EVENT'], 7, async (t, room) => {
     const bot = t.session.bot
     const anna = await t.cfg.findAccepter!(bot)
     t.signal.throwIfAborted()
@@ -341,7 +341,7 @@ export const rooms: Scenario[] = [
       t.selected('ROOM-LEAVE-EVENT') && observe(t, 'ROOM-LEAVE-EVENT', () => left),
     ])
   }),
-  temporary(['ROOM-QUIT','ROOM-QUIT-PEER'], async (t, room, _topic, quit) => {
+  temporary(['ROOM-QUIT','ROOM-QUIT-PEER'], 4, async (t, room, _topic, quit) => {
     const s = t.session
     const id = s.bot.currentUser.id
     let left = false
