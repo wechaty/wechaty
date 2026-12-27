@@ -26,7 +26,7 @@ inputs:
   codex-access:
     description: Shared short-lived Codex subscription access and expiry
   agent-name:
-    description: Hydrated agent name from the admitted assignment
+    description: Exact App name captured before queueing
     required: true
   mention:
     description: Request mention (consumer event prefilters must agree)
@@ -55,7 +55,14 @@ runs:
           const { restore } = await import(pathToFileURL(process.env.ACTION_PATH + '/../../agents/turn.ts').href)
           const record = context.eventName === 'workflow_run'
             ? JSON.parse(readFileSync(process.env.RUNNER_TEMP + '/relay-source/event.json', 'utf8')) : undefined
-          const { task, outputs } = restore(context, JSON.parse(process.env.ASSIGNMENT), record)
+          const row = JSON.parse(process.env.ASSIGNMENT)
+          const { task, outputs } = restore(context, row, record)
+          try {
+            const { noticeName } = await import(pathToFileURL(process.env.ACTION_PATH + '/../../agents/registry.ts').href)
+            outputs.name = noticeName(row)
+          } catch {
+            core.warning('Using the queued App name for setup notices')
+          }
           writeFileSync(process.env.RUNNER_TEMP + '/silicon-task', task, { mode: 0o600 })
           for (const [key, value] of Object.entries(outputs)) core.setOutput(key, String(value))
     - id: app-token
@@ -92,6 +99,7 @@ runs:
       uses: actions/github-script@v8
       env:
         ACTION_PATH: ${{ github.action_path }}
+        QUEUED_APP_ID: ${{ fromJSON(inputs.assignment).app_id }}
         CLIENT_ID: ${{ inputs.app-client-id }}
         ENGINE: ${{ inputs.engine }}
         SLUG: ${{ fromJSON(inputs.assignment).slug == 'claude' && 'claude' || steps.app-token.outputs.app-slug || steps.memory-token.outputs.app-slug }}
@@ -220,7 +228,7 @@ runs:
       continue-on-error: true
       uses: actions/github-script@v8
       env:
-        AGENT_NAME: ${{ inputs.agent-name }}
+        AGENT_NAME: ${{ steps.identity.outputs.name || steps.context.outputs.name || inputs.agent-name }}
         EYES: ${{ steps.ack.outputs.eyes }}
         APP_SLUG: ${{ steps.identity.outcome == 'success' && steps.identity.outputs.slug || 'github-actions' }}
         SOURCE_ROUTE: ${{ steps.context.outputs.discussion_route || steps.context.outputs.fork_route }}

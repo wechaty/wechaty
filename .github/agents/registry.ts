@@ -83,11 +83,20 @@ export function verifyMetadata(agent: Agent, metadata: Record<string, unknown>) 
   }
 }
 
+/** Label early failures only when the queued App and engine still match the current registration. */
+export function noticeName({ slug, name, engine }: Pick<Agent, 'slug' | 'name' | 'engine'>): string {
+  const agent = team.find(a => a.slug === slug && a.engine === engine)
+  return agent && registeredName(slug) === name ? agent.name : name
+}
+
 /** Match the selected credential adapter, identity and runtime before launch. */
 export function resolveAgent(env: Record<string, string | undefined>) {
-  const agent = team.find(a => a.slug === env['SLUG'])
-  if (!agent || agent.client_id !== env['CLIENT_ID'] || agent.engine !== env['ENGINE'] ||
-      identity(agent).mention !== env['MENTION'] || agent.name !== env['AGENT_NAME']) {
+  // Pre-migration queue entries have no App ID. Never fall back after an ID mismatch.
+  const agent = team.find(a => env['QUEUED_APP_ID']
+    ? String(a.id) === env['QUEUED_APP_ID']
+    : a.slug === env['SLUG'])
+  if (!agent || agent.slug !== env['SLUG'] || agent.client_id !== env['CLIENT_ID'] || agent.engine !== env['ENGINE'] ||
+      identity(agent).mention !== env['MENTION'] || registeredName(agent.slug) !== env['AGENT_NAME']) {
     throw new Error('GitHub App identity mismatch')
   }
   return identity(agent)

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { admit } from './admit.ts'
 import { restore } from './turn.ts'
-import { team } from './registry.ts'
+import { registeredName, resolveAgent, team } from './registry.ts'
 
 const env = { GITHUB_TRIGGERING_ACTOR: 'writer', GITHUB_RUN_ATTEMPT: '1', DREAMING: 'false' }
 const core = { notice() {}, warning() {} }
@@ -41,6 +41,15 @@ test('dreams are per identity even on the same engine', async () => {
     env: { ...env, DREAMING: 'true' } })
   assert.deepEqual(rows.map(row => row.slug), team.map(a => a.slug))
   assert.ok(rows.every(row => row.queue === 'dream'))
+  for (const row of rows) {
+    assert.equal(row.name, registeredName(row.slug))
+    assert.equal(row.app_id, team.find(a => a.slug === row.slug)?.id)
+    const env = { QUEUED_APP_ID: String(row.app_id), SLUG: row.slug, AGENT_NAME: row.name, ENGINE: row.engine, CLIENT_ID: row.client_id, MENTION: '@' + row.slug }
+    assert.equal(resolveAgent(env).name, team.find(a => a.slug === row.slug)?.name)
+    assert.throws(() => resolveAgent({ ...env, QUEUED_APP_ID: '0' }), /identity mismatch/)
+    assert.throws(() => resolveAgent({ ...env, SLUG: 'different' }), /identity mismatch/)
+    assert.throws(() => resolveAgent({ ...env, AGENT_NAME: row.name + ' renamed' }), /identity mismatch/)
+  }
 })
 
 function review(head: string, unavailable = false, fail = false) {

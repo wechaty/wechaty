@@ -4,8 +4,8 @@ import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { runInNewContext } from 'node:vm'
-import { load } from 'js-yaml'
-import { registeredName, readRegistry, identity, registry, team, resolveAgent, verifyMetadata } from '../../agents/registry.ts'
+import { dump, load } from 'js-yaml'
+import { noticeName, registeredName, readRegistry, identity, registry, team, resolveAgent, verifyMetadata } from '../../agents/registry.ts'
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8')
 const action = load(read('action.yml'))
@@ -26,8 +26,10 @@ for (const entry of team) {
     for (const key of ['id', 'slug', 'name', 'client_id']) {
       assert.throws(() => verifyMetadata(entry, { ...entry, [key]: key === 'id' ? 1 : 'different' }), /drift/)
     }
-    const env = { SLUG: app.slug, MENTION: app.mention, AGENT_NAME: app.name, ENGINE: app.engine, CLIENT_ID: app.client_id }
+    const env = { SLUG: app.slug, MENTION: app.mention, AGENT_NAME: raw.name, ENGINE: app.engine, CLIENT_ID: app.client_id }
     assert.deepEqual(resolveAgent(env), app)
+    assert.equal(noticeName({ ...app, name: raw.name }), app.name)
+    assert.equal(noticeName({ ...app, name: 'Renamed' }), 'Renamed')
     for (const key of Object.keys(env)) {
       assert.throws(() => resolveAgent({ ...env, [key]: 'other' }), /identity mismatch/)
     }
@@ -94,6 +96,7 @@ test('admission stays outside every queue and dreams serialize whole calls', () 
   assert.equal(turn.uses, './.github/workflows/engine.yml')
   assert.equal(turn.strategy['fail-fast'], false)
   assert.match(turn.strategy['max-parallel'], /inputs.dreaming && 1/)
+  assert.equal(turn.name, '${{ matrix.slug }}[bot] / ${{ matrix.queue }}')
   assert.match(turn.concurrency.group, /matrix.slug.*matrix.number.*matrix.queue/)
   assert.match(turn.concurrency.queue, /manual.*max.*single/)
   assert.equal(turn.concurrency['cancel-in-progress'], false)
@@ -226,7 +229,22 @@ agents:
 
 test('a skipped identity step still supplies admitted fields to the workflow publisher', () => {
   const { env } = action.runs.steps.find(step => step.name === 'Report unsuccessful agent execution')
-  assert.equal(env.AGENT_NAME, '${{ inputs.agent-name }}')
-  assert.equal(workflows('engine').jobs.notify.steps.find(step => step.id === 'notice').env.AGENT_NAME, '${{ fromJSON(inputs.assignment).name }}')
+  assert.equal(env.AGENT_NAME, '${{ steps.identity.outputs.name || steps.context.outputs.name || inputs.agent-name }}')
+  assert.equal(workflows('engine').jobs.notify.steps.find(step => step.id === 'notice').env.ASSIGNMENT, '${{ inputs.assignment }}')
   assert.match(env.APP_SLUG, /steps.identity.outcome == 'success' .*\|\| 'github-actions'/)
+})
+
+test('queued registrations survive an emoji change and legacy Claude keeps its bare spelling', () => {
+  const previous = load(read('../../agents/registry.yml'))
+  const current = team.find(a => a.slug === 'claude')
+  const raw = previous.agents.claude
+  assert.equal(raw.name, 'Claude')
+  previous.engines.claude = { company: 'Example', agent: 'Example', color: '#123456', symbol: '✳',
+    emoji: current.name.endsWith('🌊') ? '🌀' : '🌊' }
+  const before = readRegistry(dump(previous)).find(a => a.slug === 'claude')
+  assert.notEqual(before.name, current.name)
+  const env = { SLUG: before.slug, ENGINE: before.engine, CLIENT_ID: before.client_id, MENTION: '@claude', AGENT_NAME: raw.name }
+  assert.equal(resolveAgent(env).name, current.name)
+  assert.equal(resolveAgent({ ...env, QUEUED_APP_ID: String(before.id) }).name, current.name)
+  assert.throws(() => resolveAgent({ ...env, AGENT_NAME: 'Claude ⚡' }), /identity mismatch/)
 })

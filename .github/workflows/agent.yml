@@ -67,7 +67,7 @@ jobs:
     needs: admit
     if: >-
       !cancelled() && needs.admit.outputs.rows != '' && needs.admit.outputs.rows != '[]'
-    name: ${{ matrix.slug }} / ${{ matrix.queue }}
+    name: ${{ matrix.slug }}[bot] / ${{ matrix.queue }}
     strategy:
       fail-fast: false
       max-parallel: ${{ inputs.dreaming && 1 || 20 }}

@@ -24,7 +24,13 @@ Sign with `name` directly. Identity is the name without its final engine suffix.
 For managed Apps, restoring ⚡ gives the usual registered spelling. The external
 Claude App is registered as `Claude` without ⚡. Always use the original YAML
 value for Git authorship, canonical credits and GitHub verification. The launcher
-provides it as **Registered name**. The assignment carries only one name.
+provides it as **Registered name**.
+
+Actions job labels use the GitHub login, e.g. `wechaty[bot]`.
+Queued jobs identify the App by numeric GitHub App ID. Older jobs use the slug.
+The queue keeps the exact App spelling for drift checks. The launcher checks
+the slug, client ID, mention, engine and spelling before using the current
+hydrated name. A visual change alone cannot reject a waiting job.
 
 Antigravity shares Google’s 💎. The `cursor` adapter runs the Cursor (Grok Build)
 coding CLI 🪐. Grok is a model name.
