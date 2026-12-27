@@ -173,3 +173,34 @@ test('a failed audience or an unseen acknowledged like still requires compensati
     assert.equal(result.errors.length, 1)
   }
 })
+
+test('a transient peer failure or rejected first unlike cannot strand a late like', async () => {
+  for (const fault of ['read', 'unlike']) {
+    let liked = false
+    let failed = false
+    let unlikes = 0
+    const r = await execute({ ...mock, timeout: 350, async createSession () {
+      const s = await mock.createSession()
+      s.visibleLike = () => {
+        if (fault === 'read' && unlikes && !failed) {
+          failed = true
+          throw new Error('temporary read failure')
+        }
+        return liked
+      }
+      overrideLookup(s, { find: async ({ id }: { id: string }) => ({ id, payload: { id }, tap: async (_type: number, status: boolean) => {
+        if (status) throw new Error('lost acknowledgement')
+        if (++unlikes === 1) {
+          setTimeout(() => { liked = true }, 60)
+          if (fault === 'unlike') throw new Error('like missing')
+        }
+        liked = false
+      } }) })
+      return s
+    } }, ids, posts, /^POST-LIKE$/)
+    assert.equal(unlikes, 2)
+    assert.equal(liked, false)
+    assert.equal(r.results[0]?.status, 'FAIL')
+    assert.equal(r.errors.length, 1)
+  }
+})

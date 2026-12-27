@@ -50,19 +50,25 @@ export const posts: Scenario[] = [{
         try { await withWatchdog(pending.catch(() => undefined), Math.max(1, Math.floor(t.timeout / 3))) }
         catch { uncertain = true }
       }
-      let effectSeen = observed
-      try { effectSeen ||= s.visibleLike!(key) }
-      catch { uncertain = true } // A broken observer must never prevent compensation.
-      await post.tap(types.Tap.Like, false)
-      // An unobserved write may become visible after compensation.
+      // A transient failure still counts, but cannot cancel a later reversal.
+      const visible = () => {
+        try { return s.visibleLike!(key) }
+        catch { uncertain = true; return undefined }
+      }
+      const compensate = async () => {
+        try { await post.tap(types.Tap.Like, false) }
+        catch { uncertain = true }
+      }
+      let effectSeen = observed || visible() === true
+      await compensate()
       let retried = false
       while (Date.now() < deadline) {
-        if (!s.visibleLike!(key)) {
-          if (effectSeen) break
-        } else if (!observed && !retried) {
+        const liked = visible()
+        if (liked === false && effectSeen) break
+        if (liked && !retried) {
           effectSeen = true
           retried = true
-          await post.tap(types.Tap.Like, false)
+          await compensate()
         }
         await pause(10)
       }

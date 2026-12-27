@@ -48,6 +48,10 @@ async function runNode (
 }
 
 describe('wechaty-tck service preset', () => {
+  test('only the four post cases are excluded from service conformance', () => {
+    assert.deepEqual([...(servicePreset.skip ?? [])].sort(), ['POST-01', 'POST-LIKE', 'POST-READ', 'POST-UNLIKE'])
+  })
+
   test('createSession() starts PuppetService, resolves peer roles, and routes act()', async () => {
     try {
       await using session = await servicePreset.createSession()
