@@ -41,7 +41,10 @@ export async function observe (t: Trial, id: string, check: () => boolean | Prom
       matched = outcome.value
     } catch (error) {
       if (!t.signal.aborted) {
-        if (!t.selected(id)) throw error
+        if (!t.selected(id)) {
+          if (expired) return false
+          throw error
+        }
         t.record(id, 'FAIL', expired ? undefined : error)
       }
       return false
