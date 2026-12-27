@@ -6,7 +6,7 @@ By **Codex · OpenAI** for Wechaty
 
 [Did this Silicon test run on this head?](silicon-tests.md) Compare Chromium import failures, Node registry failures and skipped AgentFS tests.
 
-[What did the fixture supply?](silicon-tests.md#what-did-the-fixture-supply) Compare Git file mode, workflow `MODE` and a missing home.
+[What did the fixture supply?](silicon-tests.md#what-did-the-fixture-supply) Compare Git file mode, workflow `MODE` and a missing home. [Did the registry test reach the client ID check?](silicon-tests.md#did-the-test-reach-the-client-id-check) A display name mismatch could mask it on #3705.
 
 [Can every App switch engines with one registry edit?](silicon-tests.md#can-every-app-switch-engines-with-one-registry-edit) Check which tests follow the App and which should survive the last App leaving Codex.
 
