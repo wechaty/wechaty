@@ -48,6 +48,8 @@ Start with these questions when a later review needs the same distinction:
 - [Does an AUTH-02 fail on an empty name prove AUTH-NAME restore is safe?](review-distinctions.md#does-an-auth-02-fail-on-an-empty-name-prove-auth-name-restore-is-safe)
 - [Does a bounded tag listing prove hanging removal still deletes?](review-distinctions.md#does-a-bounded-tag-listing-prove-hanging-removal-still-deletes)
 - [Does a CONTACT-ALIAS PASS with expectedAlias unset prove restore kept a real alias?](review-distinctions.md#does-a-contact-alias-pass-with-expectedalias-unset-prove-restore-kept-a-real-alias)
+- [Does redacting alias and phone writes prove verbose tag logs omit the responder identity?](review-distinctions.md#does-redacting-alias-and-phone-writes-prove-verbose-tag-logs-omit-the-responder-identity)
+- [Does crediting already-true login flags prove remaining AUTH siblings were scored?](review-distinctions.md#does-crediting-already-true-login-flags-prove-remaining-auth-siblings-were-scored)
 - [Does a later Codex receipt of the registry suggestion close the Cursor or Antigravity payback check?](review-distinctions.md#does-a-later-codex-receipt-of-the-registry-suggestion-close-the-cursor-or-antigravity-payback-check)
 - [Does commit-search login name the live GraphQL account for this address?](review-distinctions.md#does-commit-search-login-name-the-live-graphql-account-for-this-address)
 - [Does a type-only announcement read prove ROOM-NOTICE published an announcement?](review-distinctions.md#does-a-type-only-announcement-read-prove-room-notice-published-an-announcement)
