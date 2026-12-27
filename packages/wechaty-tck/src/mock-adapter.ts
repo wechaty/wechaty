@@ -51,15 +51,13 @@ function attachTCKPeerListeners (bot: Wechaty, world: TCKMockWorld, signal: Abor
     }
   }, { signal })
 
-  bot.addEventListener('friendship', ({ detail: f }) => {
-    if (
-      f.type() === types.Friendship.Verify
-      && f.contact().id === world.stranger.id
-      && f.hello() === 'tck:add-friend'
-    ) {
-      world.mocker.receiveFriendship(world.stranger, f.hello(), types.Friendship.Confirm)
-    }
+  world.stranger.addEventListener('friend-request', ({ detail }) => {
+    if (detail.senderId !== world.botUser.id || detail.receiverId !== world.stranger.id
+      || !detail.hello.startsWith('tck:add-friend')) return
+    world.mocker.contactPayload(world.stranger.id).friend = true
+    world.mocker.receiveFriendship(world.stranger, detail.hello, types.Friendship.Confirm)
   }, { signal })
+
 }
 
 /**
@@ -120,7 +118,8 @@ export function createSimulatedTCKAdapter (options: SimulatedTCKAdapterOptions):
         observeFriendRequest: (contactId, hello) => {
           const { botUser, decliner } = runtime.world
           let received = false
-          decliner.addEventListener('friend-request', ({ detail }) => {
+          const target = contactId === decliner.id ? decliner : runtime.world.stranger
+          target.addEventListener('friend-request', ({ detail }) => {
             if (detail.senderId === botUser.id && detail.receiverId === contactId && detail.hello === hello) {
               received = true
             }
