@@ -52,8 +52,21 @@ export interface WechatyTCKSession extends AsyncDisposable {
   textReceived?: (peer: string, text: string) => boolean
   /** Match fresh invitation topic, bot inviter and recipient contact ID at the invitee. */
   invitationReceived?: (peer: string, topic: string) => boolean
+  /** Trusted roster at creation, enumeration or invitation preflight, independent of bot and peer reads.
+   * Return undefined when the room baseline cannot be established. */
+  initialRoomMembers?: (roomId: string) => readonly string[] | undefined
   /** Independent membership view for a room ID and participant contact ID. */
   peerInRoom?: (room: string, peer: string) => boolean
+  /** Participant-supplied ID for this authorized invitation. Never infer from topic. */
+  invitedRoomId?: (invitationId: string) => string | undefined
+  /** Match responder inbox in the specified room, including structured recipient when requested. */
+  roomMessage?: (roomId: string, text: string, mention?: string) => boolean
+  /** Independent participant evidence of a structured mention on this message. */
+  structuredMention?: (messageId: string, contactId: string) => boolean
+  /** Participant topic for any joined room ID, including newly created rooms. May lag until propagation. */
+  peerTopic?: (roomId: string) => string | undefined
+  /** Current announcement visible to a participant of the specified room. */
+  peerAnnouncement?: (roomId: string) => string | undefined
   /**
    * Arm a peer-side observer for the addressed stranger (FRIEND-02) or decliner (FRIEND-04). The returned check
    * reports only matching requests received since registration. Dispose
@@ -85,6 +98,8 @@ export interface WechatyTCKAdapter {
   expectedAlias?: string
   /** Assert this known phone when supplied. An empty phone list is otherwise legal. */
   expectedPhone?: string
+  /** Dedicated, pre-existing conversation. Never used for moderation or cleanup. */
+  findTestRoom?: (bot: Wechaty) => Promise<Room | undefined>
   /** Behavioral deadline in milliseconds. Defaults to timeoutSeconds or 60 seconds. */
   timeout?: number
   /** Global timeout in seconds per `act()` step. */
@@ -101,7 +116,7 @@ export interface WechatyTCKAdapter {
   readOnlyProfile?: boolean
   /** Bounded observation window (ms) for negative-assertion tests (`FRIEND-04`, `ROOM-INV-02`). */
   negativeObservationMs?: number
-  /** Set false if `Room.topic(newTopic)` is unsupported (since `Room.topic` logs without emitting `'error'`). */
+  /** @deprecated Use skip IDs ROOM-META-01 and ROOM-TOPIC-EVENT. */
   supportsRoomTopic?: boolean
 
   /** Mandatory responder role (`Ryan`): replies `tck:dong` to `tck:ding`. */

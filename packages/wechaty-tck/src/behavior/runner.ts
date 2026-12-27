@@ -19,7 +19,8 @@ export interface Result { id: string, status: Status, reason?: string }
 
 export const pilots: Scenario[] = [
   { ids: ['MSG-TEXT-01', 'MSG-REPLY-01'], run: text },
-  { ids: ['ROOM-INV-01', 'ROOM-JOIN-01', 'ROOM-MEMBER-01', 'ROOM-JOIN-EVENT-01'], run: invite },
+  // Four lookups, creation, topic visibility, refresh, membership check, invitation and observation.
+  { phases: 10, ids: ['ROOM-INV-01', 'ROOM-JOIN-01', 'ROOM-MEMBER-01', 'ROOM-JOIN-EVENT-01'], run: invite },
   { ids: ['FRIEND-DELIVERY-04', 'FRIEND-04', 'FRIEND-STATE-04'], run: decline },
 ]
 

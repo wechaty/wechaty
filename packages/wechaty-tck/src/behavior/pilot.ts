@@ -2,8 +2,9 @@
  * RFC 3344 pilot. Observe one interaction from several perspectives without
  * requiring a sent Message or conflating a member list with a join event.
  */
+import { Code, GError } from 'gerror'
 import { withWatchdog } from '../helpers.ts'
-import { types } from 'wechaty'
+import { types, type Contact, type Room } from 'wechaty'
 import type { WechatyTCKAdapter, WechatyTCKSession } from '../types.ts'
 
 export type Status = 'PASS' | 'FAIL' | 'SKIPPED' | 'NOT_RUN'
@@ -83,10 +84,95 @@ export async function text (t: Trial) {
   ])
 }
 
+/** Only a definitive refusal rules out an unacknowledged room write. */
+export function roomWriteRefused (error: unknown) {
+  const code = GError.from(error).code
+  return [Code.PermissionDenied, Code.Unauthenticated, Code.InvalidArgument, Code.Unimplemented].some(value => value === code)
+}
+
+/**
+ * Keep cleanup attached to the raw creation even while participant evidence
+ * propagates. An unverified group must be reported and left untouched.
+ */
+export function disposable (t: Trial, created: Promise<Room>, topic: string, protectedId?: string) {
+  const self = t.session.bot.currentUser.id
+  let quitting: Promise<void> | undefined
+  // A late creation or quit can settle after the runner has disposed the session.
+  let cutoff = Infinity
+  const remaining = () => {
+    if (Date.now() >= cutoff) throw new GError('Room cleanup deadline exceeded', { code: Code.Internal })
+  }
+  const verified = created.then(async room => {
+    if (room.id === protectedId) throw new GError('Protected room collision', { code: Code.Internal })
+    const end = Date.now() + t.timeout
+    while (Date.now() < end) {
+      remaining()
+      if (t.session.peerTopic?.(room.id) === topic) return room
+      await pause(10)
+    }
+    throw new GError('Unverified disposable room', { code: Code.Internal })
+  })
+  const leave = () => {
+    // Each deferred read has its own drain budget before this operation starts.
+    cutoff = Date.now() + t.timeout * 0.9
+    return created.then(async room => {
+      // A known fixture collision fails creation but has no disposable membership.
+      if (room.id === protectedId) return
+      await verified
+      // The explicit quit scenario already verified presence before its write.
+      let present = Boolean(quitting)
+      if (quitting) {
+        await quitting.catch(() => undefined)
+        remaining()
+        if (t.session.peerInRoom?.(room.id, self) === false) return
+      }
+      // Reserve time to leave even if the membership witness never catches up.
+      const until = Date.now() + Math.max(0, (cutoff - Date.now()) / 3)
+      while (!present && Date.now() < until) {
+        remaining()
+        try { present = t.session.peerInRoom?.(room.id, self) === true }
+        catch { break }
+        if (!present) await pause(10)
+      }
+      remaining()
+      await room.quit()
+      if (!present) throw new GError('Room membership was never verified', { code: Code.Internal })
+      const end = Date.now() + t.timeout / 2
+      while (true) {
+        remaining()
+        if (t.session.peerInRoom?.(room.id, self) === false) return
+        if (Date.now() >= end) throw new GError('Disposable room still joined', { code: Code.Internal })
+        await pause(10)
+      }
+    }, error => {
+      if (!roomWriteRefused(error)) throw error
+    })
+  }
+  t.defer?.(leave)
+  return { verified, leave, quit: async () => {
+    const room = await verified
+    t.signal.throwIfAborted()
+    quitting = room.quit()
+    await quitting
+  } }
+}
+
+/** Require a refreshed room and a trusted baseline before either outbound invitation.
+ * Both public membership views can lag the same creation. */
+export async function canInvite (t: Trial, room: Room, peer: Contact, expected: readonly string[]) {
+  t.signal.throwIfAborted()
+  if (expected.includes(peer.id) || new Set(expected).size !== expected.length || await room.has(peer)) return false
+  t.signal.throwIfAborted()
+  if (t.session.peerInRoom?.(room.id, peer.id) !== false) return false
+  const roster = t.session.initialRoomMembers?.(room.id)
+  return roster !== undefined && roster.length === expected.length && expected.every(id => roster.includes(id))
+}
+
 /** Keep the room alive until all three independent membership signals settle. */
 export async function invite (t: Trial) {
   const { cfg, session: s, signal } = t
-  if (!cfg.findAccepter || !cfg.findInitiator || !cfg.inviteToRoom) return
+  if (!s.initialRoomMembers || !s.peerInRoom || !s.peerTopic || !cfg.findAccepter || !cfg.findInitiator || !cfg.inviteToRoom) return
+  if (!s.invitationReceived && !['ROOM-JOIN-01', 'ROOM-MEMBER-01', 'ROOM-JOIN-EVENT-01'].some(t.selected)) return
   const anna = await cfg.findAccepter(s.bot)
   const topic = 'TCK ' + crypto.randomUUID()
   signal.throwIfAborted()
@@ -94,11 +180,18 @@ export async function invite (t: Trial) {
   signal.throwIfAborted()
   const members = [responder, await cfg.findInitiator(s.bot)]
   signal.throwIfAborted()
-  const creating = s.bot.Room.create(members, topic)
-  // Attach cleanup to the pending creation itself before awaiting it.
-  t.defer?.(() => creating.then(room => room.quit(), () => undefined))
-  const room = await creating
+  const protectedRoom = await cfg.findTestRoom?.(s.bot)
+  if (cfg.findTestRoom && !protectedRoom) return
+  signal.throwIfAborted()
+  const expected = [s.bot.currentUser.id, ...members.map(c => c.id)]
+  if (expected.includes(anna.id)) return
+  const { verified, leave } = disposable(t, s.bot.Room.create(members, topic), topic, protectedRoom?.id)
+  const room = await verified
   try {
+    signal.throwIfAborted()
+    await room.sync()
+    if (!await canInvite(t, room, anna, expected)) return
+    signal.throwIfAborted()
     let joined = false
     s.bot.addEventListener('room-join', ({ detail }) => {
       if (detail.room.id === room.id && detail.inviter.id === s.bot.currentUser.id && detail.inviteeList.some(c => c.id === anna.id)) joined = true
@@ -117,7 +210,7 @@ export async function invite (t: Trial) {
       t.selected('ROOM-JOIN-EVENT-01') && observe(t, 'ROOM-JOIN-EVENT-01', () => joined),
     ])
   } finally {
-    if (!t.defer) await room.quit()
+    if (!t.defer) await leave()
   }
 }
 
