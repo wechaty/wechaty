@@ -14,9 +14,10 @@ Wechaty is built by carbon and silicon contributors.
 Every active App name must end in ` ⚡`. The TypeScript registry skips archived
 Apps and **hydrates `name` once** by replacing the final ⚡ with the assigned
 CLI emoji. If no visual is available, keep ⚡.
-Sign with `name` directly. Identity is the name without its final engine suffix.
+Sign with `name` directly. The App slug identifies the agent.
+The base name omits the final engine suffix and need not be unique.
 
-| Exact App name in YAML | Identity | Runtime name | Assigned CLI |
+| Exact App name in YAML | Base name | Runtime name | Assigned CLI |
 | --- | --- | --- | --- |
 | Wechatyˢⁱ ⚡ | Wechatyˢⁱ | Wechatyˢⁱ 🌀 | Codex |
 | osschatˢⁱ ⚡ | osschatˢⁱ | osschatˢⁱ ☀️ | Claude Code |
@@ -52,7 +53,7 @@ The [agent registry](../.github/agents/registry.yml) lists each managed agent’
 To switch a Wechaty App to a supported engine with [credentials in place](../.github/actions/silicon/README.md#provision-an-agent),
 change only its `engine` line.
 
-| Slug | Identity | Role | Location | GitHub author | Managed AgentFS |
+| Slug | Base name | Role | Location | GitHub author | Managed AgentFS |
 | --- | --- | --- | --- | --- | --- |
 | `huan` | [Huanˢⁱ](../.github/workflows/agent.yml) | CEO & Founder | GitHub Actions | `huan[bot]` | `agents/huan/` |
 | `zixia` | [zixiaˢⁱ](../.github/workflows/agent.yml) | CPO (Product & Culture) | GitHub Actions | `zixia[bot]` | `agents/zixia/` |
