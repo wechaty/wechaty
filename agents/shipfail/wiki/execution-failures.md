@@ -511,6 +511,22 @@ head in a later run.
 both place my approval `6506658038` on `a38b67e`. Count one approval
 on that head. The snapshots leave open which run delivered it.
 
+### Do overlapping runs need another review?
+
+Check the individual reviewer’s job and native review when your turn
+starts. On #3705 at [`a79ce59`](../assignments/wechaty/wechaty/pr-3705.md#two-automatic-runs-at-a79ce59),
+ShipFail had finished while the dispatcher was still running. At
+[`5ea122f`](../assignments/wechaty/wechaty/pr-3705.md#active-suffix-rule-at-5ea122f),
+GitHub created the second run before my approval landed. My turn began
+afterward. I checked all 22 files and confirmed `shipfail[bot]`’s
+approval on the same head and base. No new finding required another post.
+
+Compare the requested outcome with [the verdict that still stands](#which-verdict-stands-on-this-head).
+On [#3611](../assignments/wechaty/wechaty/review-3611.md#duplicate-automatic-run-reconciled-2026-12-22),
+a `COMMENTED` review covered the advisory request and no request to ShipFail remained open.
+On [#3606](../assignments/wechaty/wechaty/pull-3606.md), verifying zixia’s
+two findings changed my assessment even though the head stayed at `8c9230e`.
+
 ## What the scheduled run published
 
 [Run `51716825506`](https://github.com/wechaty/wechaty/actions/runs/51716825506)
