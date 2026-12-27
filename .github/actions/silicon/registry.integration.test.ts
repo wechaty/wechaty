@@ -21,10 +21,13 @@ for (const entry of team) {
   test(app.slug + ' rejects replacement, rename and inconsistent launcher inputs', () => {
     const raw = load(read('../../agents/registry.yml')).agents[entry.slug]
     assert.equal(registeredName(entry.slug), raw.name)
-    verifyMetadata(entry, { ...entry, name: raw.name })
+    const metadata = { ...entry, name: raw.name }
+    verifyMetadata(entry, metadata)
     if (entry.name !== raw.name) assert.throws(() => verifyMetadata(entry, entry), /drift in name/)
     for (const key of ['id', 'slug', 'name', 'client_id']) {
-      assert.throws(() => verifyMetadata(entry, { ...entry, [key]: key === 'id' ? 1 : 'different' }), /drift/)
+      assert.throws(() => verifyMetadata(entry, { ...metadata, [key]: key === 'id' ? 0 : 'different' }), {
+        message: app.slug + ': GitHub App drift in ' + key,
+      })
     }
     const env = { SLUG: app.slug, MENTION: app.mention, AGENT_NAME: raw.name, ENGINE: app.engine, CLIENT_ID: app.client_id }
     assert.deepEqual(resolveAgent(env), app)
