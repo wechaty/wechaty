@@ -92,7 +92,7 @@ esac
         PATH: bin + ':/usr/bin:/bin', RUNNER_TEMP: temp, ACTION_PATH: path, AGENTFS_POLICY_FILE: policy,
         GITHUB_REPOSITORY: 'owner/repo', GITHUB_RUN_ID: '13', GITHUB_RUN_ATTEMPT: '1',
         GITHUB_STEP_SUMMARY: join(root, 'summary'), GH_TOKEN: 'private-app', ENGINE: 'claude',
-        AGENT_NAME: name, AGENT_SLUG: slug, AGENT_EMAIL: email, AGENT_MENTION: '@' + slug, AGENT_ROLE: 'Core Engineer', MCP_IMAGE: 'fixture',
+        AGENT_NAME: managed ? 'Chatieˢⁱ ☀️' : 'Claude ☀️', REGISTERED_NAME: name, AGENT_SLUG: slug, AGENT_EMAIL: email, AGENT_MENTION: '@' + slug, AGENT_ROLE: 'Core Engineer', MCP_IMAGE: 'fixture',
         CLAUDE_CODE_OAUTH_TOKEN: scenario === 'missing' ? '' : 'private-subscription',
         UNRELATED_SECRET: 'blocked', ACTIONS_ID_TOKEN_REQUEST_TOKEN: 'blocked', MODE: 'interaction',
         TARGET_URL: 'target', REQUEST_URL: 'request', REPLY_TO: 'DC_parent', HEAD_SHA: 'head', BASE_SHA: 'base',
@@ -117,7 +117,7 @@ esac
       assert.doesNotMatch(config, /private-/)
       assert.ok(JSON.parse(config).mcpServers.github.args.includes('GITHUB_PERSONAL_ACCESS_TOKEN'))
       const prompt = readFileSync(join(root, 'prompt'), 'utf8')
-      for (const part of [managed ? 'Identity: Chatieˢⁱ\n' : 'Identity: Claude\n', 'Role: Core Engineer', 'Discussion replyToId: DC_parent',
+      for (const part of [managed ? 'Name: Chatieˢⁱ ☀️\n' : 'Name: Claude ☀️\n', 'Registered name: ' + name + '\n', 'Role: Core Engineer', 'Discussion replyToId: DC_parent',
         'literal $(false)', 'Original HEAD: head', 'actions/runs/13/attempts/1']) assert.ok(prompt.includes(part))
       assert.match(prompt, /^Trigger: workflow_dispatch$/m)
       assert.equal(prompt.includes('silicon-owner'), managed)

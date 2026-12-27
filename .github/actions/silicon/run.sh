@@ -43,7 +43,7 @@ if [[ ${MODE:-} == dream ]]; then
     printf '\n'
   fi
   printf 'You are %s. Dream about your AgentFS home at %s. See %s/.agents/references/dreaming.md for guidance.\n' \
-    "${AGENT_IDENTITY:-${AGENT_NAME% ⚡}}" "$home" "$GITHUB_WORKSPACE"
+    "$AGENT_NAME" "$home" "$GITHUB_WORKSPACE"
   printf 'Include this run in any memory commit: %s/%s/actions/runs/%s\n' "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID"
 else
   cat "$ACTION_PATH/../../agents/PROMPT.md"
@@ -51,9 +51,8 @@ else
     printf '\n'
     cat "$AGENTFS_POLICY_FILE"
   fi
-  printf '\nIdentity: %s\nMention: %s\nRole: %s\nMode: %s\nTarget: %s\nRequest: %s\nOriginal HEAD: %s\nOriginal BASE: %s\n' \
-    "${AGENT_IDENTITY:-${AGENT_NAME% ⚡}}" "$AGENT_MENTION" "${AGENT_ROLE:?Missing registered role}" "$MODE" "$TARGET_URL" "$REQUEST_URL" "$HEAD_SHA" "$BASE_SHA"
-  printf 'Engine emoji: %s\n' "${ENGINE_EMOJI:-⚡}"
+  printf '\nName: %s\nMention: %s\nRole: %s\nMode: %s\nTarget: %s\nRequest: %s\nOriginal HEAD: %s\nOriginal BASE: %s\n' \
+    "$AGENT_NAME" "$AGENT_MENTION" "${AGENT_ROLE:?Missing registered role}" "$MODE" "$TARGET_URL" "$REQUEST_URL" "$HEAD_SHA" "$BASE_SHA"
   if [[ -n ${REPLY_TO:-} ]]; then printf 'Discussion replyToId: %s\n' "$REPLY_TO"; fi
   printf 'Trigger: %s\n' "${SOURCE_EVENT:-${GITHUB_EVENT_NAME:-unknown}}"
   printf 'Task/focus: '
@@ -101,6 +100,7 @@ Follow the assignment across repositories and organizations. GitHub CLI and MCP 
 SILICON
   fi
 fi > "$private_dir/prompt.md"
+printf 'Registered name: %s\n' "${REGISTERED_NAME:?Missing GitHub App name}" >> "$private_dir/prompt.md"
 
 # Point the agent at its own live records. Only the agent knows when it is about to commit.
 case "${ENGINE:-antigravity}" in
@@ -133,7 +133,7 @@ export HOME PATH LANG=C.UTF-8 CI=true AGENTFS_PATH GITHUB_WORKSPACE GITHUB_REPOS
 export GH_TOKEN="${GH_TOKEN:?Missing GitHub App token}"
 if [[ $dream == true ]]; then
   mkdir -p "$HOME"
-  git config --global user.name "$AGENT_NAME"
+  git config --global user.name "$REGISTERED_NAME"
   git config --global user.email "${AGENT_EMAIL:?Missing registered email}"
   git config --global credential.https://github.com.helper '!gh auth git-credential'
 else
@@ -152,7 +152,7 @@ setup_github_git() {
     timeout 45s gh auth setup-git >/dev/null
   fi
   if [[ -n $email ]]; then
-    git config --global user.name "$AGENT_NAME"
+    git config --global user.name "$REGISTERED_NAME"
     git config --global user.email "$email"
   fi
 }

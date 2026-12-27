@@ -6,7 +6,7 @@ const native = url.protocol === 'file:'
 const reader = native ? await import('node:child_process') : await import('js-yaml')
 
 /** Reject duplicates in the source before JSON conversion could hide them. */
-export function readRegistry(input: string) {
+function parseRegistry(input: string) {
   const unique = '[.. | select(kind == "map") | keys | ((length == (unique | length)) and (map(kind == "scalar" and tag == "!!str" and . != "<<") | all))] | all'
   const document = 'execFileSync' in reader ? JSON.parse(reader.execFileSync('yq', ['eval-all', '-o=json', '[.] | select(length == 1) | .[0] | select(' + unique + ')', '-'], {
     input, encoding: 'utf8', timeout: 5000,
@@ -40,19 +40,34 @@ export function readRegistry(input: string) {
     assert([id, botId].every(n => Number.isSafeInteger(n) && n > 0), slug)
     assert(['antigravity', 'muse', 'codex', 'claude', 'cursor', 'copilot'].includes(engine), 'Unknown engine for ' + slug)
     if (slug === 'claude') assert.equal(engine, 'claude', 'Claude uses its external App exchange')
-    return { slug, id, botId, name, client_id, role, engine, identity: name.replace(/ ⚡$/u, ''), engineEmoji: visuals.get(engine) ?? '⚡' }
+    // A missing placeholder (external Claude) and trailing ⚡ hydrate identically.
+    const hydrated = name.replace(/ ⚡$/u, '') + ' ' + (visuals.get(engine) ?? '⚡')
+    return { slug, id, botId, name: hydrated, client_id, role, engine }
   })
   assert(apps.length, 'Empty registry')
   for (const key of ['id', 'botId', 'client_id'] as const) {
     assert.equal(new Set(apps.map(a => a[key])).size, apps.length, 'Duplicate ' + key)
   }
-  return apps
+  return { apps, entries }
+}
+
+/** Hydrate each name once. Downstream assignments carry only the ready-to-use name. */
+export function readRegistry(input: string) {
+  return parseRegistry(input).apps
 }
 
 // Browser contract tests read the same source through their local test server.
-export const team = readRegistry(native
+const { apps: team, entries } = parseRegistry(native
   ? (await import('node:fs')).readFileSync(url, 'utf8')
   : await (await fetch(url)).text())
+export { team }
+
+/** GitHub verification and Git authorship require the exact source spelling, including bare Claude. */
+export function registeredName(slug: string): string {
+  assert(Object.hasOwn(entries, slug), 'Unknown App slug')
+  return entries[slug].name
+}
+
 export const registry = team.filter(app => app.slug !== 'claude')
 type Agent = typeof team[number]
 
@@ -64,7 +79,7 @@ export function identity(agent: Agent) {
 /** Compare only public registration fields. Never accept a remotely supplied name as executable input. */
 export function verifyMetadata(agent: Agent, metadata: Record<string, unknown>) {
   for (const key of ['id', 'slug', 'name', 'client_id'] as const) {
-    if (agent[key] !== metadata[key]) throw new Error(agent.slug + ': GitHub App drift in ' + key)
+    if ((key === 'name' ? registeredName(agent.slug) : agent[key]) !== metadata[key]) throw new Error(agent.slug + ': GitHub App drift in ' + key)
   }
 }
 

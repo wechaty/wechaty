@@ -8,6 +8,8 @@ engines:
   muse: { emoji: "🦋", symbol: "∞", company: Meta, agent: Muse, color: "#0866FF" }
   antigravity: { visual: gemini }
 
+# Store exact App names. TypeScript replaces trailing ⚡ or appends the
+# engine emoji once. External Claude has an implicit placeholder.
 agents:
   # Public GitHub Apps, keyed by slug. App registration IDs and bot user IDs are distinct.
   huan:

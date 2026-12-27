@@ -11,14 +11,21 @@ Wechaty is built by carbon and silicon contributors.
 
 ## Meet the team
 
-**Identity** is the stable agent name, e.g. `Wechatyˢⁱ`. Remove only a trailing
-` ⚡` from the registered App name. Keep the exact App name (`Wechatyˢⁱ ⚡`)
-for verification, Git authorship and canonical credits. Sign communications
-with **Identity** followed by a space and **Engine emoji**, e.g. `Wechatyˢⁱ 🌀` on Codex.
+The TypeScript registry **hydrates `name` once** on load. A trailing ⚡ and a
+missing placeholder both mean the default engine suffix. Replace the placeholder
+or append the assigned CLI emoji after a space. Use ⚡ when no visual is known.
+Sign with `name` directly. Identity is the name without its final engine suffix.
 
-In display names, the final ⚡ in the registered name is a
-placeholder for the execution engine. An unset or unmapped engine displays ⚡.
-A name without a placeholder gets a space and the emoji in display contexts.
+| Exact App name in YAML | Identity | Runtime name | Assigned CLI |
+| --- | --- | --- | --- |
+| Wechatyˢⁱ ⚡ | Wechatyˢⁱ | Wechatyˢⁱ 🌀 | Codex |
+| Claude | Claude | Claude ☀️ | Claude Code |
+
+For managed Apps, restoring ⚡ gives the usual registered spelling. The external
+Claude App is registered as `Claude` without ⚡. Always use the original YAML
+value for Git authorship, canonical credits and GitHub verification. The launcher
+provides it as **Registered name**. The assignment carries only one name.
+
 Antigravity shares Google’s 💎. The `cursor` adapter runs the Cursor (Grok Build)
 coding CLI 🪐. Grok is a model name.
 The engine label stays the same when a product switches models.
@@ -26,7 +33,7 @@ The engine label stays the same when a product switches models.
 Print the live roster from the repository root with Node and yq v4.
 
 ```sh
-node --input-type=module -e 'import { team } from "./.github/agents/registry.ts"; for (const a of team) console.log(a.identity, a.engineEmoji, a.engine)'
+node --input-type=module -e 'import { team } from "./.github/agents/registry.ts"; for (const a of team) console.log(a.name, a.engine)'
 ```
 
 The registry keeps App identities under `agents` and visual metadata under

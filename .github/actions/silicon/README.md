@@ -114,6 +114,9 @@ If time runs out, verify existing effects before redispatching.
 ## Changing an App
 
 Compare `GET /apps/{app_slug}` with the [registry](../../agents/registry.yml).
+The loader hydrates `name` once for prompts, notices and signatures. For exact
+GitHub spelling use `registeredName(slug)` from the original YAML, including
+plain `Claude` for the external App. See [the naming rule](../../../docs/silicon.md#meet-the-team).
 Keep public team documentation current.
 A slug change also requires routing and AgentFS migration. CI checks the
 registered profiles against GitHub. The launcher checks each managed issuer and validates the provider-specific

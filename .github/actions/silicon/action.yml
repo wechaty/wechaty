@@ -26,7 +26,7 @@ inputs:
   codex-access:
     description: Shared short-lived Codex subscription access and expiry
   agent-name:
-    description: Agent identity
+    description: Hydrated agent name from the admitted assignment
     required: true
   mention:
     description: Request mention (consumer event prefilters must agree)
@@ -100,12 +100,11 @@ runs:
       with:
         script: |
           const { pathToFileURL } = await import('node:url')
-          const { resolveAgent } = await import(pathToFileURL(process.env.ACTION_PATH + '/../../agents/registry.ts').href)
+          const { registeredName, resolveAgent } = await import(pathToFileURL(process.env.ACTION_PATH + '/../../agents/registry.ts').href)
           const agent = resolveAgent(process.env)
           core.setOutput('name', agent.name)
-          core.setOutput('identity', agent.identity)
-          core.setOutput('emoji', agent.engineEmoji)
-          await core.summary.addHeading(agent.identity + ' ' + agent.engineEmoji + ' · ' + agent.engine, 3).write()
+          core.setOutput('registered', registeredName(agent.slug))
+          await core.summary.addHeading(agent.name + ' · ' + agent.engine, 3).write()
           core.setOutput('role', agent.role)
           core.setOutput('slug', agent.slug)
           core.setOutput('email', agent.botId + '+' + agent.bot + '@users.noreply.github.com')
@@ -185,8 +184,7 @@ runs:
         ANTIGRAVITY_AUTH_JSON: ${{ inputs.antigravity-auth }}
         CODEX_ACCESS_JSON: ${{ inputs.codex-access }}
         AGENT_NAME: ${{ steps.identity.outputs.name }}
-        AGENT_IDENTITY: ${{ steps.identity.outputs.identity }}
-        ENGINE_EMOJI: ${{ steps.identity.outputs.emoji }}
+        REGISTERED_NAME: ${{ steps.identity.outputs.registered }}
         AGENT_ROLE: ${{ steps.identity.outputs.role }}
         AGENT_SLUG: ${{ steps.identity.outputs.slug }}
         AGENT_EMAIL: ${{ steps.identity.outputs.email }}
@@ -223,8 +221,6 @@ runs:
       uses: actions/github-script@v8
       env:
         AGENT_NAME: ${{ inputs.agent-name }}
-        AGENT_IDENTITY: ${{ steps.identity.outputs.identity || fromJSON(inputs.assignment).identity }}
-        ENGINE_EMOJI: ${{ steps.identity.outputs.emoji || fromJSON(inputs.assignment).engineEmoji }}
         EYES: ${{ steps.ack.outputs.eyes }}
         APP_SLUG: ${{ steps.identity.outcome == 'success' && steps.identity.outputs.slug || 'github-actions' }}
         SOURCE_ROUTE: ${{ steps.context.outputs.discussion_route || steps.context.outputs.fork_route }}
@@ -241,12 +237,12 @@ runs:
             const js = stripTypeScriptTypes(Buffer.from(data.content, 'base64').toString('utf8'))
             return import('data:text/javascript;base64,' + Buffer.from(js).toString('base64'))
           }
-          const { failureLabel, failureNotice, failureTarget, publishFailure } = await loadTrusted('.github/agents/failure.ts')
+          const { failureNotice, failureTarget, publishFailure } = await loadTrusted('.github/agents/failure.ts')
           const route = process.env.SOURCE_ROUTE ? { ...JSON.parse(process.env.SOURCE_ROUTE), repo: context.repo } : context
           const number = failureTarget(route, process.env.TARGET_URL)
           const execution = `https://github.com/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}/attempts/${process.env.GITHUB_RUN_ATTEMPT}`
           const publisher = process.env.APP_SLUG === 'github-actions' ? 'workflow' : 'agent'
-          const body = failureNotice(failureLabel(process.env), process.env.FAILURE_STAGE, execution, publisher, process.env.DIAGNOSTIC_HINT || undefined)
+          const body = failureNotice(process.env.AGENT_NAME, process.env.FAILURE_STAGE, execution, publisher, process.env.DIAGNOSTIC_HINT || undefined)
           const published = await publishFailure(github, route, number, body, process.env.APP_SLUG + '[bot]')
           if (!process.env.EYES || !published) return
           const { removeAcknowledgment } = await loadTrusted('.github/agents/acknowledge.ts')

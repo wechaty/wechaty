@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { runInNewContext } from 'node:vm'
 import { load } from 'js-yaml'
-import { readRegistry, identity, registry, team, resolveAgent, verifyMetadata } from '../../agents/registry.ts'
+import { registeredName, readRegistry, identity, registry, team, resolveAgent, verifyMetadata } from '../../agents/registry.ts'
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8')
 const action = load(read('action.yml'))
@@ -19,7 +19,10 @@ test('managed App IDs, slugs and clients are unique', () => {
 for (const entry of team) {
   const app = identity(entry)
   test(app.slug + ' rejects replacement, rename and inconsistent launcher inputs', () => {
-    verifyMetadata(entry, entry)
+    const raw = load(read('../../agents/registry.yml')).agents[entry.slug]
+    assert.equal(registeredName(entry.slug), raw.name)
+    verifyMetadata(entry, { ...entry, name: raw.name })
+    if (entry.name !== raw.name) assert.throws(() => verifyMetadata(entry, entry), /drift in name/)
     for (const key of ['id', 'slug', 'name', 'client_id']) {
       assert.throws(() => verifyMetadata(entry, { ...entry, [key]: key === 'id' ? 1 : 'different' }), /drift/)
     }
@@ -184,7 +187,7 @@ test('each published team row matches the registered identity', () => {
   for (const entry of team) {
     const app = identity(entry)
     const row = lines.find(line => line.startsWith('| `' + app.slug + '` |'))
-    for (const value of [app.bot, '[' + app.identity + ']', app.role, app.memory]) assert.ok(row?.includes(value), value)
+    for (const value of [app.bot, '[' + registeredName(app.slug).replace(/ ⚡$/u, '') + ']', app.role, app.memory]) assert.ok(row?.includes(value), value)
   }
 })
 
@@ -202,16 +205,16 @@ agents:
     codex: '⚡', claude: '☀️', copilot: '⚡', muse: '⚡', antigravity: '💎', cursor: '🪐',
   })) {
     const app = readRegistry(fixture(engine)).at(-1)
-    assert.equal(app.name, 'Sampleˢⁱ ⚡')
+    assert.equal(app.name, 'Sampleˢⁱ ' + emoji)
     assert.equal(app.engine, engine)
-    assert.equal(app.identity, 'Sampleˢⁱ')
-    assert.equal(app.engineEmoji, emoji)
+    assert.deepEqual(Object.keys(app).sort(), ['botId', 'client_id', 'engine', 'id', 'name', 'role', 'slug'])
   }
-  assert.equal(readRegistry(fixture('cursor').replace('🪐', '🌊')).at(-1)?.engineEmoji, '🌊')
-  assert.equal(readRegistry(fixture('cursor').replace(/^  cursor: .*$/m, '')).at(-1)?.engineEmoji, '⚡')
+  assert.equal(readRegistry(fixture('cursor').replace('🪐', '🌊')).at(-1)?.name, 'Sampleˢⁱ 🌊')
+  assert.equal(readRegistry(fixture('cursor').replace(/^  cursor: .*$/m, '')).at(-1)?.name, 'Sampleˢⁱ ⚡')
+  assert.equal(readRegistry(fixture('claude').replace('Sampleˢⁱ ⚡', 'Claude')).at(-1)?.name, 'Claude ☀️')
   for (const name of ['Example', 'A ⚡ B ⚡']) {
     const app = readRegistry(fixture('cursor').replace('Sampleˢⁱ ⚡', name)).at(-1)
-    assert.equal(app.identity, name === 'Example' ? 'Example' : 'A ⚡ B')
+    assert.equal(app.name, name === 'Example' ? 'Example 🪐' : 'A ⚡ B 🪐')
   }
   assert.throws(() => readRegistry(fixture('grok')), /Unknown engine/)
   for (const invalid of ['antigravity', 'missing']) {
@@ -223,7 +226,7 @@ agents:
 
 test('a skipped identity step still supplies admitted fields to the workflow publisher', () => {
   const { env } = action.runs.steps.find(step => step.name === 'Report unsuccessful agent execution')
-  assert.equal(env.AGENT_IDENTITY, '${{ steps.identity.outputs.identity || fromJSON(inputs.assignment).identity }}')
-  assert.equal(env.ENGINE_EMOJI, '${{ steps.identity.outputs.emoji || fromJSON(inputs.assignment).engineEmoji }}')
+  assert.equal(env.AGENT_NAME, '${{ inputs.agent-name }}')
+  assert.equal(workflows('engine').jobs.notify.steps.find(step => step.id === 'notice').env.AGENT_NAME, '${{ fromJSON(inputs.assignment).name }}')
   assert.match(env.APP_SLUG, /steps.identity.outcome == 'success' .*\|\| 'github-actions'/)
 })
