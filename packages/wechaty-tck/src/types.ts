@@ -54,7 +54,9 @@ export interface WechatyTCKAdapter {
   name: string
   /** Exact behavioral case IDs excluded before opening a session. */
   skip?: readonly string[]
+  /** Assert this known alias when supplied. An absent alias is otherwise legal. */
   expectedAlias?: string
+  /** Assert this known phone when supplied. An empty phone list is otherwise legal. */
   expectedPhone?: string
   /** Behavioral deadline in milliseconds. Defaults to timeoutSeconds or 60 seconds. */
   timeout?: number
@@ -68,7 +70,7 @@ export interface WechatyTCKAdapter {
   onPrompt?: (prompt: string, bot: Wechaty) => Promise<void> | void
   /** Set true when the adapter reuses one shared bot across suites (`AUTH-03`, which calls `bot.stop()`, is then not run). */
   sharedBot?: boolean
-  /** Set true when the account profile cannot be mutated (skips `AUTH-02` name write). */
+  /** Set true when the account profile cannot be mutated (blocks the AUTH-NAME write). */
   readOnlyProfile?: boolean
   /** Bounded observation window (ms) for negative-assertion tests (`FRIEND-04`, `ROOM-INV-02`). */
   negativeObservationMs?: number

@@ -393,11 +393,7 @@ class ContactMixin extends MixinBase implements SayableSayer {
    * }
    */
   async alias (newAlias?: null | string): Promise<void | undefined | string> {
-    log.silly('Contact', 'alias(%s)',
-      newAlias === undefined
-        ? ''
-        : newAlias,
-    )
+    log.silly('Contact', 'alias(%s)', newAlias === undefined ? 'read' : 'write')
 
     if (!this.payload) {
       throw new GError('no payload', { code: Code.FailedPrecondition })
@@ -411,11 +407,7 @@ class ContactMixin extends MixinBase implements SayableSayer {
     await this.wechaty.puppet.contactPayloadDirty(this.id)
     await this.#fetchPayload()
     if (newAlias && newAlias !== this.payload.alias) {
-      log.warn('Contact', 'alias(%s) sync with server fail: set(%s) is not equal to get(%s)',
-        newAlias,
-        newAlias,
-        this.payload.alias,
-      )
+      log.warn('Contact', 'alias sync failed: stored value differs from the requested alias')
     }
   }
 
@@ -444,7 +436,7 @@ class ContactMixin extends MixinBase implements SayableSayer {
   async phone (): Promise<string[]>
   async phone (phoneList: string[]): Promise<void>
   async phone (phoneList?: string[]): Promise<string[] | void> {
-    log.silly('Contact', 'phone(%s)', phoneList === undefined ? '' : JSON.stringify(phoneList))
+    log.silly('Contact', 'phone(%s)', phoneList === undefined ? 'read' : 'write')
 
     if (!this.payload) {
       throw new GError('no payload', { code: Code.FailedPrecondition })
