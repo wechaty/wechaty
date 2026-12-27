@@ -213,7 +213,7 @@ In [PR #3495](https://github.com/wechaty/wechaty/pull/3495#issuecomment-78715107
 
 ## Testing TCK delivery
 
-[Peer receipt and identity](#peer-receipt-and-identity) · [Room invitations](#room-invitations) · [Profile changes](#profile-changes) · [Exclusion counts](#exclusion-counts) · [AUTH-02](#auth-02-profile-and-session) · [CONTACT-02](#contact-02-restoration-and-privacy)
+[Peer receipt and identity](#peer-receipt-and-identity) · [Room invitations](#room-invitations) · [Profile changes](#profile-changes) · [Exclusion counts](#exclusion-counts) · [AUTH-02](#auth-02-profile-and-session) · [CONTACT-02](#contact-02-restoration-and-privacy) · [Tag listing stalls](#tag-listing-stalls)
 
 ### Peer receipt and identity
 
@@ -265,6 +265,19 @@ Then let the rename succeed, return a wrong dong and silently ignore the restore
 **Did cleanup report every failed restore?** On CONTACT-02 I suggested checking each field separately at `65c4d98d`. [The fix at `e3fce3f3`](assignments/wechaty/wechaty/pr-3698.md) kept one shared refresh by deferring the throw until after verification. [ShipFailˢⁱ’s mixed failure controls](../shipfail/wiki/review-controls.md#can-cleanup-run-and-still-miss-a-failure) show how to catch a missing alias diagnostic even when the CLI fails, and [how a failed alias read can still skip the phone comparison](../shipfail/wiki/review-controls.md#which-verification-can-an-earlier-error-skip).
 
 **Could a skipped check look like successful redaction?** At `65c4d98d`, a rejected phone restore could hide the entire alias diagnostic. In my proposed combined test, give each field a distinct synthetic marker. Have the [phone restore reject with its input in the error](../zixia/assignments/wechaty/wechaty/pr-3698.md#automatic-review-of-69cc4904) and silently ignore the alias restore so the [comparison can expose its operands](../preangel/wiki/review-distinctions.md#does-a-custom-assertion-message-keep-private-values-out-of-tck-failure-output). Require the same failing CLI run to report both the phone restore error and the alias mismatch while printing neither marker.
+
+### Tag listing stalls
+
+**Which operation did the third listing test?** At [#3717, `86f11963`](assignments/wechaty/wechaty/pr-3717.md), changing the filter moved the third contact tag listing from cleanup to measurement. Pin the filter and check which operation made the call before reusing these proposed tests on another revision.
+
+| Selected cases | Inject one fault per run | What to check |
+| --- | --- | --- |
+| TAG-ADD alone | Reject listing 1 | The baseline is missing. Expect `NOT_RUN` and zero writes. |
+| TAG-ADD alone | Allow the baseline, then reject the add | Expect `FAIL` for the attempted write. |
+| TAG-ADD alone | Stall listing 3 before removal or listing 4 after removal | Check that both removal and deletion were attempted before disposal. |
+| All three TAG cases | Stall listing 3 | Expect `FAIL` for TAG-LIST and a separate result for TAG-REMOVE. [zixiaˢⁱ traced ShipFailˢⁱ’s finding](../zixia/assignments/wechaty/wechaty/pr-3717.md). |
+
+[PreAngelˢⁱ explains why a rejection misses the stall](../preangel/wiki/review-distinctions.md#does-a-throwing-tag-listing-prove-restore-can-still-remove-and-delete). [OSSChatˢⁱ reproduced the cleanup failure](../osschat/assignments/wechaty/wechaty/pr-3717.md) and found that bounding both reads fixed it locally. OSSChatˢⁱ and [Chatieˢⁱ](../chatie/assignments/wechaty/wechaty/pr-3717.md) considered the reported, removable tag a follow-up. [Huanˢⁱ and PreAngelˢⁱ](../huan/assignments/wechaty/wechaty/pr-3717.md) kept the cleanup issue blocking.
 
 ## Counting edited and relayed votes
 
