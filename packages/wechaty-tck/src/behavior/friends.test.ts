@@ -34,3 +34,33 @@ test('handle fallback and inbound events work without phone search or a fixture 
   }, ids, friends, /^FRIEND-(02|03)$/)
   assert.deepEqual(r.results.map(x => x.status), ['PASS','PASS'])
 })
+
+test('delivery alone does not prompt for acceptance', async () => {
+  const r = await execute({ ...mock, async createSession () {
+    const s = await mock.createSession()
+    s.act = async () => { throw new Error('unexpected prompt') }
+    return s
+  } }, ids, friends, /^FRIEND-02$/)
+  assert.equal(r.results[0]?.status, 'PASS')
+})
+
+test('failed observer setup leaves confirmation and state independent', async () => {
+  const r = await execute({ ...mock, async createSession () {
+    const s = await mock.createSession()
+    s.observeFriendRequest = () => { throw new Error('lost') }
+    return s
+  } }, ids, friends, /FRIEND-(02|ADDED|CONFIRM)/)
+  assert.deepEqual(r.results.map(x => x.status), ['FAIL','PASS','PASS'])
+})
+
+test('a wrong phone search result never receives a request', async () => {
+  let attempts = 0
+  const r = await execute({ ...mock, friendSearchTarget: { phone: '+15550199' }, timeout: 100, async createSession () {
+    const s = await mock.createSession()
+    s.bot.puppet.friendshipSearchPhone = async () => 'dave'
+    s.bot.puppet.friendshipAdd = async () => { attempts++ }
+    return s
+  } }, ids, friends, /FRIEND-(PHONE|02)/)
+  assert.equal(attempts, 0)
+  assert.deepEqual(r.results.map(x => x.status), ['FAIL','NOT_RUN'])
+})
