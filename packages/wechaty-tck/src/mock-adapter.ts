@@ -91,6 +91,15 @@ export function createSimulatedTCKAdapter (options: SimulatedTCKAdapterOptions):
       const runtime = await options.createRuntimeSession({ autoLogin })
       const ac = new AbortController()
       attachTCKPeerListeners(runtime.bot, runtime.world, ac.signal)
+      const texts = new Set<string>()
+      const invitations = new Set<string>()
+      const { responder, accepter, botUser } = runtime.world
+      responder.addEventListener("message", ({ detail: msg }) => {
+        if (msg.talker().id === botUser.id && !msg.room() && msg.listener()?.id === responder.id) texts.add(msg.text() ?? "")
+      }, { signal: ac.signal })
+      accepter.addEventListener("room-invite", ({ detail: { invitation } }) => {
+        if (invitation.inviterId === botUser.id && invitation.receiverId === accepter.id) invitations.add(invitation.topic)
+      }, { signal: ac.signal })
 
       return {
         act: ({ mock: mockFn, prompt, wait }) => withWatchdog(
@@ -104,6 +113,9 @@ export function createSimulatedTCKAdapter (options: SimulatedTCKAdapterOptions):
           `${options.name} act`,
         ),
         bot: runtime.bot,
+        textReceived: (id, text) => id === responder.id && texts.has(text),
+        invitationReceived: (id, topic) => id === accepter.id && invitations.has(topic),
+        peerInRoom: (room, id) => runtime.world.mocker.RoomMock.load(room).payload.memberIdList.includes(id),
         observeFriendRequest: (contactId, hello) => {
           const { botUser, decliner } = runtime.world
           let received = false

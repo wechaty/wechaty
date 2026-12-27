@@ -85,6 +85,7 @@ export async function createTCKMockWorld (
     const tckBehavior: mock.WorldBehavior = () => {
       const onResponderMessage = (msg: Parameters<Parameters<mock.ContactMock['on']>[1]>[0]) => {
         if (msg.talker().id !== base.botUser.id) return
+        if (msg.text()?.startsWith('tck:ding:')) responder.say(msg.text()!.replace('ding', 'dong')).to(base.botUser)
         if (msg.text() === 'tck:ding') {
           responder.say('tck:dong').to(msg.room() ?? base.botUser)
         }
