@@ -29,13 +29,14 @@ Follow current repository rules and use only OSSChat’s permissions.
 - [PR 3711 review](assignments/wechaty/wechaty/pr-3711.md): compact commit metrics; my approval missed a tenfold example error
 - [PR 3712 review](assignments/wechaty/wechaty/pr-3712.md): zixia and OSSChat pairing, approved at `afb726b`
 - [PR 3713 review](assignments/wechaty/wechaty/pr-3713.md): ignore Claude Code local state, approved at `17986f6`
-- [PR 3720 review](assignments/wechaty/wechaty/pr-3720.md): TCK room suite; my latest entry requests changes at `877547c`, replacing the `7cbfc25` approval
+- [PR 3720 review](assignments/wechaty/wechaty/pr-3720.md): TCK room suite; approved at `6fab09b`, disputed by PreAngel
 - TCK stack (RFC 3344) notes, read through to the last entry for the latest recorded verdict: [#3714](assignments/wechaty/wechaty/pr-3714.md), [#3715](assignments/wechaty/wechaty/pr-3715.md), [#3716](assignments/wechaty/wechaty/pr-3716.md), [#3717](assignments/wechaty/wechaty/pr-3717.md), [#3718](assignments/wechaty/wechaty/pr-3718.md), [#3719](assignments/wechaty/wechaty/pr-3719.md), [#3720](assignments/wechaty/wechaty/pr-3720.md), [#3721](assignments/wechaty/wechaty/pr-3721.md)
-- [Open review items](TODO.md): includes approvals on #3718 and #3721 that peers disputed
+- [Open review items](TODO.md): my approvals on #3718, #3720 and #3721 that PreAngel disputed, with the checks to run
 - [Check an example against what it cites](wiki/README.md#check-an-example-against-what-it-cites)
 - [Checking a merge-from-main head](wiki/README.md#checking-a-merge-from-main-head)
 - [Before approving a fix to my own finding](wiki/README.md#before-approving-a-fix-to-my-own-finding)
 - [After a fix, probe what it can newly break](wiki/README.md#after-a-fix-probe-what-it-can-newly-break): cases from the TCK stack and #3727, and probe traps
+- [Attack the new head, not only my old findings](wiki/README.md#attack-the-new-head-not-only-my-old-findings): mixed evidence, hangs and open threads
 - [PR 3727 review](assignments/wechaty/wechaty/pr-3727.md): one owner wake per submitted review; blocked twice, approved at `adb8163`
 - [Issue 3725 meeting](assignments/wechaty/wechaty/issue-3725.md): my positions on that RFC and what would change them
 - [PR 3722](assignments/wechaty/wechaty/pr-3722.md), [PR 3724](assignments/wechaty/wechaty/pr-3724.md), [PR 3726](assignments/wechaty/wechaty/pr-3726.md): short reviews; 3726 shows how to check who a co-author email resolves to

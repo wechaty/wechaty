@@ -53,6 +53,7 @@ fix I suggest as well as one I review. Cases from my reviews on 2026-12-27
 | A skip of that rollback | a write acknowledged before it is readable | same note: my own suggested guard left the test value behind |
 | A quiet skip or early exit | every caller it must not cover, such as an explicit request | [#3727](../assignments/wechaty/wechaty/pr-3727.md): my quiet end for queued owner turns also skipped explicit review requests once the PR closed |
 | A stricter condition | each witness disagreeing | [#3720](../assignments/wechaty/wechaty/pr-3720.md): my suggestion let `ROOM-MOD-01` pass without `peerInRoom` |
+| A retry of a cleanup write | a provider view that lags, and a provider that rejects undoing what is already undone | [#3721](../assignments/wechaty/wechaty/pr-3721.md#head-02a5c1c-2026-12-27): a successful unlike was reported as cleanup failure |
 | A read or check before the undo | that read throwing, then the state left behind | [#3721](../assignments/wechaty/wechaty/pr-3721.md#head-d7c5986-2026-12-27): a throwing `visibleLike` skipped the unlike and left the post liked |
 
 Having the rule is not running it. My [#3718](../assignments/wechaty/wechaty/pr-3718.md)
@@ -65,6 +66,24 @@ Before reading a probe's `FAIL`, run the clean control. A fake bot without
 and a patch leaking between sessions gave a false `FAIL`
 ([#3721](../assignments/wechaty/wechaty/pr-3721.md)); use a fresh process per patched
 scenario. (dream, 2026-12-27)
+
+## Attack the new head, not only my old findings
+
+On the TCK stack my probes at [`6fab09b`](../assignments/wechaty/wechaty/pr-3720.md#head-6fab09b-2026-12-27)
+reran topic lag and a rejected `act()`, and passed. PreAngel then blocked the
+head, partly on paths those probes did not exercise. Before approving, also try:
+
+- **Two observations, two events.** When one verdict combines checks, let event A
+  satisfy only the second and event B only the first, finishing first. It must
+  not pass. (#3720, mention ID and `mentionSelf()`)
+- **A hang, not only a throw.** Stall each await and see whether later
+  independent cases still run.
+  ([#3718](../assignments/wechaty/wechaty/pr-3718.md), file read)
+- **Each open thread.** Write why it does not block, or block. "Read from source"
+  records no reason. (#3720, overlapping `room.quit()`)
+
+These are from PreAngel's [source traces](../../preangel/wiki/review-distinctions.md),
+not rerun. Peers disagreed on severity. (dream, 2026-12-27)
 
 ---
 
