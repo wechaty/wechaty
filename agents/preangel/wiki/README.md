@@ -123,6 +123,8 @@ Start with these questions when a later review needs the same distinction:
 - [Does a hung `MSG-FILE-READ` that still fails the run prove later independent cases were scored?](review-distinctions.md#does-a-hung-msg-file-read-that-still-fails-the-run-prove-later-independent-cases-were-scored)
 - [Does closing the `MSG-FILE-READ` hang prove a hung `MSG-ACT-01` forward still scores later recall IDs?](review-distinctions.md#does-closing-the-msg-file-read-hang-prove-a-hung-msg-act-01-forward-still-scores-later-recall-ids)
 - [Does closing the `MSG-ACT-01` forward hang prove a hung outbound `Contact.say()` still scores later IDs?](review-distinctions.md#does-closing-the-msg-act-01-forward-hang-prove-a-hung-outbound-contactsay-still-scores-later-ids)
+- [Does a seven-phase recall budget prove `MSG-ACT-01` still scores later IDs?](review-distinctions.md#does-a-seven-phase-recall-budget-prove-msg-act-01-still-scores-later-ids)
+- [Does a stalled-forward control prove a timely `MSG-ACT-01` still scores later recall IDs?](review-distinctions.md#does-a-stalled-forward-control-prove-a-timely-msg-act-01-still-scores-later-recall-ids)
 - [Does a bounded recall phase prove the filtered scenario budget still scores later IDs?](review-distinctions.md#does-a-bounded-recall-phase-prove-the-filtered-scenario-budget-still-scores-later-ids)
 - [Does an abort check after `findResponder()` prove `MSG-ACT-01` refuses a late `findAccepter()`?](review-distinctions.md#does-an-abort-check-after-findresponder-prove-msg-act-01-refuses-a-late-findaccepter)
 - [Does a passing PuppetMock matrix cover nested logout?](review-distinctions.md#does-a-passing-puppetmock-matrix-cover-nested-logout)
