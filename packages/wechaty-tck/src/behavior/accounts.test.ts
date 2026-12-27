@@ -294,21 +294,37 @@ test('a silent deletion cannot hide behind an incomplete account tag list', asyn
   }
 })
 
-test('without an independent tag witness a surviving reference must remain visible', async () => {
-  for (const mode of ['survivor', 'no reference', 'lost reference']) {
+test('an untrusted account list cannot certify tag cleanup or authorize another session', async () => {
+  for (const mode of ['reference only', 'members after deletion', 'no reference', 'working delete']) {
+    let deletes = 0
+    let kept = false
+    let opened = 0
     const r = await execute({ ...mock, async createSession () {
+      opened++
       const s = await mock.createSession()
       delete s.accountHasTag
-      if (mode !== 'no reference') s.world!.mocker.cacheTagContacts.set('reference', new Set())
+      const tags = s.world!.mocker.cacheTagContacts
+      if (mode !== 'no reference') tags.set('reference', new Set(['ryan']))
       const p = s.bot.puppet
+      const list = p.tagContactList.bind(p)
       const drop = p.tagContactDelete.bind(p)
+      p.tagContactList = async contact => {
+        if (contact) return list(contact)
+        if (mode === 'reference only') return ['reference']
+        if (mode === 'members after deletion' && deletes) return (await list()).filter(key => tags.get(key)?.size)
+        return list()
+      }
       p.tagContactDelete = async id => {
-        await drop(id)
-        if (mode === 'lost reference') p.tagContactList = async () => []
+        deletes++
+        if (mode === 'working delete') await drop(id)
+        kept = tags.has(id)
       }
       return s
-    } }, ids, accounts, /^TAG-ADD$/)
-    assert.equal(r.results[0]?.status, 'PASS')
-    assert.equal(r.errors.length, mode === 'survivor' ? 0 : 1)
+    } }, [...ids, 'later'], [...accounts, { ids: ['later'], async run (t) { t.record('later', 'PASS') } }], /^(TAG-ADD|later)$/)
+    assert.equal(deletes, 1)
+    assert.equal(kept, mode !== 'working delete')
+    assert.equal(opened, 1, mode)
+    assert.deepEqual(r.results.map(row => row.status), ['PASS', 'NOT_RUN'])
+    assert.equal(r.errors.length, 1)
   }
 })
