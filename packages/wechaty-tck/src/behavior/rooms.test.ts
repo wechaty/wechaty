@@ -944,18 +944,20 @@ test('a missing creation witness blocks scoring and still cleans up any created 
 })
 
 test('room enumeration requires every fixture participant, including Anna', async () => {
-  for (const fault of ['none', 'omitted', 'unknown', 'additional', 'no hook']) {
+  for (const fault of ['none', 'omitted', 'unknown', 'additional', 'no hook', 'duplicate', 'empty']) {
     const r = await execute({ ...mock, async createSession () {
       const s = await mock.createSession()
       const p = s.bot.puppet
       const list = p.roomMemberList.bind(p)
+      if (fault === 'empty') s.initialRoomMembers = () => []
+      if (fault === 'duplicate') p.roomMemberList = async id => [...await list(id), s.bot.currentUser.id]
       if (fault === 'no hook') delete s.initialRoomMembers
       if (fault === 'additional') p.roomMemberList = async id => [...await list(id), s.world!.decliner.id]
       if (fault === 'omitted') p.roomMemberList = async id => (await list(id)).filter(who => who !== s.world!.accepter.id)
       if (fault === 'unknown') s.initialRoomMembers = () => undefined
       return s
     } }, rooms.flatMap(c => c.ids), rooms, /^ROOM-LIST$/)
-    assert.equal(r.results[0]?.status, fault === 'unknown' ? 'NOT_RUN' : fault === 'omitted' ? 'FAIL' : 'PASS')
+    assert.equal(r.results[0]?.status, ['unknown', 'empty'].includes(fault) ? 'NOT_RUN' : ['omitted', 'duplicate'].includes(fault) ? 'FAIL' : 'PASS')
   }
 })
 
@@ -993,5 +995,33 @@ test('inbound room prompts drain independently of missing receipts', async () =>
       assert.deepEqual(r.results.map(row => row.status), ['FAIL', mode === 'stalled' ? 'NOT_RUN' : 'PASS'], id + ' ' + mode)
       assert.equal(r.errors.length, mode === 'stalled' ? 1 : 0)
     }
+  }
+})
+
+test('a successful invitation does not release an unrelated inviter lookup', async () => {
+  for (const stalled of [false, true]) {
+    let finished = false
+    let signal: AbortSignal | undefined
+    const r = await execute({ ...mock, timeout: 300, async createSession () {
+      const s = await mock.createSession()
+      const act = s.act.bind(s)
+      s.act = options => {
+        const detail = { inviter: async (admitted: AbortSignal) => {
+          signal = admitted
+          if (stalled) return new Promise<never>(() => {})
+          await new Promise(resolve => setTimeout(resolve, 100))
+          finished = true
+          return { id: 'unrelated' }
+        } }
+        s.bot.dispatchEvent(new CustomEvent('room-invite', { detail }) as never)
+        return act(options)
+      }
+      return s
+    } }, [...rooms.flatMap(c => c.ids), 'NEXT'], [...rooms, {
+      ids: ['NEXT'], async run (t) { t.record('NEXT', finished ? 'PASS' : 'FAIL') },
+    }], /^(ROOM-INV-03|NEXT)$/)
+    assert.equal(signal?.aborted, true)
+    assert.deepEqual(r.results.map(row => row.status), ['PASS', stalled ? 'NOT_RUN' : 'PASS'])
+    assert.equal(r.errors.length, stalled ? 1 : 0)
   }
 })
