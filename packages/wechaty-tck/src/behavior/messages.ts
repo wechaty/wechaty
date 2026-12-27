@@ -193,7 +193,14 @@ async function recall (t: Trial) {
     catch { return }
   }
   t.signal.throwIfAborted()
-  const source = t.selected('MSG-ACT-02') ? s.responderMessages(t.signal) : undefined
+  let source: AsyncIterable<DirectMessageReceipt> | undefined
+  if (t.selected('MSG-ACT-02')) {
+    try { source = s.responderMessages(t.signal) }
+    catch (error) {
+      t.record('MSG-ACT-02', 'FAIL', error)
+      if (!t.selected('MSG-RECALL-EVENT') && !t.selected('MSG-RECALL-ORIGINAL')) return
+    }
+  }
   t.attempting?.(source ? 'MSG-ACT-02' : t.selected('MSG-RECALL-EVENT') ? 'MSG-RECALL-EVENT' : 'MSG-RECALL-ORIGINAL')
   recalling = true
   await original.recall()
