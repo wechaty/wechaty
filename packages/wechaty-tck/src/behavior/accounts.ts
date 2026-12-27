@@ -18,21 +18,21 @@ async function change<T> (t: Trial, read: () => Promise<T>, write: (v: T) => Pro
   const original = await read()
   const target = next(original)
   t.signal.throwIfAborted()
-  let changed = false
+  const restore = async () => {
+    await write(original)
+    if (JSON.stringify(await read()) !== JSON.stringify(original)) {
+      throw new GError('Account restoration failed', { code: Code.Internal })
+    }
+  }
+  // Register before mutation. A write may take effect and then never resolve.
+  t.defer?.(restore)
   try {
     await write(target)
-    changed = JSON.stringify(await read()) === JSON.stringify(target)
+    t.signal.throwIfAborted()
+    return JSON.stringify(await read()) === JSON.stringify(target)
   } finally {
-    const restore = async () => {
-      await write(original)
-      if (JSON.stringify(await read()) !== JSON.stringify(original)) {
-        throw new GError('Account restoration failed', { code: Code.Internal })
-      }
-    }
-    if (t.cleanup) await t.cleanup(restore)
-    else await restore()
+    if (!t.defer) await restore()
   }
-  return changed
 }
 
 const peer = (t: Trial) => t.cfg.findResponder(t.session.bot)
