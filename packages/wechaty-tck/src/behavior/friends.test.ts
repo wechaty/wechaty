@@ -64,3 +64,14 @@ test('a wrong phone search result never receives a request', async () => {
   assert.equal(attempts, 0)
   assert.deepEqual(r.results.map(x => x.status), ['FAIL','NOT_RUN'])
 })
+
+test('a known phone-search result needs no address book phone and filtered add failures are attributed', async () => {
+  const r = await execute({ ...mock, async createSession () {
+    const s = await mock.createSession()
+    const c = await s.bot.Contact.find({ id: "sara" })
+    if (c) Object.assign(c, { phone: async () => [] })
+    s.bot.puppet.friendshipAdd = async () => { throw new Error('denied') }
+    return s
+  } }, ids, friends, /FRIEND-(PHONE|ADDED)/)
+  assert.deepEqual(r.results.map(x => x.status), ['PASS','FAIL'])
+})
