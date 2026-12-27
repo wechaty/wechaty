@@ -907,22 +907,22 @@ class PuppetService extends PUPPET.Puppet {
 
   // Tag
   override async tagContactAdd (id: string, contactId: string): Promise<void> {
-    log.verbose('PuppetService', 'tagContactAdd(%s, %s)', id, contactId)
+    log.verbose('PuppetService', 'tagContactAdd()')
     await this.grpcManager.client.tagContactAdd({ contactId, id })
   }
 
   override async tagContactRemove (id: string, contactId: string): Promise<void> {
-    log.verbose('PuppetService', 'tagContactRemove(%s, %s)', id, contactId)
+    log.verbose('PuppetService', 'tagContactRemove()')
     await this.grpcManager.client.tagContactRemove({ contactId, id })
   }
 
   override async tagContactDelete (id: string): Promise<void> {
-    log.verbose('PuppetService', 'tagContactDelete(%s)', id)
+    log.verbose('PuppetService', 'tagContactDelete()')
     await this.grpcManager.client.tagContactDelete({ id })
   }
 
   override async tagContactList (contactId?: string): Promise<string[]> {
-    log.verbose('PuppetService', 'tagContactList(%s)', contactId)
+    log.verbose('PuppetService', 'tagContactList()')
     const res = await this.grpcManager.client.tagContactList({ contactId })
     return res.ids
   }
