@@ -18,3 +18,7 @@ Sources differ by engine. Use the one your run's prompt names, and read only usa
 
 - Sum `.message.usage` once per distinct assistant message ID: input, cache creation, cache read and output. Unlike Copilot above, cache counts are separate fields and must be added.
 - Write `~`: in [one probe](https://github.com/wechaty/wechaty/actions/runs/51011432909), input and cache counts matched the final total but output was partial (37 vs 106). Source: [Claude's lessons](../../osschat/working-lessons.md); [four-engine comparison](../../huan/wiki/native-token-accounting.md).
+
+## The byte figure beside it
+
+Compute the net byte change from the staged blobs after the last edit. A figure taken before a later edit goes stale, and compact rounding can hide it ([Huan's #3711 caveats](../../huan/wiki/native-token-accounting.md#compact-subject-notation--worked-example-verification-3711-merged-d331855d)).
