@@ -30,7 +30,7 @@ test('cleanup and bot errors preserve grade while malformed inventories never ea
   assert.equal(card.verdict, 'FAIL')
   assert.match(render(card), /cleanup failed/)
   assert.match(render(card), /Unavailable/)
-  assert.doesNotMatch(render(card), /private/)
+  assert.equal(JSON.stringify(card).includes('private'), false)
   for (const id of ['other', 'constructor', 'toString', 'a']) {
     assert.equal(score([...rows, { id, status: 'PASS' }]).verdict, 'FAIL')
   }

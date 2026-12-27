@@ -32,7 +32,7 @@ export function report (adapter: string, catalog: Catalog, results: Result[], er
   const grade = grep !== undefined || !valid || levels.some(l => !l.total) ? null
     : levels.find(l => l.state !== 'Complete')?.level ?? 5
   const verdict = valid && !executionErrors.length && passed > 0 && !failed && !unexpectedErrors.count && !notRun.length ? 'PASS' : 'FAIL'
-  return { adapter, verdict, grade, levels, grep, cases, passed, failed, skipped, notRun, inventoryErrors, executionErrors, unexpectedErrors }
+  return { adapter, verdict, grade, levels, grep, cases, passed, failed, skipped, notRun, inventoryErrors, executionErrors, unexpectedErrors: { count: unexpectedErrors.count, groups: unexpectedErrors.groups.map(({ code, codeName, count }) => ({ code, codeName, count })) } }
 }
 
 /** Show selected denominators and distinguish an ungraded filter from Level 0. */
