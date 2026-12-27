@@ -75,6 +75,12 @@ async function receipt (t: Trial, source: AsyncIterable<DirectMessageReceipt>, p
   return outcome.value
 }
 
+/** Isolate stalled writes on disposable bots. Shared bots must drain before reuse. */
+function write<T> (t: Trial, pending: Promise<T>) {
+  if (t.cfg.sharedBot) t.defer?.(async () => { await pending.catch(() => undefined) })
+  return withWatchdog(pending, t.timeout, 'message write')
+}
+
 /** Each outbound case arms its own subscription before the write. */
 function outbound (id: string, type: types.Message, match: (m: DirectMessageReceipt, trial: Trial, f: Fixture) => boolean | Promise<boolean>) {
   return single(id, async t => {
@@ -87,10 +93,10 @@ function outbound (id: string, type: types.Message, match: (m: DirectMessageRece
     const f = fixture()
     const { image, file, url, place } = f
     switch (type) {
-      case types.Message.Attachment: await target.say(file()); break
-      case types.Message.Image: await target.say(image()); break
-      case types.Message.Url: await target.say(new s.bot.UrlLink({ ...url })); break
-      case types.Message.Location: await target.say(new s.bot.Location({ ...place })); break
+      case types.Message.Attachment: await write(t, target.say(file())); break
+      case types.Message.Image: await write(t, target.say(image())); break
+      case types.Message.Url: await write(t, target.say(new s.bot.UrlLink({ ...url }))); break
+      case types.Message.Location: await write(t, target.say(new s.bot.Location({ ...place }))); break
     }
     return receipt(t, source, target.id, type, m => match(m, t, f))
   })
@@ -188,7 +194,7 @@ async function recall (t: Trial) {
   }, { signal: t.signal })
   const received = s.responderMessages(t.signal)
   t.signal.throwIfAborted()
-  const sent = await peer.say(text)
+  const sent = await write(t, peer.say(text))
   let copy: string | undefined
   if (!await receipt(t, received, peer.id, types.Message.Text, m => {
     if (m.text() !== text || !m.id) return false
@@ -212,7 +218,7 @@ async function recall (t: Trial) {
   }
   t.attempting?.(source ? 'MSG-ACT-02' : t.selected('MSG-RECALL-EVENT') ? 'MSG-RECALL-EVENT' : 'MSG-RECALL-ORIGINAL')
   recalling = true
-  await original.recall()
+  await write(t, original.recall())
   await Promise.all([
     source && receipt(t, source, peer.id, types.Message.Recalled, m => m.text() === copy)
       .then(ok => t.record('MSG-ACT-02', ok ? 'PASS' : 'FAIL'), () => t.record('MSG-ACT-02', 'FAIL')),
@@ -220,7 +226,7 @@ async function recall (t: Trial) {
   ])
   if (notice && t.selected('MSG-RECALL-ORIGINAL')) {
     t.attempting?.('MSG-RECALL-ORIGINAL')
-    const recalled = await (notice as Message).toRecalled()
+    const recalled = await withWatchdog((notice as Message).toRecalled(), t.timeout, 'recall lookup')
     t.record('MSG-RECALL-ORIGINAL', recalled?.id === original.id && recalled.text() === text ? 'PASS' : 'FAIL')
   }
 }
@@ -288,7 +294,7 @@ export const messages: Scenario[] = [
     if (!m) return
     const source = s.accepterMessages(t.signal)
     t.signal.throwIfAborted()
-    await withWatchdog(m.forward(peer), t.timeout, 'forward')
+    await write(t, m.forward(peer))
     return receipt(t, source, peer.id, types.Message.Text, msg => msg.text() === text)
   }),
   { ids: ['MSG-ACT-02', 'MSG-RECALL-EVENT', 'MSG-RECALL-ORIGINAL'], run: recall },
