@@ -71,7 +71,7 @@ for (const scenario of ['success', 'invalid', 'wrong-host', 'mcp-error', ...Obje
           META_API_KEY: 'fake-metered', GH_TOKEN: 'fake-installation', APP_PRIVATE_KEY: 'fake-private',
           MUSE_AUTH_JSON: scenario === 'invalid' ? '{invalid' : JSON.stringify({ providers: { meta: provider } }),
           GITHUB_ENV: 'blocked', GITHUB_REPOSITORY: 'wechaty/wechaty', GITHUB_RUN_ID: '42', GITHUB_STEP_SUMMARY: join(root, 'summary'),
-          MCP_IMAGE: 'github-image', AGENT_ROLE: 'Specialist', AGENT_NAME: 'ShipFailˢⁱ 🦋', AGENT_MENTION: '@shipfail', MODE: 'review',
+          MCP_IMAGE: 'github-image', AGENT_ROLE: 'Specialist', AGENT_EMAIL: '1+fixture[bot]@users.noreply.github.com', AGENT_NAME: 'ShipFailˢⁱ 🦋', AGENT_MENTION: '@shipfail', MODE: 'review',
           TARGET_URL: 'target', REPLY_TO: 'DC_parent', REQUEST_URL: '', HEAD_SHA: 'head', BASE_SHA: 'base',
         },
       })

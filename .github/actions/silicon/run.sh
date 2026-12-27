@@ -130,29 +130,24 @@ mapfile -t inherited < <(compgen -e)
 export -n "${inherited[@]}"
 export HOME PATH LANG=C.UTF-8 CI=true AGENTFS_PATH GITHUB_WORKSPACE GITHUB_REPOSITORY
 export GH_TOKEN="${GH_TOKEN:?Missing GitHub App token}"
+mkdir -p "$HOME"
+git config --global user.name "${AGENT_NAME:?Missing agent name}"
+git config --global user.email "${AGENT_EMAIL:?Missing registered email}"
 if [[ $dream == true ]]; then
-  mkdir -p "$HOME"
-  git config --global user.name "$AGENT_NAME"
-  git config --global user.email "${AGENT_EMAIL:?Missing registered email}"
   git config --global credential.https://github.com.helper '!gh auth git-credential'
 else
   export GITHUB_PERSONAL_ACCESS_TOKEN="$GH_TOKEN"
 fi
 
-# Verify GitHub API access, configure git credentials inside the isolated HOME, and
-# optionally set the git author identity when an email is passed (Claude, Cursor).
+# Verify GitHub API access and configure credentials in the isolated HOME.
 setup_github_git() {
-  local email="${1:-}" quiet="${2:-}"
+  local quiet="${1:-}"
   if [[ $quiet == quiet ]]; then
     timeout 45s gh api "repos/$GITHUB_REPOSITORY" --jq .full_name >/dev/null 2>&1
     timeout 45s gh auth setup-git >/dev/null 2>&1
   else
     timeout 45s gh api "repos/$GITHUB_REPOSITORY" --jq .full_name >/dev/null
     timeout 45s gh auth setup-git >/dev/null
-  fi
-  if [[ -n $email ]]; then
-    git config --global user.name "$AGENT_NAME"
-    git config --global user.email "$email"
   fi
 }
 
@@ -196,7 +191,7 @@ case "${ENGINE:-antigravity}" in
     : "${CLAUDE_CODE_OAUTH_TOKEN:?Missing Claude subscription login}"
     mkdir -p "$HOME"
     if [[ $dream == false ]]; then
-      setup_github_git "${AGENT_EMAIL:?Missing registered email}"
+      setup_github_git
     fi
     write_mcp_json "$private_dir/mcp.json"
     rc=0
@@ -243,7 +238,7 @@ case "${ENGINE:-antigravity}" in
       exit 1
     fi
     if [[ $dream == false ]]; then
-      setup_github_git "" quiet
+      setup_github_git quiet
       # Pass the literal reference for expansion at MCP startup.
       # shellcheck disable=SC2016
       timeout --kill-after=15s 45s muse mcp add github --user \
@@ -416,7 +411,7 @@ TOML
     : "${CURSOR_API_KEY:?Missing Cursor API key}"
     mkdir -p "$HOME/.cursor"
     if [[ $dream == false ]]; then
-      setup_github_git "${AGENT_EMAIL:?Missing registered email}"
+      setup_github_git
     fi
     write_mcp_json "$HOME/.cursor/mcp.json" true
     rc=0
@@ -462,7 +457,7 @@ TOML
     if [[ $dream == true ]]; then
       printf '%s\n' '{"mcpServers":{}}' > "$HOME/.copilot/mcp-config.json"
     else
-      setup_github_git "${AGENT_EMAIL:?Missing registered email}"
+      setup_github_git
       # Keep COPILOT_GITHUB_TOKEN for inference only; Copilot withholds GITHUB_PERSONAL_ACCESS_TOKEN
       # from stdio MCP expansion, so reference ${GH_TOKEN} (the App installation token) instead.
       jq -n --arg image "${MCP_IMAGE:?Missing MCP image}" '{

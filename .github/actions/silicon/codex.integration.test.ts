@@ -29,6 +29,7 @@ for (const scenario of ['success', 'long-task', 'short', 'too-short', 'invalid',
         gh: 'test "$GH_TOKEN" = fake-installation',
         codex: `set -eu
           cd "$(dirname "$0")"
+          [[ "$(git var GIT_AUTHOR_IDENT)" == 'Wechatyˢⁱ 🌀 <1+fixture[bot]@users.noreply.github.com> '* ]]
           test -z "\${OPENAI_API_KEY-}\${CODEX_API_KEY-}\${CODEX_ACCESS_TOKEN-}\${CODEX_ACCESS_JSON-}\${MUSE_AUTH_JSON-}\${APP_PRIVATE_KEY-}\${GITHUB_ENV-}"
           test "$CODEX_SUBSCRIPTION_ACCESS_TOKEN" = fixture-bearer
           test "$GH_TOKEN" = fake-installation
@@ -74,7 +75,7 @@ for (const scenario of ['success', 'long-task', 'short', 'too-short', 'invalid',
           OPENAI_API_KEY: 'fake-metered', CODEX_API_KEY: 'fake-metered', CODEX_ACCESS_TOKEN: 'fake-login', MUSE_AUTH_JSON: 'other-login',
           GH_TOKEN: 'fake-installation', APP_PRIVATE_KEY: 'fake-private', CODEX_ACCESS_JSON: auth, GITHUB_RUN_ATTEMPT: '1',
           GITHUB_ENV: 'blocked', GITHUB_REPOSITORY: 'wechaty/wechaty', GITHUB_RUN_ID: '42', GITHUB_STEP_SUMMARY: join(root, 'summary'),
-          MCP_IMAGE: 'github-image', AGENT_ROLE: 'Core Engineer', AGENT_NAME: 'Wechatyˢⁱ 🌀', AGENT_MENTION: '@wechaty', MODE: 'interaction',
+          MCP_IMAGE: 'github-image', AGENT_ROLE: 'Core Engineer', AGENT_EMAIL: '1+fixture[bot]@users.noreply.github.com', AGENT_NAME: 'Wechatyˢⁱ 🌀', AGENT_MENTION: '@wechaty', MODE: 'interaction',
           GITHUB_EVENT_NAME: 'issue_comment', TARGET_URL: 'target', REQUEST_URL: '', HEAD_SHA: 'head', BASE_SHA: 'base',
         },
       })
