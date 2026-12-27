@@ -19,6 +19,8 @@ export interface DirectMessageReceipt {
   id: string
   /** Read from the receiving account for the corresponding media or card type. */
   fileBytes?: Uint8Array
+  /** Lazily read only a matching attachment. */
+  download?: () => Promise<Uint8Array>
   link?: { title: string, url: string }
   location?: { name: string, latitude: number, longitude: number }
   type(): types.Message
@@ -36,6 +38,8 @@ export interface WechatyTCKSession extends AsyncDisposable {
   bot: Wechaty
   /** Subscribe before sending. Buffer receipts until read and release on abort or iterator return. */
   responderMessages?: (signal: AbortSignal) => AsyncIterable<DirectMessageReceipt>
+  /** Decode RGB centers of top-left, top-right, bottom-left, bottom-right quadrants for transcoded images. */
+  sampleImage?: (bytes: Uint8Array) => Promise<Uint8Array>
   /** Forwarding destination. Uses the same subscription contract as responderMessages. */
   accepterMessages?: (signal: AbortSignal) => AsyncIterable<DirectMessageReceipt>
   /** Peer inbox since session start. Match bot sender, exact direct text and recipient contact ID. */

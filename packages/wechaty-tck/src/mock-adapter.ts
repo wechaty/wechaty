@@ -143,7 +143,7 @@ export function createSimulatedTCKAdapter (options: SimulatedTCKAdapterOptions):
                 listener: () => msg.listener(),
                 room: () => msg.room(),
                 text: () => msg.text(),
-                fileBytes: file && await FileBox.fromJSON(file).toBuffer(),
+                download: file ? async () => FileBox.fromJSON(file).toBuffer() : undefined,
                 link: mocker.cacheMessageUrlPayload.get(msg.id),
                 location: mocker.cacheMessageLocationPayload.get(msg.id),
               }

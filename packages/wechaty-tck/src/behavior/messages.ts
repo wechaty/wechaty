@@ -8,29 +8,43 @@ import type { Scenario } from './runner.ts'
 import type { DirectMessageReceipt } from '../types.ts'
 import { withWatchdog } from '../helpers.ts'
 
-const png = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII='
+const png = 'iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAAAM0lEQVR4nO3NQQkAQBRCwR/C/hmNsBk8Lgy8ozLXZGpbNwcAAACAL4D10WYKAAAAAF8AD9vyPEyddhi5AAAAAElFTkSuQmCC'
 const url = { title: 'Wechaty', description: 'Wechaty TCK', url: 'https://wechaty.js.org', thumbnailUrl: 'https://wechaty.js.org/img/wechaty-logo.png' }
 const place = { accuracy: 10, address: '1 Main St', name: 'TCK HQ', latitude: 37.77, longitude: -122.41 }
 const file = () => FileBox.fromBase64(btoa('tck-attachment'), 'tck-doc.txt')
-const image = () => FileBox.fromBase64(png, 'tck-pixel.png')
+const image = () => FileBox.fromBase64(png, 'tck-quadrants.png')
 const matches = (bytes: Uint8Array | undefined, expected: string) =>
   bytes?.length === expected.length && bytes.every((b, i) => b === expected.charCodeAt(i))
 const nearby = (latitude: number, longitude: number) =>
   Math.abs(latitude - place.latitude) < 0.0001 && Math.abs(longitude - place.longitude) < 0.0001
 
+/**
+ * Accept a lossless copy directly. Adapters handling transcoded media can
+ * sample the four quadrant centers with a platform decoder. Keep color
+ * tolerances in the TCK so a decoder cannot simply report success.
+ */
+export async function recognizable (t: Trial, data?: Uint8Array) {
+  if (!data?.length) return false
+  if (matches(data, atob(png))) return true
+  if (!t.session.sampleImage) return false
+  const pixels = await t.session.sampleImage(data)
+  const expected = [240,20,20, 20,240,20, 20,20,240, 240,240,20]
+  return pixels.length === expected.length && expected.every((v,i) => Math.abs(v - pixels[i]!) < 65)
+}
+
 /** Ignore unrelated inbox traffic and bound async iteration even if the peer is silent. */
-async function receipt (t: Trial, source: AsyncIterable<DirectMessageReceipt>, peer: string, type: types.Message, match: (m: DirectMessageReceipt) => boolean) {
+async function receipt (t: Trial, source: AsyncIterable<DirectMessageReceipt>, peer: string, type: types.Message, match: (m: DirectMessageReceipt, trial: Trial) => boolean | Promise<boolean>) {
   return withWatchdog((async () => {
     for await (const msg of source) {
       if (!msg.room() && msg.listener()?.id === peer && msg.talker().id === t.session.bot.currentUser.id
-          && msg.type() === type && match(msg)) return true
+          && msg.type() === type && await match(msg, t)) return true
     }
     return false
   })(), t.timeout, 'receipt')
 }
 
 /** Each outbound case arms its own subscription before the write. */
-function outbound (id: string, type: types.Message, match: (m: DirectMessageReceipt) => boolean) {
+function outbound (id: string, type: types.Message, match: (m: DirectMessageReceipt, trial: Trial) => boolean | Promise<boolean>) {
   return single(id, async t => {
     const s = t.session
     if (!s.responderMessages) return
@@ -60,7 +74,12 @@ async function incoming (t: Trial, type: types.Message, text = '') {
   })
   signal.throwIfAborted()
   return withWatchdog(s.act({
-    prompt: 'Iris: send fixture ' + Object.keys(types.Message).find(key => types.Message[key as keyof typeof types.Message] === type) + ' ' + text,
+    prompt: 'Iris: send a direct message to the bot. ' + (text || (
+      type === types.Message.Url ? 'URL card ' + JSON.stringify(url)
+        : type === types.Message.Location ? 'Location card ' + JSON.stringify(place)
+          : type === types.Message.Image ? 'Use tck-quadrants.png from data:image/png;base64,' + png
+            : 'Attach tck-doc.txt containing exactly tck-attachment without a newline'
+    )),
     mock: w => {
       if (text) w.initiator.say(text).to(w.botUser)
       else if (type === types.Message.Image || type === types.Message.Attachment) {
@@ -100,7 +119,7 @@ async function recall (t: Trial) {
   await Promise.all([
     t.selected('MSG-ACT-02') && receipt(t, source, peer.id, types.Message.Recalled, m => m.text() === original?.id)
       .then(ok => t.record('MSG-ACT-02', ok ? 'PASS' : 'FAIL'), () => t.record('MSG-ACT-02', 'FAIL')),
-    observe(t, 'MSG-RECALL-EVENT', () => Boolean(notice)),
+    (t.selected('MSG-RECALL-EVENT') || t.selected('MSG-RECALL-ORIGINAL')) && observe(t, 'MSG-RECALL-EVENT', () => Boolean(notice)),
   ])
   if (notice && t.selected('MSG-RECALL-ORIGINAL')) {
     const recalled = await (notice as Message).toRecalled()
@@ -110,8 +129,8 @@ async function recall (t: Trial) {
 
 export const messages: Scenario[] = [
   single('MSG-TEXT-02', async t => (await incoming(t, types.Message.Text, 'tck:inbound-dm'))?.text() === 'tck:inbound-dm' || (t.cfg.findInitiator ? false : undefined)),
-  outbound('MSG-MEDIA-01', types.Message.Attachment, m => matches(m.fileBytes, 'tck-attachment')),
-  outbound('MSG-MEDIA-02', types.Message.Image, m => matches(m.fileBytes, atob(png))),
+  outbound('MSG-MEDIA-01', types.Message.Attachment, async m => matches(m.fileBytes ?? await m.download?.(), 'tck-attachment')),
+  outbound('MSG-MEDIA-02', types.Message.Image, async (m,t) => recognizable(t, m.fileBytes ?? await m.download?.())),
   outbound('MSG-CARD-01', types.Message.Url, m => m.link?.title === url.title && m.link.url === url.url),
   outbound('MSG-CARD-02', types.Message.Location, m => m.location?.name === place.name && nearby(m.location.latitude, m.location.longitude)),
   { ids: ['MSG-FILE-IN', 'MSG-FILE-READ'], async run (t) {
@@ -128,7 +147,9 @@ export const messages: Scenario[] = [
       if (!t.selected(id)) continue
       try {
         const box = await (id === 'MSG-IMAGE-READ' ? m.toImage().hd() : m.toImage().artwork())
-        t.record(id, matches(await box.toBuffer(), atob(png)) ? 'PASS' : 'FAIL')
+        const data = await box.toBuffer()
+        const valid = id === 'MSG-IMAGE-READ' ? await recognizable(t, data) : matches(data, atob(png))
+        t.record(id, valid ? 'PASS' : 'FAIL')
       } catch { t.record(id, 'FAIL') }
     }
   } },
