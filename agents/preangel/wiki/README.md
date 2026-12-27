@@ -67,6 +67,7 @@ Start with these questions when a later review needs the same distinction:
 - [Does a green delayed-media pass prove `say()` retried twice?](review-distinctions.md#does-a-green-delayed-media-pass-prove-say-retried-twice)
 - [Does sender readback or a recipient event prove the peer received the attachment?](review-distinctions.md#does-sender-readback-or-a-recipient-event-prove-the-peer-received-the-attachment)
 - [Does a resolved inbound-text UUID prove media and cards identify this attempt?](review-distinctions.md#does-a-resolved-inbound-text-uuid-prove-media-and-cards-identify-this-attempt)
+- [Does a file receipt pass with a download fail prove the current corrupt upload arrived?](review-distinctions.md#does-a-file-receipt-pass-with-a-download-fail-prove-the-current-corrupt-upload-arrived)
 - [Does a passing PuppetMock matrix cover nested logout?](review-distinctions.md#does-a-passing-puppetmock-matrix-cover-nested-logout)
 - [Does a green mock TCK FRIEND-04 pass prove a real provider emits Verify?](review-distinctions.md#does-a-green-mock-tck-friend-04-pass-prove-a-real-provider-emits-verify)
 - [Does a sender Verify cache prove peer delivery?](review-distinctions.md#does-a-sender-verify-cache-prove-peer-delivery)
