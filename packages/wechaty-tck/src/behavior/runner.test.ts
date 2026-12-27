@@ -2,6 +2,7 @@
 import { types } from 'wechaty'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { observe } from './pilot.ts'
 import mock from '../presets/mock.ts'
 import { execute, pilots } from './runner.ts'
 
@@ -128,4 +129,23 @@ test('a pending action prevents reuse of the bot after timeout', { timeout: 4000
   } })))
   assert.equal(opened, 1)
   assert.deepEqual(run.results.map(row => row.status), ['FAIL','NOT_RUN'])
+})
+
+test('unavailable session blocks actions without blaming provider behavior', async () => {
+  const r = await execute({ ...mock, async createSession () { throw new Error('private') } }, ids, pilots, /^MSG/)
+  assert.deepEqual(r.results.map(x => x.status), ['NOT_RUN','NOT_RUN'])
+  assert.equal(r.errors.length, 1)
+})
+
+test('a stalled observer prevents reuse even after its local deadline', async () => {
+  const r = await execute({ ...mock, timeout: 80 }, ['x','y'], [
+    { ids: ['x'], async run (t) { await observe(t, 'x', () => new Promise<boolean>(() => {})) } },
+    { ids: ['y'], async run (t) { t.record('y', 'PASS') } },
+  ])
+  assert.deepEqual(r.results.map(x => x.status), ['FAIL','NOT_RUN'])
+})
+
+test('a rejected invitation fails delivery alone', async () => {
+  const r = await execute({ ...mock, async inviteToRoom () { throw new Error('refused') } }, ids, pilots, /^ROOM/)
+  assert.deepEqual(r.results.map(x => x.status), ['FAIL','NOT_RUN','NOT_RUN','NOT_RUN'])
 })
