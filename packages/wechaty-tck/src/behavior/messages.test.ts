@@ -102,3 +102,13 @@ test('a stale participant filename cannot establish receipt', async () => {
   } }, messages.flatMap(s => s.ids), messages, /^MSG-(IMAGE|FILE)-IN$/)
   assert.deepEqual(r.results.map(x => x.status), ['FAIL','FAIL'])
 })
+
+test('unmapped inbound media IDs leave receipt unrun', async () => {
+  const r = await execute({ ...mock, timeout: 120, async createSession () {
+    const s = await mock.createSession()
+    const lookup = s.inboundMediaName!
+    s.inboundMediaName = id => lookup('participant:' + id)
+    return s
+  } }, messages.flatMap(s => s.ids), messages, /^MSG-(IMAGE|FILE)-IN$/)
+  assert.deepEqual(r.results.map(x => x.status), ['NOT_RUN','NOT_RUN'])
+})
