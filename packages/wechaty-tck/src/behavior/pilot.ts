@@ -11,26 +11,48 @@ export interface Trial {
   cfg: WechatyTCKAdapter
   session: WechatyTCKSession
   signal: AbortSignal
+  /** Attribute action failures only to the operation already attempted. */
+  attempting?: (id: string) => void
+  window?: number
+  /** Register restoration before a write. Runner executes it once before disposal even on timeout. */
+  defer?: (operation: () => Promise<void>) => void
+  cleanup?: (operation: () => Promise<void>) => Promise<void>
   timeout: number
-  record: (id: string, status: Status) => void
+  record: (id: string, status: Status, error?: unknown) => void
   selected: (id: string) => boolean
 }
 
 /** Poll fresh evidence only until the local deadline or scenario disposal. */
-export async function observe (t: Trial, id: string, check: () => boolean | Promise<boolean>) {
+export async function observe (t: Trial, id: string, check: () => boolean | Promise<boolean>, once = false) {
   const end = Date.now() + t.timeout
+  let pending: Promise<boolean> | undefined
+  // Drain the last read separately from the evidence deadline, before reuse.
+  t.defer?.(async () => { await pending?.catch(() => undefined) })
   do {
     if (t.signal.aborted) return false
     let matched = false
+    let expired = false
     try {
-      matched = await withWatchdog(Promise.resolve(check()), Math.max(1, end - Date.now()), id)
-    } catch {
-      break
+      pending = Promise.resolve(check())
+      const outcome = await withWatchdog(pending.then(value => ({ value }), error => ({ error })), Math.max(1, end - Date.now()), id)
+        .catch(error => { expired = true; throw error })
+      if ('error' in outcome) throw outcome.error
+      matched = outcome.value
+    } catch (error) {
+      if (!t.signal.aborted) {
+        if (!t.selected(id)) {
+          if (expired) return false
+          throw error
+        }
+        t.record(id, 'FAIL', expired ? undefined : error)
+      }
+      return false
     }
     if (matched && !t.signal.aborted && Date.now() <= end) {
       t.record(id, 'PASS')
       return true
     }
+    if (once) break
     await pause(Math.min(15, Math.max(0, end - Date.now())))
   } while (Date.now() < end)
   if (t.signal.aborted) return false
@@ -52,9 +74,11 @@ export async function text (t: Trial) {
     if (!m.room() && m.talker().id === peer.id && m.listener()?.id === s.bot.currentUser.id
       && m.text() === 'tck:dong:' + token) reply = true
   }, { signal })
+  signal.throwIfAborted()
+  t.attempting?.('MSG-TEXT-01')
   await peer.say(content)
   await Promise.all([
-    s.textReceived && observe(t, 'MSG-TEXT-01', () => s.textReceived!(peer.id, content)),
+    t.selected('MSG-TEXT-01') && s.textReceived && observe(t, 'MSG-TEXT-01', () => s.textReceived!(peer.id, content)),
     t.selected('MSG-REPLY-01') && observe(t, 'MSG-REPLY-01', () => reply),
   ])
 }
@@ -65,24 +89,35 @@ export async function invite (t: Trial) {
   if (!cfg.findAccepter || !cfg.findInitiator || !cfg.inviteToRoom) return
   const anna = await cfg.findAccepter(s.bot)
   const topic = 'TCK ' + crypto.randomUUID()
-  const room = await s.bot.Room.create([await cfg.findResponder(s.bot), await cfg.findInitiator(s.bot)], topic)
+  signal.throwIfAborted()
+  const responder = await cfg.findResponder(s.bot)
+  signal.throwIfAborted()
+  const members = [responder, await cfg.findInitiator(s.bot)]
+  signal.throwIfAborted()
+  const creating = s.bot.Room.create(members, topic)
+  // Attach cleanup to the pending creation itself before awaiting it.
+  t.defer?.(() => creating.then(room => room.quit(), () => undefined))
+  const room = await creating
   try {
     let joined = false
     s.bot.addEventListener('room-join', ({ detail }) => {
       if (detail.room.id === room.id && detail.inviter.id === s.bot.currentUser.id && detail.inviteeList.some(c => c.id === anna.id)) joined = true
     }, { signal })
+    signal.throwIfAborted()
+    t.attempting?.('ROOM-INV-01')
     await cfg.inviteToRoom(room, anna)
     await Promise.all([
-      s.invitationReceived && observe(t, 'ROOM-INV-01', () => s.invitationReceived!(anna.id, topic)),
+      t.selected('ROOM-INV-01') && s.invitationReceived && observe(t, 'ROOM-INV-01', () => s.invitationReceived!(anna.id, topic)),
       s.peerInRoom && t.selected('ROOM-JOIN-01') && observe(t, 'ROOM-JOIN-01', () => s.peerInRoom!(room.id, anna.id)),
       t.selected('ROOM-MEMBER-01') && observe(t, 'ROOM-MEMBER-01', async () => {
         await room.sync()
+        signal.throwIfAborted()
         return room.has(anna)
       }),
       t.selected('ROOM-JOIN-EVENT-01') && observe(t, 'ROOM-JOIN-EVENT-01', () => joined),
     ])
   } finally {
-    await room.quit()
+    if (!t.defer) await room.quit()
   }
 }
 
@@ -91,26 +126,38 @@ export async function decline (t: Trial) {
   const { cfg, session: s, signal } = t
   if (!cfg.findDecliner || !s.observeFriendRequest) return
   const dave = await cfg.findDecliner(s.bot)
+  signal.throwIfAborted()
   const hello = 'tck:decline:' + crypto.randomUUID()
   const received = s.observeFriendRequest(dave.id, hello)
   let confirmed = false
   s.bot.addEventListener('friendship', ({ detail: f }) => {
     if (f.contact().id === dave.id && f.type() === types.Friendship.Confirm) confirmed = true
   }, { signal })
-  await s.bot.Friendship.add(dave, { hello })
+  signal.throwIfAborted()
+  t.attempting?.('FRIEND-DELIVERY-04')
+  try { await s.bot.Friendship.add(dave, { hello }) }
+  catch (error) {
+    if (!t.selected('FRIEND-DELIVERY-04')) throw error
+    t.record('FRIEND-DELIVERY-04', 'FAIL', error)
+    return
+  }
   if (!await observe(t, 'FRIEND-DELIVERY-04', received)) return
-  const window = cfg.negativeObservationMs ?? 200
+  if (!t.selected('FRIEND-04') && !t.selected('FRIEND-STATE-04')) return
+  const window = t.window ?? cfg.negativeObservationMs ?? 200
   if (signal.aborted) return
   if (!Number.isSafeInteger(window) || window <= 0 || window > 86_400_000) {
-    t.record('FRIEND-04', 'NOT_RUN')
-    t.record('FRIEND-STATE-04', 'NOT_RUN')
+    if (t.selected('FRIEND-04')) t.record('FRIEND-04', 'NOT_RUN')
+    if (t.selected('FRIEND-STATE-04')) t.record('FRIEND-STATE-04', 'NOT_RUN')
     return
   }
   await pause(window)
   if (signal.aborted) return
-  t.record('FRIEND-04', confirmed ? 'FAIL' : 'PASS')
+  if (t.selected('FRIEND-04')) t.record('FRIEND-04', confirmed ? 'FAIL' : 'PASS')
   if (t.selected('FRIEND-STATE-04')) {
-    await withWatchdog(dave.sync(), t.timeout, 'decliner refresh')
-    if (!signal.aborted) t.record('FRIEND-STATE-04', dave.friend() === false ? 'PASS' : 'FAIL')
+    t.attempting?.('FRIEND-STATE-04')
+    await observe(t, 'FRIEND-STATE-04', async () => {
+      await dave.sync()
+      return dave.friend() === false
+    }, true)
   }
 }

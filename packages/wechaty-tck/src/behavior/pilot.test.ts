@@ -55,9 +55,10 @@ test('a silent friendship request cannot establish either negative', async () =>
   })
   assert.equal(falseConfirm['FRIEND-04'], 'FAIL')
   for (const code of [Code.Unavailable, Code.Unimplemented]) {
-    await assert.rejects(sample(decline, ({ session }) => {
+    const blocked = await sample(decline, ({ session }) => {
       session.bot.puppet.friendshipAdd = async () => { throw new GError('fault', { code }) }
-    }))
+    })
+    assert.deepEqual(blocked, { 'FRIEND-DELIVERY-04': 'FAIL' })
   }
 })
 
@@ -96,4 +97,18 @@ test('wrong inviter fails only the event, a rejected refresh fails only membersh
     assert.equal(Object.keys(values).length, 4)
     assert.deepEqual(Object.keys(values).filter(id => values[id] !== 'PASS'), [fail])
   }
+})
+
+test('the first unexpected friendship cannot be erased by a later refresh', async () => {
+  let reads = 0
+  const r = await sample(decline, t => {
+    const lookup = t.cfg.findDecliner!
+    t.cfg = { ...t.cfg, async findDecliner (bot) {
+      const dave = await lookup(bot)
+      dave.friend = () => ++reads === 1
+      return dave
+    } }
+  })
+  assert.equal(r['FRIEND-STATE-04'], 'FAIL')
+  assert.equal(reads, 1)
 })
