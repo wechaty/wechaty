@@ -11,6 +11,10 @@ export interface Trial {
   cfg: WechatyTCKAdapter
   session: WechatyTCKSession
   signal: AbortSignal
+  /** Attribute action failures only to the operation already attempted. */
+  attempting?: (id: string) => void
+  /** A timed-out provider call may still be using the shared bot. */
+  unsafe?: () => void
   window?: number
   /** Register restoration before a write. Runner executes it once before disposal even on timeout. */
   defer?: (operation: () => Promise<void>) => void
@@ -27,7 +31,10 @@ export async function observe (t: Trial, id: string, check: () => boolean | Prom
     if (t.signal.aborted) return false
     let matched = false
     try {
-      matched = await withWatchdog(Promise.resolve(check()), Math.max(1, end - Date.now()), id)
+      let settled = false
+      const pending = Promise.resolve(check()).finally(() => { settled = true })
+      try { matched = await withWatchdog(pending, Math.max(1, end - Date.now()), id) }
+      finally { if (!settled) t.unsafe?.() }
     } catch {
       break
     }
@@ -57,6 +64,7 @@ export async function text (t: Trial) {
       && m.text() === 'tck:dong:' + token) reply = true
   }, { signal })
   signal.throwIfAborted()
+  t.attempting?.('MSG-TEXT-01')
   await peer.say(content)
   await Promise.all([
     t.selected('MSG-TEXT-01') && s.textReceived && observe(t, 'MSG-TEXT-01', () => s.textReceived!(peer.id, content)),
@@ -82,6 +90,7 @@ export async function invite (t: Trial) {
       if (detail.room.id === room.id && detail.inviter.id === s.bot.currentUser.id && detail.inviteeList.some(c => c.id === anna.id)) joined = true
     }, { signal })
     signal.throwIfAborted()
+    t.attempting?.('ROOM-INV-01')
     await cfg.inviteToRoom(room, anna)
     await Promise.all([
       t.selected('ROOM-INV-01') && s.invitationReceived && observe(t, 'ROOM-INV-01', () => s.invitationReceived!(anna.id, topic)),
@@ -109,6 +118,7 @@ export async function decline (t: Trial) {
     if (f.contact().id === dave.id && f.type() === types.Friendship.Confirm) confirmed = true
   }, { signal })
   signal.throwIfAborted()
+  t.attempting?.('FRIEND-DELIVERY-04')
   try { await s.bot.Friendship.add(dave, { hello }) }
   catch (error) {
     if (t.selected('FRIEND-DELIVERY-04')) t.record('FRIEND-DELIVERY-04', 'FAIL')
@@ -132,7 +142,8 @@ export async function decline (t: Trial) {
   if (signal.aborted) return
   if (t.selected('FRIEND-04')) t.record('FRIEND-04', confirmed ? 'FAIL' : 'PASS')
   if (t.selected('FRIEND-STATE-04')) {
-    await withWatchdog(dave.sync(), t.timeout, 'decliner refresh')
+    t.attempting?.('FRIEND-STATE-04')
+    await dave.sync()
     if (!signal.aborted) t.record('FRIEND-STATE-04', dave.friend() === false ? 'PASS' : 'FAIL')
   }
 }
