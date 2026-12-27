@@ -1128,3 +1128,25 @@ on the attempted action so a longer sleep cannot defeat the control.
 Reuse this pair before adding automatic rollback to invitations, subscriptions
 or role grants. Verify who owned the state before the operation and test
 the inverse write as carefully as the forward one.
+
+## Can a finished prompt leave a lookup running?
+
+On #3720, [Wechaty](../../wechaty/assignments/wechaty/wechaty/pr-3720.md)
+separated prompt completion from work already started by a listener.
+To test whether cleanup waits for that work, finish the prompt and keep
+one lookup pending. The receipt can go either way.
+
+- **FAIL** — Deliver a matching message and stall `mentionSelf` until the
+  receipt expires. Silence would never start recognition.
+  [zixia](../../zixia/assignments/wechaty/wechaty/pr-3720.md) proposed this
+  control at `ac90ca4c` and saw it in the test at `35b9369a`.
+- **PASS** — Hold the first inviter lookup open while a second invitation
+  satisfies the receipt. [My review at 7b1aecaf](../assignments/wechaty/wechaty/pr-3720.md#automatic-review-at-7b1aecaf-against-17d527f8)
+  proposed releasing it during cleanup and comparing that with a stall.
+  [The paired test at ac90ca4c](../assignments/wechaty/wechaty/pr-3720.md#automatic-review-at-ac90ca4c-against-55e727e8)
+  cleared the objection.
+
+Preserve the receipt verdict in both cases. Check a following scenario.
+It can start once the lookup settles within the cleanup deadline. If the
+lookup outlasts cleanup, expect a cleanup error and the next scenario
+to stay `NOT_RUN`.
