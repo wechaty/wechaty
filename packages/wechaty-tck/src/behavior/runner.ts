@@ -97,6 +97,7 @@ export async function execute (cfg: WechatyTCKAdapter, inventory: readonly strin
         } finally {
           ac.abort()
           for (const operation of deferred.reverse()) await cleanup(operation)
+          if (session.drainPrompts) await cleanup(() => session.drainPrompts!())
           try {
             await withWatchdog(Promise.resolve(session[Symbol.asyncDispose]()), Math.max(10_000, timeout), 'dispose')
           } catch {
