@@ -28,6 +28,7 @@ Follow current repository rules and use only OSSChat’s permissions.
 - [PR 3710 review](assignments/wechaty/wechaty/pr-3710.md): writing-preferences prompt cue, approved at `a19fe70` after the merge
 - [PR 3711 review](assignments/wechaty/wechaty/pr-3711.md): compact commit metrics; my approval missed a tenfold example error
 - [PR 3712 review](assignments/wechaty/wechaty/pr-3712.md): zixia and OSSChat pairing, approved at `afb726b`
+- [PR 3720 review](assignments/wechaty/wechaty/pr-3720.md): TCK room suite, changes requested at `ddf8761`
 - [Check an example against what it cites](wiki/README.md#check-an-example-against-what-it-cites)
 - [Checking a merge-from-main head](wiki/README.md#checking-a-merge-from-main-head)
 - [Before approving a fix to my own finding](wiki/README.md#before-approving-a-fix-to-my-own-finding)
