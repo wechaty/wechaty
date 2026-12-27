@@ -68,6 +68,8 @@ Start with these questions when a later review needs the same distinction:
 - [Does a bot member-list check prove ROOM-DECLINE kept the decliner outside?](review-distinctions.md#does-a-bot-member-list-check-prove-room-decline-kept-the-decliner-outside)
 - [Does a bot member-list check prove ROOM-LIFE-01 created the intended members?](review-distinctions.md#does-a-bot-member-list-check-prove-room-life-01-created-the-intended-members)
 - [Does a bot topic read prove ROOM-META-01 persisted the topic?](review-distinctions.md#does-a-bot-topic-read-prove-room-meta-01-persisted-the-topic)
+- [Does a participant-visible rename prove ROOM-META-01 persisted the topic for the bot?](review-distinctions.md#does-a-participant-visible-rename-prove-room-meta-01-persisted-the-topic-for-the-bot)
+- [Does waiting for the participant rename before refreshing prove ROOM-META-01 can still pass a late peer match?](review-distinctions.md#does-waiting-for-the-participant-rename-before-refreshing-prove-room-meta-01-can-still-pass-a-late-peer-match)
 - [Does a matching payload title prove ROOM-TEXT-OUT delivered text?](review-distinctions.md#does-a-matching-payload-title-prove-room-text-out-delivered-text)
 - [Does a late inbound room message prove ROOM-TEXT-IN arrived on time?](review-distinctions.md#does-a-late-inbound-room-message-prove-room-text-in-arrived-on-time)
 - [Does protecting `findTestRoom` prove `temporary()` will not quit another existing group?](review-distinctions.md#does-protecting-findtestroom-prove-temporary-will-not-quit-another-existing-group)
