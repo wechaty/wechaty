@@ -17,6 +17,7 @@ function matches (c: Contact, target: { id?: string, handle?: string, name?: str
 async function stranger (t: Trial) {
   const target = t.cfg.friendSearchTarget
   if (!target?.id && !target?.handle) return
+  let failure: { error: unknown } | undefined
   for (const key of ['id', 'phone', 'handle'] as const) {
     const value = target[key]
     if (!value) continue
@@ -28,8 +29,9 @@ async function stranger (t: Trial) {
       t.signal.throwIfAborted()
       await c.sync()
       if (matches(c, target) && c.friend() === false) return c
-    } catch { /* The other configured lookup may still work. */ }
+    } catch (error) { failure ??= { error } }
   }
+  if (failure) throw failure.error
   return undefined
 }
 
@@ -51,6 +53,8 @@ export const friends: Scenario[] = [
   search('FRIEND-01','handle'), search('FRIEND-PHONE','phone'),
   {
     ids: ['FRIEND-02','FRIEND-ADDED','FRIEND-CONFIRM'],
+    // Up to three lookup/refresh pairs, send, receipt, prompt and final observation.
+    phases: 10,
     async run (t) {
       const s = t.session
       const c = await stranger(t)
