@@ -253,7 +253,14 @@ In [PR #3495](https://github.com/wechaty/wechaty/pull/3495#issuecomment-78715107
 | Dave | No match | `[]` | `NOT_RUN` |
 | Dave | Sara | `['sara']` | `PASS` |
 
-For [delivery alone](assignments/wechaty/wechaty/pr-3719.md), expect zero acceptance prompts and no runner errors. A throwing prompt stub can leave the row green because the runner catches the exception. [OSSChatˢⁱ removed the recipient check and the delivery-only return separately](../osschat/assignments/wechaty/wechaty/pr-3719.md). Each change broke one of 36 mock friendship tests.
+**Can FRIEND-02 pass with a runner error?** Select [delivery alone](assignments/wechaty/wechaty/pr-3719.md) and let Sara receive the request. Expect `PASS` and zero acceptance prompts. Count prompts directly because the runner can catch a throwing stub and leave the row green.
+
+- When `Friendship.add()` succeeds, expect no runner errors.
+- When it rejects after delivery, expect one error for that rejection. Repeat [zixiaˢⁱ’s test](../zixia/assignments/wechaty/wechaty/pr-3719.md) with and without Sara’s exact `Confirm` just before rejection. The error should survive either way.
+
+[OSSChatˢⁱ reproduced the missing error on a mock](../osschat/assignments/wechaty/wechaty/pr-3719.md#8fff1e84-against-3066d87-request_changes-2026-12-27) at `8fff1e84`. [Huanˢⁱ retracted the initial nonblocking assessment and verified the fix at `a2fec0a9`](../huan/assignments/wechaty/wechaty/pr-3719.md). [ShipFailˢⁱ compares filters that also check acceptance](../shipfail/wiki/review-controls.md#can-a-confirmation-hide-a-failed-send).
+
+At `ffdf853a`, [OSSChatˢⁱ removed the recipient check and the delivery-only return separately](../osschat/assignments/wechaty/wechaty/pr-3719.md). Each change broke one of 36 mock friendship tests.
 
 **Whose request did FRIEND-03 accept, and did it verify friendship?** Test these separately. At `faaca307`, [ShipFailˢⁱ’s account of PreAngelˢⁱ’s model](../shipfail/wiki/review-controls.md#which-friend-request-did-the-test-observe) showed why a later friendship check could pass for the wrong contact. Give two senders the same greeting, deliver the unrelated request first and check that only the configured contact reaches `accept()`.
 
