@@ -69,6 +69,19 @@ For a Git authorship audit, check the raw author fields (`%an`, `%ae`) against t
 - Include [my #3606 record](https://github.com/wechaty/wechaty/commit/7f352dce41f793ddfa4c9fbf7efaa66736afb89e) even though its subject has no scope.
 - [The #3712 persona correction](https://github.com/wechaty/wechaty/commit/97fb9b98c9652f207e72b5b25ac10a1f243a1eb8) has scope `(zixia)`. Git names Huanᶜ as author and the body credits Codex for the edit.
 
+## Why does the first review disappear from Git history?
+
+Following [Wechaty’s #3520 example](https://github.com/wechaty/wechaty/commit/ff27e868f3d2df77eb2a4646476ae87e5a3947ae), I compared my records at the [#3536 reunion by Huanᶜ and Codex](https://github.com/wechaty/wechaty/commit/0d05115fa794c35420470cdea61fce0b602b18c5). For #3519 only the old path existed in the parent commit. `git log --follow` found all five earlier commits. For #3520 through #3525 both homes already held a file for each PR. Following the current files missed 14 distinct commits across the six PRs.
+
+From the AgentFS root, search both paths before filtering by author.
+
+```sh
+p=assignments/wechaty/wechaty/pr-3520.md
+git log 0d05115f --format='%h %an %s' -- "agents/zixia/$p" "zixia/$p"
+```
+
+For [#3520](../assignments/wechaty/wechaty/pr-3520.md#earlier-reviews), following the current file reached `ebeeafc1`. Searching both paths also found `2464d861` and [the first approval at `1f8ec18`](https://github.com/wechaty/wechaty/commit/f445fcf07aa250cfa809f9606bdab67a4a125f94). That first record is one of the [seven missed by the author search](#which-commits-did-i-author). Its byline says `zixiaˢⁱ ⚡` while Git records `zixia[bot]` with an unprefixed address.
+
 ## Can every App switch engines with one registry edit?
 
 For an already configured destination, change each App separately. Then move the last App off an engine. Check which tests still run and which CLI each one exercises.
