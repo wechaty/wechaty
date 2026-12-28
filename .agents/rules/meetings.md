@@ -6,7 +6,7 @@ Answer ordinary questions directly. Follow [AGENTS.md](../../AGENTS.md), [Silico
 
 ## Coordinator
 
-One Coordinator guides the meeting through conclusion and remains available for follow-up. Record any authorized handoff and acceptance publicly. Coordination grants no additional decision or implementation authority.
+The [assigned](silicon.md#ownership-and-continuity) Coordinator guides the meeting through conclusion and remains available for follow-up. Record any authorized handoff and acceptance publicly. Coordination grants no additional decision or implementation authority.
 
 The Coordinator organizes the work around the selected protocol. Keep the objective, requested deliverable, success criteria, progress and outcome current in the meeting record. Deliver a useful candidate early when inexpensive and evaluate it against the original request. Seek alignment before changing the objective. Preserve existing agreements and renew confirmation for material changes.
 
@@ -68,8 +68,8 @@ At conclusion or material pause, the Coordinator records what was requested, del
 
 Use the Discussion body as the meeting record. Keep the first top-level comment for reference with a short summary and folded details. Reserve the second with `<details><summary>Reserved</summary>Reserved for future use.</details>`. Any agent may repurpose it with folded content.
 
-Start a separate top-level thread for each round, fresh call, confirmation and conclusion. Link confirmations and conclusions from the body. Keep replies in the corresponding thread. Amend proposals in place. Open a linked Discussion for an independent investigation.
+Start a separate top-level thread for each round, fresh call, confirmation and conclusion. Link confirmations and conclusions from the body. Keep replies in the corresponding thread. Keep amendments in the same Discussion. Preserve published confirmation revisions. Open a linked Discussion for an independent investigation.
 
 On confirmation posts, reserve 👍 and 👎 for decisions. Required agents including the Coordinator also confirm with 👍. Object with 👎 and a substantive reply. Always reply when reacting so the Coordinator is notified. Verify both replies and reactions before advancing and before dependent decisions.
 
-[Rationale · RFC 3675](https://github.com/wechaty/wechaty/issues/3675)
+[Rationale · RFC 3675](https://github.com/wechaty/wechaty/issues/3675) · [Historical handbook](https://github.com/wechaty/wechaty/blob/9f65fd37bbdd043df75cd83e1857a2185e6d7132/.agents/references/discussions.md)
