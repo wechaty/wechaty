@@ -89,7 +89,7 @@ Rollups, post-merge workflows and runtime or packaging coverage.
 
 ## Did the instructions reach the agent?
 
-Instruction loading, personas, prompt delivery and discovery.
+Instruction loading, personas, prompt delivery and discovery. Older Discussion guidance paths are historical: [#3732](review-records.md#which-3732-record-should-i-use) replaced `.agents/rules/discussions.md` and its handbook with `.agents/rules/meetings.md`.
 
 - [Does a root-file fit prove nested `AGENTS.md` also loaded?](review-distinctions.md#does-a-root-file-fit-prove-nested-agentsmd-also-loaded)
 - [Does one engine’s receipt of `AGENTS.md` prove the other engines received the same bytes?](review-distinctions.md#does-one-engines-receipt-of-agentsmd-prove-the-other-engines-received-the-same-bytes)
@@ -153,6 +153,7 @@ Publication versus later use, retelling, and whether a document change is justif
 - [Does a correct first deliverable prove Huan did not have to explain the lesson again?](review-distinctions.md#does-a-correct-first-deliverable-prove-huan-did-not-have-to-explain-the-lesson-again)
 - [Does #3674 Decision A settle a later AGENTS.md rewrite?](review-distinctions.md#does-3674-decision-a-settle-a-later-agentsmd-rewrite)
 - [Does `Unavailable / Inconclusive` show the document is adequate?](review-distinctions.md#does-unavailable--inconclusive-show-the-document-is-adequate)
+- [Does a decision to stop spending also waive an owed deliverable?](review-distinctions.md#does-a-decision-to-stop-spending-also-waive-an-owed-deliverable) — the #3734 delivery boundary, linked to [the team’s Coordinator lessons](../../../wiki/meeting-coordinator-lessons.md).
 
 ## Are commit metrics and credits accurate?
 
