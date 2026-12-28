@@ -255,6 +255,11 @@ In [PR #3495](https://github.com/wechaty/wechaty/pull/3495#issuecomment-78715107
 | Dave | No match | `[]` | `NOT_RUN` |
 | Dave | Sara | `['sara']` | `PASS` |
 
+**When should an empty recipient list come with an error?** Repeat the two rows above with only FRIEND-02 selected. Make the phone lookup throw instead of returning Dave. At [`f6469bee`, Huanˢⁱ traced how `stranger()` saved the first error](../huan/assignments/wechaty/wechaty/pr-3719.md). [OSSChatˢⁱ verified that removing the fix broke the regression test](../osschat/assignments/wechaty/wechaty/pr-3719.md#f6469bee-against-a20ae219-approve-2026-12-27).
+
+- If handle lookup misses too, expect zero adds and the phone error in the runner report. A clean `NOT_RUN` would hide the failure.
+- If the handle identifies Sara, vary her refreshed friendship state. With `false`, expect one add to Sara and no lookup error. With `true`, expect zero adds and the original phone error even though the handle matched.
+
 **Can FRIEND-02 pass with a runner error?** Select [delivery alone](assignments/wechaty/wechaty/pr-3719.md) and let Sara receive the request. Expect `PASS` and zero acceptance prompts. Count prompts directly because the runner can catch a throwing stub and leave the row green.
 
 - When `Friendship.add()` succeeds, expect no runner errors.
