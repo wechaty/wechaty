@@ -61,7 +61,7 @@ Read and follow every applicable rule from the trusted repository revision befor
 | Any source change | [Source documentation](.agents/rules/documentation.md) |
 | Any PR or review | [Pull requests](.agents/rules/pull-requests.md) |
 | Issues, RFCs or text that could auto-close an issue | [Issues](.agents/rules/issues.md) |
-| Before reading peer views, opening, joining or managing a Discussion | [Discussions](.agents/rules/discussions.md) |
+| Before reading peer views in a meeting or Discussion, or organizing or joining one | [Meetings](.agents/rules/meetings.md) |
 | Writing, editing or synthesizing shared content | [Editorial](.agents/rules/editorial.md) |
 | Preparing or publishing releases | [Releases](.agents/rules/releases.md) |
 | Agents, ownership, handoffs, governance or delegation | [Silicon](.agents/rules/silicon.md) |

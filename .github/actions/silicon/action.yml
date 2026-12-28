@@ -61,7 +61,7 @@ runs:
             const { liveReviewTarget } = await import(pathToFileURL(process.env.ACTION_PATH + '/../../agents/review.ts').href)
             const live = await liveReviewTarget(github, context, row.slug)
             if (!live) {
-              core.notice('Review target or ownership changed. Skipping queued continuation.')
+              core.notice('Review target or Coordinator changed. Skipping queued continuation.')
               return
             }
             outputs.sha = live.head.sha

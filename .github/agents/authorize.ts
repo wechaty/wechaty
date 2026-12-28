@@ -216,12 +216,9 @@ async function resumeConversation({ github, context, core, app, number, request_
 }
 
 /** Publish execution context only after authorization. GitHub API failures propagate to the workflow. */
-export async function authorize({ github, context, core, env, feedback = github, probeInline = false }) {
+export async function authorize({ github, context, core, env, feedback = github }) {
   const { owner, repo } = context.repo
   const p = context.payload
-  if (probeInline && (context.eventName !== 'pull_request_review' || p.action !== 'submitted')) {
-    throw new Error('Only submitted reviews can probe inline overlap')
-  }
   const automatic = context.eventName === 'pull_request'
   const eventPR = automatic ? p.pull_request : undefined
   const mention = env.MENTION || '@huan'
@@ -266,7 +263,7 @@ export async function authorize({ github, context, core, env, feedback = github,
       (context.eventName === 'issue_comment' && p.issue && !hasMention(p.comment?.body ?? '', mention))) {
     return authorizeOwnership({ github, context, core, env })
   }
-  if (!probeInline && source && !hasMention(source.body ?? '', mention)) return
+  if (source && !hasMention(source.body ?? '', mention)) return
   const peer = p.sender?.type === 'Bot' && !automatic
   // RFC 3579 (Huanᶜ, rev. 8.9): Silicon teammates, local or external, ask wherever and for whatever a human
   // writer can. A verified bot identity stands in for the write permission that Apps do not have.
@@ -317,9 +314,6 @@ export async function authorize({ github, context, core, env, feedback = github,
       throw new Error('Repository write permission required')
     }
   }
-  // Only probe the submitter's permission for overlapping inline work. The
-  // original creation event alone authorizes and delivers an inline request.
-  if (probeInline) return submitted
   if (dream) return publish(core, { mode: 'dream' })
   if (discussion) return resolveDiscussion({ github, context, core, env }, false)
   if (dispatchDiscussion) {

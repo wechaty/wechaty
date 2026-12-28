@@ -114,7 +114,7 @@ test('merge-ref workflow keeps dismissals away from submission-only dispatchers'
   }
 })
 
-test('only implicit review continuations revalidate ownership before credentials', () => {
+test('only implicit review continuations revalidate the Coordinator before credentials', () => {
   const select = agent.jobs.admit.steps.find(step => step.id === 'select').with.script
   assert.match(select, /batchReviews: true/)
   const prepare = action.runs.steps.find(step => step.id === 'context').with.script

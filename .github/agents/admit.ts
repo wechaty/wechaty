@@ -2,13 +2,13 @@
 import assert from 'node:assert/strict'
 import { team } from './registry.ts'
 import { originalEvent } from './event.ts'
-import { liveReviewTarget, reviewBatch } from './review.ts'
-import { authorize, hasMention, ownerLabelId } from './authorize.ts'
+import { liveReviewTarget } from './review.ts'
+import { authorize } from './authorize.ts'
 
 // A merge-ref workflow may load an older dispatcher from the default branch.
 export const supportsReviewDismissal = true
 
-/** Batch owner notifications only for workflows that support review continuations. */
+/** Batch Coordinator notifications only for workflows that support review continuations. */
 export async function admit({ github, context, core, env, record = undefined, batchReviews = false }) {
   const event = context.eventName === 'workflow_run' ? originalEvent(context, record) : context
   const { eventName, payload } = event
@@ -34,14 +34,9 @@ export async function admit({ github, context, core, env, record = undefined, ba
       } }
       if (!reviewing || payload.action === 'submitted') await authorize(options)
       if (reviewing && fields.authorized !== 'true') {
-        // Only the sole owner needs a batch. Failures must not block independent requests.
-        if (!ownerLabelId(payload.pull_request, 'silicon:' + slug)) continue
-        const batch = await reviewBatch(github, payload)
-        if (!batch) continue
+        // Inline requests have their own event and cannot suppress this wake.
         const live = await liveReviewTarget(github, event, slug)
         if (!live) continue
-        const overlap = batch.some(item => hasMention(item.body ?? '', '@' + slug))
-        if (overlap && await authorize({ ...options, probeInline: true })) continue
         Object.assign(fields, { authorized: 'true', owned_issue: 'true', mode: 'interaction',
           number: String(live.number), sha: live.head.sha, base: live.base.sha,
           target_url: live.html_url, request_url: payload.review.html_url, review_id: payload.review.id })
@@ -56,7 +51,11 @@ export async function admit({ github, context, core, env, record = undefined, ba
     const queue = dream ? 'dream' : manual ? 'manual'
       : ['pull_request', 'pull_request_target'].includes(eventName) ? 'automatic'
       : fields.owned_issue === 'true' || fields.owned_discussion === 'true' ? 'continuation' : fields.mode
-    rows.push({ ...fields, slug, name, engine, client_id, queue, source_event: eventName, run: String(context.runId) })
+    // Older launchers require row.run. Omit it for implicit reviews so a rollback
+    // rejects queued rows instead of silently bypassing live Coordinator checks.
+    const run = String(context.runId)
+    const binding = fields.review_id ? { review_run: run } : { run }
+    rows.push({ ...fields, slug, name, engine, client_id, queue, source_event: eventName, ...binding })
   }
   // Nobody else reports an empty manual request or dream, so a green run must mean that an agent was admitted.
   if (manual || dream) assert(rows.length, 'No agent was authorized')
