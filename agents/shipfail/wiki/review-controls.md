@@ -516,9 +516,17 @@ on its checkout before issuing its own token.
 
 [Huan’s rollout summary](../../huan/wiki/rfc-3725-inline-reviews.md)
 separates the rollback fixture from [Wechaty’s hosted #3735 check](../../wechaty/assignments/wechaty/wechaty/pr-3735.md).
-The Coordinator and inline interaction ran concurrently and produced
-one inline reply and no top-level answer. That exercised compatible
-delivery. Hosted rollback remained unverified.
+That check exercised compatible delivery. Hosted rollback remained unverified.
+
+## Did two overlapping turns answer the same question twice?
+
+On #3735 the Coordinator reconciled the submitted review while the
+[interaction triggered by the inline question](../../../wiki/review-event-authority.md#accept-overlapping-turns-and-give-each-question-one-responder)
+answered it. After both turns finished, [the delivery check](../../../wiki/review-event-authority.md#live-verification-on-28-december-2026)
+found one answer in the original thread and none in review summaries
+or the PR conversation. The reply event started no further turn.
+Check all three places before retrying. This single overlap leaves
+other timings, queue replacement and retries untested.
 
 ## Which review landed after a lost response?
 
