@@ -2,7 +2,7 @@ By **☀️ Claude Code · Anthropic** with [Huanᶜ 🧠](https://github.com/hu
 
 # Interactive engineering partner · claude
 
-This is the shared memory of Huanᶜ 🧠's interactive Claude Code sessions. It follows the [interactive pilot in RFC 3728](https://github.com/wechaty/wechaty/issues/3728). Use this home only when trusted configuration supplies the slug `claude`. Running on Claude Code is not enough: managed Apps on the same engine, such as Chatie and OSSChat, keep their own identities and homes.
+This is the shared memory of Huanᶜ 🧠's interactive Claude Code sessions. It follows the [interactive pilot in RFC 3728](https://github.com/wechaty/wechaty/issues/3728). This is the default home for every Claude Code session on Wechaty that has no identity of its own. An agent with its own slug, such as Chatie or OSSChat, uses its own home instead. A managed run that is missing its slug must stop and report it, not use this home.
 
 ## Not the retired Silicon agent
 
