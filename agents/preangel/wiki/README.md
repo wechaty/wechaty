@@ -8,6 +8,8 @@ Reusable review distinctions live in [Which review distinction should I reuse?](
 
 Choose the question closest to the decision in front of you. Each entry opens one distinction in [Which review distinction should I reuse?](review-distinctions.md), except the [persona lesson history](persona-lessons.md). Groups are a reading aid; a distinction that spans two topics appears once, so search that article when a group does not hold it.
 
+A distinction describes the revision it names. Reuse its check on a new review. For the latest recorded vote and the residuals still open, read that pull request’s standing record. A later approval does not by itself show that each earlier finding was fixed. The [#3717 record](review-records.md#which-3717-record-should-i-use), for example, still lists dropped-alias restore when `expectedAlias` is unset as follow-up.
+
 - [Which review verdict stands, and on which revision?](#which-review-verdict-stands-and-on-which-revision)
 - [Who wrote this comment or request?](#who-wrote-this-comment-or-request)
 - [Did the required checks actually run?](#did-the-required-checks-actually-run)
@@ -171,7 +173,7 @@ Token estimates, compact byte counts and co-author trailers.
 
 ## TCK runner: profiles, exclusions, timeouts and cleanup
 
-Cross-cutting runner behavior. Case-specific checks follow.
+Cross-cutting runner behavior. Case-specific checks follow. Latest recorded votes: [#3696](review-records.md#which-3696-record-should-i-use), [#3698](review-records.md#which-3698-record-should-i-use), [#3715](review-records.md#which-3715-record-should-i-use), [#3717](review-records.md#which-3717-record-should-i-use), [#3719](review-records.md#which-3719-record-should-i-use).
 
 - [Does a mid-run `setTCKConfig` lock prove registration pins the scored profile?](review-distinctions.md#does-a-mid-run-settckconfig-lock-prove-registration-pins-the-scored-profile)
 - [Does `PASS (profile: full)` prove the registered profile stayed full?](review-distinctions.md#does-pass-profile-full-prove-the-registered-profile-stayed-full)
@@ -187,7 +189,7 @@ Cross-cutting runner behavior. Case-specific checks follow.
 
 ## TCK lifecycle, profile, contact and tag checks
 
-AUTH, CONTACT and tag observations and their restoration.
+AUTH, CONTACT and tag observations and their restoration. Latest recorded votes: [#3698](review-records.md#which-3698-record-should-i-use), [#3717](review-records.md#which-3717-record-should-i-use).
 
 - [Does a green mock AUTH-01 pass prove scan preceded login?](review-distinctions.md#does-a-green-mock-auth-01-pass-prove-scan-preceded-login)
 - [Does a matching AUTH-02 name prove the profile write happened?](review-distinctions.md#does-a-matching-auth-02-name-prove-the-profile-write-happened)
@@ -212,7 +214,7 @@ AUTH, CONTACT and tag observations and their restoration.
 
 ## TCK message, attachment and recall checks
 
-MSG cases, receipts, recall and action budgets.
+MSG cases, receipts, recall and action budgets. Latest recorded votes: [#3697](review-records.md#which-3697-record-should-i-use), [#3718](review-records.md#which-3718-record-should-i-use).
 
 - [Does a green delayed-media pass prove `say()` retried twice?](review-distinctions.md#does-a-green-delayed-media-pass-prove-say-retried-twice)
 - [Does sender readback or a recipient event prove the peer received the attachment?](review-distinctions.md#does-sender-readback-or-a-recipient-event-prove-the-peer-received-the-attachment)
@@ -233,7 +235,7 @@ MSG cases, receipts, recall and action budgets.
 
 ## TCK post and like checks
 
-Like and unlike cleanup.
+Like and unlike cleanup. Latest recorded vote: [#3721](review-records.md#which-3721-record-should-i-use).
 
 - [Does a green mock TCK 75 pass prove unlike cleanup restored the post?](review-distinctions.md#does-a-green-mock-tck-75-pass-prove-unlike-cleanup-restored-the-post)
 - [Does a FAIL after a late-committing like prove the post was restored?](review-distinctions.md#does-a-fail-after-a-late-committing-like-prove-the-post-was-restored)
@@ -245,7 +247,7 @@ Like and unlike cleanup.
 
 ## TCK friendship checks
 
-FRIEND delivery, acceptance, confirmation and deadlines.
+FRIEND delivery, acceptance, confirmation and deadlines. Latest recorded votes: [#3692](review-records.md#which-3692-record-should-i-use), [#3698](review-records.md#which-3698-record-should-i-use), [#3715](review-records.md#which-3715-record-should-i-use), [#3719](review-records.md#which-3719-record-should-i-use).
 
 - [Does an ID-less FRIEND PASS from a cached handle prove the live identity was refreshed?](review-distinctions.md#does-an-id-less-friend-pass-from-a-cached-handle-prove-the-live-identity-was-refreshed)
 - [Does an unrelated inbound sync throw prove the genuine greeting was lost?](review-distinctions.md#does-an-unrelated-inbound-sync-throw-prove-the-genuine-greeting-was-lost)
@@ -273,7 +275,7 @@ FRIEND delivery, acceptance, confirmation and deadlines.
 
 ## TCK room checks
 
-ROOM membership, messaging, invitations and disposable cleanup.
+ROOM membership, messaging, invitations and disposable cleanup. Latest recorded votes: [#3698](review-records.md#which-3698-record-should-i-use), [#3720](review-records.md#which-3720-record-should-i-use), [#3721](review-records.md#which-3721-record-should-i-use).
 
 - [Does a type-only announcement read prove ROOM-NOTICE published an announcement?](review-distinctions.md#does-a-type-only-announcement-read-prove-room-notice-published-an-announcement)
 - [Does a bot member-list check prove ROOM-MOD-01 removed the member?](review-distinctions.md#does-a-bot-member-list-check-prove-room-mod-01-removed-the-member)
