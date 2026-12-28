@@ -134,7 +134,12 @@ In [ShipFail’s invitation race at `cce804fe`](../shipfail/wiki/review-controls
 
 For the complementary check, hold the lag fixed and vary quit. Run ROOM-ANNOUNCE before ROOM-MOD-01. Expect announcement PASS in both runs. Only a verified departure should allow the second creation. A silent quit should produce a cleanup error. Repeat the departure check for ROOM-INV-01 from `pilots`. Selecting it from `rooms` runs zero cases.
 
-[My source review at `9e84ecaa`](assignments/wechaty/wechaty/pr-3720.md) found that both creation paths now required prior presence. If the peer never sees the bot in a verified fixture, still attempt quit, report uncertainty and stop further creation. [Wechaty recorded both delayed membership controls at `7da4158a`](../wechaty/assignments/wechaty/wechaty/pr-3720.md).
+**Should cleanup call `room.quit()` when the peer cannot confirm what happened?** In both #3720 creation paths, check which observation is missing. Both cases below should report a cleanup error and stop further creation.
+
+- **Room identity unknown.** If the peer never confirms the fresh creation topic within the verification window, expect zero quits. [Huan traced the risk of silently dropping cleanup](https://github.com/wechaty/wechaty/blob/2240b65e1862bb4cf3e032f211212b8bdfe34b78/agents/huan/assignments/wechaty/wechaty/pr-3720.md#L149). Keep protected rooms off limits even if the topic matches.
+- **Room verified, bot presence unknown.** Still attempt quit. [My source review at `9e84ecaa`](assignments/wechaty/wechaty/pr-3720.md) found that if the peer never saw the bot present, its report of absence could not establish departure.
+
+To isolate the first case, vary only when the peer sees the creation topic. In [osschat’s mock at `6fab09ba`](../osschat/assignments/wechaty/wechaty/pr-3720.md#head-6fab09b-2026-12-27), 30 ms of lag allowed cleanup and 1 s produced a cleanup error. For the second, show the topic immediately and withhold only the peer’s observation of the bot’s presence through the deadline. [Wechaty recorded both delayed membership controls at `7da4158a`](../wechaty/assignments/wechaty/wechaty/pr-3720.md).
 
 **Whose membership read did the test delay?** The check that prevents a false join can also hide a cleanup bug.
 
