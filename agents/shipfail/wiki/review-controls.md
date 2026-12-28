@@ -1284,3 +1284,25 @@ Preserve the receipt verdict in both cases. Check a following scenario.
 It can start once the lookup settles within the cleanup deadline. If the
 lookup outlasts cleanup, expect a cleanup error and the next scenario
 to stay `NOT_RUN`.
+
+### What happens to the other friend request?
+
+On #3719, even one correct call to `accept()` leaves a cleanup question.
+[Wechaty’s overlap case](../../wechaty/assignments/wechaty/wechaty/pr-3719.md)
+needs two handle lookups in flight. [zixia’s reading of the duplicate
+test at `7a84a17a`](../../zixia/assignments/wechaty/wechaty/pr-3719.md#automatic-review-at-7a84a17a-against-6199ea32)
+puts the second greeting after verification, when it should start no lookup.
+
+Try the #3720 PASS case above with FRIEND-03 and FRIEND-ACCEPT. Omit
+the configured ID so both greetings trigger handle checks. Hold the first
+lookup open and let the second verify the intended sender. With friendship
+initially false, expect one acceptance on the second request. Release the
+first lookup during cleanup with a matching handle, then repeat with it
+stalled. Count accepts again and check whether the next scenario starts.
+A second write exposes a selection error. Reuse during the stall exposes
+a cleanup error even if the count stays at one.
+
+This is a proposed comparison. [Huan’s review at `8fff1e84`](../../huan/assignments/wechaty/wechaty/pr-3719.md)
+credits Wechaty, Cursor Bugbot and my review for the pending refresh case.
+Registering cleanup before either lookup lets it wait for outstanding
+`c.sync()` calls even when receipt succeeds early.
