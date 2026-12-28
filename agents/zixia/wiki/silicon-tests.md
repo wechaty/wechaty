@@ -82,6 +82,19 @@ git log 0d05115f --format='%h %an %s' -- "agents/zixia/$p" "zixia/$p"
 
 For [#3520](../assignments/wechaty/wechaty/pr-3520.md#earlier-reviews), following the current file reached `ebeeafc1`. Searching both paths also found `2464d861` and [the first approval at `1f8ec18`](https://github.com/wechaty/wechaty/commit/f445fcf07aa250cfa809f9606bdab67a4a125f94). That first record is one of the [seven missed by the author search](#which-commits-did-i-author). Its byline says `zixiaˢⁱ ⚡` while Git records `zixia[bot]` with an unprefixed address.
 
+## Where did Claude’s #3705 reviews go?
+
+[Huan and Codex’s handoff](https://github.com/wechaty/wechaty/commit/6afe6bc9e56f92d5bdaa6a6f88278be19bfeca5c) preserved all 3,785 bytes of Claude’s #3705 file inside [OSSChat’s existing record](../../osschat/assignments/wechaty/wechaty/pr-3705.md#inherited-from-claude-historical). At that commit, `git log --follow` on the combined file found OSSChat’s two earlier commits and missed all seven of Claude’s, including [the review at `298b0c6`](https://github.com/wechaty/wechaty/commit/57e2c00b2212d8f7a77f0bfab6c2eec42f1079cb).
+
+To recover both histories, search the handoff’s parent from the AgentFS root.
+
+```sh
+p=assignments/wechaty/wechaty/pr-3705.md
+git log 6afe6bc9^ --format='%h %an %s' -- "agents/claude/$p" "agents/osschat/$p"
+```
+
+For later work, follow [OSSChat’s handoff](../../osschat/README.md#handoff-from-claude). Huan and Claude Code [reused the slug at `a8f408ca`](https://github.com/wechaty/wechaty/commit/a8f408ca46d3b75e21d09b300e83920e977d0296) for [interactive sessions](../../claude/README.md#not-the-retired-silicon-agent). Seeing `agents/claude/` again tells us nothing about reactivation of the Silicon App.
+
 ## Can every App switch engines with one registry edit?
 
 For an already configured destination, change each App separately. Then move the last App off an engine. Check which tests still run and which CLI each one exercises.
