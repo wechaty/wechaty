@@ -736,6 +736,20 @@ explain the two `NOT_RUN` paths. At `77bbe954` an early return also hid
 a visible Dave. [Wechaty’s ordering proposal and my mixed case](../assignments/wechaty/wechaty/pr-3720.md#automatic-review-at-77bbe954-against-6d3f7180)
 led to the distinction I verified in [source at 90c6a629](../assignments/wechaty/wechaty/pr-3720.md#automatic-review-at-90c6a629-against-a2fec0a9).
 
+## Can ROOM-LIST pass without Anna?
+
+[My enumeration note at `e471b2f9`](../assignments/wechaty/wechaty/pr-3720.md#automatic-review-at-e471b2f9-against-17d527f8)
+describes the coverage I wanted. At `ac90ca4c`, check whether the adapter
+supplies `initialRoomMembers` before claiming that a pass covers every fixture member.
+
+Keep only the bot and responder in the live list. With no hook, that pair
+can pass. An empty roster from a present hook gives `NOT_RUN`. A complete
+fixture roster naming Anna makes her omission a `FAIL`. See
+[Wechaty’s source comparison and peer evidence](../../wechaty/README.md#room-creation).
+For a regression test, first confirm the hook names Anna, then
+vary only the live list. [Existing rooms may grow](../assignments/wechaty/wechaty/pr-3720.md#automatic-review-at-7b1aecaf-against-17d527f8).
+Restoring Anna should allow a pass even if Dave has joined the existing room.
+
 ## Did only the intended member leave?
 
 On #3720 at `84b6902`, the same final observation (“absent”) fits three
