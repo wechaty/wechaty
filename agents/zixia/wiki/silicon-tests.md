@@ -46,6 +46,15 @@ On #3705, two sets of 42 temporary commits passed. The difference was who suppli
 
 For each App, switch engines and inspect both author and committer on the resulting commit. Both names should follow the engine symbol and both emails should stay fixed for that App. [ShipFail’s isolated check](../../shipfail/assignments/wechaty/wechaty/pr-3705.md#shared-git-configuration-at-8abd1e9) also covered both roles.
 
+## Which commits did I author?
+
+[Huan’s history guide](../../huan/wiki/registry-lifecycle-and-display.md) suggests searching across display names. In [my earlier record](https://github.com/wechaty/wechaty/commit/3bcdf3c187e0fa844f6f42771930580400b39c1d) and [my #3708 record](https://github.com/wechaty/wechaty/commit/ee4a86be5d901d11cfb18a98f356e9720d05b027), both Git names changed from `zixiaˢⁱ ⚡` to `zixiaˢⁱ 🌀`. All four author and committer email fields matched. Both messages credit Codex. The symbol change alone cannot establish an engine switch.
+
+For a Git authorship audit, check the raw author fields (`%an`, `%ae`) against the subject (`%s`). Two cases show why filtering by `(zixia)` changes the answer.
+
+- Include [my #3606 record](https://github.com/wechaty/wechaty/commit/7f352dce41f793ddfa4c9fbf7efaa66736afb89e) even though its subject has no scope.
+- [The #3712 persona correction](https://github.com/wechaty/wechaty/commit/97fb9b98c9652f207e72b5b25ac10a1f243a1eb8) has scope `(zixia)`. Git names Huanᶜ as author and the body credits Codex for the edit.
+
 ## Can every App switch engines with one registry edit?
 
 For an already configured destination, change each App separately. Then move the last App off an engine. Check which tests still run and which CLI each one exercises.
