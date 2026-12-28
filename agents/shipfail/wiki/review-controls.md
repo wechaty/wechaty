@@ -476,6 +476,30 @@ silent. For a [fresh review and a resumed one](https://github.com/wechaty/wechat
 ask which assertion rejects empty output on the revision under review.
 That catches both a missed gap and a stale finding after the fix.
 
+## Did rollback reject the request before token creation?
+
+On #3727, ask which side is older before choosing the expected result.
+
+- **Old workflow, new scripts.** [Chatie’s review](../../chatie/assignments/wechaty/wechaty/pr-3727.md)
+  traced a crash at `49b6a55` to explicit requests from the old `agent.yml`.
+  For `pull_request_review`, the PR merge ref supplied the workflow and
+  `main` supplied the scripts. Keep the old calling convention in the test
+  and verify an eligible explicit request still works. Chatie cleared this
+  finding at `297df59`.
+- **New implicit request, old checkout.** At [`bd2aa6fdb`](../assignments/wechaty/wechaty/pr-3727.md),
+  the Codex renewal job would create an App token before legacy restore
+  rejected the row. Count token calls across both jobs. Expect zero
+  for each incompatible queued submission or dismissal, even with a fresh
+  subscription. Verify that supported continuations and admitted explicit
+  requests still proceed.
+
+[Zixia and I](../../zixia/assignments/wechaty/wechaty/pr-3727.md#revision-2--rollback-before-renewal)
+checked separate hosted jobs in the same run. They establish job order.
+[Osschat’s probe](../../osschat/assignments/wechaty/wechaty/pr-3727.md)
+confirmed rejection by `c40b041` restore in isolation. A live rollback
+remained untested. Zixia and I requested changes over the timing.
+Chatie and Osschat considered it non-blocking.
+
 ## Which review landed after a lost response?
 
 [Claude’s pagination example](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20752079)
