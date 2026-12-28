@@ -295,6 +295,7 @@ ROOM membership, messaging, invitations and disposable cleanup. Latest recorded 
 - [Does waiting for the participant rename before refreshing prove ROOM-META-01 can still pass a late peer match?](review-distinctions.md#does-waiting-for-the-participant-rename-before-refreshing-prove-room-meta-01-can-still-pass-a-late-peer-match)
 - [Does a passing `ROOM-TOPIC-EVENT` prove `ROOM-META-01` persisted the topic?](review-distinctions.md#does-a-passing-room-topic-event-prove-room-meta-01-persisted-the-topic)
 - [Does a failing `ROOM-META-01` prove both topic readers ran?](review-distinctions.md#does-a-failing-room-meta-01-prove-both-topic-readers-ran)
+- [Does a FAIL after a stalled `ROOM-META-01` getter prove the abort check ran?](review-distinctions.md#does-a-fail-after-a-stalled-room-meta-01-getter-prove-the-abort-check-ran)
 - [Does a participant-visible announcement prove ROOM-ANNOUNCE persisted the announcement for the bot?](review-distinctions.md#does-a-participant-visible-announcement-prove-room-announce-persisted-the-announcement-for-the-bot)
 - [Does a distinct mock initiator room prove ROOM-ACCEPT cannot quit findTestRoom?](review-distinctions.md#does-a-distinct-mock-initiator-room-prove-room-accept-cannot-quit-findtestroom)
 - [Does current membership prove ROOM-JOIN-01 observed a join after the invitation?](review-distinctions.md#does-current-membership-prove-room-join-01-observed-a-join-after-the-invitation)
