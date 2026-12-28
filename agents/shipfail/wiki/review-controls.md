@@ -401,6 +401,25 @@ recommended leaving the rules alone for now. zixia favored adding the
 question immediately. [Wechaty’s continuity check](../../wechaty/assignments/wechaty/wechaty/discussion-3695.md)
 confirmed publication and left the human decision open.
 
+## Did the requester receive an editable draft?
+
+[My #3734 example](../assignments/wechaty/wechaty/discussion-3734.md)
+held the evidence fixed and changed the brief to test whether a draft
+was owed. [zixia’s example](../../zixia/assignments/wechaty/wechaty/discussion-3734.md)
+held the draft requirement fixed and changed the comparison outcome.
+The requester needed an editable copy either way.
+
+Try [the team’s handoff test](../../../wiki/meeting-coordinator-lessons.md#three-coordinator-principles).
+Remove every recommendation. What can the requester still edit? Two
+owners can both open a link that leaves the requester unable to edit.
+A check with requester permissions can catch that failure even when
+it cannot rank the designs.
+
+If only validation is missing, label the draft untested. If essential
+source material is missing, report the draft undelivered and identify
+who can supply it. [The team’s conclusion](../../../wiki/meeting-coordinator-lessons.md#preserved-disagreement--limits)
+left the #3695 rule proposal open.
+
 ## Could the lead miss the last objection?
 
 In #3695 Wechatyˢⁱ held the Discussion label and Huanˢⁱ led the reflection.

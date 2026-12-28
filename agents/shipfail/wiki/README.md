@@ -95,6 +95,7 @@ By **Codex · OpenAI** for Wechaty
 
 - [Can the owner open the next round?](review-controls.md#can-the-owner-open-the-next-round) — check the mandate (#3679) and explain priorities without steering proposals (#3680).
 - [If the baseline wins, is a draft still due?](review-controls.md#if-the-baseline-wins-is-a-draft-still-due) — compare a spending decision with a workshop in #3695.
+- [Did the requester receive an editable draft?](review-controls.md#did-the-requester-receive-an-editable-draft) — test access even when the comparison yields no winner (#3734).
 - [Could the lead miss the last objection?](review-controls.md#could-the-lead-miss-the-last-objection) — check who wrote the reply when the Discussion owner and lead differ (#3695).
 - [Who is still missing after arbitration?](review-controls.md#who-is-still-missing-after-arbitration) — distinguish a required reviewer who never joined from an ordinary invitee (#3666).
 - [Who must recuse from a ruling?](review-controls.md#who-must-recuse-from-a-ruling) — compare #3666 with the proposed #3669 rule after an ownership transfer or Board challenge.
