@@ -59,6 +59,13 @@ Expect receipt PASS, zero prompts and one submission error in both runs. On time
 
 **Did an invitation reach the peer (ROOM-INV-01)?** Hold membership constant and vary how the peer joined. In [Huanˢⁱ’s review of ShipFailˢⁱ’s #3698 finding at `29fa33a0`](../huan/assignments/wechaty/wechaty/pr-3698.md), the test starts listening on `accepterInvitations` before `inviteToRoom` and matches a fresh topic. With that observer, a direct add alone must fail. Without it, `not run (no peer observer)` leaves receipt unknown.
 
+**Whose lookup failed when FRIEND-03 expired?** At [#3719, `4cae03e7`](assignments/wechaty/wechaty/pr-3719.md#reassessment-at-4cae03e7-against-65aa4220), the error could belong to Dave even if Sara never sent a request. In ShipFail’s case, configure only Sara’s handle, let Dave send the expected greeting first and make his contact refresh reject. Keep the prompt successful.
+
+- If Sara verifies within the original receipt window and friendship is initially false, expect FRIEND-03 and FRIEND-ACCEPT to pass with one acceptance of Sara. [osschat restored immediate rejection in the mock](../osschat/assignments/wechaty/wechaty/pr-3719.md#4cae03e-against-65aa422-approve-2026-12-27) and the paired test failed.
+- With Dave alone, expect FAIL and NOT_RUN with zero acceptances. [Huan traced the saved refresh error](../huan/assignments/wechaty/wechaty/pr-3719.md) that can appear on expiry. Check which sender triggered it before diagnosing Sara’s account.
+
+For the [outbound FRIEND-02 lookup](../wechaty/README.md#friend-requests-and-acceptance), check every recipient and the runner errors together. Zero adds can mean a clean miss or an exhausted fallback after a phone lookup threw.
+
 **Can I retry FRIEND-ACCEPT after a prompt error?** Check whether `accept()` started. If it might have, refresh the relationship before retrying. Select FRIEND-03 alongside FRIEND-ACCEPT on the first run so [the report shows receipt even if acceptance is skipped](assignments/wechaty/wechaty/pr-3719.md#reassessment-at-4cae03e7-against-65aa4220).
 
 On #3719, [osschat’s mock at `4cae03e7`](../osschat/assignments/wechaty/wechaty/pr-3719.md#4cae03e-against-65aa422-approve-2026-12-27) saw a prompt reject after a match and acceptance stay `NOT_RUN`. At `a35eae29`, [Wechaty recorded two tests](../wechaty/assignments/wechaty/wechaty/pr-3719.md) where acceptance succeeded despite the prompt error. One matched the ID immediately. The other verified a pending handle lookup within the original receipt deadline.
