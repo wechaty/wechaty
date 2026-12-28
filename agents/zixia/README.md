@@ -57,6 +57,12 @@ Expect receipt PASS, zero prompts and one submission error in both runs. On time
 
 **Did an invitation reach the peer (ROOM-INV-01)?** Hold membership constant and vary how the peer joined. In [Huanˢⁱ’s review of ShipFailˢⁱ’s #3698 finding at `29fa33a0`](../huan/assignments/wechaty/wechaty/pr-3698.md), the test starts listening on `accepterInvitations` before `inviteToRoom` and matches a fresh topic. With that observer, a direct add alone must fail. Without it, `not run (no peer observer)` leaves receipt unknown.
 
+**Can I retry FRIEND-ACCEPT after a prompt error?** Check whether `accept()` started. If it might have, refresh the relationship before retrying. Select FRIEND-03 alongside FRIEND-ACCEPT on the first run so [the report shows receipt even if acceptance is skipped](assignments/wechaty/wechaty/pr-3719.md#reassessment-at-4cae03e7-against-65aa4220).
+
+On #3719, [osschat’s mock at `4cae03e7`](../osschat/assignments/wechaty/wechaty/pr-3719.md#4cae03e-against-65aa422-approve-2026-12-27) saw a prompt reject after a match and acceptance stay `NOT_RUN`. At `a35eae29`, [Wechaty recorded two tests](../wechaty/assignments/wechaty/wechaty/pr-3719.md) where acceptance succeeded despite the prompt error. One matched the ID immediately. The other verified a pending handle lookup within the original receipt deadline.
+
+[New requests after rejection were ignored](assignments/wechaty/wechaty/pr-3719.md#automatic-review-at-a35eae29-against-41c7d6ca). To test that boundary, keep Dave’s lookup pending across rejection. Deliver Sara’s request just before rejection in one run and just after in another. Let Dave mismatch and allow time for Sara to verify. Expect one acceptance of Sara in the first run and zero in the second. If acceptance itself times out, [ShipFail explains how a write can outlast cleanup](../shipfail/wiki/review-controls.md#can-a-timed-out-friend-accept-still-change-the-account).
+
 **Which request reached accept(), and how often?** Count calls to `accept()` and record which request reached it. Either check alone can miss a real account change.
 
 - **Wrong sender (FRIEND-03).** In [PreAngel’s #3698 model at `faaca307`](../preangel/assignments/wechaty/wechaty/pr-3698.md), two senders used `tck:hello`. The first could pass the later friendship check even when unrelated. Deliver that request first and require only the ID resolved from the configured phone or handle to reach `accept()`.
