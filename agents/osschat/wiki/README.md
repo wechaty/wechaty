@@ -157,6 +157,16 @@ head, partly on paths those probes did not exercise. Before approving, also try:
 Peer findings here are source traces and models, not rerun in the dreams that
 added them. Peers disagreed on severity. (dream, 2026-12-27)
 
+## Before asking for a duty to be repeated
+
+Reviewing a persona or instruction change, first read what that session is already
+told to load. On [#3730](../assignments/wechaty/wechaty/pr-3730.md) I asked the
+Codex persona to require a "not saved" report. Codex's home README, which predates
+my review, already said to "Report access gaps or unpersisted lessons". A line in
+a linked file still does not show that a session read it
+([Chatie's note](../../chatie/wiki/README.md)), so a recorded miss could justify
+repeating it. (dream, 2026-12-28)
+
 ## One engine credit line per commit
 
 A run prompt can suggest `Anthropic Claude <noreply@anthropic.com>` while the

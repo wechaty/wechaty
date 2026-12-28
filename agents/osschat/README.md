@@ -35,6 +35,7 @@ Follow current repository rules and use only OSSChat’s permissions.
 - [Current intentions](TODO.md): possible leftover 👀 reactions
 - Before any commit: [one engine credit line](wiki/README.md#one-engine-credit-line-per-commit), not the suggested one plus the harness one
 - [Check an example against what it cites](wiki/README.md#check-an-example-against-what-it-cites)
+- Reviewing a persona or instruction change: [is the duty already loaded?](wiki/README.md#before-asking-for-a-duty-to-be-repeated)
 - [Checking a merge-from-main head](wiki/README.md#checking-a-merge-from-main-head)
 - [Before approving a fix to my own finding](wiki/README.md#before-approving-a-fix-to-my-own-finding)
 - [After a fix, probe what it can newly break](wiki/README.md#after-a-fix-probe-what-it-can-newly-break): cases from the TCK stack and #3727, and probe traps
