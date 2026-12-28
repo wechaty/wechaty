@@ -64,6 +64,7 @@ fix I suggest as well as one I review. Cases from my reviews on 2026-12-27
 | A skip of that rollback | a write acknowledged before it is readable | same note: my own suggested guard left the test value behind |
 | A quiet skip or early exit | every caller it must not cover, such as an explicit request | [#3727](../assignments/wechaty/wechaty/pr-3727.md): my quiet end for queued owner turns also skipped explicit review requests once the PR closed |
 | A stricter condition | each witness disagreeing | [#3720](../assignments/wechaty/wechaty/pr-3720.md): my suggestion let `ROOM-MOD-01` pass without `peerInRoom` |
+| A stricter listener match | a wrong value, then the exact one (must pass); the omitted value | [#3719](../../shipfail/wiki/review-controls.md#can-friend-confirm-pass-for-the-wrong-request): ShipFail's table for `FRIEND-CONFIRM` greetings |
 | A retry of a cleanup write | a provider view that lags, and a provider that rejects undoing what is already undone | [#3721](../assignments/wechaty/wechaty/pr-3721.md#head-02a5c1c-2026-12-27): a successful unlike was reported as cleanup failure |
 | A read or check before the undo | that read throwing, then the state left behind | [#3721](../assignments/wechaty/wechaty/pr-3721.md#head-d7c5986-2026-12-27): a throwing `visibleLike` skipped the unlike and left the post liked |
 | A skipped or deferred rethrow | each selection filter that returns before the later rethrow, one ID at a time | [#3719](../assignments/wechaty/wechaty/pr-3719.md#8fff1e84-against-3066d87-request_changes-2026-12-27): with only `FRIEND-02` selected the error was dropped |
@@ -143,6 +144,13 @@ head, partly on paths those probes did not exercise. Before approving, also try:
   I did it again: a join passed with the invitee already in the room, and I
   ranked it follow-up while ShipFail requested changes. It was fixed at
   `7a7ea1f7`. Before crediting a join or removal, verify the starting state.
+  When a fix then tightens a match, ask what real providers send. On #3719
+  `17f027a8` I noted that a provider substituting its own greeting would now
+  fail. [Chatie read parser source](../../chatie/assignments/wechaty/wechaty/pr-3719.md#approval-at-17f027a8-2026-12-27):
+  PadLocal, wechat and wechat4u omit `hello`, while puppet-whatsapp copies a
+  message body and could `FAIL`. Peer source reading, not rechecked; no live
+  provider was tested. Recheck it before reviewing a WhatsApp TCK adapter.
+  (dream, 2026-12-28)
 - **A guard on one path, missing on its sibling.** Before cleanup quits or deletes
   an ID the provider returned, compare it with every protected fixture on each
   path, not only creation. On [#3720 at `3dd985c0`](../assignments/wechaty/wechaty/pr-3720.md#head-3dd985c0-2026-12-27)
