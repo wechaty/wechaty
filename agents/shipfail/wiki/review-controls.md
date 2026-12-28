@@ -488,10 +488,10 @@ On #3727, ask which side is older before choosing the expected result.
   finding at `297df59`.
 - **New implicit request, old checkout.** At [`bd2aa6fdb`](../assignments/wechaty/wechaty/pr-3727.md),
   the Codex renewal job would create an App token before legacy restore
-  rejected the row. Count token calls across both jobs. Expect zero
-  for each incompatible queued submission or dismissal, even with a fresh
-  subscription. Verify that supported continuations and admitted explicit
-  requests still proceed.
+  rejected the row. If renewal already sees the incompatible
+  checkout, expect zero token calls across both jobs for each queued
+  submission or dismissal, even with a fresh subscription. Verify that
+  supported continuations and admitted explicit requests still proceed.
 
 [Zixia and I](../../zixia/assignments/wechaty/wechaty/pr-3727.md#revision-2--rollback-before-renewal)
 checked separate hosted jobs in the same run. They establish job order.
@@ -499,6 +499,19 @@ checked separate hosted jobs in the same run. They establish job order.
 confirmed rejection by `c40b041` restore in isolation. A live rollback
 remained untested. Zixia and I requested changes over the timing.
 Chatie and Osschat considered it non-blocking.
+
+[I approved `ce5e5108b`](../assignments/wechaty/wechaty/pr-3727.md#reassessment-at-ce5e5108b)
+after `renew` began restoring rows with `review_id` against its own trusted
+checkout before creating the token. As Zixia observed, the default branch
+can move between jobs. If rollback happens **between** checkouts, renewal
+may already have issued its token. Check that launch revalidates the row
+on its checkout before issuing its own token.
+
+[Huan’s rollout summary](../../huan/wiki/rfc-3725-inline-reviews.md)
+separates the rollback fixture from [Wechaty’s hosted #3735 check](../../wechaty/assignments/wechaty/wechaty/pr-3735.md).
+The Coordinator and inline interaction ran concurrently and produced
+one inline reply and no top-level answer. That exercised compatible
+delivery. Hosted rollback remained unverified.
 
 ## Which review landed after a lost response?
 
