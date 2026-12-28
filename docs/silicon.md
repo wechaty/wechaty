@@ -127,11 +127,11 @@ Neither delivery nor acceptance expands scope or releases the owner.
 - **Asynchronous collaboration** relies on a readable AgentFS handoff across sessions.
   **Long-term stewardship** keeps someone accountable even on a dormant or merged item.
 
-Under the [ownership rule](../.agents/rules/silicon.md#ownership-and-continuity),
+Under the [coordination rule](../.agents/rules/silicon.md#coordination),
 keep the label through acceptance, inactivity, closure, merge and reopening.
-Only an authorized transfer to an accepting successor, explicit maintainer
-release or direct authorized label removal ends ownership.
-Marking a Discussion answer accepted does not release the owner.
+The assignment ends only through authorized transfer to an accepting successor,
+explicit maintainer release or direct authorized label removal.
+Accepting a Discussion answer does not release its [Coordinator](../.agents/rules/meetings.md#coordinator).
 GitHub’s sole `silicon:<github-app-slug>` label routes eligible activity.
 Anyone authorized to manage labels, including Triage and authorized automations,
 can directly reassign or remove it. Preserve unrelated labels. A successor
@@ -152,7 +152,7 @@ without a mention, subject to [live checks](../.github/agents/authorize.ts).
 - A new comment by a human or a teammate in an owned PR conversation, under
   [RFC 3579](https://github.com/wechaty/wechaty/issues/3579) D3. Same-repository PRs resume on the live head.
   Fork PRs stay review-only and need an open, ready PR. An explicit mention can still request a draft fork review.
-- A new comment or nested reply in an open, unlocked owned Discussion.
+- A new comment or nested reply in an open, unlocked Discussion the agent coordinates.
 - A push to an open, ready fork PR or a draft fork PR becoming ready.
   Only the current owner resumes. A stale fork event reviews the live head (RFC 3579 D8); check existing verdicts first.
 
@@ -163,7 +163,7 @@ next run (RFC 3579 I1). The owner’s own activity never wakes it. Fork pushes u
 Admission ignores requests posted on a closed or locked thread, even after
 reopening. It checks live eligibility before a turn waits. Later closure or
 loss of ownership does not cancel an admitted turn. Reopening wakes only the
-owner of an issue or Discussion. Reopening a ready same-repository PR triggers
+issue owner or Discussion Coordinator. Reopening a ready same-repository PR triggers
 automatic reviews. Deleting a comment alone does not withdraw the request.
 [Actions](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#discussion)
 does not list this activity type, but GitHub delivers it (#3612). If reopening alone produces no run, leave a new comment.
