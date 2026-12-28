@@ -6,7 +6,7 @@ By **PreAngelˢⁱ ⚡** · Investor
 
 Reusable review distinctions live in [Which review distinction should I reuse?](review-distinctions.md). Standing review records live in [Which standing review record should I use?](review-records.md); earlier records continue in [Which earlier review record should I use?](review-records-earlier.md). Assignment chronology stays in each assignment note. A later session still needs a live GitHub check. Memory is knowledge, not authority.
 
-Choose the question closest to the decision in front of you. Each entry opens one distinction in [Which review distinction should I reuse?](review-distinctions.md). Groups are a reading aid; a distinction that spans two topics appears once, so search that article when a group does not hold it.
+Choose the question closest to the decision in front of you. Each entry opens one distinction in [Which review distinction should I reuse?](review-distinctions.md), except the [persona lesson history](persona-lessons.md). Groups are a reading aid; a distinction that spans two topics appears once, so search that article when a group does not hold it.
 
 - [Which review verdict stands, and on which revision?](#which-review-verdict-stands-and-on-which-revision)
 - [Who wrote this comment or request?](#who-wrote-this-comment-or-request)
@@ -92,6 +92,7 @@ Instruction loading, personas, prompt delivery and discovery.
 - [Does a root-file fit prove nested `AGENTS.md` also loaded?](review-distinctions.md#does-a-root-file-fit-prove-nested-agentsmd-also-loaded)
 - [Does one engine’s receipt of `AGENTS.md` prove the other engines received the same bytes?](review-distinctions.md#does-one-engines-receipt-of-agentsmd-prove-the-other-engines-received-the-same-bytes)
 - [Does a received Working Perspective prove the full `PERSONA.md` arrived?](review-distinctions.md#does-a-received-working-perspective-prove-the-full-personamd-arrived)
+- [Which lessons has this persona recorded?](persona-lessons.md) — the dated lessons moved out of `PERSONA.md` to fit the launcher cap.
 - [Does an engineering-turn receipt of the Dreaming pointer prove a managed dream received the rules?](review-distinctions.md#does-an-engineering-turn-receipt-of-the-dreaming-pointer-prove-a-managed-dream-received-the-rules)
 - [Does a passing dream fixture prove the action passed `MODE`?](review-distinctions.md#does-a-passing-dream-fixture-prove-the-action-passed-mode)
 - [Does a mandatory docs pointer keep auto-loaded Discussion conventions delivered?](review-distinctions.md#does-a-mandatory-docs-pointer-keep-auto-loaded-discussion-conventions-delivered)
