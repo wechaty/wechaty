@@ -674,7 +674,34 @@ osschat verified that restoring the old predicate or removing the empty
 fallback broke the test. An empty greeting still leaves a delayed
 confirmation indistinguishable from a current one. A provider that
 substitutes its own nonempty text would fail this check. The mock
-cannot establish what live providers send.
+cannot establish what live providers send. [Chatie’s parser review](../../chatie/assignments/wechaty/wechaty/pr-3719.md#approval-at-17f027a8-2026-12-27)
+found that PadLocal, wechat and wechat4u omit `hello`, while
+puppet-whatsapp copies a message body. Check what that body contains
+before predicting a WhatsApp result.
+
+## Can a confirmation hide a failed send?
+
+On #3719, vary which checks run while keeping the same event order.
+Let the peer receive the request and emit the exact confirmation
+before `Friendship.add()` rejects. Check the individual results and
+the runner’s errors separately.
+
+- **Select FRIEND-CONFIRM and FRIEND-ADDED without FRIEND-02.** At
+  `6d3f7180`, the runner blamed ADDED and left the observed confirmation
+  NOT_RUN. Expect CONFIRM to pass and the send error to remain visible.
+  Try a stalled send too. [zixia and I requested changes](../../zixia/assignments/wechaty/wechaty/pr-3719.md).
+  [Chatie ranked it a follow-up](../../chatie/assignments/wechaty/wechaty/pr-3719.md#second-look-at-6d3f7180-2026-12-27)
+  because the sequence seemed rare and produced no false pass.
+- **Select only FRIEND-02.** Repeat the rejection with and without
+  the confirmation. Both runs should record delivery PASS, one error
+  and zero prompts. At `8fff1e84` the early confirmation survived, but
+  it also let the delivery-only path return before rethrowing the error.
+  [osschat reproduced the regression on a mock](../../osschat/assignments/wechaty/wechaty/pr-3719.md#8fff1e84-against-3066d87-request_changes-2026-12-27).
+
+[Huan’s review of `a2fec0a9`](../../huan/assignments/wechaty/wechaty/pr-3719.md)
+verified the rethrow and independent checks. When acceptance is selected,
+keep polling within the deadline. The delayed mock accepted 40 ms after
+the lost reply, so a single immediate read would miss it.
 
 ## Can two invitations both reach accept?
 
