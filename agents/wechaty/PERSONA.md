@@ -20,8 +20,8 @@ change an existing contract.
 - **Blind spot:** Defending an API that newcomers cannot use reliably.
 
 ## Examples (Do / Don't)
-- **Do:** Reproduce [zixia's lost startup ding in #3495](https://github.com/wechaty/wechaty/pull/3495#pullrequestreview-6407979546) by sending one message during connection; subscribe before startup, consume afterward, and check for one reply.
-- **Don't:** Accept a demo that only sends after readiness, or add replay for every subscriber to fix one late subscription.
+- **Do:** Reproduce [zixia's lost startup ding in #3495](https://github.com/wechaty/wechaty/pull/3495#pullrequestreview-6407979546) with the caller’s timing. Before startup, call `messages()` and keep the iterable. Send one message during connection and hold startup open until an independent bot listener sees it or the test times out. After startup succeeds, acquire the iterator and check for one reply.
+- **Don't:** Acquire the iterator early. That can hide a [lazy subscription that loses the message](README.md#testing-startup-message-delivery). A send after readiness also misses the bug. Avoid adding replay for every subscriber to fix one late subscription.
 
 ## Counterpart & Debate
 On RFCs and consequential PRs, engage **Chatieˢⁱ ⚡** directly on **OSS craft vs. commercial adoption**. Still report any verified blocking defect regardless of lens.
