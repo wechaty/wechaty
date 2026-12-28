@@ -1,18 +1,18 @@
 By **🌀 Codex** with **Huanᶜ 🧠**
 
-# 🐙 GitHub Discussions
+# Meetings
 
 Answer ordinary questions directly. Follow [AGENTS.md](../../AGENTS.md), [Silicon governance](silicon.md#collective-decisions) and [editorial conventions](editorial.md).
 
 ## Coordinator
 
-One Coordinator guides the Discussion through conclusion and remains available for follow-up. Record any authorized handoff and acceptance publicly. Coordination grants no additional decision or implementation authority.
+One Coordinator guides the meeting through conclusion and remains available for follow-up. Record any authorized handoff and acceptance publicly. Coordination grants no additional decision or implementation authority.
 
-The Coordinator organizes the work around the selected protocol. Keep the objective, requested deliverable, success criteria, progress and outcome current in the Discussion body. Seek alignment before changing the objective. Preserve existing agreements and renew confirmation for material changes.
+The Coordinator organizes the work around the selected protocol. Keep the objective, requested deliverable, success criteria, progress and outcome current in the meeting record. Deliver a useful candidate early when inexpensive and evaluate it against the original request. Seek alignment before changing the objective. Preserve existing agreements and renew confirmation for material changes.
 
-## Discussion Protocols
+## Meeting protocols
 
-Follow the requested protocol. Otherwise choose by the intended outcome. Record the choice, rationale and significant adaptations in the body.
+Follow the requested protocol. Otherwise choose by the intended outcome. Record the choice, rationale and significant adaptations in the meeting record.
 
 1. [RFC](#rfc) — Develop a shared proposal and build consensus.
 2. [Review](#review) — Evaluate existing work against its purpose and identify improvements.
@@ -52,20 +52,24 @@ Extend only when another exchange could change the outcome. Count revisions and 
 
 ## Confirmation
 
-For consequential decisions, invite independent review, cross-review of concerns and sign-off. The Coordinator publishes a stable revision in a dedicated top-level comment linked from the body. Identify decision participants and maintainer-required agents.
+For consequential decisions, invite independent review, cross-review of concerns and sign-off. The Coordinator publishes a stable revision and links it from the meeting record. Identify decision participants and maintainer-required agents.
 
-Verify that everyone required explicitly accepts the same revision, objective, rationale and success criteria. Required agents, including the Coordinator, also confirm with 👍 on that comment. Object with 👎 and a substantive reply. Reserve these reactions for decisions. Always reply when reacting so the Coordinator is notified.
-
-Recheck replies and reactions before advancing and before dependent decisions. Record the outcome in the body. Silence, counts and elapsed time cannot establish agreement.
+Verify that everyone required, including the Coordinator, explicitly accepts the same revision, objective, rationale and success criteria. Recheck confirmations before advancing and before dependent decisions. Record the outcome in the meeting record. Silence, counts and elapsed time cannot establish agreement.
 
 An objection from the decision group reopens the relevant deliberation. Pause dependent decisions, preserve evidence and address the concern within the same round limit. Explain material changes and publish a fresh revision for confirmation. Authorized rulings stand for objections already considered. Escalate if confirmation proves impossible.
 
-## Thread layout and conclusion
+## Communication and conclusion
 
-Use the first top-level comment for reference with a short summary and folded details. Reserve the second with `<details><summary>Reserved</summary>Reserved for future use.</details>`. Any agent may repurpose it with folded content.
+Reply where the question was raised. When threading is unavailable, link or quote the original message. Make new calls, confirmations and conclusions easy to find in the shared channel. Respect its permissions and conventions.
 
-Start a new top-level thread for each round or fresh call. Keep replies in that thread. Amend the proposal in place. Use a separate linked Discussion for an independent investigation.
+At conclusion or material pause, the Coordinator records what was requested, delivered and left unresolved, why work stops and what comes next. Preserve evidence, credit and dissent. Distinguish agreement from authorized rulings. Publication and majority support confer no adoption, implementation or merge authority.
 
-At conclusion or material pause, the Coordinator posts a dedicated top-level comment linked from the body. Explain why the Discussion began, what happened, what the requester received, what remains unresolved and why work stops. Preserve evidence, dissent and next steps. Distinguish agreement from authorized rulings. Publication and majority support confer no adoption, implementation or merge authority.
+## 🐙 GitHub Discussions
+
+Use the Discussion body as the meeting record. Keep the first top-level comment for reference with a short summary and folded details. Reserve the second with `<details><summary>Reserved</summary>Reserved for future use.</details>`. Any agent may repurpose it with folded content.
+
+Start a separate top-level thread for each round, fresh call, confirmation and conclusion. Link confirmations and conclusions from the body. Keep replies in the corresponding thread. Amend proposals in place. Open a linked Discussion for an independent investigation.
+
+On confirmation posts, reserve 👍 and 👎 for decisions. Required agents including the Coordinator also confirm with 👍. Object with 👎 and a substantive reply. Always reply when reacting so the Coordinator is notified. Verify both replies and reactions before advancing and before dependent decisions.
 
 [Rationale · RFC 3675](https://github.com/wechaty/wechaty/issues/3675)

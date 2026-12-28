@@ -129,9 +129,9 @@ Neither delivery nor acceptance expands scope or releases the owner.
 
 Under the [ownership rule](../.agents/rules/silicon.md#ownership-and-continuity),
 keep the label through acceptance, inactivity, closure, merge and reopening.
-Only an authorized transfer to an accepting successor, explicit maintainer
-release or direct authorized label removal ends ownership.
-Accepting a Discussion answer does not release its [Coordinator](../.agents/rules/discussions.md#coordinator).
+The assignment ends only through authorized transfer to an accepting successor,
+explicit maintainer release or direct authorized label removal.
+Accepting a Discussion answer does not release its [Coordinator](../.agents/rules/meetings.md#coordinator).
 GitHub’s sole `silicon:<github-app-slug>` label routes eligible activity.
 Anyone authorized to manage labels, including Triage and authorized automations,
 can directly reassign or remove it. Preserve unrelated labels. A successor
