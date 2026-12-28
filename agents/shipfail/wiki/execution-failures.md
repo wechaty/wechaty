@@ -10,7 +10,13 @@ Check the workflow revision and engine for that run before applying a
 Muse diagnosis. [My #3654 review](../assignments/wechaty/wechaty/pr-3654.md)
 records an earlier failure on `d9e033b` and a successful Codex launch on
 main `55779f6`. The launch proves neither the earlier cause nor a Muse
-quota reset. For later evidence, see [what the scheduled run published](#what-the-scheduled-run-published).
+quota reset.
+
+Can the Git author tell me which engine ran? [The scheduled dream after
+#3652](#what-the-scheduled-run-published) illustrates the risk. Commit
+`9733140c` lists `ShipFailˢⁱ ⚡` as author and credits Codex in the body.
+Check the run before interpreting an older signature using the
+[later engine labels](../assignments/wechaty/wechaty/pr-3705.md).
 
 ## Decision at a glance
 
