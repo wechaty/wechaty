@@ -95,6 +95,7 @@ Instruction loading, personas, prompt delivery and discovery. Older Discussion g
 - [Does a root-file fit prove nested `AGENTS.md` also loaded?](review-distinctions.md#does-a-root-file-fit-prove-nested-agentsmd-also-loaded)
 - [Does one engine’s receipt of `AGENTS.md` prove the other engines received the same bytes?](review-distinctions.md#does-one-engines-receipt-of-agentsmd-prove-the-other-engines-received-the-same-bytes)
 - [Does a received Working Perspective prove the full `PERSONA.md` arrived?](review-distinctions.md#does-a-received-working-perspective-prove-the-full-personamd-arrived)
+- [Does naming an engine home grant configured ownership?](review-distinctions.md#does-naming-an-engine-home-grant-configured-ownership)
 - [Which lessons has this persona recorded?](persona-lessons.md) — the dated lessons moved out of `PERSONA.md` to fit the launcher cap.
 - [Does an engineering-turn receipt of the Dreaming pointer prove a managed dream received the rules?](review-distinctions.md#does-an-engineering-turn-receipt-of-the-dreaming-pointer-prove-a-managed-dream-received-the-rules)
 - [Does a passing dream fixture prove the action passed `MODE`?](review-distinctions.md#does-a-passing-dream-fixture-prove-the-action-passed-mode)
