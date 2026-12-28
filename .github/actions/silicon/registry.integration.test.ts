@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
+import { restore } from '../../agents/turn.ts'
 import { runInNewContext } from 'node:vm'
 import { dump, load } from 'js-yaml'
 import { executableEngines, readRegistry, identity, registry, team, resolveAgent, verifyMetadata } from '../../agents/registry.ts'
@@ -177,6 +178,39 @@ test('GitHub credentials follow the App identity even when two Apps share Claude
       assert.equal(enabled('installations'), managed && !dream)
       assert.equal(enabled('memory-token'), managed && dream)
     }
+  }
+})
+
+test('a rolled-back dispatcher rejects queued reviews before issuing a renewal token', async () => {
+  const { steps } = engine.jobs.renew
+  const guard = steps.find(step => step.id === 'review-compatibility')
+  assert.equal(guard.if, 'fromJSON(inputs.assignment).review_id')
+  assert.equal(guard.env.ASSIGNMENT, '${{ inputs.assignment }}')
+  assert.equal(steps.indexOf(guard), 1) // immediately after trusted checkout
+  assert.ok(!guard['continue-on-error'])
+  const script = guard.with.script.replace(/await import\(.*\)/g, 'dispatcher')
+  const legacy = (context, row) => assert.equal(row.run, String(context.runId), 'Wrong assignment source')
+  const row = { engine: 'codex', mode: 'interaction', slug: 'wechaty', source_event: 'pull_request_review' }
+  for (const action of ['submitted', 'dismissed']) {
+    const context = { runId: 42, eventName: row.source_event, payload: { action, review: { id: 17 } } }
+    let tokens = 0
+    const renew = async (assignment, dispatcher) => {
+      for (const step of steps) {
+        if (step === guard && assignment.review_id) {
+          await runInNewContext('(async () => {' + script + '})()', {
+            dispatcher, context, process: { env: { ASSIGNMENT: JSON.stringify(assignment) } },
+          })
+        }
+        if (step.uses?.startsWith('actions/create-github-app-token')) tokens++
+      }
+    }
+    const queued = { ...row, queue: 'continuation', review_run: '42', review_id: 17 }
+    await assert.rejects(renew(queued, { restore: legacy }), /Wrong assignment source/)
+    assert.equal(tokens, 0)
+    await renew(queued, { restore })
+    assert.equal(tokens, 1)
+    await renew({ ...row, queue: 'interaction', run: '42' }, { restore: legacy })
+    assert.equal(tokens, 2)
   }
 })
 

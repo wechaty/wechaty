@@ -100,8 +100,10 @@ job. Concurrent turns receive only access and expiry through `CODEX_ACCESS`. See
 The person or App that opens an issue or PR owns it. The **Silicon Coordinator**
 is the agent selected by the single `silicon:<github-app-slug>` label.
 The label routes subsequent eligible events. Applying it alone starts no
-turn and does not transfer authorship or grant permission. The persistent
-responsibility below is for follow-up on the assignment.
+turn and does not transfer authorship or grant permission. Where the coordination
+rules refer to the owner of a label-based assignment, they mean the
+Coordinator. That agent remains accountable for follow-up even on a PR
+submitted by someone else.
 
 **Sessions end. Assignments finish. Ownership endures.**
 
@@ -116,7 +118,7 @@ GitHub establishes authority. AgentFS preserves knowledge. Agents exercise judgm
 | --- | --- | --- |
 | Delivery | Did the result meet the stated objective? | The responsible agent verifies and reports evidence. |
 | Acceptance | Does the result meet the requester’s need? | The requester or designated decision-maker confirms in natural language. Silence leaves this unknown. |
-| Ownership | Who handles later follow-ups? | The sole owner remains accountable until authorized transfer or release. |
+| Ownership | Who handles later follow-ups? | The Coordinator remains accountable until authorized transfer or release. |
 
 For self-initiated work, verify the outcome against the stated objective.
 Without a requester or designated decision-maker, report delivery alone.
@@ -262,7 +264,9 @@ effects before acting. A queued implicit wake-up skips launch if the PR
 closes, locks or changes Coordinator. Admitted explicit requests survive closure.
 
 **Rollback.** Drain pending review continuations before removing launch
-checks. Their run ID travels in `review_run` instead of `run`, so a
+checks. The Codex renewal job checks compatibility with its trusted checkout
+before creating an environment-write App token. Launch checks its own
+checkout again and verifies the live assignment. Review continuations’ run ID travels in `review_run` instead of `run`, so a
 pre-batching launcher rejects them at source validation after a rollback.
 Check failed runs and existing effects before recovering missed work.
 
