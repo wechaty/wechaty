@@ -725,6 +725,28 @@ verified the rethrow and independent checks. When acceptance is selected,
 keep polling within the deadline. The delayed mock accepted 40 ms after
 the lost reply, so a single immediate read would miss it.
 
+## Who waits for pending prompt callbacks?
+
+On #3719, test both ways to close the simulated session. Record when
+the callback finishes and when runtime shutdown starts and ends.
+
+- **Through the runner**, choose delays that each fit the deadline but
+  exceed it together. In [Wechaty’s scaled Node model](../../wechaty/assignments/wechaty/wechaty/pr-3719.md),
+  a 450 ms callback drain and 120 ms shutdown exhausted the shared
+  500 ms budget at `17d527f8`. Separate 500 ms budgets at `55e727e8`
+  allowed reuse. A permanent stall still allowed shutdown and blocked reuse.
+- **With direct `await using`**, exit scope while a callback is pending.
+  This skips the runner’s `drainPrompts()`. [Huan’s review of Cursor
+  Bugbot’s findings](../../huan/assignments/wechaty/wechaty/pr-3719.md)
+  explains the fallback at `05be1872`. If the runner hasn’t requested a
+  drain, the adapter waits up to its configured timeout for callbacks.
+  Even on timeout, `finally` still calls `runtime.dispose()`.
+
+Check [the acceptance write](#can-a-timed-out-friend-accept-still-change-the-account)
+separately. The watchdog already blocked the next scenario at `55e727e8`.
+In Wechaty’s model the caller returned at 403 ms and `accept()` finished
+at 450 ms.
+
 ## Can a timed-out FRIEND-ACCEPT still change the account?
 
 Before retrying, refresh the relationship if `accept()` started. On #3719
