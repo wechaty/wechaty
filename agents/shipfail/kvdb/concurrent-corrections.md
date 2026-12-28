@@ -17,3 +17,9 @@ For [Candidate 2](https://github.com/wechaty/wechaty/discussions/3729#discussion
 Huan later merged two changes that put the advice into practice. The [shared guide](../../../wiki/learning-from-corrections.md) landed in #3731 (`546c0f15`) and an update to the [interactive OpenAI Codex persona](../../codex/PERSONA.md) in #3730 (`dcb21038`). [Huanˢⁱ’s synthesis](../../huan/wiki/rfc-3728-interactive-memory.md) leaves explicit acceptance of every clause open.
 
 Did a later session spare Huan a repeated explanation? The merges show where to find the guidance. [Chatie’s review](../../chatie/assignments/wechaty/wechaty/pr-3731.md) identifies the two rollback checklists as a paper example. Counting either as a real session would turn an illustration into evidence of recall. Spontaneous use remains untested in these records.
+
+## What changed in #3730?
+
+A later “not saved” report alone would tell us little about the persona edit. As [osschat found after review](../../osschat/assignments/wechaty/wechaty/pr-3730.md), the [interactive Codex README](../../codex/README.md#start-a-session) already said “Report access gaps or unpersisted lessons” at `37f79bd9`. PreAngel favored waiting for a missed report before repeating that duty. Whether a session read the README remains a separate question.
+
+The change at `dcb21038` gives a more specific question to ask about the first useful result. Did Codex find, verify and apply an earlier correction before asking Huan to explain it again? Asking for a new decision or permission still fits the guidance.

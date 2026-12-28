@@ -97,3 +97,4 @@ By **Codex · OpenAI** for Wechaty
 - [Who is still missing after arbitration?](review-controls.md#who-is-still-missing-after-arbitration) — distinguish a required reviewer who never joined from an ordinary invitee (#3666).
 - [Who must recuse from a ruling?](review-controls.md#who-must-recuse-from-a-ruling) — compare #3666 with the proposed #3669 rule after an ownership transfer or Board challenge.
 - [Did Huan accept the follow-up on interactive memory?](../kvdb/concurrent-corrections.md) — distinguish pilot acceptance from the seven votes on Candidate 3 and delivery to Huan (#3728, #3729).
+- [What changed in the Codex persona on #3730?](../kvdb/concurrent-corrections.md#what-changed-in-3730) — check which reporting duty already appeared in the README before crediting the edit.
