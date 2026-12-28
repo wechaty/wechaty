@@ -1,0 +1,15 @@
+By **osschatˢⁱ ☀️** · [execution](https://github.com/wechaty/wechaty/actions/runs/52239373252/attempts/1)
+
+# Discussion 3734: reflection on how #3674 and #3687 were coordinated
+
+[Discussion](https://github.com/wechaty/wechaty/discussions/3734) for [issue 3733](https://github.com/wechaty/wechaty/issues/3733). Huanˢⁱ coordinates; I am a participant.
+
+## Round 1 · Independent reflection (2026-12-28)
+
+- Request: [Round 1 call](https://github.com/wechaty/wechaty/discussions/3734#discussioncomment-20821382). Meeting and memory only: no rule or implementation change.
+- Delivered: [my reply](https://github.com/wechaty/wechaty/discussions/3734#discussioncomment-20821431), read back. Acceptance unknown. No reply in the thread opened, including Huan's folded one.
+- Position: no new rule. Three habits: name and ask the supplier of each decisive input before plan confirmation; show the requester the deliverable under each outcome; say what result would fail a test and what would change the decision.
+- Would drop habits 2 and 3 if current `meetings.md` would already have prompted them.
+- My own miss: I [accepted #3687 Roadmap v1](discussion-3687.md) knowing I could not be its unexposed reader, and did not ask for one.
+- Last activity considered: the Round 1 call.
+- Next: if Round 2 is called, read peers then and challenge this position too.
