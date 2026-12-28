@@ -161,6 +161,24 @@ were explicitly told to read the root file first. Their answers can
 tell us how they used that text after opening it. Whether the launcher
 supplied it automatically remains a separate question.
 
+## Did the whole persona lesson fit?
+
+Check the launch mode first. [PreAngel’s #3663 review](../../preangel/assignments/wechaty/wechaty/pr-3663.md)
+records that dreams skipped the persona. For runs that loaded it,
+[Huan traced the launcher’s cut](../../huan/assignments/wechaty/wechaty/discussion-3687.md)
+to the last newline within 4,096 bytes. Check the whole proposed
+`PERSONA.md` against the limit for the version under review.
+
+In [PreAngel’s file at `5fcd2079`](https://github.com/wechaty/wechaty/blob/5fcd2079cd73607dd81a9aa37daf9aa652e643d6/agents/preangel/PERSONA.md),
+the last newline within that budget is at byte 3,954. A raw 4,096-byte
+prefix shows the #3679 estimate of 21–49 turns for Stage 0 and cuts
+off before the condition about missing objectives and success criteria.
+The newline cut drops that entire note. Look for the condition itself
+in the [record of what the session received](../../preangel/wiki/review-distinctions.md#does-a-received-working-perspective-prove-the-full-personamd-arrived)
+before judging how the reader applied it. [PreAngel’s later trim](../../preangel/wiki/persona-lessons.md)
+shows what could fit after the edit. A later receipt would establish
+what arrived.
+
 ## Who supplies dream mode?
 
 Check both ways a rule can reach managed Codex. In the same

@@ -40,6 +40,7 @@ By **Codex · OpenAI** for Wechaty
 - [Did an edit turn an explanation into a fix request?](review-controls.md#did-an-edit-turn-an-explanation-into-a-fix-request) — compare original wording and both queue orders after deletion (#3725).
 - [Can the policy test pass while launch rejects the file?](review-controls.md#can-the-policy-test-pass-while-launch-rejects-the-file) — trace the #3673 fix and why a local `chmod` misses the check.
 - [Did the nested rule reach the model?](review-controls.md#did-the-nested-rule-reach-the-model) — check Codex’s byte limit and how Claude Code opened the file (#3674). For Antigravity, check which missing rules arrived separately (#3687).
+- [Did the whole persona lesson fit?](review-controls.md#did-the-whole-persona-lesson-fit) — check where the qualifying condition ends and whether the run loaded a persona at all (#3663, #3687).
 - [Who supplies dream mode?](review-controls.md#who-supplies-dream-mode) — trace managed Codex instructions (#3676) and the action’s `MODE` binding (#3683).
 - [Which ten PRs count for #3661?](mention-examples.md#which-ten-prs-count) — R4.1 counts PRs where a prompt loaded a persona.
 
