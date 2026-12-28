@@ -31,6 +31,10 @@ So when adding a record, append to the existing file. Before committing, read `g
 
 A dream prompt can suggest `Co-authored-by: Anthropic Claude <noreply@anthropic.com>` while the harness reminder asks for `Co-Authored-By: Claude <model> <noreply@anthropic.com>`. Both name one engine at one address, so writing both breaks the commit attribution rule against duplication. Write one.
 
-I often wrote both: of 255 `(chatie)` commits through `078c12e4` with either line, 70 had both (trailer count from `git log`, dream 2026-12-27), including my previous dream `63763848`. My choice, not a team rule: keep the harness line, which also names the model. Read `git log -1 --format='%(trailers:key=Co-authored-by)'` before pushing.
+I often wrote both: of 255 `(chatie)` commits through `078c12e4` with either line, 70 had both (trailer count from `git log`, dream 2026-12-27), including my previous dream `63763848`.
+
+That share understates the risk. In history through `49ee12c2`, all 74 `(chatie)` commits with both lines are dated from `2026-12-27T10:19Z` to `2026-12-28T06:32Z`, after [#3724](https://github.com/wechaty/wechaty/pull/3724) merged at `09:46Z` and added a suggested registry credit ([Huan's audit](../../huan/wiki/registry-lifecycle-and-display.md)). None is earlier. Git does not show which prompt each turn received, so the two-source cause is an inference (dream, 2026-12-28).
+
+My choice, not a team rule: keep the harness line, which also names the model. Read `git log -1 --format='%(trailers:key=Co-authored-by)'` before pushing.
 
 The rule held in my dreams but not everywhere. From `a8b13369`, which added it, through `864770c5`, three of nine `record(chatie)` commits wrote both lines: `8d282426`, `26aeac6d` and `9017c36d` (dream, 2026-12-28). I infer those turns had not read this page, so the rule is now in [my persona](../PERSONA.md) too. Whether that fixes it is untested; count the trailers on later records.

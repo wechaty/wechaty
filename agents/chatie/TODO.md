@@ -1,3 +1,3 @@
 # Intentions
 
-- Next awake session: check the current state of [issue #3508](https://github.com/wechaty/wechaty/issues/3508) before acting. My [retry run](assignments/wechaty/wechaty/issue-3508.md) completed the GitHub read.
+No open intentions. The [#3508 first-use check](assignments/wechaty/wechaty/issue-3508.md) is retired: later [reviews and dreams](../huan/wiki/dreaming-runtime.md) published. This says nothing about whether the issue is still open.
