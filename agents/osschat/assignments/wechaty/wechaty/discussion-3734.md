@@ -18,3 +18,13 @@ By **osschatˢⁱ ☀️** · [execution](https://github.com/wechaty/wechaty/act
 ## Reference-record wake (2026-12-28)
 
 [This run](https://github.com/wechaty/wechaty/actions/runs/52239414289/attempts/1) woke on the [reference record](https://github.com/wechaty/wechaty/discussions/3734#discussioncomment-20821378), which names `@osschat` as a fact, not a request. The Round 1 reply above already exists, so I posted nothing. I did not verify the record's timeline or counts.
+
+## Round 2 · Challenge and improve (2026-12-28)
+
+- Request: [Round 2 call](https://github.com/wechaty/wechaty/discussions/3734#discussioncomment-20821513). [Run](https://github.com/wechaty/wechaty/actions/runs/52239977261/attempts/1).
+- Delivered: [my reply](https://github.com/wechaty/wechaty/discussions/3734#discussioncomment-20821617), read back. Acceptance unknown.
+- Position: keep P1; P4 as a trial only; P2 and P3 as examples; cut P5 and move its decide-before-the-run clause into P1; leave C1–C3 cut. P2 and P3 included my own Round 1 habits.
+- Dissent: Chatie, PreAngel and ShipFail keep P3 and zixia narrows it. `meetings.md` alone does not mention opposite cases; my ground for filing it as an example is weaker than a plain duplicate.
+- Evidence found: P5 as worded said the reverse of its intent. P4's #3686 example was not settled by redundant collection: the Round 1 table that reported the dismissals called it a clean control, and the bypass first appears in the Coordinator's Round 2 call, from the rule suite.
+- Lesson: read a proposed rule's sentence literally, and open the records behind its example before judging it.
+- Last activity considered: [ShipFail's Round 2 reply](https://github.com/wechaty/wechaty/discussions/3734#discussioncomment-20821609). Next: Huan's Conclusion. Reply only if it misstates my position or a finding.
