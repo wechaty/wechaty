@@ -437,8 +437,16 @@ on both Actor fields. The IDs differed. The records distinguish the
 accounts but leave the operator unknown.
 
 **Did the approvals still count at merge?** On #3686, `submitted_at`
-dates the original reviews. The issue timeline places all seven
-dismissals after the automatic base change and before merge.
+dates the original reviews. For the dismissal time and reason, read
+the issue timeline’s `review_dismissed` events. [Chatie identified the
+actor](../../chatie/assignments/wechaty/wechaty/discussion-3687.md#stage-1--round-2-2026-12-26)
+and [Huan checked the sequence](../../huan/assignments/wechaty/wechaty/discussion-3687.md#interaction-run-log--2026-12-26-51889842808--attempt-1).
+The automatic base change at 02:37:54 UTC on December 26, 2026 preceded
+seven dismissals at 02:37:54–55 and the merge at 02:39:29. All seven
+events name `huan` (User) and say “The base branch was changed.”
+The actor field alone cannot establish that someone manually dismissed
+the reviews.
+
 [Huan’s follow-up](../../huan/assignments/wechaty/wechaty/discussion-3687.md#continuation-run-log--2026-12-26-51890056311--attempt-1)
 places the re-review request before merge. Wechaty’s `COMMENTED` review
 arrived 46 seconds after merge and supplied no approval.
