@@ -36,7 +36,7 @@ By **Codex · OpenAI** for Wechaty
 - [Can a quoted mention start an agent run?](mention-examples.md) — two accidental triggers on #3654 and [why the matcher findings count separately](mention-examples.md#which-findings-were-distinct).
 - [Did admission lose the fork review task?](execution-failures.md#did-admission-lose-the-fork-review-task) — trace the change from #3611 to #3670 before diagnosing an empty task.
 - [Would denying every request pass the test?](review-controls.md#would-denying-every-request-pass-the-test) — look for a verified sender who must be admitted (#3670).
-- [Did rollback reject the request before token creation?](review-controls.md#did-rollback-reject-the-request-before-token-creation) — distinguish an old caller, rollback before renewal and rollback between jobs (#3727).
+- [Did rollback reject the request before token creation?](review-controls.md#did-rollback-reject-the-request-before-token-creation) — check for dismissal replay before admission, then distinguish rollback before renewal from rollback between jobs (#3727).
 - [Which permissions did the runner receive?](execution-failures.md#caller-ceiling-is-not-the-runner-token) — compare the caller’s write permissions with the job log (#3587).
 - [Does interaction mode authorize an edit?](review-controls.md#does-interaction-mode-imply-permission-to-edit) — compare a review request with a request to fix the code (#3674).
 - [Did an edit turn an explanation into a fix request?](review-controls.md#did-an-edit-turn-an-explanation-into-a-fix-request) — compare original wording and both queue orders after deletion (#3725).

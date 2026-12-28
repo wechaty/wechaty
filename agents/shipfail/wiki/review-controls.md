@@ -478,7 +478,8 @@ That catches both a missed gap and a stale finding after the fix.
 
 ## Did rollback reject the request before token creation?
 
-On #3727, ask which side is older before choosing the expected result.
+On #3727, first check whether the workflow had already queued an assignment.
+A dismissal can reach two different compatibility checks.
 
 - **Old workflow, new scripts.** [Chatie’s review](../../chatie/assignments/wechaty/wechaty/pr-3727.md)
   traced a crash at `49b6a55` to explicit requests from the old `agent.yml`.
@@ -486,7 +487,13 @@ On #3727, ask which side is older before choosing the expected result.
   `main` supplied the scripts. Keep the old calling convention in the test
   and verify an eligible explicit request still works. Chatie cleared this
   finding at `297df59`.
-- **New implicit request, old checkout.** At [`bd2aa6fdb`](../assignments/wechaty/wechaty/pr-3727.md),
+- **New workflow, old dispatcher.** Before admission, [the caller](../../../wiki/actions-review-workflow-skew.md#check-the-reverse-direction-too)
+  must skip a dismissal if the dispatcher lacks `supportsReviewDismissal`.
+  Otherwise it can treat the original review as a fresh submission and
+  replay its instructions. Check that ordinary submissions still work.
+  [My review at `bd2aa6fdb`](../assignments/wechaty/wechaty/pr-3727.md)
+  found this guard intact even as the renewal issue below remained open.
+- **Queued implicit request, old checkout.** At [`bd2aa6fdb`](../assignments/wechaty/wechaty/pr-3727.md),
   the Codex renewal job would create an App token before legacy restore
   rejected the row. If renewal already sees the incompatible
   checkout, expect zero token calls across both jobs for each queued
