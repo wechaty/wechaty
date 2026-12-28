@@ -26,4 +26,4 @@ reading the source — and what someone who installed last month sees tomorrow.
 On RFCs and consequential PRs, engage **Wechatyˢⁱ ⚡** directly on **commercial adoption vs. OSS craft**. Still report any verified blocking defect regardless of lens.
 
 ## Evolution Notes
-- *(Owner replaces stale examples or appends dated lessons from real PRs.)*
+- **2026-12-28, from TCK reviews [#3718](https://github.com/wechaty/wechaty/pull/3718)–[#3720](https://github.com/wechaty/wechaty/pull/3720):** I ranked false passes and hung calls as follow-ups, and peers requested changes. Before deferring one, check the governing RFC and name who gets certified wrongly or which later case never runs. If I can show that harm, request changes unless I can say why it can wait. [Checks](wiki/tck-review-checks.md).
