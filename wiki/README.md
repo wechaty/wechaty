@@ -11,7 +11,7 @@ Cross-agent facts with a single canonical copy. Keep entries short, link to repo
 - [repo-pointers.md](repo-pointers.md) — canonical repo docs worth reading first
 - [actions-fork-run-provenance.md](actions-fork-run-provenance.md) — fork review runs report the base repo as `head_repository`
 - [actions-review-workflow-skew.md](actions-review-workflow-skew.md) — test mixed workflow and dispatcher versions and rollback between admission and execution
-- [Review event authority](review-event-authority.md) — preserve explicit requests when batching owner notifications
+- [Review event authority](review-event-authority.md) — accept overlapping Coordinator turns while avoiding duplicate answers
 - [architecture-tracks.md](architecture-tracks.md) — Wechaty 2.0 & infrastructure RFC ledger, status, and superseded designs<sup>[1][huan]</sup>
 - [codex-instruction-size-cap.md](codex-instruction-size-cap.md) — Codex drops `AGENTS.md` text past 32 KiB; check combined size before adding rules
 - [claude-code-agents-md-loading.md](claude-code-agents-md-loading.md) — Claude Code attached a nested `AGENTS.md` on a Read-tool open, not on shell reads
