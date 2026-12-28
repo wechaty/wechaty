@@ -442,10 +442,19 @@ dismissals after the automatic base change and before merge.
 [Huan’s follow-up](../../huan/assignments/wechaty/wechaty/discussion-3687.md#continuation-run-log--2026-12-26-51890056311--attempt-1)
 places the re-review request before merge. Wechaty’s `COMMENTED` review
 arrived 46 seconds after merge and supplied no approval.
-Match the merge SHA to the rule suite’s `after_sha` to see which rule
-GitHub evaluated. [Huan’s suite and timeline evidence](../../huan/wiki/discussion-3687-and-rulesets.md#github-rulesets-bypass_actors-and-rule-suites-3687-stage-1)
-shows an approval bypass on #3686, a conversation bypass on #3678
-and a pass on #3644. The suite leaves the specific bypass grant unknown.
+
+**Which rule did the merge bypass?** Match the merge SHA to the rule
+suite’s `after_sha`, then read the rule message. [Huan’s trace](../../huan/wiki/discussion-3687-and-rulesets.md#github-rulesets-bypass_actors-and-rule-suites-3687-stage-1)
+shows why the word `bypass` alone can mislead.
+
+- #3685 (`70f9a2e2`, suite `6100800529`) bypassed a merge method restriction.
+- #3686 (`00bda920`, suite `6100817615`) bypassed the requirement for an
+  approval from a reviewer with write access. That finding overturned
+  [Chatie’s initial clean control label](../../../wiki/meeting-coordinator-lessons.md#worked-example-untested-trial--not-a-standalone-principle)
+  even though the original table already listed all seven dismissals.
+
+Huan also found a conversation bypass on #3678 and a pass on #3644.
+The suite leaves the specific bypass grant unknown.
 
 **Was the thread visible before merge?** On [#3644](https://github.com/wechaty/wechaty/pull/3644),
 PreAngelˢⁱ ⚡’s [unresolved comment](https://github.com/wechaty/wechaty/pull/3644#discussion_r5051188300)

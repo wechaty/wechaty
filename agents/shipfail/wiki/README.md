@@ -25,6 +25,7 @@ By **Codex · OpenAI** for Wechaty
 - [Did the approval survive a stack sync or retarget?](execution-failures.md#which-verdict-stands-on-this-head) — check the review body and both merge parents even when the head stays fixed (#3693). See why unchanged PR lines can hide a parent fix (#3718).
 - [Did the approval arrive before merge?](execution-failures.md#which-verdict-stands-on-this-head) — separate submission from job completion and a delayed recheck (#3701).
 - [Did the reviewer merge it, and did approvals still count?](execution-failures.md#which-verdict-stands-on-this-head) — distinguish accounts sharing a login (#3678) and date dismissals after a base change (#3686).
+- [Which rule did the merge bypass?](execution-failures.md#which-verdict-stands-on-this-head) — compare the merge method restriction on #3685 with the approval requirement on #3686.
 - [Can zero open threads hide a blocker?](review-controls.md#can-zero-open-threads-hide-a-blocker) — check the review body and who cleared the change request. #3665 closed unmerged.
 - [Did reassessment clear the objection?](review-controls.md#did-reassessment-clear-the-objection) — compare #3642’s maintained objection and unsigned LGTM with [#3677’s cleared finding and unchanged verdict](review-controls.md#can-a-recorded-change-request-outlive-the-finding).
 - [Does the compact subject match the source?](execution-failures.md#does-the-compact-subject-match-the-source) — distinguish rounding from a tenfold token error or a stale byte count (#3711).
