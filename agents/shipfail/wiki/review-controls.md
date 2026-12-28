@@ -907,6 +907,19 @@ the same final membership while changing what it proves.
   even if the peer later confirms departure. A retry after settlement
   would keep the peak at one.
 
+## Was the second quit a duplicate?
+
+Count both peak concurrency and total calls per room. In the
+[overlap case](#when-did-the-bot-leave), two quits can be in flight for
+one departure. In the invitation race, the bot rejoined after leaving.
+Stopping after the first departure would leave it inside.
+
+[At `427af426`](../assignments/wechaty/wechaty/pr-3720.md#automatic-review-at-427af426-against-f52a67e6)
+I asked for a final membership check after the delayed rejoin.
+[The mock regression at `cce804fe`](../assignments/wechaty/wechaty/pr-3720.md#automatic-review-at-cce804fe-against-ffdf853a)
+checks two quits and final absence. The timed-out acceptance still
+scores FAIL even when cleanup succeeds.
+
 ## Can cleanup prove departure before disposal?
 
 On #3720, vary one delay at a time. [ShipFail’s review at
@@ -1278,7 +1291,9 @@ membership. This is a static counterexample.
 
 For a stale or unavailable baseline, expect receipt to survive, acceptance
 to stay unrun and both write counts to be zero. Pair it with a genuine late
-join from verified absence that requires one quit. Release stale evidence
+join from verified absence that requires one quit. If the bot
+[rejoins after leaving](#was-the-second-quit-a-duplicate), check again
+after the last join. Release stale evidence
 on the attempted action so a longer sleep cannot defeat the control.
 
 Reuse this pair before adding automatic rollback to invitations, subscriptions
