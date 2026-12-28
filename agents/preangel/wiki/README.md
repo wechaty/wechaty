@@ -174,7 +174,7 @@ Token estimates, compact byte counts and co-author trailers.
 
 ## TCK runner: profiles, exclusions, timeouts and cleanup
 
-Cross-cutting runner behavior. Case-specific checks follow. Latest recorded votes: [#3696](review-records.md#which-3696-record-should-i-use), [#3698](review-records.md#which-3698-record-should-i-use), [#3715](review-records.md#which-3715-record-should-i-use), [#3717](review-records.md#which-3717-record-should-i-use), [#3718](review-records.md#which-3718-record-should-i-use), [#3719](review-records.md#which-3719-record-should-i-use), [#3720](review-records.md#which-3720-record-should-i-use).
+Cross-cutting runner behavior. Case-specific checks follow. For evidence lost on an error path across #3717–#3719, see [whether siblings and the error survived](review-distinctions.md#does-one-observation-surviving-a-failed-send-prove-its-siblings-and-the-error-survived). Latest recorded votes: [#3696](review-records.md#which-3696-record-should-i-use), [#3698](review-records.md#which-3698-record-should-i-use), [#3715](review-records.md#which-3715-record-should-i-use), [#3717](review-records.md#which-3717-record-should-i-use), [#3718](review-records.md#which-3718-record-should-i-use), [#3719](review-records.md#which-3719-record-should-i-use), [#3720](review-records.md#which-3720-record-should-i-use).
 
 - [Does a mid-run `setTCKConfig` lock prove registration pins the scored profile?](review-distinctions.md#does-a-mid-run-settckconfig-lock-prove-registration-pins-the-scored-profile)
 - [Does `PASS (profile: full)` prove the registered profile stayed full?](review-distinctions.md#does-pass-profile-full-prove-the-registered-profile-stayed-full)
@@ -264,6 +264,7 @@ FRIEND delivery, acceptance, confirmation and deadlines. Latest recorded votes: 
 - [Does a green mock FRIEND-02 pass prove a live peer was asked to accept?](review-distinctions.md#does-a-green-mock-friend-02-pass-prove-a-live-peer-was-asked-to-accept)
 - [Does a sibling `FRIEND-02` or `FRIEND-ADDED` FAIL prove `FRIEND-CONFIRM` refused an unmatched greeting?](review-distinctions.md#does-a-sibling-friend-02-or-friend-added-fail-prove-friend-confirm-refused-an-unmatched-greeting)
 - [Does an omitted Confirm hello prove a different nonempty greeting can certify this run?](review-distinctions.md#does-an-omitted-confirm-hello-prove-a-different-nonempty-greeting-can-certify-this-run)
+- [Does one observation surviving a failed send prove its siblings and the error survived?](review-distinctions.md#does-one-observation-surviving-a-failed-send-prove-its-siblings-and-the-error-survived)
 - [Does a filtered `FRIEND-CONFIRM` pass with the default three-phase budget prove sequential outbound work still fits?](review-distinctions.md#does-a-filtered-friend-confirm-pass-with-the-default-three-phase-budget-prove-sequential-outbound-work-still-fits)
 - [Does a filtered `FRIEND-ACCEPT` pass with the default three-phase budget prove sequential inbound work still fits?](review-distinctions.md#does-a-filtered-friend-accept-pass-with-the-default-three-phase-budget-prove-sequential-inbound-work-still-fits)
 - [Does a drained prompt callback prove `FRIEND-ACCEPT` cannot finish after `execute()` returns?](review-distinctions.md#does-a-drained-prompt-callback-prove-friend-accept-cannot-finish-after-execute-returns)
