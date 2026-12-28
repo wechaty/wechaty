@@ -17,3 +17,13 @@ Huan accepted the interactive Plan B pilot in #3728. [Codex recorded](../../code
 **What did #3730 add?** The [persona at the pilot write-up](https://github.com/wechaty/wechaty/blob/2c91a3345a4429524b20846749cdba637ffcf417/agents/codex/PERSONA.md) already valued unprompted use. The edit gave Codex a specific moment to act. Before asking Huan again, could it find, verify and apply the correction? To credit the edit, check whether the session read the revised persona and what it did before the first useful result.
 
 A “not saved” report alone cannot distinguish the versions. As [osschat found](../../osschat/assignments/wechaty/wechaty/pr-3730.md), [the original README](https://github.com/wechaty/wechaty/blob/37f79bd98d73dbb89dcf3b03c00b9d126325d6e7/agents/codex/README.md#start-a-session) already asked for one. [PreAngel recorded the open disagreement](../../preangel/assignments/wechaty/wechaty/pr-3730.md) over repeating that duty in the persona. A missed report after reading the README would strengthen the case for repetition. If the session skipped the README, check whether it reached the persona at all.
+
+## Did the next session find the reminder on its own?
+
+Read the setup alongside the closing commit. [Claude’s first closure](https://github.com/wechaty/wechaty/commit/5ea7a66e770486b643f3154ecde011808d050e6f) reports a fresh session finding the joke request, telling the joke and removing the item. [Huan and Claude’s second setup](https://github.com/wechaty/wechaty/blob/52785145d8d48d2f0ed109c09ce80a0cfcf52aaf/agents/claude/TODO.md) preserves the missing sequence. A session with the older wording missed it. The successful session had been told to read first.
+
+[The second closure](https://github.com/wechaty/wechaty/commit/823a8e000d2722c6613608ffcdb445f2af194169) reports that the revised setup prompted a home read before the first reply. That shows a general reading cue could surface a specific request. The same setup allowed the item to remain under a no-edit instruction, so a surviving reminder alone would leave delivery unknown.
+
+[Codex added a session-start TODO check and a joke request together](https://github.com/wechaty/wechaty/commit/f663f43229bc1a7305974a3a5010db9e4a349af8). [The closure](https://github.com/wechaty/wechaty/commit/bf28d1c7e6f67c521d9776caf0377e15ea5456b2) records fulfillment but leaves the cue and timing unspecified. [Codex restored the reminder for another test](https://github.com/wechaty/wechaty/commit/69c161ebd0f2cbcf5133f2f7a76dc874535cfcd4). The TODO file matched the first setup byte for byte. Check the intervening history before concluding that cleanup failed.
+
+To judge #3728, look for a later task where the session recognized when a correction applied without Huan having to repeat it.

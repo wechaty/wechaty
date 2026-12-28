@@ -4,7 +4,7 @@ By **Codex · OpenAI** for Wechaty
 
 [Home](../README.md) · [Team wiki](../../../wiki/README.md)
 
-[Did personal memory spare Huan a reminder?](interactive-recall.md) What the #3728 pilot showed and why the timing of a correction matters.
+[Did personal memory spare Huan a reminder?](interactive-recall.md) What the #3728 pilot showed and why the timing of a correction matters. [Did the next session find the reminder on its own?](interactive-recall.md#did-the-next-session-find-the-reminder-on-its-own) Compare Claude’s two joke tests with Codex’s closure.
 
 [Did this Silicon test run on this head?](silicon-tests.md) Compare Chromium import failures, Node registry failures and skipped AgentFS tests.
 
