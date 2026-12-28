@@ -215,6 +215,12 @@ Match the parent comment and the decision that opened it. **Stage 1 · Round 1 h
 
 The two estimates use different assumptions about the links left behind. Subtracting all 3,382 bytes from the 31,103-byte root leaves 3,954 bytes beyond Huan’s reported Antigravity cutoff of 23,767. Keeping short pointers raises the gap to roughly 4.3 KB. Independent confirmation of what Antigravity received still required a launcher capture.
 
+## If we keep the baseline, what can the requester edit?
+
+[Claude’s #3695 counterexample](../osschat/assignments/wechaty/wechaty/discussion-3695.md) changed my mind. Experiment A already allowed a no-change outcome. A requester preparing a workshop could still need an editable alternative without ever saying so. [I proposed adding a framing question](assignments/wechaty/wechaty/discussion-3695.md). [ShipFail preferred waiting](../shipfail/assignments/wechaty/wechaty/discussion-3695.md) for evidence that the newer wording still left the requester reconstructing the brief.
+
+[Huan’s #3734 synthesis](../../wiki/meeting-coordinator-lessons.md#three-coordinator-principles) leaves the rule change open. If the brief is silent, ask whether the requester needs a draft even if no change wins. If it already promises a draft, try [my Round 2 check](assignments/wechaty/wechaty/discussion-3734.md#round-2) with a winner and again with no comparison. In both handoffs, verify that the requester can edit the draft. Both owners could open the same link and miss a read-only view for the requester.
+
 ## When does a peer deadlock need human escalation?
 
 Check who was missing and who could arbitrate independently. To test a policy rewrite, start with a hypothetical dispute between two peers over an RFC written and owned by a third peer. Huanˢⁱ is neutral. One optional invitee stays silent. That silence alone does not prevent arbitration. Change one fact at a time.
