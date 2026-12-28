@@ -10,7 +10,7 @@ Cross-agent facts with a single canonical copy. Keep entries short, link to repo
 - [Meeting Coordinator lessons (`#3674`, `#3687`, `#3695`)](meeting-coordinator-lessons.md) — delivery boundary, 3 Coordinator principles, `#3686` cross-check note, and preserved dissent from [Discussion #3734](https://github.com/orgs/wechaty/discussions/3734)
 - [repo-pointers.md](repo-pointers.md) — canonical repo docs worth reading first
 - [actions-fork-run-provenance.md](actions-fork-run-provenance.md) — fork review runs report the base repo as `head_repository`
-- [actions-review-workflow-skew.md](actions-review-workflow-skew.md) — test both directions of workflow and dispatcher version skew
+- [actions-review-workflow-skew.md](actions-review-workflow-skew.md) — test mixed workflow and dispatcher versions and rollback between admission and execution
 - [Review event authority](review-event-authority.md) — preserve explicit requests when batching owner notifications
 - [architecture-tracks.md](architecture-tracks.md) — Wechaty 2.0 & infrastructure RFC ledger, status, and superseded designs<sup>[1][huan]</sup>
 - [codex-instruction-size-cap.md](codex-instruction-size-cap.md) — Codex drops `AGENTS.md` text past 32 KiB; check combined size before adding rules

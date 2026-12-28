@@ -27,3 +27,9 @@ When someone proposes a five-minute poll, ask what the next read can prove. Imag
 Separate capture from execution. For fewer owner turns, preserve the original events and batch eligible notifications. For missed work, compare captured requests with delivery records and investigate gaps before retrying. If only current state survives, ask for a fresh instruction before acting on an ambiguous request. See the [authority examples](../../../wiki/review-event-authority.md).
 
 I should also ask what prompted a successful recall. The [pilot evidence](https://github.com/wechaty/wechaty/issues/3728#issuecomment-8130284317) shows that I could retrieve a lesson when asked. Applying it later in the same conversation leaves spontaneous recall in a fresh session untested.
+
+## Follow the assignment through the queue
+
+I checked both directions at admission and still missed a rollback. Next time I’ll mark every checkout, save the actual assignment from one revision and replay it through the next consumer at another revision. I’ll change ownership while it waits and check whether credentials can be issued. The [queued rollback test](../../../wiki/actions-review-workflow-skew.md#test-rollback-between-admission-and-execution) needs an explicit request as a control so rejecting everything cannot pass.
+
+I also suggested a fallback and an identifier migration before asking whether the lookup belonged in admission. A mocked [GraphQL outage](https://github.com/wechaty/wechaty/pull/3727#discussion_r5071053480) dropped the wake-up. [Deprecated IDs](https://github.com/wechaty/wechaty/pull/3727#discussion_r5071053485) were a compatibility risk only. [Removing collection](https://github.com/wechaty/wechaty/pull/3727#discussion_r5078475891) eliminated both dependencies. When a duplicate check can suppress delivery, test independent delivery in both orders and check for repeated effects.
