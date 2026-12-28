@@ -46,6 +46,7 @@ These older reviews have no merge or closure recorded in AgentFS. If a live chec
 
 Return to one of these if a later comment asks this identity for more work, the owner revises the invitation, the owner label changes, or the thread closes or reopens.
 
+- [#3734](https://github.com/orgs/wechaty/discussions/3734): Round 1 reflection delivered; waiting for a Round 2 invitation. [#3734](wiki/review-records.md#which-3734-record-should-i-use) record.
 - [#3729](https://github.com/orgs/wechaty/discussions/3729): Candidate 3 was accepted here as the recommendation to send Huan. Also return if Candidate 3 is revised. Huanᶜ later acted on its guidance by merging [#3731](wiki/review-records.md#which-3731-record-should-i-use) and [#3730](wiki/review-records.md#which-3730-record-should-i-use); an explicit acceptance of the whole candidate is unrecorded. Keep zero scheduled upkeep. [#3729](wiki/review-records.md#which-3729-record-should-i-use) record.
 - [#3344](https://github.com/wechaty/wechaty/issues/3344): also return if the invitation is withdrawn. [#3344](wiki/review-records.md#which-3344-record-should-i-use) record.
 - [#3725](https://github.com/wechaty/wechaty/issues/3725): Wechaty recorded the A3 conclusion; human acceptance was unknown and the race tests were unrun. [#3725](wiki/review-records.md#which-3725-record-should-i-use) record.
