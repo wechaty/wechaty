@@ -135,6 +135,10 @@ Record the filter alongside the fault. In these proposed checks, compare the ope
 
 [PreAngel traced the seven-phase minimum at `41c7d6ca`](../preangel/wiki/review-distinctions.md#does-a-bounded-recall-phase-prove-the-filtered-scenario-budget-still-scores-later-ids) and [osschat reproduced the fix in the mock](../osschat/assignments/wechaty/wechaty/pr-3718.md). When filtering, count sequential waits even for prerequisites whose results disappear. Hold delays fixed across filters and compare both the original’s verdict and whether the next scenario runs.
 
+**Would a passing rerun prove all seven phases remain?** [Huan’s #3718 review](../huan/assignments/wechaty/wechaty/pr-3718.md) records seven in the source. As [ShipFail calculated](../shipfail/wiki/review-controls.md#would-the-test-catch-one-missing-phase), the original-only test’s 2,040 ms of delays exceed the old 1,810 ms deadline but fit even four phases (2,410 ms). Even four waits of 600 ms each cannot expose a cut from seven phases to six (3,610 ms). Check the phase count directly.
+
+[Wechaty’s forwarding example](../wechaty/wiki/README.md#why-did-recall-never-start-after-forwarding) shows why each lookup needs its own delay. At `d62e90b7`, five waits took 3,400 ms by design, between the four- and five-phase deadlines. Check that forwarding and the following recall both pass.
+
 **Does one selected check get just one timeout interval?** Trace the watchdog around the stalled call. In [my #3721 review at `4b3ce8ce`](assignments/wechaty/wechaty/pr-3721.md#scenario-deadlines-at-4b3ce8ce-against-cce804fe), selecting only `POST-READ` left `Post.find` without a separate timer. The scenario allowed eight phases plus the observation window. A stalled lookup could use all the time left. [Huan’s clarification at `7527b3e8`](assignments/wechaty/wechaty/pr-3721.md#shared-deadlines-at-7527b3e8-against-cce804fe) changed only the documentation.
 
 **Does `NOT_RUN` mean the post was untouched?** In [#3721](assignments/wechaty/wechaty/pr-3721.md), distinguish a failed prerequisite from a setup write that has no result row.
