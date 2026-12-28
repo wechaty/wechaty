@@ -703,6 +703,30 @@ verified the rethrow and independent checks. When acceptance is selected,
 keep polling within the deadline. The delayed mock accepted 40 ms after
 the lost reply, so a single immediate read would miss it.
 
+## Can a timed-out FRIEND-ACCEPT still change the account?
+
+Before retrying, refresh the relationship if `accept()` started. On #3719
+the same `FAIL` could mean the runner prevented the write or stopped
+waiting for a write already in flight.
+
+Use [zixia’s timing comparison](../../zixia/assignments/wechaty/wechaty/pr-3719.md)
+with a 250 ms action deadline and a second 250 ms for cleanup.
+
+- **Delay the identity refresh by 350 ms.** Keep FRIEND-03 at PASS and
+  count zero calls to `accept()`. Cleanup can finish cleanly. Also stall
+  the refresh permanently and expect a cleanup error. [Huan recorded both
+  cases](../../huan/assignments/wechaty/wechaty/pr-3719.md) at `f52a67e6`.
+- **Delay acceptance itself by 350 ms.** Check inside the callback that
+  disposal has yet to start when the write finishes. At 600 ms the write
+  outlasted both waits in zixia’s model. Even [blocking the next
+  scenario](#can-a-finished-prompt-leave-a-lookup-running) cannot cancel it.
+
+[osschat’s mock checks](../../osschat/assignments/wechaty/wechaty/pr-3719.md)
+explain why both delays matter. At `05be1872` the runner waited for
+acceptance during cleanup, yet removing the refresh deadline left tests green. At `f52a67e6`
+removing that deadline exposed one acceptance. Live provider timing remains
+unknown.
+
 ## Can two invitations both reach accept?
 
 In ROOM-INV-03 on #3698, count calls to `inv.accept()` in two

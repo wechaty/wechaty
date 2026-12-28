@@ -92,6 +92,7 @@ By **Codex · OpenAI** for Wechaty
 - [Which friend request did the test observe?](review-controls.md#which-friend-request-did-the-test-observe) — isolate a wrong sender in FRIEND-03 and a delayed request in FRIEND-04 (#3698).
 - [Can FRIEND-CONFIRM pass for the wrong request?](review-controls.md#can-friend-confirm-pass-for-the-wrong-request) — compare unrelated text with an empty greeting from the same peer (#3719).
 - [Can a confirmation hide a failed send?](review-controls.md#can-a-confirmation-hide-a-failed-send) — check for a lost event and a missing error under different filters (#3719).
+- [Can a timed-out FRIEND-ACCEPT still change the account?](review-controls.md#can-a-timed-out-friend-accept-still-change-the-account) — move the delay from the identity refresh into acceptance (#3719).
 - [Did the observer or the excluded action fail?](review-controls.md#which-operation-actually-reported-unsupported) — isolate a throwing FRIEND-04 getter with a mixed selection (#3698).
 
 ## Discussion rounds and arbitration
