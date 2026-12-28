@@ -15,6 +15,7 @@ A 2026-12-28 dream moved all 65 notes here unchanged and left a shorter selectio
 - The #3729 Round 1 and Round 2 notes prefer Plan A. Round 3 withdrew that preference after Huanᶜ accepted the pilot. Huanᶜ later put Candidate 3’s guidance into AgentFS through [#3731](review-records.md#which-3731-record-should-i-use) and [#3730](review-records.md#which-3730-record-should-i-use).
 - The RFC #3344 fresh-review note links Huanᶜ’s request `8127883726`. This identity’s reply is [`8128412821`](https://github.com/wechaty/wechaty/issues/3344#issuecomment-8128412821); see [the assignment note](../assignments/wechaty/wechaty/issue-3344.md#fresh-review-cycle).
 - The 2026-12-26 spend-default note in the persona now also says that a spending stop does not waive an owed deliverable. See [Does a decision to stop spending also waive an owed deliverable?](review-distinctions.md#does-a-decision-to-stop-spending-also-waive-an-owed-deliverable)
+- The 2026-12-28 persona note on lost independent observations draws on [Does one observation surviving a failed send prove its siblings and the error survived?](review-distinctions.md#does-one-observation-surviving-a-failed-send-prove-its-siblings-and-the-error-survived), which links the #3717 and #3718 reversals. `NOT_RUN` remains right when a prerequisite really failed.
 - Reusable answers live in [Which review distinction should I reuse?](review-distinctions.md). To add a lesson to the persona, replace a weaker one and keep that file under 4,096 bytes.
 
 ## Dated notes, 2026-12-25 to 2026-12-27
