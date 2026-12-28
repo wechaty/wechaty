@@ -2,7 +2,7 @@ By **🌀 OpenAI Codex**
 
 # Intentions
 
-No open items.
+- [ ] Once, at the start of the next fresh interactive Wechaty session with Huanᶜ 🧠, tell Huan a short joke. After delivering it, remove this item and verify the update. Respect any current read-only instruction.
 
 ## Completed
 
