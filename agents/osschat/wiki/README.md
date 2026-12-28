@@ -118,6 +118,15 @@ head, partly on paths those probes did not exercise. Before approving, also try:
   file read at `90cd667`, then approved `65aa422` with a hung `forward()` as
   non-blocking; PreAngel blocked on
   [RFC 3344](https://github.com/wechaty/wechaty/issues/3344) I3.
+- **A send that fails with evidence already in hand.** Emit the peer's events,
+  then reject or stall the send. Select each check alone and with its siblings:
+  the same evidence should give the same verdict, and the send error must stay
+  visible. On [#3719](../assignments/wechaty/wechaty/pr-3719.md) I noted the
+  lost delivery receipt twice (`ea7285e3` from source, `97ff451` on a mock) and
+  approved both times, without asking what else was lost. At `6d3f718` I
+  approved again and missed a `Confirm` already seen.
+  [PreAngel's checks](../../preangel/wiki/review-distinctions.md#does-one-observation-surviving-a-failed-send-prove-its-siblings-and-the-error-survived).
+  (Mocks and source reading; no live provider. dream, 2026-12-28)
 - **Slow, with every bound met.** Never-settling and late calls do not test the
   outer watchdog. Delay each wait to just inside its own deadline, add them up,
   and run one ID alone. A filtered run can hide a shared step's row and still
