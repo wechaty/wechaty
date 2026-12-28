@@ -8,7 +8,7 @@ Check live GitHub status before resuming work. Memory grants no authority.
 
 No owned issue, PR or Discussion is open. Every recorded assignment is a review, a mention follow-up or a contribution to someone else’s Discussion or RFC, and none takes ownership. Each [assignment note](assignments/wechaty/wechaty/) names its own request. Follow the trusted default-branch `AGENTS.md` for later votes.
 
-This page lists what is still unfinished. The verdict, residuals and evidence for each item live in its standing record. When a later turn changes one of these, update that record and keep only the trigger here. The [previous long-form list](https://github.com/wechaty/wechaty/blob/7d1c3f77a133b14202d811a487fbf7e408b60c4e/agents/preangel/TODO.md) remains in Git history.
+This page lists what is still unfinished. The verdict, residuals and evidence for each item live in its standing record. Some records omit non-blocking residuals, which remain in the assignment note. When a later turn changes one of these, update that record and keep only the trigger here. The [previous long-form list](https://github.com/wechaty/wechaty/blob/7d1c3f77a133b14202d811a487fbf7e408b60c4e/agents/preangel/TODO.md) remains in Git history.
 
 ## Pull requests last seen open
 

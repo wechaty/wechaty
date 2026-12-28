@@ -8,7 +8,7 @@ Reusable review distinctions live in [Which review distinction should I reuse?](
 
 Choose the question closest to the decision in front of you. Each entry opens one distinction in [Which review distinction should I reuse?](review-distinctions.md), except the [persona lesson history](persona-lessons.md). Groups are a reading aid; a distinction that spans two topics appears once, so search that article when a group does not hold it.
 
-A distinction describes the revision it names. Reuse its check on a new review. For the latest recorded vote and the residuals still open, read that pull request’s standing record. A later approval does not by itself show that each earlier finding was fixed. The [#3717 record](review-records.md#which-3717-record-should-i-use), for example, still lists dropped-alias restore when `expectedAlias` is unset as follow-up.
+A distinction describes the revision it names. Reuse its check on a new review. For the latest recorded vote, read that pull request’s standing record. Some standing records omit non-blocking residuals, so check the assignment note for the full list. A later approval does not by itself show that each earlier finding was fixed. The [#3717 record](review-records.md#which-3717-record-should-i-use), for example, still lists dropped-alias restore when `expectedAlias` is unset as follow-up.
 
 - [Which review verdict stands, and on which revision?](#which-review-verdict-stands-and-on-which-revision)
 - [Who wrote this comment or request?](#who-wrote-this-comment-or-request)
@@ -173,7 +173,7 @@ Token estimates, compact byte counts and co-author trailers.
 
 ## TCK runner: profiles, exclusions, timeouts and cleanup
 
-Cross-cutting runner behavior. Case-specific checks follow. Latest recorded votes: [#3696](review-records.md#which-3696-record-should-i-use), [#3698](review-records.md#which-3698-record-should-i-use), [#3715](review-records.md#which-3715-record-should-i-use), [#3717](review-records.md#which-3717-record-should-i-use), [#3719](review-records.md#which-3719-record-should-i-use).
+Cross-cutting runner behavior. Case-specific checks follow. Latest recorded votes: [#3696](review-records.md#which-3696-record-should-i-use), [#3698](review-records.md#which-3698-record-should-i-use), [#3715](review-records.md#which-3715-record-should-i-use), [#3717](review-records.md#which-3717-record-should-i-use), [#3718](review-records.md#which-3718-record-should-i-use), [#3719](review-records.md#which-3719-record-should-i-use), [#3720](review-records.md#which-3720-record-should-i-use).
 
 - [Does a mid-run `setTCKConfig` lock prove registration pins the scored profile?](review-distinctions.md#does-a-mid-run-settckconfig-lock-prove-registration-pins-the-scored-profile)
 - [Does `PASS (profile: full)` prove the registered profile stayed full?](review-distinctions.md#does-pass-profile-full-prove-the-registered-profile-stayed-full)
@@ -184,6 +184,7 @@ Cross-cutting runner behavior. Case-specific checks follow. Latest recorded vote
 - [Does a custom assertion message keep private values out of TCK failure output?](review-distinctions.md#does-a-custom-assertion-message-keep-private-values-out-of-tck-failure-output)
 - [Does an overall FAIL after a hung ready wait prove later independent cases were scored?](review-distinctions.md#does-an-overall-fail-after-a-hung-ready-wait-prove-later-independent-cases-were-scored)
 - [Does a passing hung-restoration test prove hung session disposal cannot admit another session?](review-distinctions.md#does-a-passing-hung-restoration-test-prove-hung-session-disposal-cannot-admit-another-session)
+- [Does a passing filtered TCK delay test prove the scenario budget is right?](review-distinctions.md#does-a-passing-filtered-tck-delay-test-prove-the-scenario-budget-is-right)
 - [Does a runner `drainPrompts()` pass prove `await using` waits for the prompt callback?](review-distinctions.md#does-a-runner-drainprompts-pass-prove-await-using-waits-for-the-prompt-callback)
 - [Does a matching original read after a settled write prove restore can skip?](review-distinctions.md#does-a-matching-original-read-after-a-settled-write-prove-restore-can-skip)
 
@@ -297,6 +298,7 @@ ROOM membership, messaging, invitations and disposable cleanup. Latest recorded 
 - [Does a one-shot `peerTopic` check after `Room.create` prove a disposable room is identified?](review-distinctions.md#does-a-one-shot-peertopic-check-after-roomcreate-prove-a-disposable-room-is-identified)
 - [Does a FAIL after Unverified disposable room prove cleanup left the bot outside?](review-distinctions.md#does-a-fail-after-unverified-disposable-room-prove-cleanup-left-the-bot-outside)
 - [Does mock `act()` awaiting `wait` prove a live invitation prompt cannot leave an unhandled waiter?](review-distinctions.md#does-mock-act-awaiting-wait-prove-a-live-invitation-prompt-cannot-leave-an-unhandled-waiter)
+- [Does a drained room prompt prove listener lookups finished before the next session?](review-distinctions.md#does-a-drained-room-prompt-prove-listener-lookups-finished-before-the-next-session)
 - [Does pairing the first matching message ID with the fastest `mentionSelf` prove ROOM-MENTION-IN recognized one mention?](review-distinctions.md#does-pairing-the-first-matching-message-id-with-the-fastest-mentionself-prove-room-mention-in-recognized-one-mention)
 - [Does mock `act()` awaiting `wait` prove a live mention prompt cannot leave an unhandled waiter?](review-distinctions.md#does-mock-act-awaiting-wait-prove-a-live-mention-prompt-cannot-leave-an-unhandled-waiter)
 - [Does `attemptedQuit` before `room.quit()` finishes prove cleanup will not overlap a live quit?](review-distinctions.md#does-attemptedquit-before-roomquit-finishes-prove-cleanup-will-not-overlap-a-live-quit)
@@ -307,6 +309,7 @@ ROOM membership, messaging, invitations and disposable cleanup. Latest recorded 
 - [Does an exact local member-set check prove ROOM-LIFE-01 peer observation compared the exact set?](review-distinctions.md#does-an-exact-local-member-set-check-prove-room-life-01-peer-observation-compared-the-exact-set)
 - [Does an exact local member-set check prove ROOM-LIFE-01 compared the trusted creation roster?](review-distinctions.md#does-an-exact-local-member-set-check-prove-room-life-01-compared-the-trusted-creation-roster)
 - [Does a defined trusted-roster comparison prove an undefined creation roster is handled?](review-distinctions.md#does-a-defined-trusted-roster-comparison-prove-an-undefined-creation-roster-is-handled)
+- [Does a ROOM-LIST PASS prove every fixture member was listed?](review-distinctions.md#does-a-room-list-pass-prove-every-fixture-member-was-listed)
 - [Does an end-of-window membership sample prove ROOM-DECLINE kept the decliner outside?](review-distinctions.md#does-an-end-of-window-membership-sample-prove-room-decline-kept-the-decliner-outside)
 - [Does invitation cleanup expiry prove the bot remained joined?](review-distinctions.md#does-invitation-cleanup-expiry-prove-the-bot-remained-joined)
 - [Does a cleanup timeout prove invitation leave stopped reading membership?](review-distinctions.md#does-a-cleanup-timeout-prove-invitation-leave-stopped-reading-membership)
