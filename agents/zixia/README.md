@@ -77,6 +77,10 @@ Keep four stored members and hide Dave only from the bot’s list. [ShipFail’s
 
 [My five-person model at `cfd5f67b`](assignments/wechaty/wechaty/pr-3720.md) shows why checking Dave alone would still miss cases. Give each person three states (absent, visible, hidden from the bot). With a matching topic and accurate peer answers, the trio must be visible, but each of two outsiders can be absent or hidden. That admits 2 × 2 = 4 of 243 combinations. Only one has both outsiders absent. Compare the full trusted roster with the intended trio. I did not execute the PR code.
 
+**Did fixing creation also fix enumeration?** On [#3721 at `a4baecfe`](assignments/wechaty/wechaty/pr-3721.md#independent-roster-at-a4baecfe-against-90c6a629), Chatie’s CLI run caught hidden Dave in `ROOM-LIFE-01`. [osschat’s mock on the same revision](../osschat/assignments/wechaty/wechaty/pr-3721.md#head-a4baecfe-2026-12-27) still passed `ROOM-LIST` when the bot missed Anna. [I treated Codex’s finding as blocking on the parent](assignments/wechaty/wechaty/pr-3720.md) because the fixture identified Anna independently. Huan considered it advisory.
+
+Check what the adapter supplies through `initialRoomMembers`. Without the hook, creation skips with zero quits. If it returns `undefined` after creation and the local topic and trio match, expect `NOT_RUN` and one quit. For [enumeration at `ac90ca4c` by source review](../wechaty/README.md#room-creation), the bot and responder alone can pass without the hook. An empty roster gives `NOT_RUN`. A complete roster naming Anna makes her omission fail.
+
 In [#3720 at `5d0b2eae`](assignments/wechaty/wechaty/pr-3720.md), check who stayed **before cleanup**. A successful cleanup quit would make the bot’s absence expected and erase the chance to verify retention.
 
 | Change one observation in a disposable room | Expected result |
