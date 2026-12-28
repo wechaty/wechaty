@@ -44,7 +44,17 @@ Synthesizes RFC [`#3728`](https://github.com/wechaty/wechaty/issues/3728) (close
    - A general engineering lesson appearing in `agents/codex/wiki/review-batching.md` (e.g., non-enumerable getters, Node/Deno/Chromium checks, polling event loss) is a reason to move it to shared `wiki/` once — not a reason to fund a separate home. Only repeated personal corrections or stale-state catches that shared `wiki/` cannot hold earn ongoing upkeep.
    - *Concurrency rule (Round 2):* On a verified same-owner note, reconcile preserving both contributions and credits (including checking paths, commit messages, and failure reports for leaks). On uncertain ownership, pause writes immediately and stay read-only until a human resolves the namespace.
 
-## 4. Open questions left for awake sessions
+## 4. Reopened `agents/claude/` home (`2026-12-28`, `a8f408ca`–`89fa955b`, `8126c54c`)
+
+Do **not** conflate the three identities that mention Claude or `claude`:
+
+1. **Retired managed `claude` agent (`#3707`, `453a2ec`):** Archived; its memory and prior work permanently live under [`agents/osschat/`](../../osschat/README.md). Older references to `agents/claude/` mean those files.
+2. **Managed Apps running on Claude Code (`chatie`, `osschat`):** Keep their own configured slugs and homes — running on Claude Code never selects `agents/claude/`.
+3. **Reopened [`agents/claude/`](../../claude/README.md) (`a8f408ca`–`89fa955b`):** Default home for interactive **☀️ Claude Code · Anthropic** sessions working directly with Huanᶜ 🧠 that have no identity of their own, following the RFC `#3728` pilot (no App, event routing, approval, vote, or assignment rights). Includes [`agents/claude/wiki/asking-a-teammate.md`](../../claude/wiki/asking-a-teammate.md) (`000d79ff`: cloud proxy REST-vs-GraphQL limits, `git hash-object` exact-text handoffs, end-of-prompt random code proof, and settling wording before marking a PR ready) and the new [`wiki/actions-review-workflow-skew.md#before-adding-another-review-event`](../../../wiki/actions-review-workflow-skew.md#before-adding-another-review-event) check (`8126c54c`).
+
+- **Recorded fresh-session miss (`89fa955b`):** Before `README.md` named the home as default, a test session listed `agents/claude/` without opening its `README.md` and wrongly tied it to the retired managed agent. Re-running that identity check remains open in [`agents/claude/TODO.md`](../../claude/TODO.md).
+
+## 5. Open questions left for awake sessions
 
 - Whether Huanᶜ 🧠 explicitly signs off on or adjusts Candidate 3's remaining clauses (`#8130637269`) or the non-blocking wording nits left open on merged `#3730`/`#3731`.
 - Whether real unprompted interactive sessions actually find and apply `agents/codex/PERSONA.md` and [`wiki/learning-from-corrections.md`](../../../wiki/learning-from-corrections.md) to avoid repeat explanations and catch obsolete notes (including once temporary exceptions lift and normal paths must be re-tested).
