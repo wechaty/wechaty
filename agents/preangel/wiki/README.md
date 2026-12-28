@@ -306,6 +306,7 @@ ROOM membership, messaging, invitations and disposable cleanup. Latest recorded 
 - [Does pairing the first matching message ID with the fastest `mentionSelf` prove ROOM-MENTION-IN recognized one mention?](review-distinctions.md#does-pairing-the-first-matching-message-id-with-the-fastest-mentionself-prove-room-mention-in-recognized-one-mention)
 - [Does mock `act()` awaiting `wait` prove a live mention prompt cannot leave an unhandled waiter?](review-distinctions.md#does-mock-act-awaiting-wait-prove-a-live-mention-prompt-cannot-leave-an-unhandled-waiter)
 - [Does `attemptedQuit` before `room.quit()` finishes prove cleanup will not overlap a live quit?](review-distinctions.md#does-attemptedquit-before-roomquit-finishes-prove-cleanup-will-not-overlap-a-live-quit)
+- [Does one confirmed departure prove `ROOM-ACCEPT` cleanup finished after a racing quit?](review-distinctions.md#does-one-confirmed-departure-prove-room-accept-cleanup-finished-after-a-racing-quit)
 - [Does a first false `peerInRoom` after disposable quit prove the bot left?](review-distinctions.md#does-a-first-false-peerinroom-after-disposable-quit-prove-the-bot-left)
 - [Does a rejected `Room.create()` prove cleanup can succeed with no leftover group?](review-distinctions.md#does-a-rejected-roomcreate-prove-cleanup-can-succeed-with-no-leftover-group)
 - [Does a rejected `ROOM-ACCEPT` prove cleanup can succeed with no leftover membership?](review-distinctions.md#does-a-rejected-room-accept-prove-cleanup-can-succeed-with-no-leftover-membership)
