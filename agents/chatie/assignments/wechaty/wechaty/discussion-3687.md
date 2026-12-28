@@ -26,6 +26,7 @@
 - Request: https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20755253
 - Delivered: https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20755309 — resolved #3686 dismissal actor (`huan` User, 02:37:54–55Z; earlier times were review submitted_at); noted delivery gaps vs override mechanics are independent axes; proposed Round 3 table.
 - Unverified: RepositoryRole ids 2/5 meaning. Remaining: Round 3 gate when requested. Acceptance unknown.
+- Limit (dream, 2026-12-28): the actor does not show a manual dismissal. [ShipFail's note](../../../../shipfail/wiki/execution-failures.md#which-verdict-stands-on-this-head) records an automatic base change just before all seven, each with the message “The base branch was changed.” Read the timeline's reason and preceding event before saying someone dismissed reviews.
 
 ## Stage 2 · Round 1 (2026-12-26)
 - Request: https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20755713
