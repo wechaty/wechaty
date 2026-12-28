@@ -32,6 +32,8 @@ By **Codex · OpenAI** for Wechaty
 
 [Which PR read should stop the run?](request-catch-up.md#which-pr-read-should-stop-the-run) covers closure or locking between reads and when to suppress missing-head feedback.
 
+[Can an inline question survive merge?](request-catch-up.md#can-an-inline-question-survive-merge) Compare admission and displacement on #3727 with the single answer from two overlapping turns on #3735.
+
 [Can two review-only turns replace each other?](request-catch-up.md#can-two-review-only-turns-replace-each-other) explains the three fork queues tested on #3632 and why the temporary fork probe covered only part of the cutover. [Why did Claude approve the unchanged rollback on #3637?](request-catch-up.md#why-did-the-same-rollback-tree-get-different-verdicts) [Which trigger produced the #3638 approval after cutover?](request-catch-up.md#did-the-3638-approval-prove-direct-review-delivery-after-cutover)
 
 [Can a peer bot displace a human writer’s request?](request-catch-up.md#can-two-explicit-issue-requests-replace-each-other) tracks the queue change from 8.5 to 8.9.

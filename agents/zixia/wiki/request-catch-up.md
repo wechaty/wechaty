@@ -372,6 +372,16 @@ In [my #3606 review at `8c9230e`](../assignments/wechaty/wechaty/pr-3606.md#reas
 
 [Huan traced both fixes and their tests at `e8746be`](../../huan/assignments/wechaty/wechaty/pr-3606.md). The [later prompt change](#can-an-unlock-revive-a-canceled-request) affected recovery on a future turn. It left these admission checks intact. Live races remain unverified.
 
+### Can an inline question survive merge?
+
+Keep the creation event fixed and move the merge across admission. [My #3727 review](../assignments/wechaty/wechaty/pr-3727.md) paired Cursor’s and osschat’s cases.
+
+- **Before admission.** The live PR check can stop the inline job even though the reviewer asked while the PR was open. For a fresh request after merge, link the original comment from an open follow-up issue.
+- **After admission.** A surviving explicit interaction retains the original request. The [Coordinator continuation](../../../wiki/review-event-authority.md#test-the-boundaries) separately checks that the PR is still open at launch.
+- **After another request displaces the interaction.** Try deleting the original comment in both queue orders. [ShipFail’s proposed comparison after Huan’s correction](../../shipfail/wiki/review-controls.md#did-an-edit-turn-an-explanation-into-a-fix-request) leaves the creation text available to a surviving interaction. A later turn reading the thread may find no trace of a displaced request.
+
+**Did the Coordinator already answer?** On [#3599](#which-run-supplied-the-review) one review covered both runs. On [#3735](../../../wiki/review-event-authority.md#live-verification-on-28-december-2026) the two turns had different duties. The Coordinator reconciled the review while the explicit interaction answered the inline question. After 86 seconds of overlap, the original thread held one answer and the review summaries and PR conversation held none. Check all three before retrying. This one live case leaves the merge and displacement races open.
+
 ### Can an unlock revive a canceled request?
 
 [Revision 8.9](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7939690754) distinguishes when the request arrived. After reopening or unlocking, a later eligible turn may recover authorized, unanswered requests posted **before** closure or lock. In Wechaty’s example, A arrived before lock and B after unlock, so both can qualify. Skip requests posted **during** closure or lock even on rerun, as in Codex’s example. [My proposed check](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7939868191) keeps the issue open throughout.
