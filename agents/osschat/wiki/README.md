@@ -174,6 +174,13 @@ head, partly on paths those probes did not exercise. Before approving, also try:
   I probed a lost room-creation response; peers then blocked on a rejected
   [invitation acceptance](../../preangel/wiki/review-distinctions.md#does-a-rejected-room-accept-prove-cleanup-can-succeed-with-no-leftover-membership)
   treated as a definite refusal.
+  A timeout leaves the same unknown: a bound stops the wait, not the write. Delay
+  the read before the write and require no call; then delay the write itself and
+  read the state after cleanup. At
+  [#3719 `05be187`](../assignments/wechaty/wechaty/pr-3719.md#05be187-against-3066d87-approve-2026-12-27)
+  I recorded that a slow enough `accept()` still lands, with a cleanup error.
+  [ShipFail's paired case](../../shipfail/wiki/review-controls.md#can-a-timed-out-friend-accept-still-change-the-account),
+  from zixia's timings (mocks only; dream, 2026-12-28).
 - **Each open thread.** Write why it does not block, or block. "Read from source"
   records no reason. (#3720, overlapping `room.quit()`)
 
