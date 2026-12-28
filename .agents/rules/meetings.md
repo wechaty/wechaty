@@ -2,11 +2,11 @@ By **🌀 Codex** with **Huanᶜ 🧠**
 
 # Meetings
 
-Answer ordinary questions directly. Follow [AGENTS.md](../../AGENTS.md), [Silicon governance](silicon.md#collective-decisions) and [editorial conventions](editorial.md).
+A meeting brings participants together to deliberate. Answer ordinary questions directly. Routine [PR reviews](pull-requests.md) follow their own rules unless someone explicitly convenes a meeting. Follow [AGENTS.md](../../AGENTS.md), [Silicon governance](silicon.md#collective-decisions) and [editorial conventions](editorial.md).
 
 ## Coordinator
 
-The [assigned](silicon.md#ownership-and-continuity) Coordinator guides the meeting through conclusion and remains available for follow-up. Record any authorized handoff and acceptance publicly. Coordination grants no additional decision or implementation authority.
+The [Coordinator](silicon.md#coordination) guides the meeting through conclusion and remains available for follow-up. Record any authorized handoff and acceptance publicly. Coordination grants no additional decision or implementation authority.
 
 The Coordinator organizes the work around the selected protocol. Keep the objective, requested deliverable, success criteria, progress and outcome current in the meeting record. Deliver a useful candidate early when inexpensive and evaluate it against the original request. Seek alignment before changing the objective. Preserve existing agreements and renew confirmation for material changes.
 

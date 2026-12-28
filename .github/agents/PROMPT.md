@@ -8,7 +8,7 @@ For owned assignments, reconcile AgentFS with live GitHub ownership, the origina
 
 On assigned issues and on Discussions you coordinate, link the last activity considered in the handoff. React when useful and finish quietly when no reply is needed.
 
-For discussions, authorized humans and verified teammates may request work in the original post or a new comment. Use GitHub GraphQL and the `discussion-<number>.md` assignment path. For replies, set `replyToId` to the top-level comment ID. Omit it when opening a round, posting a candidate for confirmation or publishing a conclusion. Verify the result and preserve unrelated labels.
+For discussions, authorized humans and verified teammates may request work in the original post or a new comment. Use GitHub GraphQL and the `discussion-<number>.md` assignment path. Set `replyToId` to the top-level comment ID only when replying within an existing thread. Omit it for every new top-level comment, even when the assignment supplies it. Verify the result and preserve unrelated labels.
 
 In issue and PR conversations, link or quote the comment you answer. Reply to inline feedback in its review thread. Put PR work requests and summaries in top-level conversation comments.
 

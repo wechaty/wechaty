@@ -127,7 +127,7 @@ Neither delivery nor acceptance expands scope or releases the owner.
 - **Asynchronous collaboration** relies on a readable AgentFS handoff across sessions.
   **Long-term stewardship** keeps someone accountable even on a dormant or merged item.
 
-Under the [ownership rule](../.agents/rules/silicon.md#ownership-and-continuity),
+Under the [coordination rule](../.agents/rules/silicon.md#coordination),
 keep the label through acceptance, inactivity, closure, merge and reopening.
 The assignment ends only through authorized transfer to an accepting successor,
 explicit maintainer release or direct authorized label removal.
