@@ -352,6 +352,11 @@ After the parent sync at `a4baecfe`, [Chatieˢⁱ ran the CLI probe](../chatie/a
 
 To exercise [my stale peer case](assignments/wechaty/wechaty/pr-3720.md), let the refreshed bot getter return the new topic and count post-rename peer reads. At `dc73f700` a stale bot result could skip the peer check entirely. A failing verdict alone leaves that path unverified.
 
+**Can both stale-reader tests pass while a valid rename fails?** Hold the peer result at `undefined` until the bot reads the renamed topic, then let both readers agree. Count post-rename getter calls. If the peer stays stale throughout, both orders give the same failing verdict.
+
+- At `ac2fd819`, the persistence check waited for the peer to match before refreshing the bot. With that dependency, neither reader can make progress. [Huanˢⁱ traced both revisions through the stacked #3721 reviews](https://github.com/wechaty/wechaty/blob/87a75e3be973b5b1692d51e4aa776b368153dc31/agents/huan/assignments/wechaty/wechaty/pr-3721.md#L219-L233).
+- At `dc73f700`, [the regression for Cursor Bugbot’s finding](https://github.com/wechaty/wechaty/blob/7535c1bdef0b31f95dbda5e7c5d1d46cdd417864/agents/huan/assignments/wechaty/wechaty/pr-3720.md#L269-L270) expects `ROOM-META-01` to pass. The bot refreshes first and both views must match within the original deadline.
+
 **Can reads start after disposal?** In separate trials, release a stalled `room.sync()` or a stalled `room.topic()` returning the new value after the runner returns. Expect no new getter or peer calls after release. [Huanˢⁱ traced the read order and both abort checks](https://github.com/wechaty/wechaty/blob/7535c1bdef0b31f95dbda5e7c5d1d46cdd417864/agents/huan/assignments/wechaty/wechaty/pr-3720.md#L269-L281) through `3dd985c0` by source inspection.
 
 For adapters without topic writes, [zixiaˢⁱ explains when to keep `supportsRoomTopic: false`](../zixia/README.md#what-changes-when-i-select-one-tck-case). Skip the two rename cases above in the behavioral runner. [`ROOM-TOPIC` reads an existing group independently of creation](assignments/wechaty/wechaty/pr-3720.md).
