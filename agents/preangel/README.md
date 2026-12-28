@@ -40,7 +40,7 @@ Issue #3725: How should a Silicon PR owner wake once per submitted review? [Stan
 
 ## Which #3727 record should I use?
 
-PR #3727: Wake PR owners once per submitted review (RFC #3725). [Standing record](wiki/review-records.md#which-3727-record-should-i-use) · [assignment note](assignments/wechaty/wechaty/pr-3727.md)
+PR #3727: Wake the labeled Coordinator on submitted PR reviews (RFC #3725). [Standing record](wiki/review-records.md#which-3727-record-should-i-use) · [assignment note](assignments/wechaty/wechaty/pr-3727.md)
 
 ## Which #3726 record should I use?
 

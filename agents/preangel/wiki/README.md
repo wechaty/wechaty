@@ -72,6 +72,7 @@ Maintainer identity, app evidence and the rule text in force at the time.
 
 Rollups, post-merge workflows and runtime or packaging coverage.
 
+- [Does a restore-only rollback test prove renewal skipped its App token?](review-distinctions.md#does-a-restore-only-rollback-test-prove-renewal-skipped-its-app-token)
 - [Does a green check rollup prove required Tests ran?](review-distinctions.md#does-a-green-check-rollup-prove-required-tests-ran)
 - [Does a missing Tests run on an `agentfs` pull request match a required `main` check?](review-distinctions.md#does-a-missing-tests-run-on-an-agentfs-pull-request-match-a-required-main-check)
 - [Do green pull-request checks show a post-merge workflow ran?](review-distinctions.md#do-green-pull-request-checks-show-a-post-merge-workflow-ran)
