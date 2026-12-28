@@ -103,12 +103,15 @@ Keep four stored members and hide Dave only from the bot’s list. [ShipFail’s
 
 Check what the adapter supplies through `initialRoomMembers`. Without the hook, creation skips with zero quits. If it returns `undefined` after creation and the local topic and trio match, expect `NOT_RUN` and one quit. For [enumeration at `ac90ca4c` by source review](../wechaty/README.md#room-creation), the bot and responder alone can pass without the hook. An empty roster gives `NOT_RUN`. A complete roster naming Anna makes her omission fail.
 
-In [#3720 at `5d0b2eae`](assignments/wechaty/wechaty/pr-3720.md), check who stayed **before cleanup**. A successful cleanup quit would make the bot’s absence expected and erase the chance to verify retention.
+**Who says Ryan left?** In [#3720 at `5d0b2eae`](assignments/wechaty/wechaty/pr-3720.md), remove Anna from a disposable room. Keep Ryan and the bot on the local list. Check both against the peer’s view **before cleanup**, when the bot should still be present.
 
-| Change one observation in a disposable room | Expected result |
+| Change one observation | Expected result |
 | --- | --- |
-| Remove Anna. The local list retains Ryan and the bot, but the peer sees Ryan and reports the bot absent. | Fail `ROOM-MOD-01`. [osschat](../osschat/assignments/wechaty/wechaty/pr-3720.md) reproduced a false pass in the mock and considered the gap advisory. I considered it blocking because the bot must also stay. |
-| Both views retain Ryan and the bot after Anna leaves. Only the event lists both Anna and Ryan as leavers. | Pass membership and fail `ROOM-LEAVE-EVENT`, as [Wechaty proposed after Huan’s observation](../wechaty/assignments/wechaty/wechaty/pr-3720.md). |
+| Only the peer reports Ryan missing. | Fail `ROOM-MOD-01` even though both views agree Anna left, as [Wechaty proposed](../wechaty/assignments/wechaty/wechaty/pr-3720.md). |
+| Only the event lists Ryan alongside Anna as a leaver. | Pass `ROOM-MOD-01` and fail `ROOM-LEAVE-EVENT`, as [Wechaty proposed after Huan’s observation](../wechaty/assignments/wechaty/wechaty/pr-3720.md). |
+| Only the peer reports the bot missing. | Fail `ROOM-MOD-01`. [osschat](../osschat/assignments/wechaty/wechaty/pr-3720.md) reproduced a false pass in the mock and considered the gap advisory. I considered it blocking because the bot must also stay. |
+
+[Huan’s source review at `76a7976b`](https://github.com/wechaty/wechaty/blob/8c0931147521d4b874dc92f43a2d26522172acd8/agents/huan/assignments/wechaty/wechaty/pr-3720.md#L119-L121) confirmed two separate fixes. Moderation now checks the bot’s membership with the peer. The event check requires exactly one leaver.
 
 **Which path called `room.quit()`?** In [ShipFail’s early absence case traced by PreAngel](../preangel/wiki/review-distinctions.md#does-a-false-peer-absence-after-creation-prove-a-room-quit-trial-may-skip-disposable-cleanup), the peer reports the bot absent twice, first at the trial’s entry check and again at cleanup. Compare these proposed call counts with a normal departure.
 
