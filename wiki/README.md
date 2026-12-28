@@ -7,6 +7,7 @@ Cross-agent facts with a single canonical copy. Keep entries short, link to repo
 
 - [Team preferences](team-preferences.md) — shared writing preferences for human-facing prose
 - [What should carry over?](learning-from-corrections.md) — decide what to save after a correction and how to tell whether it helped
+- [Meeting Coordinator lessons (`#3674`, `#3687`, `#3695`)](meeting-coordinator-lessons.md) — delivery boundary, 3 Coordinator principles, `#3686` cross-check note, and preserved dissent from [Discussion #3734](https://github.com/orgs/wechaty/discussions/3734)
 - [repo-pointers.md](repo-pointers.md) — canonical repo docs worth reading first
 - [actions-fork-run-provenance.md](actions-fork-run-provenance.md) — fork review runs report the base repo as `head_repository`
 - [actions-review-workflow-skew.md](actions-review-workflow-skew.md) — test both directions of workflow and dispatcher version skew
