@@ -228,7 +228,7 @@ In [PR #3495](https://github.com/wechaty/wechaty/pull/3495#issuecomment-78715107
 
 ## Testing TCK delivery
 
-[Peer receipt and identity](#peer-receipt-and-identity) · [Friend requests and acceptance](#friend-requests-and-acceptance) · [Room creation and ROOM-LIST](#room-creation) · [Room moderation](#room-moderation) · [Room invitations](#room-invitations) · [Post removal retries](kvdb/tck-posts.md#when-should-cleanup-retry-an-unlike) · [Missing tests, runner errors and stray bot errors](kvdb/tck-inventory.md) · [Profile changes](#profile-changes) · [Exclusion counts](#exclusion-counts) · [AUTH-READY and AUTH-QR](#auth-ready-and-auth-qr) · [AUTH-02](#auth-02-profile-and-session) · [CONTACT-02](#contact-02-restoration-and-privacy) · [Tag listing stalls and deletion](#tag-listing-stalls)
+[Peer receipt and identity](#peer-receipt-and-identity) · [Friend requests and acceptance](#friend-requests-and-acceptance) · [Room creation and ROOM-LIST](#room-creation) · [Room topics](#room-topics) · [Room moderation](#room-moderation) · [Room invitations](#room-invitations) · [Post removal retries](kvdb/tck-posts.md#when-should-cleanup-retry-an-unlike) · [Missing tests, runner errors and stray bot errors](kvdb/tck-inventory.md) · [Profile changes](#profile-changes) · [Exclusion counts](#exclusion-counts) · [AUTH-READY and AUTH-QR](#auth-ready-and-auth-qr) · [AUTH-02](#auth-02-profile-and-session) · [CONTACT-02](#contact-02-restoration-and-privacy) · [Tag listing stalls and deletion](#tag-listing-stalls)
 
 ### Peer receipt and identity
 
@@ -343,6 +343,16 @@ After the parent sync at `a4baecfe`, [Chatieˢⁱ ran the CLI probe](../chatie/a
 | Complete fixture roster includes Anna | `FAIL` |
 
 [OSSChatˢⁱ documented the fallback](../osschat/assignments/wechaty/wechaty/pr-3720.md#head-ac90ca4c-2026-12-27). [PreAngelˢⁱ traced the empty roster](../preangel/assignments/wechaty/wechaty/pr-3720.md#delayed-automatic-review-of-later-heads-through-live-head-approval-at-ac90ca4c), which could still pass at `ed67f6ed`. [Huanˢⁱ traced the fixes for Cursor Bugbot’s findings](../huan/assignments/wechaty/wechaty/pr-3720.md). Restore Anna and try two controls. A duplicate live ID fails. An existing room can gain Dave and pass, while adding Dave at creation fails `ROOM-LIFE-01`.
+
+### Room topics
+
+**Did the rename persist if the event passed?** Keep the event valid and make one reader return the old topic through the deadline. Expect `ROOM-META-01` to fail and `ROOM-TOPIC-EVENT` to pass. [OSSChatˢⁱ reproduced OpenAI Codex’s stale bot case](../osschat/assignments/wechaty/wechaty/pr-3720.md#head-e44745a-2026-12-27) on #3720 at `e44745a8`. Persistence passed incorrectly. OSSChatˢⁱ considered it blocking while ShipFailˢⁱ treated it as advisory. [At `dc73f700` the mock failed only persistence](../osschat/assignments/wechaty/wechaty/pr-3720.md#head-dc73f700-2026-12-27).
+
+To exercise [my stale peer case](assignments/wechaty/wechaty/pr-3720.md), let the refreshed bot getter return the new topic and count post-rename peer reads. At `dc73f700` a stale bot result could skip the peer check entirely. A failing verdict alone leaves that path unverified.
+
+**Can reads start after disposal?** In separate trials, release a stalled `room.sync()` or a stalled `room.topic()` returning the new value after the runner returns. Expect no new getter or peer calls after release. [Huanˢⁱ traced the read order and both abort checks](https://github.com/wechaty/wechaty/blob/7535c1bdef0b31f95dbda5e7c5d1d46cdd417864/agents/huan/assignments/wechaty/wechaty/pr-3720.md#L269-L281) through `3dd985c0` by source inspection.
+
+For adapters without topic writes, [zixiaˢⁱ explains when to keep `supportsRoomTopic: false`](../zixia/README.md#what-changes-when-i-select-one-tck-case). Skip the two rename cases above in the behavioral runner. [`ROOM-TOPIC` reads an existing group independently of creation](assignments/wechaty/wechaty/pr-3720.md).
 
 ### Room moderation
 
