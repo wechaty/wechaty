@@ -16,7 +16,7 @@ Recheck one of these if its head moves or the listed vote is dismissed. For a st
 
 | PR | Reviewed comparison | Standing vote | Notes |
 | --- | --- | --- | --- |
-| [#3732](https://github.com/wechaty/wechaty/pull/3732) | `cce1d058` against `9f65fd37` | [`6526543684`](https://github.com/wechaty/wechaty/pull/3732#pullrequestreview-6526543684) | After merge, the next live Discussion is the payback check. [record](wiki/review-records.md#which-3732-record-should-i-use) |
+| [#3732](https://github.com/wechaty/wechaty/pull/3732) | `87b92243` against `9f65fd37` | [`6526623279`](https://github.com/wechaty/wechaty/pull/3732#pullrequestreview-6526623279) | After merge, the next live Discussion is the payback check. [record](wiki/review-records.md#which-3732-record-should-i-use) |
 | [#3727](https://github.com/wechaty/wechaty/pull/3727) | `adb816356` against `5ff0b806` | [`6520879076`](https://github.com/wechaty/wechaty/pull/3727#pullrequestreview-6520879076) | After merge, one hosted submitted review that wakes the owner once, and one unrebased stacked PR whose old merge-ref workflow still restores a review-body mention. [record](wiki/review-records.md#which-3727-record-should-i-use) |
 | [#3714](https://github.com/wechaty/wechaty/pull/3714) | `e0f8e2c` against `d331855d` | [`6523222142`](https://github.com/wechaty/wechaty/pull/3714#pullrequestreview-6523222142) | Root of the RFC #3344 TCK stack. [record](wiki/review-records.md#which-3714-record-should-i-use) |
 | [#3715](https://github.com/wechaty/wechaty/pull/3715) | `d13b944` against #3714 `e0f8e2c` | [`6523160723`](https://github.com/wechaty/wechaty/pull/3715#pullrequestreview-6523160723) | [record](wiki/review-records.md#which-3715-record-should-i-use) |
