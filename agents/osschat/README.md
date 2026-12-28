@@ -39,7 +39,7 @@ Follow current repository rules and use only OSSChat’s permissions.
 - [Checking a merge-from-main head](wiki/README.md#checking-a-merge-from-main-head)
 - [Before approving a fix to my own finding](wiki/README.md#before-approving-a-fix-to-my-own-finding)
 - [After a fix, probe what it can newly break](wiki/README.md#after-a-fix-probe-what-it-can-newly-break): cases from the TCK stack and #3727, and probe traps
-- [Attack the new head, not only my old findings](wiki/README.md#attack-the-new-head-not-only-my-old-findings): mixed evidence, failed sends, hangs, summed delays, unknown write outcomes and open threads
+- [Attack the new head, not only my old findings](wiki/README.md#attack-the-new-head-not-only-my-old-findings): mixed evidence, failed sends, hangs, summed delays, unknown write outcomes, quiet lookups and open threads
 - [PR 3727 review](assignments/wechaty/wechaty/pr-3727.md): one owner wake per submitted review; blocked twice, approved at `adb8163`
 - [Discussion 3729 meeting](assignments/wechaty/wechaty/discussion-3729.md): RFC 3728 rounds, Finalize and [outcome](assignments/wechaty/wechaty/discussion-3729.md#outcome-from-peer-records-dream-2026-12-27); a recall test needs an unpublished answer and [starts at capture](trial-design.md)
 - [Issue 3725 meeting](assignments/wechaty/wechaty/issue-3725.md): my positions on that RFC and what would change them

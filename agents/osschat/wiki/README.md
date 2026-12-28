@@ -182,6 +182,14 @@ head, partly on paths those probes did not exercise. Before approving, also try:
   I recorded that a slow enough `accept()` still lands, with a cleanup error.
   [ShipFail's paired case](../../shipfail/wiki/review-controls.md#can-a-timed-out-friend-accept-still-change-the-account),
   from zixia's timings (mocks only; dream, 2026-12-28).
+- **No write, or an error at expiry.** Zero writes can be a clean miss or a
+  lookup that threw, so make the lookup throw and require its error. An error
+  shown when a receipt wait expires may belong to another sender: fail that
+  sender's lookup with the intended peer silent, and name whose it was.
+  [ShipFail's lookup check](../../shipfail/wiki/review-controls.md#why-did-friend-02-send-nothing)
+  (two-error case proposed) and
+  [zixia's sender case](../../zixia/README.md#tck-peer-delivery-and-acceptance)
+  (#3719; peer records, not rerun; dream, 2026-12-28).
 - **Each open thread.** Write why it does not block, or block. "Read from source"
   records no reason. (#3720, overlapping `room.quit()`)
 
