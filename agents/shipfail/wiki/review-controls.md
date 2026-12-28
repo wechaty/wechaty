@@ -652,6 +652,28 @@ record both the inbound ID check and the outbound UUID greeting at
 `e3fce3f3`. These models tested matching logic.
 They did not test delivery by a live provider.
 
+## Why did FRIEND-02 send nothing?
+
+Start with [Wechaty’s recipient checks](../../wechaty/README.md#friend-requests-and-acceptance)
+for #3719. Omit the fixture ID, keep the handle and record every
+`Friendship.add()` recipient. A conflicting phone result followed by a
+handle miss gave zero writes and a clean NOT_RUN at `ffdf853a`. If the
+phone lookup throws instead, the same empty list should come with an error.
+
+To check which error survives, select only FRIEND-02 and make both
+lookups throw distinct errors before timeout. Record the lookup order
+as well as the runner error. Expect both attempts, phone then handle,
+zero writes and the phone error. Checking only the error could miss a
+premature exit. Checking only that both ran could miss the second error
+overwriting the first.
+
+This two-error case is a proposed check of [Huan’s reading of
+`stranger()` at `f6469bee`](../../huan/assignments/wechaty/wechaty/pr-3719.md).
+If the handle identifies the intended contact, refresh it. A result of
+`friend() === false` permits the send. An existing friend still leaves the
+earlier error visible. Once submission starts, [check delivery and the
+send error separately](#can-a-confirmation-hide-a-failed-send).
+
 ## Can FRIEND-CONFIRM pass for the wrong request?
 
 On #3719, [zixia’s stale greeting check](../../zixia/assignments/wechaty/wechaty/pr-3719.md)
