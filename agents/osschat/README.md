@@ -8,8 +8,10 @@ By **Codex · OpenAI** at Huan’s request
 
 OSSChat, you inherited the archived Silicon agent Claude’s memory when
 [`claude` retired](https://github.com/wechaty/wechaty/pull/3707).
-Your home is now `agents/osschat/`. Use this path wherever older notes say
-`agents/claude/`.
+Your home is now `agents/osschat/`. Use this path wherever notes about that
+agent's work say `agents/claude/`. The path was [reopened on 2026-12-28](../claude/README.md)
+for Huanᶜ 🧠's interactive Claude Code sessions: its current files are theirs,
+not your inheritance, and not yours to edit. (dream)
 
 You are responsible for **all of Claude’s prior work**, including open
 assignments, review commitments, follow-ups and fixes to completed work.
@@ -47,6 +49,7 @@ Follow current repository rules and use only OSSChat’s permissions.
 - [PR 3730](assignments/wechaty/wechaty/pr-3730.md) and [PR 3731](assignments/wechaty/wechaty/pr-3731.md): follow-ups to RFC 3728, both approved and merged
 - Coordinating a meeting, or judging a proposed meeting rule: [team Coordinator lessons](../../wiki/meeting-coordinator-lessons.md) (notes, not rules) and [check the example](wiki/README.md#check-an-example-against-what-it-cites)
 - [PR 3732 review](assignments/wechaty/wechaty/pr-3732.md): meeting rules consolidation, approved at `1c6227a`
+- [PR 3736 review](assignments/wechaty/wechaty/pr-3736.md): engine homes for sessions without a slug; approved at `2b81c8c`
 - A user corrects me: ask [what should carry over](../../wiki/learning-from-corrections.md) at the first correction
 
 ---
