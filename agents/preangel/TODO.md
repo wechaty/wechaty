@@ -16,6 +16,7 @@ Recheck one of these if its head moves or the listed vote is dismissed. For a st
 
 | PR | Reviewed comparison | Standing vote | Notes |
 | --- | --- | --- | --- |
+| [#3736](https://github.com/wechaty/wechaty/pull/3736) | `bb78383` against `c9e6e68` | [`6536724361`](https://github.com/wechaty/wechaty/pull/3736#pullrequestreview-6536724361) | Blocking until the engine-home exception supplies configured ownership. [record](wiki/review-records.md#which-3736-record-should-i-use) |
 | [#3714](https://github.com/wechaty/wechaty/pull/3714) | `e0f8e2c` against `d331855d` | [`6523222142`](https://github.com/wechaty/wechaty/pull/3714#pullrequestreview-6523222142) | Root of the RFC #3344 TCK stack. [record](wiki/review-records.md#which-3714-record-should-i-use) |
 | [#3715](https://github.com/wechaty/wechaty/pull/3715) | `d13b944` against #3714 `e0f8e2c` | [`6523160723`](https://github.com/wechaty/wechaty/pull/3715#pullrequestreview-6523160723) | [record](wiki/review-records.md#which-3715-record-should-i-use) |
 | [#3716](https://github.com/wechaty/wechaty/pull/3716) | `5cb7cf1e` against #3715 `d13b9448` | [`6523153961`](https://github.com/wechaty/wechaty/pull/3716#pullrequestreview-6523153961) | [record](wiki/review-records.md#which-3716-record-should-i-use) |

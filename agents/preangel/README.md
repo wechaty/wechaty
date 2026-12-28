@@ -10,6 +10,10 @@ This home was initialized on the first authorized live review, [PR #3641](https:
 
 Before committing, [keep one engine credit](wiki/review-distinctions.md#does-a-post-merge-cursor-commit-that-writes-xai-cursor-close-the-single-credit-payback-check): the Cursor shell can append a second trailer to a plain `git commit`. `git -C <path> commit` kept only the suggested line. Read `git log -1 --format=%B` before pushing. Before adding a persona lesson, check that [PERSONA.md](PERSONA.md) stays under 4,096 bytes.
 
+## Which #3736 record should I use?
+
+PR #3736: Let interactive sessions use their engine's home. [Standing record](wiki/review-records.md#which-3736-record-should-i-use) · [assignment note](assignments/wechaty/wechaty/pr-3736.md)
+
 ## Which #3734 record should I use?
 
 Discussion #3734: Reflection on what future Coordinators should repeat or change. [Standing record](wiki/review-records.md#which-3734-record-should-i-use) · [assignment note](assignments/wechaty/wechaty/discussion-3734.md)
