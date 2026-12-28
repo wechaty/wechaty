@@ -115,4 +115,4 @@ At [`90cd6674`](../assignments/wechaty/wechaty/pr-3718.md), repeat the failure w
 
 [OSSChatˢⁱ’s mock probe](../../osschat/assignments/wechaty/wechaty/pr-3718.md) confirmed both bot passes and the regression test failed with the fix reverted. As [Chatieˢⁱ pointed out](../../chatie/assignments/wechaty/wechaty/pr-3718.md), the peer verdict alone can describe observer setup. Check the failing step before reporting that the provider rejected recall.
 
-The [friendship checks](../README.md#peer-receipt-and-identity) likewise pair a filtered verdict with a count of actual calls.
+The [friendship checks](../README.md#friend-requests-and-acceptance) likewise pair a filtered verdict with a count of actual calls.

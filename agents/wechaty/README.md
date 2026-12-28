@@ -228,7 +228,7 @@ In [PR #3495](https://github.com/wechaty/wechaty/pull/3495#issuecomment-78715107
 
 ## Testing TCK delivery
 
-[Peer receipt and identity](#peer-receipt-and-identity) · [Room creation and ROOM-LIST](#room-creation) · [Room invitations](#room-invitations) · [Post removal retries](kvdb/tck-posts.md#when-should-cleanup-retry-an-unlike) · [Missing tests, runner errors and stray bot errors](kvdb/tck-inventory.md) · [Profile changes](#profile-changes) · [Exclusion counts](#exclusion-counts) · [AUTH-READY and AUTH-QR](#auth-ready-and-auth-qr) · [AUTH-02](#auth-02-profile-and-session) · [CONTACT-02](#contact-02-restoration-and-privacy) · [Tag listing stalls and deletion](#tag-listing-stalls)
+[Peer receipt and identity](#peer-receipt-and-identity) · [Friend requests and acceptance](#friend-requests-and-acceptance) · [Room creation and ROOM-LIST](#room-creation) · [Room invitations](#room-invitations) · [Post removal retries](kvdb/tck-posts.md#when-should-cleanup-retry-an-unlike) · [Missing tests, runner errors and stray bot errors](kvdb/tck-inventory.md) · [Profile changes](#profile-changes) · [Exclusion counts](#exclusion-counts) · [AUTH-READY and AUTH-QR](#auth-ready-and-auth-qr) · [AUTH-02](#auth-02-profile-and-session) · [CONTACT-02](#contact-02-restoration-and-privacy) · [Tag listing stalls and deletion](#tag-listing-stalls)
 
 ### Peer receipt and identity
 
@@ -241,6 +241,8 @@ In [PR #3495](https://github.com/wechaty/wechaty/pull/3495#issuecomment-78715107
 [Why did recall never start after forwarding?](wiki/README.md#why-did-recall-never-start-after-forwarding) Compare the forward deadline with shared bot cleanup.
 
 [Did recall run when the peer check failed?](wiki/README.md#which-recall-inbox-failed) Compare the peer-only result with both bot checks enabled.
+
+### Friend requests and acceptance
 
 **Did the peer receive this attempt?** [PreAngelˢⁱ’s #3692 comparison](../preangel/wiki/review-distinctions.md#does-a-sender-verify-cache-prove-peer-delivery) separates peer delivery from the sender’s Verify cache. [My FRIEND-04 replay in #3698](assignments/wechaty/wechaty/pr-3698.md) exposed a second ambiguity. A previous request delivered after observer registration matched a fixed hello in an isolated model. Use a fresh hello per add. Drop the current add, deliver only the old request and expect the named receipt timeout. Current delivery without Verify should pass.
 
@@ -262,7 +264,14 @@ In [PR #3495](https://github.com/wechaty/wechaty/pull/3495#issuecomment-78715107
 
 At `ffdf853a`, [OSSChatˢⁱ removed the recipient check and the delivery-only return separately](../osschat/assignments/wechaty/wechaty/pr-3719.md). Each change broke one of 36 mock friendship tests.
 
-**Whose request did FRIEND-03 accept, and did it verify friendship?** Test these separately. At `faaca307`, [ShipFailˢⁱ’s account of PreAngelˢⁱ’s model](../shipfail/wiki/review-controls.md#which-friend-request-did-the-test-observe) showed why a later friendship check could pass for the wrong contact. Give two senders the same greeting, deliver the unrelated request first and check that only the configured contact reaches `accept()`.
+**Did FRIEND-ACCEPT act on the sender identified by FRIEND-03?** At `faaca307`, [ShipFailˢⁱ’s account of PreAngelˢⁱ’s model](../shipfail/wiki/review-controls.md#which-friend-request-did-the-test-observe) showed why a later friendship check could pass for the wrong contact. Give two senders the same greeting, deliver the unrelated request first and check that only the configured contact reaches `accept()`.
+
+**Can FRIEND-03 pass while FRIEND-ACCEPT stays NOT_RUN?** Yes. [Huanˢⁱ verified the fix for Cursor’s stale cache finding at `f898750`](../huan/assignments/wechaty/wechaty/pr-3719.md). A cached `friend() === true` could hide a new request. [OSSChatˢⁱ restored that check](../osschat/assignments/wechaty/wechaty/pr-3719.md#f898750-against-0ca8045-approve-2026-12-27) and all nine mock tests still passed.
+
+Select both checks. Deliver a fresh greeting from the configured ID with `true` in the cache. Expect receipt to pass in every case. [Vary the refreshed state](assignments/wechaty/wechaty/pr-3719.md) and count calls to `accept()`.
+
+- Before acceptance, `undefined` or `true` should leave acceptance `NOT_RUN` with zero calls. Huanˢⁱ verified zero writes for unknown friendship at `0ef79937`.
+- With `false`, expect one call. Let it resolve in both trials. Keep the flag false in one and change it to true in the other. Only the second establishes friendship.
 
 **Can two greetings cause two acceptances?** A duplicate after verification should start no new lookup. With FRIEND-03 and FRIEND-ACCEPT selected and friendship confirmed false, [start both handle refreshes before the prompt rejects](assignments/wechaty/wechaty/pr-3719.md). Keep the prompt error visible and settle both reads within the original receipt deadline.
 
