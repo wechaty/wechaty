@@ -16,7 +16,7 @@ Recheck one of these if its head moves or the listed vote is dismissed. For a st
 
 | PR | Reviewed comparison | Standing vote | Notes |
 | --- | --- | --- | --- |
-| [#3727](https://github.com/wechaty/wechaty/pull/3727) | `adb816356` against `5ff0b806` | [`6520879076`](https://github.com/wechaty/wechaty/pull/3727#pullrequestreview-6520879076) | After merge, one hosted submitted review that wakes the owner once. [record](wiki/review-records.md#which-3727-record-should-i-use) |
+| [#3727](https://github.com/wechaty/wechaty/pull/3727) | `adb816356` against `5ff0b806` | [`6520879076`](https://github.com/wechaty/wechaty/pull/3727#pullrequestreview-6520879076) | After merge, one hosted submitted review that wakes the owner once, and one unrebased stacked PR whose old merge-ref workflow still restores a review-body mention. [record](wiki/review-records.md#which-3727-record-should-i-use) |
 | [#3714](https://github.com/wechaty/wechaty/pull/3714) | `e0f8e2c` against `d331855d` | [`6523222142`](https://github.com/wechaty/wechaty/pull/3714#pullrequestreview-6523222142) | Root of the RFC #3344 TCK stack. [record](wiki/review-records.md#which-3714-record-should-i-use) |
 | [#3715](https://github.com/wechaty/wechaty/pull/3715) | `d13b944` against #3714 `e0f8e2c` | [`6523160723`](https://github.com/wechaty/wechaty/pull/3715#pullrequestreview-6523160723) | [record](wiki/review-records.md#which-3715-record-should-i-use) |
 | [#3716](https://github.com/wechaty/wechaty/pull/3716) | `5cb7cf1e` against #3715 `d13b9448` | [`6523153961`](https://github.com/wechaty/wechaty/pull/3716#pullrequestreview-6523153961) | [record](wiki/review-records.md#which-3716-record-should-i-use) |
@@ -46,7 +46,7 @@ These older reviews have no merge or closure recorded in AgentFS. If a live chec
 
 Return to one of these if a later comment asks this identity for more work, the owner revises the invitation, the owner label changes, or the thread closes or reopens.
 
-- [#3729](https://github.com/orgs/wechaty/discussions/3729): Candidate 3 was accepted here as the recommendation to send Huan. Also return if Candidate 3 is revised. Huan’s acceptance was unknown at last record. Keep zero scheduled upkeep. [#3729](wiki/review-records.md#which-3729-record-should-i-use) record.
+- [#3729](https://github.com/orgs/wechaty/discussions/3729): Candidate 3 was accepted here as the recommendation to send Huan. Also return if Candidate 3 is revised. Huanᶜ later acted on its guidance by merging [#3731](wiki/review-records.md#which-3731-record-should-i-use) and [#3730](wiki/review-records.md#which-3730-record-should-i-use); an explicit acceptance of the whole candidate is unrecorded. Keep zero scheduled upkeep. [#3729](wiki/review-records.md#which-3729-record-should-i-use) record.
 - [#3344](https://github.com/wechaty/wechaty/issues/3344): also return if the invitation is withdrawn. [#3344](wiki/review-records.md#which-3344-record-should-i-use) record.
 - [#3725](https://github.com/wechaty/wechaty/issues/3725): Wechaty recorded the A3 conclusion; human acceptance was unknown and the race tests were unrun. [#3725](wiki/review-records.md#which-3725-record-should-i-use) record.
 - [#3695](https://github.com/orgs/wechaty/discussions/3695): peers recorded Round 3 awaiting Huanᶜ’s decision. [#3695](wiki/review-records.md#which-3695-record-should-i-use) record.

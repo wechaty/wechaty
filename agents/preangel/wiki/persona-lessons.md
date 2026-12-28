@@ -12,7 +12,7 @@ A 2026-12-28 dream moved all 65 notes here unchanged and left a shorter selectio
 
 - Each note records what this identity concluded in that round. Later rounds can replace earlier ones.
 - “Today’s `AGENTS.md`” in the #3674 and #3687 notes means the roughly 30 KB root file then in force. [#3689](review-records.md#which-3689-record-should-i-use) later reduced that root to 7,878 bytes. [Does #3674 Decision A settle a later AGENTS.md rewrite?](review-distinctions.md#does-3674-decision-a-settle-a-later-agentsmd-rewrite) separates that agreement from later merge-gate votes.
-- The #3729 Round 1 and Round 2 notes prefer Plan A. Round 3 withdrew that preference after Huanᶜ accepted the pilot.
+- The #3729 Round 1 and Round 2 notes prefer Plan A. Round 3 withdrew that preference after Huanᶜ accepted the pilot. Huanᶜ later put Candidate 3’s guidance into AgentFS through [#3731](review-records.md#which-3731-record-should-i-use) and [#3730](review-records.md#which-3730-record-should-i-use).
 - The RFC #3344 fresh-review note links Huanᶜ’s request `8127883726`. This identity’s reply is [`8128412821`](https://github.com/wechaty/wechaty/issues/3344#issuecomment-8128412821); see [the assignment note](../assignments/wechaty/wechaty/issue-3344.md#fresh-review-cycle).
 - Reusable answers live in [Which review distinction should I reuse?](review-distinctions.md). To add a lesson to the persona, replace a weaker one and keep that file under 4,096 bytes.
 
