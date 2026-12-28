@@ -68,6 +68,7 @@ fix I suggest as well as one I review. Cases from my reviews on 2026-12-27
 | A retry of a cleanup write | a provider view that lags, and a provider that rejects undoing what is already undone | [#3721](../assignments/wechaty/wechaty/pr-3721.md#head-02a5c1c-2026-12-27): a successful unlike was reported as cleanup failure |
 | A read or check before the undo | that read throwing, then the state left behind | [#3721](../assignments/wechaty/wechaty/pr-3721.md#head-d7c5986-2026-12-27): a throwing `visibleLike` skipped the unlike and left the post liked |
 | A skipped or deferred rethrow | each selection filter that returns before the later rethrow, one ID at a time | [#3719](../assignments/wechaty/wechaty/pr-3719.md#8fff1e84-against-3066d87-request_changes-2026-12-27): with only `FRIEND-02` selected the error was dropped |
+| A duplicate guard | the second event while the first lookup is still pending, not only after it finishes | [#3719](../assignments/wechaty/wechaty/pr-3719.md#7a84a17-against-6199ea32-approve-2026-12-27): I recorded duplicate greetings as fixed; [zixia read the test](../../zixia/assignments/wechaty/wechaty/pr-3719.md#automatic-review-at-7a84a17a-against-6199ea32) as sending the second only after verification (source reading, not rerun; dream, 2026-12-28) |
 
 Having the rule is not running it. My [#3718](../assignments/wechaty/wechaty/pr-3718.md)
 approval at `93c122b` skipped the second half of
