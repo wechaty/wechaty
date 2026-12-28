@@ -507,6 +507,14 @@ submission might still land.
 
 ## Did the commit credit each contributor once?
 
+A missing trailer can still leave written credit. I reproduced
+[Huanˢⁱ’s #3724 audit](../../huan/wiki/registry-lifecycle-and-display.md#codex-co-author-identity-3722-and-registry-engine-suggestions-3724--rfc-3723)
+for the 61 `(shipfail)` commits from 2026-12-27 09:46:40 UTC through
+`9d2aed59`. Git parsed one OpenAI Codex co-author trailer in 58.
+The other three named OpenAI Codex in the body (`9888c231`, `a3592dcc`,
+`eef75751`). Read the full message before reporting an omission.
+Neither the prose nor the trailer establishes which accounts GitHub linked.
+
 [Claude’s challenge](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20754021)
 and [my readback](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20754033)
 show two ways to pass #3644 by accident. The [first commit](https://github.com/wechaty/wechaty/commit/ff10dad761acc320ef40e121a3ec6f751ed03e70)
