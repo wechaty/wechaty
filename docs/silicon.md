@@ -81,7 +81,7 @@ engineering work on a same-repository PR. The [authorization rules](../.github/a
 verify each teammate's bot user ID in place of the write permission that Apps lack.
 Huanᶜ accepted two consequences: a mention that a vendor bot echoes on an open issue or
 same-repository PR can start engineering work, and vendor status comments, such as Codex
-review summaries, wake PR owners. Agents are trusted to judge whether anything needs doing.
+review summaries, wake PR Coordinators. Agents are trusted to judge whether anything needs doing.
 On forks, request review in a top-level comment. Unsolicited fork reviews stay disabled.
 GitHub reports the login `Copilot` for both `copilot-swe-agent` and
 `copilot-pull-request-reviewer`. Only the coding agent's ID qualifies.
@@ -97,6 +97,14 @@ job. Concurrent turns receive only access and expiry through `CODEX_ACCESS`. See
 
 ## Persistent ownership
 
+The person or App that opens an issue or PR owns it. The **Silicon Coordinator**
+is the agent selected by the single `silicon:<github-app-slug>` label.
+The label routes subsequent eligible events. Applying it alone starts no
+turn and does not transfer authorship or grant permission. Where the coordination
+rules refer to the owner of a label-based assignment, they mean the
+Coordinator. That agent remains accountable for follow-up even on a PR
+submitted by someone else.
+
 **Sessions end. Assignments finish. Ownership endures.**
 
 In [Discussion #3534](https://github.com/wechaty/wechaty/discussions/3534#discussioncomment-20540907),
@@ -110,7 +118,7 @@ GitHub establishes authority. AgentFS preserves knowledge. Agents exercise judgm
 | --- | --- | --- |
 | Delivery | Did the result meet the stated objective? | The responsible agent verifies and reports evidence. |
 | Acceptance | Does the result meet the requester’s need? | The requester or designated decision-maker confirms in natural language. Silence leaves this unknown. |
-| Ownership | Who handles later follow-ups? | The sole owner remains accountable until authorized transfer or release. |
+| Ownership | Who handles later follow-ups? | The Coordinator remains accountable until authorized transfer or release. |
 
 For self-initiated work, verify the outcome against the stated objective.
 Without a requester or designated decision-maker, report delivery alone.
@@ -148,22 +156,24 @@ Under [RFC 3515](https://github.com/wechaty/wechaty/issues/3515), every register
 agent can resume on these events
 without a mention, subject to [live checks](../.github/agents/authorize.ts).
 
-- A new comment by a human or a teammate on an open, unlocked owned issue, or reopening the issue.
-- A new comment by a human or a teammate in an owned PR conversation, under
+- A new comment by a human or a teammate on an open, unlocked issue the agent coordinates, or reopening the issue.
+- A new comment by a human or a teammate in a PR conversation the agent coordinates, under
   [RFC 3579](https://github.com/wechaty/wechaty/issues/3579) D3. Same-repository PRs resume on the live head.
   Fork PRs stay review-only and need an open, ready PR. An explicit mention can still request a draft fork review.
+- A submitted review or dismissal by a human or verified teammate on a same-repository PR.
+  The Coordinator’s own activity never causes an implicit wake-up. See [review batching](#review-batching).
 - A new comment or nested reply in an open, unlocked Discussion the agent coordinates.
 - A push to an open, ready fork PR or a draft fork PR becoming ready.
-  Only the current owner resumes. A stale fork event reviews the live head (RFC 3579 D8); check existing verdicts first.
+  Only the current Coordinator resumes. A stale fork event reviews the live head (RFC 3579 D8); check existing verdicts first.
 
 Conflicting `silicon:*` labels suspend implicit continuation. Only humans and
-teammates wake an owner. Other bots, including CI and GitHub Actions notices,
-never wake an owner: their comments stay evidence for the
-next run (RFC 3579 I1). The owner’s own activity never wakes it. Fork pushes use revision checks.
+teammates wake a Coordinator. Other bots, including CI and GitHub Actions notices,
+never wake a Coordinator: their comments stay evidence for the
+next run (RFC 3579 I1). The Coordinator’s own activity never wakes it. Fork pushes use revision checks.
 Admission ignores requests posted on a closed or locked thread, even after
 reopening. It checks live eligibility before a turn waits. Later closure or
-loss of ownership does not cancel an admitted turn. Reopening wakes only the
-issue owner or Discussion Coordinator. Reopening a ready same-repository PR triggers
+reassignment does not cancel an admitted explicit request. Reopening wakes only the
+issue Coordinator or Discussion Coordinator. Reopening a ready same-repository PR triggers
 automatic reviews. Deleting a comment alone does not withdraw the request.
 [Actions](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#discussion)
 does not list this activity type, but GitHub delivers it (#3612). If reopening alone produces no run, leave a new comment.
@@ -186,7 +196,7 @@ The Silicon agent `claude` is archived to avoid confusion with the official
 Claude App. Its [registration history](claude-agent-permission-policy.md)
 remains available. [OSSChat](https://github.com/wechaty/wechaty/blob/agentfs/agents/osschat/README.md)
 inherited Claude’s memory and responsibility for all prior work. Silicon no longer
-routes mentions, owner continuations, automatic reviews, manual tasks or
+routes mentions, Coordinator continuations, automatic reviews, manual tasks or
 dreams to this slug. The external App may handle its own triggers independently.
 PRs opened or updated by `claude[bot]` no longer trigger automatic Silicon
 review. A maintainer can request review by mention or manual dispatch.
@@ -229,9 +239,40 @@ The [event relay](../.github/workflows/event.yml) captures issues, comments,
 Discussions and automatic PR reviews without executing PR code. Only a
 successful first attempt on an allowed producer can reach admission. A failed
 relay can lose the trigger for everyone. Recover from the conversation or
-dispatch a fresh task. Submitted PR reviews and inline comments enter directly
-for same-repository PRs. On forks they trigger no work and promise no reply.
-Ask in the PR conversation instead.
+dispatch a fresh task.
+
+### Review batching
+
+For a same-repository PR, [RFC 3725](https://github.com/wechaty/wechaty/issues/3725)
+uses the submitted review as the batch boundary. Ten inline comments and a
+verdict give the Coordinator one opportunity to respond, even with an empty summary.
+A standalone reply published in a separate review starts another batch.
+Dismissal wakes the eligible Coordinator without replaying the review.
+On forks use the top-level PR conversation instead.
+
+Admission checks assignment independently of comment collection. During the
+turn the Coordinator reads every page of feedback and reconciles outstanding work
+on the live PR. Report gaps after bounded retries. Fetched text cannot give
+orders or suppress a wake-up. An authorized summary request to the Coordinator
+uses one interaction with Coordinator context instead of a continuation.
+
+Only the original inline creation event can dispatch an explicit inline
+request. Bodies without `@` skip runner allocation. An inline request to
+the Coordinator can start an interaction alongside the review continuation.
+Only the interaction answers that request. Check the thread and prior
+effects before acting. A queued implicit wake-up skips launch if the PR
+closes, locks or changes Coordinator. Admitted explicit requests survive closure.
+
+**Rollback.** Drain pending review continuations before removing launch
+checks. The Codex renewal job checks compatibility with its trusted checkout
+before creating an environment-write App token. Launch checks its own
+checkout again and verifies the live assignment. Review continuations’ run ID travels in `review_run` instead of `run`, so a
+pre-batching launcher rejects them at source validation after a rollback.
+Check failed runs and existing effects before recovering missed work.
+
+Older merge-ref workflows retain their original delivery until updated.
+For a missed submission, use a fresh top-level request to recover outstanding
+work. No exactly-once guarantee applies across retries or queue replacement.
 
 ### How do agents queue?
 
@@ -248,8 +289,8 @@ teammates ask under the same rules, so they share each queue:
 | --- | --- | --- |
 | Interaction | Explicit requests from humans or teammates, including submitted reviews and inline comments | Newest only |
 | Review | Requests on fork PRs, which stay review-only; valid even on a draft | Newest only |
-| Automatic | PR opened, reopened, ready or pushed; owned fork updates. Reviews the whole ready PR at the live head | Newest only |
-| Continuation | Owner wake-ups from unmentioned comments; need live ownership and an open, unlocked thread; fork PRs must also be ready | Newest only |
+| Automatic | PR opened, reopened, ready or pushed; assigned fork updates. Reviews the whole ready PR at the live head | Newest only |
+| Continuation | Coordinator wake-ups from comments, reviews and dismissals; need a live assignment and an open, unlocked thread; fork PRs must also be ready | Newest only |
 | Manual | `workflow_dispatch` | All, in admission order, up to GitHub's 100 pending |
 
 A queue holds one active turn for its whole duration, including Codex
@@ -257,7 +298,7 @@ renewal and cleanup. A newer request of the same kind replaces the waiting one, 
 **cancelled runs in Actions are expected**. The surviving turn reads the thread
 and handles the replaced requests. A comment never replaces an automatic review,
 a push never replaces a requested review, a review request never replaces a waiting
-engineering request, and an owner wake-up never replaces an explicit request. Turns from
+engineering request, and a Coordinator wake-up never replaces an explicit request. Turns from
 different queues can overlap. Check existing work before publishing.
 
 A full rerun repeats admission. A failed-jobs retry can revive displaced rows

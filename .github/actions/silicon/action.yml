@@ -57,6 +57,16 @@ runs:
             ? JSON.parse(readFileSync(process.env.RUNNER_TEMP + '/relay-source/event.json', 'utf8')) : undefined
           const row = JSON.parse(process.env.ASSIGNMENT)
           const { task, outputs } = restore(context, row, record)
+          if (row.review_id) {
+            const { liveReviewTarget } = await import(pathToFileURL(process.env.ACTION_PATH + '/../../agents/review.ts').href)
+            const live = await liveReviewTarget(github, context, row.slug)
+            if (!live) {
+              core.notice('Review target or Coordinator changed. Skipping queued continuation.')
+              return
+            }
+            outputs.sha = live.head.sha
+            outputs.base = live.base.sha
+          }
           writeFileSync(process.env.RUNNER_TEMP + '/silicon-task', task, { mode: 0o600 })
           for (const [key, value] of Object.entries(outputs)) core.setOutput(key, String(value))
     - id: app-token

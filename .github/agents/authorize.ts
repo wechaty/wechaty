@@ -23,7 +23,7 @@ function peerMention(user) {
 
 /** RFC 3579 I1: humans and verified Silicon teammates, local or external, wake an owner. Other bots, such
  * as CI and GitHub Actions notices, remain evidence for the owner's next run. */
-function wakesOwner(sender) {
+export function wakesOwner(sender) {
   return sender?.type === 'User' || Boolean(peerMention(sender))
 }
 
@@ -34,7 +34,8 @@ function closedAtEvent(p) {
   return Boolean(thread) && (thread.state !== 'open' || thread.locked === true)
 }
 
-function ownerLabelId(item, name) {
+/** Ambiguous labels cannot authorize a continuation. */
+export function ownerLabelId(item, name) {
   const owners = item.labels?.filter(label => label.name?.toLowerCase().startsWith('silicon:'))
   if (owners?.length === 1 && owners[0].name === name) return owners[0].id
 }
@@ -291,15 +292,25 @@ export async function authorize({ github, context, core, env, feedback = github 
   const rerunner = env.GITHUB_RUN_ATTEMPT === '1' ? [env.GITHUB_TRIGGERING_ACTOR] : []
   const actors = peer ? new Set() : new Set([actor, context.actor, p.sender?.login ?? context.actor, ...rerunner])
   if (eventPR) actors.add(eventPR.user.login)
+  const submitted = context.eventName === 'pull_request_review' && p.action === 'submitted'
   for (const username of actors) {
     if (!username) throw new Error('Missing execution identity')
     if (automatic && eventBots.has(username)) continue
-    const { data } = await github.rest.repos.getCollaboratorPermissionLevel({ owner, repo, username })
-    if (!['admin', 'write', 'maintain'].includes(data.permission)) {
+    let permission
+    try {
+      const { data } = await github.rest.repos.getCollaboratorPermissionLevel({ owner, repo, username })
+      permission = data.permission
+    } catch (error) {
+      if (submitted && error?.status === 404) return
+      throw error
+    }
+    if (!['admin', 'write', 'maintain'].includes(permission)) {
       if (automatic) {
         core.notice('Automatic review skipped because a repository write permission check failed.')
         return
       }
+      // A reader's review can still be evidence for the owner, never a new assignment.
+      if (submitted) return
       throw new Error('Repository write permission required')
     }
   }
