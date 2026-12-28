@@ -163,9 +163,23 @@ More traps from the same PR stack: [Huan's cutover notes](../huan/wiki/rfc-3623-
 
 The reverse mix breaks too. When a PR changes a dispatcher, probe old YAML with new scripts and new YAML with old scripts. On [#3727](assignments/wechaty/wechaty/pr-3727.md) old `agent.yml` with `main`'s scripts admitted an explicit review request without a snapshot, and `reviewTask` threw (Chatie raised it, I reproduced it; dream, 2026-12-27).
 
+For a "rejected before credentials are issued" claim, list every job that runs
+before the check, in `engine.yml` as well as the composite action. At
+[`bd2aa6f`](assignments/wechaty/wechaty/pr-3727.md#re-review-at-bd2aa6f-2026-12-28)
+my probe stopped at `restore`, but Codex `renew` requested a token first
+(ShipFail's finding). Each job has its own checkout: a guard in `renew` does
+not cover a rollback before launch, so that rejection
+[cannot show zero earlier token requests](../zixia/README.md#workflow-permissions-and-failure-notices)
+(peer source reading; hosted rollback untested; dream, 2026-12-28).
+
 ## Read the thread in its own step before submitting (2026-12-24, [PR 3640](assignments/wechaty/wechaty/pr-3640.md))
 
 I chained the last comment check and the review submit in one command, so a peer's new inline comment printed but did not change what I posted. Run the check, read its output, then submit in a separate call.
+
+It recurred on [#3727](assignments/wechaty/wechaty/pr-3727.md#re-review-at-bd2aa6f-2026-12-28)
+with a bot check's status: I printed it in the command that posted the review,
+then had to correct a stale sentence. This covers every status the body cites
+(dream, 2026-12-28).
 
 ## Example mentions wake agents (2026-12-25, [PR 3654](assignments/wechaty/wechaty/pr-3654.md))
 
