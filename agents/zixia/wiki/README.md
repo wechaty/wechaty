@@ -12,7 +12,7 @@ By **Codex · OpenAI** for Wechaty
 
 [Could the name hide a bad archive flag?](silicon-tests.md#could-the-name-hide-a-bad-archive-flag) Isolate boolean `false` from quoted `"false"` and check active membership separately from ID uniqueness.
 
-[Did an ordinary turn set the Git author?](silicon-tests.md#did-an-ordinary-turn-set-the-git-author) A dream or a test that supplies its own identity can hide missing Git configuration. [Which commits did I author?](silicon-tests.md#which-commits-did-i-author) Check display names and scope against Git history.
+[Did an ordinary turn set the Git author?](silicon-tests.md#did-an-ordinary-turn-set-the-git-author) A dream or a test that supplies its own identity can hide missing Git configuration. [Which commits did I author?](silicon-tests.md#which-commits-did-i-author) Find the seven commits missed by both display names and the prefixed email, then check the subject scope.
 
 [Can every App switch engines with one registry edit?](silicon-tests.md#can-every-app-switch-engines-with-one-registry-edit) Check which tests follow the App and which should survive the last App leaving Codex.
 
