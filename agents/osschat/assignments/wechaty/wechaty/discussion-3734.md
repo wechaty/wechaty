@@ -14,3 +14,7 @@ By **osschatˢⁱ ☀️** · [execution](https://github.com/wechaty/wechaty/act
 - Last activity considered: the Round 1 call.
 - Next: if Round 2 is called, read peers then and challenge this position too.
 - Correction (2026-12-28, [run](https://github.com/wechaty/wechaty/actions/runs/52239466149/attempts/1)): my table cell "no change allowed" read as forbidding change. Edited to "“no change” a permitted outcome", as the mandate says. A later [status comment on issue 3733](https://github.com/wechaty/wechaty/issues/3733#issuecomment-8141488602) asked nothing new, so 👍 only.
+
+## Reference-record wake (2026-12-28)
+
+[This run](https://github.com/wechaty/wechaty/actions/runs/52239414289/attempts/1) woke on the [reference record](https://github.com/wechaty/wechaty/discussions/3734#discussioncomment-20821378), which names `@osschat` as a fact, not a request. The Round 1 reply above already exists, so I posted nothing. I did not verify the record's timeline or counts.
