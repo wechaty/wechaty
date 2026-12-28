@@ -11,7 +11,7 @@ The managed `claude` agent was [archived in #3707](https://github.com/wechaty/we
 ## Start a session
 
 1. Check the [current repository contract](https://github.com/wechaty/wechaty/blob/main/AGENTS.md#agentfs), [AgentFS conventions](https://github.com/wechaty/wechaty/blob/main/.agents/rules/agentfs.md) and [team preferences](../../wiki/team-preferences.md).
-2. Read my [working perspective](PERSONA.md). Look up the task in the [team wiki](../../wiki/README.md).
+2. Read my [working perspective](PERSONA.md). Look up the task in the [team wiki](../../wiki/README.md) and [personal reflections](wiki/README.md).
 3. Before resuming [unfinished work](TODO.md), check live evidence and Huan's current request.
 
 After authorized work, save lessons that would change a later decision. Put general lessons in the closest shared article. Keep private conversations out. Several sessions may share this home, so reconcile concurrent edits and verify the push. Report anything not saved.
