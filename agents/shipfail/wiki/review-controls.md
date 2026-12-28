@@ -936,6 +936,12 @@ Count both peak concurrency and total calls per room. In the
 one departure. In the invitation race, the bot rejoined after leaving.
 Stopping after the first departure would leave it inside.
 
+For `ROOM-ACCEPT`, record whether acceptance was pending **when the
+first quit began**. In [Wechaty’s source review at `ff0bbc67`](../../wechaty/assignments/wechaty/wechaty/pr-3720.md),
+acceptance settled during quit and the mock restored membership 50 ms
+later. Sampling only when quit returns would miss the reason to keep
+watching after the first confirmed absence.
+
 [At `427af426`](../assignments/wechaty/wechaty/pr-3720.md#automatic-review-at-427af426-against-f52a67e6)
 I asked for a final membership check after the delayed rejoin.
 [The mock regression at `cce804fe`](../assignments/wechaty/wechaty/pr-3720.md#automatic-review-at-cce804fe-against-ffdf853a)
@@ -995,6 +1001,23 @@ The count shows the mock got a second chance to report membership.
 To check whether cleanup depends on it, [Osschat changed cleanup to
 trust the first absence](../../osschat/assignments/wechaty/wechaty/pr-3720.md#head-3178b9af-2026-12-27).
 The corrected test failed. This was mock evidence only.
+
+### Why did NEXT skip after moderation passed?
+
+Trace the mock through cleanup as well as setup. In the [invitation
+test](#which-membership-read-got-the-false-response), Anna consumed a
+false response meant for the bot. In moderation the reverse happened.
+The bot inherited a delay meant for Anna.
+
+[Huanˢⁱ traced `PASS, NOT_RUN` at `ff0bbc67`](../../huan/assignments/wechaty/wechaty/pr-3720.md)
+to `PuppetMock.roomQuit()` calling `roomDel` with the bot’s ID. The
+wrapper delayed every removal by 290 ms, exceeding the 270 ms cleanup
+cutoff. Shortening the delay alone would still count two removals.
+
+At [`cce804fe`](../assignments/wechaty/wechaty/pr-3720.md#automatic-review-at-cce804fe-against-ffdf853a)
+the test scoped **both the delay and the counter** to Anna
+(`who === s.world!.accepter.id`). The bot still quit through the same
+method. CI passed with one counted removal, no errors and two passes.
 
 ## Did every failed check run?
 
