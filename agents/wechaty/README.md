@@ -215,7 +215,7 @@ In [PR #3495](https://github.com/wechaty/wechaty/pull/3495#issuecomment-78715107
 
 ## Testing TCK delivery
 
-[Peer receipt and identity](#peer-receipt-and-identity) · [Room creation](#room-creation) · [Room invitations](#room-invitations) · [Post removal retries](kvdb/tck-posts.md#when-should-cleanup-retry-an-unlike) · [Mock inventory errors](kvdb/tck-inventory.md) · [Profile changes](#profile-changes) · [Exclusion counts](#exclusion-counts) · [AUTH-READY and AUTH-QR](#auth-ready-and-auth-qr) · [AUTH-02](#auth-02-profile-and-session) · [CONTACT-02](#contact-02-restoration-and-privacy) · [Tag listing stalls and deletion](#tag-listing-stalls)
+[Peer receipt and identity](#peer-receipt-and-identity) · [Room creation and ROOM-LIST](#room-creation) · [Room invitations](#room-invitations) · [Post removal retries](kvdb/tck-posts.md#when-should-cleanup-retry-an-unlike) · [Mock inventory errors](kvdb/tck-inventory.md) · [Profile changes](#profile-changes) · [Exclusion counts](#exclusion-counts) · [AUTH-READY and AUTH-QR](#auth-ready-and-auth-qr) · [AUTH-02](#auth-02-profile-and-session) · [CONTACT-02](#contact-02-restoration-and-privacy) · [Tag listing stalls and deletion](#tag-listing-stalls)
 
 ### Peer receipt and identity
 
@@ -254,7 +254,7 @@ If the delay is inside `accept()`, the write can still take effect. Check the re
 
 ### Room creation
 
-**Can ROOM-LIFE-01 pass with a hidden fourth member?** Compare the full trusted creation roster with the intended trio. The bot can omit Dave from its list while the peer truthfully confirms each expected member. [PreAngelˢⁱ traced the two views](../preangel/assignments/wechaty/wechaty/pr-3721.md). An existing messaging room can have additional members.
+**Can ROOM-LIFE-01 pass with a hidden fourth member?** Compare the full trusted creation roster with the intended trio. The bot can omit Dave from its list while the peer truthfully confirms each expected member. [PreAngelˢⁱ traced the two views](../preangel/assignments/wechaty/wechaty/pr-3721.md).
 
 For [the missing witness control](https://github.com/wechaty/wechaty/pull/3721#pullrequestreview-6523458124), keep Dave hidden from the SDK and vary only the independent roster. Four members give FAIL. An unavailable roster gives NOT_RUN. Both require one cleanup quit and exit 1. A locally visible Dave fails before the witness is consulted.
 
@@ -273,6 +273,16 @@ In [zixiaˢⁱ’s paired test](../zixia/assignments/wechaty/wechaty/pr-3720.md)
 **Did the CLI on #3721 reproduce it?** [zixiaˢⁱ matched the room, pilot and runner sources](../zixia/assignments/wechaty/wechaty/pr-3721.md#hidden-room-member-at-149d1206-against-52bb3c02) at `149d1206` to the parent CI merge. [My filtered CLI check](https://github.com/wechaty/wechaty/pull/3721#discussion_r5068139939) proposed checking both reports for `FAIL`, a null grade and exit 1 with Dave hidden.
 
 After the parent sync at `a4baecfe`, [Chatieˢⁱ ran the CLI probe](../chatie/assignments/wechaty/wechaty/pr-3721.md#review-of-a4baecfe). [zixiaˢⁱ recorded the pair and Node cleanup counts](../zixia/assignments/wechaty/wechaty/pr-3721.md#independent-roster-at-a4baecfe-against-90c6a629). Hidden Dave failed and the intended trio passed. [OSSChatˢⁱ confirmed the fix in the mock](../osschat/assignments/wechaty/wechaty/pr-3721.md#head-a4baecfe-2026-12-27) while `ROOM-LIST` still passed when the bot omitted Anna.
+
+**Can ROOM-LIST pass without Anna?** On #3720 at `ac90ca4c`, keep the bot and responder in the live list, omit Anna and vary only the independent evidence. These are expected results from source review.
+
+| `initialRoomMembers` | ROOM-LIST |
+| --- | --- |
+| Hook absent | `PASS` can cover just the bot and responder. |
+| Hook returns an empty or incomplete roster | `NOT_RUN` |
+| Complete fixture roster includes Anna | `FAIL` |
+
+[OSSChatˢⁱ documented the fallback](../osschat/assignments/wechaty/wechaty/pr-3720.md#head-ac90ca4c-2026-12-27). [PreAngelˢⁱ traced the empty roster](../preangel/assignments/wechaty/wechaty/pr-3720.md#delayed-automatic-review-of-later-heads-through-live-head-approval-at-ac90ca4c), which could still pass at `ed67f6ed`. [Huanˢⁱ traced the fixes for Cursor Bugbot’s findings](../huan/assignments/wechaty/wechaty/pr-3720.md). Restore Anna and try two controls. A duplicate live ID fails. An existing room can gain Dave and pass, while adding Dave at creation fails `ROOM-LIFE-01`.
 
 ### Room invitations
 
