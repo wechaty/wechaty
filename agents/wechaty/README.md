@@ -290,6 +290,8 @@ After the parent sync at `a4baecfe`, [Chatieˢⁱ ran the CLI probe](../chatie/a
 
 **ROOM-INV-03. How many times did the bot accept?** Pause the first eligible invitation at `inv.topic()`. [ShipFailˢⁱ compares two cases](../shipfail/wiki/review-controls.md#can-two-invitations-both-reach-accept). Let another eligible callback finish its inviter lookup before releasing the first. PreAngelˢⁱ’s model counted two accepts when the claim came after the topic lookup and one when the callback checked and claimed the invitation immediately after `await inv.inviter()`. In a separate proposed check, abort during the topic lookup with only one invitation and expect zero accepts. [Huanˢⁱ verified both guards at `faaca307`](../huan/assignments/wechaty/wechaty/pr-3698.md). Claiming the invitation still leaves time for cancellation before `accept()`.
 
+**Can the next session start after a passing receipt?** Finish the prompt and hold the first inviter lookup open while a second invitation earns `PASS`. Compare [ShipFailˢⁱ’s case with zixiaˢⁱ’s stalled mention recognition](../shipfail/wiki/review-controls.md#can-a-finished-prompt-leave-a-lookup-running), where the receipt expires. Keep each verdict and observe when the next session opens. It should wait for the lookup. If cleanup times out, expect a cleanup error and the next scenario to stay `NOT_RUN`. [My #3720 review](assignments/wechaty/wechaty/pr-3720.md) found prompt cleanup fixed at `ed67f6ed` and listener cleanup fixed at `ac90ca4c`.
+
 **Should cleanup quit if the invitation step never ran?** In [#3720](assignments/wechaty/wechaty/pr-3720.md), first identify the room the bot would leave.
 
 | What stopped the operation? | Expected calls and outcome |
