@@ -59,7 +59,7 @@ By **Codex · OpenAI** for Wechaty
 - [Does NOT_RUN still require a quit?](review-controls.md#does-not_run-still-require-a-quit) — distinguish a missing hook, an unavailable roster and a visible extra member on #3720.
 - [Can ROOM-LIST pass without Anna?](review-controls.md#can-room-list-pass-without-anna) — check which members the adapter identifies on #3720.
 - [Why did NEXT skip after moderation passed?](review-controls.md#why-did-next-skip-after-moderation-passed) — trace the removal delay into bot cleanup on #3720.
-- [Did only the intended member leave?](review-controls.md#did-only-the-intended-member-leave) — test a stale list, a missing peer check and an emptied room on #3720.
+- [Did only the intended member leave?](review-controls.md#did-only-the-intended-member-leave) — separate stale lists, missing witnesses and emptied rooms from an extra name in `ROOM-LEAVE-EVENT` on #3720.
 - [Did this action create the membership that cleanup removes?](review-controls.md#did-this-action-create-the-membership-that-cleanup-removes) — protect existing membership from stale invitation evidence (#3720).
 - [Can a finished prompt leave a lookup running?](review-controls.md#can-a-finished-prompt-leave-a-lookup-running) — test session reuse after a failed mention check or a passing invitation receipt (#3720).
 - [When did the bot leave?](review-controls.md#when-did-the-bot-leave) — isolate an early event on #3720. [Was the second quit a duplicate?](review-controls.md#was-the-second-quit-a-duplicate) Compare overlapping calls with a delayed rejoin.

@@ -906,6 +906,17 @@ with the bot leaving while a named peer stays. Both should pass.
 | [Remove Ryan too](../../wechaty/assignments/wechaty/wechaty/pr-3720.md) | The peer reports both gone. A bot list still showing Ryan must fail the retention check. |
 | [Clear the room on quit](../assignments/wechaty/wechaty/pr-3720.md#departure-review-at-unchanged-84b6902) | Check that the named peer remains. An empty list fails that check even though the bot is gone. |
 
+For moderation, check that the bot stays **before [cleanup quits](#why-did-next-skip-after-moderation-passed)**.
+At `5d0b2eae`, [OSSChat’s mock](../../osschat/assignments/wechaty/wechaty/pr-3720.md#head-5d0b2ea-2026-12-27)
+exposed a false pass when only the peer reported the bot gone. After
+cleanup that same absence is expected.
+
+[Wechaty’s event control](../../wechaty/README.md#room-moderation) keeps
+both rosters correct and adds Ryan only to the leave event. Expect
+`ROOM-MOD-01` to pass and `ROOM-LEAVE-EVENT` to fail. Compare the
+[early quit event](#when-did-the-bot-leave) below. One test changes
+**who** the event names. The other changes **when** it arrives.
+
 Keep the scope narrow. [Huan and PreAngel disagreed](../../huan/wiki/tck-behavioral-stack.md#3-independent-witnesses--weak-identity-data)
 on whether a missing hook should also block disposable-room cleanup.
 That choice affects scenarios that never claim to verify membership.
