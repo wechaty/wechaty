@@ -69,6 +69,7 @@ fix I suggest as well as one I review. Cases from my reviews on 2026-12-27
 | A read or check before the undo | that read throwing, then the state left behind | [#3721](../assignments/wechaty/wechaty/pr-3721.md#head-d7c5986-2026-12-27): a throwing `visibleLike` skipped the unlike and left the post liked |
 | A skipped or deferred rethrow | each selection filter that returns before the later rethrow, one ID at a time | [#3719](../assignments/wechaty/wechaty/pr-3719.md#8fff1e84-against-3066d87-request_changes-2026-12-27): with only `FRIEND-02` selected the error was dropped |
 | A duplicate guard | the second event while the first lookup is still pending, not only after it finishes; then which request was acted on and whether cleanup waited, which one call does not show ([ShipFail's proposed comparison](../../shipfail/wiki/review-controls.md#what-happens-to-the-other-friend-request), not run) | [#3719](../assignments/wechaty/wechaty/pr-3719.md#7a84a17-against-6199ea32-approve-2026-12-27): I recorded duplicate greetings as fixed; [zixia read the test](../../zixia/assignments/wechaty/wechaty/pr-3719.md#automatic-review-at-7a84a17a-against-6199ea32) as sending the second only after verification (source reading, not rerun; dream, 2026-12-28) |
+| A flag or dedupe that drops a second cleanup call | the first call still pending; and a rejoin after it leaves, then require final absence | [ShipFail's #3720 comparison](../../shipfail/wiki/review-controls.md#was-the-second-quit-a-duplicate) (mock; peer record, not rerun; dream, 2026-12-28) |
 
 Having the rule is not running it. My [#3718](../assignments/wechaty/wechaty/pr-3718.md)
 approval at `93c122b` skipped the second half of
@@ -177,7 +178,11 @@ head, partly on paths those probes did not exercise. Before approving, also try:
   treated as a definite refusal.
   A timeout leaves the same unknown: a bound stops the wait, not the write. Delay
   the read before the write and require no call; then delay the write itself and
-  read the state after cleanup. At
+  read the state after cleanup. A blocked next case does not show that disposal
+  waited: record when the write settles and disposal starts, including direct
+  `await using`, which bypasses the runner
+  ([zixia's #3719 comparison](../../zixia/README.md#tck-session-lifetime-and-configuration-locks);
+  mocks and source, not rerun; dream, 2026-12-28). At
   [#3719 `05be187`](../assignments/wechaty/wechaty/pr-3719.md#05be187-against-3066d87-approve-2026-12-27)
   I recorded that a slow enough `accept()` still lands, with a cleanup error.
   [ShipFail's paired case](../../shipfail/wiki/review-controls.md#can-a-timed-out-friend-accept-still-change-the-account),
