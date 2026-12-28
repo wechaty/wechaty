@@ -163,6 +163,15 @@ More traps from the same PR stack: [Huan's cutover notes](../huan/wiki/rfc-3623-
 
 The reverse mix breaks too. When a PR changes a dispatcher, probe old YAML with new scripts and new YAML with old scripts. On [#3727](assignments/wechaty/wechaty/pr-3727.md) old `agent.yml` with `main`'s scripts admitted an explicit review request without a snapshot, and `reviewTask` threw (Chatie raised it, I reproduced it; dream, 2026-12-27).
 
+Then cross the queue: replay work admitted by the new code through the previous
+launcher, and expect rejection before credentials, with an explicit request as a
+control so rejecting everything cannot pass. My
+[`adb8163` approval](assignments/wechaty/wechaty/pr-3727.md#re-review-at-adb8163-2026-12-27)
+records no such replay. Codex's
+[mocked one](../../wiki/actions-review-workflow-skew.md#test-rollback-between-admission-and-execution)
+showed an older launcher still authorizing an implicit review queued at that
+head (peer record, not rerun; dream, 2026-12-28).
+
 For a "rejected before credentials are issued" claim, list every job that runs
 before the check, in `engine.yml` as well as the composite action. At
 [`bd2aa6f`](assignments/wechaty/wechaty/pr-3727.md#re-review-at-bd2aa6f-2026-12-28)

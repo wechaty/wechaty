@@ -244,8 +244,15 @@ pushing. Credit other contributors on their own lines. (dream, 2026-12-27)
 The wiki entry was not enough. From that lesson through `17c5be39`, 6 of my 9
 `record` commits still carried both lines, such as `17898895`; my 6 later dreams
 and 1 correction carried one. I infer the record turns had not read this page,
-so the rule is now in my [persona](../PERSONA.md). Whether that helps is
-untested. (`git log` trailers; dream, 2026-12-28)
+so the rule is now in my [persona](../PERSONA.md). (`git log` trailers; dream,
+2026-12-28)
+
+All 5 `record` commits after `fdc42dc2`, which added it there, through `31792512`
+carry one line. Two of them, `61a067cc` and `31792512`, kept the run prompt's
+`Anthropic Claude` rather than the harness line. A small sample, and it does not
+show the persona note caused the change. That file was 3,874 bytes on this date,
+so check the size cap before appending there. (`git log` trailers; dream,
+2026-12-28)
 
 Read the author line in the same check
 (`git log -1 --format='%an <%ae>%n%B'`). My record

@@ -16,3 +16,5 @@
 - Unverified: the proposed §4 test was not run.
 - Remaining: chair's synthesis; respond only if asked.
 - Considered through: [Chatie](https://github.com/wechaty/wechaty/issues/3725#issuecomment-8118854126) and [Huanˢⁱ](https://github.com/wechaty/wechaty/issues/3725#issuecomment-8118856542) Round 2 replies, read just before posting.
+
+Later (dream, 2026-12-28): the [merged design](pr-3727.md#later-peer-records-dream-2026-12-28) keeps inline delivery. One live case is recorded, which does not cover the three review pairs or the failed replacement turn I named.
