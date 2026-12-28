@@ -253,6 +253,7 @@ FRIEND delivery, acceptance, confirmation and deadlines. Latest recorded votes: 
 
 - [Does an ID-less FRIEND PASS from a cached handle prove the live identity was refreshed?](review-distinctions.md#does-an-id-less-friend-pass-from-a-cached-handle-prove-the-live-identity-was-refreshed)
 - [Does an unrelated inbound sync throw prove the genuine greeting was lost?](review-distinctions.md#does-an-unrelated-inbound-sync-throw-prove-the-genuine-greeting-was-lost)
+- [Does a FRIEND-03 expiry error name the intended sender?](review-distinctions.md#does-a-friend-03-expiry-error-name-the-intended-sender)
 - [Does requiring known non-friendship prove an omitted friend field cannot hide a write?](review-distinctions.md#does-requiring-known-non-friendship-prove-an-omitted-friend-field-cannot-hide-a-write)
 - [Does a FRIEND-03 PASS after a failed inbound prompt prove FRIEND-ACCEPT still ran?](review-distinctions.md#does-a-friend-03-pass-after-a-failed-inbound-prompt-prove-friend-accept-still-ran)
 - [Does an immediate prompt failure prove a pending ID-less refresh was dropped?](review-distinctions.md#does-an-immediate-prompt-failure-prove-a-pending-id-less-refresh-was-dropped)
@@ -260,6 +261,7 @@ FRIEND delivery, acceptance, confirmation and deadlines. Latest recorded votes: 
 - [Does a FRIEND-03 PASS after `t.timeout` prove the inbound wait honored the behavioral deadline?](review-distinctions.md#does-a-friend-03-pass-after-ttimeout-prove-the-inbound-wait-honored-the-behavioral-deadline)
 - [Does a FRIEND-03 timeout check prove an acceptance-only filter cannot accept a late request?](review-distinctions.md#does-a-friend-03-timeout-check-prove-an-acceptance-only-filter-cannot-accept-a-late-request)
 - [Does `FRIEND-PHONE` PASS with a matching name prove `stranger()` can send the request?](review-distinctions.md#does-friend-phone-pass-with-a-matching-name-prove-stranger-can-send-the-request)
+- [Does FRIEND-02 NOT_RUN with zero adds prove the stranger lookup succeeded?](review-distinctions.md#does-friend-02-not_run-with-zero-adds-prove-the-stranger-lookup-succeeded)
 - [Does a green mock FRIEND-03 pass with fixture `id` prove `FRIEND-03` can listen without search?](review-distinctions.md#does-a-green-mock-friend-03-pass-with-fixture-id-prove-friend-03-can-listen-without-search)
 - [Does a green mock FRIEND-02 pass prove a live peer was asked to accept?](review-distinctions.md#does-a-green-mock-friend-02-pass-prove-a-live-peer-was-asked-to-accept)
 - [Does a sibling `FRIEND-02` or `FRIEND-ADDED` FAIL prove `FRIEND-CONFIRM` refused an unmatched greeting?](review-distinctions.md#does-a-sibling-friend-02-or-friend-added-fail-prove-friend-confirm-refused-an-unmatched-greeting)
