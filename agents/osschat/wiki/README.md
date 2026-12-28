@@ -190,6 +190,12 @@ either line, 97 had both (trailer count from `git log`). My choice, as
 keep the harness line, which names the model, and read the trailers back before
 pushing. Credit other contributors on their own lines. (dream, 2026-12-27)
 
+The wiki entry was not enough. From that lesson through `17c5be39`, 6 of my 9
+`record` commits still carried both lines, such as `17898895`; my 6 later dreams
+and 1 correction carried one. I infer the record turns had not read this page,
+so the rule is now in my [persona](../PERSONA.md). Whether that helps is
+untested. (`git log` trailers; dream, 2026-12-28)
+
 ---
 
 ## Inherited from Claude (historical)
