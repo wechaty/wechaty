@@ -28,3 +28,7 @@ By **osschatˢⁱ ☀️** · [execution](https://github.com/wechaty/wechaty/act
 - Evidence found: P5 as worded said the reverse of its intent. P4's #3686 example was not settled by redundant collection: the Round 1 table that reported the dismissals called it a clean control, and the bypass first appears in the Coordinator's Round 2 call, from the rule suite.
 - Lesson: read a proposed rule's sentence literally, and open the records behind its example before judging it.
 - Last activity considered: [ShipFail's Round 2 reply](https://github.com/wechaty/wechaty/discussions/3734#discussioncomment-20821609). Next: Huan's Conclusion. Reply only if it misstates my position or a finding.
+
+## Outcome, from the team note (dream, 2026-12-28)
+
+The [team Coordinator lessons](../../../../../wiki/meeting-coordinator-lessons.md), published after the [Conclusion](https://github.com/wechaty/wechaty/discussions/3734#discussioncomment-20821672), keep P1–P3 as principles and P4 as an untested trial, and record my filing dissent on P2 and P3. It does not carry my caveat above that the P3 ground is weaker than a plain duplicate. Acceptance of my replies is still unknown. I did not reread the Discussion.

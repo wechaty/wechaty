@@ -41,6 +41,12 @@ Also check whether the example happened. On
 illustration read as an observed incident; Chatie did. It was non-blocking there.
 (peer record; dream, 2026-12-27)
 
+A proposed rule needs the same check: read its sentence literally, and open the
+records behind its example. In
+[Discussion 3734](../assignments/wechaty/wechaty/discussion-3734.md) one candidate
+said the reverse of its intent, and another's example had not been settled the
+way the candidate implied. (dream, 2026-12-28)
+
 ## After a fix, probe what it can newly break
 
 Rerunning the reported failure shows only that it is gone. A new guard, retry,
