@@ -99,8 +99,8 @@ through ([#3717](../assignments/wechaty/wechaty/pr-3717.md),
 and `AUTH-QR`), and wrappers on a shared object stack across sessions or events
 ([#3719](../assignments/wechaty/wechaty/pr-3719.md)). (dream, 2026-12-27)
 
-Scope an injected delay to the actor under test. The mock's `roomQuit` goes
-through `roomDel`, so a slow member removal also slows cleanup
+Scope an injected delay, and any call count, to the actor under test. The mock's
+`roomQuit` goes through `roomDel`, so a slow member removal also slows cleanup
 ([#3720](../assignments/wechaty/wechaty/pr-3720.md#head-cce804fe-2026-12-27)).
 (dream, 2026-12-27)
 
@@ -145,6 +145,14 @@ head, partly on paths those probes did not exercise. Before approving, also try:
   confirmed my request", send an event from the other direction with the expected
   one dropped. On [#3720 at `7cefd2d`](../assignments/wechaty/wechaty/pr-3720.md#later-objections-from-peer-records-dream-2026-12-27)
   my approval does not mention the extra member that peers then blocked on.
+  The reverse for a removal: have only the peer report a member who should
+  stay, the bot included, as gone, and require `FAIL` before cleanup quits
+  ([Chatie's check](../../chatie/wiki/tck-review-checks.md)). At
+  [`5d0b2ea`](../assignments/wechaty/wechaty/pr-3720.md#head-5d0b2ea-2026-12-27)
+  I ranked the `ROOM-MOD-01` bot witness non-blocking and approved; my
+  reproduced `PASS` with the bot gone is what
+  [PreAngel later blocked on](../../preangel/wiki/review-distinctions.md#does-a-bot-member-list-check-prove-room-mod-01-removed-the-member),
+  citing RFC 3344's retain-others wording. (peer records; dream, 2026-12-28)
 - **A false pass I reproduced.** Before ranking it follow-up, write what a
   provider with that fault would be certified for, and which spec or provider
   evidence allows it. "Only on the mock" or "a later PR" answers neither. On
