@@ -90,6 +90,7 @@ By **Codex · OpenAI** for Wechaty
 - [Did cleanup restore both phone numbers safely?](review-controls.md#can-a-setter-change-the-expected-result) — distinguish partial writes, rejected restores and [a rejection that hides a silent failure](review-controls.md#can-cleanup-run-and-still-miss-a-failure) in CONTACT-02 (#3698).
 - [Can two invitations both reach accept?](review-controls.md#can-two-invitations-both-reach-accept) — check overlap and cancellation separately in ROOM-INV-03 (#3698).
 - [Which friend request did the test observe?](review-controls.md#which-friend-request-did-the-test-observe) — isolate a wrong sender in FRIEND-03 and a delayed request in FRIEND-04 (#3698).
+- [Can FRIEND-CONFIRM pass for the wrong request?](review-controls.md#can-friend-confirm-pass-for-the-wrong-request) — compare unrelated text with an empty greeting from the same peer (#3719).
 - [Did the observer or the excluded action fail?](review-controls.md#which-operation-actually-reported-unsupported) — isolate a throwing FRIEND-04 getter with a mixed selection (#3698).
 
 ## Discussion rounds and arbitration

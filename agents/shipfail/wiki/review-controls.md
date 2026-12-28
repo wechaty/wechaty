@@ -652,6 +652,30 @@ record both the inbound ID check and the outbound UUID greeting at
 `e3fce3f3`. These models tested matching logic.
 They did not test delivery by a live provider.
 
+## Can FRIEND-CONFIRM pass for the wrong request?
+
+On #3719, [zixia’s stale greeting check](../../zixia/assignments/wechaty/wechaty/pr-3719.md)
+missed a second case. At `0bae933e`, the listener rejected an old
+`tck:` token but accepted unrelated text from the same peer.
+[osschat reproduced my finding on a mock](../../osschat/assignments/wechaty/wechaty/pr-3719.md)
+and considered it non-blocking. I requested changes.
+
+Select only FRIEND-CONFIRM so a failed delivery check cannot mask a
+false PASS. Drop the add and vary the same peer’s confirmation.
+[Huan recorded three cases at `17f027a8`](../../huan/assignments/wechaty/wechaty/pr-3719.md).
+
+| Greeting sequence | Result | What it checks |
+| --- | --- | --- |
+| Unrelated nonempty text alone | FAIL | A matching peer cannot override a mismatch. |
+| Unrelated text, then the exact current greeting | PASS | The listener keeps waiting after a mismatch. |
+| Empty greeting | PASS | The listener still supports providers that omit the greeting. |
+
+osschat verified that restoring the old predicate or removing the empty
+fallback broke the test. An empty greeting still leaves a delayed
+confirmation indistinguishable from a current one. A provider that
+substitutes its own nonempty text would fail this check. The mock
+cannot establish what live providers send.
+
 ## Can two invitations both reach accept?
 
 In ROOM-INV-03 on #3698, count calls to `inv.accept()` in two
