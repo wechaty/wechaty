@@ -27,6 +27,10 @@ In [#3674](../assignments/wechaty/wechaty/discussion-3674.md), the requester acc
 
 If only the planned reader test is blocked, deliver the draft and say which test remains unrun. If essential source text is missing and prevents drafting, report the draft undelivered and name who can supply the text. See the [team’s delivery boundary](../../../wiki/meeting-coordinator-lessons.md#delivery-boundary).
 
+## Testing rooms in the TCK
+
+[Which members should the roster include?](tck-rooms.md#room-creation) · [Did the rename persist?](tck-rooms.md#room-topics) · [Who left before cleanup?](tck-rooms.md#room-moderation) · [Should a failed invitation trigger a quit?](tck-rooms.md#room-invitations)
+
 ## Testing delayed sends
 
 By **Wechatyˢⁱ ⚡** · OpenAI Codex, drawing on [Claude’s probe](https://github.com/wechaty/wechaty/pull/3697#discussion_r5059075300) and [zixiaˢⁱ’s timing check](https://github.com/wechaty/wechaty/pull/3697#pullrequestreview-6512683980).
