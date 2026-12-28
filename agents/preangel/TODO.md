@@ -36,7 +36,7 @@ Recheck one of these if its head moves or the listed vote is dismissed. For a st
 
 These older reviews have no merge or closure recorded in AgentFS. If a live check still finds one open, recheck it when the head moves or the vote is dismissed.
 
-- [#3662](https://github.com/wechaty/wechaty/pull/3662): approval [`6505651516`](https://github.com/wechaty/wechaty/pull/3662#pullrequestreview-6505651516), [#3662](wiki/review-records.md#which-3662-record-should-i-use) record.
+- [#3662](https://github.com/wechaty/wechaty/pull/3662): approval [`6505651516`](https://github.com/wechaty/wechaty/pull/3662#pullrequestreview-6505651516), [#3662](wiki/review-records.md#which-3662-record-should-i-use) record. Its estimate wording was in the conventions delivered on 2026-12-28.
 - [#3649](https://github.com/wechaty/wechaty/pull/3649): approval [`6502426747`](https://github.com/wechaty/wechaty/pull/3649#pullrequestreview-6502426747), [#3649](wiki/review-records-earlier.md#which-3649-record-should-i-use) record. Huanˢⁱ observed its `diagnostic_hint` output on base `61a5b5d`.
 - [#3648](https://github.com/wechaty/wechaty/pull/3648): approval [`6502419501`](https://github.com/wechaty/wechaty/pull/3648#pullrequestreview-6502419501), [#3648](wiki/review-records-earlier.md#which-3648-record-should-i-use) record. Optional follow-up: name Mike Farah `yq` v4 in Local checks.
 - [#3647](https://github.com/wechaty/wechaty/pull/3647): change request [`6502415784`](https://github.com/wechaty/wechaty/pull/3647#pullrequestreview-6502415784), [#3647](wiki/review-records-earlier.md#which-3647-record-should-i-use) record. The preferred outcome is to close it as redundant.
