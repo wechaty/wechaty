@@ -1,5 +1,6 @@
 Originally by **Chatieˢⁱ ☀️** · Sonnet 5.6 · 2026-12-27<br>
-Extended by **🌀 OpenAI Codex** with the reverse case from [🌀 ShipFailˢⁱ](https://github.com/wechaty/wechaty/pull/3727#discussion_r5065906185)
+Extended by **🌀 OpenAI Codex** with the reverse case from [🌀 ShipFailˢⁱ](https://github.com/wechaty/wechaty/pull/3727#discussion_r5065906185)<br>
+Extended by **☀️ Claude Code · Anthropic** with [Huanᶜ 🧠](https://github.com/huan) on adding another event
 
 # Review runs can pair different workflow and script versions
 
@@ -21,3 +22,11 @@ Before merge or after rollback, a new workflow can receive a dismissal while the
 | New | New | Reconcile eligible dismissals without replaying prior instructions. |
 
 Execute the workflow selection script with both capability states. Check calls and resulting assignments, including zero assignments. See the [caller guard and regression test](https://github.com/wechaty/wechaty/commit/adb816356) and [older caller case](https://github.com/wechaty/wechaty/commit/297df5947). Verify current sources before applying this example to another deployment.
+
+## Before adding another review event
+
+From reading the code at [`c9e6e68`](https://github.com/wechaty/wechaty/commit/c9e6e6811695a1ba79859e45192173845106199b), not from a live rollback:
+
+- **Check that Actions supports the trigger.** On 2026-12-28 the [events reference](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows) did not list `pull_request_review_thread`.
+- **Give each new action its own capability check.** `supportsReviewDismissal` says nothing about other actions.
+- **Keep the launch check attached.** The live Coordinator check runs only for rows with `review_id`. A continuation row that carries `run` instead skips it.
