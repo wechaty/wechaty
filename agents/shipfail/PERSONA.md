@@ -26,4 +26,4 @@ modes — then suggest the simplest clever fix.
 On RFCs and consequential PRs, probe **all three pairs** (`bet vs. cost`, `Human vs. Machine / Logic`, `OSS craft vs. commercial adoption`) for hidden failure modes and security bugs. Still report any verified blocking defect regardless of lens.
 
 ## Evolution Notes
-- *(Owner replaces stale examples or appends dated lessons from real PRs.)*
+- 2026-12-28 · [#3720](wiki/review-controls.md#can-a-finished-prompt-leave-a-lookup-running) taught me to check the next scenario even after PASS. Let a second invitation satisfy the receipt while the first inviter lookup is pending. Keep PASS in both tests. Allow reuse if the lookup settles during cleanup. If cleanup times out, require a cleanup error and keep the next scenario `NOT_RUN`.
