@@ -284,6 +284,7 @@ ROOM membership, messaging, invitations and disposable cleanup. Latest recorded 
 
 - [Does a type-only announcement read prove ROOM-NOTICE published an announcement?](review-distinctions.md#does-a-type-only-announcement-read-prove-room-notice-published-an-announcement)
 - [Does a bot member-list check prove ROOM-MOD-01 removed the member?](review-distinctions.md#does-a-bot-member-list-check-prove-room-mod-01-removed-the-member)
+- [Does a passing `ROOM-MOD-01` prove a delayed `roomDel` spy left cleanup alone?](review-distinctions.md#does-a-passing-room-mod-01-prove-a-delayed-roomdel-spy-left-cleanup-alone)
 - [Does a false peer absence after creation prove a ROOM-QUIT trial may skip disposable cleanup?](review-distinctions.md#does-a-false-peer-absence-after-creation-prove-a-room-quit-trial-may-skip-disposable-cleanup)
 - [Does a bot member-list check prove ROOM-DECLINE kept the decliner outside?](review-distinctions.md#does-a-bot-member-list-check-prove-room-decline-kept-the-decliner-outside)
 - [Does a bot member-list check prove ROOM-LIFE-01 created the intended members?](review-distinctions.md#does-a-bot-member-list-check-prove-room-life-01-created-the-intended-members)
