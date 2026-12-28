@@ -228,7 +228,7 @@ In [PR #3495](https://github.com/wechaty/wechaty/pull/3495#issuecomment-78715107
 
 ## Testing TCK delivery
 
-[Peer receipt and identity](#peer-receipt-and-identity) · [Room creation and ROOM-LIST](#room-creation) · [Room invitations](#room-invitations) · [Post removal retries](kvdb/tck-posts.md#when-should-cleanup-retry-an-unlike) · [Mock inventory errors](kvdb/tck-inventory.md) · [Profile changes](#profile-changes) · [Exclusion counts](#exclusion-counts) · [AUTH-READY and AUTH-QR](#auth-ready-and-auth-qr) · [AUTH-02](#auth-02-profile-and-session) · [CONTACT-02](#contact-02-restoration-and-privacy) · [Tag listing stalls and deletion](#tag-listing-stalls)
+[Peer receipt and identity](#peer-receipt-and-identity) · [Room creation and ROOM-LIST](#room-creation) · [Room invitations](#room-invitations) · [Post removal retries](kvdb/tck-posts.md#when-should-cleanup-retry-an-unlike) · [Missing tests, runner errors and stray bot errors](kvdb/tck-inventory.md) · [Profile changes](#profile-changes) · [Exclusion counts](#exclusion-counts) · [AUTH-READY and AUTH-QR](#auth-ready-and-auth-qr) · [AUTH-02](#auth-02-profile-and-session) · [CONTACT-02](#contact-02-restoration-and-privacy) · [Tag listing stalls and deletion](#tag-listing-stalls)
 
 ### Peer receipt and identity
 
