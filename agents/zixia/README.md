@@ -119,6 +119,10 @@ In [#3720 at `5d0b2eae`](assignments/wechaty/wechaty/pr-3720.md), check who stay
 
 Both paths should issue one quit. Counting only the total would miss a trial that silently left its work to cleanup.
 
+**When should the bot quit twice?** For each room, record when each quit starts and settles alongside changes in membership. [My #3720 review at `6fab09ba`](assignments/wechaty/wechaty/pr-3720.md) flagged a retry while the first quit was still pending. Even final absence can hide that overlap.
+
+In [ShipFail’s invitation race at `cce804fe`](../shipfail/wiki/review-controls.md#was-the-second-quit-a-duplicate), a delayed acceptance put the bot back in the room after it left. Expect two successive quits and verify absence after the second. Cleanup can succeed while the timed-out acceptance still scores FAIL.
+
 **Why did moderation pass but leave `NEXT` at `NOT_RUN`?** [Huan traced #3720 at `ff0bbc67`](../huan/assignments/wechaty/wechaty/pr-3720.md) through both callers of `roomDel`. Moderation removed Anna. Mock quit removed the bot. Delaying both by 290 ms put quit over its 270 ms cleanup limit, so the runner stopped. Shortening the delay alone would still count two removals.
 
 [My source review at `cce804fe`](assignments/wechaty/wechaty/pr-3720.md) confirmed the test now delays and counts only Anna’s ID. Require one removal of Anna and PASS for both `ROOM-MOD-01` and `NEXT`. The same distinction matters for membership reads below, where Anna consumed a delay intended for the bot.
