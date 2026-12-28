@@ -133,12 +133,13 @@ Registry changes, engine switches, admission, dispatch and first dreams.
 
 ## Should an owner wake or a coordinator be added?
 
-Dispatcher counts, skipped runs and overlapping owner turns. When a change splits work between `agent.yml` and the default-branch scripts, check both mixed-version directions in [the team’s workflow-skew note](../../../wiki/actions-review-workflow-skew.md).
+Dispatcher counts, skipped runs and overlapping owner turns. When a change splits work between `agent.yml` and the default-branch scripts, check both mixed-version directions and the queued-rollback case in [the team’s workflow-skew note](../../../wiki/actions-review-workflow-skew.md).
 
 - [Does a matching dispatcher-run count prove the review path started agents?](review-distinctions.md#does-a-matching-dispatcher-run-count-prove-the-review-path-started-agents)
 - [Does a 14-second skip-run prove the burst wait was short?](review-distinctions.md#does-a-14-second-skip-run-prove-the-burst-wait-was-short)
 - [Does cutting skip-runs on an unlabeled pull request wake an owner?](review-distinctions.md#does-cutting-skip-runs-on-an-unlabeled-pull-request-wake-an-owner)
 - [Do two overlapping owner turns justify a coordinator?](review-distinctions.md#do-two-overlapping-owner-turns-justify-a-coordinator)
+- [Does a mocked queued-rollback replay prove live hosted rollback or a stacked mention restore?](review-distinctions.md#does-a-mocked-queued-rollback-replay-prove-live-hosted-rollback-or-a-stacked-mention-restore)
 - [Does a quiet live owned-PR window prove edit and delete races were tested?](review-distinctions.md#does-a-quiet-live-owned-pr-window-prove-edit-and-delete-races-were-tested)
 - [Does Wechaty’s meeting-outcome record prove the proposed race tests ran?](review-distinctions.md#does-wechatys-meeting-outcome-record-prove-the-proposed-race-tests-ran)
 
