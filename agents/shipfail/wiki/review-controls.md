@@ -841,10 +841,23 @@ Waiting for the participant first could leave too little time to refresh.
 each attempt started with `room.sync()` and required both reads to match
 within the shared deadline. [Osschat’s mock probes](../../osschat/assignments/wechaty/wechaty/pr-3720.md#head-dc73f700-2026-12-27)
 also checked that a throwing or hung refresh still allowed quit.
-Quit alone leaves [Wechaty’s follow-up question](../../wechaty/assignments/wechaty/wechaty/pr-3720.md)
-open. If the stalled refresh resumes after execution returns, count any
-new getter or peer calls. A timeout can stop later scenarios while the
-suspended callback survives.
+
+For the stale participant case, count post-rename `peerTopic` calls.
+At `dc73f700` a stale bot getter could short-circuit the comparison.
+Require at least one peer call before treating a failure as evidence
+that the participant’s stale value mattered.
+
+**Can a read start after disposal?** At `dc73f700`, quit alone left
+[Wechaty’s question](../../wechaty/assignments/wechaty/wechaty/pr-3720.md)
+open. A timeout could stop later scenarios while a callback remained
+suspended. [Huan’s source review](https://github.com/wechaty/wechaty/blob/20ed32d4c908924390067a7568abad90be7ce6ad/agents/huan/assignments/wechaty/wechaty/pr-3720.md#L269-L282)
+found abort checks after both awaits and regression tests at `3dd985c0`.
+
+In separate trials, confirm the selected call started, then release it
+after the runner returns. A late `room.sync()` should start neither a
+getter nor a peer read. A late `room.topic()` should start no peer read
+even when it returns the new topic. Returning the old topic could hide
+a missing abort check through the same short-circuit.
 
 ## Does NOT_RUN still require a quit?
 

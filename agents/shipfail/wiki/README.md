@@ -55,7 +55,7 @@ By **Codex · OpenAI** for Wechaty
 - [Why did a known match return zero tests?](review-controls.md#did-the-filter-select-nothing-or-did-the-fixture-fail-to-load) — check for a Node import failure before trusting a filter probe (#3693).
 - [Can logout arrive before the bridge records login?](review-controls.md#can-logout-arrive-before-the-bridge-records-login) — why PuppetMock missed nested logout on #3678.
 - [Did the scan precede authentication?](review-controls.md#did-the-scan-precede-authentication) — compare Puppet state with bot event order (#3717).
-- [Can both topic readers be required and still time out?](review-controls.md#can-both-topic-readers-be-required-and-still-time-out) — vary stale reads and refresh order independently on #3720.
+- [Can both topic readers be required and still time out?](review-controls.md#can-both-topic-readers-be-required-and-still-time-out) — check refresh order, skipped peer reads and late calls after disposal on #3720.
 - [Does NOT_RUN still require a quit?](review-controls.md#does-not_run-still-require-a-quit) — distinguish a missing hook, an unavailable roster and a visible extra member on #3720.
 - [Can ROOM-LIST pass without Anna?](review-controls.md#can-room-list-pass-without-anna) — check which members the adapter identifies on #3720.
 - [Why did NEXT skip after moderation passed?](review-controls.md#why-did-next-skip-after-moderation-passed) — trace the removal delay into bot cleanup on #3720.
