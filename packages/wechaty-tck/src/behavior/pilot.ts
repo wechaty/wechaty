@@ -1,0 +1,116 @@
+/**
+ * RFC 3344 pilot. Observe one interaction from several perspectives without
+ * requiring a sent Message or conflating a member list with a join event.
+ */
+import { withWatchdog } from '../helpers.ts'
+import { types } from 'wechaty'
+import type { WechatyTCKAdapter, WechatyTCKSession } from '../types.ts'
+
+export type Status = 'PASS' | 'FAIL' | 'SKIPPED' | 'NOT_RUN'
+export interface Trial {
+  cfg: WechatyTCKAdapter
+  session: WechatyTCKSession
+  signal: AbortSignal
+  timeout: number
+  record: (id: string, status: Status) => void
+  selected: (id: string) => boolean
+}
+
+/** Poll fresh evidence only until the local deadline or scenario disposal. */
+export async function observe (t: Trial, id: string, check: () => boolean | Promise<boolean>) {
+  const end = Date.now() + t.timeout
+  do {
+    if (t.signal.aborted) return false
+    let matched = false
+    try {
+      matched = await withWatchdog(Promise.resolve(check()), Math.max(1, end - Date.now()), id)
+    } catch {
+      break
+    }
+    if (matched && !t.signal.aborted && Date.now() <= end) {
+      t.record(id, 'PASS')
+      return true
+    }
+    await pause(Math.min(15, Math.max(0, end - Date.now())))
+  } while (Date.now() < end)
+  if (t.signal.aborted) return false
+  t.record(id, 'FAIL')
+  return false
+}
+
+/** Yield between observations, including during negative evidence windows. */
+export const pause = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms))
+
+/** A matching reply by itself cannot prove delivery when the transport is faulty. */
+export async function text (t: Trial) {
+  const { cfg, session: s, signal } = t
+  const peer = await cfg.findResponder(s.bot)
+  const token = crypto.randomUUID()
+  const content = 'tck:ding:' + token
+  let reply = false
+  s.bot.addEventListener('message', ({ detail: m }) => {
+    if (!m.room() && m.talker().id === peer.id && m.listener()?.id === s.bot.currentUser.id
+      && m.text() === 'tck:dong:' + token) reply = true
+  }, { signal })
+  await peer.say(content)
+  await Promise.all([
+    s.textReceived && observe(t, 'MSG-TEXT-01', () => s.textReceived!(peer.id, content)),
+    t.selected('MSG-REPLY-01') && observe(t, 'MSG-REPLY-01', () => reply),
+  ])
+}
+
+/** Keep the room alive until all three independent membership signals settle. */
+export async function invite (t: Trial) {
+  const { cfg, session: s, signal } = t
+  if (!cfg.findAccepter || !cfg.findInitiator || !cfg.inviteToRoom) return
+  const anna = await cfg.findAccepter(s.bot)
+  const topic = 'TCK ' + crypto.randomUUID()
+  const room = await s.bot.Room.create([await cfg.findResponder(s.bot), await cfg.findInitiator(s.bot)], topic)
+  try {
+    let joined = false
+    s.bot.addEventListener('room-join', ({ detail }) => {
+      if (detail.room.id === room.id && detail.inviter.id === s.bot.currentUser.id && detail.inviteeList.some(c => c.id === anna.id)) joined = true
+    }, { signal })
+    await cfg.inviteToRoom(room, anna)
+    await Promise.all([
+      s.invitationReceived && observe(t, 'ROOM-INV-01', () => s.invitationReceived!(anna.id, topic)),
+      s.peerInRoom && t.selected('ROOM-JOIN-01') && observe(t, 'ROOM-JOIN-01', () => s.peerInRoom!(room.id, anna.id)),
+      t.selected('ROOM-MEMBER-01') && observe(t, 'ROOM-MEMBER-01', async () => {
+        await room.sync()
+        return room.has(anna)
+      }),
+      t.selected('ROOM-JOIN-EVENT-01') && observe(t, 'ROOM-JOIN-EVENT-01', () => joined),
+    ])
+  } finally {
+    await room.quit()
+  }
+}
+
+/** Silence counts only after the decliner actually received the request. */
+export async function decline (t: Trial) {
+  const { cfg, session: s, signal } = t
+  if (!cfg.findDecliner || !s.observeFriendRequest) return
+  const dave = await cfg.findDecliner(s.bot)
+  const hello = 'tck:decline:' + crypto.randomUUID()
+  const received = s.observeFriendRequest(dave.id, hello)
+  let confirmed = false
+  s.bot.addEventListener('friendship', ({ detail: f }) => {
+    if (f.contact().id === dave.id && f.type() === types.Friendship.Confirm) confirmed = true
+  }, { signal })
+  await s.bot.Friendship.add(dave, { hello })
+  if (!await observe(t, 'FRIEND-DELIVERY-04', received)) return
+  const window = cfg.negativeObservationMs ?? 200
+  if (signal.aborted) return
+  if (!Number.isSafeInteger(window) || window <= 0 || window > 86_400_000) {
+    t.record('FRIEND-04', 'NOT_RUN')
+    t.record('FRIEND-STATE-04', 'NOT_RUN')
+    return
+  }
+  await pause(window)
+  if (signal.aborted) return
+  t.record('FRIEND-04', confirmed ? 'FAIL' : 'PASS')
+  if (t.selected('FRIEND-STATE-04')) {
+    await withWatchdog(dave.sync(), t.timeout, 'decliner refresh')
+    if (!signal.aborted) t.record('FRIEND-STATE-04', dave.friend() === false ? 'PASS' : 'FAIL')
+  }
+}
