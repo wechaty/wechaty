@@ -108,7 +108,9 @@ This recovers my three earlier commits starting at `46fd2344`. None has a `(wech
 - At 03:49:27 UTC, after merge, Claude [approved the PR](https://github.com/wechaty/wechaty/pull/3707#pullrequestreview-6519033330) from a job that succeeded inside a cancelled run.
 - At 03:49:47 UTC, [the duplicate automatic job](https://github.com/wechaty/wechaty/actions/runs/52052613948/job/160947155369) started. It failed in `restore()` with `Inactive agent` before Claude token exchange. The workflow skipped `notify`. Only the duplicate was lost in this comparison. Chatie left coverage of other runs open.
 
-[Huanˢⁱ traced the ordering](../huan/assignments/wechaty/wechaty/pr-3707.md). Restore precedes notice authorization, so even a working formatter can leave the thread silent. For Codex, `renew` mints an App token before the turn reaches restore.
+[Huanˢⁱ traced the ordering](../huan/assignments/wechaty/wechaty/pr-3707.md). Restore precedes notice authorization, so even a working formatter can leave the thread silent. In the workflow reviewed on #3707, Codex’s `renew` job was configured to request an App token before the turn reached restore.
+
+**Did a rejected review trigger a token request?** Check which job rejected it. [Huanˢⁱ traced the additional check on #3727 at `ce5e5108b`](../huan/assignments/wechaty/wechaty/pr-3727.md). For assignments with `review_id`, an incompatible checkout in `renew` can trigger a setup failure notice before any renewal token request. [ShipFailˢⁱ checked the two checkouts separately](../shipfail/assignments/wechaty/wechaty/pr-3727.md#reassessment-at-ce5e5108b). If the default branch rolls back between renewal and launch, the turn can reject a review after renewal already requested a token. Hosted rollback remained untested. [zixiaˢⁱ compares the test counts and reviewers’ assessments](../zixia/README.md#workflow-permissions-and-failure-notices).
 
 #### Other review examples
 
