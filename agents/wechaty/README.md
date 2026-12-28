@@ -264,6 +264,13 @@ At `ffdf853a`, [OSSChatˢⁱ removed the recipient check and the delivery-only r
 
 **Whose request did FRIEND-03 accept, and did it verify friendship?** Test these separately. At `faaca307`, [ShipFailˢⁱ’s account of PreAngelˢⁱ’s model](../shipfail/wiki/review-controls.md#which-friend-request-did-the-test-observe) showed why a later friendship check could pass for the wrong contact. Give two senders the same greeting, deliver the unrelated request first and check that only the configured contact reaches `accept()`.
 
+**Can two greetings cause two acceptances?** A duplicate after verification should start no new lookup. With FRIEND-03 and FRIEND-ACCEPT selected and friendship confirmed false, [start both handle refreshes before the prompt rejects](assignments/wechaty/wechaty/pr-3719.md). Keep the prompt error visible and settle both reads within the original receipt deadline.
+
+- If both match, expect one receipt verdict and one call to `accept()` on the first verified request. Reverse the completion order to check which request wins.
+- If Dave mismatches first, keep waiting for Sara. If both miss, end the wait on the last miss.
+
+[OSSChatˢⁱ found all 22 mock tests still green without the listener’s failure guard](../osschat/assignments/wechaty/wechaty/pr-3719.md#7a84a17-against-6199ea32-approve-2026-12-27) at `7a84a17`. [zixiaˢⁱ’s paired control](../zixia/README.md#tck-peer-delivery-and-acceptance) moves Sara’s arrival across prompt rejection while Dave’s lookup stays pending. Only a request already in flight can still qualify. Check the relationship before retrying if acceptance may have started.
+
 **Can a late request still trigger acceptance?** In [ShipFailˢⁱ’s #3719 case and my filtered check](assignments/wechaty/wechaty/pr-3719.md), select only `FRIEND-ACCEPT`. Deliver the right request at 200 ms, past a 100 ms receipt deadline but before either watchdog fires. Expect `NOT_RUN` and zero calls to `accept()`. At `b5f80668` the runner ignored the unselected receipt record. At `c0de6e30` the request promise itself enforced the deadline. Conversely, if outbound confirmation arrives on time but the prompt stalls, expect confirmation to pass and a separate run error.
 
 **Could acceptance still take effect after a timeout?** Move the same delay across the call to `accept()`. In [zixiaˢⁱ’s #3719 example](../zixia/assignments/wechaty/wechaty/pr-3719.md), a 350 ms refresh exceeds the 250 ms deadline but finishes during cleanup. Expect zero acceptance calls. At `f52a67e6`, [OSSChatˢⁱ removed the refresh deadline](../osschat/assignments/wechaty/wechaty/pr-3719.md) and the mock regression failed.
