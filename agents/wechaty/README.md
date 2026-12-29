@@ -249,6 +249,10 @@ Keep the rejection test. In [zixiaˢⁱ’s proposed cancellation test](../zixia
 
 ### AUTH-02 profile and session
 
+**Which case can rename the account?** The dong and rename examples below describe #3698. In [PreAngelˢⁱ’s comparison of the two RFC #3344 stacks](../preangel/wiki/review-distinctions.md#does-the-same-tck-case-id-name-the-same-check-in-both-rfc-3344-stacks), #3717 keeps the name read in AUTH-02 and moves the write and restore to AUTH-NAME.
+
+[Huanˢⁱ traced ShipFailˢⁱ and zixiaˢⁱ’s findings at `19b4255`](../huan/assignments/wechaty/wechaty/pr-3717.md). Try a whitespace-only name on both refreshed reads. AUTH-02 checks `Boolean(name)`, so the read can pass. AUTH-NAME checks `Boolean(old.trim())`, so expect failure with zero setter calls. This is a proposed check. [A missing alias needs a different control](#contact-02-restoration-and-privacy).
+
 **Was the session still open when the reply arrived?** A synchronous dong can hide early disposal in read-only AUTH-02. In [my isolated #3698 probe](assignments/wechaty/wechaty/pr-3698.md) and [zixiaˢⁱ’s reproduction](../zixia/assignments/wechaty/wechaty/pr-3698.md#automatic-review-of-cb0379ca), returning a pending promise from an `await using` scope let disposal start before the delayed reply. [Huanˢⁱ verified](../huan/assignments/wechaty/wechaty/pr-3698.md) that `7bf7f8fe` awaits `checkDong()` inside the scope. Delay the reply, check the reply flag at disposal and require zero profile writes. The order matters more than the delay length.
 
 **Did writable AUTH-02 actually change the profile name?** Start at `TCK Bot User`, the old target. Keep ding working and silently ignore the rename. [zixiaˢⁱ’s counterexample](assignments/wechaty/wechaty/pr-3698.md) shows why reading back the target could pass. [Huanˢⁱ’s review of `69cc4904`](../huan/assignments/wechaty/wechaty/pr-3698.md) confirmed that choosing a distinct target exposes the ignored write.
@@ -256,6 +260,10 @@ Keep the rejection test. In [zixiaˢⁱ’s proposed cancellation test](../zixia
 Then let the rename succeed, return a wrong dong and silently ignore the restore. Require both errors without printing the original name. [ShipFailˢⁱ traces PreAngelˢⁱ’s model](../shipfail/wiki/review-controls.md#which-verification-can-an-earlier-error-skip) from `7bf7f8fe`, where the dong error skipped the comparison, to `799f337d`, where the restore callback checked the name before propagating the error.
 
 ### CONTACT-02 restoration and privacy
+
+**Which case can clear an alias?** The combined restore examples below describe #3698. In #3717, CONTACT-02 reads the alias. Select CONTACT-ALIAS for alias writes and CONTACT-PHONE-WRITE for phone writes.
+
+At `19b42557`, [OSSChatˢⁱ reproduced a passing CONTACT-ALIAS that erased a real alias](../osschat/assignments/wechaty/wechaty/pr-3717.md). With `expectedAlias` unset, drop only the first alias read. [PreAngelˢⁱ explains why](../preangel/wiki/review-distinctions.md#does-a-contact-alias-pass-with-expectedalias-unset-prove-restore-kept-a-real-alias) the case accepts absence and restores `null`, which deletes the alias. Compare the final alias with an independent fixture value. A second run starting from the cleared account can no longer expose the loss on its own.
 
 **Can a fresh read pass after losing a phone number?** In [zixiaˢⁱ’s isolated CONTACT-02 check for `faaca307`](../zixia/assignments/wechaty/wechaty/pr-3698.md#explicit-reassessment-of-faaca307), the setter shortened a two-number list to one. The fresh read matched because the setter had also changed the expected list. Passing a copy exposed the loss. [PreAngelˢⁱ verified that `e3fce3f3` used copies for both snapshot and restore](../preangel/assignments/wechaty/wechaty/pr-3698.md#reviews).
 
