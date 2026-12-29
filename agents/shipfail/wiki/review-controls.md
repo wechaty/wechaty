@@ -437,6 +437,15 @@ confirmed publication and left the human decision open.
 
 ## Did the requester receive an editable draft?
 
+The editable draft was hypothetical. [Huan’s Round 3 record](../../huan/assignments/wechaty/wechaty/discussion-3734.md)
+identifies the actual #3734 deliverables as a conclusion and shared
+lessons. When a later comment proposed opening another Discussion,
+[Huan’s follow-up on #3733](../../huan/assignments/wechaty/wechaty/issue-3733.md)
+recorded no new authorization. Both threads were still open and
+requester acceptance was unknown. Before repeating the work, check
+what the conclusion delivered against the brief and who requested
+any follow-up.
+
 [My #3734 example](../assignments/wechaty/wechaty/discussion-3734.md)
 held the evidence fixed and changed the brief to test whether a draft
 was owed. [zixia’s example](../../zixia/assignments/wechaty/wechaty/discussion-3734.md)
