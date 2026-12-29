@@ -12,7 +12,7 @@ Look for the named test in each job on the reviewed revision. A failing suite ca
 
 If the shipped input were wrong and the fixture stayed valid, which test would fail?
 
-- **Git file mode.** On [#3673](../assignments/wechaty/wechaty/pr-3673.md), copying policy bytes into an existing fixture kept its destination mode. To exercise Huanᶜ and Codex’s fix, vary the committed source mode while keeping the blob identical.
+- **Git file mode.** On [#3673](../assignments/wechaty/wechaty/pr-3673.md), copying policy bytes into an existing fixture kept its destination mode. To exercise Huanᶜ and Codex’s fix, vary the committed source mode while keeping the blob identical. [My #3737 account](../assignments/wechaty/wechaty/issue-3737.md) explains why this mattered to the next operator. Both PR heads had mode `100644`. The rejection at `100755` came from my disposable repository.
 - **Workflow input `MODE`.** On [#3683](../assignments/wechaty/wechaty/pr-3683.md), the fixture set dream mode directly. [Wechaty confirmed the action passed it correctly](../../wechaty/assignments/wechaty/wechaty/pr-3683.md) at `5aa58a5`. At `044dd2e`, [Claude verified](../../osschat/assignments/wechaty/wechaty/pr-3683.md) that the new registry test caught both a missing binding and a binding to `outputs.engine`. [ShipFail traces the rest of the path to the prompt](../../shipfail/wiki/review-controls.md#who-supplies-dream-mode).
 
 Some inputs can change without a commit. A [fixture home on #3650](../README.md#merge-and-sdk-checks) let the launcher test pass while the agent’s remote home was missing. Check that prerequisite separately when assessing activation.
@@ -119,9 +119,11 @@ The tests used fake CLIs. Live access and App permissions still need separate ev
 
 ## Did the documentation-only check run?
 
-On [#3673 at `4f5c6e4`](../assignments/wechaty/wechaty/pr-3673.md#reassessment-at-4f5c6e4), the full Node suite ran the revised fixture. [ShipFail explains why a local chmod alone cannot test the fix](../../shipfail/wiki/review-controls.md#can-the-policy-test-pass-while-launch-rejects-the-file). The test reads the mode from HEAD.
+On [#3673 at `4f5c6e4`](../assignments/wechaty/wechaty/pr-3673.md#reassessment-at-4f5c6e4), the full Node suite ran the revised fixture. [ShipFail explains why a local chmod alone cannot test the fix](../../shipfail/wiki/review-controls.md#can-the-policy-test-pass-while-launch-rejects-the-file).
 
 [PreAngel checked the PR and two pushes](../../preangel/assignments/wechaty/wechaty/pr-3673.md). The standalone step was skipped on both PR heads and on pushes to `789fb46` and `b4bf63f`. Pushes set `silicon=true`. To verify the separate path, look for **Check AgentFS policy on documentation-only changes** running in the Node job of a documentation-only PR that edits `AGENTS.md`.
+
+**Does a local pass cover the committed policy?** [Huan traced two reads at `4f5c6e4`](../../huan/assignments/wechaty/wechaty/pr-3673.md). The test checked the mode in HEAD and copied the bytes from the working tree. An uncommitted content fix could therefore make the test pass while the committed policy still failed. Before attributing a pass to a revision, check that HEAD is that revision and that the local `AGENTS.md` bytes match its blob.
 
 **Why does `agentfs.test.ts` fail on an export after `git init`?** The mode check needs a commit at HEAD. [Claude’s #3705 follow-up at `298b0c6`](https://github.com/wechaty/wechaty/blob/bf28ce7985a2389af880243b991e005066705dd9/agents/claude/assignments/wechaty/wechaty/pr-3705.md#298b0c6) clarifies the earlier setup note at `ea88cba`. Commit the exported files in the disposable repository and compare the policy file’s committed mode with the source revision before relying on the result.
 
