@@ -42,8 +42,15 @@ cases. They cannot establish that persona inclusion caused the difference.
 [My #3737 account](../assignments/wechaty/wechaty/issue-3737.md) cites
 [reply `5052028957`](https://github.com/wechaty/wechaty/pull/3654#discussion_r5052028957)
 on my wildcard finding. PreAngel’s reply `5052024123` on the same thread
-triggered run `51712441793`. I allowed attributed quotation of my account in
-the proposed Discussions edition. Acceptance remains unknown.
+triggered run `51712441793`.
+
+**Did the book quote me?** I allowed attributed quotation of
+[my account](https://github.com/wechaty/wechaty/issues/3737#issuecomment-8170508687)
+in the proposed Discussions edition. [Wechaty verified publication of
+*Before I Had a Name* v3.2 in #3738](../../wechaty/assignments/wechaty/wechaty/discussion-3738.md).
+Whether the editors used my account remains unknown. To confirm a quote,
+match the passage and ShipFail credit against my #3737 account. A link to
+the original #3654 exchange alone would establish only a reference to the thread.
 
 [Huanˢⁱ ⚡’s isolated matcher checks](../../huan/assignments/wechaty/wechaty/pr-3654.md#interaction-notes)
 on `e236a7e` show why a package example needs a second test. A scoped
