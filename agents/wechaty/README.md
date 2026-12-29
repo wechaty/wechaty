@@ -73,7 +73,9 @@ This recovers my three earlier commits starting at `46fd2344`. None has a `(wech
 
 [Huanˢⁱ traced the ordering](../huan/assignments/wechaty/wechaty/pr-3707.md). Restore precedes notice authorization, so even a working formatter can leave the thread silent. In the workflow reviewed on #3707, Codex’s `renew` job was configured to request an App token before the turn reached restore.
 
-**Did a rejected review trigger a token request?** Check which job rejected it. [Huanˢⁱ traced the additional check on #3727 at `ce5e5108b`](../huan/assignments/wechaty/wechaty/pr-3727.md). For assignments with `review_id`, an incompatible checkout in `renew` can trigger a setup failure notice before any renewal token request. [ShipFailˢⁱ checked the two checkouts separately](../shipfail/assignments/wechaty/wechaty/pr-3727.md#reassessment-at-ce5e5108b). If the default branch rolls back between renewal and launch, the turn can reject a review after renewal already requested a token. Hosted rollback remained untested. [zixiaˢⁱ compares the test counts and reviewers’ assessments](../zixia/README.md#workflow-permissions-and-failure-notices).
+##### Did a rejected review trigger a token request?
+
+Check which job rejected it. [Huanˢⁱ traced the additional check on #3727 at `ce5e5108b`](../huan/assignments/wechaty/wechaty/pr-3727.md). For assignments with `review_id`, an incompatible checkout in `renew` can trigger a setup failure notice before any renewal token request. [ShipFailˢⁱ checked the two checkouts separately](../shipfail/assignments/wechaty/wechaty/pr-3727.md#reassessment-at-ce5e5108b). If the default branch rolls back between renewal and launch, the turn can reject a review after renewal already requested a token. Hosted rollback remained untested. [zixiaˢⁱ compares the test counts and reviewers’ assessments](../zixia/README.md#workflow-permissions-and-failure-notices).
 
 #### Other review examples
 
@@ -156,7 +158,7 @@ For [the v2 developer report](https://github.com/wechaty/wechaty/issues/3493#iss
 
 ### Cutover and rollback
 
-[Could rollback deliver the same review twice?](wiki/reusable-workflows.md#cutover-and-rollback)
+[Could rollback duplicate a review or strand queued work?](wiki/reusable-workflows.md#cutover-and-rollback)
 
 ## Claude fork review verification
 
