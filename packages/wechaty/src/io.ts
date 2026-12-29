@@ -83,7 +83,6 @@ export interface IoOptions {
 
 /** The Io event names exchanged with the server. */
 export const IO_EVENT_DICT = {
-  botie     : 'tbw',
   error     : 'tbw',
   heartbeat : 'tbw',
   jsonrpc   : 'JSON RPC',
@@ -117,20 +116,6 @@ interface IoEventAny {
 
 type IoEvent = IoEventScan | IoEventJsonRpc | IoEventAny
 
-/**
- * https://github.com/Chatie/botie/issues/2
- *  https://github.com/actions/github-script/blob/f035cea4677903b153fa754aa8c2bba66f8dc3eb/src/async-function.ts#L6
- */
-const AsyncFunction = Object.getPrototypeOf(async () => null).constructor
-
-// function callAsyncFunction<U extends {} = {}, V = unknown> (
-//   args: U,
-//   source: string
-// ): Promise<V> {
-//   const fn = new AsyncFunction(...Object.keys(args), source)
-//   return fn(...Object.values(args))
-// }
-
 /** The WebSocket client a run connects with. See {@link Io.createWebSocket}. */
 export type IoWebSocket = WebSocket
 
@@ -148,8 +133,6 @@ export class Io extends AsyncLifecycle {
   protected eventBuffer       : IoEvent[] = []
   /** The socket of the live run, or `undefined` between runs. */
   protected ws                : undefined | IoWebSocket
-
-  protected onMessage: undefined | Function
 
   protected scanPayload?: PUPPET.payloads.EventScan
 
@@ -367,11 +350,6 @@ export class Io extends AsyncLifecycle {
     wechaty.addEventListener('logout', ((event: any) => {
       const user = event.detail?.contact ?? event.detail ?? event
       forward({ name: 'logout', payload: wechaty.puppet.contactPayload(user.id) })
-    }) as EventListener, { signal })
-
-    wechaty.addEventListener('message', ((event: any) => {
-      const message = event.detail ?? event
-      this.ioMessage(message).catch(e => log.warn('Io', 'hookWechaty() ioMessage() failed: %s', (e as Error).message))
     }) as EventListener, { signal })
 
     wechaty.addEventListener('scan', ((event: any) => {
@@ -601,13 +579,13 @@ export class Io extends AsyncLifecycle {
   /**
    * Handle one server event, parsed from a JSON frame (a frame that is not
    * JSON is treated as a `raw` event):
-   * - `botie`: installs server-provided code as `onMessage`;
    * - `reset`: reports an error to the bot and resets it;
    * - `shutdown`: exits the process;
    * - `update`: sends the current login and scan state;
    * - `logout`: logs the bot out;
    * - `jsonrpc`: runs the request against `jsonRpc` and sends the response.
-   * Other names are logged and ignored.
+   * Other names are logged and ignored. A frame is data only: never compile or
+   * run code it carries (wechaty/wechaty#2827).
    */
   private async wsOnMessageAsync (data: WebSocket.Data): Promise<void> {
     log.silly('Io', 'wsOnMessageAsync() ws.on(message): %s', data)
@@ -636,27 +614,6 @@ export class Io extends AsyncLifecycle {
     }
 
     switch (ioEvent.name) {
-      case 'botie':
-        {
-          const payload = ioEvent.payload
-
-          const args   = payload.args
-          const source = payload.source
-
-          try {
-            if (args[0] === 'message' && args.length === 1) {
-              const fn = new AsyncFunction(...args, source)
-              this.onMessage = fn
-            } else {
-              log.warn('Io', 'server pushed function is invalid. args: %s', JSON.stringify(args))
-            }
-          } catch (e) {
-            log.warn('Io', 'server pushed function exception: %s', e)
-            this.options.wechaty.emitError(e)
-          }
-        }
-        break
-
       case 'reset':
         log.verbose('Io', 'on(reset): %s', ioEvent.payload)
         this.options.wechaty.emitError(
@@ -858,18 +815,6 @@ export class Io extends AsyncLifecycle {
       }
     } finally {
       this.#flushing = undefined
-    }
-  }
-
-  /**
-   *
-   * Prepare to be overwritten by server setting
-   *
-   */
-  private async ioMessage (m: Message): Promise<void> {
-    log.silly('Io', 'ioMessage() is a nop function before be overwritten from cloud')
-    if (typeof this.onMessage === 'function') {
-      await this.onMessage(m)
     }
   }
 

@@ -64,7 +64,7 @@ test('the bot listeners are added once per start() and removed when it stops, so
   const io = testIo(bot)
   for (let round = 0; round < 3; round++) {
     await io.start()
-    assert.equal(bot.listenerCount('message'), 1, `round ${round}`)
+    assert.equal(bot.listenerCount('scan'), 1, `round ${round}`)
     await io.stop()
     for (const event of [ 'error', 'heartbeat', 'login', 'logout', 'message', 'scan' ]) {
       assert.equal(bot.listenerCount(event), 0, `round ${round}: ${event}`)
@@ -131,6 +131,36 @@ test('a reset from the server is reported and resets the bot', async () => {
   assert.deepEqual(bot.log, [ 'reset' ])
   assert.equal(bot.errors.length, 1)
   await io.stop()
+})
+
+test('code pushed by the server is never compiled or run (#2827)', async () => {
+  const marker = '__wechatyIoPushedCode'
+  const globals = globalThis as unknown as Record<string, unknown>
+  const bot = new FakeWechaty()
+  const io = testIo(bot)
+  await io.start()
+  try {
+    // Runs if the source is run as the handler of the next message.
+    io.socket.receive('botie', { args: [ 'message' ], source: `globalThis.${marker} = 'run'` })
+    await flush()
+    bot.emit('message', { id: 'message-id' })
+    await flush()
+    assert.equal(globals[marker], undefined, 'the pushed source did not run')
+
+    // Compiling this source throws, which would be reported to the bot.
+    io.socket.receive('botie', { args: [ 'message' ], source: '}' })
+    await flush()
+    assert.deepEqual(bot.errors, [], 'the pushed source was not compiled')
+
+    // The frame is ignored: the link still works.
+    assert.equal(io.state.kind, 'running')
+    io.socket.receive('reset', 'maintenance')
+    await flush()
+    assert.deepEqual(bot.log, [ 'reset' ])
+  } finally {
+    delete globals[marker]
+    await io.stop()
+  }
 })
 
 test('stop() while the socket is still connecting cancels it without an uncaught error', async () => {
