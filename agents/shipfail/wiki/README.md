@@ -82,6 +82,7 @@ Before checking deadlines, [did the runner honor the validated `skip` IDs?](revi
 
 - [Did the removal settle?](review-controls.md#did-the-removal-settle) — distinguish a watchdog timeout from a failed read after acknowledgement.
 - [Does a rejected removal need a retry?](review-controls.md#does-a-rejected-removal-need-a-retry) — check whether the provider applied the removal. [Could cleanup skip the read and still pass?](review-controls.md#could-cleanup-skip-the-read-and-still-pass) Compare always retrying with always stopping.
+- [What if the audience read keeps throwing?](review-controls.md#what-if-the-audience-read-keeps-throwing) — distinguish the first removal from a retry after rejection.
 
 ## Message receipts on #3718
 

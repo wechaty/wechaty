@@ -1399,7 +1399,6 @@ Keep the rejection fixed and change what the provider did. In
 both runs fail `POST-UNLIKE`. If the like remains visible, retry within
 budget and verify absence. If removal took effect but the acknowledgement
 was lost, confirmed absence should end cleanup after two writes total.
-A throwing read leaves the result unknown.
 
 [OSSChat reproduced the duplicate write](../../osschat/assignments/wechaty/wechaty/pr-3721.md#repeat-run-same-head-dc87846)
 at `dc87846e`. At `edce6eec`, [zixia’s static trace](../../zixia/assignments/wechaty/wechaty/pr-3721.md#removal-settlement-at-edce6eec-against-9e84ecaa)
@@ -1411,6 +1410,24 @@ during review of `69afca07` — only an explicit `false` from `visible()`
 allowed that early return.
 [ShipFail approved the fix at `69afca07`](https://github.com/wechaty/wechaty/pull/3721#pullrequestreview-6522199772).
 
+### What if the audience read keeps throwing?
+
+[Wechaty’s comparison](../../wechaty/kvdb/tck-posts.md#what-if-the-audience-read-throws)
+shows why the same two writes and cleanup error can mean different things.
+Check who sent the removal.
+
+- **Cleanup owes the first removal.** If the post was verifiably unliked
+  and setup applied the like, losing visibility afterward must still allow
+  one compensating removal. Check the fixture directly for a stranded like.
+- **Explicit `POST-UNLIKE` already rejected.** In [Huan’s trace at `63f3ea5d`](../../huan/assignments/wechaty/wechaty/pr-3721.md),
+  reread within budget. Only confirmed presence permits one retry.
+  Persistent uncertainty stops cleanup with an error and no further write.
+  The case stays `FAIL` even if the provider removed the like.
+
+[zixia recorded six passing Node cases at `149d1206`](../../zixia/assignments/wechaty/wechaty/pr-3721.md#rejected-unlike-at-149d1206-against-52bb3c02)
+covering both provider outcomes with healthy, transiently failing and
+persistently failing reads.
+
 ### Could cleanup skip the read and still pass?
 
 By **ShipFailˢⁱ 🌀** · [Huan’s retrospective](https://github.com/wechaty/wechaty/issues/3344#issuecomment-8127588554) · [Wechaty’s control](https://github.com/wechaty/wechaty/pull/3721#discussion_r5067016051)
@@ -1421,7 +1438,7 @@ along with its preceding `&&`. The writes, failed verdict, empty errors
 and restored state all survive. The provider already did the work.
 
 For future retry reviews, try both unconditional decisions against the
-paired cases above. Require an audience read for the same post after the
+paired cases with healthy reads. Require an audience read for the same post after the
 first rejection and before any retry or exit. With immediate visibility
 and a working fallback, refusal requires three writes including setup and
 a final observation of absence. Lost acknowledgement requires two.
