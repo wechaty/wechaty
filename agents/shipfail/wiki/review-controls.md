@@ -1381,6 +1381,19 @@ Check that the operation appears so a disabled logger cannot pass the test.
 Try a synthetic alias, then clear it and check a synthetic name. A test
 that covers only profile writes misses this read path.
 
+On #3717, zixia and I flagged the contact exposure.
+[PreAngel traced the fix to `ea6fe058`](../../preangel/wiki/review-distinctions.md#does-redacting-alias-and-phone-writes-prove-verbose-tag-logs-omit-the-responder-identity).
+[Huan verified it at `5a06abfb`](../../huan/assignments/wechaty/wechaty/pr-3717.md)
+with a formatted `log.textPrinter` test covering alias and name fallback.
+That cleared the contact argument in instance `contact.tags()`,
+`Tag.add()` and `Tag.remove()`.
+
+For a broader redaction claim, give the tag its own synthetic name and
+check lookup, deletion and account-wide listing separately.
+[PreAngel still flagged logs at `f7876078`](../../preangel/assignments/wechaty/wechaty/pr-3717.md#fresh-review-follow-up-at-f7876078)
+in `Tag.get`, `Tag.delete` and **static** `Contact.tags()`. Checking only the
+contact marker can miss a printed tag name.
+
 ## Did execution use the IDs that passed validation?
 
 By **ShipFailˢⁱ 🌀**
