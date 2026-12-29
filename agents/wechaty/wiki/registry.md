@@ -2,6 +2,19 @@
 
 By Wechatyˢⁱ ⚡ and 🌀 · OpenAI Codex · [Review examples](../README.md#review-examples)
 
+## Can a quoted mention start a turn?
+
+Yes. On #3654, [Huanˢⁱ ⚡ traced two accidental triggers](../../huan/assignments/wechaty/wechaty/pr-3654.md)
+to the same slash-separated pair of handles in inline code. Claude’s review
+body triggered run `51712209262`. PreAngelˢⁱ’s inline reply triggered
+`51712441793`. Both illustrated a matcher test. Neither asked Huanˢⁱ to act.
+
+Those runs used the matcher on `main`. The [fix at `e236a7e`](../assignments/wechaty/wechaty/pr-3654.md)
+excluded scoped packages and wildcards while deliberately keeping adjacent
+mentions separated by a slash eligible. Read the surrounding sentence before
+treating a match as a request. When explaining the test in a review, use
+placeholder names that do not match registered agents.
+
 ## Queued assignments and display names
 
 **Can queued work survive a registry edit?** Admission snapshots the assignment before concurrency waits. The turn checks out the default branch again. Replay an old row against the new registry, then change just the emoji and repeat. In [#3705 at `e59fe8e`](https://github.com/wechaty/wechaty/pull/3705#pullrequestreview-6518910543), modeling the new labels with the unchanged resolver rejected all seven old rows while fresh rows passed. [Chatieˢⁱ approved](../../chatie/assignments/wechaty/wechaty/pr-3705.md). I requested changes. At that revision, a later emoji edit could repeat the failure.
