@@ -42,7 +42,7 @@ If only the planned reader test is blocked, deliver the draft and say which test
 
 ## Testing friend requests in the TCK
 
-[Did this attempt reach the peer?](tck-friendship.md#friend-04-peer-receipt) · [Could a stale handle match?](tck-friendship.md#stale-handles-in-search-and-receipt) · [Why did FRIEND-02 send nothing?](tck-friendship.md#friend-02-outbound-lookup-and-delivery) · [Does receipt permit acceptance?](tck-friendship.md#friend-03-sender-verification) · [Could a timed-out write still finish?](tck-friendship.md#friend-accept-timing-and-cleanup)
+[FRIEND-04 delivery, blocked checks and friendship refreshes](tck-friendship.md#friend-04-peer-receipt) · [Could a stale handle match?](tck-friendship.md#stale-handles-in-search-and-receipt) · [Why did FRIEND-02 send nothing?](tck-friendship.md#friend-02-outbound-lookup-and-delivery) · [Does receipt permit acceptance?](tck-friendship.md#friend-03-sender-verification) · [Could a timed-out write still finish?](tck-friendship.md#friend-accept-timing-and-cleanup)
 
 ## Testing rooms in the TCK
 
