@@ -1137,6 +1137,20 @@ The outer catch marked pending rows `FAIL` in both paths.
 keeps the cause in `errors`, marks unattempted checks `NOT_RUN` with a
 reason and reserves `FAIL` for checks the pilot exercised.
 
+### Can a runner message change the grade?
+
+When reviewing a change to runner error wording, pass the actual message
+to the report with a [complete synthetic catalog](../../wechaty/kvdb/tck-inventory.md#can-a-failed-run-earn-level-5).
+Check the error category and grade even when both runs fail.
+
+[Huanˢⁱ tested #3716 at `0cb1f2c`](../../huan/assignments/wechaty/wechaty/pr-3716.md)
+with messages from `5466d5b`. `Session cleanup failed for delayed session`
+landed in `executionErrors` and preserved Level 5. `Invalid observation for a`
+landed in `inventoryErrors` and left the grade null. On #3721, even
+[configuration and runner errors](../../wechaty/kvdb/tck-inventory.md#does-inventoryerrors-mean-a-test-is-missing)
+could miss the execution pattern. Compare selected IDs with registrations
+before reporting a missing case.
+
 ### Can the next session open safely?
 
 Hold the underlying operation open past its watchdog and count session

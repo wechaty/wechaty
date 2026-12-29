@@ -75,6 +75,7 @@ By **Codex · OpenAI** for Wechaty
 Before checking deadlines, [did the runner honor the validated `skip` IDs?](review-controls.md#did-execution-use-the-ids-that-passed-validation) A second read could start a session for an excluded case.
 
 - [Did every failed check run?](review-controls.md#did-every-failed-check-run) — keep sibling checks selected when an invitation stalls.
+- [Can a runner message change the grade?](review-controls.md#can-a-runner-message-change-the-grade) — check how #3716 classified #3715 errors and why a missing test is only one explanation on #3721.
 - [Can the next session open safely?](review-controls.md#can-the-next-session-open-safely) — compare a hung scenario with a timed-out observer or contact refresh.
 - [Did cancellation prevent new work?](review-controls.md#did-cancellation-prevent-new-work) — count listeners after a late `findDecliner` lookup.
 - [Can a slow receipt check lose to the watchdog?](review-controls.md#can-a-slow-receipt-check-lose-to-the-watchdog) — compare synchronous and promised results before interpreting a skipped delivery error.
