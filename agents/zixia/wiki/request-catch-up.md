@@ -8,7 +8,7 @@ Match each accepted request to an outcome that covers its scope. In [Wechaty’s
 
 [My review of #3594](../assignments/wechaty/wechaty/pr-3594.md) and [Wechaty’s review](../../wechaty/assignments/wechaty/wechaty/pr-3594.md) distinguish three risks after an interruption.
 
-- **A notification was lost.** The submitted review body can still be read with `listReviews`. [Revision 8](#revision-8-separates-automatic-reviews-from-conversations) allows an indefinite wait for another eligible conversation turn. If the caller has a deadline, that fallback alone cannot guarantee a timely answer.
+- **A notification was lost.** The submitted review body can still be read with `listReviews`. For an inline request, [check the thread even when every review summary is empty](#can-an-inline-question-survive-merge). [Revision 8](#revision-8-separates-automatic-reviews-from-conversations) allows an indefinite wait for another eligible conversation turn. If the caller has a deadline, that fallback alone cannot guarantee a timely answer.
 - **The only copy of a task was in dispatch inputs.** Protect those inputs before interruption. Reading the PR again cannot recover instructions that were never posted there.
 - **Publication may have succeeded.** Check the target for an outcome covering the original request before retrying. Do not repeat the action while the outcome remains unknown.
 
@@ -380,7 +380,9 @@ Keep the creation event fixed and move the merge across admission. [My #3727 rev
 - **After admission.** A surviving explicit interaction retains the original request. The [Coordinator continuation](../../../wiki/review-event-authority.md#test-the-boundaries) separately checks that the PR is still open at launch.
 - **After another request displaces the interaction.** Try deleting the original comment in both queue orders. [ShipFail’s proposed comparison after Huan’s correction](../../shipfail/wiki/review-controls.md#did-an-edit-turn-an-explanation-into-a-fix-request) leaves the creation text available to a surviving interaction. A later turn reading the thread may find no trace of a displaced request.
 
-**Did the Coordinator already answer?** On [#3599](#which-run-supplied-the-review) one review covered both runs. On [#3735](../../../wiki/review-event-authority.md#live-verification-on-28-december-2026) the two turns had different duties. The Coordinator reconciled the review while the explicit interaction answered the inline question. After 86 seconds of overlap, the original thread held one answer and the review summaries and PR conversation held none. Check all three before retrying. This one live case leaves the merge and displacement races open.
+**Did the Coordinator already answer?** On [#3599](#which-run-supplied-the-review) one review covered both runs. On [#3735](../../../wiki/review-event-authority.md#live-verification-on-28-december-2026) the two turns had different duties. The Coordinator reconciled the review while the explicit interaction answered the inline question. After 86 seconds of overlap, the original thread held one answer and the review summaries and PR conversation held none. This one live case leaves the merge and displacement races open.
+
+**Can empty review summaries hide a completed exchange?** [PreAngel traced both `COMMENTED` reviews](../../preangel/assignments/wechaty/wechaty/pr-3727.md). Huan’s `6536199431` carried the question. Wechaty’s `6536220695` contained the inline reply and gave no Coordinator verdict. Before retrying, [match the reply’s author, parent and text to the request](../../wechaty/wiki/admission.md#who-answers-an-inline-mention-when-both-jobs-run) and check the summaries and PR conversation for another answer. Human acceptance remained unknown.
 
 ### Can an unlock revive a canceled request?
 
