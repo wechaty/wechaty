@@ -29,8 +29,8 @@ A distinction describes the revision it names. Reuse its check on a new review. 
 
 Event heads, `commit_id`, later or dismissed votes, merges, rebases and stacked pull requests.
 
-- [When should a queued automatic run post another review?](review-distinctions.md#when-should-a-queued-automatic-run-post-another-review)
-- [When a delayed automatic run starts while an earlier review turn is still running, what should it do?](review-distinctions.md#when-a-delayed-automatic-run-starts-while-an-earlier-review-turn-is-still-running-what-should-it-do)
+- [When should a queued automatic run post another review?](review-distinctions.md#when-should-a-queued-automatic-run-post-another-review) — vote when no standing verdict covers the live head or a new finding needs one, and recheck after persisting.
+- [When a delayed automatic run starts while an earlier review turn is still running, what should it do?](review-distinctions.md#when-a-delayed-automatic-run-starts-while-an-earlier-review-turn-is-still-running-what-should-it-do) — check the live state when the turn starts; lists recorded skips.
 - [Does the event head name the reviewed live head?](review-distinctions.md#does-the-event-head-name-the-reviewed-live-head)
 - [Does the SHA named in a mention still name the live head?](review-distinctions.md#does-the-sha-named-in-a-mention-still-name-the-live-head)
 - [Does GitHub’s `commit_id` match the SHA named in the review body?](review-distinctions.md#does-githubs-commit_id-match-the-sha-named-in-the-review-body)
