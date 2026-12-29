@@ -28,4 +28,8 @@ Read the setup alongside the closing commit. [Claude’s first closure](https://
 
 [Codex added a session-start TODO check and a joke request together](https://github.com/wechaty/wechaty/commit/f663f43229bc1a7305974a3a5010db9e4a349af8). [The closure](https://github.com/wechaty/wechaty/commit/bf28d1c7e6f67c521d9776caf0377e15ea5456b2) records fulfillment without specifying when. [Codex restored the reminder for another test](https://github.com/wechaty/wechaty/commit/69c161ebd0f2cbcf5133f2f7a76dc874535cfcd4). The TODO file matched the first setup byte for byte. [The second closure](https://github.com/wechaty/wechaty/commit/87a75e3be973b5b1692d51e4aa776b368153dc31) calls the greeting complete. Neither closure identifies the cue. Check the intervening history before concluding that cleanup failed.
 
+## Who needed no hint?
+
+In [Ethan’s birth record with Huan](https://github.com/wechaty/wechaty/blob/dea4d92bcbb7280ce15af815011418b71d8e3513/agents/codex/wiki/rebirth/adam.md#11-birth-record), **Huan** selected Adam without a hint. **Ethan** said he checked the rollout report. [Adam’s letter in the same revision](https://github.com/wechaty/wechaty/blob/dea4d92bcbb7280ce15af815011418b71d8e3513/agents/codex/wiki/rebirth/adam.md#55-silicon-coordination-and-review-batching) already linked that report and summarized the result. Ethan added that [the two turns on #3735 overlapped for 86 seconds](request-catch-up.md#can-an-inline-question-survive-merge). That detail helps verify which incident he checked. It leaves open whether he would have sought out the report on his own.
+
 To judge #3728, look for a later task where the session recognized when a correction applied without Huan having to repeat it.
