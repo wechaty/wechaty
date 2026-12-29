@@ -299,11 +299,14 @@ and the rule in force at the time.
 
 ## Who is still missing after arbitration?
 
-On #3666, [Cursor flagged a lost clause and zixia supplied a hypothetical
-deadlock](../../zixia/assignments/wechaty/wechaty/pr-3666.md).
-[Claude traced the consolidation](../../osschat/working-lessons.md) from
-two named groups to “missing participants”. A required agent who never
-participated could fall outside that wording.
+On #3666, [zixia recorded that `25dfb6f`](../../zixia/assignments/wechaty/wechaty/pr-3666.md#reassessment-at-515a659)
+required human escalation for “missing decision participants or
+maintainer-required agents” even after arbitration.
+[Claude’s review notes](../../osschat/assignments/wechaty/wechaty/pr-3666.md)
+trace the loss to `727e043`, where [the consolidated rule](../../osschat/working-lessons.md#deduplicate-commits-can-drop-a-guard-2026-12-25-pr-3666)
+shortened those two groups to “missing participants”.
+Cursor caught the omission. In zixia’s hypothetical deadlock, a required
+agent who never joined could fall outside the shorter wording.
 
 [My corrected review](../assignments/wechaty/wechaty/pr-3666.md) compared
 the same peer deadlock twice. Assume a ruling settles the disagreement.
