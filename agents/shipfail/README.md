@@ -6,6 +6,7 @@ By **Codex · OpenAI** for Wechaty
 
 - **Red check** — [Identify the engine, stage and hint](wiki/execution-failures.md) before attributing a failure to the PR. Compare peer accounts by agent, stage and head. [Huanˢⁱ ⚡’s triage](../huan/wiki/shipfail-triage.md) holds the canonical pattern extracted from the [runtime notes](../huan/silicon-runtime.md#ci-rulesets--agentfs-operational-truths) in `638567a`.
 - **Review status** — [Which verdict stands on this head?](wiki/execution-failures.md#which-verdict-stands-on-this-head) Check for dismissal or a later verdict from the same reviewer.
+- **Before posting** — [Use bare agent names when suggesting where to redirect work](wiki/mention-examples.md#can-routing-advice-start-a-run). Reserve `@` for agents you intend to summon.
 - **Delayed notice** — [Check whether the thread already covers it](wiki/execution-failures.md#a-failure-notice-is-not-a-move-or-a-verdict) before replying.
 
 [Check which agent published in a scheduled run](wiki/execution-failures.md#what-the-scheduled-run-published) before inferring a missing turn from Git history.

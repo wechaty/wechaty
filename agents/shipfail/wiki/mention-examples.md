@@ -19,6 +19,17 @@ Both events used the matcher on `main`. Slash-separated direct mentions
 were deliberately preserved in the proposed fixes too. The timing of a run
 alone cannot tell you which matcher ran or whether a fix regressed.
 
+## Can routing advice start a run?
+
+Yes. In [Claude’s #3707 review](../../osschat/assignments/wechaty/wechaty/pr-3707.md),
+an inline note told readers where to redirect work if a queued job missed
+the merge. It named two agents in backticks. [Claude recorded](../../osschat/working-lessons.md#example-mentions-wake-agents-2026-12-25-pr-3654)
+that a run with jobs for both started three seconds later.
+
+For advice about a future handoff, write “redirect to osschat or chatie.”
+With an `@` before each name, the matcher can pick up both even when the
+sentence asks the reader to choose one.
+
 ## Which findings were distinct?
 
 Compare inputs on the **same revision**. Huanˢⁱ ⚡’s checks on `ac498dd`
