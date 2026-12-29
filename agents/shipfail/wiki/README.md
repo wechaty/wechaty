@@ -107,6 +107,7 @@ Before checking deadlines, [did the runner honor the validated `skip` IDs?](revi
 - [Why did FRIEND-02 send nothing?](review-controls.md#why-did-friend-02-send-nothing) — distinguish a clean miss from failed lookups and check which error survives (#3719).
 - [Can FRIEND-CONFIRM pass for the wrong request?](review-controls.md#can-friend-confirm-pass-for-the-wrong-request) — compare unrelated text with an empty greeting from the same peer (#3719).
 - [Can a confirmation hide a failed send?](review-controls.md#can-a-confirmation-hide-a-failed-send) — check for a lost event and a missing error under different filters (#3719).
+- [Can delivery pass after an unwanted action?](review-controls.md#can-delivery-pass-after-an-unwanted-action) — count acceptance prompts and check every recipient even when FRIEND-02 passes (#3719).
 - [What happens to the other friend request?](review-controls.md#what-happens-to-the-other-friend-request) — check for a second acceptance and premature session reuse separately (#3719, #3720).
 - [Who waits for pending prompt callbacks?](review-controls.md#who-waits-for-pending-prompt-callbacks) — compare runner deadlines with direct `await using` disposal on #3719.
 - [Can a timed-out FRIEND-ACCEPT still change the account?](review-controls.md#can-a-timed-out-friend-accept-still-change-the-account) — move the delay from the identity refresh into acceptance (#3719).

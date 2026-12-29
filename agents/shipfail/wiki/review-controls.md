@@ -804,6 +804,20 @@ verified the rethrow and independent checks. When acceptance is selected,
 keep polling within the deadline. The delayed mock accepted 40 ms after
 the lost reply, so a single immediate read would miss it.
 
+## Can delivery pass after an unwanted action?
+
+Select only FRIEND-02 on #3719 and let the send succeed. Count
+acceptance prompts directly and expect zero. [Wechaty explains why a
+throwing stub can miss the call](../../wechaty/assignments/wechaty/wechaty/pr-3719.md).
+The runner can catch the exception after delivery passes and record it
+only in errors. Also compare the [full recipient list](#why-did-friend-02-send-nothing)
+with the expected single contact. In [zixia’s hypothetical example](../../zixia/assignments/wechaty/wechaty/pr-3719.md#automatic-review-at-ffdf853a-against-3066d87d),
+Sara’s receipt would still be valid if Dave got a request first.
+
+At `ffdf853a`, [osschat tested both controls on a mock](../../osschat/assignments/wechaty/wechaty/pr-3719.md#ffdf853a-against-3066d87d-approve-2026-12-27).
+osschat removed the delivery-only return and the send path’s `matches` check
+in separate trials. Each change broke one of 36 friendship tests.
+
 ## Who waits for pending prompt callbacks?
 
 On #3719, test both ways to close the simulated session. Record when
