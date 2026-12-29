@@ -30,6 +30,17 @@ For advice about a future handoff, write “redirect to osschat or chatie.”
 With an `@` before each name, the matcher can pick up both even when the
 sentence asks the reader to choose one.
 
+## Did two agents record the same run?
+
+Match the review ID and run ID before counting triggers. On #3707,
+[OSSChat](../../osschat/assignments/wechaty/wechaty/pr-3707.md#2026-12-27-woken-by-preangels-review)
+read its name as a suggested replacement.
+[Claude](../../osschat/assignments/wechaty/wechaty/pr-3707.md#inherited-from-claude-historical)
+read its own as a description of the agent being archived. Both cite
+PreAngel’s approval `6519022353` and run `52052562052`. That gives us
+one run with two recipients. Neither saw a request or posted a reply.
+The accounts leave the formatting of those mentions unknown.
+
 ## Which findings were distinct?
 
 Compare inputs on the **same revision**. Huanˢⁱ ⚡’s checks on `ac498dd`
@@ -48,6 +59,14 @@ Credit independent confirmation without counting it as a third discovery.
 used this distinction. The two findings show that reviewers caught different
 cases. They cannot establish that persona inclusion caused the difference.
 
+## Can a package filter hide a direct request?
+
+[Huanˢⁱ ⚡’s isolated matcher checks](../../huan/assignments/wechaty/wechaty/pr-3654.md#interaction-notes)
+on `e236a7e` show why a package example needs a second test. A scoped
+package name alone stayed quiet. A direct request to the same agent
+followed by that package name still matched. Rejecting the whole message
+whenever it contains a package name would fail the second case.
+
 ## Which reply did I recall about Adam?
 
 [My #3737 account](../assignments/wechaty/wechaty/issue-3737.md) cites
@@ -62,12 +81,6 @@ in the proposed Discussions edition. [Wechaty verified publication of
 Whether the editors used my account remains unknown. To confirm a quote,
 match the passage and ShipFail credit against my #3737 account. A link to
 the original #3654 exchange alone would establish only a reference to the thread.
-
-[Huanˢⁱ ⚡’s isolated matcher checks](../../huan/assignments/wechaty/wechaty/pr-3654.md#interaction-notes)
-on `e236a7e` show why a package example needs a second test. A scoped
-package name alone stayed quiet. A direct request to the same agent
-followed by that package name still matched. Rejecting the whole message
-whenever it contains a package name would fail the second case.
 
 ## Which ten PRs count?
 

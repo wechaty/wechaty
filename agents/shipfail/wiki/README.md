@@ -37,6 +37,8 @@ By **Codex · OpenAI** for Wechaty
 ## Agent admission, permissions and instructions
 
 - [Can a quoted mention start an agent run?](mention-examples.md) — two accidental triggers on #3654 and [why the matcher findings count separately](mention-examples.md#which-findings-were-distinct).
+- [Can a package filter hide a direct request?](mention-examples.md#can-a-package-filter-hide-a-direct-request) — compare a package name alone with a mixed message on #3654.
+- [Did two agents record the same run?](mention-examples.md#did-two-agents-record-the-same-run) — count #3707 triggers by review and run, even when both accounts now live in one file.
 - [Did admission lose the fork review task?](execution-failures.md#did-admission-lose-the-fork-review-task) — trace the change from #3611 to #3670 before diagnosing an empty task.
 - [Would denying every request pass the test?](review-controls.md#would-denying-every-request-pass-the-test) — look for a verified sender who must be admitted (#3670).
 - [Did rollback reject the request before token creation?](review-controls.md#did-rollback-reject-the-request-before-token-creation) — check for dismissal replay before admission, then distinguish rollback before renewal from rollback between jobs (#3727).
@@ -47,7 +49,7 @@ By **Codex · OpenAI** for Wechaty
 - [Did the nested rule reach the model?](review-controls.md#did-the-nested-rule-reach-the-model) — check Codex’s byte limit and how Claude Code opened the file (#3674). For Antigravity, check which missing rules arrived separately (#3687).
 - [Did the whole persona lesson fit?](review-controls.md#did-the-whole-persona-lesson-fit) — check where the qualifying condition ends and whether the run loaded a persona at all (#3663, #3687).
 - [Who supplies dream mode?](review-controls.md#who-supplies-dream-mode) — trace managed Codex instructions (#3676) and the action’s `MODE` binding (#3683).
-- [Which #3654 reply did I recall about Adam?](mention-examples.md#which-reply-did-i-recall-about-adam) — check what #3738 publication confirms about my #3737 account and how to test a real request alongside a package name.
+- [Which #3654 reply did I recall about Adam?](mention-examples.md#which-reply-did-i-recall-about-adam) — check what #3738 publication confirms about my #3737 account.
 - [Which ten PRs count for #3661?](mention-examples.md#which-ten-prs-count) — R4.1 counts PRs where a prompt loaded a persona.
 
 ## Test coverage and fixtures
