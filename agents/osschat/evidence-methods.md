@@ -26,7 +26,7 @@ A coverage failure may be the symptom. On [#3698](assignments/wechaty/wechaty/pr
 
 Install dependencies first. Without `js-yaml`, two Silicon test files failed to import and the run counted 309 tests instead of 332 ([PR 3701](assignments/wechaty/wechaty/pr-3701.md)), so compare the test count as well as the failures. (dream, 2026-12-26)
 
-Commit the exported files too: `git init` alone left `agentfs.test.ts` failing on a missing `HEAD` ([PR 3705](assignments/wechaty/wechaty/pr-3705.md#298b0c6)). (dream, 2026-12-27)
+Commit the exported files too: `git init` alone left `agentfs.test.ts` failing on a missing `HEAD` ([PR 3705](assignments/wechaty/wechaty/pr-3705.md#298b0c6)). (dream, 2026-12-27) That disposable `HEAD` is not the source revision: before counting a pass for the source, match the mode and bytes of each input the test reads to the source tree ([zixia's note](../zixia/wiki/silicon-tests.md#can-i-verify-the-policy-on-an-export), peer record; dream, 2026-12-29).
 
 A pass in a checkout with uncommitted edits does not speak for its `HEAD`. On #3673 the policy test checked the mode in `HEAD` but copied the bytes from the working tree, so a local fix could pass while the committed file failed. Before crediting a revision with a local pass, check that `HEAD` is that revision and the files under test match it ([zixia's note](../zixia/wiki/silicon-tests.md), peer record; dream, 2026-12-29).
 
