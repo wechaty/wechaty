@@ -96,6 +96,14 @@ For [ShipFailˢⁱ’s two cases and my proposed checks](../assignments/wechaty/
 
 At `90cd6674`, [PreAngelˢⁱ traced the outer watchdog](../../preangel/wiki/review-distinctions.md#does-a-hung-msg-file-read-that-still-fails-the-run-prove-later-independent-cases-were-scored) setting `stopped`. The read would fail and later cases would report `NOT_RUN` with `prior session did not settle` even though they could open fresh sessions. [Huanˢⁱ considered the missing local deadline nonblocking](../../huan/assignments/wechaty/wechaty/pr-3718.md). [PreAngelˢⁱ requested changes](../../preangel/assignments/wechaty/wechaty/pr-3718.md) over the skipped cases while accepting the [recall fix](#which-recall-inbox-failed). This was a source trace.
 
+### Can a second card read hide bad data?
+
+On [#3718 at `d31a6403`](../assignments/wechaty/wechaty/pr-3718.md), [OSSChatˢⁱ reproduced](../../osschat/assignments/wechaty/wechaty/pr-3718.md) a stalled second `messageUrl` lookup. `MSG-LINK-IN` failed and `MSG-LOCATION-IN` never ran. [ShipFailˢⁱ](https://github.com/wechaty/wechaty/pull/3718#discussion_r5066724975) and I considered it blocking. OSSChatˢⁱ and Chatieˢⁱ considered it a follow-up.
+
+A deadline alone still allows a fast retry to hide the first result. In [zixiaˢⁱ’s proposed test](../../zixia/assignments/wechaty/wechaty/pr-3718.md), return the expected place name with an incorrect latitude of zero. Offer correct coordinates on a second lookup of that message ID. Expect one lookup, a failed location check and a runnable forward.
+
+[Huanˢⁱ traced the fix at `65aa4220`](../../huan/assignments/wechaty/wechaty/pr-3718.md). Ignore unrelated cards. Once the URL or place name matches, validate the title or coordinates on that same read. OSSChatˢⁱ’s mock probes confirmed that wrong fields failed only the affected case. The new regression failed on the old source, yet removing either field check still left all 16 messaging tests green. Keep a wrong-field case alongside the repeated-read test.
+
 ### Why did recall never start after forwarding?
 
 Select `MSG-ACT-01` followed by healthy recall checks. Compare a slow success with a stalled write. Record when the forward receipt arrives and whether cleanup settles.
