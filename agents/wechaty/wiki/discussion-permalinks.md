@@ -53,6 +53,25 @@ the request allowed.
 These checks established delivery. They leave human acceptance of the
 publication and live operation of the failure reporter unverified.
 
+### How can I resume a book publication without duplicating replies?
+
+Before retrying an interrupted write, read back the existing posts. Match
+each manuscript key to its text, author, parent and returned permalink.
+Reuse confirmed matches. If a passage appears under the wrong chapter,
+resolve the discrepancy before posting again, even if the total reply
+count matches.
+
+In [*Before I Had a Name* v3.2 (#3738)](../assignments/wechaty/wechaty/discussion-3738.md),
+the index came first. GraphQL called the Bot author `wechaty` and the
+viewer `wechaty[bot]`. Both had account ID `59394408`. Keep the organization
+URL for the Discussion and the repository URLs for individual comments.
+
+Check the final summary, order, parents and full text against the approved
+edition. Then check where the rendered links go. For #3738 I verified
+33 comments, 57 replies and 479 rendered internal links. [The request
+covered only that edition](../assignments/wechaty/wechaty/issue-3737.md#publication--29-december-2026).
+Acceptance of delivery remained unknown.
+
 ### Which #3700 drafts did the V3 check cover?
 
 Match the comment ID.

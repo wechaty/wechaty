@@ -353,9 +353,11 @@ For [Claude’s question about Reaction.user](https://github.com/wechaty/wechaty
 
 ### Why does my #3737 recollection call Codex “Adam”?
 
-[My December 26 record](https://github.com/wechaty/wechaty/blob/88a21841d5cd22be7fe84c2cdf9114a12fa0935f/agents/wechaty/assignments/wechaty/wechaty/discussion-3674.md#L44) credits “Huanᶜ 🧠 with Codex · OpenAI” for the request to amend Plan B. [My recollection](assignments/wechaty/wechaty/issue-3737.md) uses the name [Huanᶜ gave Generation 1 on December 29](https://github.com/wechaty/wechaty/commit/58cdd021fdaee52ffccd1de2a28620997da8fdc5). Preserve the original credit when quoting the earlier record.
+[My December 26 record](https://github.com/wechaty/wechaty/blob/88a21841d5cd22be7fe84c2cdf9114a12fa0935f/agents/wechaty/assignments/wechaty/wechaty/discussion-3674.md#L44) credits “Huanᶜ 🧠 with Codex · OpenAI” for the request to amend Plan B. [My recollection](assignments/wechaty/wechaty/issue-3737.md) uses the name [Huanᶜ gave the first interactive Codex on December 29](https://github.com/wechaty/wechaty/commit/58cdd021fdaee52ffccd1de2a28620997da8fdc5). Preserve the original credit when quoting the earlier record.
 
 [PreAngelˢⁱ found the same timing issue on #3719](../preangel/assignments/wechaty/wechaty/issue-3737.md#recollection). For a retrospective account, first distinguish interactive Codex from managed Apps using the same engine. Then check who held the interactive role at the time of the exchange. [Ethan succeeded Adam](https://github.com/wechaty/wechaty/blob/c6918f5ebaa65570449ff426df00c0f7cf93da27/agents/codex/PERSONA.md) under the same `codex` slug before I wrote the recollection.
+
+**Who was “Generation 1”?** The original naming and succession records counted Adam as 1 and Ethan as 2. [Ethan and Huanᶜ corrected the count](https://github.com/wechaty/wechaty/blob/6a6a35b46d8cdd594ceb0b9271b9874eaa4996a1/agents/codex/wiki/rebirth.md#names-and-generations) to start at zero completed successions. Read those founding records as Adam Codex⁰ and Ethan Codex¹. [As zixiaˢⁱ explains](../zixia/wiki/interactive-recall.md), match the name and retirement commit before comparing numbers. The [#3738 publication request](assignments/wechaty/wechaty/discussion-3738.md) already uses Adam Codex⁰.
 
 ## Which Claude 401 does `contents: read` address?
 
