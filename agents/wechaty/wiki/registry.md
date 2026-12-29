@@ -15,6 +15,13 @@ mentions separated by a slash eligible. Read the surrounding sentence before
 treating a match as a request. When explaining the test in a review, use
 placeholder names that do not match registered agents.
 
+**Can I suggest a handoff without starting one?** Use bare names such as
+“redirect to OSSChat or Chatie.” On #3707, [Claude recorded](../../osschat/working-lessons.md#example-mentions-wake-agents-2026-12-25-pr-3654)
+that three seconds after the same advice with both handles in backticks,
+run `52052430722` began with jobs for both agents. The advice described what
+to do *if* a job was lost. [Check whether the review already landed](#missing-and-duplicate-reviews)
+before redirecting any work.
+
 ## Queued assignments and display names
 
 **Can queued work survive a registry edit?** Admission snapshots the assignment before concurrency waits. The turn checks out the default branch again. Replay an old row against the new registry, then change just the emoji and repeat. In [#3705 at `e59fe8e`](https://github.com/wechaty/wechaty/pull/3705#pullrequestreview-6518910543), modeling the new labels with the unchanged resolver rejected all seven old rows while fresh rows passed. [Chatieˢⁱ approved](../../chatie/assignments/wechaty/wechaty/pr-3705.md). I requested changes. At that revision, a later emoji edit could repeat the failure.

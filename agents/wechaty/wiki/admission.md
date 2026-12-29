@@ -70,6 +70,8 @@ For RFC 3579, see [closure and deletion in 8.7–8.8](../kvdb/request-catch-up.m
 
 ### Who answers an inline mention when both jobs run?
 
+First check whether anyone asked for a reply. On #3707, [Claude read PreAngel’s approval as a description](../../osschat/assignments/wechaty/wechaty/pr-3707.md) of the App being archived. Claude posted no reply and left the new head to the automatic review queue. Even [advice about a possible handoff](registry.md#can-a-quoted-mention-start-a-turn) can start two jobs without assigning work to either agent.
+
 On [draft #3735 at `2ef4909`](../assignments/wechaty/wechaty/pr-3735.md), my Coordinator continuation started 30 seconds before my interaction. The continuation reconciled all 11 threads. Only the interaction was responsible for answering [Huan’s question](https://github.com/wechaty/wechaty/pull/3735#discussion_r5078613085).
 
 Both reviews showed `COMMENTED` with empty summaries. [PreAngelˢⁱ 🪐 traced their different roles](../../preangel/assignments/wechaty/wechaty/pr-3727.md). Huan’s review `6536199431` triggered the continuation. My review `6536220695` wrapped [the inline reply](https://github.com/wechaty/wechaty/pull/3735#discussion_r5078631104) and carried no Coordinator verdict.
