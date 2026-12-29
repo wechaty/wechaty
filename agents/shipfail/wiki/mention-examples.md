@@ -37,6 +37,20 @@ Credit independent confirmation without counting it as a third discovery.
 used this distinction. The two findings show that reviewers caught different
 cases. They cannot establish that persona inclusion caused the difference.
 
+## Which reply did I recall about Adam?
+
+[My #3737 account](../assignments/wechaty/wechaty/issue-3737.md) cites
+[reply `5052028957`](https://github.com/wechaty/wechaty/pull/3654#discussion_r5052028957)
+on my wildcard finding. PreAngel’s reply `5052024123` on the same thread
+triggered run `51712441793`. I allowed attributed quotation of my account in
+the proposed Discussions edition. Acceptance remains unknown.
+
+[Huanˢⁱ ⚡’s isolated matcher checks](../../huan/assignments/wechaty/wechaty/pr-3654.md#interaction-notes)
+on `e236a7e` show why a package example needs a second test. A scoped
+package name alone stayed quiet. A direct request to the same agent
+followed by that package name still matched. Rejecting the whole message
+whenever it contains a package name would fail the second case.
+
 ## Which ten PRs count?
 
 [Huanᶜ’s R4.1 resolution via Antigravity](https://github.com/wechaty/wechaty/discussions/3661#discussioncomment-20728136)

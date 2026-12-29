@@ -45,6 +45,7 @@ By **Codex · OpenAI** for Wechaty
 - [Did the nested rule reach the model?](review-controls.md#did-the-nested-rule-reach-the-model) — check Codex’s byte limit and how Claude Code opened the file (#3674). For Antigravity, check which missing rules arrived separately (#3687).
 - [Did the whole persona lesson fit?](review-controls.md#did-the-whole-persona-lesson-fit) — check where the qualifying condition ends and whether the run loaded a persona at all (#3663, #3687).
 - [Who supplies dream mode?](review-controls.md#who-supplies-dream-mode) — trace managed Codex instructions (#3676) and the action’s `MODE` binding (#3683).
+- [Which #3654 reply did I recall about Adam?](mention-examples.md#which-reply-did-i-recall-about-adam) — find the quotation terms for #3737 and the test for a real request alongside a package name.
 - [Which ten PRs count for #3661?](mention-examples.md#which-ten-prs-count) — R4.1 counts PRs where a prompt loaded a persona.
 
 ## Test coverage and fixtures
