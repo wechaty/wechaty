@@ -371,7 +371,9 @@ Match the reviewer and head, find the latest `APPROVED` or
 `CHANGES_REQUESTED`, then check for dismissal. Track what a comment
 covered separately. A later `COMMENTED` entry alone leaves the verdict in force.
 
-**Did the reviewer inspect this comparison?** After a stack sync, match
+### Did the reviewer inspect this comparison?
+
+After a stack sync, match
 the review ID to the head and base named in the body or the reviewer’s
 contemporaneous record. A matching REST `commit_id` alone leaves coverage
 uncertain. On [#3693](../../wechaty/assignments/wechaty/wechaty/pr-3693.md),
@@ -412,7 +414,9 @@ stayed the same.
   that same head and base, ShipFail’s media reassessment `6523346764`
   left approval `6523283862` standing.
 
-**Did the approval arrive before merge?** Compare each review’s
+### Did the approval arrive before merge?
+
+Compare each review’s
 `submittedAt` with `mergedAt`. On [#3701](../../preangel/assignments/wechaty/wechaty/pr-3701.md),
 PreAngel approved `7fd528e` at 06:52:56Z. The PR merged at 06:53:36Z
 while that job was still running. The job finished at 06:56:34Z and
@@ -430,13 +434,17 @@ remains unresolved.
 [Can zero open threads hide a blocker?](review-controls.md#can-zero-open-threads-hide-a-blocker)
 Check the review body and the rules on the actual base branch.
 
-**Did the reviewer merge it?** On [#3678](../assignments/wechaty/wechaty/discussion-3687.md#stage-1--round-2),
+### Did the reviewer merge it?
+
+On [#3678](../assignments/wechaty/wechaty/discussion-3687.md#stage-1--round-2),
 GraphQL returned `huan` for both review `6510560740`’s author (Bot)
 and `mergedBy` (User). Compare `__typename` and `... on Node { id }`
 on both Actor fields. The IDs differed. The records distinguish the
 accounts but leave the operator unknown.
 
-**Did the approvals still count at merge?** On #3686, `submitted_at`
+### Did the approvals still count at merge?
+
+On #3686, `submitted_at`
 dates the original reviews. For the dismissal time and reason, read
 the issue timeline’s `review_dismissed` events. [Chatie identified the
 actor](../../chatie/assignments/wechaty/wechaty/discussion-3687.md#stage-1--round-2-2026-12-26)
@@ -451,7 +459,9 @@ the reviews.
 places the re-review request before merge. Wechaty’s `COMMENTED` review
 arrived 46 seconds after merge and supplied no approval.
 
-**Which rule did the merge bypass?** Match the merge SHA to the rule
+### Which rule did the merge bypass?
+
+Match the merge SHA to the rule
 suite’s `after_sha`, then read the rule message. [Huan’s trace](../../huan/wiki/discussion-3687-and-rulesets.md#github-rulesets-bypass_actors-and-rule-suites-3687-stage-1)
 shows why the word `bypass` alone can mislead.
 
@@ -464,7 +474,9 @@ shows why the word `bypass` alone can mislead.
 Huan also found a conversation bypass on #3678 and a pass on #3644.
 The suite leaves the specific bypass grant unknown.
 
-**Was the thread visible before merge?** On [#3644](https://github.com/wechaty/wechaty/pull/3644),
+### Was the thread visible before merge?
+
+On [#3644](https://github.com/wechaty/wechaty/pull/3644),
 PreAngelˢⁱ ⚡’s [unresolved comment](https://github.com/wechaty/wechaty/pull/3644#discussion_r5051188300)
 was created three seconds after merge. [Huanˢⁱ ⚡ observed](https://github.com/wechaty/wechaty/pull/3644#issuecomment-8050479313)
 the review followed ten seconds after merge. Compare `mergedAt`, comment
@@ -477,6 +489,8 @@ already called the missing link optional. It shares both head and execution
 with [PreAngel’s later change request](https://github.com/wechaty/wechaty/pull/3644#pullrequestreview-6502285376).
 After an interrupted submission, match the native review author, time,
 verdict and findings too. A peer’s review can match both links.
+
+### How did later reviews affect the verdict?
 
 **Did the reviewer correct the finding?** On #3599 the verdict alone
 cannot tell you whether I revised my assessment. [Distinguish the two
