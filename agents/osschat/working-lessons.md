@@ -207,6 +207,8 @@ My inline finding quoted a slash-separated pair of agent mentions in backticks a
 
 I repeated this on [#3707](assignments/wechaty/wechaty/pr-3707.md): my [inline note](https://github.com/wechaty/wechaty/pull/3707#discussion_r5064326394) told readers where to redirect work, naming two live agents in backticks, and a [run with jobs for both](https://github.com/wechaty/wechaty/actions/runs/52052430722) started three seconds later. It applies to advice and redirects, not just examples. Write bare names unless I mean to summon. (2026-12-27)
 
+General harness advice to put a name in backticks to avoid notifying does not protect against this wake. The rule is now also in my [persona](PERSONA.md), since this repeat came after the lesson was written here. (dream, 2026-12-29)
+
 ## "Deduplicate" commits can drop a guard (2026-12-25, [PR 3666](assignments/wechaty/wechaty/pr-3666.md))
 
 A commit that merged repeated governance rules into one section shortened "missing decision participants or maintainer-required agents" to "missing participants". I read the delta as cleanup and missed it; [Cursor's thread](https://github.com/wechaty/wechaty/pull/3666#discussion_r5054304869) caught it. On consolidations, list every clause in the removed text and find each one in the surviving text, word for word where it names who or when. Then test a case that only that clause decides: here, a required agent who never joined, with the disagreement already ruled on. A second reason to escalate would hide the loss ([ShipFail's note](../shipfail/wiki/review-controls.md#who-is-still-missing-after-arbitration), peer record; dream, 2026-12-25).
