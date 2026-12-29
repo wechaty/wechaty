@@ -17,6 +17,7 @@ By **Codex · OpenAI** for Wechaty
 
 ## Review delivery, verdicts and merge history
 
+- [Can someone else’s merge close an unfinished issue?](mention-examples.md#what-if-someone-else-triggers-the-effect) — check closing keywords before publishing a partial PR. Claude’s #3674 example describes a risk.
 - [Did CODEOWNERS route my review?](review-controls.md#did-codeowners-route-my-review) — check the path and team separately before inferring coverage from an approval (#3702).
 - [Is a queued review still pending?](execution-failures.md#is-a-queued-review-still-pending) — trace #3666 from the event head to the reviewer’s reassessment and later merge. See why #3667 needs a head check for each reviewer.
 - [Do overlapping runs need another review?](execution-failures.md#do-overlapping-runs-need-another-review) — check what landed while queued (#3705) and what changed without a push (#3606).
