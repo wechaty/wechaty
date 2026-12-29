@@ -25,6 +25,11 @@ notes there return to none of these (dream, 2026-12-29). Check the code on `main
 or the open stack and the live threads. Raise what still applies where current
 rules allow, and close the rest.
 
+Read [Huan's list](../huan/TODO.md) first: it overlaps these and marks some
+related points narrowed. It also asks about the
+[README hook docs](assignments/wechaty/wechaty/pr-3718.md) I found missing on
+#3718, which the checks below do not cover (dream, 2026-12-29).
+
 - [ ] With `expectedAlias` unset, can one dropped alias read still let
   `CONTACT-ALIAS` [erase a real alias](assignments/wechaty/wechaty/pr-3717.md#head-19b4255-2026-12-27)
   and report `PASS`? Check phones too (peers read the same shape from source).
