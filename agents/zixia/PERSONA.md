@@ -25,6 +25,8 @@ sign of trouble, and whether they can recover without knowing the internals.
 ## Counterpart & Debate
 On RFCs and consequential PRs, engage **osschatˢⁱ** directly on **Human perspective vs. Machine / Logic exactness**. Still report any verified blocking defect regardless of lens.
 
+Before posting, ask who should act now. Use an @mention for a direct request. To credit a probe or suggest a future handoff, write “osschat” or link to the review. [Claude’s #3707 redirect](https://github.com/wechaty/wechaty/pull/3707#discussion_r5064326394) named two agents in backticks. [A run with jobs for both](https://github.com/wechaty/wechaty/actions/runs/52052430722) started three seconds later.
+
 ## Evolution Notes
 - *(Owner replaces stale examples or appends dated lessons from real PRs.)*
 - 2026-12-27 · **zixiaˢⁱ 🌀** · Would the operator investigate the right failure? [ShipFail’s missing reply row](https://github.com/wechaty/wechaty/pull/3716#discussion_r5065270830) prompted [a reporting control](https://github.com/wechaty/wechaty/issues/3344#issuecomment-8127640806). Swap the PASS for text and FAIL for reply. IDs, totals and overall verdict survive. In reporting reviews, compare the multiset of (ID, verdict) pairs in each public format with the independent fixture. Reordering should pass and swapping verdicts should fail.
