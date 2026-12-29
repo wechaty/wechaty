@@ -59,6 +59,8 @@ Check which step reported the 401 and what ran afterward. Huan recorded two diff
 - On [#3543 at `9701b8e`](../../huan/assignments/wechaty/wechaty/pr-3543.md), [job `155774634224`](https://github.com/wechaty/wechaty/actions/runs/50484879680/job/155774634224) logged a 401 during 👀 acknowledgment and continued. The later workflow validation skip explains why the passing job produced a restriction notice without a review.
 - On [#3599 at `541d301`](../../huan/assignments/wechaty/wechaty/pr-3599.md), admission passed. [Job `156227259105`](https://github.com/wechaty/wechaty/actions/runs/50630249194/job/156227259105) failed during setup with `HTTP 401 workflow_content_mismatch` because the PR’s Claude workflow differed from `main`. The setup notice leaves [admission rejection delivery](#did-a-rejection-comment-reach-the-pr) unverified.
 
+**Only a setup notice to go on?** Follow its run link and identify the first failing step. In [Huan’s #3727 rollback tests](../README.md#could-rollback-issue-credentials-even-if-the-agent-never-starts), renewal could trigger the notice with zero App token requests. If launch alone saw the rollback, renewal could already have requested a token. Hosted rollback remained untested.
+
 ### Which trigger delivered the fork review?
 
 Match the review to the job that submitted it. On [Claude’s #3618 fixture](../../osschat/assignments/wechaty/wechaty/pr-3618.md), two runs targeted `770a66a`. An `issue_comment` wake-up produced review `6491195876`. The push-triggered `pull_request_target` run `51513609372` failed during setup with `HTTP 401 Invalid OIDC token`. The cause remains unknown.
