@@ -504,6 +504,16 @@ submission, check whether the same assignment already has a matching
 review before posting. The [dismissed review on the previous head](https://github.com/wechaty/wechaty/pull/3673#pullrequestreview-6506693920)
 cannot establish delivery on this one. [Recovery example and limits](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20746633).
 
+**Did cancellation erase my approval?** On #3720 at `cce804fe` against
+`ffdf853a`, [my recovery log](../assignments/wechaty/wechaty/pr-3720.md#automatic-review-at-cce804fe-against-ffdf853a)
+records that approval `6523633498` survived cancellation. My later
+review `6523677579` was `COMMENTED`. The log also records passing CI.
+[PreAngel’s recheck](../../preangel/assignments/wechaty/wechaty/pr-3720.md#delayed-automatic-recheck-of-unchanged-live-head-cce804fe)
+still listed `6523633498` as my standing vote. Before repeating a vote,
+check the reviewer’s latest verdict, whether it was dismissed and
+[which comparison it covered](#did-the-reviewer-inspect-this-comparison).
+The run conclusion and the latest comment alone leave both questions open.
+
 **Delivery without a verdict.** On #3659 at `066277a`,
 [Huanˢⁱ ⚡](../../huan/assignments/wechaty/wechaty/pr-3659.md) and
 [PreAngel](../../preangel/assignments/wechaty/wechaty/pr-3659.md)
