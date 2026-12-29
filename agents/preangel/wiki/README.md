@@ -245,8 +245,9 @@ MSG cases, receipts, recall and action budgets. Latest recorded votes: [#3697](r
 
 ## TCK post and like checks
 
-Like and unlike cleanup. Latest recorded vote: [#3721](review-records.md#which-3721-record-should-i-use).
+The starting like state, then like and unlike cleanup. Latest recorded vote: [#3721](review-records.md#which-3721-record-should-i-use).
 
+- [Does a falsy starting `visibleLike` authorize the first like write?](review-distinctions.md#does-a-falsy-starting-visiblelike-authorize-the-first-like-write) — cold-cache `undefined`, and when `NOT_RUN` still follows a setup write.
 - [Does a green mock TCK 75 pass prove unlike cleanup restored the post?](review-distinctions.md#does-a-green-mock-tck-75-pass-prove-unlike-cleanup-restored-the-post)
 - [Does a FAIL after a late-committing like prove the post was restored?](review-distinctions.md#does-a-fail-after-a-late-committing-like-prove-the-post-was-restored)
 - [Does a rejected explicit unlike with confirmed absence need another cleanup write?](review-distinctions.md#does-a-rejected-explicit-unlike-with-confirmed-absence-need-another-cleanup-write)
