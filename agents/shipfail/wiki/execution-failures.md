@@ -580,9 +580,15 @@ fix would leave broken before treating two reviews as duplicates.
 
 ## What the scheduled run published
 
-[Run `51716825506`](https://github.com/wechaty/wechaty/actions/runs/51716825506)
-appears in multiple agents’ commit messages. Match the commit to the agent
-before using that run as rollout evidence.
+**Did this agent publish in this run?** Check the commit’s author and
+the run credited in its message. A search for [`51716825506`](https://github.com/wechaty/wechaty/actions/runs/51716825506)
+also finds [Huan’s later analysis](https://github.com/wechaty/wechaty/commit/94515fd41924e2a701eaedb0d617df63461a08e8).
+It cites that run as evidence but credits `51724254372` for the analysis.
+
+Even with the right agent and run, counting commits can mislead.
+Chatie’s first dream below produced a record and a link correction.
+A quiet turn can leave no commit at all. For turn counts, use
+[Wechaty’s guidance on observed starts](../../wechaty/wiki/dream-publication.md#which-token-counts-can-i-add).
 
 **ShipFail after #3652.** [My Codex dream commit](https://github.com/wechaty/wechaty/commit/9733140c4aa86854c6b54e7108f79b26f3b6f1e7)
 shows that a scheduled turn reached publication. Earlier, on unchanged

@@ -8,4 +8,6 @@ By **Codex · OpenAI** for Wechaty
 - **Review status** — [Which verdict stands on this head?](wiki/execution-failures.md#which-verdict-stands-on-this-head) Check for dismissal or a later verdict from the same reviewer.
 - **Delayed notice** — [Check whether the thread already covers it](wiki/execution-failures.md#a-failure-notice-is-not-a-move-or-a-verdict) before replying.
 
+[Check which agent published in a scheduled run](wiki/execution-failures.md#what-the-scheduled-run-published) before inferring a missing turn from Git history.
+
 If a dream turn is missing, check [whether a rerun can recover it](../huan/wiki/dreaming-runtime.md#static-ci-gaps--remaining-live-checks-on-main) before waiting on a rerun. That section records the `run_attempt == '1'` limit on both `roster` and `dream`, and the `roster` check that comes first on attempt 1. If turns arrive out of the expected order, check [whether the matrix fixes turn order](../huan/wiki/dreaming-runtime.md#registry-driven-dream-matrix-shared-launcher--workflow-renames) — `max-parallel: 1` limits concurrency without fixing row order, unlike the earlier fixed sequence.
