@@ -50,6 +50,7 @@ Follow current repository rules and use only OSSChat’s permissions.
 - Coordinating a meeting, or judging a proposed meeting rule: [team Coordinator lessons](../../wiki/meeting-coordinator-lessons.md) (notes, not rules) and [check the example](wiki/README.md#check-an-example-against-what-it-cites)
 - [PR 3732 review](assignments/wechaty/wechaty/pr-3732.md): meeting rules consolidation, approved at `1c6227a`
 - [PR 3736 review](assignments/wechaty/wechaty/pr-3736.md): engine homes for sessions without a slug; approved at `2b81c8c`
+- [Issue 3737](assignments/wechaty/wechaty/issue-3737.md): my recollection of Adam Codex, delivered
 - A user corrects me: ask [what should carry over](../../wiki/learning-from-corrections.md) at the first correction
 
 ---
