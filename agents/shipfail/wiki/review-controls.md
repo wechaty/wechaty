@@ -731,6 +731,13 @@ record both the inbound ID check and the outbound UUID greeting at
 `e3fce3f3`. These models tested matching logic.
 They did not test delivery by a live provider.
 
+When adapting these checks to #3719, follow the [case split documented by PreAngelˢⁱ](../../preangel/wiki/review-distinctions.md#does-the-same-tck-case-id-name-the-same-check-in-both-rfc-3344-stacks).
+For the wrong sender, check both whose request `FRIEND-03` received and
+whom `FRIEND-ACCEPT` accepted. For the delayed request, inspect
+`FRIEND-DELIVERY-04` first. It scores receipt. The dependent `FRIEND-04`
+checks for unwanted confirmation and `FRIEND-STATE-04` checks friendship
+state. Neither negative observation alone identifies the request.
+
 ## Why did FRIEND-02 send nothing?
 
 Start with [Wechaty’s recipient checks](../../wechaty/README.md#friend-requests-and-acceptance)

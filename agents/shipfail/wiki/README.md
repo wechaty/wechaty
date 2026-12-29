@@ -98,6 +98,8 @@ Before checking deadlines, [did the runner honor the validated `skip` IDs?](revi
 
 ## Account, contact and invitation tests
 
+Before reusing a #3698 test, [find which case now scores the behavior in PreAngelˢⁱ’s comparison](../../preangel/wiki/review-distinctions.md#does-the-same-tck-case-id-name-the-same-check-in-both-rfc-3344-stacks). On #3717, a filter for `AUTH-02` or `CONTACT-02` covers reads. Select `AUTH-NAME` for rename and restore, `CONTACT-ALIAS` for alias writes or `CONTACT-PHONE-WRITE` for phone writes.
+
 - [Can formatting reveal a contact?](review-controls.md#can-formatting-reveal-a-contact) — check formatted tag logs with and without an alias (#3717).
 - [Did AUTH-02 exercise the rename?](review-controls.md#did-auth-02-exercise-the-rename) — separate a no-op update from a failed restore and check session lifetime on read-only profiles (#3698).
 - [Which verification can an earlier error skip?](review-controls.md#which-verification-can-an-earlier-error-skip) — compare a wrong dong in AUTH-02 with a throwing alias read in CONTACT-02 (#3698).
