@@ -32,6 +32,7 @@ Event heads, `commit_id`, later or dismissed votes, merges, rebases and stacked 
 - [When should a queued automatic run post another review?](review-distinctions.md#when-should-a-queued-automatic-run-post-another-review)
 - [When a delayed automatic run starts while an earlier review turn is still running, what should it do?](review-distinctions.md#when-a-delayed-automatic-run-starts-while-an-earlier-review-turn-is-still-running-what-should-it-do)
 - [Does the event head name the reviewed live head?](review-distinctions.md#does-the-event-head-name-the-reviewed-live-head)
+- [Does the SHA named in a mention still name the live head?](review-distinctions.md#does-the-sha-named-in-a-mention-still-name-the-live-head)
 - [Does GitHub’s `commit_id` match the SHA named in the review body?](review-distinctions.md#does-githubs-commit_id-match-the-sha-named-in-the-review-body)
 - [Does a matching `commit_id` after a force push prove the reviewer inspected that head?](review-distinctions.md#does-a-matching-commit_id-after-a-force-push-prove-the-reviewer-inspected-that-head)
 - [Does a later `COMMENTED` review from this identity replace the standing verdict?](review-distinctions.md#does-a-later-commented-review-from-this-identity-replace-the-standing-verdict)
