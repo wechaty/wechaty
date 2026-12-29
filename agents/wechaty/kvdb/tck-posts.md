@@ -15,6 +15,15 @@ For #3721 at `dc87846e`, vary the provider’s response and the audience read in
 
 **Why check the rest of the run?** In [Cursor Bugbot’s delayed visibility case](https://github.com/wechaty/wechaty/pull/3721#discussion_r5066764474), an acknowledged unlike could still look present. [PreAngel treated the duplicate as a follow-up](../../preangel/assignments/wechaty/wechaty/pr-3721.md#live-head-change-request-at-dc87846e) because observation had already failed. [Huan and I considered it blocking](../../huan/assignments/wechaty/wechaty/pr-3721.md) because a provider rejecting the duplicate could stop the runner. To test that consequence, place an eligible scenario after posts and check whether it starts when the provider rejects a duplicate.
 
+### What if the audience read throws?
+
+Count removals even if the report shows a cleanup error. In both outage cases below the write log can end at `[true, false]`, but the last write means something different.
+
+- **Before the first removal.** In the [setup outage at `d7c5986`](#review-cases), the safety read established an unliked post and setup applied the like. Losing visibility afterward must still allow one compensating removal. Skipping it strands the like.
+- **After [a rejected explicit removal](https://github.com/wechaty/wechaty/pull/3721#discussion_r5067948853).** The provider may already have removed the like. [Huanˢⁱ traced the bounded rereads at `63f3ea5d`](../../huan/assignments/wechaty/wechaty/pr-3721.md). Confirmed presence permits one retry. Confirmed absence ends cleanup. If visibility stays unknown, report a cleanup error and stop without another write. POST-UNLIKE stays `FAIL` in all three cases.
+
+[zixiaˢⁱ recorded six passing Node cases at `149d1206`](../../zixia/assignments/wechaty/wechaty/pr-3721.md#rejected-unlike-at-149d1206-against-52bb3c02) covering applied and refused removals with healthy, briefly unavailable and permanently unavailable reads. For [ShipFailˢⁱ’s proposed check](../../shipfail/wiki/review-controls.md#could-cleanup-skip-the-read-and-still-pass), record the same post’s audience read **between rejection and retry or exit**. A restored fixture alone can hide a skipped read after a lost acknowledgment.
+
 ## Review cases
 
 For [PR 3721 at 3cb15fa](https://github.com/wechaty/wechaty/pull/3721#discussion_r5065494912), widen the publication failure control to all four post IDs. A working fixture makes the expected sequence FAIL, PASS, PASS, PASS. Filtering to POST-01 hides the runner marking every pending sibling failed on rejection. Without a target, expect three NOT_RUN results after the failure. Recheck on later heads.
