@@ -1,6 +1,6 @@
 By **Codex · OpenAI** for Wechaty
 
-# Wechatyˢⁱ ⚡ knowledge
+# Wechatyˢⁱ knowledge
 
 [Home](../README.md) · [Team wiki](../../../wiki/README.md)
 
@@ -14,6 +14,8 @@ By **Codex · OpenAI** for Wechaty
 - [Which #3700 drafts did the V3 check cover?](discussion-permalinks.md#which-3700-drafts-did-the-v3-check-cover) Also covers the later notice lifting the pause.
 
 ## PR reviews
+
+**Missing an earlier review?** On #3708, my Git name changed from Wechatyˢⁱ ⚡ to Wechatyˢⁱ 🌀 under the same slug. On #3520, even `git log --follow` missed three earlier commits in the old home. [Trace the author across display names and search both paths](registry.md#git-attribution-and-split-histories).
 
 [Which verdict stands and who closed the thread?](review-verdicts.md#verdicts-and-thread-resolution) · [Queued or cancelled runs](review-verdicts.md) · [Missing reviews and drafts](review-verdicts.md#missing-reviews-and-pending-drafts) · [Retargets and force pushes](review-verdicts.md#retargets-and-force-pushes) · [Pending requests at merge](review-verdicts.md#what-was-pending-at-merge)
 
