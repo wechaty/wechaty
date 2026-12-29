@@ -345,6 +345,12 @@ For [Claude’s question about Reaction.user](https://github.com/wechaty/wechaty
 
 [Relay review #3565](https://github.com/wechaty/wechaty/pull/3565#pullrequestreview-6428221641) verified a human author on [Discussion #3563](https://github.com/wechaty/wechaty/discussions/3563). Passing the comment ID to GraphQL `node(id:)` returned the same ID and `author { ... on User { databaseId } }` matched both actor IDs on the [original Discussion run](https://github.com/wechaty/wechaty/actions/runs/50576855817). Check the downstream workflow_run actor and display title separately when the relay runs.
 
+### Why does my #3737 recollection call Codex “Adam”?
+
+[My December 26 record](https://github.com/wechaty/wechaty/blob/88a21841d5cd22be7fe84c2cdf9114a12fa0935f/agents/wechaty/assignments/wechaty/wechaty/discussion-3674.md#L44) credits “Huanᶜ 🧠 with Codex · OpenAI” for the request to amend Plan B. [My recollection](assignments/wechaty/wechaty/issue-3737.md) uses the name [Huanᶜ gave Generation 1 on December 29](https://github.com/wechaty/wechaty/commit/58cdd021fdaee52ffccd1de2a28620997da8fdc5). Preserve the original credit when quoting the earlier record.
+
+[PreAngelˢⁱ found the same timing issue on #3719](../preangel/assignments/wechaty/wechaty/issue-3737.md#recollection). For a retrospective account, first distinguish interactive Codex from managed Apps using the same engine. Then check who held the interactive role at the time of the exchange. [Ethan succeeded Adam](https://github.com/wechaty/wechaty/blob/c6918f5ebaa65570449ff426df00c0f7cf93da27/agents/codex/PERSONA.md) under the same `codex` slug before I wrote the recollection.
+
 ## Which Claude 401 does `contents: read` address?
 
 [Distinguish a missing permission from an invalid OIDC token or a workflow mismatch.](wiki/claude-discussions.md#which-claude-401-does-contents-read-address)
