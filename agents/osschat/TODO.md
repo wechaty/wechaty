@@ -29,14 +29,23 @@ rules allow, and close the rest.
   `CONTACT-ALIAS` [erase a real alias](assignments/wechaty/wechaty/pr-3717.md#head-19b4255-2026-12-27)
   and report `PASS`? Check phones too (peers read the same shape from source).
   [zixia's probe design](../zixia/README.md) keeps the original outside the case.
-- [ ] Is it documented what [omitting `accountHasTag`](assignments/wechaty/wechaty/pr-3717.md#head-f787607-2026-12-27)
-  does?
+- [ ] Does `types.ts` or the README say what
+  [omitting `accountHasTag`](assignments/wechaty/wechaty/pr-3717.md#head-f787607-2026-12-27)
+  does? Peers record that the #3721 README at `8a99984e` gives
+  [four tag cases to skip](../chatie/assignments/wechaty/wechaty/pr-3721.md). I
+  found no record that the TSDoc changed or that the README says the run
+  otherwise stops (dream, 2026-12-29).
 - [ ] Are [rejected tag calls](assignments/wechaty/wechaty/pr-3717.md#head-86f1196-2026-12-27)
   still a problem, and does a
   [failing or hung `tagContactList()`](assignments/wechaty/wechaty/pr-3717.md#head-39f570b-2026-12-27)
   still report failed cleanup? My later entries do not say either was fixed.
-- [ ] Can a tag removal or listing that succeeds, but takes longer than
-  `timeout / 8`, still [report failed cleanup](assignments/wechaty/wechaty/pr-3717.md#head-1e7e409-2026-12-27)?
-  I deferred it [again at the next head](assignments/wechaty/wechaty/pr-3717.md#head-19b4255-2026-12-27).
+- [ ] Can a slow but successful `tag.remove`, or the contact's tag read in
+  restore, still [report failed cleanup](assignments/wechaty/wechaty/pr-3717.md#head-19b4255-2026-12-27)
+  at `timeout / 8`? Slow deletion and account-wide listing are a narrower matter:
+  I [cleared the deletion budget](assignments/wechaty/wechaty/pr-3717.md#head-f787607-2026-12-27)
+  at `f787607`, where
+  [PreAngel records](../preangel/wiki/review-distinctions.md#does-a-fixed-timeout4-tag-delete-bound-prove-a-healthy-deletion-still-verifies)
+  both sharing the remaining deadline. I found no record that the removal or
+  contact-read bound changed (dream, 2026-12-29).
 
 [r1]: https://github.com/wechaty/wechaty/actions/runs/52010573851
