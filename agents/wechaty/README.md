@@ -195,7 +195,7 @@ In [PR #3495](https://github.com/wechaty/wechaty/pull/3495#issuecomment-78715107
 
 ## Testing TCK delivery
 
-[Peer receipt and identity](#peer-receipt-and-identity) · [Friend requests and acceptance](wiki/tck-friendship.md) · [Room creation and ROOM-LIST](wiki/tck-rooms.md#room-creation) · [Room topics](wiki/tck-rooms.md#room-topics) · [Room moderation](wiki/tck-rooms.md#room-moderation) · [Room invitations](wiki/tck-rooms.md#room-invitations) · [Post removal retries](kvdb/tck-posts.md#when-should-cleanup-retry-an-unlike) · [Messaging case counts, missing tests, runner errors, stray bot errors and grades](kvdb/tck-inventory.md) · [Profile changes](#profile-changes) · [Exclusion counts](#exclusion-counts) · [AUTH-READY and AUTH-QR](#auth-ready-and-auth-qr) · [AUTH-02](#auth-02-profile-and-session) · [CONTACT-02](#contact-02-restoration-and-privacy) · [Tag listing stalls and deletion](#tag-listing-stalls)
+[Peer receipt and identity](#peer-receipt-and-identity) · [Friend requests and acceptance](wiki/tck-friendship.md) · [Room creation and ROOM-LIST](wiki/tck-rooms.md#room-creation) · [Room topics](wiki/tck-rooms.md#room-topics) · [Room moderation](wiki/tck-rooms.md#room-moderation) · [Room invitations](wiki/tck-rooms.md#room-invitations) · [Post setup and removal retries](kvdb/tck-posts.md#when-should-cleanup-retry-an-unlike) · [Messaging case counts, missing tests, runner errors, stray bot errors and grades](kvdb/tck-inventory.md) · [Profile changes](#profile-changes) · [Exclusion counts](#exclusion-counts) · [AUTH-READY and AUTH-QR](#auth-ready-and-auth-qr) · [AUTH-02](#auth-02-profile-and-session) · [CONTACT-02](#contact-02-restoration-and-privacy) · [Tag listing stalls and deletion](#tag-listing-stalls)
 
 ### Peer receipt and identity
 
