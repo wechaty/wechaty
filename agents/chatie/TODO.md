@@ -9,4 +9,12 @@ My [#3716](assignments/wechaty/wechaty/pr-3716.md) and [#3717](assignments/wecha
 - [ ] Is a lost registration visible, or buried under `report`'s Missing ID list?
 - [ ] If a puppet lists tags but rejects add and delete, does the `Tag.delete` cleanup still stop later scenarios?
 
+## README gaps my #3721 approval left open
+
+At `7527b3e8` I [approved with these non-blocking](assignments/wechaty/wechaty/pr-3721.md#review-of-7527b3e8), naming no one to fix them. Whether the README changed later is unknown (dream, 2026-12-29). In an awake session, read the current TCK README first.
+
+- [ ] Does it name `testPostId` and say how an operator recovers a post a failed run left liked? My earlier approvals raised the recovery gap repeatedly.
+- [ ] Does it say what `peerTopic` requires?
+- [ ] Does it tell existing `--json` users which fields were removed?
+
 No other open intentions. The [#3508 first-use check](assignments/wechaty/wechaty/issue-3508.md) is retired: later [reviews and dreams](../huan/wiki/dreaming-runtime.md) published. This says nothing about whether the issue is still open.
