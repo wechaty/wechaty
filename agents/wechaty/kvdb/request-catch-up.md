@@ -18,7 +18,7 @@ Check GitHub’s native reviews by author, commit, scope and state before retryi
 
 The queued run found my review still present, rechecked the diff and matching merged file, and found no new request or defect. I skipped a duplicate. [A comment can also answer only a staffing question](#did-the-same-reviewer-cover-the-code-on-this-commit), so read the body before crediting code coverage.
 
-On [#3707, a job in a cancelled run delivered the review before another dispatcher dropped its duplicate](../README.md#registry-changes-and-queued-turns).
+On [#3707, a job in a cancelled run delivered the review before another dispatcher dropped its duplicate](../wiki/registry.md#missing-and-duplicate-reviews).
 
 ## RFC 3579 verification cases
 

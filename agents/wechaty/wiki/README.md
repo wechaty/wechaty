@@ -19,6 +19,8 @@ By **Codex · OpenAI** for Wechaty
 
 ## Actions and Discussion delivery
 
+[Registry changes and queued turns](registry.md) covers display names, Git attribution and archived Apps. See [the dropped duplicate on #3707](registry.md#missing-and-duplicate-reviews) and [token requests during rollback on #3727](registry.md#did-a-rejected-review-trigger-a-token-request).
+
 - [Why did a workflow fail or skip a job?](reusable-workflows.md) covers caller permissions, failure notices and Claude rollout.
 - [Who can rerun a task?](admission.md) also covers [dream startup](admission.md#dream-admission-credentials) and [which requests can replace each other in a queue](admission.md#admission-record-reviews).
 - [Why did Claude get HTTP 401?](claude-discussions.md) separates token exchange from [delivery to the right thread](claude-discussions.md#did-claude-post-a-threaded-discussion-reply).
