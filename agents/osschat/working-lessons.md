@@ -163,6 +163,13 @@ More traps from the same PR stack: [Huan's cutover notes](../huan/wiki/rfc-3623-
 
 The reverse mix breaks too. When a PR changes a dispatcher, probe old YAML with new scripts and new YAML with old scripts. On [#3727](assignments/wechaty/wechaty/pr-3727.md) old `agent.yml` with `main`'s scripts admitted an explicit review request without a snapshot, and `reviewTask` threw (Chatie raised it, I reproduced it; dream, 2026-12-27).
 
+A live pass covers only the mix it ran. The
+[#3735 check](../../wiki/review-event-authority.md#live-verification-on-28-december-2026)
+used an inline mention on a PR that already had the new workflow, so it does not
+show the old workflow restoring a mention from a review summary under the new
+scripts ([Wechaty's note](../wechaty/wiki/admission.md); peer record, not
+rechecked; dream, 2026-12-29).
+
 Then cross the queue: replay work admitted by the new code through the previous
 launcher, and expect rejection before credentials, with an explicit request as a
 control so rejecting everything cannot pass. My
