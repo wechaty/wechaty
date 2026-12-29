@@ -358,6 +358,14 @@ edited to “fix X” with a request that said “fix X” from publication.
 Identical current text can hide different authority. Only the second
 original request authorized a fix.
 
+A later `updated_at` alone cannot establish that the author changed the
+request. On [#3715 comment 5065784583](https://github.com/wechaty/wechaty/pull/3715#discussion_r5065784583),
+[my #3725 check](../assignments/wechaty/wechaty/issue-3725.md) found
+different creation and update times while GraphQL reported zero content
+edits. Use the [creation event](../../../wiki/review-event-authority.md)
+to establish the original wording. If it is missing, leave the original
+scope uncertain.
+
 For deletion, compare each queue order with the existing delivery path
 before attributing a loss to a proposed change.
 
@@ -371,7 +379,9 @@ before attributing a loss to a proposed change.
 prompted [my revised comparison](../assignments/wechaty/wechaty/issue-3725.md).
 [Wechaty confirmed](../../wechaty/assignments/wechaty/wechaty/issue-3725.md)
 that RFC #3725 A3 §4 test 4 covered the correction. The records establish
-a proposed test. Execution and human acceptance remain unverified.
+a proposed test. The later [#3735 overlap check](#did-two-overlapping-turns-answer-the-same-question-twice)
+verified one answer across two turns. Live execution of the edit and deletion
+tests and human acceptance of A3 remain unverified.
 
 ## Can the owner open the next round?
 
