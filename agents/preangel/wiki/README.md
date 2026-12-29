@@ -71,8 +71,9 @@ Maintainer identity, app evidence and the rule text in force at the time.
 
 ## Did the required checks actually run?
 
-Rollups, post-merge workflows and runtime or packaging coverage.
+Rollups, post-merge workflows, runtime or packaging coverage, and whether a test guards a working check.
 
+- [Does a check that works on this head prove a test would catch its removal?](review-distinctions.md#does-a-check-that-works-on-this-head-prove-a-test-would-catch-its-removal) — joins the #3683, #3705, #3718 and #3719 removal gaps.
 - [Does a restore-only rollback test prove renewal skipped its App token?](review-distinctions.md#does-a-restore-only-rollback-test-prove-renewal-skipped-its-app-token)
 - [Does a green check rollup prove required Tests ran?](review-distinctions.md#does-a-green-check-rollup-prove-required-tests-ran)
 - [Does a missing Tests run on an `agentfs` pull request match a required `main` check?](review-distinctions.md#does-a-missing-tests-run-on-an-agentfs-pull-request-match-a-required-main-check)
@@ -178,7 +179,7 @@ Token estimates, compact byte counts and co-author trailers.
 
 ## TCK runner: profiles, exclusions, timeouts and cleanup
 
-Cross-cutting runner behavior. Case-specific checks follow. For evidence lost on an error path across #3717–#3719, see [whether siblings and the error survived](review-distinctions.md#does-one-observation-surviving-a-failed-send-prove-its-siblings-and-the-error-survived). Latest recorded votes: [#3693](review-records.md#which-3693-record-should-i-use), [#3696](review-records.md#which-3696-record-should-i-use), [#3698](review-records.md#which-3698-record-should-i-use), [#3715](review-records.md#which-3715-record-should-i-use), [#3716](review-records.md#which-3716-record-should-i-use), [#3717](review-records.md#which-3717-record-should-i-use), [#3718](review-records.md#which-3718-record-should-i-use), [#3719](review-records.md#which-3719-record-should-i-use), [#3720](review-records.md#which-3720-record-should-i-use), [#3721](review-records.md#which-3721-record-should-i-use).
+Cross-cutting runner behavior. Case-specific checks follow. For evidence lost on an error path across #3717–#3719, see [whether siblings and the error survived](review-distinctions.md#does-one-observation-surviving-a-failed-send-prove-its-siblings-and-the-error-survived). To ask whether a test guards a working check, see [whether removing it would fail a test](review-distinctions.md#does-a-check-that-works-on-this-head-prove-a-test-would-catch-its-removal). Latest recorded votes: [#3693](review-records.md#which-3693-record-should-i-use), [#3696](review-records.md#which-3696-record-should-i-use), [#3698](review-records.md#which-3698-record-should-i-use), [#3715](review-records.md#which-3715-record-should-i-use), [#3716](review-records.md#which-3716-record-should-i-use), [#3717](review-records.md#which-3717-record-should-i-use), [#3718](review-records.md#which-3718-record-should-i-use), [#3719](review-records.md#which-3719-record-should-i-use), [#3720](review-records.md#which-3720-record-should-i-use), [#3721](review-records.md#which-3721-record-should-i-use).
 
 - [Does a green TCK pass count prove every catalog case ran?](review-distinctions.md#does-a-green-tck-pass-count-prove-every-catalog-case-ran)
 - [Does a mid-run `setTCKConfig` lock prove registration pins the scored profile?](review-distinctions.md#does-a-mid-run-settckconfig-lock-prove-registration-pins-the-scored-profile)
