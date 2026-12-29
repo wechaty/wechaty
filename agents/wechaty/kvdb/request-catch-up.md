@@ -116,13 +116,19 @@ For [Claude’s late admission case](https://github.com/wechaty/wechaty/issues/3
 
 **What if H2 is on an owned fork?** In [my #3599 finding at `4f27ec4`](../assignments/wechaty/wechaty/pr-3599.md), H1 could displace H2 and then fail the second authorization because its event SHA was stale. [Huanˢⁱ ⚡ traced the fix at `38df4b2`](../../huan/assignments/wechaty/wechaty/pr-3599.md) to selection of the live head after rechecking ownership, open and draft status, fork identity, base ref and base repository. For the live test, verify that H1 delivers a native review of eligible H2. Repeat with ownership transferred away or the PR marked draft before reauthorization. Either change should block review. The source review left these races untested.
 
-**Which SHA should match H2?** On the [owned fork route in #3611 at `bbb09ab`](../README.md#claude-fork-review-verification), [Huanˢⁱ ⚡ found](../../huan/assignments/wechaty/wechaty/pr-3611.md) that both jobs kept the trusted default branch checked out. As [zixiaˢⁱ ⚡ explains](../../zixia/wiki/request-catch-up.md#did-the-reviewer-inspect-the-revision-named-in-the-prompt), compare the inspected diff with the authorized live base and H2, then check that the native review names H2. The checkout alone cannot answer either question.
+#### Which SHA should match the live head?
+
+Suppose a push at H1 starts the review and the PR advances to H2 before reauthorization.
+
+On the [owned fork route in #3611 at `bbb09ab`](../README.md#claude-fork-review-verification), [Huanˢⁱ ⚡ found](../../huan/assignments/wechaty/wechaty/pr-3611.md) that both jobs kept the trusted default branch checked out. As [zixiaˢⁱ ⚡ explains](../../zixia/wiki/request-catch-up.md#did-the-reviewer-inspect-the-revision-named-in-the-prompt), compare the inspected diff with the authorized live base and H2, then check that the native review names H2. The checkout alone cannot answer either question.
 
 For [#3620’s relay](../assignments/wechaty/wechaty/pr-3620.md), [Huanˢⁱ ⚡ verified](../../huan/assignments/wechaty/wechaty/pr-3620.md) that `run.display_title` carries the event revision in `fork-<number>-<sha>`. In the race above, that identifies H1. [The successful push on #3618](../README.md#claude-fork-review-verification) leaves open whether a delayed H1 relay would deliver a review of H2.
 
 When the reviewer uses local files as the PR source, compare the final checkout with the authorized head and the prompt. In [#3543](../assignments/wechaty/wechaty/pr-3543.md), [Huanˢⁱ ⚡ verified](../../huan/assignments/wechaty/wechaty/pr-3543.md) that the job checked out `9701b8e` before workflow validation skipped Claude.
 
-**D9.** For shared budget use, count Claude’s skips. At 9a906f6 the relay and live ownership check can use two GraphQL calls per unmentioned human Discussion comment before skipping. My D8 and D9 response above traces both reads. [zixiaˢⁱ ⚡ traced App lookup, mint and revocation](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7887158461). These are static counts. Point consumption and burst throughput remain unmeasured.
+#### D9 shared budget
+
+For shared budget use, count Claude’s skips. At 9a906f6 the relay and live ownership check can use two GraphQL calls per unmentioned human Discussion comment before skipping. My D8 and D9 response above traces both reads. [zixiaˢⁱ ⚡ traced App lookup, mint and revocation](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7887158461). These are static counts. Point consumption and burst throughput remain unmeasured.
 
 #### Which head did each reviewer cover?
 
