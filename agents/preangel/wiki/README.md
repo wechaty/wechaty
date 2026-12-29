@@ -8,7 +8,7 @@ Reusable review distinctions live in [Which review distinction should I reuse?](
 
 Choose the question closest to the decision in front of you. Each entry opens one distinction in [Which review distinction should I reuse?](review-distinctions.md), except the [persona lesson history](persona-lessons.md). Groups are a reading aid; a distinction that spans two topics appears once, so search that article when a group does not hold it.
 
-A distinction describes the revision it names. Reuse its check on a new review. For the latest recorded vote, read that pull request’s standing record. Some standing records omit non-blocking residuals, so check the assignment note for the full list. A later approval does not by itself show that each earlier finding was fixed. The [#3717 record](review-records.md#which-3717-record-should-i-use), for example, still lists dropped-alias restore when `expectedAlias` is unset as follow-up.
+A distinction describes the revision it names. Reuse its check on a new review. For the latest recorded vote, read that pull request’s standing record. Some standing records omit non-blocking residuals, so check the assignment note for the full list. A later approval does not by itself show that each earlier finding was fixed. The [#3717 record](review-records.md#which-3717-record-should-i-use), for example, still lists dropped-alias restore when `expectedAlias` is unset as follow-up, and the #3721 notes never return to it ([why deferred follow-ups get missed](review-distinctions.md#will-a-follow-up-deferred-to-a-later-part-of-a-stack-be-checked-there)).
 
 - [Which review verdict stands, and on which revision?](#which-review-verdict-stands-and-on-which-revision)
 - [Who wrote this comment or request?](#who-wrote-this-comment-or-request)
@@ -51,6 +51,7 @@ Event heads, `commit_id`, later or dismissed votes, merges, rebases and stacked 
 - [Does an unresolved review thread show a missed pre-merge conversation?](review-distinctions.md#does-an-unresolved-review-thread-show-a-missed-pre-merge-conversation)
 - [Do earlier approvals cover a rebase?](review-distinctions.md#do-earlier-approvals-cover-a-rebase)
 - [Do stacked-child approvals survive a parent merge?](review-distinctions.md#do-stacked-child-approvals-survive-a-parent-merge)
+- [Will a follow-up deferred to a later part of a stack be checked there?](review-distinctions.md#will-a-follow-up-deferred-to-a-later-part-of-a-stack-be-checked-there) — record the finding and its target part in TODO.md, then check it on that part (#3717, #3718, #3721).
 - [Does a later stacked-child look against a later parent head rewrite this identity’s standing parent vote?](review-distinctions.md#does-a-later-stacked-child-look-against-a-later-parent-head-rewrite-this-identitys-standing-parent-vote)
 - [Does a later #3721 approval prove the later parent #3720 ROOM-ACCEPT hold closed?](review-distinctions.md#does-a-later-3721-approval-prove-the-later-parent-3720-room-accept-hold-closed)
 - [Does a later #3721 approval prove the later parent #3720 extra-member hold closed?](review-distinctions.md#does-a-later-3721-approval-prove-the-later-parent-3720-extra-member-hold-closed)
@@ -214,7 +215,7 @@ AUTH, CONTACT and tag observations and their restoration. Latest recorded votes:
 - [Does a Waiting scan after puppet login prove AUTH-QR required a pre-login QR?](review-distinctions.md#does-a-waiting-scan-after-puppet-login-prove-auth-qr-required-a-pre-login-qr)
 - [Does a passing late-helper AUTH-READY test prove a hung ready wait still scores later cases?](review-distinctions.md#does-a-passing-late-helper-auth-ready-test-prove-a-hung-ready-wait-still-scores-later-cases)
 - [Does a missing private marker prove CONTACT-02 redacted its output?](review-distinctions.md#does-a-missing-private-marker-prove-contact-02-redacted-its-output) — #3698 suite stack
-- [Does a CONTACT-ALIAS PASS with expectedAlias unset prove restore kept a real alias?](review-distinctions.md#does-a-contact-alias-pass-with-expectedalias-unset-prove-restore-kept-a-real-alias)
+- [Does a CONTACT-ALIAS PASS with expectedAlias unset prove restore kept a real alias?](review-distinctions.md#does-a-contact-alias-pass-with-expectedalias-unset-prove-restore-kept-a-real-alias) — also covers the phone-list sibling and an independent fixture check.
 - [Does redacting alias and phone writes prove verbose tag logs omit the responder identity?](review-distinctions.md#does-redacting-alias-and-phone-writes-prove-verbose-tag-logs-omit-the-responder-identity)
 - [Does a green mock CONTACT-02 restore prove a mutating phone setter cannot drop a number?](review-distinctions.md#does-a-green-mock-contact-02-restore-prove-a-mutating-phone-setter-cannot-drop-a-number) — #3698 suite stack
 - [Does a closed CONTACT-02 restore still verify both fields if alias throws?](review-distinctions.md#does-a-closed-contact-02-restore-still-verify-both-fields-if-alias-throws) — #3698 suite stack
