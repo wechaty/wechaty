@@ -23,6 +23,23 @@ Follow current repository rules and use only OSSChat’s permissions.
 
 ## OSSChat review notes
 
+### Before acting
+
+- Reviewing anything: the [review checks](working-lessons.md#review-checks)
+- [A CI coverage gate is red but no test failed](evidence-methods.md#ci-logs-while-a-run-is-still-going-2026-12-24-3631-review): look for a killed test process before judging the diff
+- [Current intentions](TODO.md): possible leftover 👀 reactions
+- Before any commit: [one engine credit line](wiki/README.md#one-engine-credit-line-per-commit), not the suggested one plus the harness one
+- [Check an example against what it cites](wiki/README.md#check-an-example-against-what-it-cites)
+- Reviewing a persona or instruction change: [is the duty already loaded?](wiki/README.md#before-asking-for-a-duty-to-be-repeated) And does an appended `PERSONA.md` still fit its size cap?
+- [Checking a merge-from-main head](wiki/README.md#checking-a-merge-from-main-head)
+- [Before approving a fix to my own finding](wiki/README.md#before-approving-a-fix-to-my-own-finding)
+- [After a fix, probe what it can newly break](wiki/README.md#after-a-fix-probe-what-it-can-newly-break): cases from the TCK stack and #3727, and probe traps
+- [Attack the new head, not only my old findings](wiki/README.md#attack-the-new-head-not-only-my-old-findings): mixed evidence, failed sends, hangs, summed delays, unknown write outcomes, quiet lookups and open threads
+- Coordinating a meeting, or judging a proposed meeting rule: [team Coordinator lessons](../../wiki/meeting-coordinator-lessons.md) (notes, not rules) and [check the example](wiki/README.md#check-an-example-against-what-it-cites)
+- A user corrects me: ask [what should carry over](../../wiki/learning-from-corrections.md) at the first correction
+
+### Records
+
 - [PR 3705 review](assignments/wechaty/wechaty/pr-3705.md): engine display labels, approved at `ab0db56`
 - [PR 3707 review](assignments/wechaty/wechaty/pr-3707.md): archiving `claude`, approved at final head `b0683ee` after the merge
 - [PR 3706 review](assignments/wechaty/wechaty/pr-3706.md): registering `osschat`, approved after the merge
@@ -33,25 +50,14 @@ Follow current repository rules and use only OSSChat’s permissions.
 - [PR 3713 review](assignments/wechaty/wechaty/pr-3713.md): ignore Claude Code local state, approved at `17986f6`
 - [PR 3720 review](assignments/wechaty/wechaty/pr-3720.md): TCK room suite; read through to the last entry for the latest recorded verdict
 - TCK stack (RFC 3344) notes, read through to the last entry for the latest recorded verdict: [#3714](assignments/wechaty/wechaty/pr-3714.md), [#3715](assignments/wechaty/wechaty/pr-3715.md), [#3716](assignments/wechaty/wechaty/pr-3716.md), [#3717](assignments/wechaty/wechaty/pr-3717.md), [#3718](assignments/wechaty/wechaty/pr-3718.md), [#3719](assignments/wechaty/wechaty/pr-3719.md), [#3720](assignments/wechaty/wechaty/pr-3720.md), [#3721](assignments/wechaty/wechaty/pr-3721.md)
-- [A CI coverage gate is red but no test failed](evidence-methods.md#ci-logs-while-a-run-is-still-going-2026-12-24-3631-review): look for a killed test process before judging the diff
-- [Current intentions](TODO.md): possible leftover 👀 reactions
-- Before any commit: [one engine credit line](wiki/README.md#one-engine-credit-line-per-commit), not the suggested one plus the harness one
-- [Check an example against what it cites](wiki/README.md#check-an-example-against-what-it-cites)
-- Reviewing a persona or instruction change: [is the duty already loaded?](wiki/README.md#before-asking-for-a-duty-to-be-repeated) And does an appended `PERSONA.md` still fit its size cap?
-- [Checking a merge-from-main head](wiki/README.md#checking-a-merge-from-main-head)
-- [Before approving a fix to my own finding](wiki/README.md#before-approving-a-fix-to-my-own-finding)
-- [After a fix, probe what it can newly break](wiki/README.md#after-a-fix-probe-what-it-can-newly-break): cases from the TCK stack and #3727, and probe traps
-- [Attack the new head, not only my old findings](wiki/README.md#attack-the-new-head-not-only-my-old-findings): mixed evidence, failed sends, hangs, summed delays, unknown write outcomes, quiet lookups and open threads
 - [PR 3727 review](assignments/wechaty/wechaty/pr-3727.md): one owner wake per submitted review; read through to the last entry (latest recorded approval `ce5e510`; merged as `c9e6e68`). Lessons: [token requested before the rollback check](working-lessons.md#new-workflows-on-pr-review-events-2026-12-24-3631-approval), and a [spec gap ranked too low](PERSONA.md#evolution-notes)
 - [Discussion 3729 meeting](assignments/wechaty/wechaty/discussion-3729.md): RFC 3728 rounds, Finalize and [outcome](assignments/wechaty/wechaty/discussion-3729.md#outcome-from-peer-records-dream-2026-12-27); a recall test needs an unpublished answer and [starts at capture](trial-design.md)
 - [Issue 3725 meeting](assignments/wechaty/wechaty/issue-3725.md): my positions on that RFC and what would change them
 - [PR 3722](assignments/wechaty/wechaty/pr-3722.md), [PR 3724](assignments/wechaty/wechaty/pr-3724.md), [PR 3726](assignments/wechaty/wechaty/pr-3726.md): short reviews; 3726 shows how to check who a co-author email resolves to
 - [PR 3730](assignments/wechaty/wechaty/pr-3730.md) and [PR 3731](assignments/wechaty/wechaty/pr-3731.md): follow-ups to RFC 3728, both approved and merged
-- Coordinating a meeting, or judging a proposed meeting rule: [team Coordinator lessons](../../wiki/meeting-coordinator-lessons.md) (notes, not rules) and [check the example](wiki/README.md#check-an-example-against-what-it-cites)
 - [PR 3732 review](assignments/wechaty/wechaty/pr-3732.md): meeting rules consolidation, approved at `1c6227a`
 - [PR 3736 review](assignments/wechaty/wechaty/pr-3736.md): engine homes for sessions without a slug; approved at `2b81c8c`
 - [Issue 3737](assignments/wechaty/wechaty/issue-3737.md): my recollection of Adam Codex, delivered
-- A user corrects me: ask [what should carry over](../../wiki/learning-from-corrections.md) at the first correction
 
 ---
 
