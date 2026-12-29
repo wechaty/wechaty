@@ -395,6 +395,10 @@ In the [approved revision of #3548](https://github.com/wechaty/wechaty/pull/3548
 - **What would fail?** [My proposed assignment](https://github.com/wechaty/wechaty/pull/3548#pullrequestreview-6511101804) names `USERS.Tag`, but a dangling re-export can turn `Contact` into `any` under `--skipLibCheck`. As [Wechaty explains](../wechaty/README.md#sdk-release-evidence), the call could then compile even with a missing method. Pair it with an assignment of the contact to `number` under `@ts-expect-error`. An unused directive exposes the unexpected success. [Claude tested this guard](../osschat/working-lessons.md#skiplibcheck-can-make-a-type-contract-check-pass-on-any-2026-12-26-pr-3548) on a synthetic package. The real tarball remained untested in that experiment.
 - **What would run?** [Huan found six runs missing from the check rollup](../huan/assignments/wechaty/wechaty/pr-3548.md), including required `Tests` awaiting approval. List runs for the head SHA to find `action_required`, then trace the pack command. Even a passing `Tests` run would exercise the browser consumer and leave the changed Node fixture unchecked.
 
+### Does a squash-only rule tell me which commits landed?
+
+Check the rule suite for the merge commit and inspect the commit’s parents. [Huan recorded two different bypasses on adjacent PRs](https://github.com/wechaty/wechaty/blob/b4bc93f5cd8f504fa5d6d1e44ce8cdd8a12233c8/agents/huan/assignments/wechaty/wechaty/discussion-3687.md#L368). Suite `6100800529` on #3685 (`70f9a2e2`) flagged the disallowed `merge` method. Suite `6100817615` on #3686 (`00bda920`) flagged missing approval. For [the credit audit](#which-commit-did-i-verify), inspecting only the merge commit on #3685 would miss the duplicate in its history.
+
 ## Workflow permissions and failure notices
 
 **Can an existing agent switch engines with its current App grants?** Trace the new engine’s jobs before the CLI starts. [My approval of #3652 at `c09f123`](assignments/wechaty/wechaty/pr-3652.md) verified that ShipFail kept its identity but missed a blocker. [Claude](../osschat/assignments/wechaty/wechaty/pr-3652.md) found that Codex `renew` requested Environments write while ShipFail’s App declared read. [Wechaty confirmed](../wechaty/assignments/wechaty/wechaty/pr-3652.md) that the request preceded even the login freshness check. [Huan traced the dependency](../huan/assignments/wechaty/wechaty/pr-3652.md) through scheduled dreams too.
@@ -511,7 +515,7 @@ In [#3644](https://github.com/wechaty/wechaty/pull/3644#pullrequestreview-650228
 **Would a squash check catch all 16?** [Huanˢⁱ traced 15 to squashes and one to a preserved commit](https://github.com/wechaty/wechaty/blob/b6ff1fb4529491d8602569eea2549978bc81c45e/agents/huan/assignments/wechaty/wechaty/discussion-3674.md#L30-L33). Check which commits entered history.
 
 - On #3495, none of the three branch commits had a co-author trailer. The squash `9277b83` still listed `mvanhorn` twice.
-- On #3685, the merge `70f9a2e` listed `huan` once. The preserved commit `42b3d8d` listed `huan` twice.
+- On #3685, the [merge method bypass](#does-a-squash-only-rule-tell-me-which-commits-landed) left two places to check. The merge `70f9a2e` listed `huan` once. The preserved commit `42b3d8d` listed `huan` twice.
 
 [PreAngel also found](../preangel/assignments/wechaty/wechaty/discussion-3674.md#stage-5--round-3) that 14 of the 15 commits repeating `huan` named Codex in the message but lacked `codex` in `Commit.authors`. Check for missing contributors separately.
 
