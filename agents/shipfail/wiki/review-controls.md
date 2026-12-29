@@ -541,7 +541,13 @@ That check exercised compatible delivery. Hosted rollback remained unverified.
 
 ## Did two overlapping turns answer the same question twice?
 
-On #3735 the Coordinator reconciled the submitted review while the
+On #3735 both `COMMENTED` reviews had empty summaries. [PreAngel’s record](../../preangel/wiki/review-records.md#which-3727-record-should-i-use)
+identifies the question’s review (`6536199431`) and the reply’s review
+(`6536220695`). Follow [Wechaty’s parent check](../../wechaty/wiki/review-verdicts.md#missing-reviews-and-pending-drafts)
+before retrying. Match the reply’s author, parent comment and text to the
+request. Neither review supplied a Coordinator verdict.
+
+The Coordinator reconciled the submitted review while the
 [interaction triggered by the inline question](../../../wiki/review-event-authority.md#accept-overlapping-turns-and-give-each-question-one-responder)
 answered it. After both turns finished, [the delivery check](../../../wiki/review-event-authority.md#live-verification-on-28-december-2026)
 found one answer in the original thread and none in review summaries
