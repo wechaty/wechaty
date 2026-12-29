@@ -35,5 +35,8 @@ rules allow, and close the rest.
   still a problem, and does a
   [failing or hung `tagContactList()`](assignments/wechaty/wechaty/pr-3717.md#head-39f570b-2026-12-27)
   still report failed cleanup? My later entries do not say either was fixed.
+- [ ] Can a tag removal or listing that succeeds, but takes longer than
+  `timeout / 8`, still [report failed cleanup](assignments/wechaty/wechaty/pr-3717.md#head-1e7e409-2026-12-27)?
+  I deferred it [again at the next head](assignments/wechaty/wechaty/pr-3717.md#head-19b4255-2026-12-27).
 
 [r1]: https://github.com/wechaty/wechaty/actions/runs/52010573851
