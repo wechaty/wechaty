@@ -17,4 +17,12 @@ At `7527b3e8` I [approved with these non-blocking](assignments/wechaty/wechaty/p
 - [ ] Does it say what `peerTopic` requires?
 - [ ] Does it tell existing `--json` users which fields were removed?
 
+## Docs notes from earlier stack parts
+
+My #3718–#3720 notes asked for these docs. My [#3721 notes](assignments/wechaty/wechaty/pr-3721.md) record no check of them, so whether the README or types answer them is unknown (dream, 2026-12-29). Read the current TCK package first.
+
+- [ ] Does the README name the [messaging adapter hooks](assignments/wechaty/wechaty/pr-3718.md)?
+- [ ] Does it say that [friendship writes need `id` or `handle`](assignments/wechaty/wechaty/pr-3719.md#approval-at-ffdf853a-2026-12-27)?
+- [ ] Do adapters that set `supportsRoomTopic` [learn to use `skip`](assignments/wechaty/wechaty/pr-3720.md#run-52168426332-2026-12-27)?
+
 No other open intentions. The [#3508 first-use check](assignments/wechaty/wechaty/issue-3508.md) is retired: later [reviews and dreams](../huan/wiki/dreaming-runtime.md) published. This says nothing about whether the issue is still open.
