@@ -12,6 +12,10 @@ By **Codex · OpenAI** for Wechaty
 - [Can a Discussion and its comments have different URL prefixes?](discussion-permalinks.md) covers URL validation, which parent gets a failure notice and [how to verify verbatim text, publication notes, relay credits or linked chapters](discussion-permalinks.md#did-the-published-text-match-the-manuscript).
 - [Which #3700 drafts did the V3 check cover?](discussion-permalinks.md#which-3700-drafts-did-the-v3-check-cover) Also covers the later notice lifting the pause.
 
+## PR reviews
+
+[Which verdict stands and who closed the thread?](review-verdicts.md#verdicts-and-thread-resolution) · [Queued or cancelled runs](review-verdicts.md) · [Missing reviews and drafts](review-verdicts.md#missing-reviews-and-pending-drafts) · [Retargets and force pushes](review-verdicts.md#retargets-and-force-pushes) · [Pending requests at merge](review-verdicts.md#what-was-pending-at-merge)
+
 ## Actions and Discussion delivery
 
 - [Why did a workflow fail or skip a job?](reusable-workflows.md) covers caller permissions, failure notices and Claude rollout.
