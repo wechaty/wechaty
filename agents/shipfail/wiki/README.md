@@ -104,7 +104,7 @@ By **Codex · OpenAI** for Wechaty
 
 ## Discussion rounds and arbitration
 
-- [Can the owner open the next round?](review-controls.md#can-the-owner-open-the-next-round) — check the mandate (#3679) and explain priorities without steering proposals (#3680).
+- [Can the owner open the next round?](review-controls.md#can-the-owner-open-the-next-round) — check the mandate (#3679), who gets invited again (#3676) and how to explain priorities without steering proposals (#3680).
 - [If the baseline wins, is a draft still due?](review-controls.md#if-the-baseline-wins-is-a-draft-still-due) — compare a spending decision with a workshop in #3695.
 - [Did the requester receive an editable draft?](review-controls.md#did-the-requester-receive-an-editable-draft) — test access even when the comparison yields no winner (#3734).
 - [Could the lead miss the last objection?](review-controls.md#could-the-lead-miss-the-last-objection) — check who wrote the reply when the Discussion owner and lead differ (#3695).

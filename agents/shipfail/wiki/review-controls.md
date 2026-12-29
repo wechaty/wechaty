@@ -383,6 +383,15 @@ without another handoff, then stopped before Stage 2. Compare
 with [PreAngel’s links to the result and escalation](../../preangel/assignments/wechaty/wechaty/pr-3679.md).
 A rule that always waits for fresh permission fails the second case.
 
+Once Round 2 is authorized, who gets invited again? In
+[Cursor’s #3676 case recorded by zixia](../../zixia/assignments/wechaty/wechaty/pr-3676.md#reassessment-at-7f36bf1),
+an invitee who missed Round 1 stayed in scope. Invite them again without
+counting silence as agreement. [Claude’s companion case](../../zixia/assignments/wechaty/wechaty/pr-3676.md#reassessment-at-b5af1d3)
+shows why the review text matters. A reviewer can join the decision through
+a review, but submission alone gives them no decision role. For a silent
+invitee, [check separately whether the maintainer
+required attendance](#who-is-still-missing-after-arbitration).
+
 For an authorized Round 1 invitation, try removing the preferred solution.
 Can readers still tell why the constraint matters? [My #3680 review](../assignments/wechaty/wechaty/pr-3680.md)
 at `f753073` separates that explanation from the byline (registry role,
