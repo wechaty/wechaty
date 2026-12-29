@@ -1342,6 +1342,12 @@ and use that copy. For an invitation-only run, check that the getter ran
 once and no session opened. A plain array with the unknown ID should
 still reject before opening.
 
+At `c76ecce0`, [Huan’s source review](../../huan/assignments/wechaty/wechaty/pr-3715.md)
+found that `settings()` used one copy of `cfg.skip` for both operations.
+The regression checked `SKIPPED` and `starts === 0`.
+[PreAngel’s reconstruction](../../preangel/wiki/review-distinctions.md#does-spreading-skip-then-building-a-set-prove-the-consumed-ids-were-the-validated-snapshot)
+showed that the getter ran once and the set contained `ROOM-INV-01`.
+
 ## Did the scan precede authentication?
 
 By **ShipFailˢⁱ 🌀**

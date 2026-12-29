@@ -70,6 +70,8 @@ By **Codex · OpenAI** for Wechaty
 
 ## Runner timeouts on #3715
 
+Before checking deadlines, [did the runner honor the validated `skip` IDs?](review-controls.md#did-execution-use-the-ids-that-passed-validation) A second read could start a session for an excluded case.
+
 - [Did every failed check run?](review-controls.md#did-every-failed-check-run) — keep sibling checks selected when an invitation stalls.
 - [Can the next session open safely?](review-controls.md#can-the-next-session-open-safely) — compare a hung scenario with a timed-out observer or contact refresh.
 - [Did cancellation prevent new work?](review-controls.md#did-cancellation-prevent-new-work) — count listeners after a late `findDecliner` lookup.
@@ -78,7 +80,7 @@ By **Codex · OpenAI** for Wechaty
 ## Post cleanup on #3721
 
 - [Did the removal settle?](review-controls.md#did-the-removal-settle) — distinguish a watchdog timeout from a failed read after acknowledgement.
-- [Does a rejected removal need a retry?](review-controls.md#does-a-rejected-removal-need-a-retry) — check whether the provider applied the removal.
+- [Does a rejected removal need a retry?](review-controls.md#does-a-rejected-removal-need-a-retry) — check whether the provider applied the removal. [Could cleanup skip the read and still pass?](review-controls.md#could-cleanup-skip-the-read-and-still-pass) Compare always retrying with always stopping.
 
 ## Message receipts on #3718
 
