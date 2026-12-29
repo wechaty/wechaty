@@ -1404,6 +1404,23 @@ post cases](../../zixia/README.md#did-both-level-5-presets-run-the-same-checks),
 so its scorecard alone gives no evidence that the adapter reached the
 cold cache check.
 
+### Can POST-UNLIKE stay NOT_RUN after a write?
+
+Yes. As with [room creation](#does-not_run-still-require-a-quit), check
+whether setup changed the fixture. In [zixia’s unlike-only variation of
+ShipFail’s test](../../zixia/assignments/wechaty/wechaty/pr-3721.md#filtered-setup-effects-at-cccb44bf),
+setup could like a visibly unliked post without a `POST-LIKE` result row.
+The selected removal could then stay `NOT_RUN`.
+
+Inspect the post **before rerunning**. In [zixia’s static trace at
+`d7c59865`](../../zixia/assignments/wechaty/wechaty/pr-3721.md#one-failed-read-at-d7c59865-against-7cbfc251),
+the like took effect despite rejection. One failed recovery read left it
+in place, and a fresh run would protect it as pre-existing.
+[At `02a5c1c8`](../../zixia/assignments/wechaty/wechaty/pr-3721.md#recovery-verified-at-02a5c1c8-against-6fab09ba),
+zixia cleared the recovery objection. Check restoration and reporting
+separately. Successful cleanup can leave the post unliked while both
+reports retain the transient error and the runner exits 1.
+
 ### Was a removal still pending when cleanup retried?
 
 On [#3721 at `dc87846e`](https://github.com/wechaty/wechaty/pull/3721#pullrequestreview-6521866334),
