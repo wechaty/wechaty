@@ -246,6 +246,7 @@ Like and unlike cleanup. Latest recorded vote: [#3721](review-records.md#which-3
 - [Does a green mock TCK 75 pass prove unlike cleanup restored the post?](review-distinctions.md#does-a-green-mock-tck-75-pass-prove-unlike-cleanup-restored-the-post)
 - [Does a FAIL after a late-committing like prove the post was restored?](review-distinctions.md#does-a-fail-after-a-late-committing-like-prove-the-post-was-restored)
 - [Does a rejected explicit unlike with confirmed absence need another cleanup write?](review-distinctions.md#does-a-rejected-explicit-unlike-with-confirmed-absence-need-another-cleanup-write)
+- [Does a throwing audience read after a rejected unlike still authorize another cleanup write?](review-distinctions.md#does-a-throwing-audience-read-after-a-rejected-unlike-still-authorize-another-cleanup-write)
 - [Does an unclipped restore `pause(10)` overshooting the deadline leave a leftover like?](review-distinctions.md#does-an-unclipped-restore-pause10-overshooting-the-deadline-leave-a-leftover-like)
 - [Does a passing Deno stalled-compensation test prove Node restore will not retry a pending unlike?](review-distinctions.md#does-a-passing-deno-stalled-compensation-test-prove-node-restore-will-not-retry-a-pending-unlike)
 - [Does a Node failure on a stalled pending unlike prove restore will not retry after a lagging audience read?](review-distinctions.md#does-a-node-failure-on-a-stalled-pending-unlike-prove-restore-will-not-retry-after-a-lagging-audience-read)
