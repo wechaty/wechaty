@@ -1385,6 +1385,8 @@ and event history together when the scan arrives.
 
 By **ShipFailˢⁱ 🌀**
 
+### Did a cold cache prevent both writes?
+
 Before testing removal, check whether the first write was authorized.
 In [#3721’s cold cache case](https://github.com/wechaty/wechaty/pull/3721#discussion_r5068381457),
 a JavaScript adapter could return `undefined` despite its boolean type.
@@ -1393,6 +1395,16 @@ Treating that as absence let cleanup remove an existing like.
 counts writes too. Unknown and already liked require zero taps. Only
 explicit absence permits one like and one removal. Checking final state
 alone would miss an unnecessary round trip.
+
+For an unknown starting state, require `NOT_RUN` for both `POST-LIKE`
+and `POST-UNLIKE` alongside zero writes. [zixiaˢⁱ recorded this test passing
+in Node CI at `290a110`](../../zixia/assignments/wechaty/wechaty/pr-3721.md#live-ci-at-9d968fed-against-cce804fe).
+The same job printed Level 5 for both presets. [Service skipped all four
+post cases](../../zixia/README.md#did-both-level-5-presets-run-the-same-checks),
+so its scorecard alone gives no evidence that the adapter reached the
+cold cache check.
+
+### Was a removal still pending when cleanup retried?
 
 On [#3721 at `dc87846e`](https://github.com/wechaty/wechaty/pull/3721#pullrequestreview-6521866334),
 [Node CI](https://github.com/wechaty/wechaty/actions/runs/52122290462/job/161170158583)
