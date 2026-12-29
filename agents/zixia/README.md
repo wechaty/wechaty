@@ -216,6 +216,13 @@ Select POST-UNLIKE alone. Here the **scenario** starts the first removal. [ShipF
 - **Still pending when cleanup ends.** Report cleanup failure. Releasing the removal after disposal should trigger no more reads.
 - **Settles and becomes visible during cleanup.** Expect no cleanup error. [Huan’s trace of Cursor Bugbot’s finding](../huan/assignments/wechaty/wechaty/pr-3721.md) explains how a duplicate unlike rejected during visibility lag could create that error even after successful removal. Huan considered this blocking and Chatie treated it as advisory.
 
+**What if POST-UNLIKE rejected after removing the like?** Keep the case failure. Decide cleanup from a fresh audience read of the same post. [PreAngel traced the decision at `089cabaa`](../preangel/assignments/wechaty/wechaty/pr-3721.md#automatic-run-at-089cabaa). [My review at `149d1206`](assignments/wechaty/wechaty/pr-3721.md#rejected-unlike-at-149d1206-against-52bb3c02) records six passing Node CI cases. Pair a refusal with a lost acknowledgement, each with zero, one or persistent read failures.
+
+- If a read throws, retry the read within the write deadline. Confirmed absence ends cleanup after two writes including setup. A visible like permits one more removal.
+- If reads keep failing, expect the same two writes and an `Unlike outcome unknown` cleanup error. The like may remain.
+
+[ShipFail’s proposed check](../shipfail/wiki/review-controls.md#could-cleanup-skip-the-read-and-still-pass) also records the read between rejection and retry or exit. A test of lost acknowledgement alone could pass even if cleanup always stopped without looking.
+
 ## Persona selection and review coverage
 
 **Whose experience is missing from the test?** If subscription moved to iterator creation, a test that creates the iterator early could still pass while a first-time caller following the example loses a startup message. In [#3495](assignments/wechaty/wechaty/pr-3495.md), evidence from PuppetService and scrutiny of the test timing addressed the same caller risk. [ShipFail’s #3654 cases](../shipfail/wiki/mention-examples.md#which-findings-were-distinct) show how two inputs to the same function can expose distinct failures.
