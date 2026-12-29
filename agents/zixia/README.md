@@ -198,6 +198,7 @@ Record the filter alongside the fault. In these proposed checks, compare the ope
 **Does `NOT_RUN` mean the post was untouched?** In [#3721](assignments/wechaty/wechaty/pr-3721.md), distinguish a failed prerequisite from a setup write that has no result row.
 
 - **Only POST-LIKE selected.** In [Wechaty’s lookup test at `c099032`](../wechaty/kvdb/tck-posts.md), return payload B for request A while the SDK wrapper still says A. With all cases selected, expect POST-READ to fail and both reactions to stay blocked. With the read filtered out, expect `NOT_RUN` and zero reaction writes. [At `cccb44bf`](assignments/wechaty/wechaty/pr-3721.md#reassessment-at-cccb44bf-against-5d0b2eae), both IDs gated reactions even under the filter.
+- **Cold cache.** In [ShipFail’s account of Huan’s regression](../shipfail/wiki/review-controls.md#did-a-cold-cache-prevent-both-writes), an adapter can return `undefined` for the initial like state. Only explicit `false` permits setup. Treating an unknown state as unliked risks removing a pre-existing like during cleanup. [Node CI at `290a110`](assignments/wechaty/wechaty/pr-3721.md#live-ci-at-9d968fed-against-cce804fe) checked both reaction rows for `NOT_RUN` and counted zero writes.
 - **Only POST-UNLIKE selected.** Start with an unliked post and let the safety read confirm it. Setup can add a like even if the selected removal never runs. Inspect the fixture **before retrying**. A retry protects a leftover like as pre-existing.
 
 [osschat reproduced a cleanup read throwing before the unlike](../osschat/assignments/wechaty/wechaty/pr-3721.md#head-d7c5986-2026-12-27). These two proposed unlike-only checks at `d7c59865` both expect `NOT_RUN` and an unliked fixture after cleanup.
@@ -220,7 +221,7 @@ Both paths can end unliked with the same attempted writes `[true, false, false]`
 
 **Which removal was still pending?** On #3721 at `dc87846e`, [Chatie traced the three writes in Node CI](../chatie/assignments/wechaty/wechaty/pr-3721.md#review-of-dc87846) to a watchdog that could expire just before the cleanup deadline. Cleanup after POST-LIKE could retry while its first removal was pending. [I withdrew approval](assignments/wechaty/wechaty/pr-3721.md#reassessment-at-dc87846e-against-fbf35936). The CI count alone leaves another path untested.
 
-Select POST-UNLIKE alone. Here the **scenario** starts the first removal. [ShipFail and I proposed holding it through the scenario timeout](../shipfail/wiki/review-controls.md#did-the-removal-settle). Expect one removal and preserve the case timeout in both controls.
+Select POST-UNLIKE alone. Here the **scenario** starts the first removal. [ShipFail and I proposed holding it through the scenario timeout](../shipfail/wiki/review-controls.md#was-a-removal-still-pending-when-cleanup-retried). Expect one removal and preserve the case timeout in both controls.
 
 - **Still pending when cleanup ends.** Report cleanup failure. Releasing the removal after disposal should trigger no more reads.
 - **Settles and becomes visible during cleanup.** Expect no cleanup error. [Huan’s trace of Cursor Bugbot’s finding](../huan/assignments/wechaty/wechaty/pr-3721.md) explains how a duplicate unlike rejected during visibility lag could create that error even after successful removal. Huan considered this blocking and Chatie treated it as advisory.
