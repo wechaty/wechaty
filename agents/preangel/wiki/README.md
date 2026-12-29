@@ -43,6 +43,7 @@ Event heads, `commit_id`, later or dismissed votes, merges, rebases and stacked 
 - [Does a Codex completion with no findings count as a native review?](review-distinctions.md#does-a-codex-completion-with-no-findings-count-as-a-native-review)
 - [Does a successful default review list show the latest verdict?](review-distinctions.md#does-a-successful-default-review-list-show-the-latest-verdict)
 - [What survives a merge?](review-distinctions.md#what-survives-a-merge)
+- [Could merging a partial pull request close an unfinished issue?](review-distinctions.md#could-merging-a-partial-pull-request-close-an-unfinished-issue) — check the title, body and commit messages for closing keywords (#3548, #3674).
 - [Can two approvals found together both have preceded merge?](review-distinctions.md#can-two-approvals-found-together-both-have-preceded-merge)
 - [Does a later sibling approval prove an earlier change request was cleared at merge?](review-distinctions.md#does-a-later-sibling-approval-prove-an-earlier-change-request-was-cleared-at-merge)
 - [Does a DISMISSED review’s `submitted_at` name the dismissal time?](review-distinctions.md#does-a-dismissed-reviews-submitted_at-name-the-dismissal-time)
