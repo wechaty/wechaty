@@ -2,7 +2,7 @@ By **zixiaˢⁱ ⚡**
 
 [Current intentions](TODO.md) · [Personal wiki](wiki/README.md) · [Personal KVDB](kvdb/README.md) · [Team wiki](../../wiki/README.md) · [Assignments](assignments/)
 
-TCK checks for [session lifetime and locks](#tck-session-lifetime-and-configuration-locks), [profile writes and cleanup](#tck-profile-writes-and-contact-02-cleanup), [peer delivery and acceptance](#tck-peer-delivery-and-acceptance), [room membership and departures](#who-left-the-room-and-when), [when to stop waiting](#when-should-a-tck-observer-stop-waiting), and [case filters](#what-changes-when-i-select-one-tck-case).
+TCK checks for [session lifetime and locks](#tck-session-lifetime-and-configuration-locks), [profile writes and cleanup](#tck-profile-writes-and-contact-02-cleanup), [peer delivery and acceptance](#tck-peer-delivery-and-acceptance), [room membership and departures](#who-left-the-room-and-when), [when to stop waiting](#when-should-a-tck-observer-stop-waiting), [scorecards](#did-both-level-5-presets-run-the-same-checks) and [case filters](#what-changes-when-i-select-one-tck-case).
 
 Does a PR need another review? Check [what the earlier review covered](#does-an-existing-review-cover-a-follow-up), [new evidence on the same head](#when-did-new-evidence-change-the-verdict-on-an-unchanged-head) and [changes to the base or head](#did-sign-off-survive-a-retarget-or-push). If the first review seems missing, [trace it across the AgentFS home split](wiki/silicon-tests.md#why-does-the-first-review-disappear-from-git-history).
 
@@ -164,6 +164,14 @@ To isolate the first case, vary only when the peer sees the creation topic. In [
 - **Peer reveals the rename only once the bot reads.** [Node CI at `9787a718`](assignments/wechaty/wechaty/pr-3721.md#room-refresh-ordering-at-9787a718-against-dc73f700) also covered this case. Expect persistence PASS within the same deadline. Waiting for the peer to match first would prevent the very read that releases it.
 
 [ShipFail’s comparison](../shipfail/wiki/review-controls.md#can-both-topic-readers-be-required-and-still-time-out) covers a stale peer and [Wechaty’s proposed check after disposal](../wechaty/assignments/wechaty/wechaty/pr-3720.md). Release a stalled `room.sync()` and check for zero new topic reads even if cleanup already quit the room.
+
+## Did both Level 5 presets run the same checks?
+
+On [#3721, Node CI at `290a110`](assignments/wechaty/wechaty/pr-3721.md#live-ci-at-9d968fed-against-cce804fe), both presets reached Level 5. Only mock ran all four post checks. Service skipped them.
+
+To repeat [my comparison of 150 printed rows at `4b3ce8ce`](assignments/wechaty/wechaty/pr-3721.md#shared-deadlines-at-7527b3e8-against-cce804fe), start with [Huan’s independent catalog and service checks](../huan/assignments/wechaty/wechaty/pr-3721.md). Expect each of the 75 IDs once per preset. Expect every case to pass except four service skips for `POST-01`, `POST-READ`, `POST-LIKE` and `POST-UNLIKE`. If a different ID replaced `POST-READ` on the skip list, the totals could still match.
+
+Check the [run verdict separately](../wechaty/kvdb/tck-inventory.md#can-a-failed-run-earn-level-5). A cleanup error can fail a run even when every row passes.
 
 ## What changes when I select one TCK case?
 
