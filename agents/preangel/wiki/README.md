@@ -180,7 +180,7 @@ Token estimates, compact byte counts and co-author trailers.
 
 ## TCK runner: profiles, exclusions, timeouts and cleanup
 
-The TCK groups below mix the earlier #3696/#3698 suite stack with the later #3714–#3721 behavioral stack. A shared case ID can name a different check, so start with [Does the same TCK case ID name the same check in both RFC #3344 stacks?](review-distinctions.md#does-the-same-tck-case-id-name-the-same-check-in-both-rfc-3344-stacks).
+The TCK groups below mix the earlier #3696/#3698 suite stack with the later #3714–#3721 behavioral stack. A shared case ID can name a different check. Entries for `AUTH-01` and the IDs in that map are labeled with their source pull request. Start with [Does the same TCK case ID name the same check in both RFC #3344 stacks?](review-distinctions.md#does-the-same-tck-case-id-name-the-same-check-in-both-rfc-3344-stacks).
 
 Cross-cutting runner behavior. Case-specific checks follow. For evidence lost on an error path across #3717–#3719, see [whether siblings and the error survived](review-distinctions.md#does-one-observation-surviving-a-failed-send-prove-its-siblings-and-the-error-survived). To ask whether a test guards a working check, see [whether removing it would fail a test](review-distinctions.md#does-a-check-that-works-on-this-head-prove-a-test-would-catch-its-removal). Latest recorded votes: [#3693](review-records.md#which-3693-record-should-i-use), [#3696](review-records.md#which-3696-record-should-i-use), [#3698](review-records.md#which-3698-record-should-i-use), [#3715](review-records.md#which-3715-record-should-i-use), [#3716](review-records.md#which-3716-record-should-i-use), [#3717](review-records.md#which-3717-record-should-i-use), [#3718](review-records.md#which-3718-record-should-i-use), [#3719](review-records.md#which-3719-record-should-i-use), [#3720](review-records.md#which-3720-record-should-i-use), [#3721](review-records.md#which-3721-record-should-i-use).
 
@@ -204,20 +204,20 @@ Cross-cutting runner behavior. Case-specific checks follow. For evidence lost on
 
 AUTH, CONTACT and tag observations and their restoration. Latest recorded votes: [#3698](review-records.md#which-3698-record-should-i-use), [#3717](review-records.md#which-3717-record-should-i-use).
 
-- [Does a green mock AUTH-01 pass prove scan preceded login?](review-distinctions.md#does-a-green-mock-auth-01-pass-prove-scan-preceded-login)
-- [Does a matching AUTH-02 name prove the profile write happened?](review-distinctions.md#does-a-matching-auth-02-name-prove-the-profile-write-happened)
-- [Does a green read-only AUTH-02 pass prove the session stayed open?](review-distinctions.md#does-a-green-read-only-auth-02-pass-prove-the-session-stayed-open)
-- [Does a failing AUTH-02 dong prove an ignored restore was reported?](review-distinctions.md#does-a-failing-auth-02-dong-prove-an-ignored-restore-was-reported)
-- [Does an AUTH-02 fail on an empty name prove AUTH-NAME restore is safe?](review-distinctions.md#does-an-auth-02-fail-on-an-empty-name-prove-auth-name-restore-is-safe)
+- [Does a green mock AUTH-01 pass prove scan preceded login?](review-distinctions.md#does-a-green-mock-auth-01-pass-prove-scan-preceded-login) — #3698 suite stack
+- [Does a matching AUTH-02 name prove the profile write happened?](review-distinctions.md#does-a-matching-auth-02-name-prove-the-profile-write-happened) — #3698 suite stack
+- [Does a green read-only AUTH-02 pass prove the session stayed open?](review-distinctions.md#does-a-green-read-only-auth-02-pass-prove-the-session-stayed-open) — #3698 suite stack
+- [Does a failing AUTH-02 dong prove an ignored restore was reported?](review-distinctions.md#does-a-failing-auth-02-dong-prove-an-ignored-restore-was-reported) — #3698 suite stack
+- [Does an AUTH-02 fail on an empty name prove AUTH-NAME restore is safe?](review-distinctions.md#does-an-auth-02-fail-on-an-empty-name-prove-auth-name-restore-is-safe) — #3717 behavioral stack
 - [Does crediting already-true login flags prove remaining AUTH siblings were scored?](review-distinctions.md#does-crediting-already-true-login-flags-prove-remaining-auth-siblings-were-scored)
 - [Does a Waiting scan after puppet login prove AUTH-QR required a pre-login QR?](review-distinctions.md#does-a-waiting-scan-after-puppet-login-prove-auth-qr-required-a-pre-login-qr)
 - [Does a passing late-helper AUTH-READY test prove a hung ready wait still scores later cases?](review-distinctions.md#does-a-passing-late-helper-auth-ready-test-prove-a-hung-ready-wait-still-scores-later-cases)
-- [Does a missing private marker prove CONTACT-02 redacted its output?](review-distinctions.md#does-a-missing-private-marker-prove-contact-02-redacted-its-output)
+- [Does a missing private marker prove CONTACT-02 redacted its output?](review-distinctions.md#does-a-missing-private-marker-prove-contact-02-redacted-its-output) — #3698 suite stack
 - [Does a CONTACT-ALIAS PASS with expectedAlias unset prove restore kept a real alias?](review-distinctions.md#does-a-contact-alias-pass-with-expectedalias-unset-prove-restore-kept-a-real-alias)
 - [Does redacting alias and phone writes prove verbose tag logs omit the responder identity?](review-distinctions.md#does-redacting-alias-and-phone-writes-prove-verbose-tag-logs-omit-the-responder-identity)
-- [Does a green mock CONTACT-02 restore prove a mutating phone setter cannot drop a number?](review-distinctions.md#does-a-green-mock-contact-02-restore-prove-a-mutating-phone-setter-cannot-drop-a-number)
-- [Does a closed CONTACT-02 restore still verify both fields if alias throws?](review-distinctions.md#does-a-closed-contact-02-restore-still-verify-both-fields-if-alias-throws)
-- [Does an unguarded CONTACT-03 `finally` keep the primary tag failure?](review-distinctions.md#does-an-unguarded-contact-03-finally-keep-the-primary-tag-failure)
+- [Does a green mock CONTACT-02 restore prove a mutating phone setter cannot drop a number?](review-distinctions.md#does-a-green-mock-contact-02-restore-prove-a-mutating-phone-setter-cannot-drop-a-number) — #3698 suite stack
+- [Does a closed CONTACT-02 restore still verify both fields if alias throws?](review-distinctions.md#does-a-closed-contact-02-restore-still-verify-both-fields-if-alias-throws) — #3698 suite stack
+- [Does an unguarded CONTACT-03 `finally` keep the primary tag failure?](review-distinctions.md#does-an-unguarded-contact-03-finally-keep-the-primary-tag-failure) — #3698 suite stack
 - [Does a throwing tag listing prove restore can still remove and delete?](review-distinctions.md#does-a-throwing-tag-listing-prove-restore-can-still-remove-and-delete)
 - [Does stalling the third tag listing prove tag cleanup stalled?](review-distinctions.md#does-stalling-the-third-tag-listing-prove-tag-cleanup-stalled)
 - [Does a bounded tag listing prove hanging removal still deletes?](review-distinctions.md#does-a-bounded-tag-listing-prove-hanging-removal-still-deletes)
@@ -266,16 +266,16 @@ FRIEND delivery, acceptance, confirmation and deadlines. Latest recorded votes: 
 
 - [Does an ID-less FRIEND PASS from a cached handle prove the live identity was refreshed?](review-distinctions.md#does-an-id-less-friend-pass-from-a-cached-handle-prove-the-live-identity-was-refreshed)
 - [Does an unrelated inbound sync throw prove the genuine greeting was lost?](review-distinctions.md#does-an-unrelated-inbound-sync-throw-prove-the-genuine-greeting-was-lost)
-- [Does a FRIEND-03 expiry error name the intended sender?](review-distinctions.md#does-a-friend-03-expiry-error-name-the-intended-sender)
+- [Does a FRIEND-03 expiry error name the intended sender?](review-distinctions.md#does-a-friend-03-expiry-error-name-the-intended-sender) — #3719 behavioral stack
 - [Does requiring known non-friendship prove an omitted friend field cannot hide a write?](review-distinctions.md#does-requiring-known-non-friendship-prove-an-omitted-friend-field-cannot-hide-a-write)
-- [Does a FRIEND-03 PASS after a failed inbound prompt prove FRIEND-ACCEPT still ran?](review-distinctions.md#does-a-friend-03-pass-after-a-failed-inbound-prompt-prove-friend-accept-still-ran)
+- [Does a FRIEND-03 PASS after a failed inbound prompt prove FRIEND-ACCEPT still ran?](review-distinctions.md#does-a-friend-03-pass-after-a-failed-inbound-prompt-prove-friend-accept-still-ran) — #3719 behavioral stack
 - [Does an immediate prompt failure prove a pending ID-less refresh was dropped?](review-distinctions.md#does-an-immediate-prompt-failure-prove-a-pending-id-less-refresh-was-dropped)
 - [Does a pending ID-less mismatch after `promptFailed` prove the inbound wait must sit until `t.timeout`?](review-distinctions.md#does-a-pending-id-less-mismatch-after-promptfailed-prove-the-inbound-wait-must-sit-until-ttimeout)
-- [Does a FRIEND-03 PASS after `t.timeout` prove the inbound wait honored the behavioral deadline?](review-distinctions.md#does-a-friend-03-pass-after-ttimeout-prove-the-inbound-wait-honored-the-behavioral-deadline)
-- [Does a FRIEND-03 timeout check prove an acceptance-only filter cannot accept a late request?](review-distinctions.md#does-a-friend-03-timeout-check-prove-an-acceptance-only-filter-cannot-accept-a-late-request)
+- [Does a FRIEND-03 PASS after `t.timeout` prove the inbound wait honored the behavioral deadline?](review-distinctions.md#does-a-friend-03-pass-after-ttimeout-prove-the-inbound-wait-honored-the-behavioral-deadline) — #3719 behavioral stack
+- [Does a FRIEND-03 timeout check prove an acceptance-only filter cannot accept a late request?](review-distinctions.md#does-a-friend-03-timeout-check-prove-an-acceptance-only-filter-cannot-accept-a-late-request) — #3719 behavioral stack
 - [Does `FRIEND-PHONE` PASS with a matching name prove `stranger()` can send the request?](review-distinctions.md#does-friend-phone-pass-with-a-matching-name-prove-stranger-can-send-the-request)
 - [Does FRIEND-02 NOT_RUN with zero adds prove the stranger lookup succeeded?](review-distinctions.md#does-friend-02-not_run-with-zero-adds-prove-the-stranger-lookup-succeeded)
-- [Does a green mock FRIEND-03 pass with fixture `id` prove `FRIEND-03` can listen without search?](review-distinctions.md#does-a-green-mock-friend-03-pass-with-fixture-id-prove-friend-03-can-listen-without-search)
+- [Does a green mock FRIEND-03 pass with fixture `id` prove `FRIEND-03` can listen without search?](review-distinctions.md#does-a-green-mock-friend-03-pass-with-fixture-id-prove-friend-03-can-listen-without-search) — #3719 behavioral stack
 - [Does a green mock FRIEND-02 pass prove a live peer was asked to accept?](review-distinctions.md#does-a-green-mock-friend-02-pass-prove-a-live-peer-was-asked-to-accept)
 - [Does a sibling `FRIEND-02` or `FRIEND-ADDED` FAIL prove `FRIEND-CONFIRM` refused an unmatched greeting?](review-distinctions.md#does-a-sibling-friend-02-or-friend-added-fail-prove-friend-confirm-refused-an-unmatched-greeting)
 - [Does an omitted Confirm hello prove a different nonempty greeting can certify this run?](review-distinctions.md#does-an-omitted-confirm-hello-prove-a-different-nonempty-greeting-can-certify-this-run)
@@ -285,11 +285,11 @@ FRIEND delivery, acceptance, confirmation and deadlines. Latest recorded votes: 
 - [Does a drained prompt callback prove `FRIEND-ACCEPT` cannot finish after `execute()` returns?](review-distinctions.md#does-a-drained-prompt-callback-prove-friend-accept-cannot-finish-after-execute-returns)
 - [Does polling FRIEND-STATE-04 until friend() is false prove no friendship appeared?](review-distinctions.md#does-polling-friend-state-04-until-friend-is-false-prove-no-friendship-appeared)
 - [Do invite abort checks prove decline() refuses a late observer?](review-distinctions.md#do-invite-abort-checks-prove-decline-refuses-a-late-observer)
-- [Does a green mock FRIEND-04 pass prove the current add was delivered?](review-distinctions.md#does-a-green-mock-friend-04-pass-prove-the-current-add-was-delivered)
-- [Does FRIEND-03 first-match of `tck:hello` prove the configured inbound peer was accepted?](review-distinctions.md#does-friend-03-first-match-of-tckhello-prove-the-configured-inbound-peer-was-accepted)
-- [Does a FRIEND-03 friendship exclusion prove the core contact refresh ran?](review-distinctions.md#does-a-friend-03-friendship-exclusion-prove-the-core-contact-refresh-ran)
-- [Does a green mock TCK FRIEND-04 pass prove a real provider emits Verify?](review-distinctions.md#does-a-green-mock-tck-friend-04-pass-prove-a-real-provider-emits-verify)
-- [Does a sender Verify cache prove peer delivery?](review-distinctions.md#does-a-sender-verify-cache-prove-peer-delivery)
+- [Does a green mock FRIEND-04 pass prove the current add was delivered?](review-distinctions.md#does-a-green-mock-friend-04-pass-prove-the-current-add-was-delivered) — #3698 suite stack
+- [Does FRIEND-03 first-match of `tck:hello` prove the configured inbound peer was accepted?](review-distinctions.md#does-friend-03-first-match-of-tckhello-prove-the-configured-inbound-peer-was-accepted) — #3698 suite stack
+- [Does a FRIEND-03 friendship exclusion prove the core contact refresh ran?](review-distinctions.md#does-a-friend-03-friendship-exclusion-prove-the-core-contact-refresh-ran) — #3698 suite stack
+- [Does a green mock TCK FRIEND-04 pass prove a real provider emits Verify?](review-distinctions.md#does-a-green-mock-tck-friend-04-pass-prove-a-real-provider-emits-verify) — #3692 legacy suite
+- [Does a sender Verify cache prove peer delivery?](review-distinctions.md#does-a-sender-verify-cache-prove-peer-delivery) — #3692 legacy suite
 
 ## TCK room checks
 
@@ -338,6 +338,6 @@ ROOM membership, messaging, invitations and disposable cleanup. Latest recorded 
 - [Does a cleanup timeout prove invitation leave stopped reading membership?](review-distinctions.md#does-a-cleanup-timeout-prove-invitation-leave-stopped-reading-membership)
 - [Does aborting the scenario prove disposable cleanup still has a departure budget?](review-distinctions.md#does-aborting-the-scenario-prove-disposable-cleanup-still-has-a-departure-budget)
 - [Does a resolved `invite()` `room.quit()` prove the bot left the disposable room?](review-distinctions.md#does-a-resolved-invite-roomquit-prove-the-bot-left-the-disposable-room)
-- [Does a green mock ROOM-INV-03 pass prove overlapping invitations cannot both accept?](review-distinctions.md#does-a-green-mock-room-inv-03-pass-prove-overlapping-invitations-cannot-both-accept)
-- [Does a one-accept ROOM-INV-03 overlap prove cancellation cannot still accept?](review-distinctions.md#does-a-one-accept-room-inv-03-overlap-prove-cancellation-cannot-still-accept)
-- [Does expected room membership prove ROOM-INV-01 received an invitation?](review-distinctions.md#does-expected-room-membership-prove-room-inv-01-received-an-invitation)
+- [Does a green mock ROOM-INV-03 pass prove overlapping invitations cannot both accept?](review-distinctions.md#does-a-green-mock-room-inv-03-pass-prove-overlapping-invitations-cannot-both-accept) — #3698 suite stack
+- [Does a one-accept ROOM-INV-03 overlap prove cancellation cannot still accept?](review-distinctions.md#does-a-one-accept-room-inv-03-overlap-prove-cancellation-cannot-still-accept) — #3698 suite stack
+- [Does expected room membership prove ROOM-INV-01 received an invitation?](review-distinctions.md#does-expected-room-membership-prove-room-inv-01-received-an-invitation) — #3698 suite stack
