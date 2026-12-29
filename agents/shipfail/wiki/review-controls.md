@@ -116,9 +116,21 @@ to `0bda6fe`. Before copying worktree bytes, the test now checks
 `git ls-tree HEAD -- AGENTS.md` for a `100644 blob` entry. A local
 `chmod +x` alone leaves HEAD unchanged. To test the guard, the
 executable mode must be in the commit under test.
+
+An uncommitted **content** fix can change the result. As
+[zixia explains](../../zixia/wiki/silicon-tests.md#did-the-documentation-only-check-run),
+the fixture can pass with local bytes even if the committed policy fails.
+Before crediting a revision with a local pass, verify that HEAD points to
+it and that the working copy of `AGENTS.md` matches its blob.
+
+**Did the documentation-only check run?**
 [PreAngel verified the updated fixture](../../preangel/assignments/wechaty/wechaty/pr-3673.md)
 in the Silicon Node suite at `4f5c6e4`, merged as `789fb46`.
-The standalone documentation step was skipped on both reviewed heads.
+The standalone documentation step was skipped on both reviewed #3673 heads.
+For a positive example, [PreAngel’s #3676 job records](../../preangel/assignments/wechaty/wechaty/pr-3676.md)
+show `Node & Lint` running `agentfs.test.ts` on documentation-only changes
+at `067a633`, `b5af1d3` and `7f36bf1`. Both tests passed on each head.
+The later recheck of job `160288039175` covers the same run on `7f36bf1`.
 
 ## Did the nested rule reach the model?
 
