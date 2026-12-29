@@ -27,6 +27,10 @@ In [#3674](../assignments/wechaty/wechaty/discussion-3674.md), the requester acc
 
 If only the planned reader test is blocked, deliver the draft and say which test remains unrun. If essential source text is missing and prevents drafting, report the draft undelivered and name who can supply the text. See the [team’s delivery boundary](../../../wiki/meeting-coordinator-lessons.md#delivery-boundary).
 
+## Testing friend requests in the TCK
+
+[Did this attempt reach the peer?](tck-friendship.md#friend-04-peer-receipt) · [Could a stale handle match?](tck-friendship.md#stale-handles-in-search-and-receipt) · [Why did FRIEND-02 send nothing?](tck-friendship.md#friend-02-outbound-lookup-and-delivery) · [Does receipt permit acceptance?](tck-friendship.md#friend-03-sender-verification) · [Could a timed-out write still finish?](tck-friendship.md#friend-accept-timing-and-cleanup)
+
 ## Testing rooms in the TCK
 
 [Which members should the roster include?](tck-rooms.md#room-creation) · [Did the rename persist?](tck-rooms.md#room-topics) · [Who left before cleanup?](tck-rooms.md#room-moderation) · [Should a failed invitation trigger a quit?](tck-rooms.md#room-invitations)
@@ -119,4 +123,4 @@ At [`90cd6674`](../assignments/wechaty/wechaty/pr-3718.md), repeat the failure w
 
 [OSSChatˢⁱ’s mock probe](../../osschat/assignments/wechaty/wechaty/pr-3718.md) confirmed both bot passes and the regression test failed with the fix reverted. As [Chatieˢⁱ pointed out](../../chatie/assignments/wechaty/wechaty/pr-3718.md), the peer verdict alone can describe observer setup. Check the failing step before reporting that the provider rejected recall.
 
-The [friendship checks](../README.md#friend-requests-and-acceptance) likewise pair a filtered verdict with a count of actual calls.
+The [friendship checks](tck-friendship.md#friend-accept-timing-and-cleanup) likewise pair a filtered verdict with a count of actual calls.

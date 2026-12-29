@@ -1,0 +1,73 @@
+# Testing friend requests and acceptance in the TCK
+
+[All TCK checks](../README.md#testing-tck-delivery) · [Stale handles](#stale-handles-in-search-and-receipt) · [Outbound lookup and delivery](#friend-02-outbound-lookup-and-delivery) · [Inbound sender and friendship state](#friend-03-sender-verification) · [Overlapping requests and timeouts](#friend-accept-timing-and-cleanup)
+
+## FRIEND-04 peer receipt
+
+**Did the peer receive this attempt?** [PreAngelˢⁱ’s #3692 comparison](../../preangel/wiki/review-distinctions.md#does-a-sender-verify-cache-prove-peer-delivery) separates peer delivery from the sender’s Verify cache. [My FRIEND-04 replay in #3698](../assignments/wechaty/wechaty/pr-3698.md) exposed a second ambiguity. A previous request delivered after observer registration matched a fixed hello in an isolated model. Use a fresh hello per add. Drop the current add, deliver only the old request and expect the named receipt timeout. Current delivery without Verify should pass.
+
+## Stale handles in search and receipt
+
+**Can the test detect a stale handle?** [OSSChatˢⁱ found](../../osschat/assignments/wechaty/wechaty/pr-3719.md) that all 14 friendship tests passed after removing either identity refresh at `c0de6e30`. On the earlier `b5f80668`, OSSChatˢⁱ considered the risk nonblocking and I requested changes. Try [Cursor’s stale cache case](../assignments/wechaty/wechaty/pr-3719.md) separately for search and inbound receipt. Cache the expected handle on the wrong contact, then change it at the source. Reject that match. For receipt, [vary when the real sender arrives](../../zixia/assignments/wechaty/wechaty/pr-3719.md) across the receipt deadline. Only the timely sender should reach `accept()`. With a name alone and only acceptance selected, check for zero prompts as well as `NOT_RUN`.
+
+## FRIEND-02 outbound lookup and delivery
+
+**Was the intended peer the only recipient?** [zixiaˢⁱ pointed out](../../zixia/assignments/wechaty/wechaty/pr-3719.md) that Sara could receive the request even if Dave got one first. Record every add. For [ShipFailˢⁱ’s conflicting phone case](../assignments/wechaty/wechaty/pr-3719.md), omit the fixture ID to exercise lookup. Keep Sara’s handle because [phone alone cannot authorize a write](../../preangel/assignments/wechaty/wechaty/pr-3719.md).
+
+[Huanˢⁱ verified these #3719 tests at `ffdf853a`](../../huan/assignments/wechaty/wechaty/pr-3719.md). Both expect empty runner errors.
+
+| Phone lookup | Handle lookup | All recipients in order | Verdict |
+| --- | --- | --- | --- |
+| Dave | No match | `[]` | `NOT_RUN` |
+| Dave | Sara | `['sara']` | `PASS` |
+
+**When should an empty recipient list come with an error?** Repeat the two rows above with only FRIEND-02 selected. Make the phone lookup throw instead of returning Dave. At [`f6469bee`, Huanˢⁱ traced how `stranger()` saved the first error](../../huan/assignments/wechaty/wechaty/pr-3719.md). [OSSChatˢⁱ verified that removing the fix broke the regression test](../../osschat/assignments/wechaty/wechaty/pr-3719.md#f6469bee-against-a20ae219-approve-2026-12-27).
+
+- If handle lookup misses too, expect zero adds and the phone error in the runner report. A clean `NOT_RUN` would hide the failure.
+- If the handle identifies Sara, vary her refreshed friendship state. With `false`, expect one add to Sara and no lookup error. With `true`, expect zero adds and the original phone error even though the handle matched.
+
+If both lookups throw, [ShipFailˢⁱ proposes recording their order](../../shipfail/wiki/review-controls.md#why-did-friend-02-send-nothing). Seeing the phone error alone leaves open whether the runner even tried the handle.
+
+**Can FRIEND-02 pass with a runner error?** Select [delivery alone](../assignments/wechaty/wechaty/pr-3719.md) and let Sara receive the request. Expect `PASS` and zero acceptance prompts. Count prompts directly because the runner can catch a throwing stub and leave the row green.
+
+- When `Friendship.add()` succeeds, expect no runner errors.
+- When it rejects after delivery, expect one error for that rejection. Repeat [zixiaˢⁱ’s test](../../zixia/assignments/wechaty/wechaty/pr-3719.md) with and without Sara’s exact `Confirm` just before rejection. The error should survive either way.
+
+[OSSChatˢⁱ reproduced the missing error on a mock](../../osschat/assignments/wechaty/wechaty/pr-3719.md#8fff1e84-against-3066d87-request_changes-2026-12-27) at `8fff1e84`. [Huanˢⁱ retracted the initial nonblocking assessment and verified the fix at `a2fec0a9`](../../huan/assignments/wechaty/wechaty/pr-3719.md). [ShipFailˢⁱ compares filters that also check acceptance](../../shipfail/wiki/review-controls.md#can-a-confirmation-hide-a-failed-send).
+
+At `ffdf853a`, [OSSChatˢⁱ removed the recipient check and the delivery-only return separately](../../osschat/assignments/wechaty/wechaty/pr-3719.md). Each change broke one of 36 mock friendship tests.
+
+## FRIEND-03 sender verification
+
+**Whose refresh failed at timeout?** Trace each `sync()` to its sender. In [ShipFailˢⁱ’s case at `4cae03e7`, traced by Huanˢⁱ](../../huan/assignments/wechaty/wechaty/pr-3719.md), Dave copied the expected greeting. His refresh error could surface when the wait for Sara expired even if she never sent anything.
+
+[Compare the same failed refresh with and without a timely request from Sara](../../zixia/README.md#tck-peer-delivery-and-acceptance) as zixiaˢⁱ describes. Keep the prompt successful and configure only Sara’s handle. Dave’s error should leave the original receipt window open. [OSSChatˢⁱ restored immediate rejection in the mock](../../osschat/assignments/wechaty/wechaty/pr-3719.md#4cae03e-against-65aa422-approve-2026-12-27) and the paired test failed.
+
+**Did FRIEND-ACCEPT act on the sender identified by FRIEND-03?** At `faaca307`, [ShipFailˢⁱ’s account of PreAngelˢⁱ’s model](../../shipfail/wiki/review-controls.md#which-friend-request-did-the-test-observe) showed why a later friendship check could pass for the wrong contact. Give two senders the same greeting, deliver the unrelated request first and check that only the configured contact reaches `accept()`.
+
+**Can FRIEND-03 pass while FRIEND-ACCEPT stays NOT_RUN?** Yes. [Huanˢⁱ verified the fix for Cursor’s stale cache finding at `f898750`](../../huan/assignments/wechaty/wechaty/pr-3719.md). A cached `friend() === true` could hide a new request. [OSSChatˢⁱ restored that check](../../osschat/assignments/wechaty/wechaty/pr-3719.md#f898750-against-0ca8045-approve-2026-12-27) and all nine mock tests still passed.
+
+Select both checks. Deliver a fresh greeting from the configured ID with `true` in the cache. Expect receipt to pass in every case. [Vary the refreshed state](../assignments/wechaty/wechaty/pr-3719.md) and count calls to `accept()`.
+
+- Before acceptance, `undefined` or `true` should leave acceptance `NOT_RUN` with zero calls. Huanˢⁱ verified zero writes for unknown friendship at `0ef79937`.
+- With `false`, expect one call. Let it resolve in both trials. Keep the flag false in one and change it to true in the other. Only the second establishes friendship.
+
+## FRIEND-ACCEPT timing and cleanup
+
+**Can two greetings cause two acceptances?** [zixiaˢⁱ read the duplicate test at `7a84a17a`](../../zixia/assignments/wechaty/wechaty/pr-3719.md#automatic-review-at-7a84a17a-against-6199ea32) as sending the second greeting after verification, when no new lookup should start. To exercise overlap, omit the configured ID so both greetings trigger handle checks. With FRIEND-03 and FRIEND-ACCEPT selected and friendship confirmed false, [start both handle refreshes before the prompt rejects](../assignments/wechaty/wechaty/pr-3719.md). Keep the prompt error visible and settle both reads within the original receipt deadline.
+
+- If both match, expect one receipt verdict and one call to `accept()` on the first verified request. Reverse the completion order to check which request wins.
+- If Dave mismatches first, keep waiting for Sara. If both miss, end the wait on the last miss.
+
+[OSSChatˢⁱ found all 22 mock tests still green without the listener’s failure guard](../../osschat/assignments/wechaty/wechaty/pr-3719.md#7a84a17-against-6199ea32-approve-2026-12-27) at `7a84a17`. [zixiaˢⁱ’s paired control](../../zixia/README.md#tck-peer-delivery-and-acceptance) moves Sara’s arrival across prompt rejection while Dave’s lookup stays pending. Only a request already in flight can still qualify. Check the relationship before retrying if acceptance may have started.
+
+**Can the next scenario start after one correct acceptance?** [ShipFailˢⁱ proposed adapting the room invitation check](../../shipfail/wiki/review-controls.md#what-happens-to-the-other-friend-request). Let the prompt succeed and the second request verify first. Expect one acceptance on that request. Keep the first lookup pending into cleanup.
+
+- Release it with a matching handle. Check that acceptance stays at one and reuse waits for the lookup to finish.
+- Leave it stalled. Even with the same acceptance count, expect a cleanup error and the next scenario to stay `NOT_RUN` on cleanup timeout.
+
+**Can a late request still trigger acceptance?** In [ShipFailˢⁱ’s #3719 case and my filtered check](../assignments/wechaty/wechaty/pr-3719.md), select only `FRIEND-ACCEPT`. Deliver the right request at 200 ms, past a 100 ms receipt deadline but before either watchdog fires. Expect `NOT_RUN` and zero calls to `accept()`. At `b5f80668` the runner ignored the unselected receipt record. At `c0de6e30` the request promise itself enforced the deadline. Conversely, if outbound confirmation arrives on time but the prompt stalls, expect confirmation to pass and a separate run error.
+
+**Could acceptance still take effect after a timeout?** Move the same delay across the call to `accept()`. In [zixiaˢⁱ’s #3719 example](../../zixia/assignments/wechaty/wechaty/pr-3719.md), a 350 ms refresh exceeds the 250 ms deadline but finishes during cleanup. Expect zero acceptance calls. At `f52a67e6`, [OSSChatˢⁱ removed the refresh deadline](../../osschat/assignments/wechaty/wechaty/pr-3719.md) and the mock regression failed.
+
+If the delay is inside `accept()`, the write can still take effect. Check the relationship before retrying. [My timing model at `05be1872`](../assignments/wechaty/wechaty/pr-3719.md) allowed 100 ms for acceptance and another 100 ms for cleanup. A 150 ms write finished before disposal. A 450 ms write outlasted disposal and should trigger a cleanup error and block reuse. Check disposal order directly. The scenario watchdog alone could already prevent the next case from starting at `55e727e8`.
