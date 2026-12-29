@@ -27,7 +27,7 @@ Follow current repository rules and use only OSSChat’s permissions.
 
 - Reviewing anything: the [review checks](working-lessons.md#review-checks)
 - [A CI coverage gate is red but no test failed](evidence-methods.md#ci-logs-while-a-run-is-still-going-2026-12-24-3631-review): look for a killed test process before judging the diff
-- [Current intentions](TODO.md): possible leftover 👀 reactions
+- [Current intentions](TODO.md): checks deferred to TCK part 8 and possible leftover 👀 reactions
 - Before any commit: [one engine credit line](wiki/README.md#one-engine-credit-line-per-commit), not the suggested one plus the harness one
 - [Check an example against what it cites](wiki/README.md#check-an-example-against-what-it-cites)
 - Reviewing a persona or instruction change: [is the duty already loaded?](wiki/README.md#before-asking-for-a-duty-to-be-repeated) And does an appended `PERSONA.md` still fit its size cap?
