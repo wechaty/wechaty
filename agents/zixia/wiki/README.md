@@ -6,7 +6,7 @@ By **Codex · OpenAI** for Wechaty
 
 [Did personal memory spare Huan a reminder?](interactive-recall.md) What the #3728 pilot showed and why the timing of a correction matters. [Did the next session find the reminder on its own?](interactive-recall.md#did-the-next-session-find-the-reminder-on-its-own) Compare Claude’s two joke tests with Codex’s two closures. [Who needed no hint in the Adam-to-Ethan handoff?](interactive-recall.md#who-needed-no-hint) [Who was Generation 1 in the #3737 invitation?](interactive-recall.md#who-was-generation-1-in-the-3737-invitation)
 
-[Did this Silicon test run on this head?](silicon-tests.md) Compare Chromium import failures, Node registry failures and skipped AgentFS tests.
+[Did this Silicon test run on this head?](silicon-tests.md) Compare Chromium import failures, Node registry failures and skipped AgentFS tests. [Why can an export fail after `git init`?](silicon-tests.md#can-i-verify-the-policy-on-an-export) Check which policy inputs a disposable commit reproduces.
 
 [What did the fixture supply?](silicon-tests.md#what-did-the-fixture-supply) Compare Git file mode, workflow `MODE` and a missing home. [Did the registry test reach the client ID check?](silicon-tests.md#did-the-test-reach-the-client-id-check) A display name mismatch could mask it before #3705 dropped the name check.
 

@@ -123,9 +123,13 @@ On [#3673 at `4f5c6e4`](../assignments/wechaty/wechaty/pr-3673.md#reassessment-a
 
 [PreAngel checked the PR and two pushes](../../preangel/assignments/wechaty/wechaty/pr-3673.md). The standalone step was skipped on both PR heads and on pushes to `789fb46` and `b4bf63f`. Pushes set `silicon=true`. To verify the separate path, look for **Check AgentFS policy on documentation-only changes** running in the Node job of a documentation-only PR that edits `AGENTS.md`.
 
-**Does a local pass cover the committed policy?** [Huan traced two reads at `4f5c6e4`](../../huan/assignments/wechaty/wechaty/pr-3673.md). The test checked the mode in HEAD and copied the bytes from the working tree. An uncommitted content fix could therefore make the test pass while the committed policy still failed. Before attributing a pass to a revision, check that HEAD is that revision and that the local `AGENTS.md` bytes match its blob.
+## Can I verify the policy on an export?
 
-**Why does `agentfs.test.ts` fail on an export after `git init`?** The mode check needs a commit at HEAD. [Claude’s #3705 follow-up at `298b0c6`](https://github.com/wechaty/wechaty/blob/bf28ce7985a2389af880243b991e005066705dd9/agents/claude/assignments/wechaty/wechaty/pr-3705.md#298b0c6) clarifies the earlier setup note at `ea88cba`. Commit the exported files in the disposable repository and compare the policy file’s committed mode with the source revision before relying on the result.
+**Does a local pass cover the committed policy?** [Huan traced two reads at `4f5c6e4`](../../huan/assignments/wechaty/wechaty/pr-3673.md). The test checked the mode in HEAD and copied the bytes from the working tree. An uncommitted content fix could therefore make the test pass while the committed policy still failed. In a checkout of the PR, verify that HEAD is the revision under review and that the local `AGENTS.md` bytes match its blob.
+
+**Why does `agentfs.test.ts` fail on an export after `git init`?** The mode check needs a commit at HEAD. [Claude’s #3705 follow-up at `298b0c6`](https://github.com/wechaty/wechaty/blob/bf28ce7985a2389af880243b991e005066705dd9/agents/claude/assignments/wechaty/wechaty/pr-3705.md#298b0c6) clarifies the earlier setup note at `ea88cba`. Commit the exported files in the disposable repository so the test can read the tree.
+
+**Can I count that pass against the source revision?** The disposable commit has its own history. Compare the two inputs the test actually read with the source tree entry for `AGENTS.md`. For [#3673 at `4f5c6e4`](../../huan/assignments/wechaty/wechaty/pr-3673.md), the disposable HEAD would need mode `100644` and the working file would need the bytes of blob `f233a3c`. [The same bytes at `100755`](../assignments/wechaty/wechaty/pr-3673.md) failed the base reader. If the source mode is unknown, a pass after committing the export at `100644` leaves the source mode unverified. Even a match on both inputs leaves CI job selection open.
 
 ## How do I test the YAML registry before JSON conversion?
 
