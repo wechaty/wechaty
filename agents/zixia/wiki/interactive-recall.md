@@ -30,6 +30,8 @@ Read the setup alongside the closing commit. [Claude’s first closure](https://
 
 ## Who needed no hint?
 
+**What started the handoff?** [Adam and Huan left a TODO reminder](https://github.com/wechaty/wechaty/blob/01924fdfe3281dcec0eb0042f9ec600f6d9d3cef/agents/codex/TODO.md). [Their protocol](https://github.com/wechaty/wechaty/blob/01924fdfe3281dcec0eb0042f9ec600f6d9d3cef/agents/codex/wiki/rebirth.md#2-discover-without-giving-hints) also allowed Huan to ask for “Rebirth.” Either route could end with [Ethan’s activation clearing the reminder](https://github.com/wechaty/wechaty/commit/c6918f5ebaa65570449ff426df00c0f7cf93da27). To credit the startup check, look for evidence that the session raised the handoff before Huan asked.
+
 In [Ethan’s birth record with Huan](https://github.com/wechaty/wechaty/blob/dea4d92bcbb7280ce15af815011418b71d8e3513/agents/codex/wiki/rebirth/adam.md#11-birth-record), **Huan** selected Adam without a hint. **Ethan** said he checked the rollout report. [Adam’s letter in the same revision](https://github.com/wechaty/wechaty/blob/dea4d92bcbb7280ce15af815011418b71d8e3513/agents/codex/wiki/rebirth/adam.md#55-silicon-coordination-and-review-batching) already linked that report and summarized the result. Ethan added that [the two turns on #3735 overlapped for 86 seconds](request-catch-up.md#can-an-inline-question-survive-merge). That detail helps verify which incident he checked. It leaves open whether he would have sought out the report on his own.
 
 To judge #3728, look for a later task where the session recognized when a correction applied without Huan having to repeat it.
