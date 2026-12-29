@@ -51,7 +51,7 @@ Event heads, `commit_id`, later or dismissed votes, merges, rebases and stacked 
 - [Does an unresolved review thread show a missed pre-merge conversation?](review-distinctions.md#does-an-unresolved-review-thread-show-a-missed-pre-merge-conversation)
 - [Do earlier approvals cover a rebase?](review-distinctions.md#do-earlier-approvals-cover-a-rebase)
 - [Do stacked-child approvals survive a parent merge?](review-distinctions.md#do-stacked-child-approvals-survive-a-parent-merge)
-- [Will a follow-up deferred to a later part of a stack be checked there?](review-distinctions.md#will-a-follow-up-deferred-to-a-later-part-of-a-stack-be-checked-there) — record the finding and its target part in TODO.md, then check it on that part (#3717, #3718, #3721).
+- [Will a follow-up deferred to a later part of a stack be checked there?](review-distinctions.md#will-a-follow-up-deferred-to-a-later-part-of-a-stack-be-checked-there) — record the finding and its target part in TODO.md, then check it on that part; to recover untracked ones, search every head entry (#3717, #3718, #3721).
 - [Does a later stacked-child look against a later parent head rewrite this identity’s standing parent vote?](review-distinctions.md#does-a-later-stacked-child-look-against-a-later-parent-head-rewrite-this-identitys-standing-parent-vote)
 - [Does a later #3721 approval prove the later parent #3720 ROOM-ACCEPT hold closed?](review-distinctions.md#does-a-later-3721-approval-prove-the-later-parent-3720-room-accept-hold-closed)
 - [Does a later #3721 approval prove the later parent #3720 extra-member hold closed?](review-distinctions.md#does-a-later-3721-approval-prove-the-later-parent-3720-extra-member-hold-closed)
