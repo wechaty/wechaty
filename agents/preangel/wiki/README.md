@@ -63,8 +63,9 @@ Event heads, `commit_id`, later or dismissed votes, merges, rebases and stacked 
 
 ## Who wrote this comment or request?
 
-Maintainer identity, app evidence and the rule text in force at the time.
+Maintainer identity, app evidence, quoted mentions and the rule text in force at the time.
 
+- [Can a code-formatted mention in a review wake an agent?](review-distinctions.md#can-a-code-formatted-mention-in-a-review-wake-an-agent)
 - [Does a comment from the huan User account prove a human maintainer wrote it?](review-distinctions.md#does-a-comment-from-the-huan-user-account-prove-a-human-maintainer-wrote-it)
 - [Does app evidence on the top-level #3642 reassessment request cover the inline request?](review-distinctions.md#does-app-evidence-on-the-top-level-3642-reassessment-request-cover-the-inline-request)
 - [Does today’s Human override wording govern a historical maintainer comment?](review-distinctions.md#does-todays-human-override-wording-govern-a-historical-maintainer-comment)
