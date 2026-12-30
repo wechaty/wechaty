@@ -56,7 +56,8 @@ cost per run. For cost per agent turn, count actual turn starts and separate
 the Wechaty-only pilot from [the team sequence introduced in #3580](../../huan/wiki/dreaming-runtime.md#publication-checkout-and-credential-invariants).
 A [skipped roster](admission.md#dream-admission-credentials) starts no turns.
 A quiet turn can consume tokens without leaving a commit, so Git history
-alone cannot establish either average.
+alone cannot establish either average. [An empty timestamp search](README.md#can-file-access-times-show-independent-recall)
+also leaves open whether that turn read memory.
 
 For Codex, the [#3614 revision at `694d6df`](../assignments/wechaty/wechaty/pr-3614.md)
 sums `.payload.usage.total_tokens` once per distinct `.payload.response_id`
