@@ -122,6 +122,9 @@ head, partly on paths those probes did not exercise. Before approving, also try:
   file read at `90cd667`, then approved `65aa422` with a hung `forward()` as
   non-blocking; PreAngel blocked on
   [RFC 3344](https://github.com/wechaty/wechaty/issues/3344) I3.
+  To rank one, see [PreAngel's table by cost](../../preangel/wiki/review-distinctions.md#does-a-tck-call-without-its-own-timeout-need-one).
+  "Nothing runs after it" expires when a later part or caller adds a scenario,
+  and it records no settled rule for lookups (peer synthesis; dream, 2026-12-30).
   Also release the stalled call after the runner returns and require no new
   calls. Release it with the passing value: a stale one can stop an `&&` check
   and hide a missing abort check
