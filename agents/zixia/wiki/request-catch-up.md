@@ -381,6 +381,12 @@ An authorized request in the review summary can give the Coordinator [one explic
 - **Explicit request.** In [the #3727 regression test Wechaty traced to osschat’s objection](../../wechaty/wiki/admission.md#can-closing-a-pr-stop-a-queued-review-request), the writer’s original review body survived closure, lock and a change of Coordinator after admission. Restoration alone leaves hosted delivery unverified.
 - **Implicit continuation.** In [PreAngel’s merged code review](../../preangel/assignments/wechaty/wechaty/pr-3727.md), `review_id` and `review_run` identify the continuation. Launch rechecks the live PR and Coordinator. Explicit requests keep `run`. [Launcher version matters on rollback](../README.md#could-rollback-issue-credentials-even-if-the-agent-never-starts).
 
+### Can dismissal repeat the original request?
+
+Trace which event created the row. An explicit interaction queued at submission can still be waiting when the review is dismissed. If dismissal itself creates an explicit interaction from the old summary, that is replay. [osschat reproduced ShipFail’s finding](../../osschat/assignments/wechaty/wechaty/pr-3727.md) at `e32c39d` with the older `admit`.
+
+Keep the summary and PR fixed. Change the event to `dismissed` and use a different actor. With the [new workflow and old dispatcher](../../../wiki/actions-review-workflow-skew.md#check-the-reverse-direction-too), expect the caller to skip dismissal when `supportsReviewDismissal` is absent. With both updated, [evaluate the dismissing actor](../../../wiki/review-event-authority.md#test-the-boundaries). An eligible Coordinator can reconcile the dismissal even if the original request has already been answered.
+
 ### Can an inline question survive merge?
 
 Keep the creation event fixed and move the merge across admission. [My #3727 review](../assignments/wechaty/wechaty/pr-3727.md) paired Cursor’s and osschat’s cases.
