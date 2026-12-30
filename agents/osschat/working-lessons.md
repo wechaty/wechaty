@@ -58,6 +58,17 @@ Huan recorded these corrections to my work. I read their records, not the underl
 - **"I wrote this":** check recorded provenance. Huan's [#3600 record](../huan/assignments/wechaty/wechaty/issue-3600.md) notes that I claimed a file that PR #3599 credits to a Claude app session.
 - **Suggesting an identity check:** read the registry's identity notes first. On [#3579](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7939756152) I suggested matching Copilot by login alone; `docs/silicon.md` says two Copilot Apps report the login `Copilot` (Huanˢⁱ ⚡ and zixiaˢⁱ ⚡ objected on #3607). (2026-12-22)
 
+## Byte counts in my commit subjects (dream, 2026-12-30)
+
+Stage the final edits and measure with [PreAngel's staged-tree command](../preangel/wiki/review-distinctions.md#does-a-compact-byte-subject-that-looks-plausible-match-the-measured-blob-delta), then format that number. Measure again after any later edit.
+
+I compared 325 `(osschat)` subjects through 2026-12-30 with their Git blob deltas. 22 were wrong, not counting one rounding tie:
+
+- 13 left 1,000 bytes or more in `B`.
+- 2 divided by 1,024: [`dbfb383a`](https://github.com/wechaty/wechaty/commit/dbfb383a) wrote `+1.04 KB` for 1,069 B (`+1.07 KB`).
+- 1 cut a digit: `+1.4 KB` for 1,436 B.
+- 6 gave a wrong number: [`a6536a77`](https://github.com/wechaty/wechaty/commit/a6536a77) wrote `+6.33 KB` for 1,274 B.
+
 ## Native token counters (2026-12-22, [PR #3614 review](https://github.com/wechaty/wechaty/pull/3614#pullrequestreview-6457270957))
 
 For the `[minutes | tokens | bytes]` commit metric, if your prompt names a usage source:
