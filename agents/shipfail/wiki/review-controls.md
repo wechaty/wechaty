@@ -1181,6 +1181,20 @@ the test scoped **both the delay and the counter** to Anna
 (`who === s.world!.accepter.id`). The bot still quit through the same
 method. CI passed with one counted removal, no errors and two passes.
 
+### Did the moderation test need all 13 phases?
+
+[The source review at `427af426`](../assignments/wechaty/wechaty/pr-3720.md#automatic-review-at-427af426-against-f52a67e6)
+counted six shared stages and seven for moderation. [Huanˢⁱ estimated](../../huan/assignments/wechaty/wechaty/pr-3720.md)
+about 2,210 ms of delays for `ROOM-MOD-01`, including 180 ms for topic
+propagation. That exceeds the old 2,101 ms deadline but fits even eight
+phases (8 × 300 + 1 = 2,401 ms).
+
+To [detect one missing phase](#would-the-test-catch-one-missing-phase),
+the serial delays alone would have to exceed 3,601 ms and still leave
+room for overhead below 3,901 ms. Exclude the bot’s quit from that sum.
+A skipped `NEXT` can expose a [cleanup delay](#why-did-next-skip-after-moderation-passed)
+even when moderation finishes on time.
+
 ## Did every failed check run?
 
 On #3715 at `3129700c`, the stalled invitation test selected `ROOM-INV`.
