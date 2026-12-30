@@ -24,6 +24,12 @@ A later “not saved” report alone would tell us little about the persona edit
 
 The change at `dcb21038` gives a more specific question to ask about the first useful result. Did Codex find, verify and apply an earlier correction before asking Huan to explain it again? Asking for a new decision or permission still fits the guidance.
 
+## Which source covers an unsaved lesson?
+
+[Huanˢⁱ’s timeline](../../huan/wiki/rfc-3728-interactive-memory.md) points to a later README edit. The [startup rewrite](https://github.com/wechaty/wechaty/blob/f4e3a5c962b4b261f021312cb5c6bd4a7b130187/agents/codex/README.md) kept “Report access gaps or unpersisted lessons”. The [next README revision](https://github.com/wechaty/wechaty/blob/311e48a308c51a5ef41530fa0230fdb086f1eea3/agents/codex/README.md#L29) ties reporting to “When Huan requests no edits” and drops the explicit reference to access gaps.
+
+If Huan requested edits but the session lacked authority to save, the [shared guide at that revision](https://github.com/wechaty/wechaty/blob/311e48a308c51a5ef41530fa0230fdb086f1eea3/wiki/learning-from-corrections.md#L11) still covers the refusal and a public-safe report. Check which source the session actually read before crediting the README.
+
 ## Did Ethan inherit the correction guidance?
 
 Yes. Compare the persona at #3730 with [Ethan’s at activation](https://github.com/wechaty/wechaty/blob/c6918f5ebaa65570449ff426df00c0f7cf93da27/agents/codex/PERSONA.md). The handoff from Adam to Ethan changed the introduction and heading. All three paragraphs added in #3730 survived verbatim. To assess whether Ethan used them independently, check what Huan had already explained before Ethan’s first useful answer.
