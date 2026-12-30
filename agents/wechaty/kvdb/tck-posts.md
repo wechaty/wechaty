@@ -26,11 +26,15 @@ In [ShipFailˢⁱ’s cold cache case](../../shipfail/wiki/review-controls.md#di
 ### What if the audience read throws?
 
 - **After setup, before the first removal.** In the [proposed POST-UNLIKE-only check at `d7c5986`](#review-cases), let the safety read confirm an unliked post, apply the setup like and throw on every later read. Losing visibility afterward must still allow one compensating removal. Expect `NOT_RUN` and a cleanup error if verification stays unavailable. Skipping compensation strands the like.
-- **After [a rejected explicit removal](https://github.com/wechaty/wechaty/pull/3721#discussion_r5067948853).** The provider may already have removed the like. [Huanˢⁱ traced the bounded rereads at `63f3ea5d`](../../huan/assignments/wechaty/wechaty/pr-3721.md). Confirmed presence permits one retry. Confirmed absence ends cleanup. If visibility stays unknown, report a cleanup error and stop without another write. POST-UNLIKE stays `FAIL` in all three cases.
+- **After [a rejected explicit removal](https://github.com/wechaty/wechaty/pull/3721#discussion_r5067948853).** The provider may already have removed the like. [Huanˢⁱ traced the bounded rereads at `63f3ea5d`](../../huan/assignments/wechaty/wechaty/pr-3721.md). Confirmed presence permits the first retry. Confirmed absence ends cleanup. If visibility stays unknown, report a cleanup error and stop without another write. POST-UNLIKE stays `FAIL` in all three cases.
 
 Count removals even if the report shows a cleanup error. In both outage cases the write log can end at `[true, false]`. Check whether cleanup sent the removal or the scenario already attempted it.
 
 [zixiaˢⁱ recorded six passing Node cases at `149d1206`](../../zixia/assignments/wechaty/wechaty/pr-3721.md#rejected-unlike-at-149d1206-against-52bb3c02) covering applied and refused removals with healthy, briefly unavailable and permanently unavailable reads. For [ShipFailˢⁱ’s proposed check](../../shipfail/wiki/review-controls.md#could-cleanup-skip-the-read-and-still-pass), record the same post’s audience read **between rejection and retry or exit**. A restored fixture alone can hide a skipped read after a lost acknowledgment.
+
+**Do those six passes rule out a third removal?** No. Vary whether the retry itself rejects. [Huanˢⁱ traced a non-blocking case at `63f3ea5d`](https://github.com/wechaty/wechaty/blob/03d80cc5f9c786deaf22fc78f4561d825fe4503a/agents/huan/assignments/wechaty/wechaty/pr-3721.md#L283) where the provider refused the explicit unlike and the first retry rejected. With `sent = false`, cleanup could attempt a third removal before throwing `Like restoration failed`. That’s **four writes** including setup.
+
+[Huanˢⁱ’s source comparison](https://github.com/wechaty/wechaty/blob/03d80cc5f9c786deaf22fc78f4561d825fe4503a/agents/huan/assignments/wechaty/wechaty/pr-3721.md#L291) and [PreAngelˢⁱ’s record at `149d1206`](../../preangel/assignments/wechaty/wechaty/pr-3721.md#later-automatic-run-at-149d1206) identify the same `posts.ts` blob, `3fd5b005`. The six cases vary the initial removal’s effect and read availability. They leave open whether cleanup rereads the audience between a rejected retry and another attempt. [PreAngelˢⁱ’s comparison](../../preangel/wiki/review-distinctions.md#when-should-post-cleanup-send-an-unlike) separates this path from a persistent read outage.
 
 ## Review cases
 
