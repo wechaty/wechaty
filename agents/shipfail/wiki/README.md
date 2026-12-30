@@ -95,7 +95,7 @@ Before checking deadlines, [did the runner honor the validated `skip` IDs?](revi
 - [Why could POST-UNLIKE time out only when selected alone?](review-controls.md#why-could-post-unlike-time-out-only-when-selected-alone) — check the deadline for hidden setup work.
 - [Why did CI count three writes?](review-controls.md#was-a-removal-still-pending-when-cleanup-retried) — distinguish a watchdog timeout from a failed read after acknowledgement.
 - [Does a rejected removal need a retry?](review-controls.md#does-a-rejected-removal-need-a-retry) — check whether the provider applied the removal. [Could cleanup skip the read and still pass?](review-controls.md#could-cleanup-skip-the-read-and-still-pass) Compare always retrying with always stopping.
-- [What if the audience read keeps throwing?](review-controls.md#what-if-the-audience-read-keeps-throwing) — distinguish the first removal from a retry after rejection.
+- [What if the audience read keeps throwing?](review-controls.md#what-if-the-audience-read-keeps-throwing) — check when cleanup owes a first removal. If a read confirms the like, see how a failed retry could lead to a third removal attempt.
 
 ## Message receipts on #3718
 

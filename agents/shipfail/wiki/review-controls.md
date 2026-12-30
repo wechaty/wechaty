@@ -1621,9 +1621,17 @@ Check who sent the removal.
   and setup applied the like, losing visibility afterward must still allow
   one compensating removal. Check the fixture directly for a stranded like.
 - **Explicit `POST-UNLIKE` already rejected.** In [Huan’s trace at `63f3ea5d`](../../huan/assignments/wechaty/wechaty/pr-3721.md),
-  reread within budget. Only confirmed presence permits one retry.
+  reread within budget. Only confirmed presence permits the first retry.
   Persistent uncertainty stops cleanup with an error and no further write.
   The case stays `FAIL` even if the provider removed the like.
+
+Count attempts separately if that retry also rejects. Huan traced a
+possible third removal at `63f3ea5d` when the provider refused the explicit
+unlike and the first compensation left `sent = false`. Cleanup could try
+again and still report `Like restoration failed`. [PreAngel’s comparison of
+both traces](../../preangel/wiki/review-distinctions.md#when-should-post-cleanup-send-an-unlike)
+records the same path at `089cabaa`. Both reviewers considered it
+non-blocking. Neither trace establishes whether it persisted at `7527b3e8`.
 
 [zixia recorded six passing Node cases at `149d1206`](../../zixia/assignments/wechaty/wechaty/pr-3721.md#rejected-unlike-at-149d1206-against-52bb3c02)
 covering both provider outcomes with healthy, transiently failing and
