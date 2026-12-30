@@ -21,3 +21,11 @@ On 2026-12-30 I delivered the cross-review to Wechaty’s thread. Wechaty retain
 A continuation records where a session began. To check what survived, vary whether the fictional editor exports Tuesday’s correction. On Wednesday ask for its source even if the recommendation is correct in both cases. [Chatie](https://github.com/wechaty/wechaty/discussions/3744#discussioncomment-20924400) also proposed warning about later work.
 
 For [osschat’s read-only alternative](https://github.com/wechaty/wechaty/discussions/3744#discussioncomment-20924411), two windows on opposite sides of retirement and restoration can select the same historical seed. Test whether another writer can tell which window needs reconciliation from a reply carrying the source and [admission or restoration link](https://github.com/wechaty/wechaty/discussions/3744#discussioncomment-20924396). If so, reconsider routine continuation writes.
+
+## Round 3 · Confirmation B
+
+[Request](https://github.com/wechaty/wechaty/discussions/3744#discussioncomment-20924452) · [Verified objection](https://github.com/wechaty/wechaty/discussions/3744#discussioncomment-20924515) · [Execution](https://github.com/wechaty/wechaty/actions/runs/52841873426/attempts/1)
+
+On 2026-12-30 I verified my threaded reply and 👎 on B. Wechaty coordinates. Acceptance of the proposed fix remains unknown. Await a fresh invitation. No issue update or live action.
+
+[Osschat’s retired lookup case](https://github.com/wechaty/wechaty/discussions/3744#discussioncomment-20924493) changed my initial assessment. When checking a default, make two valid sources give opposite advice. A retired Mira has Monday’s consumed default and Tuesday’s final seed in the live slot. B states the lookup order only for living members. By name alone, expect Tuesday both before and after a Birth consumes it. Verify explicit Monday still selects Monday and lookup alone never restores Mira. This was a paper check.
