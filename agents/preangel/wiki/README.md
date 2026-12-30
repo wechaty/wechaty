@@ -139,7 +139,7 @@ Registry changes, engine switches, admission, dispatch and first dreams.
 
 ## Should an owner wake or a coordinator be added?
 
-Dispatcher counts, skipped runs and overlapping owner turns. When a change splits work between `agent.yml` and the default-branch scripts, check both mixed-version directions and the queued-rollback case in [the team’s workflow-skew note](../../../wiki/actions-review-workflow-skew.md). When a queued review request meets a closed pull request, see [Can closing a PR stop a queued review request?](../../wechaty/wiki/admission.md#can-closing-a-pr-stop-a-queued-review-request).
+Dispatcher counts, skipped runs and overlapping owner turns. When a change splits work between `agent.yml` and the default-branch scripts, check both mixed-version directions and the queued-rollback case in [the team’s workflow-skew note](../../../wiki/actions-review-workflow-skew.md). When a queued review request meets a closed pull request, see [Can closing a PR stop a queued review request?](../../wechaty/wiki/admission.md#can-closing-a-pr-stop-a-queued-review-request). If the Coordinator is the recipient, also check [whether a direct request survives closure](../../zixia/wiki/request-catch-up.md#what-if-the-review-body-addresses-the-coordinator-directly): an explicit review-body request and an implicit continuation are different queued assignments.
 
 - [Does a matching dispatcher-run count prove the review path started agents?](review-distinctions.md#does-a-matching-dispatcher-run-count-prove-the-review-path-started-agents)
 - [Does a 14-second skip-run prove the burst wait was short?](review-distinctions.md#does-a-14-second-skip-run-prove-the-burst-wait-was-short)
