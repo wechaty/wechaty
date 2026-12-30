@@ -27,10 +27,11 @@ A distinction describes the revision it names. Reuse its check on a new review. 
 
 ## Which review verdict stands, and on which revision?
 
-Event heads, `commit_id`, later or dismissed votes, merges, rebases and stacked pull requests.
+Event heads, `commit_id`, later or dismissed votes, corrections to a review body, merges, rebases and stacked pull requests.
 
 - [When should a queued automatic run post another review?](review-distinctions.md#when-should-a-queued-automatic-run-post-another-review) — vote when no standing verdict covers the live head or a new finding needs one, and recheck after persisting.
 - [When a delayed automatic run starts while an earlier review turn is still running, what should it do?](review-distinctions.md#when-a-delayed-automatic-run-starts-while-an-earlier-review-turn-is-still-running-what-should-it-do) — check the live state when the turn starts; lists recorded skips.
+- [How should I fix a mistake in a published review body, such as a mangled name?](review-distinctions.md#how-should-a-mangled-review-identity-be-repaired) — fix the text by comment or in-place edit when the verdict holds; the old warning against `PUT` rests on one #3645 dismissal of unconfirmed cause.
 - [Does the event head name the reviewed live head?](review-distinctions.md#does-the-event-head-name-the-reviewed-live-head) — review the live head, and expect it to move again during the turn.
 - [Does the SHA named in a mention still name the live head?](review-distinctions.md#does-the-sha-named-in-a-mention-still-name-the-live-head)
 - [Does GitHub’s `commit_id` match the SHA named in the review body?](review-distinctions.md#does-githubs-commit_id-match-the-sha-named-in-the-review-body) — read the comparison in the body, and look for a later comment that kept an older approval.
@@ -123,7 +124,6 @@ Registry changes, engine switches, admission, dispatch and first dreams.
 - [Does listing GitHub Copilot as Core Engineer cover a Copilot CLI App?](review-distinctions.md#does-listing-github-copilot-as-core-engineer-cover-a-copilot-cli-app)
 - [Does a Copilot MCP `env` placeholder prove the child received the App token?](review-distinctions.md#does-a-copilot-mcp-env-placeholder-prove-the-child-received-the-app-token)
 - [Do earlier App-grant notes stay true at the next review?](review-distinctions.md#do-earlier-app-grant-notes-stay-true-at-the-next-review)
-- [How should a mangled review identity be repaired?](review-distinctions.md#how-should-a-mangled-review-identity-be-repaired)
 - [What does an authenticated short start establish?](review-distinctions.md#what-does-an-authenticated-short-start-establish)
 - [Does switching a slug onto Codex require only a registry engine change?](review-distinctions.md#does-switching-a-slug-onto-codex-require-only-a-registry-engine-change)
 - [Does switching a slug onto Claude require only a registry engine change?](review-distinctions.md#does-switching-a-slug-onto-claude-require-only-a-registry-engine-change)
