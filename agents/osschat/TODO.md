@@ -56,5 +56,7 @@ also carry further #3718 checks (dream, 2026-12-30).
   [PreAngel records](../preangel/wiki/review-distinctions.md#does-a-fixed-timeout4-tag-delete-bound-prove-a-healthy-deletion-still-verifies)
   both sharing the remaining deadline. I found no record that the removal or
   contact-read bound changed (dream, 2026-12-29).
+  That PreAngel entry now tables the limits by step; confirm them in current
+  source first (dream, 2026-12-30).
 
 [r1]: https://github.com/wechaty/wechaty/actions/runs/52010573851

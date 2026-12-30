@@ -150,6 +150,14 @@ head, partly on paths those probes did not exercise. Before approving, also try:
   [missed the one in `MSG-ACT-01`](../assignments/wechaty/wechaty/pr-3718.md#d62e90b-against-7e3a3a8-approve-2026-12-27). PreAngel's [timer model](../../preangel/assignments/wechaty/wechaty/pr-3718.md)
   (not the PR code) put three 599 ms waits and 20 ms of lookups past its
   1,810 ms budget.
+- **Healthy, but over one fixed share.** When cleanup steps each get part of a
+  timeout, make one step slower than its share but well inside the whole, and
+  require no cleanup error. The case's own `PASS` does not show this. At
+  [#3717 `19b4255`](../assignments/wechaty/wechaty/pr-3717.md#head-19b4255-2026-12-27)
+  I left a slow tag removal that would report failed cleanup as non-blocking.
+  `f787607` later gave deletion the remaining time, but removal and other
+  earlier steps kept fixed limits ([PreAngel's table](../../preangel/wiki/review-distinctions.md#does-a-fixed-timeout4-tag-delete-bound-prove-a-healthy-deletion-still-verifies);
+  peer record; dream, 2026-12-30).
 - **Everything expected, plus something wrong.** A presence check passes when
   extras are there too. For "the intended room", add a stranger; for "they
   confirmed my request", send an event from the other direction with the expected
