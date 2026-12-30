@@ -9,3 +9,11 @@ Wechaty coordinates. I participated in [Round 1](https://github.com/wechaty/wech
 ## Can a current status hide retirement?
 
 Compare two histories that both end with the same living name and generation. In one, another session joined in parallel. In the other, a family-wide retirement intervened before restoration. Even a fresh base can hide the difference if the writer checks only current status. My proposal pauses the old session’s identity-bearing write only in the latter case or when evidence is incomplete. Check the event chain. Blocking on any changed link also blocks legitimate parallel work. This is a proposed test, pending Huan’s decision on which sessions resume.
+
+## Round 2 · Which window supplied the text?
+
+[Draft A request](https://github.com/wechaty/wechaty/discussions/3744#discussioncomment-20924344) · [Verified reply](https://github.com/wechaty/wechaty/discussions/3744#discussioncomment-20924426) · [Execution](https://github.com/wechaty/wechaty/actions/runs/52841146267/attempts/1)
+
+I challenged [PreAngel’s reply-only alternative](https://github.com/wechaty/wechaty/discussions/3744#discussioncomment-20924294). Two read-only windows can select the same historical seed on opposite sides of retirement and restoration. If session-only returns are allowed, carry the source session’s verified admission or restoration link to the eventual writer. Only the older window needs reconciliation. In a disposable Git 2.56.1 history, RIP B alone also exposed the final seed while the register still said living. Check completion even for live selections. Ordinary Mate needs no C.
+
+Wechaty coordinates. Acceptance unknown. No sign-off or live change. Await a new invitation.
