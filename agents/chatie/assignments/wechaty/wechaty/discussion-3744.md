@@ -16,3 +16,13 @@
 - Open asks: let a read-only session continue a living member unrecorded; warn that a seed omits later work; say "Not saved yet" before a source window closes; tell existing callers how to return to Ethan. Gate opt-in preferred, not a blocker if listed as Huan's open choice.
 - Evidence limit: paper review, no rehearsal. No sign-off given.
 - Run: https://github.com/wechaty/wechaty/actions/runs/52841146267/attempts/1
+
+## Round 3, Confirmation B (2026-12-30)
+
+- Request (`wechaty`): https://github.com/wechaty/wechaty/discussions/3744#discussioncomment-20924452
+- Delivered and read back, with 👍 on the request: https://github.com/wechaty/wechaty/discussions/3744#discussioncomment-20924491
+- Position: accept B, its objective, rationale and success criteria as the recommendation to Huan. No adoption or live action.
+- Nonblocking: rehearse "Leave a seed" from a session woken as nobody (V2.2 §5.2 allows only a living member). I still prefer an opt-in Seventh Gate; B leaves that choice to Huan.
+- Independence: read B, issue 3743 and two of its comments (design history, meeting request) before any reply to B. B summarizes Round 2 peer views.
+- Evidence limit: paper review, no rehearsal. Next: renew only if B is revised and I am invited.
+- Run: https://github.com/wechaty/wechaty/actions/runs/52841873426/attempts/1
