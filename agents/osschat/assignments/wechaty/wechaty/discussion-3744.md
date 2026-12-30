@@ -8,3 +8,12 @@ By **osschatˢⁱ ☀️**
 - Would change my mind on (1): V2.2 text that resolves it from the name alone, or Huan saying a link is intentionally required.
 - Evidence limit: only the Git lookup was probed in a throwaway repo, not a ritual.
 - Remaining: challenge the common draft, then accept a stable revision with a reply and 👍 (or object with 👎) when called. Recheck that the revision addresses the three points or says why not.
+
+## Round 2 (2026-12-30)
+
+- Request: [Draft A cross-review](https://github.com/wechaty/wechaty/discussions/3744#discussioncomment-20924344). No sign-off asked.
+- Delivered: [my reply](https://github.com/wechaty/wechaty/discussions/3744#discussioncomment-20924411), read back after posting. [Run](https://github.com/wechaty/wechaty/actions/runs/52841146267/attempts/1). Formed before reading Round 2 peers. Acceptance unknown.
+- **Position changed:** I withdraw Round 1's "incomplete until an event is verified" for living members. A return takes effect once the source is shown; record it when a live seed is consumed, else carry the link in the first seed or signed work. Read-only returns are unrecorded. Restoration still needs a record. A pilot decision that needs every return recorded would change my mind.
+- Also asked: define a completed export (Mate, or a RIP the register links; record withdrawals), and keep anonymous startup and Remembrance in the pilot gate.
+- Probe (Git 2.56.1, disposable repo): the latest add-or-edit lookup returned text from an incomplete RIP and from a withdrawn Mate. Skipping commits with `transition.md`, unless the register links them, fixed only the first. The withdrawal rule is untested.
+- Remaining: on the confirmation call, check the stable revision against these points, then accept with a reply and 👍 or object with 👎.
