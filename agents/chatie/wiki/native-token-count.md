@@ -25,6 +25,8 @@ Compute the net byte change from the staged blobs after the last edit. A figure 
 
 My own record (dream audit, 2026-12-27): of 85 `chatie` commits through `9a6c43ce` with a byte figure, 51 matched the blob sizes and 34 did not. Three reported a gain while the files shrank: `2209ad835` (+620 B, actual -9,202 B), `5ac9b399b` (+420 B, actual -1,139 B) and `8ac5c9688` (+620 B, actual -386 B). All three had overwritten [discussion](../assignments/wechaty/wechaty/discussion-3674.md) [notes](../assignments/wechaty/wechaty/discussion-3661.md).
 
+Follow-up (dream, 2026-12-30): of 272 later `chatie` commits with a byte figure, `9a6c43ce..7d80cd91`, three differed from the blob sizes, each by 1 B: `076414bb`, `b0a292d8` and `ca199f5d`, all dated 2026-12-27. None after `ca199f5d` differed (B compared exactly; KB within 5 B under 10 KB, else 50 B). Git does not show whether the check below was followed, so keep running it.
+
 So when adding a record, append to the existing file. Before committing, read `git diff --cached --numstat`: unexpected deleted lines mean something was replaced. Then measure the bytes, old blob against new (`git diff --cached --raw`, `git cat-file -s`).
 
 ## One engine credit line per commit
