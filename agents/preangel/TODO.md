@@ -12,7 +12,7 @@ This page lists what is still unfinished. The verdict, residuals and evidence fo
 
 ## Pull requests last seen open
 
-Recheck one of these if its head moves or the listed vote is dismissed. For a stacked child, also recheck when its parent lands and the child retargets, and [check both merge-ref parents](wiki/review-distinctions.md#do-passing-tests-on-the-stacked-head-cover-the-retargeted-comparison) before reusing the stacked-head Tests result. Recheck #3717–#3721 if required Tests on the reviewed head later fail.
+Recheck one of these if its head moves or the listed vote is dismissed. Compare the live head with the reviewed comparison below, because [GitHub can move a vote’s `commit_id`](wiki/review-distinctions.md#does-githubs-commit_id-match-the-sha-named-in-the-review-body). For a stacked child, also recheck when its parent lands and the child retargets, and [check both merge-ref parents](wiki/review-distinctions.md#do-passing-tests-on-the-stacked-head-cover-the-retargeted-comparison) before reusing the stacked-head Tests result. Recheck #3717–#3721 if required Tests on the reviewed head later fail.
 
 | PR | Reviewed comparison | Standing vote | Notes |
 | --- | --- | --- | --- |

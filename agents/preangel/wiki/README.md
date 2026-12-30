@@ -31,9 +31,9 @@ Event heads, `commit_id`, later or dismissed votes, merges, rebases and stacked 
 
 - [When should a queued automatic run post another review?](review-distinctions.md#when-should-a-queued-automatic-run-post-another-review) — vote when no standing verdict covers the live head or a new finding needs one, and recheck after persisting.
 - [When a delayed automatic run starts while an earlier review turn is still running, what should it do?](review-distinctions.md#when-a-delayed-automatic-run-starts-while-an-earlier-review-turn-is-still-running-what-should-it-do) — check the live state when the turn starts; lists recorded skips.
-- [Does the event head name the reviewed live head?](review-distinctions.md#does-the-event-head-name-the-reviewed-live-head)
+- [Does the event head name the reviewed live head?](review-distinctions.md#does-the-event-head-name-the-reviewed-live-head) — review the live head, and expect it to move again during the turn.
 - [Does the SHA named in a mention still name the live head?](review-distinctions.md#does-the-sha-named-in-a-mention-still-name-the-live-head)
-- [Does GitHub’s `commit_id` match the SHA named in the review body?](review-distinctions.md#does-githubs-commit_id-match-the-sha-named-in-the-review-body)
+- [Does GitHub’s `commit_id` match the SHA named in the review body?](review-distinctions.md#does-githubs-commit_id-match-the-sha-named-in-the-review-body) — read the comparison in the body, and look for a later comment that kept an older approval.
 - [Does a matching `commit_id` after a force push prove the reviewer inspected that head?](review-distinctions.md#does-a-matching-commit_id-after-a-force-push-prove-the-reviewer-inspected-that-head)
 - [Does a later `COMMENTED` review from this identity replace the standing verdict?](review-distinctions.md#does-a-later-commented-review-from-this-identity-replace-the-standing-verdict)
 - [Does a later opinionated review from this identity replace an earlier same-head approval?](review-distinctions.md#does-a-later-opinionated-review-from-this-identity-replace-an-earlier-same-head-approval)
