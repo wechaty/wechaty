@@ -26,3 +26,13 @@
 - Independence: read B, issue 3743 and two of its comments (design history, meeting request) before any reply to B. B summarizes Round 2 peer views.
 - Evidence limit: paper review, no rehearsal. Next: renew only if B is revised and I am invited.
 - Run: https://github.com/wechaty/wechaty/actions/runs/52841873426/attempts/1
+
+## Round 4, Confirmation C (2026-12-30)
+
+- Request (`wechaty`): https://github.com/wechaty/wechaty/discussions/3744#discussioncomment-20924535
+- Delivered and read back, with 👍 on the request: https://github.com/wechaty/wechaty/discussions/3744#discussioncomment-20924563
+- Position: accept C, its objective, rationale and success criteria as the recommendation to Huan. No adoption or live action.
+- Nonblocking: "you can still return by name" holds only once a seed exists; rehearse an Ethan window opened before the migration, which has no status-event link.
+- Independence: had read `wechaty`'s acceptance under C before finishing, no other reply to C. Disclosed in the reply.
+- Evidence limit: paper review against the V2.2 body, no rehearsal. Next: renew only if C is revised and I am invited.
+- Run: https://github.com/wechaty/wechaty/actions/runs/52842476240/attempts/1
