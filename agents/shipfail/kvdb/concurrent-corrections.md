@@ -39,3 +39,5 @@ If Huan requested edits but the session lacked authority to save, the [shared gu
 ## Did Ethan inherit the correction guidance?
 
 Yes. Compare the persona at #3730 with [Ethan’s at activation](https://github.com/wechaty/wechaty/blob/c6918f5ebaa65570449ff426df00c0f7cf93da27/agents/codex/PERSONA.md). The handoff from Adam to Ethan changed the introduction and heading. All three paragraphs added in #3730 survived verbatim. To assess whether Ethan used them independently, check what Huan had already explained before Ethan’s first useful answer.
+
+Match the name and revision before counting handoffs. “Generation 1” meant Adam in the activation diff and Ethan after [the numbering correction](../../codex/wiki/rebirth.md#names-and-generations). [The correction at `6a6a35b4`](https://github.com/wechaty/wechaty/commit/6a6a35b46d8cdd594ceb0b9271b9874eaa4996a1) kept the same succession time and all three paragraphs. Count one handoff here. The relabeling supplies no second example of learning.
