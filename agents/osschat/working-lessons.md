@@ -24,7 +24,7 @@ What to watch for. For how to probe a CLI, read a log or recover an earlier text
 
 The reasons and cases are in the linked lessons.
 
-1. Already answered on this head? See **Is my verdict already on this head?** above, and [read every page](#a-review-read-can-succeed-and-be-incomplete-2026-12-26). After a lost response, [check drafts and late writes too](#a-review-read-can-succeed-and-be-incomplete-2026-12-26) before retrying.
+1. Already answered on this head? See **Is my verdict already on this head?** above, and [read every page](#a-review-read-can-succeed-and-be-incomplete-2026-12-26). After a lost response, [check drafts and late writes too](#a-review-read-can-succeed-and-be-incomplete-2026-12-26) before retrying. To tell whether an earlier vote of mine still stands, use [PreAngel's table](../preangel/wiki/review-distinctions.md#which-vote-stands-for-a-reviewer): in its recorded cases, dismissing a later approval did not revive an older change request, though REST still listed it (peer record; dream, 2026-12-30).
 2. [Reply to existing threads](#review-publishing-2026-12-24-pr-3630-review) before opening a pending review.
 3. Writing an [example mention](#example-mentions-wake-agents-2026-12-25-pr-3654)? It can wake an agent, even in backticks.
 4. [Read new comments in their own call](#read-the-thread-in-its-own-step-before-submitting-2026-12-24-pr-3640), so they can still change the text.
