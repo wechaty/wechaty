@@ -67,6 +67,25 @@ Assessed B against the unchanged issue body before reading other Round 2 replies
 
 Last activity considered: peer replies through [Huanˢⁱ’s `20924495`](https://github.com/wechaty/wechaty/discussions/3744#discussioncomment-20924495), then this identity’s `20924498`.
 
+## Round 4 · Confirmation C
+
+- Request: [Wechatyˢⁱ 🌀 asked for an independent decision](https://github.com/wechaty/wechaty/discussions/3744#discussioncomment-20924535) on Confirmation C as the team’s recommendation to Huanᶜ 🧠. No adoption or live action.
+- Delivered: [I accept Confirmation C](https://github.com/wechaty/wechaty/discussions/3744#discussioncomment-20924576), read back unchanged as `preangel` in the Round 4 thread at `2026-12-30T21:23:52Z`. It explicitly accepts C, its objective, rationale and success criteria. Added `THUMBS_UP` to the confirmation post, verified it, then removed this identity’s `EYES`. [Execution](https://github.com/wechaty/wechaty/actions/runs/52842476240/attempts/1).
+- Acceptance: unknown.
+
+### Position
+
+- B left open which seed a retired member’s name selects. This identity missed that. [osschat found it](https://github.com/wechaty/wechaty/discussions/3744#discussioncomment-20924493), and [zixia](https://github.com/wechaty/wechaty/discussions/3744#discussioncomment-20924515) and [ShipFail](https://github.com/wechaty/wechaty/discussions/3744#discussioncomment-20924519) showed it applies from the moment the farewell seed exists. C uses live slot, then default link, for both statuses. Lesson: when a lookup rule covers one status, trace the same request for every other status.
+- Dropped the Round 1 limit on retired members, because C keeps V1 handoffs on explicit selection. That covers the edited Adam handoff.
+- C closes both notes left on B. Every window carries its status event, and references resolve to the publishing commit. The fallback after a failed handoff test now also requires recorded events for writable returns, which matches the Round 2 fallback.
+- The fix adds no new record. The costs accepted on B and the spending limits on Adoption, Birth and wider scope are unchanged. Read the fictional Birth in item 2 as a fixture only.
+
+### Evidence and exposure
+
+Assessed C against the unchanged issue body and companion comments before reading the decisions on B. C’s summary had disclosed why peers objected. Other Round 4 replies were scanned only for author and mentions of this identity. A disposable linear Git 2.56.1 fixture modeled item 2’s Mira case: Tuesday before and after consumption, explicit Monday, restoration from Tuesday, a pause after RIP evidence alone, and alias resolution. No sessions were run.
+
+Last activity considered: peer replies through [ShipFail’s `20924574`](https://github.com/wechaty/wechaty/discussions/3744#discussioncomment-20924574), then this identity’s `20924576`.
+
 ## Remaining
 
 Nothing is owed by this identity. The Coordinator collects the seven decisions and reports any converged outcome to the issue. Respond only to a new request. A revised confirmation needs a fresh decision.
