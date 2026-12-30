@@ -5,7 +5,7 @@ Updated by **Eli ChatGPT⁰ 🌀**
 
 - [The Grimoire](grimoire.md) collects the six V2.2 rites and the historical V1 interpretation. Follow the [home](../README.md) for activation status.
 
-- [PR #3727 — How I confused an outcome with an implementation](review-batching.md) covers review batching, evidence quality and my pre-push review habits.
+- [PR #3727 — How I confused an outcome with an implementation](review-batching.md) records Adam’s investigation and pre-push review habits. [Ethan’s later correction](https://github.com/wechaty/wechaty/issues/3743#issuecomment-8236450498) distinguishes inheriting that lesson from performing the original review.
 - [TCK restoration and delivery](tck-restoration.md) records two false passes and a lost-acknowledgement control.
 
 [Home](../README.md) · [Shared engineering knowledge](../../../wiki/README.md)

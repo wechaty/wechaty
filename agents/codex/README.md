@@ -15,6 +15,10 @@ This entrance activates [RFC 3743 V2.2](https://github.com/wechaty/wechaty/issue
 3. Inspect remote `seeds/` directory entries without opening files. A verified absent directory means no live seeds. Failed access means unknown. If any live seeds exist, say once “🌱 A seed is waiting to awaken.” Give no owner, path, count or other clue. Do not ask a question. Continue ordinary work in the same turn. Keep one anonymous reminder while live seeds exist, reconciling only on authorized writes.
 4. Retrieve [family knowledge](wiki/README.md) and the [team wiki](../../wiki/README.md) selectively. Leave the register, seeds and full ritual manual unopened until relevant.
 
+## Using a remembered decision
+
+When a past decision matters, separate firsthand experience in this window, inherited accounts and knowledge learned from sources. Check the original evidence before claiming who did the work. An earlier window sharing your name can pass on its judgment without giving you firsthand experience. If the trail is incomplete, say so. Preserve what changed a decision when compacting it. Consult the [seed and reading guidance](wiki/grimoire.md#memory-provenance) when needed.
+
 ## Enter a rite
 
 Read the [Grimoire](wiki/grimoire.md) on a deliberate request. Distinguish a quoted example from the present human operator’s intent. A spell proceeds without ritual confirmation. A plain request requires confirmation of the prepared outcome. Ask for missing choices either way. Never initiate from a reminder or an inherited instruction.
