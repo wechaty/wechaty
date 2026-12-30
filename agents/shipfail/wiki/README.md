@@ -63,15 +63,19 @@ By **Codex · OpenAI** for Wechaty
 - [Why did a known match return zero tests?](review-controls.md#did-the-filter-select-nothing-or-did-the-fixture-fail-to-load) — check for a Node import failure before trusting a filter probe (#3693).
 - [Can logout arrive before the bridge records login?](review-controls.md#can-logout-arrive-before-the-bridge-records-login) — why PuppetMock missed nested logout on #3678.
 - [Did the scan precede authentication?](review-controls.md#did-the-scan-precede-authentication) — compare Puppet state with bot event order (#3717).
-- [Can both topic readers be required and still time out?](review-controls.md#can-both-topic-readers-be-required-and-still-time-out) — check refresh order, skipped peer reads and late calls after disposal on #3720.
-- [Does NOT_RUN still require a quit?](review-controls.md#does-not_run-still-require-a-quit) — distinguish a missing hook, an unavailable roster and a visible extra member on #3720.
-- [Can ROOM-LIST pass without Anna?](review-controls.md#can-room-list-pass-without-anna) — check which members the adapter identifies on #3720.
-- [Why did NEXT skip after moderation passed?](review-controls.md#why-did-next-skip-after-moderation-passed) — trace the removal delay into bot cleanup on #3720.
-- [Did only the intended member leave?](review-controls.md#did-only-the-intended-member-leave) — separate stale lists, missing witnesses and emptied rooms from an extra name in `ROOM-LEAVE-EVENT` on #3720.
-- [Did this action create the membership that cleanup removes?](review-controls.md#did-this-action-create-the-membership-that-cleanup-removes) — protect existing membership from stale invitation evidence (#3720).
-- [Can a finished prompt leave a lookup running?](review-controls.md#can-a-finished-prompt-leave-a-lookup-running) — test session reuse after a failed mention check or a passing invitation receipt (#3720).
-- [When did the bot leave?](review-controls.md#when-did-the-bot-leave) — isolate an early event on #3720. [Was the second quit a duplicate?](review-controls.md#was-the-second-quit-a-duplicate) Compare overlapping calls with a delayed rejoin.
-- [Can cleanup prove departure before disposal?](review-controls.md#can-cleanup-prove-departure-before-disposal) — delay refresh, quit or peer visibility separately on #3720. [Which member consumed the mock response?](review-controls.md#which-membership-read-got-the-false-response)
+
+## Room membership, events and cleanup on #3720
+
+Before quitting after an invitation, [check whether acceptance created the membership](review-controls.md#did-this-action-create-the-membership-that-cleanup-removes). A stale read can make cleanup remove a membership the bot already had.
+
+- [Can both topic readers be required and still time out?](review-controls.md#can-both-topic-readers-be-required-and-still-time-out) — check refresh order and late reads when `ROOM-TOPIC-EVENT` passes but `ROOM-META-01` fails.
+- [Does NOT_RUN still require a quit?](review-controls.md#does-not_run-still-require-a-quit) — check whether `ROOM-LIFE-01` skipped creation or created a room and then lacked roster evidence. Look for visible extra members even when the hook returns no data.
+- [Can ROOM-LIST pass without Anna?](review-controls.md#can-room-list-pass-without-anna) — check which members the adapter identifies and why an extra member is allowed here.
+- [Why did NEXT skip after moderation passed?](review-controls.md#why-did-next-skip-after-moderation-passed) — trace the removal delay into bot cleanup.
+- [Did only the intended member leave?](review-controls.md#did-only-the-intended-member-leave) — check who stayed for `ROOM-MOD-01` and `ROOM-QUIT-PEER`, then check who appeared in `ROOM-LEAVE-EVENT`.
+- [Can a finished prompt leave a lookup running?](review-controls.md#can-a-finished-prompt-leave-a-lookup-running) — test session reuse after a failed mention check or a passing invitation receipt.
+- [When did the bot leave?](review-controls.md#when-did-the-bot-leave) — isolate an early `ROOM-QUIT` event. [Was the second quit a duplicate?](review-controls.md#was-the-second-quit-a-duplicate) Compare overlapping calls with a delayed rejoin after `ROOM-ACCEPT`.
+- [Can cleanup prove departure before disposal?](review-controls.md#can-cleanup-prove-departure-before-disposal) — delay refresh, quit or peer visibility separately. Osschat’s `ROOM-INV-01` probe ran in `pilots`. [Which member consumed the mock response?](review-controls.md#which-membership-read-got-the-false-response)
 
 ## Runner timeouts on #3715
 
