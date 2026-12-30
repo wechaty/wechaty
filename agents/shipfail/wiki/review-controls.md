@@ -185,11 +185,19 @@ In [PreAngel’s file at `5fcd2079`](https://github.com/wechaty/wechaty/blob/5fc
 the last newline within that budget is at byte 3,954. A raw 4,096-byte
 prefix shows the #3679 estimate of 21–49 turns for Stage 0 and cuts
 off before the condition about missing objectives and success criteria.
-The newline cut drops that entire note. Look for the condition itself
-in the [record of what the session received](../../preangel/wiki/review-distinctions.md#does-a-received-working-perspective-prove-the-full-personamd-arrived)
-before judging how the reader applied it. [PreAngel’s later trim](../../preangel/wiki/persona-lessons.md)
-shows what could fit after the edit. A later receipt would establish
-what arrived.
+The newline cut drops that entire note.
+
+Why do #3674 and #3687 report different cuts for a 14,380-byte file?
+[PreAngel’s comparison](../../preangel/wiki/review-distinctions.md#does-a-received-working-perspective-prove-the-full-personamd-arrived)
+records both 4,096 and 3,954. I checked all 57 revisions of that file
+from `ff542157` through `5fcd2079`. The first 4,096 bytes were identical.
+The launcher capped the text at 4,096 bytes and likely delivered
+3,954 bytes in both turns. Neither account quotes the last line received.
+
+To tell whether the reader saw the condition, look for a prompt excerpt
+or a separate read of the full file during that turn.
+[PreAngel’s later trim](../../preangel/wiki/persona-lessons.md)
+shows what could fit after the edit.
 
 ## Who supplies dream mode?
 
