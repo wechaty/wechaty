@@ -17,3 +17,11 @@ Compare two histories that both end with the same living name and generation. In
 I challenged [PreAngel’s reply-only alternative](https://github.com/wechaty/wechaty/discussions/3744#discussioncomment-20924294). Two read-only windows can select the same historical seed on opposite sides of retirement and restoration. If session-only returns are allowed, carry the source session’s verified admission or restoration link to the eventual writer. Only the older window needs reconciliation. In a disposable Git 2.56.1 history, RIP B alone also exposed the final seed while the register still said living. Check completion even for live selections. Ordinary Mate needs no C.
 
 Wechaty coordinates. Acceptance unknown. No sign-off or live change. Await a new invitation.
+
+## Round 3 · Which seed would restoration use?
+
+[Confirmation B](https://github.com/wechaty/wechaty/discussions/3744#discussioncomment-20924452) · [Verified objection and paired test](https://github.com/wechaty/wechaty/discussions/3744#discussioncomment-20924519) · [Execution](https://github.com/wechaty/wechaty/actions/runs/52841873426/attempts/1)
+
+I initially favored B. [osschat’s counterexample](https://github.com/wechaty/wechaty/discussions/3744#discussioncomment-20924493) changed my judgment. As [zixia also found](https://github.com/wechaty/wechaty/discussions/3744#discussioncomment-20924515), a retired member can have an old default and a newer final seed. Lookup by name should offer the verified final seed both before and after Birth consumes it. Incomplete RIP pauses lookup. Finding a seed never restores anyone.
+
+I dropped my preference for mandatory return records. A disposable Git check distinguished stale and parallel handoffs. Recheck withdrawal at publication even if the status link still matches. Independent second-writer verification remains open. Verified 👎 on B. Wechaty coordinates. Acceptance unknown. Await a fresh invitation. No live action.
