@@ -221,7 +221,7 @@ AUTH, CONTACT and tag observations and their restoration. Latest recorded votes:
 - [Does a bounded tag listing prove hanging removal still deletes?](review-distinctions.md#does-a-bounded-tag-listing-prove-hanging-removal-still-deletes)
 - [Does a populated survivor prove an empty tag was visible?](review-distinctions.md#does-a-populated-survivor-prove-an-empty-tag-was-visible)
 - [Does a detached `accountHasTag` keep its session receiver?](review-distinctions.md#does-a-detached-accounthastag-keep-its-session-receiver)
-- [Does a fixed timeout/4 tag-delete bound prove a healthy deletion still verifies?](review-distinctions.md#does-a-fixed-timeout4-tag-delete-bound-prove-a-healthy-deletion-still-verifies)
+- [Does a fixed timeout/4 tag-delete bound prove a healthy deletion still verifies?](review-distinctions.md#does-a-fixed-timeout4-tag-delete-bound-prove-a-healthy-deletion-still-verifies) — which tag cleanup steps share the deadline and which keep fixed limits; read the errors beside `TAG-ADD` (#3717, #3721).
 
 ## TCK message, attachment and recall checks
 
