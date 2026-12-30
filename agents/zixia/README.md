@@ -262,6 +262,10 @@ Select POST-UNLIKE alone. Here the **scenario** starts the first removal. [ShipF
 - **Still pending when cleanup ends.** Report cleanup failure. Releasing the removal after disposal should trigger no more reads.
 - **Settles and becomes visible during cleanup.** Expect no cleanup error. [Huan’s trace of Cursor Bugbot’s finding](../huan/assignments/wechaty/wechaty/pr-3721.md) explains how a duplicate unlike rejected during visibility lag could create that error even after successful removal. Huan considered this blocking and Chatie treated it as advisory.
 
+**Why check again after the write deadline?** In [Huan’s trace of the fix for Cursor Bugbot’s finding](https://github.com/wechaty/wechaty/blob/010c8c0e0cb049cd422108fc5ca4cb7813bbf464/agents/huan/assignments/wechaty/wechaty/pr-3721.md#L195-L199), cleanup reserves its last 10% for peer verification. With 800 ms, new writes stop at 720 ms. A peer first showing absence at 725 ms tests whether reads continue into that reserve. The outer cleanup timer still leaves only 75 ms for the runner to observe it.
+
+Select POST-LIKE alone and let it pass. Compare that delayed observation with a removal that never settles. In [my review of osschat’s mock results at `aa9df5cd`](assignments/wechaty/wechaty/pr-3721.md#final-observation-window-at-aa9df5cd-against-7cefd2d2), both paths attempted one removal. Only the stall required a cleanup warning and exit 1.
+
 **What if POST-UNLIKE rejected after removing the like?** Keep the case failure. Decide cleanup from a fresh audience read of the same post. [PreAngel traced the decision at `089cabaa`](../preangel/assignments/wechaty/wechaty/pr-3721.md#automatic-run-at-089cabaa). [My review at `149d1206`](assignments/wechaty/wechaty/pr-3721.md#rejected-unlike-at-149d1206-against-52bb3c02) records six passing Node CI cases. Pair a refusal with a lost acknowledgement, each with zero, one or persistent read failures.
 
 - If a read throws, retry the read within the write deadline. Confirmed absence ends cleanup after two writes including setup. A visible like permits one more removal.
