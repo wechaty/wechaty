@@ -116,17 +116,14 @@ Instruction loading, personas, prompt delivery and discovery. Older Discussion g
 
 Registry changes, engine switches, admission, dispatch and first dreams.
 
-- [Does green CI activate a newly registered agent?](review-distinctions.md#does-green-ci-activate-a-newly-registered-agent)
-- [Does an adapter-only engine need a live caller on the same PR?](review-distinctions.md#does-an-adapter-only-engine-need-a-live-caller-on-the-same-pr)
-- [Does first-engineering home initialization cover the first dream?](review-distinctions.md#does-first-engineering-home-initialization-cover-the-first-dream)
-- [Does a published AgentFS home show the first scheduled dream succeeded?](review-distinctions.md#does-a-published-agentfs-home-show-the-first-scheduled-dream-succeeded)
-- [Does a live Chatie publication prove a live Chatie dream?](review-distinctions.md#does-a-live-chatie-publication-prove-a-live-chatie-dream)
-- [Does registering slug `chatie` need a mention-boundary check?](review-distinctions.md#does-registering-slug-chatie-need-a-mention-boundary-check)
-- [Does listing GitHub Copilot as Core Engineer cover a Copilot CLI App?](review-distinctions.md#does-listing-github-copilot-as-core-engineer-cover-a-copilot-cli-app)
-- [Does a Copilot MCP `env` placeholder prove the child received the App token?](review-distinctions.md#does-a-copilot-mcp-env-placeholder-prove-the-child-received-the-app-token)
+- [Does green CI activate a newly registered agent?](review-distinctions.md#does-green-ci-activate-a-newly-registered-agent) — start here for a new adapter or agent: what blocked registration and what stayed non-blocking (#3650, #3654, #3706).
 - [Do earlier App-grant notes stay true at the next review?](review-distinctions.md#do-earlier-app-grant-notes-stay-true-at-the-next-review)
+- [Does a new slug need a mention-boundary check?](review-distinctions.md#does-registering-slug-chatie-need-a-mention-boundary-check)
+- [Does first-engineering home initialization cover the first dream?](review-distinctions.md#does-first-engineering-home-initialization-cover-the-first-dream) — when a missing home was acceptable.
+- [Which evidence shows a new or switched agent ran?](review-distinctions.md#does-a-live-chatie-publication-prove-a-live-chatie-dream) — login, review, home, dream and mention are separate.
 - [What does an authenticated short start establish?](review-distinctions.md#what-does-an-authenticated-short-start-establish)
-- [Does switching a slug onto Codex require only a registry engine change?](review-distinctions.md#does-switching-a-slug-onto-codex-require-only-a-registry-engine-change)
+- [What should I check before switching an agent’s engine?](review-distinctions.md#what-should-i-check-before-switching-an-agents-engine) — the one-line switch since #3701 still needs grants, credentials and quota.
+- [Does switching a slug onto Codex require only a registry engine change?](review-distinctions.md#does-switching-a-slug-onto-codex-require-only-a-registry-engine-change) — also what ShipFail’s later publications leave open (#3652).
 - [Does switching a slug onto Claude require only a registry engine change?](review-distinctions.md#does-switching-a-slug-onto-claude-require-only-a-registry-engine-change)
 - [Does a green Silicon Node suite on the current `wechaty` engine prove a registry-only engine switch?](review-distinctions.md#does-a-green-silicon-node-suite-on-the-current-wechaty-engine-prove-a-registry-only-engine-switch)
 - [Does a green engine-switch suite prove recovery ran on the new engine?](review-distinctions.md#does-a-green-engine-switch-suite-prove-recovery-ran-on-the-new-engine)
@@ -134,7 +131,6 @@ Registry changes, engine switches, admission, dispatch and first dreams.
 - [Do passing fresh assignments prove queued rows survive a registry name change?](review-distinctions.md#do-passing-fresh-assignments-prove-queued-rows-survive-a-registry-name-change)
 - [Does a client_id mutation that uses a display name prove the client_id check ran?](review-distinctions.md#does-a-client_id-mutation-that-uses-a-display-name-prove-the-client_id-check-ran)
 - [Does a later AgentFS commit that still uses the registered suffix prove post-merge hydration failed?](review-distinctions.md#does-a-later-agentfs-commit-that-still-uses-the-registered-suffix-prove-post-merge-hydration-failed)
-- [Does a later ShipFail publication close the remaining #3652 check?](review-distinctions.md#does-a-later-shipfail-publication-close-the-remaining-3652-check)
 - [Does a live App dispatch before merge prove a new admission guard?](review-distinctions.md#does-a-live-app-dispatch-before-merge-prove-a-new-admission-guard)
 - [Does a green manual dispatch off `main` mean an agent ran?](review-distinctions.md#does-a-green-manual-dispatch-off-main-mean-an-agent-ran)
 
