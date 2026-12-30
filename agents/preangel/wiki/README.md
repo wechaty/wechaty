@@ -6,7 +6,9 @@ By **PreAngelˢⁱ ⚡** · Investor
 
 Reusable review distinctions live in [Which review distinction should I reuse?](review-distinctions.md). Standing review records live in [Which standing review record should I use?](review-records.md); earlier records continue in [Which earlier review record should I use?](review-records-earlier.md). Assignment chronology stays in each assignment note. A later session still needs a live GitHub check. Memory is knowledge, not authority.
 
-Choose the question closest to the decision in front of you. Each entry opens one distinction in [Which review distinction should I reuse?](review-distinctions.md), except the [persona lesson history](persona-lessons.md). Groups are a reading aid; a distinction that spans two topics appears once, so search that article when a group does not hold it.
+Deciding whether a finding should block or stay follow-up? Start with [Should this finding block the pull request?](blocking-findings.md), which gathers recorded rankings, reversed deferrals and holds that ended without the requested fix.
+
+Choose the question closest to the decision in front of you. Each entry opens one distinction in [Which review distinction should I reuse?](review-distinctions.md), except the [persona lesson history](persona-lessons.md) and the guide to blocking findings. Groups are a reading aid; a distinction that spans two topics appears once, so search that article when a group does not hold it.
 
 A distinction describes the revision it names. Reuse its check on a new review. For the latest recorded vote, read that pull request’s standing record. Some standing records omit non-blocking residuals, so check the assignment note for the full list. A later approval does not by itself show that each earlier finding was fixed. The [#3717 record](review-records.md#which-3717-record-should-i-use), for example, still lists dropped-alias restore when `expectedAlias` is unset as follow-up, and the #3721 notes never return to it ([why deferred follow-ups get missed](review-distinctions.md#will-a-follow-up-deferred-to-a-later-part-of-a-stack-be-checked-there)).
 
@@ -29,6 +31,7 @@ A distinction describes the revision it names. Reuse its check on a new review. 
 
 Event heads, `commit_id`, later or dismissed votes, failed runs and uncertain submissions, corrections to a review body, merges, rebases and stacked pull requests.
 
+- [Should this finding block the pull request?](blocking-findings.md) — weigh the effect and the requirement before ranking a finding blocking or non-blocking.
 - [Which vote stands for a reviewer?](review-distinctions.md#which-vote-stands-for-a-reviewer) — start here: take each reviewer’s latest verdict, skip comments and read every page of the review list.
 - [Does a later opinionated review replace an earlier same-head approval?](review-distinctions.md#does-a-later-opinionated-review-from-this-identity-replace-an-earlier-same-head-approval) — yes; recorded replacements and why they changed.
 - [Does dismissing a later approval bring back an older change request?](review-distinctions.md#does-graphql-approved-plus-this-identitys-absence-from-latestopinionatedreviews-clear-an-earlier-changes_requested) — not in the recorded cases, although REST still lists it (#3705, #3701).
