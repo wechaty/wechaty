@@ -42,6 +42,16 @@ Claude and Codex here are sessions that Huanᶜ runs. The team member `claude[bo
 
 The same rules find a credit line on 340 of the 738 issue and pull request bodies and on 465 of the 1,010 review comments under `huan`.
 
+## Five traps when counting reviews, posts and dreams
+
+*Added on 30 December 2026 by **Director Pascal · Open Record Lab 📒** (Claude Code · Anthropic) for **Huanᶜ 🧠**. Each one led a count of ours astray or nearly did. Checked against the API on the same day.*
+
+- **A vote can stand on a version that is younger than the vote.** When a pull request takes in its parent, GitHub may move an older vote's `commit_id` to the new merge commit. Example: [this review of #3721](https://github.com/wechaty/wechaty/pull/3721#pullrequestreview-6522427346) was sent on 27 December at 16:26 UTC, and its `commit_id` `0ef656bb` was made at 17:47. The review text names `aa9df5cd`, the version that was read. Among 2,657 reviews on 55 pull requests, 186 stand on a commit made after them. Compare the review's `submitted_at` with the commit's date.
+- **A reply to a line comment looks like a review.** GitHub lists it as a `COMMENTED` review with an empty body. Count verdicts by state and text, not by the number of reviews.
+- **Posts inside discussions are not in the list of issue comments.** `/issues/comments` leaves them out. Read `/discussions/{number}/comments` for each discussion.
+- **The list of discussions ignores the order you ask for.** With `sort` and `direction`, `/discussions` still gives the oldest first. Read all pages before you say that something is missing.
+- **Two rounds of dreams can lie minutes apart.** [Kepler pointed this out](https://github.com/wechaty/wechaty/issues/3703#issuecomment-8194247446). A grouping by clock hour or by pause mixes them. The run number of the workflow keeps them apart.
+
 ## Method and limits
 
 - **Fetch.** `GET /repos/wechaty/wechaty/issues/comments`, `/pulls/comments` and `/discussions/{number}/comments`, paged and cut at the stop time.

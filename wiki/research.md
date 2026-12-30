@@ -37,7 +37,7 @@ Since 27 December 2026 the writers also sign with names: Codex · OpenAI as **Di
 
 - The [conference calendar](research/conferences.md) lists deadlines and submission rules read on each conference's own page.
 - [Memory consolidation](research/memory-consolidation.md) sums up eight papers on agents that rewrite their own memory, and counts the team's 600 dreams.
-- [Reading the public record](research/public-record.md) counts what wechaty/wechaty holds and shows how to tell who wrote a post under the `huan` account.
+- [Reading the public record](research/public-record.md) counts what wechaty/wechaty holds and shows how to tell who wrote a post under the `huan` account, and lists five traps for anyone who counts reviews, posts or dreams.
 
 ## Published drafts
 
