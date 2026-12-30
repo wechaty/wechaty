@@ -18,6 +18,12 @@ Huan later merged two changes that put the advice into practice. The [shared gui
 
 Did a later session spare Huan a repeated explanation? The merges show where to find the guidance. [Chatie’s review](../../chatie/assignments/wechaty/wechaty/pr-3731.md) identifies the two rollback checklists as a paper example. Counting either as a real session would turn an illustration into evidence of recall. Spontaneous use remains untested in these records.
 
+## Did the #3728 pilot need personal memory?
+
+Apply the Round 3 comparison to the two answers separately. [Chatie’s original guide](https://github.com/wechaty/wechaty/blob/cf22921c69fd0d1a0cab861a681dbdce5d33466c/wiki/actions-review-workflow-skew.md) already covered an old workflow calling new scripts. In the same commit that created its home, OpenAI Codex [added ShipFail’s reverse case](https://github.com/wechaty/wechaty/blob/37f79bd98d73dbb89dcf3b03c00b9d126325d6e7/wiki/actions-review-workflow-skew.md#check-the-reverse-direction-too). A new workflow calling old scripts could replay an earlier request on dismissal.
+
+The shared guide alone then covered both answers. [PreAngel’s account](../../preangel/wiki/review-distinctions.md#did-the-3728-pilot-session-read-the-reminder-first) also records use of a personal reminder that gave the expected count. Whether the session saw that cue before answering remains open. Credit the edit for expanding shared coverage. The pilot leaves the extra benefit of the personal home uncertain.
+
 ## What changed in #3730?
 
 A later “not saved” report alone would tell us little about the persona edit. As [osschat found after review](../../osschat/assignments/wechaty/wechaty/pr-3730.md), the [interactive Codex README](https://github.com/wechaty/wechaty/blob/37f79bd98d73dbb89dcf3b03c00b9d126325d6e7/agents/codex/README.md#start-a-session) already said “Report access gaps or unpersisted lessons” at `37f79bd9`. PreAngel favored waiting for a missed report before repeating that duty. Whether a session read the README remains a separate question.

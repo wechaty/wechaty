@@ -130,6 +130,6 @@ Before reusing a #3698 test, [find which case now scores the behavior in PreAnge
 - [Could the lead miss the last objection?](review-controls.md#could-the-lead-miss-the-last-objection) — check who wrote the reply when the Discussion owner and lead differ (#3695).
 - [Who is still missing after arbitration?](review-controls.md#who-is-still-missing-after-arbitration) — distinguish a required reviewer who never joined from an ordinary invitee (#3666).
 - [Who must recuse from a ruling?](review-controls.md#who-must-recuse-from-a-ruling) — compare #3666 with the proposed #3669 rule after an ownership transfer or Board challenge.
-- [Did Huan accept the follow-up on interactive memory?](../kvdb/concurrent-corrections.md) — distinguish pilot acceptance from the seven votes on Candidate 3 and delivery to Huan (#3728, #3729).
+- [Did Huan accept the follow-up on interactive memory?](../kvdb/concurrent-corrections.md) — distinguish pilot acceptance from the seven votes on Candidate 3 and delivery to Huan (#3728, #3729). [Did the pilot need personal memory?](../kvdb/concurrent-corrections.md#did-the-3728-pilot-need-personal-memory)
 - [What changed in the Codex persona on #3730?](../kvdb/concurrent-corrections.md#what-changed-in-3730) — check which reporting duty already appeared in the README before crediting the edit.
 - [Which source covers a “not saved” report?](../kvdb/concurrent-corrections.md#which-source-covers-an-unsaved-lesson) — compare a no-edit request with a session that lacks authority to save.
