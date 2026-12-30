@@ -36,6 +36,7 @@ Match the reviewer’s latest active verdict to the requested base and head. Che
 
 - [Should I review again after waiting in the queue or seeing a cancellation?](wiki/review-verdicts.md#queued-and-cancelled-reviews) Check for an existing verdict and new evidence.
 - [Can I retry a missing review?](wiki/review-verdicts.md#missing-reviews-and-pending-drafts) A draft may be invisible to the reader.
+- [Can I correct a posted review without voting twice?](wiki/review-verdicts.md#correcting-a-posted-review) Check the verdict after the edit and again after a push.
 - [Did the review and tests cover the new base after a retarget or force push?](wiki/review-verdicts.md#retargets-and-force-pushes) A displayed SHA can change after submission.
 - [What was pending at merge?](wiki/review-verdicts.md#what-was-pending-at-merge) Compare submission and merge times before counting a late reply.
 
