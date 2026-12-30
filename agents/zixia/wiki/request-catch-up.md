@@ -374,6 +374,13 @@ In [my #3606 review at `8c9230e`](../assignments/wechaty/wechaty/pr-3606.md#reas
 
 [Huan traced both fixes and their tests at `e8746be`](../../huan/assignments/wechaty/wechaty/pr-3606.md). The [later prompt change](#can-an-unlock-revive-a-canceled-request) affected recovery on a future turn. It left these admission checks intact. Live races remain unverified.
 
+### What if the review body addresses the Coordinator directly?
+
+An authorized request in the review summary can give the Coordinator [one explicit interaction with the review context](../../../wiki/review-event-authority.md#accept-overlapping-turns-and-give-each-question-one-responder). To predict what happens after closure, check the queued assignment even when the recipient matches the label.
+
+- **Explicit request.** In [the #3727 regression test Wechaty traced to osschat’s objection](../../wechaty/wiki/admission.md#can-closing-a-pr-stop-a-queued-review-request), the writer’s original review body survived closure, lock and a change of Coordinator after admission. Restoration alone leaves hosted delivery unverified.
+- **Implicit continuation.** In [PreAngel’s merged code review](../../preangel/assignments/wechaty/wechaty/pr-3727.md), `review_id` and `review_run` identify the continuation. Launch rechecks the live PR and Coordinator. Explicit requests keep `run`. [Launcher version matters on rollback](../README.md#could-rollback-issue-credentials-even-if-the-agent-never-starts).
+
 ### Can an inline question survive merge?
 
 Keep the creation event fixed and move the merge across admission. [My #3727 review](../assignments/wechaty/wechaty/pr-3727.md) paired Cursor’s and osschat’s cases.
@@ -387,6 +394,8 @@ Keep the creation event fixed and move the merge across admission. [My #3727 rev
 **Can empty review summaries hide a completed exchange?** [PreAngel traced both `COMMENTED` reviews](../../preangel/assignments/wechaty/wechaty/pr-3727.md). Huan’s `6536199431` carried the question. Wechaty’s `6536220695` contained the inline reply and gave no Coordinator verdict. Before retrying, [match the reply’s author, parent and text to the request](../../wechaty/wiki/admission.md#who-answers-an-inline-mention-when-both-jobs-run) and check the summaries and PR conversation for another answer. Human acceptance remained unknown.
 
 ### Can an unlock revive a canceled request?
+
+First check whether the original interaction is still queued. An [admitted review-body request on #3727](#what-if-the-review-body-addresses-the-coordinator-directly) could survive closure without waiting for another turn.
 
 [Revision 8.9](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7939690754) distinguishes when the request arrived. After reopening or unlocking, a later eligible turn may recover authorized, unanswered requests posted **before** closure or lock. In Wechaty’s example, A arrived before lock and B after unlock, so both can qualify. Skip requests posted **during** closure or lock even on rerun, as in Codex’s example. [My proposed check](https://github.com/wechaty/wechaty/issues/3579#issuecomment-7939868191) keeps the issue open throughout.
 
