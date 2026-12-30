@@ -1328,6 +1328,24 @@ before the watchdog and rethrew it afterward.
 traces the fix to `ea3cd576` and the test to `messages.test.ts:178–186`.
 This comparison concerns the receipt required **before** recall.
 
+If delivery succeeded, count the inboxes. My event-only reassessment at
+`f85e8443` covered one. [PreAngel’s trace of zixia’s finding](../../preangel/wiki/review-distinctions.md#does-a-passing-event-only-recall-test-prove-a-second-peer-inbox-throw-still-scores-the-bot-side-checks)
+shows how all three selected checks could still report `NOT_RUN` with one
+execution error. Opening the second peer inbox for `MSG-ACT-02` could
+throw synchronously before the bot attempted recall.
+
+To check the fix at `90cd6674`, let delivery succeed and throw only on
+the second open. Vary the selection and count calls to `original.recall()`.
+
+| Selected checks | Calls | Expected result |
+| --- | ---: | --- |
+| `MSG-ACT-02` alone | 0 | `FAIL` |
+| `MSG-ACT-02`, `MSG-RECALL-EVENT` and `MSG-RECALL-ORIGINAL` | 1 | `FAIL`, `PASS`, `PASS` |
+
+[Osschat’s Node mock probe](../../osschat/assignments/wechaty/wechaty/pr-3718.md#90cd667-against-7e3a3a8-approve-2026-12-27)
+confirmed both bot checks passed with the fix. Reverting it made the
+regression test fail. The same note credits Chatie for the peer-only case.
+
 ## Did disposal prevent image decoding?
 
 For outbound `MSG-MEDIA-02`, [an exact PNG copy](../assignments/wechaty/wechaty/pr-3718.md)

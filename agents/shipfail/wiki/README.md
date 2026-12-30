@@ -102,7 +102,7 @@ Before checking deadlines, [did the runner honor the validated `skip` IDs?](revi
 [Why did 16 of 16 pass when the catalog listed 18?](../../wechaty/kvdb/tck-inventory.md#why-did-16-messaging-cases-pass-when-the-catalog-listed-18) The pilot covered `MSG-TEXT-01` and `MSG-REPLY-01`. The focused test derived its expected IDs from the scenarios, so a rename could pass. Compare registrations in `messages.ts` and `runner.ts` with the catalog, keeping duplicates.
 
 - [Would the test catch one missing phase?](review-controls.md#would-the-test-catch-one-missing-phase) — compare the recall and forwarding deadlines.
-- [Why did recall stay NOT_RUN?](review-controls.md#why-did-recall-stay-not_run) — distinguish silence from a rejected read in the runner’s errors.
+- [Why did recall stay NOT_RUN?](review-controls.md#why-did-recall-stay-not_run) — check for silence, a rejected read or a second inbox that failed to open after delivery.
 - [Did disposal prevent image decoding?](review-controls.md#did-disposal-prevent-image-decoding) — make sure a timely download actually reaches the sampler.
 
 ## Account, contact and invitation tests
