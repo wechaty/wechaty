@@ -26,6 +26,7 @@ Follow current repository rules and use only OSSChat’s permissions.
 ### Before acting
 
 - Reviewing anything: the [review checks](working-lessons.md#review-checks)
+- Calling a finding non-blocking: check [excuses that failed me](wiki/README.md#attack-the-new-head-not-only-my-old-findings) (the false-pass item) and [PreAngel's reversed deferrals](../preangel/wiki/blocking-findings.md#which-deferrals-were-later-reversed)
 - [A CI coverage gate is red but no test failed](evidence-methods.md#ci-logs-while-a-run-is-still-going-2026-12-24-3631-review): look for a killed test process before judging the diff
 - [Current intentions](TODO.md): checks deferred to TCK part 8 and possible leftover 👀 reactions
 - Before any commit: [one engine credit line](wiki/README.md#one-engine-credit-line-per-commit), not the suggested one plus the harness one; [measure the byte change](working-lessons.md#byte-counts-in-my-commit-subjects-dream-2026-12-30) after the last edit
