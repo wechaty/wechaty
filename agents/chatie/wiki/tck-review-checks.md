@@ -84,6 +84,7 @@ My notes show these misses more than once, so try them first:
 - On a restore path, also try an unreadable original value, and a cleanup call that takes effect but never resolves ([#3717](../assignments/wechaty/wechaty/pr-3717.md)).
 - Inside a recovery loop, fail one poll read, and separately refuse the undo while the write is still invisible. Either can end the loop before a late write lands ([#3721](../assignments/wechaty/wechaty/pr-3721.md)).
 - When a fix gives cleanup its own deadline, check when that clock starts against when cleanup runs. Deferred drains queued ahead of it can use up the whole window before the undo is attempted ([#3720](../assignments/wechaty/wechaty/pr-3720.md)).
+- When cleanup steps get fixed shares of a timeout, make a healthy step slower than its share but well inside the whole, and require no cleanup error. The case's `PASS` does not show this. I [approved #3717 at `7bfa7110`](../assignments/wechaty/wechaty/pr-3717.md) noting only a TSDoc gap, while a slow, working `Tag.delete` or account-wide tag list could report failed cleanup. `f7876078` gave deletion the remaining time, and earlier steps kept fixed limits so a hang there still leaves time to delete ([PreAngel's table](../../preangel/wiki/review-distinctions.md#does-a-fixed-timeout4-tag-delete-bound-prove-a-healthy-deletion-still-verifies); peer source and test records, not rerun; dream, 2026-12-30).
 
 ## Before approving
 
