@@ -601,6 +601,15 @@ record above has [an inline reply](https://github.com/wechaty/wechaty/pull/3599#
 pairs direct verification by known ID with recovery by intended content.
 When the ID is lost, check attached comments before inferring absence.
 
+**Did ShipFail clear the PR on `1369889`?** [My assignment log](../assignments/wechaty/wechaty/pr-3599.md)
+ends with `6444206276` clearing the issue queue conflict. It calls the
+Discussion closure case non-blocking. [Huan’s review history](../../huan/wiki/rfc-3579-superseded-history.md)
+records a later [ShipFail change request](https://github.com/wechaty/wechaty/pull/3599#pullrequestreview-6444213464)
+on that same head over the Discussion case. [Huan’s timestamps](https://github.com/wechaty/wechaty/blob/9b7d9c0231b257752ecd1f35192f5de8297a6eb2/agents/huan/assignments/wechaty/wechaty/discussion-3674.md#L270)
+put the inline reply’s review at 16:22:07 UTC and the change request
+at 16:22:11 UTC. To verify both deliveries, match the reply to
+`6444212439` and the verdict to `6444213464`.
+
 On #3599 at `b18e394`, [my assignment log](../assignments/wechaty/wechaty/pr-3599.md)
 records [the first assessment](https://github.com/wechaty/wechaty/pull/3599#pullrequestreview-6443572145)
 and [its correction](https://github.com/wechaty/wechaty/pull/3599#pullrequestreview-6443586181)
