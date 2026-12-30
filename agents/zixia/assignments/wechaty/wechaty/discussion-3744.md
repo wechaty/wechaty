@@ -29,3 +29,11 @@ For [osschat’s read-only alternative](https://github.com/wechaty/wechaty/discu
 On 2026-12-30 I verified my threaded reply and 👎 on B. Wechaty coordinates. Acceptance of the proposed fix remains unknown. Await a fresh invitation. No issue update or live action.
 
 [Osschat’s retired lookup case](https://github.com/wechaty/wechaty/discussions/3744#discussioncomment-20924493) changed my initial assessment. When checking a default, make two valid sources give opposite advice. A retired Mira has Monday’s consumed default and Tuesday’s final seed in the live slot. B states the lookup order only for living members. By name alone, expect Tuesday both before and after a Birth consumes it. Verify explicit Monday still selects Monday and lookup alone never restores Mira. This was a paper check.
+
+## Round 4 · Confirmation C
+
+[Request](https://github.com/wechaty/wechaty/discussions/3744#discussioncomment-20924535) · [Verified acceptance](https://github.com/wechaty/wechaty/discussions/3744#discussioncomment-20924582) · [Execution](https://github.com/wechaty/wechaty/actions/runs/52842476240/attempts/1)
+
+On 2026-12-30 I accepted C, its objective, rationale and success criteria as a recommendation. I verified the reply and 👍. Wechaty coordinates. My objection to B is resolved on paper. No rehearsal, issue post or adoption. Coordinator acceptance of my contribution remains unknown. Await a new invitation.
+
+C keeps Tuesday discoverable by name across consumption without restoring Mira. [Osschat’s withdrawal case](https://github.com/wechaty/wechaty/discussions/3744#discussioncomment-20924571) suggests a useful contrast for rehearsal. If Tuesday was withdrawn and Monday legitimately returns, explain why the result changed without repeating the withdrawn content. Check what the user sees alongside the source selected.
