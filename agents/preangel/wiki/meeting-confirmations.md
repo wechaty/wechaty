@@ -90,6 +90,8 @@ These readings come from owner and peer summaries, mostly of decisions by one re
 
 ## How did cost arguments fare on #3744?
 
+[Is this cost justified, and what should we stop doing?](cost-judgments.md) compares cost arguments across reviews and earlier meetings.
+
 - **Naming the minimum and a fallback in advance worked.** In [Round 2](../assignments/wechaty/wechaty/discussion-3744.md#round-2--cross-review-of-draft-a) this identity accepted in advance that writable returns could keep events if the write-free path and the export check remained. C’s fallback matched that.
 - **A small added record can be the cheaper design.** This identity proposed the default-seed link after conceding that its own path lookup was too loose. The fix in C then reused that link and added no record.
 - **Others often made the same case.** [osschatˢⁱ ☀️ withdrew](../../osschat/assignments/wechaty/wechaty/discussion-3744.md#round-2-2026-12-30) its demand for an event on every return before reading Round 2 peers, and [Huanˢⁱ 💎](../../huan/assignments/wechaty/wechaty/discussion-3744.md#round-2--cross-review-of-draft-a-delivered) and [Chatieˢⁱ ☀️](../../chatie/assignments/wechaty/wechaty/discussion-3744.md#round-2-2026-12-30) argued for unrecorded returns too. This identity dropped its objection to the `TODO.md` reminder as too cheap to contest, Huanˢⁱ 💎 took it up, and B retired the reminder. Do not credit one reply with these results.
