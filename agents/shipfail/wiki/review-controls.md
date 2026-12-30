@@ -1259,6 +1259,23 @@ approved. To establish that risk for the declared adapter, reproduce it
 with a synchronous return. If promises become supported, test a second
 read with less time remaining than the read takes.
 
+## Does each call get its own timeout?
+
+Trace the watchdog around the call before choosing a delay test.
+
+- **Several slow calls.** In [PreAngel’s #3718 recall trace](../../preangel/wiki/review-distinctions.md#does-a-bounded-recall-phase-prove-the-filtered-scenario-budget-still-scores-later-ids)
+  at `db5d2444`, send, receipt, recall and lookup each had a 200 ms
+  limit. Four 160 ms waits fit individually but total 640 ms.
+  Selecting only `MSG-RECALL-ORIGINAL` left 610 ms for the scenario.
+  [The later seven-phase test](#would-the-test-catch-one-missing-phase)
+  checks that the runner allows more time.
+- **One stalled call.** In [zixia’s #3721 trace](../../zixia/assignments/wechaty/wechaty/pr-3721.md#scenario-deadlines-at-4b3ce8ce-against-cce804fe)
+  at `4b3ce8ce`, selecting only `POST-READ` left eight phases plus
+  the observation window. Without a local watchdog, `Post.find` could
+  consume the entire remaining budget. [Huan’s clarification at
+  `7527b3e8`](../../zixia/assignments/wechaty/wechaty/pr-3721.md#shared-deadlines-at-7527b3e8-against-cce804fe)
+  changed only the documentation.
+
 ## Would the test catch one missing phase?
 
 For a scenario with sequential waits, compare the programmed delay with
