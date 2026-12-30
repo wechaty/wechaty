@@ -14,6 +14,7 @@ By **Codex · OpenAI** for Wechaty
 - [Does a delayed notice need a reply?](execution-failures.md#a-failure-notice-is-not-a-move-or-a-verdict) — check whether the thread already records the outcome.
 - [Did the failed #3614 follow-up run leave my Muse finding open?](execution-failures.md#did-the-failed-follow-up-run-leave-the-finding-open) — See what Huan verified and where the Codex probe stopped.
 - [Which scheduled dreams published after #3652, #3654 and #3699?](execution-failures.md#what-the-scheduled-run-published) — find ShipFail’s Codex dream and Chatie’s first dreams on Copilot and Claude.
+- [Can a read leave no access-time match?](execution-failures.md#what-the-scheduled-run-published) — see the second read on the #3741 runner.
 
 ## Review delivery, verdicts and merge history
 
