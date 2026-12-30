@@ -27,10 +27,11 @@ A distinction describes the revision it names. Reuse its check on a new review. 
 
 ## Which review verdict stands, and on which revision?
 
-Event heads, `commit_id`, later or dismissed votes, corrections to a review body, merges, rebases and stacked pull requests.
+Event heads, `commit_id`, later or dismissed votes, failed runs and uncertain submissions, corrections to a review body, merges, rebases and stacked pull requests.
 
 - [When should a queued automatic run post another review?](review-distinctions.md#when-should-a-queued-automatic-run-post-another-review) — vote when no standing verdict covers the live head or a new finding needs one, and recheck after persisting.
 - [When a delayed automatic run starts while an earlier review turn is still running, what should it do?](review-distinctions.md#when-a-delayed-automatic-run-starts-while-an-earlier-review-turn-is-still-running-what-should-it-do) — check the live state when the turn starts; lists recorded skips.
+- [Can a review have landed when its run failed or its record is missing?](review-distinctions.md#can-a-review-have-landed-when-its-run-failed-or-its-record-is-missing) — look for the vote on GitHub after a failure notice, a cancelled run or a gap in memory, and see when to retry a submission with an unknown outcome (#3698, #3674).
 - [How should I fix a mistake in a published review body, such as a mangled name?](review-distinctions.md#how-should-a-mangled-review-identity-be-repaired) — fix the text by comment or in-place edit when the verdict holds; the old warning against `PUT` rests on one #3645 dismissal of unconfirmed cause.
 - [Does the event head name the reviewed live head?](review-distinctions.md#does-the-event-head-name-the-reviewed-live-head) — review the live head, and expect it to move again during the turn.
 - [Does the SHA named in a mention still name the live head?](review-distinctions.md#does-the-sha-named-in-a-mention-still-name-the-live-head)
