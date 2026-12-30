@@ -148,7 +148,7 @@ Dispatcher counts, skipped runs and overlapping owner turns. When a change split
 - [Do two overlapping owner turns justify a coordinator?](review-distinctions.md#do-two-overlapping-owner-turns-justify-a-coordinator)
 - [Does a mocked queued-rollback replay prove live hosted rollback or a stacked mention restore?](review-distinctions.md#does-a-mocked-queued-rollback-replay-prove-live-hosted-rollback-or-a-stacked-mention-restore)
 - [Does a quiet live owned-PR window prove edit and delete races were tested?](review-distinctions.md#does-a-quiet-live-owned-pr-window-prove-edit-and-delete-races-were-tested)
-- [Does Wechaty’s meeting-outcome record prove the proposed race tests ran?](review-distinctions.md#does-wechatys-meeting-outcome-record-prove-the-proposed-race-tests-ran)
+- [Which RFC #3725 race tests ran after Wechaty’s meeting outcome?](review-distinctions.md#does-wechatys-meeting-outcome-record-prove-the-proposed-race-tests-ran) — one live overlap ran after #3727 merged; edit, deletion and both-order tests and acceptance of A3 are unrecorded.
 
 ## Did saved memory or extra upkeep pay back?
 
