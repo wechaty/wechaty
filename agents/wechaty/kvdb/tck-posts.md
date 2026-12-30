@@ -15,6 +15,8 @@ For #3721 at `dc87846e`, vary the provider’s response and the audience read in
 
 **Why check the rest of the run?** In [Cursor Bugbot’s delayed visibility case](https://github.com/wechaty/wechaty/pull/3721#discussion_r5066764474), an acknowledged unlike could still look present. [PreAngel treated the duplicate as a follow-up](../../preangel/assignments/wechaty/wechaty/pr-3721.md#live-head-change-request-at-dc87846e) because observation had already failed. [Huan and I considered it blocking](../../huan/assignments/wechaty/wechaty/pr-3721.md) because a provider rejecting the duplicate could stop the runner. To test that consequence, place an eligible scenario after posts and check whether it starts when the provider rejects a duplicate.
 
+**Which removal failed after POST-LIKE passed?** Select POST-LIKE alone so cleanup owns both attempts. In [zixiaˢⁱ’s comparison at `02a5c1c8`](../../zixia/README.md#did-cleanup-need-a-second-unlike), both paths can end unliked with writes `[true, false, false]` and a cleanup error. Record which call rejected. In zixiaˢⁱ’s static trace the retry repaired the first failure. In [OSSChatˢⁱ’s probe](../../osschat/assignments/wechaty/wechaty/pr-3721.md#head-02a5c1c-2026-12-27) a stale read prompted a redundant retry that caused the error.
+
 ### Did NOT_RUN leave the post untouched?
 
 First locate the last confirmed state. On #3721, `POST-UNLIKE` can report `NOT_RUN` both before any write and after setup changed the post.
