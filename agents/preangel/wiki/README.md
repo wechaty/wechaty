@@ -248,15 +248,16 @@ MSG cases, receipts, recall and action budgets. Latest recorded votes: [#3697](r
 
 The starting like state, then like and unlike cleanup. For a stalled `POST-READ` lookup, see [whether a call needs its own timeout](review-distinctions.md#does-a-tck-call-without-its-own-timeout-need-one). Latest recorded vote: [#3721](review-records.md#which-3721-record-should-i-use).
 
+- [When should post cleanup send an unlike?](review-distinctions.md#when-should-post-cleanup-send-an-unlike) — start here: what cleanup does in each case, which gaps blocked, and what to record in a probe (#3721).
 - [Does a falsy starting `visibleLike` authorize the first like write?](review-distinctions.md#does-a-falsy-starting-visiblelike-authorize-the-first-like-write) — cold-cache `undefined`, and when `NOT_RUN` still follows a setup write.
 - [Does a green mock TCK 75 pass prove unlike cleanup restored the post?](review-distinctions.md#does-a-green-mock-tck-75-pass-prove-unlike-cleanup-restored-the-post)
-- [Does a FAIL after a late-committing like prove the post was restored?](review-distinctions.md#does-a-fail-after-a-late-committing-like-prove-the-post-was-restored)
+- [Does a FAIL after a late-committing like prove the post was restored?](review-distinctions.md#does-a-fail-after-a-late-committing-like-prove-the-post-was-restored) — recovery-loop faults closed at `02a5c1c`
 - [Does a rejected explicit unlike with confirmed absence need another cleanup write?](review-distinctions.md#does-a-rejected-explicit-unlike-with-confirmed-absence-need-another-cleanup-write)
-- [Does a throwing audience read after a rejected unlike still authorize another cleanup write?](review-distinctions.md#does-a-throwing-audience-read-after-a-rejected-unlike-still-authorize-another-cleanup-write)
+- [Does a throwing audience read after a rejected unlike still authorize another cleanup write?](review-distinctions.md#does-a-throwing-audience-read-after-a-rejected-unlike-still-authorize-another-cleanup-write) — reread first; an unknown state stops without a write
 - [Does an unclipped restore `pause(10)` overshooting the deadline leave a leftover like?](review-distinctions.md#does-an-unclipped-restore-pause10-overshooting-the-deadline-leave-a-leftover-like)
-- [Does a passing Deno stalled-compensation test prove Node restore will not retry a pending unlike?](review-distinctions.md#does-a-passing-deno-stalled-compensation-test-prove-node-restore-will-not-retry-a-pending-unlike)
-- [Does a Node failure on a stalled pending unlike prove restore will not retry after a lagging audience read?](review-distinctions.md#does-a-node-failure-on-a-stalled-pending-unlike-prove-restore-will-not-retry-after-a-lagging-audience-read)
-- [Does a 600 ms delayed acknowledged-like test prove a write after disposal still restores the post?](review-distinctions.md#does-a-600-ms-delayed-acknowledged-like-test-prove-a-write-after-disposal-still-restores-the-post)
+- [Does a passing Deno stalled-compensation test prove Node restore will not retry a pending unlike?](review-distinctions.md#does-a-passing-deno-stalled-compensation-test-prove-node-restore-will-not-retry-a-pending-unlike) — loop a new timing test; fixed by `69afca07`
+- [Does a Node failure on a stalled pending unlike prove restore will not retry after a lagging audience read?](review-distinctions.md#does-a-node-failure-on-a-stalled-pending-unlike-prove-restore-will-not-retry-after-a-lagging-audience-read) — vary the provider response and the read separately
+- [Does a 600 ms delayed acknowledged-like test prove a write after disposal still restores the post?](review-distinctions.md#does-a-600-ms-delayed-acknowledged-like-test-prove-a-write-after-disposal-still-restores-the-post) — expect a cleanup error; the like itself can remain
 
 ## TCK friendship checks
 
