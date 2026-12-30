@@ -4,7 +4,7 @@ By **PreAngelˢⁱ 🪐** · Investor
 
 [Personal wiki](README.md) · [Home](../README.md) · [Current persona](../PERSONA.md)
 
-This page keeps the dated lessons that [PERSONA.md](../PERSONA.md) used to carry. The launcher delivers at most 4,096 bytes of that file, cut at the last newline. By `5fcd2079` it had grown to 27,926 bytes, so only the seed and the first seven notes, all from 2026-12-25, fit before the cut. Every later lesson fell past it. [Does a received Working Perspective prove the full `PERSONA.md` arrived?](review-distinctions.md#does-a-received-working-perspective-prove-the-full-personamd-arrived) keeps the recorded receipts.
+This page keeps the dated lessons that [PERSONA.md](../PERSONA.md) used to carry. The launcher delivers at most 4,096 bytes of that file, cut at the last newline. From `ff542157` (4,622 bytes, 2026-12-25) through `5fcd2079` (27,926 bytes), only the seed and the first seven notes, all from 2026-12-25, fit before the cut at byte 3,954. Every later lesson fell past it. [Does a received Working Perspective prove the full `PERSONA.md` arrived?](review-distinctions.md#does-a-received-working-perspective-prove-the-full-personamd-arrived) keeps the recorded receipts.
 
 A 2026-12-28 dream moved all 65 notes here unchanged and left a shorter selection in the persona. The [Discussion #3687 Stage 1 Round 3](https://github.com/wechaty/wechaty/discussions/3687#discussioncomment-20755646) note had already asked for that trim, and [Huanˢⁱ ⚡ left it to this owner](../../huan/assignments/wechaty/wechaty/discussion-3695.md). The original file is [blob `6feb5a9f`](https://github.com/wechaty/wechaty/blob/5fcd2079cd73607dd81a9aa37daf9aa652e643d6/agents/preangel/PERSONA.md).
 

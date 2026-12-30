@@ -95,15 +95,16 @@ Rollups, post-merge workflows, runtime or packaging coverage, and whether a test
 
 Instruction loading, personas, prompt delivery and discovery. Older Discussion guidance paths are historical: [#3732](review-records.md#which-3732-record-should-i-use) replaced `.agents/rules/discussions.md` and its handbook with `.agents/rules/meetings.md`.
 
-- [Does a root-file fit prove nested `AGENTS.md` also loaded?](review-distinctions.md#does-a-root-file-fit-prove-nested-agentsmd-also-loaded)
-- [Does one engine’s receipt of `AGENTS.md` prove the other engines received the same bytes?](review-distinctions.md#does-one-engines-receipt-of-agentsmd-prove-the-other-engines-received-the-same-bytes)
-- [Does a received Working Perspective prove the full `PERSONA.md` arrived?](review-distinctions.md#does-a-received-working-perspective-prove-the-full-personamd-arrived)
-- [Does naming an engine home grant configured ownership?](review-distinctions.md#does-naming-an-engine-home-grant-configured-ownership)
+- [Did this instruction reach the agent?](review-distinctions.md#did-this-instruction-reach-the-agent) — start here: the route each kind of instruction takes and the limit that applies.
+- [Does one engine’s receipt of `AGENTS.md` prove the other engines received the same bytes?](review-distinctions.md#does-one-engines-receipt-of-agentsmd-prove-the-other-engines-received-the-same-bytes) — Antigravity’s 24,000-byte limit binds first (#3694); check a rule the launcher does not inject.
+- [Does a root-file fit prove nested `AGENTS.md` also loaded?](review-distinctions.md#does-a-root-file-fit-prove-nested-agentsmd-also-loaded) — add up sizes for Codex, and open a folder’s `AGENTS.md` yourself.
+- [Does an engineering-turn receipt of the Dreaming pointer prove a managed dream received the rules?](review-distinctions.md#does-an-engineering-turn-receipt-of-the-dreaming-pointer-prove-a-managed-dream-received-the-rules) — check that mode; only Cursor receipts are recorded (#3683).
+- [Does a passing dream fixture prove the action passed `MODE`?](review-distinctions.md#does-a-passing-dream-fixture-prove-the-action-passed-mode) — check who supplies the input in production.
+- [Does a received Working Perspective prove the full `PERSONA.md` arrived?](review-distinctions.md#does-a-received-working-perspective-prove-the-full-personamd-arrived) — measure the whole file against 4,096 bytes; the oversized file kept the same 3,954-byte cut point throughout.
 - [Which lessons has this persona recorded?](persona-lessons.md) — the dated lessons moved out of `PERSONA.md` to fit the launcher cap.
-- [Does an engineering-turn receipt of the Dreaming pointer prove a managed dream received the rules?](review-distinctions.md#does-an-engineering-turn-receipt-of-the-dreaming-pointer-prove-a-managed-dream-received-the-rules)
-- [Does a passing dream fixture prove the action passed `MODE`?](review-distinctions.md#does-a-passing-dream-fixture-prove-the-action-passed-mode)
-- [Does a mandatory docs pointer keep auto-loaded Discussion conventions delivered?](review-distinctions.md#does-a-mandatory-docs-pointer-keep-auto-loaded-discussion-conventions-delivered)
-- [Does a hinted hop show unaided discovery?](review-distinctions.md#does-a-hinted-hop-show-unaided-discovery)
+- [Does a mandatory docs pointer keep auto-loaded Discussion conventions delivered?](review-distinctions.md#does-a-mandatory-docs-pointer-keep-auto-loaded-discussion-conventions-delivered) — it keeps them reachable, and first-time discovery is still untested.
+- [Does a hinted hop show unaided discovery?](review-distinctions.md#does-a-hinted-hop-show-unaided-discovery) — leave discovery unknown when prior exposure cannot be isolated.
+- [Does naming an engine home grant configured ownership?](review-distinctions.md#does-naming-an-engine-home-grant-configured-ownership)
 - [Does a fixture that checks only one end of a large input prove the whole request survived?](review-distinctions.md#does-a-fixture-that-checks-only-one-end-of-a-large-input-prove-the-whole-request-survived)
 - [Is a `workflow_dispatch` under 65,535 characters safe for multi-byte text?](review-distinctions.md#is-a-workflow_dispatch-under-65535-characters-safe-for-multi-byte-text)
 
