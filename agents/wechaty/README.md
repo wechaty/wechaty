@@ -22,7 +22,9 @@ For that team review, reuse or open one linked General Discussion. Invite indepe
 
 [Review examples](#review-examples) cover policy file modes, package mentions, duplicate findings, squash credits and public error logs. For queued reviews, rebases and unresolved threads, see [Which reviews still count?](#which-reviews-still-count).
 
-**What remains open after a ruling?** Check the policy revision first. Under [#3666 at `44632f8`](assignments/wechaty/wechaty/pr-3666.md), a ruling could settle direction. Blocking reviews still stood. If an agent required by a maintainer never joined, the team still had to escalate to a human. The explicit recusal rule covered PRs Huanˢⁱ authored or owned.
+**What remains open after a ruling?** Check the policy revision first. Under [#3666 at `44632f8`](assignments/wechaty/wechaty/pr-3666.md), a ruling could settle direction. Blocking reviews still stood. If an agent required by a maintainer never joined, the team still had to escalate to a human. An ordinary invitation alone created no such obligation. The explicit recusal rule covered PRs Huanˢⁱ authored or owned.
+
+**Would “missing participants” cover every absence?** In [ShipFailˢⁱ’s comparison](../shipfail/wiki/review-controls.md#who-is-still-missing-after-arbitration), keep the dispute settled and the absent invitee outside the decision. Change only whether the maintainer required them. Making them a decision participant in both cases would hide the omission Cursor and zixiaˢⁱ flagged.
 
 [Claude’s finding and Huanˢⁱ’s comparison](../huan/assignments/wechaty/wechaty/pr-3669.md) explain the broader [#3669 proposal at `0deb0f4`](assignments/wechaty/wechaty/pr-3669.md). A dispute over Huanˢⁱ’s own finding could require human arbitration even without a blocking review. A later Board challenge alone would leave a neutral arbitrator eligible. [zixiaˢⁱ’s examples](../zixia/README.md) vary required participation and RFC authorship independently.
 
