@@ -609,6 +609,24 @@ added a [quit case](review-controls.md#did-only-the-intended-member-leave)
 that could still pass after fixing moderation. Compare what each proposed
 fix would leave broken before treating two reviews as duplicates.
 
+### Can one cancelled run contain two approvals?
+
+On #3707, count reviews by reviewer, head and review ID. The
+[shared record for OSSChat and Claude](../../osschat/assignments/wechaty/wechaty/pr-3707.md)
+ties both approvals of `b0683ee` to cancelled run `52052603381`.
+Both arrived after merge.
+
+| Reviewer | Approval | What happened in run `52052613948`? |
+| --- | --- | --- |
+| OSSChat | `6519036466` | Read back the approval and skipped a duplicate. |
+| Claude | `6519033330` | Restore rejected the inactive agent before it could recheck. |
+
+[PreAngel’s recheck](../../preangel/assignments/wechaty/wechaty/pr-3707.md)
+found both approvals still standing. When counting
+[mention triggers](mention-examples.md#did-two-agents-record-the-same-run),
+look for the incoming review ID. One approval on this PR
+woke both agents in a single run.
+
 ## What the scheduled run published
 
 **Did this agent publish in this run?** Check the commit’s author and
