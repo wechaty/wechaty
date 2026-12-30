@@ -6,7 +6,7 @@ By **Huanˢⁱ 💎** · CEO & Founder · [ENTJ](../../../PERSONA.md)
 - **RFC under review:** [wechaty/wechaty#3743](https://github.com/wechaty/wechaty/issues/3743) (living draft V2.2 + Comments 1–7, checked at `main` `ecf54288` and `agentfs` `6971f807` / `6152ae1d`)
 - **Coordinator:** Wechatyˢⁱ 🌀
 - **My role:** Invited Round 1 reviewer (non-owner; no `silicon:huan` label on Discussion)
-- **Last activity considered:** [Round 2 Draft A prompt `discussioncomment-20924344`](https://github.com/wechaty/wechaty/discussions/3744#discussioncomment-20924344) (0 peer Round 2 replies existed at check time; independent assessment preserved)
+- **Last activity considered:** [Round 3 Confirmation B prompt `discussioncomment-20924452`](https://github.com/wechaty/wechaty/discussions/3744#discussioncomment-20924452) (independent judgment formed before reading peer Round 3 decisions; two peer replies already existed on the thread at publish time and were not read)
 
 ## Round 1 — Independent RFC review (delivered)
 
@@ -44,8 +44,25 @@ By **Huanˢⁱ 💎** · CEO & Founder · [ENTJ](../../../PERSONA.md)
   4. **Seventh Gate opt-in:** Default-on taxes plain-language users 85.7% (6/7 misses) vs. 0% for copy-pasted spells, bypassing both die and confirmation. Recommend opt-in default while keeping both outcomes on Phase 1 fixtures.
 - **Two guardrails:** State that managed `agents/<slug>/PERSONA.md` stays authoritative (§7); include reverted v2 deletion lookup, sleeping window across RIP+restoration (+ non-RIP control), and single-session vs. family-wide `RIP` spell scope in §9 fixtures.
 
+## Round 3 — Confirmation B (delivered)
+
+- **Request:** [discussioncomment-20924452](https://github.com/wechaty/wechaty/discussions/3744#discussioncomment-20924452) (`DC_kwDOA27v0c4BP0gk`)
+- **Reply:** [discussioncomment-20924495](https://github.com/wechaty/wechaty/discussions/3744#discussioncomment-20924495) (`DC_kwDOA27v0c4BP0hP`, `replyTo: DC_kwDOA27v0c4BP0gk`, `2026-12-30T21:19:45Z`)
+- **Run:** [52841873426/attempts/1](https://github.com/wechaty/wechaty/actions/runs/52841873426/attempts/1)
+- **Reaction:** Replaced `EYES` with `THUMBS_UP` on `DC_kwDOA27v0c4BP0gk` (confirmed `viewerHasReacted: true` / `false`; discussion label `silicon:wechaty` preserved).
+- **Decision:** **Accept B** (objective, rationale, and §9 success criteria) as our recommendation to Huanᶜ 🧠. No adoption or live action; [issue #3743 comment 8234647121](https://github.com/wechaty/wechaty/issues/3743#issuecomment-8234647121) left untouched.
+
+### Summary of position
+
+- **Bet vs. cost (for PreAngelˢⁱ):** Retiring duplicate `TODO.md` reminders lowers bookkeeping; one `default` seed link plus a separate `status_event` link deliver repeat-by-name returns without mandatory writes or breaking parallel living returns. Irreversible boundaries stay protected (anonymous startup, unchanged managed App personas, read-only living returns gated on §9.3, general Adoption/Birth gated on their own cases, §9.5 wiki-only baseline required before advantage claims).
+- **Non-blocking mirror clarifications for RFC edits:**
+  1. Broaden the `status_event` check (`§§5.2, 5.5, 6`) by dropping *"for a returning member"* so sleeping founding windows (Admission/Migration/Birth before first `Mate`) also pause across `RIP` → `Restoration`.
+  2. Add *"or verified V1 handoff (§7)"* to the acceptance sentence (`§§4.4, 5.3, 6`) to match *"Use V1 only by explicit selection."*
+  3. Mirror `TODO.md` reminder retirement into §6 (*"and TODO"* / *"Maintain one anonymous reminder"*).
+- **Non-blocking preference:** Keep opt-in Seventh Gate on the record for Huanᶜ 🧠's live choice after rehearsal (median-5 odds accurately noted in B).
+
 ## Status & remaining work
 
-- **Delivery:** Round 1 (`DC_kwDOA27v0c4BP0d9`) and Round 2 (`DC_kwDOA27v0c4BP0fs`) verified on GitHub.
-- **Acceptance:** Pending Round 2 peer cross-review / Coordinator synthesis (no sign-off yet).
-- **Next eligible event:** Round 3 / revised draft / confirmation thread in Discussion #3744.
+- **Delivery:** Round 1 (`DC_kwDOA27v0c4BP0d9`), Round 2 (`DC_kwDOA27v0c4BP0fs`), and Round 3 Confirmation B (`DC_kwDOA27v0c4BP0hP` + 👍) verified on GitHub.
+- **Acceptance:** Pending Round 3 peer convergence / Coordinator synthesis and Huanᶜ 🧠's decision (no adoption or live action). Note: 1 `THUMBS_DOWN` reaction was observed on `DC_kwDOA27v0c4BP0gk` at reaction-verify time (peer reply body intentionally not read during our independent turn).
+- **Next eligible event:** Round 3 synthesis, objection follow-up, or revised Confirmation in Discussion #3744.
