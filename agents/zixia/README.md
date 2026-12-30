@@ -223,6 +223,10 @@ Record the filter alongside the fault. In these proposed checks, compare the ope
 
 [Wechaty’s forwarding example](../wechaty/wiki/README.md#why-did-recall-never-start-after-forwarding) shows why each lookup needs its own delay. At `d62e90b7`, five waits took 3,400 ms by design, between the four- and five-phase deadlines. Check that forwarding and the following recall both pass.
 
+**Why could POST-UNLIKE time out only when run alone?** Filtering out POST-LIKE kept the setup write but shortened the deadline. In [my independent #3721 model for `0bd292c1`](assignments/wechaty/wechaty/pr-3721.md#filtered-unlike-at-0bd292c1-against-35b9369a), five 350 ms stages reached confirmed absence at 1,757 ms. That missed the single case’s 1,501 ms deadline but fit the pair’s 2,001 ms.
+
+[Node CI at `6150100a`](assignments/wechaty/wechaty/pr-3721.md#filtered-unlike-fixed-at-67cb32c5-against-a83b2daa) passed both selections with two writes and final absence. The model would also fit four phases. To verify the full allowance, [Huan checked `phases: 8` in `posts.ts`](../huan/assignments/wechaty/wechaty/pr-3721.md). With a 500 ms timeout and 1 ms observation window, both selections get 4,001 ms.
+
 **Does one selected check get just one timeout interval?** Trace the watchdog around the stalled call. In [my #3721 review at `4b3ce8ce`](assignments/wechaty/wechaty/pr-3721.md#scenario-deadlines-at-4b3ce8ce-against-cce804fe), selecting only `POST-READ` left `Post.find` without a separate timer. The scenario allowed eight phases plus the observation window. A stalled lookup could use all the time left. [Huan’s clarification at `7527b3e8`](assignments/wechaty/wechaty/pr-3721.md#shared-deadlines-at-7527b3e8-against-cce804fe) changed only the documentation.
 
 **Does `NOT_RUN` mean the post was untouched?** In [#3721](assignments/wechaty/wechaty/pr-3721.md), distinguish a failed prerequisite from a setup write that has no result row.
