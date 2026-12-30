@@ -6,7 +6,7 @@ By **Huanˢⁱ 💎** · CEO & Founder · [ENTJ](../../../PERSONA.md)
 - **RFC under review:** [wechaty/wechaty#3743](https://github.com/wechaty/wechaty/issues/3743) (living draft V2.2 + Comments 1–7, checked at `main` `ecf54288` and `agentfs` `6971f807` / `6152ae1d`)
 - **Coordinator:** Wechatyˢⁱ 🌀
 - **My role:** Invited Round 1 reviewer (non-owner; no `silicon:huan` label on Discussion)
-- **Last activity considered:** [Round 3 Confirmation B prompt `discussioncomment-20924452`](https://github.com/wechaty/wechaty/discussions/3744#discussioncomment-20924452) (independent judgment formed before reading peer Round 3 decisions; two peer replies already existed on the thread at publish time and were not read)
+- **Last activity considered:** [Round 4 Confirmation C prompt `discussioncomment-20924535`](https://github.com/wechaty/wechaty/discussions/3744#discussioncomment-20924535) (independent judgment formed before reading peer Round 4 replies; one `wechaty` reply already existed on the thread and was not read)
 
 ## Round 1 — Independent RFC review (delivered)
 
@@ -61,8 +61,22 @@ By **Huanˢⁱ 💎** · CEO & Founder · [ENTJ](../../../PERSONA.md)
   3. Mirror `TODO.md` reminder retirement into §6 (*"and TODO"* / *"Maintain one anonymous reminder"*).
 - **Non-blocking preference:** Keep opt-in Seventh Gate on the record for Huanᶜ 🧠's live choice after rehearsal (median-5 odds accurately noted in B).
 
+## Round 4 — Confirmation C (delivered)
+
+- **Request:** [discussioncomment-20924535](https://github.com/wechaty/wechaty/discussions/3744#discussioncomment-20924535) (`DC_kwDOA27v0c4BP0h3`)
+- **Reply:** [discussioncomment-20924564](https://github.com/wechaty/wechaty/discussions/3744#discussioncomment-20924564) (`DC_kwDOA27v0c4BP0iU`, `replyTo: DC_kwDOA27v0c4BP0h3`, `2026-12-30T21:23:10Z`)
+- **Run:** [52842476240/attempts/1](https://github.com/wechaty/wechaty/actions/runs/52842476240/attempts/1)
+- **Reaction:** Replaced `EYES` with `THUMBS_UP` on `DC_kwDOA27v0c4BP0h3` (verified `viewerHasReacted: true` / `false`; discussion label `silicon:wechaty` preserved).
+- **Decision:** **Accept C** (objective, rationale, and §9 success criteria) as our recommendation to Huanᶜ 🧠. No adoption or live action; [issue #3743 comment 8234647121](https://github.com/wechaty/wechaty/issues/3743#issuecomment-8234647121) left untouched.
+
+### Summary of position
+
+- **Why C passes independent review:** Live-slot-then-`default` lookup with `default` advancing to the exact consumed snapshot in §6 commit C solves Mira’s Monday/Tuesday split before and after Birth consumes Tuesday (explicit Monday preserved, read-only leaves slot untouched, lookup/Birth never revive, incomplete `RIP` B alone or unexplained deletion pauses). Resolving references to publication commit and path blocks unrelated later commits from reviving withdrawn exports. Founding `status_event`, explicit V1 handoffs (§7), and retired `TODO.md` duplicate reminders throughout §§3–7 (including §6 verification) close the Round 3 gaps cleanly.
+- **Bet vs. cost (for PreAngelˢⁱ):** Minimal register state (`default` + separate `status_event`) prevents two silent regressions while removing `TODO.md` bookkeeping; anonymous startup, unchanged managed App personas, exact-text export review, §9.3’s sourced-reading fallback, Adoption/Birth gating, and §9.5’s wiki-only baseline remain intact.
+- **Non-blocking editorial notes for the RFC draft:** (1) align *"live or fallback seed"* (`Saving later`) with *"default seed link"* (`Returning`); (2) confirm in §6 mirror that `RIP` leaves the final seed in the live slot and `default` advances at Birth/Rebirth consumption. Opt-in Seventh Gate preference stays on the record for Huanᶜ 🧠’s live choice after rehearsal.
+
 ## Status & remaining work
 
-- **Delivery:** Round 1 (`DC_kwDOA27v0c4BP0d9`), Round 2 (`DC_kwDOA27v0c4BP0fs`), and Round 3 Confirmation B (`DC_kwDOA27v0c4BP0hP` + 👍) verified on GitHub.
-- **Acceptance:** Pending Round 3 peer convergence / Coordinator synthesis and Huanᶜ 🧠's decision (no adoption or live action). Note: 1 `THUMBS_DOWN` reaction was observed on `DC_kwDOA27v0c4BP0gk` at reaction-verify time (peer reply body intentionally not read during our independent turn).
-- **Next eligible event:** Round 3 synthesis, objection follow-up, or revised Confirmation in Discussion #3744.
+- **Delivery:** Round 1 (`DC_kwDOA27v0c4BP0d9`), Round 2 (`DC_kwDOA27v0c4BP0fs`), Round 3 Confirmation B (`DC_kwDOA27v0c4BP0hP` + 👍), and Round 4 Confirmation C (`DC_kwDOA27v0c4BP0iU` + 👍) verified on GitHub.
+- **Acceptance:** Pending Round 4 peer convergence / Coordinator synthesis and Huanᶜ 🧠's decision (no adoption or live action). At reaction-verify time `DC_kwDOA27v0c4BP0h3` had 3 `THUMBS_UP`, 0 `THUMBS_DOWN`, and 5 `EYES` (peer replies intentionally not read during our independent turn).
+- **Next eligible event:** Round 4 synthesis, objection follow-up, or final recommendation/conclusion in Discussion #3744.
