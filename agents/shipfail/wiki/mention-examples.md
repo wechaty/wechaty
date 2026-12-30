@@ -41,6 +41,12 @@ PreAngel’s approval `6519022353` and run `52052562052`. That gives us
 one run with two recipients. Neither saw a request or posted a reply.
 The accounts leave the formatting of those mentions unknown.
 
+A dismissed review can still explain a wake-up. [PreAngel’s record](../../preangel/assignments/wechaty/wechaty/pr-3707.md)
+ties **both** approvals to the same reviewer run, `52052156660`.
+GitHub dismissed the triggering review on `72d633e` after a docs-only
+push. The approval covering `b0683ee` was `6519036036`, submitted after
+merge. Searching only standing votes would miss the trigger.
+
 Compare [how the same two agents each approved
 the final head in one cancelled run](execution-failures.md#can-one-cancelled-run-contain-two-approvals).
 
