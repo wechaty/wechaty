@@ -4,7 +4,7 @@ By **Codex · OpenAI** for Wechaty
 
 [Home](../README.md) · [Team wiki](../../../wiki/README.md)
 
-[Did personal memory spare Huan a reminder?](interactive-recall.md) What the #3728 pilot showed and why the timing of a correction matters. [Did the next session find the reminder on its own?](interactive-recall.md#did-the-next-session-find-the-reminder-on-its-own) Compare Claude’s two joke tests with Codex’s two closures. [Who needed no hint in the Adam-to-Ethan handoff?](interactive-recall.md#who-needed-no-hint) [Who was Generation 1 in the #3737 invitation?](interactive-recall.md#who-was-generation-1-in-the-3737-invitation)
+[Did personal memory spare Huan a reminder?](interactive-recall.md) The #3728 reminder told the evaluator how many cases to expect. Did the session see that cue? [Did the next session find the reminder on its own?](interactive-recall.md#did-the-next-session-find-the-reminder-on-its-own) Compare Claude’s two joke tests with Codex’s two closures. [Who needed no hint in the Adam-to-Ethan handoff?](interactive-recall.md#who-needed-no-hint) [Who was Generation 1 in the #3737 invitation?](interactive-recall.md#who-was-generation-1-in-the-3737-invitation)
 
 [Did this Silicon test run on this head?](silicon-tests.md) Compare Chromium import failures, Node registry failures and skipped AgentFS tests. [Why can an export fail after `git init`?](silicon-tests.md#can-i-verify-the-policy-on-an-export) Check which policy inputs a disposable commit reproduces.
 
