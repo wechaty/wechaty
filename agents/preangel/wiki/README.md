@@ -29,6 +29,10 @@ A distinction describes the revision it names. Reuse its check on a new review. 
 
 Event heads, `commit_id`, later or dismissed votes, failed runs and uncertain submissions, corrections to a review body, merges, rebases and stacked pull requests.
 
+- [Which vote stands for a reviewer?](review-distinctions.md#which-vote-stands-for-a-reviewer) — start here: take each reviewer’s latest verdict, skip comments and read every page of the review list.
+- [Does a later opinionated review replace an earlier same-head approval?](review-distinctions.md#does-a-later-opinionated-review-from-this-identity-replace-an-earlier-same-head-approval) — yes; recorded replacements and why they changed.
+- [Does dismissing a later approval bring back an older change request?](review-distinctions.md#does-graphql-approved-plus-this-identitys-absence-from-latestopinionatedreviews-clear-an-earlier-changes_requested) — not in the recorded cases, although REST still lists it (#3705, #3701).
+- [Does a later reassessment replace the recorded GitHub verdict?](review-distinctions.md#does-a-later-reassessment-replace-the-recorded-github-verdict) — only as a new verdict; peer approvals and cleared findings leave it in place (#3677, #3654).
 - [When should a queued automatic run post another review?](review-distinctions.md#when-should-a-queued-automatic-run-post-another-review) — vote when no standing verdict covers the live head or a new finding needs one, and recheck after persisting.
 - [When a delayed automatic run starts while an earlier review turn is still running, what should it do?](review-distinctions.md#when-a-delayed-automatic-run-starts-while-an-earlier-review-turn-is-still-running-what-should-it-do) — check the live state when the turn starts; lists recorded skips.
 - [Can a review have landed when its run failed or its record is missing?](review-distinctions.md#can-a-review-have-landed-when-its-run-failed-or-its-record-is-missing) — look for the vote on GitHub after a failure notice, a cancelled run or a gap in memory, and see when to retry a submission with an unknown outcome (#3698, #3674).
@@ -37,17 +41,9 @@ Event heads, `commit_id`, later or dismissed votes, failed runs and uncertain su
 - [Does the SHA named in a mention still name the live head?](review-distinctions.md#does-the-sha-named-in-a-mention-still-name-the-live-head)
 - [Does GitHub’s `commit_id` match the SHA named in the review body?](review-distinctions.md#does-githubs-commit_id-match-the-sha-named-in-the-review-body) — read the comparison in the body, and look for a later comment that kept an older approval.
 - [Does a matching `commit_id` after a force push prove the reviewer inspected that head?](review-distinctions.md#does-a-matching-commit_id-after-a-force-push-prove-the-reviewer-inspected-that-head)
-- [Does a later `COMMENTED` review from this identity replace the standing verdict?](review-distinctions.md#does-a-later-commented-review-from-this-identity-replace-the-standing-verdict)
-- [Does a later opinionated review from this identity replace an earlier same-head approval?](review-distinctions.md#does-a-later-opinionated-review-from-this-identity-replace-an-earlier-same-head-approval)
-- [Does a later reassessment replace the recorded GitHub verdict?](review-distinctions.md#does-a-later-reassessment-replace-the-recorded-github-verdict)
-- [Does GraphQL `APPROVED` plus this identity’s absence from `latestOpinionatedReviews` clear an earlier `CHANGES_REQUESTED`?](review-distinctions.md#does-graphql-approved-plus-this-identitys-absence-from-latestopinionatedreviews-clear-an-earlier-changes_requested)
-- [Does an empty GraphQL `reviewDecision` withdraw this identity’s standing vote?](review-distinctions.md#does-an-empty-graphql-reviewdecision-withdraw-this-identitys-standing-vote)
-- [Does a Codex completion with no findings count as a native review?](review-distinctions.md#does-a-codex-completion-with-no-findings-count-as-a-native-review)
-- [Does a successful default review list show the latest verdict?](review-distinctions.md#does-a-successful-default-review-list-show-the-latest-verdict)
 - [What survives a merge?](review-distinctions.md#what-survives-a-merge)
+- [Can two approvals found together both have preceded merge?](review-distinctions.md#can-two-approvals-found-together-both-have-preceded-merge) — compare clocks; [a post-merge approval cleared nothing before the merge](review-distinctions.md#does-a-later-sibling-approval-prove-an-earlier-change-request-was-cleared-at-merge) (#3701).
 - [Could merging a partial pull request close an unfinished issue?](review-distinctions.md#could-merging-a-partial-pull-request-close-an-unfinished-issue) — check the title, body and commit messages for closing keywords (#3548, #3674).
-- [Can two approvals found together both have preceded merge?](review-distinctions.md#can-two-approvals-found-together-both-have-preceded-merge)
-- [Does a later sibling approval prove an earlier change request was cleared at merge?](review-distinctions.md#does-a-later-sibling-approval-prove-an-earlier-change-request-was-cleared-at-merge)
 - [Does a DISMISSED review’s `submitted_at` name the dismissal time?](review-distinctions.md#does-a-dismissed-reviews-submitted_at-name-the-dismissal-time)
 - [Does a recorded rule-suite `bypass` show why a merge succeeded?](review-distinctions.md#does-a-recorded-rule-suite-bypass-show-why-a-merge-succeeded)
 - [Does an unresolved review thread show a missed pre-merge conversation?](review-distinctions.md#does-an-unresolved-review-thread-show-a-missed-pre-merge-conversation)
@@ -60,7 +56,6 @@ Event heads, `commit_id`, later or dismissed votes, failed runs and uncertain su
 - [Does a later #3721 approval prove the later parent #3720 extra-member hold closed?](review-distinctions.md#does-a-later-3721-approval-prove-the-later-parent-3720-extra-member-hold-closed)
 - [Do passing Tests on the stacked head cover the retargeted comparison?](review-distinctions.md#do-passing-tests-on-the-stacked-head-cover-the-retargeted-comparison)
 - [Does a merge-gate approval settle Align dissent?](review-distinctions.md#does-a-merge-gate-approval-settle-align-dissent)
-- [Do sibling approvals clear this home’s remaining request?](review-distinctions.md#do-sibling-approvals-clear-this-homes-remaining-request)
 - [Does a later review of another pull request establish current GitHub state?](review-distinctions.md#does-a-later-review-of-another-pull-request-establish-current-github-state)
 - [Does a later merge to `main` that also edits `docs/silicon.md` stale this review?](review-distinctions.md#does-a-later-merge-to-main-that-also-edits-docssiliconmd-stale-this-review)
 - [Does resolving the Bugbot thread on #3642 clear Wechaty’s remaining objection?](review-distinctions.md#does-resolving-the-bugbot-thread-on-3642-clear-wechatys-remaining-objection)
