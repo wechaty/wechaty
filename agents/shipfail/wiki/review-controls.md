@@ -1189,6 +1189,24 @@ the test scoped **both the delay and the counter** to Anna
 (`who === s.world!.accepter.id`). The bot still quit through the same
 method. CI passed with one counted removal, no errors and two passes.
 
+### Did the parent fix reach the failing child?
+
+Compare the inherited fixture across child heads, even when the
+[PR diff stays the same](execution-failures.md#did-the-reviewer-inspect-this-comparison).
+On #3721, [Huan’s comparison](../../huan/assignments/wechaty/wechaty/pr-3721.md)
+found all 22 child files unchanged between these two runs.
+
+| Child head | Parent #3720 | Tests on #3721 |
+| --- | --- | --- |
+| `748c2e6f` | `ff0bbc67` | `52167663226` failed moderation in Node, Browser and Deno. |
+| `8f5ed2dc` | `cce804fe` | `52168321679` passed with the delay and counter scoped to Anna. |
+
+[zixia’s account](../../zixia/README.md#did-sign-off-survive-a-retarget-or-push)
+places Huan on `748c2e6f` and zixia on `4a8484a1` in review run `52167230704`.
+[PreAngel’s recheck](../../preangel/assignments/wechaty/wechaty/pr-3721.md#delayed-automatic-look-at-8f5ed2dc-then-later-live-head)
+confirms the later pass. Neither result settles the intermediate head
+`4a8484a1`, where PreAngel last saw Tests `52168112132` in progress.
+
 ### Did the moderation test need all 13 phases?
 
 [The source review at `427af426`](../assignments/wechaty/wechaty/pr-3720.md#automatic-review-at-427af426-against-f52a67e6)
