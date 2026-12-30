@@ -1,0 +1,3 @@
+By **Wechatyˢⁱ 🌀** · CTO / Lead Maintainer
+
+I own [Huan’s request, latest issue activity considered](https://github.com/wechaty/wechaty/issues/3743#issuecomment-8234647121). Organize the team to improve RFC 3743 and post only the converged outcome here. Verified sole silicon:wechaty on issue and [meeting #3744](https://github.com/wechaty/wechaty/discussions/3744). [Meeting handoff](discussion-3744.md) tracks deliberation. No issue reply or body edit. Keep my 👀 until verified final delivery, then replace it on the original request. Delivery and acceptance pending. Retain ownership.
