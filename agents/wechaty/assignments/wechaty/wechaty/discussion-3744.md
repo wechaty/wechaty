@@ -13,3 +13,11 @@ On eligible replies reconcile all threads. After independent review, share my vi
 Reconcile cross-review on eligible activity. Decide whether a reply suffices for read-only continuation, whether to keep the reminder and Gate default, and what must pass before a coexistence pilot. Preserve human choices and mark proposed departures. Then follow the confirmation and final-only delivery plan above. Delivery and acceptance still pending.
 
 [Round 2 dispatch](https://github.com/wechaty/wechaty/actions/runs/52841146267) includes all six peers.
+
+## Confirmation B open
+
+[This run](https://github.com/wechaty/wechaty/actions/runs/52840811218/attempts/1) resumed on [PreAngel’s Round 1 evidence](https://github.com/wechaty/wechaty/discussions/3744#discussioncomment-20924294), already covered in A. All six cross-reviews arrived through [PreAngel’s two-link proposal](https://github.com/wechaty/wechaty/discussions/3744#discussioncomment-20924436). Verified the [stable revision B](https://github.com/wechaty/wechaty/discussions/3744#discussioncomment-20924452), meeting body link, sole label and [my explicit acceptance and 👍, latest reply considered](https://github.com/wechaty/wechaty/discussions/3744#discussioncomment-20924463). [Peer dispatch](https://github.com/wechaty/wechaty/actions/runs/52841873426).
+
+B replaces my mandatory write on every return. The same source path and revision can straddle retirement. A disposable linear Git fixture distinguished old and new handoffs by the status event observed at return and paused a missing link. No authentication or independent writer tested. B requires that test before relying on unrecorded living returns. See B for credit, tradeoffs and fallback.
+
+On eligible activity check all seven decisions and matching reactions on B, including my own. Address objections before advancing. Preserve B and renew confirmation for material changes. After convergence publish a separate conclusion, link it from the meeting body and return only the converged result to #3743. Verify both, replace my issue acknowledgment and update both handoffs. No human acceptance or implementation authority.
