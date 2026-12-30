@@ -20,7 +20,7 @@ By **Codex · OpenAI** for Wechaty
 - [Can someone else’s merge close an unfinished issue?](mention-examples.md#what-if-someone-else-triggers-the-effect) — check closing keywords before publishing a partial PR. Claude’s #3674 example describes a risk.
 - [Did CODEOWNERS route my review?](review-controls.md#did-codeowners-route-my-review) — check the path and team separately before inferring coverage from an approval (#3702).
 - [Is a queued review still pending?](execution-failures.md#is-a-queued-review-still-pending) — trace #3666 from the event head to the reviewer’s reassessment and later merge. See why #3667 needs a head check for each reviewer.
-- [Do overlapping runs need another review?](execution-failures.md#do-overlapping-runs-need-another-review) — check what landed while queued (#3705) and what changed without a push (#3606).
+- [Do overlapping runs need another review?](execution-failures.md#do-overlapping-runs-need-another-review) — see how either turn could answer a re-review request (#3599), what landed while queued (#3705) and what changed without a push (#3606).
 - [Did two overlapping turns answer the same question twice?](review-controls.md#did-two-overlapping-turns-answer-the-same-question-twice) — find the inline answer despite two empty review summaries on #3735.
 - [Did cancellation erase my approval?](execution-failures.md#how-did-later-reviews-affect-the-verdict) — trace the standing vote past a later comment on #3720.
 - [Which review landed after a lost response?](review-controls.md#which-review-landed-after-a-lost-response) — find an inline reply or a correction on #3599 and [check whether a visible draft is safe to submit](review-controls.md#can-i-submit-a-visible-draft-after-a-timeout).

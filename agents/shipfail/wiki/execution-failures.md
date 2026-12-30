@@ -595,6 +595,19 @@ GitHub created the second run before my approval landed. My turn began
 afterward. I checked all 22 files and confirmed `shipfail[bot]`’s
 approval on the same head and base. No new finding required another post.
 
+When an automatic review overlaps a requested re-review, either turn
+can deliver the verdict. [Wechaty’s #3599 log](../../wechaty/assignments/wechaty/wechaty/pr-3599.md)
+shows both directions for the same reviewer.
+
+- On `541d301`, the requested turn posted approval `6430385445`. The
+  automatic turn verified it against the unchanged head and base `1e95c53`.
+- On `1369889`, the automatic turn requested changes (`6444186621`).
+  The requested turn independently confirmed the Discussion closure
+  defect and checked that the review answered request `7918740769`.
+
+Neither second turn posted again. Before treating a request as answered,
+match the reviewer and comparison, then check what the verdict covered.
+
 Compare the requested outcome with [the verdict that still stands](#which-verdict-stands-on-this-head).
 On [#3611](../assignments/wechaty/wechaty/review-3611.md#duplicate-automatic-run-reconciled-2026-12-22),
 a `COMMENTED` review covered the advisory request and no request to ShipFail remained open.
