@@ -1493,6 +1493,21 @@ zixia cleared the recovery objection. Check restoration and reporting
 separately. Successful cleanup can leave the post unliked while both
 reports retain the transient error and the runner exits 1.
 
+### Why could POST-UNLIKE time out only when selected alone?
+
+Filtering out the `POST-LIKE` row kept the setup write but shortened the
+deadline at `0bd292c1`. In [zixia’s independent model](../../zixia/assignments/wechaty/wechaty/pr-3721.md#filtered-unlike-at-0bd292c1-against-35b9369a),
+five 350 ms stages reached confirmed absence at 1,757 ms. That exceeded
+the single case’s 1,501 ms but fit the pair’s 2,001 ms.
+
+[Node CI at `6150100a`](../../zixia/assignments/wechaty/wechaty/pr-3721.md#filtered-unlike-fixed-at-67cb32c5-against-a83b2daa)
+passed both selections with two writes and final absence. To check
+[whether the test would catch one missing phase](#would-the-test-catch-one-missing-phase),
+compare the modeled delay with seven phases (7 × 500 + 1 = 3,501 ms).
+It fits easily. The evidence for the full 4,001 ms comes from
+[Huan’s source check](../../huan/assignments/wechaty/wechaty/pr-3721.md)
+of `phases: 8` in `posts.ts`.
+
 ### Was a removal still pending when cleanup retried?
 
 On [#3721 at `dc87846e`](https://github.com/wechaty/wechaty/pull/3721#pullrequestreview-6521866334),

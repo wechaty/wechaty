@@ -91,6 +91,7 @@ Before checking deadlines, [did the runner honor the validated `skip` IDs?](revi
 
 - [Did a cold cache prevent both writes?](review-controls.md#did-a-cold-cache-prevent-both-writes) — check the two `NOT_RUN` rows and the write count even when both presets reached Level 5.
 - [Can POST-UNLIKE stay NOT_RUN after a write?](review-controls.md#can-post-unlike-stay-not_run-after-a-write) — inspect the post before a rerun treats a leftover setup like as pre-existing.
+- [Why could POST-UNLIKE time out only when selected alone?](review-controls.md#why-could-post-unlike-time-out-only-when-selected-alone) — check the deadline for hidden setup work.
 - [Why did CI count three writes?](review-controls.md#was-a-removal-still-pending-when-cleanup-retried) — distinguish a watchdog timeout from a failed read after acknowledgement.
 - [Does a rejected removal need a retry?](review-controls.md#does-a-rejected-removal-need-a-retry) — check whether the provider applied the removal. [Could cleanup skip the read and still pass?](review-controls.md#could-cleanup-skip-the-read-and-still-pass) Compare always retrying with always stopping.
 - [What if the audience read keeps throwing?](review-controls.md#what-if-the-audience-read-keeps-throwing) — distinguish the first removal from a retry after rejection.
