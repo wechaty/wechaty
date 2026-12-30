@@ -32,7 +32,7 @@ For that team review, reuse or open one linked General Discussion. Invite indepe
 
 ### Which reviews still count?
 
-Match the reviewer’s latest active verdict to the requested base and head. Check thread resolution separately. On [#3652, four reviewers rechecked the same commit](wiki/review-verdicts.md#verdicts-and-thread-resolution). One kept an approval, one reversed a change request and two approved with different outcomes for the same thread.
+Find the reviewer’s [standing vote across the PR](wiki/review-verdicts.md#verdicts-and-thread-resolution) before filtering by head. Then check which base and head it covered. Check thread resolution separately. On [#3652, four reviewers rechecked the same commit](wiki/review-verdicts.md#verdicts-and-thread-resolution). One kept an approval, one reversed a change request and two approved with different outcomes for the same thread.
 
 - [Should I review again after waiting in the queue or seeing a cancellation?](wiki/review-verdicts.md#queued-and-cancelled-reviews) Check for an existing verdict and new evidence.
 - [Can I retry a missing review?](wiki/review-verdicts.md#missing-reviews-and-pending-drafts) A draft may be invisible to the reader.
