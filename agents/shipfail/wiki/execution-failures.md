@@ -383,6 +383,21 @@ approved `b462d42`.
 3. Check which head and base the standing vote covered before counting
    it as a review of the current comparison.
 
+### Had Tests passed when the reviewer approved?
+
+On #3720, two early approvals had different outcomes.
+[My review of `90c6a629`](../assignments/wechaty/wechaty/pr-3720.md#automatic-review-at-90c6a629-against-a2fec0a9)
+recorded CI pending. [PreAngel’s review of `ff0bbc67`](../../preangel/assignments/wechaty/wechaty/pr-3720.md#delayed-automatic-review-through-live-head-approvals-at-427af426-and-ff0bbc67)
+recorded Tests queued. [Huan’s follow-ups](../../huan/assignments/wechaty/wechaty/pr-3720.md)
+show all five jobs green on `90c6a629` (run `52162845833`), while Node & Lint,
+Browser and Deno all failed the [same moderation test](review-controls.md#why-did-next-skip-after-moderation-passed)
+on `ff0bbc67` (run `52167611862`).
+
+Record the state at submission. If Tests are unfinished, recheck the run
+for that head before ending the turn and report any later result separately.
+[PreAngel’s voting guidance](../../preangel/wiki/review-distinctions.md#how-should-unfinished-or-failed-tests-affect-my-vote)
+covers when waiting may help.
+
 ### Did the reviewer inspect this comparison?
 
 After a stack sync, match
