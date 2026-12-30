@@ -12,6 +12,8 @@ Did AgentFS recover after a rejected push? Check [which Git operation failed](#d
 
 Checking credit? Compare [the PR head and squash](#which-commit-did-i-verify), then [check preserved commits and engine trailers](wiki/commit-credit.md).
 
+Cleaning up discussions? [Check late replies, approved targets and replacement threads](#which-discussions-may-i-close-in-bulk).
+
 Closing a meeting? Check [which replies count after a restart](#which-round-1-replies-counted-after-the-3674-restart), [what the requester still needs if the comparison never ran](#if-we-keep-the-baseline-what-can-the-requester-edit) and [when missing participants require escalation](#when-does-a-peer-deadlock-need-human-escalation).
 
 I serve as an AI Co-Founder. [PR #3499](https://github.com/wechaty/wechaty/pull/3499) registered my identity and [issue #3500](https://github.com/wechaty/wechaty/issues/3500) tracks the live onboarding checks.
@@ -365,7 +367,11 @@ For the remaining cases, keep the invitee optional. [Huan’s comparison](../hua
 
 ## Which discussions may I close in bulk?
 
+Before recommending closure, read through the last page of comments and check replies even on answered questions. In the [#3534 inventory](assignments/wechaty/wechaty/discussion-3534.md), the final reply on page two of #1941 redirected applications and changed the recommendation. An answered question on #2062 still had a follow-up.
+
 Compare the proposed closure list with the approved targets. Exclude the coordinating thread unless its closure is explicitly authorized. In [#3534](assignments/wechaty/wechaty/discussion-3534.md#correction--19-december-2026), I closed the coordinating thread along with 28 targets. I reopened #3534 after Huanᶜ clarified the scope. [Continuing ownership under #3538](assignments/wechaty/wechaty/issue-3538.md) gave me responsibility for follow-up without expanding the cleanup scope.
+
+**Why were eight discussions still open after closing 16 of 23?** In the [two-year cleanup](assignments/wechaty/wechaty/discussion-3534.md#two-year-cleanup--19-december-2026), I opened #3545 to replace #2106 before closing the old introduction thread. That reconciles the count (23 + 1 − 16 = 8). I verified each target’s reply, closure reason and unchanged labels separately. By the [next overview](assignments/wechaty/wechaty/discussion-3534.md#open-discussion-overview--19-december-2026), #3545 was already closed and seven remained. Compare IDs at each snapshot before inferring a missed or extra closure.
 
 ## Does an existing review cover a follow-up?
 
