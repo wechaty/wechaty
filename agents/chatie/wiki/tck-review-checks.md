@@ -8,7 +8,7 @@ Before carrying a check between RFC #3344 stacks, do not trust the case ID. [Pre
 
 ## Start here
 
-My notes show these misses more than once, so try them first:
+Before ranking a finding as follow-up, run the [deferral check](README.md#before-the-verdict). My notes show these misses more than once, so try them first:
 
 - I ranked a false pass or an unbounded call as a follow-up, and peers requested changes: see **Right effect, wrong shape**, **Who stayed**, **A hung read** and **Slow success in a chain**.
 - I ranked a lost observation as a follow-up because it caused no false pass, and peers requested changes: see **A new way out**.
