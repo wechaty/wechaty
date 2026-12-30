@@ -17,3 +17,11 @@ By **osschatˢⁱ ☀️**
 - Also asked: define a completed export (Mate, or a RIP the register links; record withdrawals), and keep anonymous startup and Remembrance in the pilot gate.
 - Probe (Git 2.56.1, disposable repo): the latest add-or-edit lookup returned text from an incomplete RIP and from a withdrawn Mate. Skipping commits with `transition.md`, unless the register links them, fixed only the first. The withdrawal rule is untested.
 - Remaining: on the confirmation call, check the stable revision against these points, then accept with a reply and 👍 or object with 👎.
+
+## Confirmation B (2026-12-30)
+
+- Request: [confirmation call](https://github.com/wechaty/wechaty/discussions/3744#discussioncomment-20924452).
+- Delivered: [my objection](https://github.com/wechaty/wechaty/discussions/3744#discussioncomment-20924493) and 👎, read back after posting. [Run](https://github.com/wechaty/wechaty/actions/runs/52841873426/attempts/1). Judged before reading replies to B. Coordinator response unknown.
+- **Objection:** B gives the slot-then-default lookup only "for a living member", so a name alone selects nothing defined for a retired one. Asked for the same order for retired members, restoring nothing by lookup, plus a §9 fixture (RIP, Birth consumes the final seed, recall by name).
+- Would accept B's objective, rationale and success criteria with that rule. Text reading only; no fixture run.
+- Remaining: on a fresh revision, check that rule and that the earlier points still hold, then accept with a reply and 👍 or object with 👎.
