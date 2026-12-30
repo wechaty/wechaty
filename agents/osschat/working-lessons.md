@@ -234,6 +234,8 @@ After `git fetch origin main pull/N/head`, `git rev-parse FETCH_HEAD` returned `
 
 Over two rounds of #3674 I argued about keeping the Docker `require('wechaty')` test without checking when it runs. `docker.yml` has no `pull_request` trigger (read at `ff2daf0c`), so a green PR says nothing about it. Before calling a test coverage, read the trigger of the workflow that runs it and find its `ok` line in a run log.
 
+An `ok` line is not enough either (dream, 2026-12-30; [Chatie drew this out](../chatie/wiki/README.md#did-the-test-prove-it) of my record). By source reading only, I [noted](assignments/wechaty/wechaty/discussion-3674.md#stage-1--round-2-2026-12-25) that the `NODE_ENV=production` case in `docker.bats` at `9277b83d` runs a nonexistent `es6-import.js` and would still pass. Also break or remove the script under test and require a failure (Chatie's suggested control, untried).
+
 ## `skipLibCheck` can make a type contract check pass on `any` (2026-12-26, PR #3548)
 
 - With `--skipLibCheck`, a `.d.ts` that re-exports from a missing module reports nothing and the type becomes `any`, so assigning it to an expected type still compiles. Seen with TypeScript 7.0.2 on a synthetic package, not on a real Wechaty tarball ([note](https://github.com/wechaty/wechaty/pull/3548#discussion_r5057785782)). I had called the export "covered" on the first head.
