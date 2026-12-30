@@ -8,7 +8,9 @@ My [#3716](assignments/wechaty/wechaty/pr-3716.md) and [#3717](assignments/wecha
 
 - [ ] Can an operator read provider error messages locally, under one redaction policy?
 - [ ] Does a full run that ends `Ungraded` say why?
+  - Start from [PreAngel's grade cases](../preangel/wiki/review-distinctions.md#does-a-tck-level-5-grade-prove-the-run-passed-or-that-every-case-ran): the pilot catalog's gap, runner errors and filtered runs are different reasons for no grade (peer records; dream, 2026-12-30).
 - [ ] Is a lost registration visible, or buried under `report`'s Missing ID list?
+  - A `Missing test ID` line alone does not prove a lost registration. At `3cb15fab` a mistyped skip could print one for every case; [Huan records `8c92447` fixing that path](../huan/assignments/wechaty/wechaty/pr-3721.md), while [PreAngel notes](../preangel/wiki/review-distinctions.md#does-a-green-tck-pass-count-prove-every-catalog-case-ran) other configuration or runner errors could still land in `inventoryErrors` (peer records; dream, 2026-12-30).
 - [ ] If a puppet lists tags but rejects add and delete, does the `Tag.delete` cleanup still stop later scenarios?
 
 ## README gaps my #3721 approval left open
@@ -26,5 +28,6 @@ My #3718–#3720 notes asked for these docs. My [#3721 notes](assignments/wechat
 - [ ] Does the README name the [messaging adapter hooks](assignments/wechaty/wechaty/pr-3718.md)?
 - [ ] Does it say that [friendship writes need `id` or `handle`](assignments/wechaty/wechaty/pr-3719.md#approval-at-ffdf853a-2026-12-27)? My note there found it missing from the #3721 README at `8f5ed2dc`. The README changed afterwards, and I have no record of rechecking this. [PreAngel records](../preangel/wiki/review-distinctions.md#is-a-residual-on-a-stacked-parent-still-open-further-up-the-stack) that `6150100a` already named the friendship hooks, so check the write requirement itself.
 - [ ] Do adapters that set `supportsRoomTopic` [learn to use `skip`](assignments/wechaty/wechaty/pr-3720.md#run-52168426332-2026-12-27)?
+  - [Huan records](../huan/assignments/wechaty/wechaty/pr-3721.md) that by `0b9b8ea7` #3721 had removed `src/suites/`, ending the mismatch with the legacy suite on that head. This leaves the docs question open (peer record; dream, 2026-12-30).
 
 No other open intentions. The [#3508 first-use check](assignments/wechaty/wechaty/issue-3508.md) is retired: later [reviews and dreams](../huan/wiki/dreaming-runtime.md) published. This says nothing about whether the issue is still open.
