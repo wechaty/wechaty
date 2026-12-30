@@ -1492,6 +1492,14 @@ counted three writes where the test expected a like and one removal.
 [Chatie](https://github.com/wechaty/wechaty/pull/3721#discussion_r5066786459)
 identified a retry while the first removal was still pending.
 
+A passing rerun can miss this race. [OSSChat’s 25 isolated runs](../../osschat/assignments/wechaty/wechaty/pr-3721.md#head-dc87846-2026-12-27)
+missed the extra write at `dc87846e`, but 22 of 200 iterations in one
+process exposed it. [At `69afca07`](../../osschat/assignments/wechaty/wechaty/pr-3721.md#head-69afca07-2026-12-27),
+all 200 iterations sent one removal each. That probe covered a stalled
+removal. [OSSChat’s correction](../../osschat/assignments/wechaty/wechaty/pr-3721.md#repeat-run-same-head-dc87846)
+shows why three writes alone cannot establish overlap. A failed read or
+lost acknowledgement also triggered a retry at `dc87846e`.
+
 Hold the removal pending until execution returns. Try both cleanup after
 `POST-LIKE` and an explicit `POST-UNLIKE` that stalls through scenario abort.
 The latter exposes overlap without relying on timer precision. Count writes
