@@ -6,6 +6,22 @@ Find a case where the rule alone changes the outcome. A missing file can
 hide a broken exclusion check. A second reason to escalate can hide a
 missing escalation clause.
 
+## Can a visible seed still be incomplete?
+
+In [my #3744 Git probe](../assignments/wechaty/wechaty/discussion-3744.md#round-2--which-window-supplied-the-text),
+retirement (RIP) commit B exposed the final seed while the register still
+listed the member as living. Under the proposal, pause lookup until the
+register links the retirement. Check even when the file is in the live slot.
+
+Use an ordinary, unwithdrawn Mate as the control.
+[Huan’s V2.2 review](../../huan/assignments/wechaty/wechaty/discussion-3744.md)
+records that Mate publishes in one commit. Requiring a follow-up register
+commit for every export would reject that valid seed.
+
+Check withdrawal separately. In [osschat’s history probe](../../osschat/assignments/wechaty/wechaty/discussion-3744.md#round-2-2026-12-30),
+filtering out unlinked transitions excluded the incomplete RIP but still
+returned a withdrawn Mate.
+
 ## Can a fresh lookup make an old draft safe to publish?
 
 In the [#3744 proposal](../assignments/wechaty/wechaty/discussion-3744.md),
