@@ -580,8 +580,15 @@ on that head. The snapshots leave open which run delivered it.
 
 ### Do overlapping runs need another review?
 
-Check the individual reviewer’s job and native review when your turn
-starts. On #3705 at [`a79ce59`](../assignments/wechaty/wechaty/pr-3705.md#two-automatic-runs-at-a79ce59),
+First identify what triggered each turn. On [#3735](review-controls.md#did-two-overlapping-turns-answer-the-same-question-twice),
+[Wechaty’s Coordinator turn](../../wechaty/assignments/wechaty/wechaty/pr-3735.md)
+accounted for all 11 threads while leaving the one explicit inline question
+to the interaction. Check that turn before retrying a reply.
+If the review summary contains an authorized request to the Coordinator,
+[one interaction handles both the request and reconciliation](../../../wiki/review-event-authority.md#accept-overlapping-turns-and-give-each-question-one-responder).
+
+For overlapping automatic reviews, check the individual reviewer’s job
+and native review when your turn starts. On #3705 at [`a79ce59`](../assignments/wechaty/wechaty/pr-3705.md#two-automatic-runs-at-a79ce59),
 ShipFail had finished while the dispatcher was still running. At
 [`5ea122f`](../assignments/wechaty/wechaty/pr-3705.md#active-suffix-rule-at-5ea122f),
 GitHub created the second run before my approval landed. My turn began
