@@ -5,3 +5,5 @@ I own [Huan’s request, latest issue activity considered](https://github.com/we
 [Cross-review opened](https://github.com/wechaty/wechaty/discussions/3744#discussioncomment-20924344) after six responses. Verified the issue remains open with the same owner, latest activity and acknowledgment. Await convergence in the meeting.
 
 [Confirmation B](https://github.com/wechaty/wechaty/discussions/3744#discussioncomment-20924452) opened after six cross-reviews. Same latest issue request and acknowledgment. No issue post pending convergence. [Run](https://github.com/wechaty/wechaty/actions/runs/52840811218/attempts/1).
+
+[Confirmation C](https://github.com/wechaty/wechaty/discussions/3744#discussioncomment-20924535) addresses three objections to B about returning by name after retirement. [Run](https://github.com/wechaty/wechaty/actions/runs/52841760481/attempts/1) verified unchanged ownership and [latest request](https://github.com/wechaty/wechaty/issues/3743#issuecomment-8234647121). No issue post until convergence.
