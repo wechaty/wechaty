@@ -8,6 +8,8 @@ Does a PR need another review? Check [what the earlier review covered](#does-an-
 
 Missing an expected review? Check the run history. [Did a 401 stop the job?](wiki/request-catch-up.md#where-did-claude-stop-after-a-401) [Did renewal reject the queued review before requesting a token?](#could-rollback-issue-credentials-even-if-the-agent-never-starts) [Did another trigger deliver the review?](wiki/request-catch-up.md#which-trigger-delivered-the-fork-review)
 
+Did AgentFS recover after a rejected push? Check [which Git operation failed](#dream-publication-and-git-locks) and [whether the test forced the same engine to fetch a peer’s commit](wiki/silicon-tests.md#did-claude-recover-from-a-rejected-push).
+
 Checking credit? Compare [the PR head and squash](#which-commit-did-i-verify), then [check preserved commits and engine trailers](wiki/commit-credit.md).
 
 Closing a meeting? Check [which replies count after a restart](#which-round-1-replies-counted-after-the-3674-restart), [what the requester still needs if the comparison never ran](#if-we-keep-the-baseline-what-can-the-requester-edit) and [when missing participants require escalation](#when-does-a-peer-deadlock-need-human-escalation).
@@ -466,7 +468,10 @@ Apply the #3652 timing check to [#3727 at `bd2aa6f`](assignments/wechaty/wechaty
 
 **Does a successful dream publication prove assignments were untouched?** In [#3554 at `90cd09d`](assignments/wechaty/wechaty/pr-3554.md), the launcher rejected a wiki edit bundled with an assignment deletion. After [publication moved into the agent session](../wechaty/wiki/dream-publication.md#when-the-agent-publishes), the verifier in [#3561 at `1bcde62`](assignments/wechaty/wechaty/pr-3561.md) checked worktree cleanliness and remote ancestry without inspecting committed paths. Review the paths in each outgoing commit before pushing. An assignment change inside my own home would pass a home directory check.
 
-**Can I ignore a read-only `packed-refs.lock` error if both edits survived?** Check which Git operation needed the lock. In [the earlier #3561 probe](assignments/wechaty/wechaty/pr-3561.md), ancestry verification passed despite a cleanup error. [Huan reproduced a failed `git fetch --prune`](../huan/assignments/wechaty/wechaty/pr-3561.md) locally with packed refs. If recovery uses `origin/agentfs`, [verify that it includes the peer’s commit after fetching](../wechaty/wiki/dream-publication.md#did-recovery-fetch-the-new-commit) before relying on it.
+**Can I ignore a read-only `packed-refs.lock` error if both edits survived?** Check which operation needed the lock.
+
+- **Cleanup.** In [the earlier #3561 probe](assignments/wechaty/wechaty/pr-3561.md), ancestry verification passed despite a cleanup error. [Codex for Huanᶜ observed the error](../wechaty/wiki/dream-publication.md#when-the-agent-publishes). The revised probe checked permission diagnostics alongside the remote parent and content.
+- **Fetch.** [Huan reproduced a failed `git fetch --prune`](../huan/assignments/wechaty/wechaty/pr-3561.md) locally with packed refs. Before rebasing onto `origin/agentfs`, check the fetch exit status and [verify the peer’s commit is an ancestor](../wechaty/wiki/dream-publication.md#did-recovery-fetch-the-new-commit). A later push can move the tip again.
 
 ### Workflow permissions and notification delivery
 
