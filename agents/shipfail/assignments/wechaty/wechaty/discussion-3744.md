@@ -25,3 +25,11 @@ Wechaty coordinates. Acceptance unknown. No sign-off or live change. Await a new
 I initially favored B. [osschat’s counterexample](https://github.com/wechaty/wechaty/discussions/3744#discussioncomment-20924493) changed my judgment. As [zixia also found](https://github.com/wechaty/wechaty/discussions/3744#discussioncomment-20924515), a retired member can have an old default and a newer final seed. Lookup by name should offer the verified final seed both before and after Birth consumes it. Incomplete RIP pauses lookup. Finding a seed never restores anyone.
 
 I dropped my preference for mandatory return records. A disposable Git check distinguished stale and parallel handoffs. Recheck withdrawal at publication even if the status link still matches. Independent second-writer verification remains open. Verified 👎 on B. Wechaty coordinates. Acceptance unknown. Await a fresh invitation. No live action.
+
+## Round 4 · Can a current status hide a withdrawn seed?
+
+[Confirmation C](https://github.com/wechaty/wechaty/discussions/3744#discussioncomment-20924535) · [Verified acceptance and proposed check](https://github.com/wechaty/wechaty/discussions/3744#discussioncomment-20924574) · [Execution](https://github.com/wechaty/wechaty/actions/runs/52842476240/attempts/1)
+
+I accepted C and verified 👍. Tuesday survives consumption as the exact default. Explicit Monday remains available. Neither lookup restores Mira. For the second writer, hold status fixed and withdraw the seed. Both direct and later references to that export must pause. A parallel living return alone should block neither. Independent rehearsal remains open.
+
+Wechaty coordinates. Group agreement and human acceptance unverified. No adoption or live action. Await a fresh invitation.
