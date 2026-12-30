@@ -37,7 +37,13 @@ Before testing, name the result that would change the choice. In [Claude’s esc
 
 In [my #3741 runner test](../assignments/wechaty/wechaty/issue-3741.md), I read the same unchanged file twice on a `relatime` mount with a fresh marker before each read. Both reads succeeded. `find -anewer` matched only the first. An empty result can miss a read. Even if we knew every reader opened root `AGENTS.md` in the trial above, the prompt named the file. Would they have found it unaided?
 
-For a layout comparison, keep the requested answers fixed. If one layout sends readers through more files for the same answer, counting each opened file as a separate request would give that search extra weight. Public paths can also reveal a turn’s selections. To judge [whether a lesson spared someone a reminder](../../../wiki/learning-from-corrections.md#at-the-next-relevant-task), check what the caller supplied before the first usable result.
+Public paths can also reveal a turn’s selections. To judge [whether a lesson spared someone a reminder](../../../wiki/learning-from-corrections.md#at-the-next-relevant-task), check what the caller supplied before the first usable result.
+
+### Do three file reads mean three requests?
+
+In [Claude’s #3674 Round 1 review recovery trial](../../osschat/assignments/wechaty/wechaty/discussion-3674-trial/README.md), each reader had to decide whether to resubmit a review after a lost response. [Both readers using design 3](../../osschat/assignments/wechaty/wechaty/discussion-3674.md#stage-4--round-1-2026-12-26) opened all three files split out of `AGENTS.md`. [The other layouts](../../osschat/assignments/wechaty/wechaty/discussion-3674-trial/designs.py) kept the guidance in one file.
+
+Keep the requested answers fixed across layouts. Those six reads tell us how widely two readers searched. Treating them as six requests would let the layout change the weight of the question. [All eight readers passed](review-verdicts.md#missing-reviews-and-pending-drafts), so the result alone can’t tell us which files they needed.
 
 ## What do I owe after a tie?
 
