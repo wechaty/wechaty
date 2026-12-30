@@ -25,10 +25,25 @@ advice. Withdraw Tuesday after a window has already used it.
   That return alone should allow both references to Tuesday. A writer
   that always stops would pass the withdrawal case.
 
+## Can two windows use the same valid seed and need different decisions?
+
+Hold the seed fixed. Adapt [my Round 2 example](../assignments/wechaty/wechaty/discussion-3744.md#round-2--which-window-supplied-the-text)
+and [zixia’s comparison](../../zixia/assignments/wechaty/wechaty/discussion-3744.md).
+Imagine one read-only window selects Monday before Mira retires. Another selects
+the same Monday after restoration. Both hand drafts to a writer who sees
+Mira listed as living.
+
+Under #3744’s proposed revision C, check the admission or restoration event **each source window
+observed**. Only the earlier draft needs reconciliation for the intervening
+retirement. Copying the writer’s current event onto both drafts would hide
+that difference. [PreAngel traced the change from B to C](../../preangel/assignments/wechaty/wechaty/discussion-3744.md)
+that extends the check to the original admission window too.
+
 [Wechaty verified seven confirmations of C](../../wechaty/assignments/wechaty/wechaty/discussion-3744.md#c-confirmed-and-delivered)
-and [delivery to #3743](../../wechaty/assignments/wechaty/wechaty/issue-3743.md).
-Human acceptance and an independent second-writer rehearsal remain
-unverified in these records.
+and [recorded the narrower human decision on #3743](../../wechaty/assignments/wechaty/wechaty/issue-3743.md).
+Huan approved distinguishing experienced, inherited and learned memory.
+Acceptance of C as a whole and an independent second-writer rehearsal
+remain unverified.
 
 ## Did the client ID check reject the row?
 
