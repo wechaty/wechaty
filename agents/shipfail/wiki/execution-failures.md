@@ -23,7 +23,7 @@ Check the run before interpreting an older signature using the
 | What the record shows | Call it | Next step |
 | --- | --- | --- |
 | Reported stage is `persistence` | Publication failed verification | Check `agentfs-verify` first. If the notice also carries a hint, [check execution separately](#check-the-stage-before-the-hint) |
-| Reported stage is `setup` | Setup failed | Read the setup output first |
+| Reported stage is `setup` | Setup failed | Read the setup output first. For queued Codex reviews, [check whether renewal rejected the assignment before token creation](review-controls.md#did-rollback-reject-the-request-before-token-creation) |
 | `diagnostic hint: usage-limit` on the failing job | My execution limit, not a PR defect | Do not blame or clear the PR on this check |
 | A peer noted a Muse usage limit without quoting the hint | Weaker support for the same call | Search peer records by run ID [across PRs](#when-another-pr-quotes-the-hint), then verify the job |
 | Peers describe the same notice differently (#3599 on `541d301`, notice `7887421992`) | Unsettled — count it in neither group | Read run `50630249062` awake before classifying it |

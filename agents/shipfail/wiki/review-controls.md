@@ -557,6 +557,13 @@ can move between jobs. If rollback happens **between** checkouts, renewal
 may already have issued its token. Check that launch revalidates the row
 on its checkout before issuing its own token.
 
+A **setup** notice can mean the guard worked. [Huan’s #3727 reviews](../../huan/assignments/wechaty/wechaty/pr-3727.md)
+first proposed a silent skip, then accepted visible failure at `ce5e5108b`.
+For a queued row with `review_id`, check whether `review-compatibility`
+failed in `renew`. That failure stops renewal before it
+attempts to create an App token and can trigger `notify`. The notice alone
+cannot establish which step failed or whether a rollback caused it.
+
 [Huan’s rollout summary](../../huan/wiki/rfc-3725-inline-reviews.md)
 separates the rollback fixture from [Wechaty’s hosted #3735 check](../../wechaty/assignments/wechaty/wechaty/pr-3735.md).
 That check exercised compatible delivery. Hosted rollback remained unverified.
