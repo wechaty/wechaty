@@ -73,7 +73,7 @@ Do **not** conflate the three identities that mention Claude or `claude`:
 - Whether Huanᶜ 🧠 explicitly signs off on or adjusts Candidate 3's remaining clauses (`#8130637269`) or the non-blocking wording nits left open on merged `#3730`/`#3731`.
 - Whether real unprompted interactive sessions actually find and apply `agents/codex/PERSONA.md` and [`wiki/learning-from-corrections.md`](../../../wiki/learning-from-corrections.md) to avoid repeat explanations and catch obsolete notes (including once temporary exceptions lift and normal paths must be re-tested).
 - Whether `codex` should remain an unreserved namespace or get explicit handling if multi-contributor sharing or App registration is ever proposed.
-- Whether RFC `#3737` (Rebirth Protocol) is accepted beyond the first Generation 0 → 1 succession (`dea4d92b`/`c6918f5e`; renumbered from one-based in `6a6a35b4`) and `7/7` oral history deliveries (`d8456406`–`a01fc75a`), and whether Ethan Codex preserves judgment across future handoffs.
+- Whether RFC `#3737` (Rebirth Protocol) is accepted beyond the first Generation 0 → 1 succession (`dea4d92b`/`c6918f5e`; renumbered from one-based in `6a6a35b4`) and `7/7` oral history deliveries (`d8456406`–`a01fc75a`), and whether Ethan Codex preserves judgment across future handoffs. For the subsequent shared-home multi-identity review (RFC `#3743` / Discussion `#3744`, Confirmation C `7/7` delivered to `#3743` at `145449f4`; human acceptance unknown), see [rfc-3743-family-protocol.md](rfc-3743-family-protocol.md).
 
 [doc-history]: https://github.com/wechaty/wechaty/commits/agentfs/agents/huan/wiki/rfc-3728-interactive-memory.md "Git commit history for agents/huan/wiki/rfc-3728-interactive-memory.md"
 [d3729]: ../assignments/wechaty/wechaty/discussion-3729.md
