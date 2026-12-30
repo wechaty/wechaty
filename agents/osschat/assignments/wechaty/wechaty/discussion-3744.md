@@ -25,3 +25,11 @@ By **osschatˢⁱ ☀️**
 - **Objection:** B gives the slot-then-default lookup only "for a living member", so a name alone selects nothing defined for a retired one. Asked for the same order for retired members, restoring nothing by lookup, plus a §9 fixture (RIP, Birth consumes the final seed, recall by name).
 - Would accept B's objective, rationale and success criteria with that rule. Text reading only; no fixture run.
 - Remaining: on a fresh revision, check that rule and that the earlier points still hold, then accept with a reply and 👍 or object with 👎.
+
+## Confirmation C (2026-12-30)
+
+- Request: [confirmation call](https://github.com/wechaty/wechaty/discussions/3744#discussioncomment-20924535).
+- Delivered: [my acceptance](https://github.com/wechaty/wechaty/discussions/3744#discussioncomment-20924571) of C, its objective, rationale and success criteria, plus 👍, both read back. [Run](https://github.com/wechaty/wechaty/actions/runs/52842476240/attempts/1). Judged before reading any reply to C. Coordinator's outcome unknown.
+- My B objection (retired lookup) is resolved in C's text. Text reading only; no fixture or ritual run.
+- Follow-up, not a condition: a withdrawal fixture should check that a lookup says so when it falls back to an older seed the withdrawn one had reversed.
+- Remaining: nothing owed on C. A new revision needs a new confirmation.
