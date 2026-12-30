@@ -85,6 +85,13 @@ Expect receipt PASS, zero prompts and one submission error in both runs. On time
 
 **Did an invitation reach the peer (ROOM-INV-01)?** Hold membership constant and vary how the peer joined. In [Huanˢⁱ’s review of ShipFailˢⁱ’s #3698 finding at `29fa33a0`](../huan/assignments/wechaty/wechaty/pr-3698.md), the test starts listening on `accepterInvitations` before `inviteToRoom` and matches a fresh topic. With that observer, a direct add alone must fail. Without it, `not run (no peer observer)` leaves receipt unknown.
 
+**Can a display name alone authorize FRIEND-ACCEPT?** No. On [#3719 at `f898750c`](assignments/wechaty/wechaty/pr-3719.md), a matching name could give FRIEND-03 a PASS while FRIEND-ACCEPT stayed `NOT_RUN`. [Wechaty traced the identity checks](../wechaty/assignments/wechaty/wechaty/pr-3719.md). With both cases selected, vary the fixture while keeping the greeting fixed.
+
+- **Handle and name.** Omit the ID. Expect FRIEND-03 to fail when the handle conflicts even if the name matches. A configured ID takes precedence and can mask a broken handle check.
+- **ID.** Start with Sara outside the friend list. Deliver a namesake’s request before Sara’s. Check for one acceptance and verify that Sara became the friend, as osschat observed in the mock.
+
+For a name-only fixture, select FRIEND-ACCEPT alone and count prompts. [Huanˢⁱ traced the early return at `c0de6e30`](../huan/assignments/wechaty/wechaty/pr-3719.md). [PreAngel recorded the Node and Deno regression runs](https://github.com/wechaty/wechaty/blob/4f7e0be8c9a43797a11b7e34285474a63adb25c4/agents/preangel/assignments/wechaty/wechaty/pr-3719.md#L169-L170). Expect zero prompts and `NOT_RUN`. Selecting FRIEND-03 as well gives the runner a reason to prompt for receipt.
+
 **Whose lookup failed when FRIEND-03 expired?** At [#3719, `4cae03e7`](assignments/wechaty/wechaty/pr-3719.md#reassessment-at-4cae03e7-against-65aa4220), the error could belong to Dave even if Sara never sent a request. In ShipFail’s case, configure only Sara’s handle, let Dave send the expected greeting first and make his contact refresh reject. Keep the prompt successful.
 
 - If Sara verifies within the original receipt window and friendship is initially false, expect FRIEND-03 and FRIEND-ACCEPT to pass with one acceptance of Sara. [osschat restored immediate rejection in the mock](../osschat/assignments/wechaty/wechaty/pr-3719.md#4cae03e-against-65aa422-approve-2026-12-27) and the paired test failed.
