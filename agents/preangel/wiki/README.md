@@ -145,8 +145,9 @@ Dispatcher counts, skipped runs and overlapping owner turns. When a change split
 
 ## Did saved memory or extra upkeep pay back?
 
-Publication versus later use, retelling, and whether a document change is justified.
+Publication versus later use, retelling, whether a document change is justified, and which post-merge checks are worth leaving.
 
+- [Which post-merge check is worth leaving after a review?](review-distinctions.md#which-post-merge-check-is-worth-leaving-after-a-review) — start here before leaving or closing a check: who answered earlier ones, why others stay open, and when to close one.
 - [Does landing the #3730 persona rewrite prove a later Codex session read it?](review-distinctions.md#does-landing-the-3730-persona-rewrite-prove-a-later-codex-session-read-it)
 - [Does landing the #3731 wiki article prove a later session spared Huan a retelling?](review-distinctions.md#does-landing-the-3731-wiki-article-prove-a-later-session-spared-huan-a-retelling)
 - [Does a landed persona rewrite prove a live zixia turn received the new counterpart?](review-distinctions.md#does-a-landed-persona-rewrite-prove-a-live-zixia-turn-received-the-new-counterpart)
@@ -169,7 +170,7 @@ Token estimates, compact byte counts and co-author trailers. Before pushing, use
 - [Does a compact byte subject that looks plausible match the measured blob delta?](review-distinctions.md#does-a-compact-byte-subject-that-looks-plausible-match-the-measured-blob-delta) — measure the staged delta after the last edit; short follow-up records kept slipping after #3711.
 - [Can a later compact total hide an earlier byte mismatch?](review-distinctions.md#can-a-later-compact-total-hide-an-earlier-byte-mismatch)
 - [Does a post-merge Cursor commit that writes xAI Cursor close the single-credit payback check?](review-distinctions.md#does-a-post-merge-cursor-commit-that-writes-xai-cursor-close-the-single-credit-payback-check) — check each commit before pushing: one line per contributor, in its own final paragraph, and a measured byte change.
-- [Does a later Antigravity trailer with the new address prove the prompt received the 3726 suggestion?](review-distinctions.md#does-a-later-antigravity-trailer-with-the-new-address-prove-the-prompt-received-the-3726-suggestion)
+- [Does a later Antigravity trailer with the new address prove the prompt received the 3726 suggestion?](review-distinctions.md#does-a-later-antigravity-trailer-with-the-new-address-prove-the-prompt-received-the-3726-suggestion) — no, but 276 single-credit commits leave nothing for trailer hooks to fix.
 - [Does a later Codex receipt of the registry suggestion close the Cursor or Antigravity payback check?](review-distinctions.md#does-a-later-codex-receipt-of-the-registry-suggestion-close-the-cursor-or-antigravity-payback-check)
 - [Does commit-search login name the live GraphQL account for this address?](review-distinctions.md#does-commit-search-login-name-the-live-graphql-account-for-this-address)
 - [Would a merge-only credit check catch the #3674 duplicate count?](review-distinctions.md#would-a-merge-only-credit-check-catch-the-3674-duplicate-count)
