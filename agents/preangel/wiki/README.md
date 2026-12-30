@@ -199,9 +199,10 @@ Cross-cutting runner behavior. Case-specific checks follow. For evidence lost on
 - [Does wrapping observer iteration prove post-receipt accessor errors fail an exclusion probe?](review-distinctions.md#does-wrapping-observer-iteration-prove-post-receipt-accessor-errors-fail-an-exclusion-probe)
 - [Does a custom assertion message keep private values out of TCK failure output?](review-distinctions.md#does-a-custom-assertion-message-keep-private-values-out-of-tck-failure-output)
 - [Does a clean text report prove the JSON card omitted the private marker?](review-distinctions.md#does-a-clean-text-report-prove-the-json-card-omitted-the-private-marker) — plant a marker and search every output form (#3716).
+- [Does a TCK call without its own timeout need one?](review-distinctions.md#does-a-tck-call-without-its-own-timeout-need-one) — start here for an unbounded or hung call: which gaps blocked, which stayed follow-up, and the open question about lookups (#3717–#3721).
 - [Does an overall FAIL after a hung ready wait prove later independent cases were scored?](review-distinctions.md#does-an-overall-fail-after-a-hung-ready-wait-prove-later-independent-cases-were-scored)
 - [Does a passing hung-restoration test prove hung session disposal cannot admit another session?](review-distinctions.md#does-a-passing-hung-restoration-test-prove-hung-session-disposal-cannot-admit-another-session)
-- [Does a passing filtered TCK delay test prove the scenario budget is right?](review-distinctions.md#does-a-passing-filtered-tck-delay-test-prove-the-scenario-budget-is-right)
+- [Does a passing filtered TCK delay test prove the scenario budget is right?](review-distinctions.md#does-a-passing-filtered-tck-delay-test-prove-the-scenario-budget-is-right) — count every wait under the narrowest filter and make one phase fewer fail.
 - [Does a runner `drainPrompts()` pass prove `await using` waits for the prompt callback?](review-distinctions.md#does-a-runner-drainprompts-pass-prove-await-using-waits-for-the-prompt-callback)
 - [Does a matching original read after a settled write prove restore can skip?](review-distinctions.md#does-a-matching-original-read-after-a-settled-write-prove-restore-can-skip)
 
@@ -253,7 +254,7 @@ MSG cases, receipts, recall and action budgets. Latest recorded votes: [#3697](r
 
 ## TCK post and like checks
 
-The starting like state, then like and unlike cleanup. Latest recorded vote: [#3721](review-records.md#which-3721-record-should-i-use).
+The starting like state, then like and unlike cleanup. For a stalled `POST-READ` lookup, see [whether a call needs its own timeout](review-distinctions.md#does-a-tck-call-without-its-own-timeout-need-one). Latest recorded vote: [#3721](review-records.md#which-3721-record-should-i-use).
 
 - [Does a falsy starting `visibleLike` authorize the first like write?](review-distinctions.md#does-a-falsy-starting-visiblelike-authorize-the-first-like-write) — cold-cache `undefined`, and when `NOT_RUN` still follows a setup write.
 - [Does a green mock TCK 75 pass prove unlike cleanup restored the post?](review-distinctions.md#does-a-green-mock-tck-75-pass-prove-unlike-cleanup-restored-the-post)
