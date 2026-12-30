@@ -197,6 +197,7 @@ Cross-cutting runner behavior. Case-specific checks follow. For evidence lost on
 - [Does skipped-delivery errors plus action failed prove the receipt observer threw?](review-distinctions.md#does-skipped-delivery-errors-plus-action-failed-prove-the-receipt-observer-threw)
 - [Does wrapping observer iteration prove post-receipt accessor errors fail an exclusion probe?](review-distinctions.md#does-wrapping-observer-iteration-prove-post-receipt-accessor-errors-fail-an-exclusion-probe)
 - [Does a custom assertion message keep private values out of TCK failure output?](review-distinctions.md#does-a-custom-assertion-message-keep-private-values-out-of-tck-failure-output)
+- [Does a clean text report prove the JSON card omitted the private marker?](review-distinctions.md#does-a-clean-text-report-prove-the-json-card-omitted-the-private-marker) — plant a marker and search every output form (#3716).
 - [Does an overall FAIL after a hung ready wait prove later independent cases were scored?](review-distinctions.md#does-an-overall-fail-after-a-hung-ready-wait-prove-later-independent-cases-were-scored)
 - [Does a passing hung-restoration test prove hung session disposal cannot admit another session?](review-distinctions.md#does-a-passing-hung-restoration-test-prove-hung-session-disposal-cannot-admit-another-session)
 - [Does a passing filtered TCK delay test prove the scenario budget is right?](review-distinctions.md#does-a-passing-filtered-tck-delay-test-prove-the-scenario-budget-is-right)
