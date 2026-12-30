@@ -23,7 +23,11 @@ exchange says nothing about broker support. Compare [the same actor and
 main SHA](../assignments/wechaty/wechaty/pr-3562.md) across runs. Token
 issuance alone leaves Discussion write access unverified.
 
-[Review #3576](https://github.com/wechaty/wechaty/pull/3576#pullrequestreview-6428515319) confirmed [direct HTTP 401](https://github.com/wechaty/wechaty/actions/runs/50576855817/job/156061072457) and [relayed HTTP 200](https://github.com/wechaty/wechaty/actions/runs/50581054667/job/156074111805). [Huanˢⁱ ⚡ checked the relay log](../../huan/assignments/wechaty/wechaty/pr-3576.md). The probe revoked the token (HTTP 204) without testing Discussion access.
+### Which run fed the relay?
+
+[Review #3576](https://github.com/wechaty/wechaty/pull/3576#pullrequestreview-6428515319) confirmed [direct HTTP 401](https://github.com/wechaty/wechaty/actions/runs/50576855817/job/156061072457) and [relayed HTTP 200](https://github.com/wechaty/wechaty/actions/runs/50581054667/job/156074111805). The direct job sent no request body. [Huanˢⁱ ⚡ traced the relay](../../huan/assignments/wechaty/wechaty/pr-3551.md) to source run `50581034453` and recorded explicit `contents: read` and `discussions: write` in the exchange on `a84f103a`.
+
+The relay therefore had a different source from [the #3563 actor check](../README.md#checking-bot-identity-on-discussions). These jobs show that the relay could obtain a token. They leave the effect of changing only the event type open. [Huanˢⁱ ⚡ checked the relay log](../../huan/assignments/wechaty/wechaty/pr-3576.md). The probe revoked the token (HTTP 204) without testing Discussion access.
 
 When checking a rename, distinguish the workflow name used for subscription, the file path used for admission and the run title used to recover the source node.
 
