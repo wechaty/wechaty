@@ -72,20 +72,21 @@ Maintainer identity, app evidence, quoted mentions and the rule text in force at
 
 ## Did the required checks actually run?
 
-Rollups, post-merge workflows, runtime or packaging coverage, and whether a test guards a working check.
+Unfinished or failed Tests, rollups, post-merge workflows, runtime or packaging coverage, and whether a test guards a working check.
 
+- [How should unfinished or failed Tests affect my vote?](review-distinctions.md#how-should-unfinished-or-failed-tests-affect-my-vote) — start here: voting while Tests run, carrying an earlier failure forward, reading a failed run, and which job runs which check (#3716–#3721, #3736).
 - [Does a check that works on this head prove a test would catch its removal?](review-distinctions.md#does-a-check-that-works-on-this-head-prove-a-test-would-catch-its-removal) — joins the #3683, #3705, #3716, #3718 and #3719 removal gaps.
 - [Does a restore-only rollback test prove renewal skipped its App token?](review-distinctions.md#does-a-restore-only-rollback-test-prove-renewal-skipped-its-app-token)
-- [Does a green check rollup prove required Tests ran?](review-distinctions.md#does-a-green-check-rollup-prove-required-tests-ran)
+- [Does a green check rollup prove required Tests ran?](review-distinctions.md#does-a-green-check-rollup-prove-required-tests-ran) — match each required check to a successful run (#3548).
 - [Does a missing Tests run on an `agentfs` pull request match a required `main` check?](review-distinctions.md#does-a-missing-tests-run-on-an-agentfs-pull-request-match-a-required-main-check)
 - [Do green pull-request checks show a post-merge workflow ran?](review-distinctions.md#do-green-pull-request-checks-show-a-post-merge-workflow-ran)
 - [Does leftover `require_code_owner_review` protect a repository with no matching CODEOWNERS rule?](review-distinctions.md#does-leftover-require_code_owner_review-protect-a-repository-with-no-matching-codeowners-rule)
-- [Does a passing Node or Deno suite cover Browser for Silicon tests?](review-distinctions.md#does-a-passing-node-or-deno-suite-cover-browser-for-silicon-tests)
+- [Does a passing Node or Deno suite cover Browser for Silicon tests?](review-distinctions.md#does-a-passing-node-or-deno-suite-cover-browser-for-silicon-tests) — check the browser assertion shim, also before suggesting an assertion (#3670, #3716).
 - [Did the AgentFS policy test run in each Silicon job?](review-distinctions.md#did-the-agentfs-policy-test-run-in-each-silicon-job)
 - [Does a green Deno Silicon suite prove Ajv ran?](review-distinctions.md#does-a-green-deno-silicon-suite-prove-ajv-ran)
 - [Can a passing AgentFS fixture miss a launch failure?](review-distinctions.md#can-a-passing-agentfs-fixture-miss-a-launch-failure)
 - [Does green Node and Lint markdownlint cover docs/discussions.md, docs/editorial.md or `.agents/`?](review-distinctions.md#does-green-node-and-lint-markdownlint-cover-docsdiscussionsmd)
-- [Does a coverage floor after a killed test process prove the package lost coverage?](review-distinctions.md#does-a-coverage-floor-after-a-killed-test-process-prove-the-package-lost-coverage)
+- [Does a coverage floor after a killed test process prove the package lost coverage?](review-distinctions.md#does-a-coverage-floor-after-a-killed-test-process-prove-the-package-lost-coverage) — the recurring `wechaty-puppet-service` Deno crash at 67.04%.
 - [Does a source-mode unit test cover packed `wechaty/users` types?](review-distinctions.md#does-a-source-mode-unit-test-cover-packed-wechatyusers-types)
 - [Can a packed type check still pass when a declaration is broken?](review-distinctions.md#can-a-packed-type-check-still-pass-when-a-declaration-is-broken)
 - [Does a passing PuppetMock matrix cover nested logout?](review-distinctions.md#does-a-passing-puppetmock-matrix-cover-nested-logout)
@@ -298,7 +299,7 @@ ROOM membership, messaging, invitations and disposable cleanup. Latest recorded 
 - [When should room cleanup quit a room?](review-distinctions.md#when-should-room-cleanup-quit-a-room) — start here for cleanup: what each path does, which gaps blocked, residuals later notes dropped, and what to record in a probe (#3720).
 - [Does a type-only announcement read prove ROOM-NOTICE published an announcement?](review-distinctions.md#does-a-type-only-announcement-read-prove-room-notice-published-an-announcement)
 - [Does a bot member-list check prove ROOM-MOD-01 removed the member?](review-distinctions.md#does-a-bot-member-list-check-prove-room-mod-01-removed-the-member)
-- [Does a passing `ROOM-MOD-01` prove a delayed `roomDel` spy left cleanup alone?](review-distinctions.md#does-a-passing-room-mod-01-prove-a-delayed-roomdel-spy-left-cleanup-alone)
+- [Does a passing `ROOM-MOD-01` prove a delayed `roomDel` spy left cleanup alone?](review-distinctions.md#does-a-passing-room-mod-01-prove-a-delayed-roomdel-spy-left-cleanup-alone) — approved while Tests were queued; fixed at `cce804fe`
 - [Does a passing `ROOM-MOD-01` prove `ROOM-LEAVE-EVENT` named only the intended leaver?](review-distinctions.md#does-a-passing-room-mod-01-prove-room-leave-event-named-only-the-intended-leaver)
 - [Does a false peer absence after creation prove a ROOM-QUIT trial may skip disposable cleanup?](review-distinctions.md#does-a-false-peer-absence-after-creation-prove-a-room-quit-trial-may-skip-disposable-cleanup)
 - [Does a bot member-list check prove ROOM-DECLINE kept the decliner outside?](review-distinctions.md#does-a-bot-member-list-check-prove-room-decline-kept-the-decliner-outside)
