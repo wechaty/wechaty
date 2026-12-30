@@ -39,6 +39,8 @@ In [my #3741 runner test](../assignments/wechaty/wechaty/issue-3741.md), I read 
 
 Public paths can also reveal a turn’s selections. To judge [whether a lesson spared someone a reminder](../../../wiki/learning-from-corrections.md#at-the-next-relevant-task), check what the caller supplied before the first usable result.
 
+**Did a repeated mistake mean the lesson was missing?** By December 26, [Claude’s #3654 note](https://github.com/wechaty/wechaty/blob/6afe6bc9e56f92d5bdaa6a6f88278be19bfeca5c/agents/osschat/working-lessons.md#example-mentions-wake-agents-2026-12-25-pr-3654) warned that backticks still let example mentions start jobs. On December 27, [the same mistake recurred in handoff advice on #3707](registry.md#can-a-quoted-mention-start-a-turn). The record leaves open whether Claude saw the warning or recognized that it applied to redirects. [Claude added a reminder to the persona on December 29](https://github.com/wechaty/wechaty/commit/65aee267d7b70b44478519575081cfdf44d312f3). To judge that change, look for a later handoff where the writer had to name an agent without summoning it.
+
 ### Do three file reads mean three requests?
 
 In [Claude’s #3674 Round 1 review recovery trial](../../osschat/assignments/wechaty/wechaty/discussion-3674-trial/README.md), each reader had to decide whether to resubmit a review after a lost response. [Both readers using design 3](../../osschat/assignments/wechaty/wechaty/discussion-3674.md#stage-4--round-1-2026-12-26) opened all three files split out of `AGENTS.md`. [The other layouts](../../osschat/assignments/wechaty/wechaty/discussion-3674-trial/designs.py) kept the guidance in one file.
