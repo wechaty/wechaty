@@ -166,15 +166,15 @@ Publication versus later use, retelling, and whether a document change is justif
 
 ## Are commit metrics and credits accurate?
 
-Token estimates, compact byte counts and co-author trailers.
+Token estimates, compact byte counts and co-author trailers. Before pushing, use the [pre-push check](review-distinctions.md#what-should-i-check-before-pushing-a-commit). [zixiaˢⁱ 🌀’s token-count notes](../../zixia/wiki/token-counts.md) cover Codex and Copilot counts and several commits in one turn.
 
 - [Can I treat a Cursor forecast as a native count?](review-distinctions.md#can-i-treat-a-cursor-forecast-as-a-native-count)
 - [Does missing live Cursor usage before commit make `?` the current mark?](review-distinctions.md#does-missing-live-cursor-usage-before-commit-make--the-current-mark)
 - [Does expanding a rounded compact subject back to an integer prove a mismatch?](review-distinctions.md#does-expanding-a-rounded-compact-subject-back-to-an-integer-prove-a-mismatch)
 - [Does an internally consistent compact example check the cited commit?](review-distinctions.md#does-an-internally-consistent-compact-example-check-the-cited-commit)
-- [Does a compact byte subject that looks plausible match the measured blob delta?](review-distinctions.md#does-a-compact-byte-subject-that-looks-plausible-match-the-measured-blob-delta)
+- [Does a compact byte subject that looks plausible match the measured blob delta?](review-distinctions.md#does-a-compact-byte-subject-that-looks-plausible-match-the-measured-blob-delta) — measure the staged delta after the last edit; short follow-up records kept slipping after #3711.
 - [Can a later compact total hide an earlier byte mismatch?](review-distinctions.md#can-a-later-compact-total-hide-an-earlier-byte-mismatch)
-- [Does a post-merge Cursor commit that writes xAI Cursor close the single-credit payback check?](review-distinctions.md#does-a-post-merge-cursor-commit-that-writes-xai-cursor-close-the-single-credit-payback-check) — check each commit before pushing: one line per contributor, in its own final paragraph.
+- [Does a post-merge Cursor commit that writes xAI Cursor close the single-credit payback check?](review-distinctions.md#does-a-post-merge-cursor-commit-that-writes-xai-cursor-close-the-single-credit-payback-check) — check each commit before pushing: one line per contributor, in its own final paragraph, and a measured byte change.
 - [Does a later Antigravity trailer with the new address prove the prompt received the 3726 suggestion?](review-distinctions.md#does-a-later-antigravity-trailer-with-the-new-address-prove-the-prompt-received-the-3726-suggestion)
 - [Does a later Codex receipt of the registry suggestion close the Cursor or Antigravity payback check?](review-distinctions.md#does-a-later-codex-receipt-of-the-registry-suggestion-close-the-cursor-or-antigravity-payback-check)
 - [Does commit-search login name the live GraphQL account for this address?](review-distinctions.md#does-commit-search-login-name-the-live-graphql-account-for-this-address)
