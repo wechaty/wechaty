@@ -295,6 +295,7 @@ FRIEND delivery, acceptance, confirmation and deadlines. Latest recorded votes: 
 
 ROOM membership, messaging, invitations and disposable cleanup. Latest recorded votes: [#3698](review-records.md#which-3698-record-should-i-use), [#3720](review-records.md#which-3720-record-should-i-use), [#3721](review-records.md#which-3721-record-should-i-use).
 
+- [When should room cleanup quit a room?](review-distinctions.md#when-should-room-cleanup-quit-a-room) — start here for cleanup: what each path does, which gaps blocked, residuals later notes dropped, and what to record in a probe (#3720).
 - [Does a type-only announcement read prove ROOM-NOTICE published an announcement?](review-distinctions.md#does-a-type-only-announcement-read-prove-room-notice-published-an-announcement)
 - [Does a bot member-list check prove ROOM-MOD-01 removed the member?](review-distinctions.md#does-a-bot-member-list-check-prove-room-mod-01-removed-the-member)
 - [Does a passing `ROOM-MOD-01` prove a delayed `roomDel` spy left cleanup alone?](review-distinctions.md#does-a-passing-room-mod-01-prove-a-delayed-roomdel-spy-left-cleanup-alone)
@@ -315,10 +316,10 @@ ROOM membership, messaging, invitations and disposable cleanup. Latest recorded 
 - [Does a trusted roster on Anna prove Dave and inbound ROOM-ACCEPT share that baseline?](review-distinctions.md#does-a-trusted-roster-on-anna-prove-dave-and-inbound-room-accept-share-that-baseline)
 - [Does a matching payload title prove ROOM-TEXT-OUT delivered text?](review-distinctions.md#does-a-matching-payload-title-prove-room-text-out-delivered-text)
 - [Does a late inbound room message prove ROOM-TEXT-IN arrived on time?](review-distinctions.md#does-a-late-inbound-room-message-prove-room-text-in-arrived-on-time)
-- [Does protecting `findTestRoom` prove `temporary()` will not quit another existing group?](review-distinctions.md#does-protecting-findtestroom-prove-temporary-will-not-quit-another-existing-group)
-- [Does a leave event that predates the quit prove ROOM-QUIT departed?](review-distinctions.md#does-a-leave-event-that-predates-the-quit-prove-room-quit-departed)
-- [Does a one-shot `peerTopic` check after `Room.create` prove a disposable room is identified?](review-distinctions.md#does-a-one-shot-peertopic-check-after-roomcreate-prove-a-disposable-room-is-identified)
-- [Does a FAIL after Unverified disposable room prove cleanup left the bot outside?](review-distinctions.md#does-a-fail-after-unverified-disposable-room-prove-cleanup-left-the-bot-outside)
+- [Does protecting `findTestRoom` prove `temporary()` will not quit another existing group?](review-distinctions.md#does-protecting-findtestroom-prove-temporary-will-not-quit-another-existing-group) — fixed by `877547cb`
+- [Does a leave event that predates the quit prove ROOM-QUIT departed?](review-distinctions.md#does-a-leave-event-that-predates-the-quit-prove-room-quit-departed) — fixed by `877547cb`
+- [Does a one-shot `peerTopic` check after `Room.create` prove a disposable room is identified?](review-distinctions.md#does-a-one-shot-peertopic-check-after-roomcreate-prove-a-disposable-room-is-identified) — fixed by `6fab09ba`
+- [Does a FAIL after Unverified disposable room prove cleanup left the bot outside?](review-distinctions.md#does-a-fail-after-unverified-disposable-room-prove-cleanup-left-the-bot-outside) — fixed by `6fab09ba`
 - [Does mock `act()` awaiting `wait` prove a live invitation prompt cannot leave an unhandled waiter?](review-distinctions.md#does-mock-act-awaiting-wait-prove-a-live-invitation-prompt-cannot-leave-an-unhandled-waiter)
 - [Does a drained room prompt prove listener lookups finished before the next session?](review-distinctions.md#does-a-drained-room-prompt-prove-listener-lookups-finished-before-the-next-session)
 - [Does pairing the first matching message ID with the fastest `mentionSelf` prove ROOM-MENTION-IN recognized one mention?](review-distinctions.md#does-pairing-the-first-matching-message-id-with-the-fastest-mentionself-prove-room-mention-in-recognized-one-mention)
@@ -336,8 +337,8 @@ ROOM membership, messaging, invitations and disposable cleanup. Latest recorded 
 - [Does an end-of-window membership sample prove ROOM-DECLINE kept the decliner outside?](review-distinctions.md#does-an-end-of-window-membership-sample-prove-room-decline-kept-the-decliner-outside)
 - [Does invitation cleanup expiry prove the bot remained joined?](review-distinctions.md#does-invitation-cleanup-expiry-prove-the-bot-remained-joined)
 - [Does a cleanup timeout prove invitation leave stopped reading membership?](review-distinctions.md#does-a-cleanup-timeout-prove-invitation-leave-stopped-reading-membership)
-- [Does aborting the scenario prove disposable cleanup still has a departure budget?](review-distinctions.md#does-aborting-the-scenario-prove-disposable-cleanup-still-has-a-departure-budget)
-- [Does a resolved `invite()` `room.quit()` prove the bot left the disposable room?](review-distinctions.md#does-a-resolved-invite-roomquit-prove-the-bot-left-the-disposable-room)
+- [Does aborting the scenario prove disposable cleanup still has a departure budget?](review-distinctions.md#does-aborting-the-scenario-prove-disposable-cleanup-still-has-a-departure-budget) — the budget starts at cleanup, and its three steps share it
+- [Does a resolved `invite()` `room.quit()` prove the bot left the disposable room?](review-distinctions.md#does-a-resolved-invite-roomquit-prove-the-bot-left-the-disposable-room) — fixed by `6fab09ba`
 - [Does a green mock ROOM-INV-03 pass prove overlapping invitations cannot both accept?](review-distinctions.md#does-a-green-mock-room-inv-03-pass-prove-overlapping-invitations-cannot-both-accept) — #3698 suite stack
 - [Does a one-accept ROOM-INV-03 overlap prove cancellation cannot still accept?](review-distinctions.md#does-a-one-accept-room-inv-03-overlap-prove-cancellation-cannot-still-accept) — #3698 suite stack
 - [Does expected room membership prove ROOM-INV-01 received an invitation?](review-distinctions.md#does-expected-room-membership-prove-room-inv-01-received-an-invitation) — #3698 suite stack
