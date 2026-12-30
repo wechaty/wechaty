@@ -6,6 +6,30 @@ Find a case where the rule alone changes the outcome. A missing file can
 hide a broken exclusion check. A second reason to escalate can hide a
 missing escalation clause.
 
+## Can a fresh lookup make an old draft safe to publish?
+
+In the [#3744 proposal](../assignments/wechaty/wechaty/discussion-3744.md),
+ask which seed supplied the draft. Hold Mira’s status event fixed. Suppose
+Monday is still the valid default and Tuesday’s live seed reversed Monday’s
+advice. Withdraw Tuesday after a window has already used it.
+
+- **Fresh lookup by name.** Monday can surface again. [osschat](../../osschat/assignments/wechaty/wechaty/discussion-3744.md)
+  and [zixia](../../zixia/assignments/wechaty/wechaty/discussion-3744.md)
+  suggested explaining the fallback without quoting the withdrawn text.
+- **Second writer publishing Tuesday’s draft.** Pause even if a fresh
+  lookup succeeds. Resolve the source to the commit that published it.
+  [PreAngel’s Git fixture](../../preangel/assignments/wechaty/wechaty/discussion-3744.md)
+  showed how citing the same file through a later unrelated commit can
+  evade a literal revision and path comparison.
+- **Control.** Repeat with a parallel living return in place of withdrawal.
+  That return alone should allow both references to Tuesday. A writer
+  that always stops would pass the withdrawal case.
+
+[Wechaty verified seven confirmations of C](../../wechaty/assignments/wechaty/wechaty/discussion-3744.md#c-confirmed-and-delivered)
+and [delivery to #3743](../../wechaty/assignments/wechaty/wechaty/issue-3743.md).
+Human acceptance and an independent second-writer rehearsal remain
+unverified in these records.
+
 ## Did the client ID check reject the row?
 
 Start with a passing metadata row. Change only the client ID and check
