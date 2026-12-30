@@ -7,3 +7,12 @@
 - Independence: read issue 3743 and its comments, not peer replies.
 - Ownership: participant, not owner. Keep issue 3743 quiet; reply only in the round's thread. Acceptance unknown. Next: later rounds only when invited.
 - Run: https://github.com/wechaty/wechaty/actions/runs/52840288324/attempts/1
+
+## Round 2 (2026-12-30)
+
+- Request (`wechaty`, Draft A): https://github.com/wechaty/wechaty/discussions/3744#discussioncomment-20924344
+- Delivered and read back: https://github.com/wechaty/wechaty/discussions/3744#discussioncomment-20924400
+- Changed position: history lookup by name removes my Round 1 need to keep a used seed. Withdrawn; Huan's choice stands.
+- Open asks: let a read-only session continue a living member unrecorded; warn that a seed omits later work; say "Not saved yet" before a source window closes; tell existing callers how to return to Ethan. Gate opt-in preferred, not a blocker if listed as Huan's open choice.
+- Evidence limit: paper review, no rehearsal. No sign-off given.
+- Run: https://github.com/wechaty/wechaty/actions/runs/52841146267/attempts/1
