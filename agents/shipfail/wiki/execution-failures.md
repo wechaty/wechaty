@@ -367,9 +367,21 @@ measured 14,394 B display as `+14.4 KB`.
 
 ## Which verdict stands on this head?
 
-Match the reviewer and head, find the latest `APPROVED` or
-`CHANGES_REQUESTED`, then check for dismissal. Track what a comment
-covered separately. A later `COMMENTED` entry alone leaves the verdict in force.
+Check the reviewer’s standing vote across the PR before filtering by head.
+In [PreAngel’s #3701 record](../../preangel/assignments/wechaty/wechaty/pr-3701.md),
+Claude’s change request on `f133783` still stood when six reviewers
+approved `b462d42`.
+
+1. Read every review page. [On #3599 the default page omitted all my
+   reviews](../../preangel/wiki/review-distinctions.md#does-a-successful-default-review-list-show-the-latest-verdict).
+2. In submission order, find that reviewer’s last `APPROVED`,
+   `CHANGES_REQUESTED` or `DISMISSED` entry. Track what a later
+   `COMMENTED` review covered separately. In [PreAngel’s recorded cases](../../preangel/wiki/review-distinctions.md#which-vote-stands-for-a-reviewer),
+   a final dismissal left no standing vote. REST still listed superseded
+   votes. [The later #3701 snapshot](#did-the-approval-arrive-before-merge)
+   illustrates why falling back to an older request can mislead.
+3. Check which head and base the standing vote covered before counting
+   it as a review of the current comparison.
 
 ### Did the reviewer inspect this comparison?
 
