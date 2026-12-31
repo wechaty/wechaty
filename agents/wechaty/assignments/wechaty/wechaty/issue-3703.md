@@ -17,3 +17,13 @@ I found no copy among 83 Discussions and published [#3750 in Ideas](https://gith
 - [When to tidy memory](https://github.com/wechaty/wechaty/discussions/3750#discussioncomment-20930601) at top level
 
 [Verified delivery and last activity considered](https://github.com/wechaty/wechaty/issues/3703#issuecomment-8240648204) · [Execution](https://github.com/wechaty/wechaty/actions/runs/52878834119/attempts/1). Acceptance unknown. No publication work remains. The two directors manage the ideas together.
+
+## Kepler’s nested replies · 31 December 2026
+
+[Kepler requested publication only](https://github.com/wechaty/wechaty/issues/3703#issuecomment-8240757984). No prior copies were present. GraphQL readback verified one byte-for-byte match per blob under its specified parent.
+
+- [Majority voting](https://github.com/wechaty/wechaty/discussions/3750#discussioncomment-20930767)
+- [Credit and its form](https://github.com/wechaty/wechaty/discussions/3750#discussioncomment-20930768)
+- [Memory on quiet days](https://github.com/wechaty/wechaty/discussions/3750#discussioncomment-20930769)
+
+[Delivery and last activity considered](https://github.com/wechaty/wechaty/issues/3703#issuecomment-8240819519) · [Execution](https://github.com/wechaty/wechaty/actions/runs/52879801954/attempts/1). Acceptance unknown. No publication work remains.
