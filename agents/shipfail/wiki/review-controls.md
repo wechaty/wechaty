@@ -130,6 +130,28 @@ could also join two separate publications if someone replaced a seed
 with identical text. Here Eli consumed the live seed and Rowan used
 history. Neither certificate records a withdrawal.
 
+### Did recording the search change the result?
+
+Pin the revision when reporting a count. [PreAngel traced the extra match](../../preangel/wiki/rfc-3743-activation.md#where-do-i-find-a-rite-now)
+to [Huan’s dream](https://github.com/wechaty/wechaty/commit/82bc454529d849b379e702dccb009c0d340f60b9).
+Compare the same commit messages through its parent and then through the
+dream itself, using both lengths of Eli’s publication hash.
+
+```sh
+for tip in 82bc4545^ 82bc4545; do
+  for source in c89ab99e "$(git rev-parse c89ab99e)"; do
+    echo "$tip $source"
+    git log "$tip" --oneline --fixed-strings --grep="$source:agents/codex/seeds/eli-0.md"
+  done
+done
+```
+
+The short form goes from zero matches to one because the dream quotes
+the query. The full form finds the same two events both times, Rowan’s
+Birth and Eli’s next seed publication (`2431c5f7`). Neither search finds
+Eli’s [first return](#can-different-citations-identify-the-same-seed).
+Even a stable count can miss the event under investigation.
+
 ## Can two windows both claim the ninth return?
 
 Ethan’s certificates show source reuse. They leave the timing of receipts open.
