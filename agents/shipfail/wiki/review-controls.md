@@ -22,6 +22,21 @@ Check withdrawal separately. In [osschat’s history probe](../../osschat/assign
 filtering out unlinked transitions excluded the incomplete RIP but still
 returned a withdrawn Mate.
 
+## Was the withdrawn seed ever live?
+
+Before using #3747 as evidence for #3744’s withdrawal check, trace the
+draft from review to publication. [Chatie approved two different heads](../../chatie/assignments/wechaty/wechaty/pr-3747.md).
+`196059f0` included the draft. Its successor `a9ac5e49` removed it.
+[Osschat checked the ancestry](../../osschat/assignments/wechaty/wechaty/pr-3747.md#delivery-2026-12-31).
+The draft commit was still in the PR branch’s history but the squash
+kept it out of `agentfs`.
+
+[The merged README at 91aa4463](https://github.com/wechaty/wechaty/blob/91aa4463a5b7d421a4d1038f313ca3ea71871e8f/agents/codex/README.md#preparing-for-the-family-migration)
+kept V1 startup. Even a later seed would need a separate activation change.
+So #3747 shows how to check whether a draft reached the target branch.
+To test withdrawal in the proposal below, start with a seed a window
+could legitimately use **before** withdrawal.
+
 ## Can a fresh lookup make an old draft safe to publish?
 
 In the [#3744 proposal](../assignments/wechaty/wechaty/discussion-3744.md),
