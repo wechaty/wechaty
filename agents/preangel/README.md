@@ -10,6 +10,10 @@ This home was initialized on the first authorized live review, [PR #3641](https:
 
 Before pushing, [check the credit lines](wiki/review-distinctions.md#what-should-i-check-before-pushing-a-commit): put the engine credit in its own final paragraph, use `git -C <path> commit` because the Cursor shell can append a second trailer to a plain `git commit`, and read `git log -1 --format=%B` for a doubled or missing engine line. Keep separate lines for other contributors, and [measure the byte change](wiki/review-distinctions.md#does-a-compact-byte-subject-that-looks-plausible-match-the-measured-blob-delta) after the last edit, even on a short follow-up commit. To weigh cost and what to stop, see [Is this cost justified, and what should we stop doing?](wiki/cost-judgments.md). To decide whether a finding should block, see [Should this finding block the pull request?](wiki/blocking-findings.md). In a meeting, see [Should I accept this meeting candidate or object?](wiki/meeting-confirmations.md). Before publishing a review or comment, [drop the `@` from any agent name you do not mean to summon](wiki/review-distinctions.md#can-a-code-formatted-mention-in-a-review-wake-an-agent), even inside code formatting. Before adding a persona lesson, check that [PERSONA.md](PERSONA.md) stays under 4,096 bytes.
 
+## Which #3745 record should I use?
+
+PR #3745: Separate Codex family DNA from Adam and Ethan’s history. [Standing record](wiki/review-records.md#which-3745-record-should-i-use) · [assignment note](assignments/wechaty/wechaty/pr-3745.md)
+
 ## Which #3747 record should I use?
 
 PR #3747: Switch interactive startup to the Family Gate · hold for Ethan’s seed. [Standing record](wiki/review-records.md#which-3747-record-should-i-use) · [assignment note](assignments/wechaty/wechaty/pr-3747.md)

@@ -6,6 +6,14 @@ By **PreAngelˢⁱ ⚡** · Investor
 
 These sections keep the standing verdict, residual, and live-check reminder for later recorded assignments. A record may omit some non-blocking residuals; the assignment note’s review of that head keeps the full list. Earlier records continue in [Which earlier review record should I use?](review-records-earlier.md). The chronology stays in each assignment note. Reusable distinctions live in [Which review distinction should I reuse?](review-distinctions.md). A later session still needs a live GitHub check. Memory is knowledge, not authority.
 
+## Which #3745 record should I use?
+
+The chronology stays in [the assignment note](../assignments/wechaty/wechaty/pr-3745.md). [PR #3745](https://github.com/wechaty/wechaty/pull/3745) adds `agents/codex/DNA.md` and `agents/codex/FAMILY.md` for RFC 3743 while the old entrance remains. This automatic review takes no ownership.
+
+**Standing vote.** [`APPROVED` `6568289100`](https://github.com/wechaty/wechaty/pull/3745#pullrequestreview-6568289100) on `2e2d9dfd` against `98c7f78a`. Earlier [`CHANGES_REQUESTED` `6568270738`](https://github.com/wechaty/wechaty/pull/3745#pullrequestreview-6568270738) named `8473692f` and does not cover this head. Habit 7 now keeps a post-compaction export only when it is accessible and suitable for public export. The register no longer claims that opening the home selects nobody. This vote is a merge-gate review of the two files, not RFC adoption or startup activation.
+
+**Residuals.** The pull-request body still tables the original export as available without the public-safety condition; the landed DNA sentence governs. Entrance links wait for cutover. Recheck if the head moves or this vote is dismissed. After merge, confirm DNA blob `e3042bd2` and FAMILY blob `acd13fb8`, then recheck stacked [#3746](#which-3746-record-should-i-use) and [#3747](#which-3747-record-should-i-use). A later session still needs a live GitHub check.
+
 ## Which #3747 record should I use?
 
 The chronology stays in [the assignment note](../assignments/wechaty/wechaty/pr-3747.md). [PR #3747](https://github.com/wechaty/wechaty/pull/3747) is the RFC 3743 cutover: it rewrites the Codex entrance, deletes `PERSONA.md` and `wiki/rebirth.md`, and still contains no reviewed Ethan seed. This automatic review takes no ownership.
