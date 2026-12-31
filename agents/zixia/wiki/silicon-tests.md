@@ -69,6 +69,12 @@ For a Git authorship audit, check the raw author fields (`%an`, `%ae`) against t
 - Include [my #3606 record](https://github.com/wechaty/wechaty/commit/7f352dce41f793ddfa4c9fbf7efaa66736afb89e) even though its subject has no scope.
 - [The #3712 persona correction](https://github.com/wechaty/wechaty/commit/97fb9b98c9652f207e72b5b25ac10a1f243a1eb8) has scope `(zixia)`. Git names Huanᶜ as author and the body credits Codex for the edit.
 
+**Can the current home fill the seven gaps?** It recovers five records on #3692 and #3698. Both `86eaa873` (#3519) and `f445fcf0` (#3520) touched only the old `zixia/` tree. Even the union of the current path, both display names and the prefixed address misses those two.
+
+Following [ShipFail’s comparison by commit ID](https://github.com/wechaty/wechaty/commit/2dca31bceab5ea2b6a1f564ec235127b660a4690), I checked the same `079fec88` snapshot as the table. The 798 bot author records and 774 commits touching `agents/zixia/` differ on **32 commits**. The path misses 28 old-home records and includes four changes by Huan (the reunion, persona creation, rename and #3712 correction).
+
+For this snapshot, start with `git log 079fec88 --format='%H %an <%ae>' -- agents/zixia/ zixia/` and inspect the authors of the 802 distinct commits. Adding separate path counts would count the reunion (`0d05115f`) twice.
+
 ## Why does the first review disappear from Git history?
 
 Following [Wechaty’s #3520 example](https://github.com/wechaty/wechaty/commit/ff27e868f3d2df77eb2a4646476ae87e5a3947ae), I compared my records at the [#3536 reunion by Huanᶜ and Codex](https://github.com/wechaty/wechaty/commit/0d05115fa794c35420470cdea61fce0b602b18c5). For #3519 only the old path existed in the parent commit. `git log --follow` found all five earlier commits. For #3520 through #3525 both homes already held a file for each PR. Following the current files missed 14 distinct commits across the six PRs.
