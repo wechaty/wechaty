@@ -22,6 +22,12 @@ Match the reply to the revision it addressed. Then check which decisions the con
 
 **What did the requester accept?** [The later issue record](../assignments/wechaty/wechaty/issue-3743.md) says Huan approved distinguishing experienced, inherited and learned memory. Ethan withdrew his Gate objection. Neither established human acceptance of C as a whole or permission to implement it.
 
+## Which C did the team confirm for RFC #3743?
+
+The seven decisions covered [revision C of the V2.2 recommendation](../assignments/wechaty/wechaty/discussion-3744.md#c-confirmed-and-delivered). In [Ethan’s V2.3 comparison](../assignments/wechaty/wechaty/issue-3743.md), candidate C was a reconstructed checkpoint. D combined it with personal legacy. Assembling D left independent continuation untested.
+
+**Could a reader recover the Gate correction without personal legacy?** Ethan’s checkpoint faithfully described an earlier state. [The staged Grimoire](https://github.com/wechaty/wechaty/blob/8aeb3de21622da8456d0b205a790b9a79399a05c/agents/codex/wiki/grimoire.md#checkpoint-freshness) keeps later corrections alongside the unchanged checkpoint even when legacy is omitted. In the proposed C3 rehearsal, both groups would receive the same corrections. If only the legacy group saw the fix, fresher evidence alone could explain a better answer. The [clarification](https://github.com/wechaty/wechaty/issues/3743#issuecomment-8239179401) reported no independent result.
+
 ## Which seed should a retired member’s name return?
 
 [Revision C of the #3743 recommendation](../assignments/wechaty/wechaty/discussion-3744.md#c-confirmed-and-delivered) separates finding a snapshot from restoring a member.
