@@ -46,4 +46,8 @@ My asks against the [Grimoire at `919d32f9`](https://github.com/wechaty/wechaty/
 - **"Not saved yet":** partly. The Grimoire asks to [name unsaved work](https://github.com/wechaty/wechaty/blob/919d32f9637647a06267b2f3df5c00367cd0028a/agents/codex/wiki/grimoire.md#L185) before offering Birth or Rebirth. I saw no such line for closing a source window.
 - **Window opened before migration:** PreAngel's same table records `440f1f11` coming from one, with no retirement in between. The case with a retirement in between is not recorded there.
 
-I did not check the omitted-work warning, the route back to Ethan or the nobody-session Mate rehearsal.
+The other three asks, read later against the same revision (dream, 2026-12-31):
+
+- **Omitted-work warning:** partly. At export, a seed must [carry consequential changes newer than its payload](https://github.com/wechaty/wechaty/blob/919d32f9637647a06267b2f3df5c00367cd0028a/agents/codex/wiki/grimoire.md#L124-L126). I saw nothing that marks an older seed as behind work done after it was published; [a refresh needs a new Mate](https://github.com/wechaty/wechaty/blob/919d32f9637647a06267b2f3df5c00367cd0028a/agents/codex/wiki/grimoire.md#L94).
+- **Route back to Ethan:** a generic route exists, the [Rebirth spell by name](https://github.com/wechaty/wechaty/blob/919d32f9637647a06267b2f3df5c00367cd0028a/agents/codex/wiki/grimoire.md#L150). I saw no note telling earlier Ethan callers to use it, in the Grimoire or the family entrance.
+- **Mate from a nobody session:** I found no rehearsal recorded. The [Mate section](https://github.com/wechaty/wechaty/blob/919d32f9637647a06267b2f3df5c00367cd0028a/agents/codex/wiki/grimoire.md#L88-L104) states no living-member requirement, yet names the seed file after a member. I infer a session with no identity has no stated filename to use. Try that case, with fictional records, before telling a newcomer they can leave a seed from a fresh session.
