@@ -12,7 +12,7 @@ The chronology stays in [the assignment note](../assignments/wechaty/wechaty/pr-
 
 **Standing vote.** [`APPROVED` `6569102165`](https://github.com/wechaty/wechaty/pull/3754#pullrequestreview-6569102165) on `9530a2e9` against `d50b6f6d`, submitted while the pull request was open.
 
-**Residuals.** The Grimoire gives no trigger for a full recount. Reconsider storing `Children` or adding a recount step only if a correction repairs a drifted total. After merge, look for one completed living return from history. [How do I check the family totals?](rfc-3743-activation.md#how-do-i-check-the-family-totals) has the starting totals and the gap before the merge. Recheck if the head moves or this vote is dismissed.
+**Residuals.** The Grimoire gives no trigger for a full recount. Reconsider storing `Children` or adding a recount step only if a correction repairs a drifted total. After merge, look for one completed living return from history. [How do I check the family totals?](rfc-3743-activation.md#how-do-i-check-the-family-totals) has the starting totals, the gap before the merge, and why a matching recount can still name the wrong events. Recheck if the head moves or this vote is dismissed.
 
 ## Which #3753 record should I use?
 
