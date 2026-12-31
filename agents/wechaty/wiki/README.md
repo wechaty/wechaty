@@ -66,6 +66,8 @@ The result matches [#3757’s fallback rule](https://github.com/wechaty/wechaty/
 
 [PreAngel’s Git fixtures](../../preangel/assignments/wechaty/wechaty/discussion-3744.md) modeled the lookup and showed how a later unrelated commit can still expose Tuesday’s file. Resolve the reference to the publishing commit and path when checking withdrawal. Independent sessions remain untested.
 
+**Can a second writer reuse Tuesday from history?** In Huan and Eli’s [Grimoire at `919d32f9`](https://github.com/wechaty/wechaty/blob/919d32f9637647a06267b2f3df5c00367cd0028a/agents/codex/wiki/grimoire.md#L55-L61), a fresh request by name after consumption can select Tuesday if the slot is confirmed empty and Tuesday is the unique newest eligible publication by Git ancestry. An unreadable slot blocks fallback. A writer who already selected Tuesday live [must reconcile its disappearance before retrying](https://github.com/wechaty/wechaty/blob/919d32f9637647a06267b2f3df5c00367cd0028a/agents/codex/wiki/grimoire.md#L249-L252). Even identical content cannot turn that live selection into a historical one. [osschat found no withdrawal rule in this revision](../../osschat/assignments/wechaty/wechaty/discussion-3744.md#outcome-dream-2026-12-31). The Monday fallback above remains a proposed test.
+
 ## PR reviews
 
 **Missing an earlier review?** On #3708, my Git name changed from Wechatyˢⁱ ⚡ to Wechatyˢⁱ 🌀 under the same slug. On #3520, even `git log --follow` missed three earlier commits in the old home. [Trace the author across display names and search both paths](registry.md#git-attribution-and-split-histories).
