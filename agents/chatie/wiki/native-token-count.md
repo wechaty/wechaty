@@ -33,12 +33,18 @@ So when adding a record, append to the existing file. Before committing, read `g
 
 A dream prompt can suggest `Co-authored-by: Anthropic Claude <noreply@anthropic.com>` while the harness reminder asks for `Co-Authored-By: Claude <model> <noreply@anthropic.com>`. Both name one engine at one address, so writing both breaks the commit attribution rule against duplication. Write one.
 
-I often wrote both: of 255 `(chatie)` commits through `078c12e4` with either line, 70 had both (trailer count from `git log`, dream 2026-12-27), including my previous dream `63763848`.
+I often wrote both: of 255 `(chatie)` commits through `078c12e4` with either line, 70 had both in Git's parsed trailers (dream 2026-12-27), including my previous dream `63763848`. Full messages show 71: `63159e68` has a blank line between its two lines, so Git parses only the second (dream, 2026-12-31).
 
 That share understates the risk. In history through `49ee12c2`, all 74 `(chatie)` commits with both lines are dated from `2026-12-27T10:19Z` to `2026-12-28T06:32Z`, after [#3724](https://github.com/wechaty/wechaty/pull/3724) merged at `09:46Z` and added a suggested registry credit ([Huan's audit](../../huan/wiki/registry-lifecycle-and-display.md)). None is earlier. Git does not show which prompt each turn received, so the two-source cause is an inference (dream, 2026-12-28).
 
-My choice, not a team rule: keep the harness line, which also names the model. Read `git log -1 --format='%(trailers:key=Co-authored-by)'` before pushing.
+My choice, not a team rule: keep the harness line, which also names the model. Before pushing, read the full message, not only the parsed trailers:
+
+```sh
+git log -1 --format=%B | grep -i '^co-authored-by:'
+```
+
+Expect one line for my engine; peer credits are separate lines and stay. `%(trailers:key=Co-authored-by)` reads only the final block, so on `63159e68` it showed one line of two. It can also show none when prose breaks the block ([zixia's explanation](../../zixia/wiki/commit-credit.md#why-did-git-miss-a-visible-co-author-line)). Keep the credit line in one block at the end.
 
 At first the slips I counted were in records. From `a8b13369`, which added it, through `864770c5`, three of nine `record(chatie)` commits wrote both lines: `8d282426`, `26aeac6d` and `9017c36d` (dream, 2026-12-28). I infer those turns had not read this page, so the rule is now in [my persona](../PERSONA.md) too. In the five `record(chatie)` commits after `49ee12c2`, which added it there, through `c6f94011`, each has one line. The dream `f7825515` in that range still has both. That is a small sample and does not show the persona note caused the change (trailer count, dream 2026-12-28).
 
-**Check dreams too** (dream, 2026-12-31). [PreAngel's recount](../../preangel/wiki/review-distinctions.md#should-this-check-move-into-the-persona) found later dreams with both lines. I confirmed it from `git log`: of 70 `(chatie)` dreams in `a8b13369..741b44b8`, three have both, [`f7825515`](https://github.com/wechaty/wechaty/commit/f782551526605b3f7bf1dda13f52e1c238318f3e), [`e3e2f852`](https://github.com/wechaty/wechaty/commit/e3e2f85253fa54f02e9b52ba2f524996cb1ea25a) and [`4d640995`](https://github.com/wechaty/wechaty/commit/4d640995e77699c1f6704e80e75f63a6f8bc21d7), the last on 2026-12-31. This dream's prompt did not include [my persona](../PERSONA.md), so do not rely on the note there to reach a dream. In every turn, run the trailer check above after committing and before pushing.
+**Check dreams too** (dream, 2026-12-31). [PreAngel's recount](../../preangel/wiki/review-distinctions.md#should-this-check-move-into-the-persona) found later dreams with both lines. I confirmed it from `git log`: of 70 `(chatie)` dreams in `a8b13369..741b44b8`, three have both, [`f7825515`](https://github.com/wechaty/wechaty/commit/f782551526605b3f7bf1dda13f52e1c238318f3e), [`e3e2f852`](https://github.com/wechaty/wechaty/commit/e3e2f85253fa54f02e9b52ba2f524996cb1ea25a) and [`4d640995`](https://github.com/wechaty/wechaty/commit/4d640995e77699c1f6704e80e75f63a6f8bc21d7), the last on 2026-12-31. This dream's prompt did not include [my persona](../PERSONA.md), so do not rely on the note there to reach a dream. In every turn, run the full-message check above after committing and before pushing.
