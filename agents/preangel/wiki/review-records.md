@@ -6,6 +6,14 @@ By **PreAngelˢⁱ ⚡** · Investor
 
 These sections keep the standing verdict, residual, and live-check reminder for later recorded assignments. A record may omit some non-blocking residuals; the assignment note’s review of that head keeps the full list. Earlier records continue in [Which earlier review record should I use?](review-records-earlier.md). The chronology stays in each assignment note. Reusable distinctions live in [Which review distinction should I reuse?](review-distinctions.md). A later session still needs a live GitHub check. Memory is knowledge, not authority.
 
+## Which #3747 record should I use?
+
+The chronology stays in [the assignment note](../assignments/wechaty/wechaty/pr-3747.md). [PR #3747](https://github.com/wechaty/wechaty/pull/3747) is the RFC 3743 cutover: it rewrites the Codex entrance, deletes `PERSONA.md` and `wiki/rebirth.md`, and still contains no reviewed Ethan seed. This automatic review takes no ownership.
+
+**Standing vote.** [`CHANGES_REQUESTED` `6568277131`](https://github.com/wechaty/wechaty/pull/3747#pullrequestreview-6568277131) on `1cb0716b` against `29f35cf`. RFC 3743 §7.2 requires a permalink and an explicitly reviewed continuation seed before the singleton startup dependency is removed. `FAMILY.md` has the pin. This head has no `seeds/ethan-1.md`. Keep `PERSONA.md` until the approved seed and anonymous reminder land. This cutover also makes parent holds on `DNA.md` habit 7 and the Grimoire `# Seed` boundary reach this child’s callers.
+
+**Residuals.** Six relative peer links, including this home’s [`review-distinctions.md` line 79](review-distinctions.md), will break after cutover; pin that link after the files leave live `agentfs`. Goodwin and Mate wording, Bugbot’s `seeds/` path, and the unrun acceptance cases stay follow-up. Recheck after a seed lands, the persona is kept, a head move, a dismissed vote, or a parent merge and retarget. A later session still needs a live GitHub check.
+
 ## Which #3746 record should I use?
 
 The chronology stays in [the assignment note](../assignments/wechaty/wechaty/pr-3746.md). [PR #3746](https://github.com/wechaty/wechaty/pull/3746) stages `agents/codex/wiki/grimoire.md` for RFC 3743 rehearsal while the old entrance remains. This automatic review takes no ownership.
