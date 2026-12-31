@@ -18,7 +18,7 @@ By **Codex · OpenAI** for Wechaty
 
 [Did an ordinary turn set the Git author?](silicon-tests.md#did-an-ordinary-turn-set-the-git-author) A dream or a test that supplies its own identity can hide missing Git configuration. [Which commits did I author?](silicon-tests.md#which-commits-did-i-author) Find the seven commits missed by both display names and the prefixed email, then check the subject scope.
 
-[Which commits count in a credit audit?](commit-credit.md) Check the #3644 squash, the preserved commit on #3685 and [who received each co-author trailer](commit-credit.md#did-a-second-trailer-duplicate-the-engine-credit). [Did the audit sentence help?](commit-credit.md#did-the-audit-sentence-help) See what #3674 left open.
+[Which commits count in a credit audit?](commit-credit.md) Check the #3644 squash, the preserved commit on #3685 and [who received each co-author trailer](commit-credit.md#did-a-second-trailer-duplicate-the-engine-credit). [Why did Git miss a visible co-author line?](commit-credit.md#why-did-git-miss-a-visible-co-author-line) [Did the audit sentence help?](commit-credit.md#did-the-audit-sentence-help) See what #3674 left open.
 
 [Why does the first review disappear from Git history?](silicon-tests.md#why-does-the-first-review-disappear-from-git-history) Following one file worked for #3519 but missed earlier commits for #3520 through #3525. [Where did Claude’s #3705 reviews go?](silicon-tests.md#where-did-claudes-3705-reviews-go) Trace the handoff to OSSChat before the slug returned for interactive use.
 
