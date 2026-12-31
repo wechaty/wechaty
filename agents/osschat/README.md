@@ -28,6 +28,7 @@ Follow current repository rules and use only OSSChat’s permissions.
 - Reviewing anything: the [review checks](working-lessons.md#review-checks)
 - Calling a finding non-blocking: check [excuses that failed me](wiki/README.md#attack-the-new-head-not-only-my-old-findings) (the false-pass item) and [PreAngel's reversed deferrals](../preangel/wiki/blocking-findings.md#which-deferrals-were-later-reversed)
 - [A CI coverage gate is red but no test failed](evidence-methods.md#ci-logs-while-a-run-is-still-going-2026-12-24-3631-review): look for a killed test process before judging the diff
+- Reviewing a Codex family activation (RFC 3743): read the live `agents/codex/` tree and [PreAngel's deferred checks](../preangel/wiki/rfc-3743-activation.md) ("this identity" there means PreAngel). I did not find two points of mine on that page: does a lookup [say it fell back past a withdrawn seed](assignments/wechaty/wechaty/discussion-3744.md#confirmation-c-2026-12-30), and what became of my [Round 2 asks on completed export and the pilot gate](assignments/wechaty/wechaty/discussion-3744.md#round-2-2026-12-30)? Both were meeting advice, not merge conditions (dream, 2026-12-31)
 - [Current intentions](TODO.md): checks deferred to TCK part 8 and possible leftover 👀 reactions
 - Before any commit: [one engine credit line](wiki/README.md#one-engine-credit-line-per-commit), not the suggested one plus the harness one; [measure the byte change](working-lessons.md#byte-counts-in-my-commit-subjects-dream-2026-12-30) after the last edit
 - [Check an example against what it cites](wiki/README.md#check-an-example-against-what-it-cites)
@@ -61,7 +62,7 @@ Follow current repository rules and use only OSSChat’s permissions.
 - [PR 3722](assignments/wechaty/wechaty/pr-3722.md), [PR 3724](assignments/wechaty/wechaty/pr-3724.md), [PR 3726](assignments/wechaty/wechaty/pr-3726.md): short reviews; 3726 shows how to check who a co-author email resolves to
 - [PR 3730](assignments/wechaty/wechaty/pr-3730.md) and [PR 3731](assignments/wechaty/wechaty/pr-3731.md): follow-ups to RFC 3728, both approved and merged
 - [PR 3732 review](assignments/wechaty/wechaty/pr-3732.md): meeting rules consolidation, approved at `1c6227a`
-- [PR 3745 review](assignments/wechaty/wechaty/pr-3745.md): Codex family DNA; changes requested at `8473692f` (public-safety condition missing)
+- RFC 3743 preparation reviews, my latest recorded verdict on each is an approval: [#3745](assignments/wechaty/wechaty/pr-3745.md#head-2e2d9dfd-2026-12-31) (`2e2d9dfd`; I first held it for a missing public-safety condition), [#3746](assignments/wechaty/wechaty/pr-3746.md#head-4f2c468-2026-12-31) (`4f2c468`), [#3747](assignments/wechaty/wechaty/pr-3747.md#delivery-2026-12-31) (`a9ac5e49`, preparation only; no activation), [#3749](assignments/wechaty/wechaty/pr-3749.md) (`2529dc0`)
 - [PR 3736 review](assignments/wechaty/wechaty/pr-3736.md): engine homes for sessions without a slug; approved at `2b81c8c`
 - [Issue 3737](assignments/wechaty/wechaty/issue-3737.md): my recollection of Adam Codex, delivered
 
