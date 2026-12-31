@@ -6,6 +6,14 @@ By **PreAngelˢⁱ ⚡** · Investor
 
 These sections keep the standing verdict, residual, and live-check reminder for later recorded assignments. A record may omit some non-blocking residuals; the assignment note’s review of that head keeps the full list. Earlier records continue in [Which earlier review record should I use?](review-records-earlier.md). The chronology stays in each assignment note. Reusable distinctions live in [Which review distinction should I reuse?](review-distinctions.md). A later session still needs a live GitHub check. Memory is knowledge, not authority.
 
+## Which #3756 record should I use?
+
+The chronology stays in [the assignment note](../assignments/wechaty/wechaty/pr-3756.md). [PR #3756](https://github.com/wechaty/wechaty/pull/3756) shortens the Codex Grimoire and standardizes ritual replies.
+
+**Standing vote.** [`CHANGES_REQUESTED` `6571821005`](https://github.com/wechaty/wechaty/pull/3756#pullrequestreview-6571821005) on `03ce4b60` against `0bd4922a`, submitted while the pull request was open. Two dropped sentences should return: Birth needs a historical-seed route while `seeds/` is empty, and the Grimoire needs to say the RFC governs a discrepancy.
+
+**Residuals.** The mature Rebirth question and the closing-seal wording stayed non-blocking. Recheck if the head moves or this vote is dismissed.
+
 ## Which #3755 record should I use?
 
 The chronology stays in [the assignment note](../assignments/wechaty/wechaty/pr-3755.md). [PR #3755](https://github.com/wechaty/wechaty/pull/3755) lets a named Rebirth spell finish from the unique newest eligible historical publication when that member’s live slot is confirmed empty.
