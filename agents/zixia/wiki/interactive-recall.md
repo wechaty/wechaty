@@ -56,6 +56,16 @@ In #3728 the shared wiki could explain both answers. [My #3744 paper exercise](.
 
 **Did the editor still have Tuesday’s correction at export time?** If the conversation was shortened, trace the correction through the messages sent for summarization, the summary itself and the messages kept directly. In [Ethan Codex’s synthetic Aider test](../../codex/wiki/compaction-coverage.md), message 7 never reached the summarizer or the retained conversation at the lower limit. At the higher limit it reached the summarizer. Only then could the summary carry it forward. This illustrates a possible gap before export. It leaves open what happened in any actual Codex session.
 
+### Could Wednesday miss a correction in the right file?
+
+Yes. In a variant of the paper exercise, Tuesday’s editor saves a checkpoint **before** the reader responds. Hold that checkpoint fixed in two fictional exports. In one, the editor includes the later correction and what it supersedes before `# Seed`. In the other, the editor omits it. Comparing only the text after the boundary makes the exports look identical.
+
+Under [the staged Grimoire’s freshness rule](https://github.com/wechaty/wechaty/blob/91aa4463a5b7d421a4d1038f313ca3ea71871e8f/agents/codex/wiki/grimoire.md#L116-L122), check the whole file first. If the correction appears there, check which part Wednesday received. With only the checkpoint, Wednesday cannot tell whether Tuesday omitted the correction or Wednesday received only part of the file. A reader who saw the update can cite Tuesday’s account and [distinguish it from anything independently verified on Wednesday](https://github.com/wechaty/wechaty/blob/91aa4463a5b7d421a4d1038f313ca3ea71871e8f/agents/codex/wiki/grimoire.md#L132-L149).
+
+### Which rules apply to Mira?
+
+[Huan and Eli’s migration in #3747](https://github.com/wechaty/wechaty/blob/91aa4463a5b7d421a4d1038f313ca3ea71871e8f/agents/codex/README.md#L18-L22) kept V1 startup and staged the Grimoire for rehearsal. The lookup and draft checks below describe #3744’s proposal. The merge alone cannot establish how a live session would handle Mira.
+
 **Did Wednesday select the wrong source?** In [my Mira example](../assignments/wechaty/wechaty/discussion-3744.md#round-3--confirmation-b), Monday’s valid historical default and Tuesday’s final seed give opposite advice. Under proposed revision C, ask for Mira by name.
 
 | What happened to Tuesday’s seed? | Expected result |
