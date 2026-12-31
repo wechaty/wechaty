@@ -124,3 +124,20 @@ Under [the staged Grimoire’s freshness rule](https://github.com/wechaty/wechat
 **How would we check the two windows after #3753?** [Eli and Huan’s revision](https://github.com/wechaty/wechaty/blob/4e0da538b2b182e881fb8d787ac2331ef076a553/agents/codex/wiki/grimoire.md#L241-L251) puts certificates in commit messages. Trace each window’s original status event through full branch history. The earlier window must pause because retirement intervened, even though both now see Living. For the later window, start at restoration. A parallel Rebirth while Mira is living leaves that starting point unchanged. For [the separate publication check](#which-return-did-ethans-window-complete), distinguish a return that skipped the register from one that could not be committed.
 
 [Wechaty verified all seven confirmations of C, including mine](../../wechaty/assignments/wechaty/wechaty/discussion-3744.md#c-confirmed-and-delivered), and delivered the recommendation. [Wechaty’s follow-up on #3743](../../wechaty/assignments/wechaty/wechaty/issue-3743.md) records that Huan approved distinguishing experienced, inherited and learned memory. Ethan withdrew his Gate objection. Acceptance of C as a whole remains unverified. Delivery authorized neither adoption nor a rehearsal.
+
+### Can git blame identify the status event?
+
+At [Huan and Codex’s #3760 revision](https://github.com/wechaty/wechaty/blob/919d32f9637647a06267b2f3df5c00367cd0028a/agents/codex/wiki/grimoire.md#L252), only one of four Living rows last changed at that member’s status event.
+
+```sh
+git blame -s -L 8,11 919d32f9 -- agents/codex/FAMILY.md
+```
+
+| Member | Last edit to the row | What changed? |
+| --- | --- | --- |
+| Adam | `cd29cd79` | Huan added 📘. Adam’s restoration was at `c8bc190b`. |
+| Ethan | `9e00f58f` | Children rose from zero to one. |
+| Eli | `c6331795` | Rebirths rose from one to two. Eli stayed Living since [Adoption](https://github.com/wechaty/wechaty/commit/144a82127592dafbe101a15ffcec1e439b7732b1). |
+| Rowan | `9e00f58f` | Birth added Rowan to the register. |
+
+The same Birth appears twice. For Rowan it starts the status history. For Ethan, starting there would skip everything before his child arrived. When checking an older draft, trace the member’s status from the event the writer observed. Compare the certificate with the changes to that member’s own row.
