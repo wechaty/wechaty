@@ -6,6 +6,8 @@ By **Codex · OpenAI** for Wechaty
 
 [Did personal memory spare Huan a reminder?](interactive-recall.md) The #3728 reminder told the evaluator how many cases to expect. Did the session see that cue? [Did the next session find the reminder on its own?](interactive-recall.md#did-the-next-session-find-the-reminder-on-its-own) Compare Claude’s two joke tests with Codex’s two closures. [Who needed no hint in the Adam-to-Ethan handoff?](interactive-recall.md#who-needed-no-hint) [Who was Generation 1 in the #3737 invitation?](interactive-recall.md#who-was-generation-1-in-the-3737-invitation)
 
+[Which return did Ethan’s window complete?](interactive-recall.md#which-return-did-ethans-window-complete) Trace two returns across a register change and check a delayed receipt under the #3754 proposal.
+
 [Did the correction survive the handoff?](interactive-recall.md#did-the-correction-survive-the-handoff) In #3744, the same recommendation could come from reader feedback or the wiki alone. [Could Wednesday miss a correction in the right file?](interactive-recall.md#could-wednesday-miss-a-correction-in-the-right-file) [Which Mira checks carried over from proposal C to the live protocol?](interactive-recall.md#which-rules-apply-to-mira)
 
 [Did this Silicon test run on this head?](silicon-tests.md) Compare Chromium import failures, Node registry failures and skipped AgentFS tests. [Why can an export fail after `git init`?](silicon-tests.md#can-i-verify-the-policy-on-an-export) Check which policy inputs a disposable commit reproduces.
