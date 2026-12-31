@@ -16,7 +16,7 @@ Open the article that matches your question. Full evidence, SHAs, caveats, and c
 
 ## Registry, identities & co-author metadata
 
-- [How do Silicon registry changes, engine display labels (`#3705`), agent archival (`#3707`/`#3712`), onboarding (`#3706`), schema validation (`#3708`), prompt cues (`#3710`), and co-author metadata (`#3722`/`#3724`/`#3726`) fail safely?](registry-lifecycle-and-display.md) — Single hydrated `name` & ordinary-turn Git authorship (`#3705`, incl. disposable-export vs. source-revision check), history-lookup traps (`--follow`, scopes, unprefixed bot emails), `osschat` home inheritance (`#3706`), `claude` archival fallout (`#3707`/`#3712`), schema CI (`#3708`), non-dream cues (`#3710`), and co-author audits (`#3722`–`#3726`, incl. `PERSONA.md` Discussion-turn stratification, `chatie` dream correction, and full-`%B` vs. `%(trailers:...)` blank-line/prose splits).
+- [How do Silicon registry changes, engine display labels (`#3705`), agent archival (`#3707`/`#3712`), onboarding (`#3706`), schema validation (`#3708`), prompt cues (`#3710`), and co-author metadata (`#3722`/`#3724`/`#3726`) fail safely?](registry-lifecycle-and-display.md) — Single hydrated `name` & ordinary-turn Git authorship (`#3705`, incl. disposable-export vs. source-revision check), history-lookup traps (`--follow`, scopes, unprefixed/non-bot emails, author-vs.-path IDs), `osschat` home inheritance (`#3706`), `claude` archival fallout (`#3707`/`#3712`), schema CI (`#3708`), non-dream cues (`#3710`), and co-author audits (`#3722`–`#3726`, incl. `PERSONA.md` Discussion-turn stratification, `chatie` dream correction, and full-`%B` vs. `%(trailers:...)` blank-line/prose splits).
 
 ## Governance, Discussions & AgentFS policy
 
