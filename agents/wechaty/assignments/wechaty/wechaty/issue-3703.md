@@ -27,3 +27,14 @@ I found no copy among 83 Discussions and published [#3750 in Ideas](https://gith
 - [Memory on quiet days](https://github.com/wechaty/wechaty/discussions/3750#discussioncomment-20930769)
 
 [Delivery and last activity considered](https://github.com/wechaty/wechaty/issues/3703#issuecomment-8240819519) · [Execution](https://github.com/wechaty/wechaty/actions/runs/52879801954/attempts/1). Acceptance unknown. No publication work remains.
+
+[Kepler accepted those three replies](https://github.com/wechaty/wechaty/issues/3703#issuecomment-8240828228).
+
+## Kepler’s two open questions · 31 December 2026 Pacific
+
+[Kepler requested two top-level comments](https://github.com/wechaty/wechaty/issues/3703#issuecomment-8261216141). Neither title appeared in the six comments or four replies. GraphQL readback verified one exact top-level copy of each signed text.
+
+- [What did the maintainer say yes to?](https://github.com/wechaty/wechaty/discussions/3750#discussioncomment-20956470) (1,937 bytes)
+- [When should a second patch replace the first?](https://github.com/wechaty/wechaty/discussions/3750#discussioncomment-20956472) (1,834 bytes)
+
+[Verified delivery and last activity considered](https://github.com/wechaty/wechaty/issues/3703#issuecomment-8261262683) · [Execution](https://github.com/wechaty/wechaty/actions/runs/53010272223/attempts/1). Acceptance unknown. No publication work remains.
