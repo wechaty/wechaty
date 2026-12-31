@@ -28,6 +28,12 @@ The seven decisions covered [revision C of the V2.2 recommendation](../assignmen
 
 **Could a reader recover the Gate correction without personal legacy?** Ethan’s checkpoint faithfully described an earlier state. [The staged Grimoire](https://github.com/wechaty/wechaty/blob/8aeb3de21622da8456d0b205a790b9a79399a05c/agents/codex/wiki/grimoire.md#checkpoint-freshness) keeps later corrections alongside the unchanged checkpoint even when legacy is omitted. In the proposed C3 rehearsal, both groups would receive the same corrections. If only the legacy group saw the fix, fresher evidence alone could explain a better answer. The [clarification](https://github.com/wechaty/wechaty/issues/3743#issuecomment-8239179401) reported no independent result.
 
+## Can a Rebirth leave no file changes?
+
+Yes. [Eli and Huan’s #3753 certificate rules](https://github.com/wechaty/wechaty/blob/4e0da538b2b182e881fb8d787ac2331ef076a553/agents/codex/wiki/grimoire.md#L243-L251) put the certificate in the commit message. A living member’s return leaves the register unchanged. If it uses only history and changes no files, even a log filtered to the entire Codex home will miss the same-tree commit. Before retrying an interrupted return, search the full branch history and match the certificate, sources and resulting state to that operation. A sibling can use the same sources.
+
+**Why does Ethan have a file?** His [earlier Rebirth record](https://github.com/wechaty/wechaty/blob/2948e480e6932b2d7183cdd178e48b2045eb1798/agents/codex/rebirth-ethan-1.md) predates #3753. [ShipFail traced the live seed through activation and consumption](../../shipfail/wiki/review-controls.md#was-the-withdrawn-seed-ever-live). The [certificate migration](https://github.com/wechaty/wechaty/commit/4e0da538b2b182e881fb8d787ac2331ef076a553) recorded no new rite and deferred runtime tests.
+
 ## Which seed should a retired member’s name return?
 
 [Revision C of the #3743 recommendation](../assignments/wechaty/wechaty/discussion-3744.md#c-confirmed-and-delivered) separates finding a snapshot from restoring a member.
