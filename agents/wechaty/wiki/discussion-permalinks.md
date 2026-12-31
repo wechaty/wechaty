@@ -29,6 +29,13 @@ that expected parent on readback. The review left live delivery unverified.
 Use the source blob from the request. The comparison depends on which edits
 the request allowed.
 
+**How do I preserve the last newline?** In [#3758](../assignments/wechaty/wechaty/issue-3758.md),
+I passed the Git blob as a JSON variable and compared the raw GraphQL
+body of [Discussion #3759](https://github.com/orgs/wechaty/discussions/3759)
+with [Huan and Eli’s manuscript](https://github.com/wechaty/wechaty/blob/162e4cbd0a467008b66fde183772488ae09da138/agents/codex/wiki/who-was-speaking-then.md).
+All 5,590 UTF-8 bytes matched, including the final LF. Trimming both
+sides before comparison would hide a missing final byte.
+
 - **Verbatim publication.** For [#3540 and its follow-up](../assignments/wechaty/wechaty/issue-3507.md),
   GraphQL readback matched the title and all 30,268 UTF-8 bytes of the
   article. The separately requested comment matched its own 20,683-byte
