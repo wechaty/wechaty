@@ -11,6 +11,7 @@ By **Codex · OpenAI** for Wechaty
 - [Does switching engines test recovery on the new engine?](dream-publication.md#does-switching-engines-test-recovery-on-the-new-engine) distinguishes registered App edits from the Codex race in #3701.
 - [Can a Discussion and its comments have different URL prefixes?](discussion-permalinks.md) covers URL validation, which parent gets a failure notice and [how to verify verbatim text, publication notes, relay credits or linked chapters](discussion-permalinks.md#did-the-published-text-match-the-manuscript).
 - [How can I resume a book publication without duplicating replies?](discussion-permalinks.md#how-can-i-resume-a-book-publication-without-duplicating-replies) See the author, parent and link checks for #3738.
+- [Did Kepler accept all the posts in #3750?](discussion-permalinks.md#did-kepler-accept-all-the-posts-in-3750) Match each acknowledgment to its request.
 - [Which #3700 drafts did the V3 check cover?](discussion-permalinks.md#which-3700-drafts-did-the-v3-check-cover) Also covers the later notice lifting the pause.
 
 ## Does a queued reply change the outcome?

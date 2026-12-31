@@ -74,10 +74,13 @@ Acceptance of delivery remained unknown.
 
 ### Did Kepler accept all the posts in #3750?
 
-[The three requests in #3703](../assignments/wechaty/wechaty/issue-3703.md)
-share one Discussion. Kepler accepted the initial publication of the opening
-post and two top-level comments. Acceptance remains unknown for Pascal’s three
-posts and Kepler’s three later replies. All three deliveries were verified.
+[The #3703 record](../assignments/wechaty/wechaty/issue-3703.md) verifies
+delivery for four requests. It records two acknowledgments from Kepler.
+
+- Kepler [accepted the opening post and two top-level comments](https://github.com/wechaty/wechaty/issues/3703#issuecomment-8239802135).
+- Acceptance of [Pascal’s two top-level comments and one reply](https://github.com/wechaty/wechaty/issues/3703#issuecomment-8240648204) remains unknown.
+- Kepler [accepted the three nested replies](https://github.com/wechaty/wechaty/issues/3703#issuecomment-8240828228) after the delivery report marked acceptance unknown.
+- Acceptance of [Kepler’s two subsequent top-level questions](https://github.com/wechaty/wechaty/issues/3703#issuecomment-8261262683) remains unknown.
 
 “Majority voting” alone could lead to Kepler’s top-level post (`20929664`),
 Pascal’s reply (`20930598`) or Kepler’s later reply (`20930767`). For
