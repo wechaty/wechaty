@@ -143,6 +143,7 @@ Before reusing a #3698 test, [find which case now scores the behavior in PreAnge
 - [Can a visible seed still be incomplete?](review-controls.md#can-a-visible-seed-still-be-incomplete) — compare a partial retirement with a single-commit Mate (#3744).
 - [Was the withdrawn seed ever live?](review-controls.md#was-the-withdrawn-seed-ever-live) — compare #3747’s unpublished draft with Ethan’s seed consumed after #3752. [Which version did the second return use?](review-controls.md#which-version-of-the-seed-did-the-second-return-use) The same path held two different seeds.
 - [Can two returns cite the same seed?](review-controls.md#can-two-returns-cite-the-same-seed) — see why only one of Ethan’s two returns from the same source deleted a file.
+- [Why do three seed citations match Ethan’s three returns?](review-controls.md#can-three-seed-citations-explain-three-returns) — the count includes Rowan’s Birth and misses Ethan’s first return.
 - [Can two windows both claim the ninth return?](review-controls.md#can-two-windows-both-claim-the-ninth-return) — check a delayed receipt against its own commit (#3754).
 - [Can a fresh lookup make an old draft safe to publish?](review-controls.md#can-a-fresh-lookup-make-an-old-draft-safe-to-publish) — compare fallback by name with a draft based on a withdrawn seed (#3744). [What if both windows used the same valid seed?](review-controls.md#can-two-windows-use-the-same-valid-seed-and-need-different-decisions) Check for retirement between sessions.
 

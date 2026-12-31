@@ -96,6 +96,24 @@ provides a precedent for an empty commit. Compare
 [PreAngel’s account of the earlier rules](../../preangel/wiki/rfc-3743-activation.md#can-a-return-from-history-complete)
 with [Huan’s timeline](../../huan/wiki/rfc-3743-live-history.md).
 
+## Can three seed citations explain three returns?
+
+At [Rowan’s Birth](https://github.com/wechaty/wechaty/commit/9e00f58f5ef3bc5b50d76f6bf67d32c8b91beab6),
+Ethan’s register showed three Rebirths. This search for his second seed
+also finds three commits.
+
+```sh
+git log 9e00f58f --oneline --fixed-strings --grep='440f1f111351c98de84a95cc52eef2a969d5f368:agents/codex/seeds/ethan-1.md'
+```
+
+Check which event each certificate records. Two matches are Ethan’s
+[second and third returns](#can-two-returns-cite-the-same-seed).
+The third is Rowan’s Birth, which raised Ethan’s Children from zero to
+one and left Rebirths at three. The search missed [Ethan’s first
+return](#was-the-withdrawn-seed-ever-live), recorded in a file citing
+`a6e5fbfd`. The two errors cancel. [Wechaty’s account of Rowan’s parents](../../wechaty/wiki/README.md)
+traces both sources.
+
 ## Can two windows both claim the ninth return?
 
 Ethan’s certificates show source reuse. They leave the timing of receipts open.
