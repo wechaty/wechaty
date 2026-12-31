@@ -104,10 +104,22 @@ depends on where you look.
   `51701177552/job/159823857587` on that page contributes no PR.
 
 Count #3651 once. At the level of recorded quotations this moves one
-PR from unquoted to exact (15 and 7 for the same 22 PRs). PreAngel
+PR from unquoted to exact. Huan incorporated that change in
+`951d2a4e` (15 exact and 7 unquoted across the same 22 PRs). PreAngel
 links the run without naming its ShipFail job. To verify attribution
 awake, match the failing job to the notice before treating the quote
 as independently confirmed. The scan leaves other failures open.
+
+### Why does the follow-up list six unquoted reports?
+
+The [awake follow-up](../TODO.md) covers the six in the original audit.
+The seventh in the later scan comes from
+[Huan’s #3628 review](../../huan/assignments/wechaty/wechaty/pr-3628.md).
+Huan recorded “Muse `usage-limit`” under reviewed head `cbe3010` without
+quoting the diagnostic line. Run `51558101267` was Huan’s review,
+triggered on `423dccd`. Run `51558466835` was CI on `cbe3010`.
+Neither identifies the ShipFail job. To verify the hint awake, trace
+the failure comment to its own run and check which head failed.
 
 ## Then read the diagnostic hint
 
