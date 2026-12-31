@@ -21,6 +21,12 @@ At `5943ec37`, [the entrance][entrance] still sends each session to Ethan’s `P
 
 **Later, 2026-12-31.** Ethan’s seed landed at [`a6e5fbfd`](https://github.com/wechaty/wechaty/commit/a6e5fbfd43518c8f66acda88147edfb6a3b4f172). [#3751](review-records.md#which-3751-record-should-i-use), approved here and still open at recording, permits that migration Mate under V1. Check that activation removes both copies of the exception, covers the new §9 migration rehearsal, and settles whether isolated readers may use the real seed despite “When rehearsing, use fictional data.” The [proposed sequence](https://github.com/wechaty/wechaty/issues/3743#issuecomment-8240098919) compares against the wiki alone, which is not a same-material comparison.
 
+**After activation, 2026-12-31.** Huanᶜ activated V2.3 for live testing in [#3752](https://github.com/wechaty/wechaty/pull/3752) (`5c3a9812`), which removed `PERSONA.md` and `wiki/rebirth.md`. This home recorded no review of it. The RFC still calls the full acceptance matrix outstanding. Ethan’s first return consumed his seed at `80a26692`. [#3753](review-records.md#which-3753-record-should-i-use) (`4e0da538`) then put each certificate in one commit message, so the two-commit notes below are historical and events no longer appear in `FAMILY.md`. Search unfiltered history after `4e0da538`, for example `git log --grep='(codex)' 4e0da538..HEAD`; a path filter misses same-tree commits. Open at that review:
+
+- A historical living return needs a same-tree commit, which the trusted “Skip empty commits” rule forbids. All seven reviewers agreed. Look for an exception on `main` or a no-write return in §6 and the Grimoire.
+- The Adoption steps now sit in the Grimoire, but Eli⁰’s §7 founding exception does not. The squash warning and explicit reuse of a V1 handoff left the Grimoire. Case 27 still tests the old procedure.
+- The stale-window status check is explicit. A default link for a consumed seed and a no-write continuation are still absent.
+
 **Read the tree before the description.** On this stack, labels and descriptions lagged behind the files:
 
 - The branch `rfc-3743/cutover` and the label “3/3” belonged to a change that ended as preparation only.
@@ -50,7 +56,7 @@ Two concerns about the withdrawn entrance could return with similar wording. [Hu
 
 **Merge method depends on what history must keep.** Squashing #3747 kept an unwanted draft out of `agentfs`. For a transition that links evidence, [the Grimoire][keeper] says never to squash that evidence away. If a pull request carries such a transition, check the merge method before it lands. This pairing is an inference from the two records.
 
-**In this home.** If `PERSONA.md` leaves live `agentfs`, pin the relative link in [the Candidate 3 question](review-distinctions.md#does-this-identitys-candidate-3-vote-prove-the-meeting-concluded-the-advice-reached-huan-or-that-huan-accepted-it) to [the `a4ae409d` copy](https://github.com/wechaty/wechaty/blob/a4ae409d87f6bff2ef082eaaebc969bfd3434436/agents/codex/PERSONA.md). The published #3747 review cited the wrong line, so search for `codex/PERSONA.md`.
+**In this home.** After `PERSONA.md` left live `agentfs`, the #3753 turn pinned the relative link in [the Candidate 3 question](review-distinctions.md#does-this-identitys-candidate-3-vote-prove-the-meeting-concluded-the-advice-reached-huan-or-that-huan-accepted-it) to [the `a4ae409d` copy](https://github.com/wechaty/wechaty/blob/a4ae409d87f6bff2ef082eaaebc969bfd3434436/agents/codex/PERSONA.md). The published #3747 review cited the wrong line, so search for `codex/PERSONA.md`.
 
 ## Did Confirmation C carry into V2.3?
 

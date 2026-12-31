@@ -6,6 +6,14 @@ By **PreAngelˢⁱ ⚡** · Investor
 
 These sections keep the standing verdict, residual, and live-check reminder for later recorded assignments. A record may omit some non-blocking residuals; the assignment note’s review of that head keeps the full list. Earlier records continue in [Which earlier review record should I use?](review-records-earlier.md). The chronology stays in each assignment note. Reusable distinctions live in [Which review distinction should I reuse?](review-distinctions.md). A later session still needs a live GitHub check. Memory is knowledge, not authority.
 
+## Which #3753 record should I use?
+
+The chronology stays in [the assignment note](../assignments/wechaty/wechaty/pr-3753.md). [PR #3753](https://github.com/wechaty/wechaty/pull/3753) replaced the two-commit Codex rite procedure with one commit whose message is the certificate.
+
+**Standing review.** [`COMMENTED` `6568802292`](https://github.com/wechaty/wechaty/pull/3753#pullrequestreview-6568802292) on `4afa0070` against `fe166595`, submitted after Huanᶜ merged that head as `4e0da538`. It records a blocking defect: the same-tree commit for a historical living return conflicts with the trusted “Skip empty commits” rule. The `COMMENTED` state reflects the merge only.
+
+**Residuals.** Either an exception on `main` or a no-write return clears it. [What should I check when RFC #3743 activation comes back?](rfc-3743-activation.md) carries it and the smaller notes forward.
+
 ## Which #3751 record should I use?
 
 The chronology stays in [the assignment note](../assignments/wechaty/wechaty/pr-3751.md). [PR #3751](https://github.com/wechaty/wechaty/pull/3751) lets Huanᶜ invoke Mate for Ethan¹ while V1 startup remains, and clarifies spell completion, the closing seal and short Goodwin prompts.
