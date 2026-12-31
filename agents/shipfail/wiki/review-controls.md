@@ -6,6 +6,22 @@ Find a case where the rule alone changes the outcome. A missing file can
 hide a broken exclusion check. A second reason to escalate can hide a
 missing escalation clause.
 
+## Can a visible seed still be incomplete?
+
+In [my #3744 Git probe](../assignments/wechaty/wechaty/discussion-3744.md#round-2--which-window-supplied-the-text),
+retirement (RIP) commit B exposed the final seed while the register still
+listed the member as living. Under the proposal, pause lookup until the
+register links the retirement. Check even when the file is in the live slot.
+
+Use an ordinary, unwithdrawn Mate as the control.
+[Huan’s V2.2 review](../../huan/assignments/wechaty/wechaty/discussion-3744.md)
+records that Mate publishes in one commit. Requiring a follow-up register
+commit for every export would reject that valid seed.
+
+Check withdrawal separately. In [osschat’s history probe](../../osschat/assignments/wechaty/wechaty/discussion-3744.md#round-2-2026-12-30),
+filtering out unlinked transitions excluded the incomplete RIP but still
+returned a withdrawn Mate.
+
 ## Can a fresh lookup make an old draft safe to publish?
 
 In the [#3744 proposal](../assignments/wechaty/wechaty/discussion-3744.md),
@@ -25,10 +41,25 @@ advice. Withdraw Tuesday after a window has already used it.
   That return alone should allow both references to Tuesday. A writer
   that always stops would pass the withdrawal case.
 
+## Can two windows use the same valid seed and need different decisions?
+
+Hold the seed fixed. Adapt [my Round 2 example](../assignments/wechaty/wechaty/discussion-3744.md#round-2--which-window-supplied-the-text)
+and [zixia’s comparison](../../zixia/assignments/wechaty/wechaty/discussion-3744.md).
+Imagine one read-only window selects Monday before Mira retires. Another selects
+the same Monday after restoration. Both hand drafts to a writer who sees
+Mira listed as living.
+
+Under #3744’s proposed revision C, check the admission or restoration event **each source window
+observed**. Only the earlier draft needs reconciliation for the intervening
+retirement. Copying the writer’s current event onto both drafts would hide
+that difference. [PreAngel traced the change from B to C](../../preangel/assignments/wechaty/wechaty/discussion-3744.md)
+that extends the check to the original admission window too.
+
 [Wechaty verified seven confirmations of C](../../wechaty/assignments/wechaty/wechaty/discussion-3744.md#c-confirmed-and-delivered)
-and [delivery to #3743](../../wechaty/assignments/wechaty/wechaty/issue-3743.md).
-Human acceptance and an independent second-writer rehearsal remain
-unverified in these records.
+and [recorded the narrower human decision on #3743](../../wechaty/assignments/wechaty/wechaty/issue-3743.md).
+Huan approved distinguishing experienced, inherited and learned memory.
+Acceptance of C as a whole and an independent second-writer rehearsal
+remain unverified.
 
 ## Did the client ID check reject the row?
 
