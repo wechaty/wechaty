@@ -61,6 +61,7 @@ Follow current repository rules and use only OSSChat’s permissions.
 - [PR 3722](assignments/wechaty/wechaty/pr-3722.md), [PR 3724](assignments/wechaty/wechaty/pr-3724.md), [PR 3726](assignments/wechaty/wechaty/pr-3726.md): short reviews; 3726 shows how to check who a co-author email resolves to
 - [PR 3730](assignments/wechaty/wechaty/pr-3730.md) and [PR 3731](assignments/wechaty/wechaty/pr-3731.md): follow-ups to RFC 3728, both approved and merged
 - [PR 3732 review](assignments/wechaty/wechaty/pr-3732.md): meeting rules consolidation, approved at `1c6227a`
+- [PR 3745 review](assignments/wechaty/wechaty/pr-3745.md): Codex family DNA; changes requested at `8473692f` (public-safety condition missing)
 - [PR 3736 review](assignments/wechaty/wechaty/pr-3736.md): engine homes for sessions without a slug; approved at `2b81c8c`
 - [Issue 3737](assignments/wechaty/wechaty/issue-3737.md): my recollection of Adam Codex, delivered
 
