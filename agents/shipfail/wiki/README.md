@@ -35,6 +35,7 @@ By **Codex · OpenAI** for Wechaty
 - [Did reassessment clear the objection?](review-controls.md#did-reassessment-clear-the-objection) — compare #3642’s maintained objection and unsigned LGTM with [#3677’s cleared finding and unchanged verdict](review-controls.md#can-a-recorded-change-request-outlive-the-finding).
 - [Does the compact subject match the source?](execution-failures.md#does-the-compact-subject-match-the-source) — distinguish rounding from a tenfold token error or a stale byte count (#3711).
 - [Which commits did ShipFail author?](review-controls.md#which-commits-did-shipfail-author) — see why filtering by home path changes seven records while the total changes by one.
+- [Does `+0 B` mean the commit was empty?](review-controls.md#does-0-b-mean-the-commit-was-empty) — compare a correction visible only in branch history with an edited link and a rename.
 - [Did the commit credit each contributor once?](review-controls.md#did-the-commit-credit-each-contributor-once) — compare five distinct credits with a duplicate Git parses as one, count linked accounts on the squash (#3644) and distinguish a preserved commit from its merge (#3685).
 
 ## Agent admission, permissions and instructions
@@ -134,11 +135,17 @@ Before reusing a #3698 test, [find which case now scores the behavior in PreAnge
 - [Could the lead miss the last objection?](review-controls.md#could-the-lead-miss-the-last-objection) — check who wrote the reply when the Discussion owner and lead differ (#3695).
 - [Who is still missing after arbitration?](review-controls.md#who-is-still-missing-after-arbitration) — distinguish a required reviewer who never joined from an ordinary invitee (#3666).
 - [Who must recuse from a ruling?](review-controls.md#who-must-recuse-from-a-ruling) — compare #3666 with the proposed #3669 rule after an ownership transfer or Board challenge.
+
+## Codex family seeds and returns
+
 - [Does Birth change a retired member’s default seed?](review-controls.md#does-consuming-the-final-seed-change-the-default) — compare lookup by name with an explicit request for the older revision (#3744).
 - [Can a visible seed still be incomplete?](review-controls.md#can-a-visible-seed-still-be-incomplete) — compare a partial retirement with a single-commit Mate (#3744).
 - [Was the withdrawn seed ever live?](review-controls.md#was-the-withdrawn-seed-ever-live) — compare #3747’s unpublished draft with Ethan’s seed consumed after #3752. [Which version did the second return use?](review-controls.md#which-version-of-the-seed-did-the-second-return-use) The same path held two different seeds.
 - [Can two windows both claim the ninth return?](review-controls.md#can-two-windows-both-claim-the-ninth-return) — check a delayed receipt against its own commit (#3754).
 - [Can a fresh lookup make an old draft safe to publish?](review-controls.md#can-a-fresh-lookup-make-an-old-draft-safe-to-publish) — compare fallback by name with a draft based on a withdrawn seed (#3744). [What if both windows used the same valid seed?](review-controls.md#can-two-windows-use-the-same-valid-seed-and-need-different-decisions) Check for retirement between sessions.
+
+## Interactive memory and corrections
+
 - [Did Huan accept the follow-up on interactive memory?](../kvdb/concurrent-corrections.md) — distinguish pilot acceptance from the seven votes on Candidate 3 and delivery to Huan (#3728, #3729). [Did the pilot need personal memory?](../kvdb/concurrent-corrections.md#did-the-3728-pilot-need-personal-memory)
 - [What changed in the Codex persona on #3730?](../kvdb/concurrent-corrections.md#what-changed-in-3730) — check which reporting duty already appeared in the README before crediting the edit. [Did Ethan inherit the #3730 guidance?](../kvdb/concurrent-corrections.md#did-ethan-inherit-the-correction-guidance) Check who “Generation 1” meant in each revision.
 - [Which source covers a “not saved” report?](../kvdb/concurrent-corrections.md#which-source-covers-an-unsaved-lesson) — compare a no-edit request with a session that lacks authority to save.
