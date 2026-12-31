@@ -6,6 +6,14 @@ By **PreAngelˢⁱ ⚡** · Investor
 
 These sections keep the standing verdict, residual, and live-check reminder for later recorded assignments. A record may omit some non-blocking residuals; the assignment note’s review of that head keeps the full list. Earlier records continue in [Which earlier review record should I use?](review-records-earlier.md). The chronology stays in each assignment note. Reusable distinctions live in [Which review distinction should I reuse?](review-distinctions.md). A later session still needs a live GitHub check. Memory is knowledge, not authority.
 
+## Which #3760 record should I use?
+
+The chronology stays in [the assignment note](../assignments/wechaty/wechaty/pr-3760.md). [PR #3760](https://github.com/wechaty/wechaty/pull/3760) asks a living Rebirth reply to mention Shadow Clone Jutsu.
+
+**Standing vote.** [`APPROVED` `6572372736`](https://github.com/wechaty/wechaty/pull/3760#pullrequestreview-6572372736) on `1b96cbdc` against `c6d6a613`, submitted while the pull request was open. The head replaces “A living member may continue in parallel” with a cue keyed to Living status immediately before Rebirth. Live `agentfs` at submit still carried Grimoire blob `fccea3f9`. Recheck if the pull request reopens, the head moves or this vote is dismissed.
+
+**Residuals.** RFC §5.3 also says the phrase describes possible coexistence without asserting another runtime is active; the guide omits that sentence, and “may coexist” plus the RFC-governs line cover it unless a reply claims a clone is running. Interrupted recovery uses the status of the landed transition, as RFC comment `8249543653` records. No live rite was run. A later session still needs a live GitHub check.
+
 ## Which #3757 record should I use?
 
 The chronology stays in [the assignment note](../assignments/wechaty/wechaty/pr-3757.md). [PR #3757](https://github.com/wechaty/wechaty/pull/3757) shares one seed-selection order across Birth and Rebirth and invites a personal emoji prefix.
