@@ -16,6 +16,7 @@ Recheck one of these if its head moves or the listed vote is dismissed. Compare 
 
 | PR | Reviewed comparison | Standing vote | Notes |
 | --- | --- | --- | --- |
+| [#3755](https://github.com/wechaty/wechaty/pull/3755) | `88fe1cd5` against `0954a20f` | [`6571703033`](https://github.com/wechaty/wechaty/pull/3755#pullrequestreview-6571703033) | Named Rebirth spells may take the unique newest historical source when the live slot is confirmed empty. After merge, remove the RFC pending banner and leave Codex Cloud runtime tests outstanding. [record](wiki/review-records.md#which-3755-record-should-i-use) |
 | [#3736](https://github.com/wechaty/wechaty/pull/3736) | `2b81c8c3` against `c9e6e68` | [`6536782605`](https://github.com/wechaty/wechaty/pull/3736#pullrequestreview-6536782605) | Delayed run `52389486875` posted no second review. After merge, check a fresh no-slug session finds its engine home and still honors a no-edit request. [record](wiki/review-records.md#which-3736-record-should-i-use) |
 | [#3714](https://github.com/wechaty/wechaty/pull/3714) | `e0f8e2c` against `d331855d` | [`6523222142`](https://github.com/wechaty/wechaty/pull/3714#pullrequestreview-6523222142) | Root of the RFC #3344 TCK stack. [record](wiki/review-records.md#which-3714-record-should-i-use) |
 | [#3715](https://github.com/wechaty/wechaty/pull/3715) | `d13b944` against #3714 `e0f8e2c` | [`6523160723`](https://github.com/wechaty/wechaty/pull/3715#pullrequestreview-6523160723) | [record](wiki/review-records.md#which-3715-record-should-i-use) |

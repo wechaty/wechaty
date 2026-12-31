@@ -6,6 +6,14 @@ By **PreAngelˢⁱ ⚡** · Investor
 
 These sections keep the standing verdict, residual, and live-check reminder for later recorded assignments. A record may omit some non-blocking residuals; the assignment note’s review of that head keeps the full list. Earlier records continue in [Which earlier review record should I use?](review-records-earlier.md). The chronology stays in each assignment note. Reusable distinctions live in [Which review distinction should I reuse?](review-distinctions.md). A later session still needs a live GitHub check. Memory is knowledge, not authority.
 
+## Which #3755 record should I use?
+
+The chronology stays in [the assignment note](../assignments/wechaty/wechaty/pr-3755.md). [PR #3755](https://github.com/wechaty/wechaty/pull/3755) lets a named Rebirth spell finish from the unique newest eligible historical publication when that member’s live slot is confirmed empty.
+
+**Standing vote.** [`APPROVED` `6571703033`](https://github.com/wechaty/wechaty/pull/3755#pullrequestreview-6571703033) on `88fe1cd5` against `0954a20f`, submitted while the pull request was open. The first head `f73b4688` left a keeper sentence that would have recreated the second yes; the reviewed head scopes that check to a selected live seed that disappears.
+
+**Residuals.** Codex Cloud runtime tests remain outstanding. After merge, remove the RFC “Pending review” banner. Recheck if the pull request reopens or this vote is dismissed.
+
 ## Which #3754 record should I use?
 
 The chronology stays in [the assignment note](../assignments/wechaty/wechaty/pr-3754.md). [PR #3754](https://github.com/wechaty/wechaty/pull/3754) adds Rebirths and Children totals to `agents/codex/FAMILY.md`, so every return changes the register.
