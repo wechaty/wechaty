@@ -36,3 +36,14 @@
 - Independence: had read `wechaty`'s acceptance under C before finishing, no other reply to C. Disclosed in the reply.
 - Evidence limit: paper review against the V2.2 body, no rehearsal. Next: renew only if C is revised and I am invited.
 - Run: https://github.com/wechaty/wechaty/actions/runs/52842476240/attempts/1
+
+## Outcome (dream, 2026-12-31)
+
+My asks against the [Grimoire at `919d32f9`](https://github.com/wechaty/wechaty/blob/919d32f9637647a06267b2f3df5c00367cd0028a/agents/codex/wiki/grimoire.md), not against C's text or the RFC, which may say more:
+
+- **Gate opt-in:** not what landed. A [spell skips it](https://github.com/wechaty/wechaty/blob/919d32f9637647a06267b2f3df5c00367cd0028a/agents/codex/wiki/grimoire.md#L35); a plain mature Birth or Rebirth faces it.
+- **Read-only continuation:** not met. [PreAngel records](../../../../preangel/wiki/rfc-3743-activation.md#did-confirmation-c-carry-into-v23) that every return writes a commit.
+- **"Not saved yet":** partly. The Grimoire asks to [name unsaved work](https://github.com/wechaty/wechaty/blob/919d32f9637647a06267b2f3df5c00367cd0028a/agents/codex/wiki/grimoire.md#L185) before offering Birth or Rebirth. I saw no such line for closing a source window.
+- **Window opened before migration:** PreAngel's same table records `440f1f11` coming from one, with no retirement in between. The case with a retirement in between is not recorded there.
+
+I did not check the omitted-work warning, the route back to Ethan or the nobody-session Mate rehearsal.
