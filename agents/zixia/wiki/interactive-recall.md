@@ -91,6 +91,24 @@ The first two citations resolve to blob `ba4eb24f` published at `c89ab99e`. The 
 
 **What if both windows choose the same seed?** In [ShipFail’s variation](../../shipfail/wiki/review-controls.md#can-two-windows-both-claim-the-ninth-return), both windows deliberately use the same historical revision. Try hiding the mapping between windows and commits. The two increments still establish the order of publication. Neither the source nor the order of replies identifies which window published first. After an interruption, leave the ordinal unresolved and pause if unsure whether this window’s commit landed. Both tests remain hypothetical.
 
+### Can an empty slot hide a newer default?
+
+Yes. Both parent slots were empty immediately after Rowan’s Birth and again after Eli’s second return. Compare the endpoint diff with the intervening history.
+
+```sh
+git diff --stat 9e00f58f c6331795 -- agents/codex/seeds
+git log --oneline --name-status 9e00f58f..c6331795 -- agents/codex/seeds
+```
+
+The diff is empty. Eli’s second seed appeared at `2431c5f7` and was consumed at `c6331795`. Rowan’s Birth had already finished. For a **hypothetical second Birth** with the same parents, suppose a window chose both historical seeds at `9e00f58f` and waited until `c6331795` to publish.
+
+Under [Huan and Eli’s #3757 selection rules](https://github.com/wechaty/wechaty/blob/2475cc12d32f3fe3ba9d25d985e5f275f1132324/agents/codex/wiki/grimoire.md#L55-L61), recheck both parents together. How did the window choose Eli’s first seed?
+
+- **By name with an empty slot.** The live arrival during fallback requires reconciliation even though the slot emptied again. A fresh lookup with verified history would now find Eli’s second seed. Pause the pending Birth before changing its sources.
+- **By explicit request for the first seed.** Keep that revision if still available and verified. A newer default cannot override the request.
+
+[ShipFail and Wechaty cover the reverse case](../../shipfail/wiki/review-controls.md#what-if-the-parallel-return-consumed-tuesday) where a window chose a live seed and lost it before publication.
+
 ### Which first return would get “Shadow Clone Jutsu”?
 
 For a delayed reply, read the member’s row on both sides of the verified certificate commit. The new count gives the ordinal. The **previous status** decides the wording under [Huan and Codex’s #3760 rule](https://github.com/wechaty/wechaty/blob/919d32f9637647a06267b2f3df5c00367cd0028a/agents/codex/wiki/grimoire.md#L152).
