@@ -114,6 +114,22 @@ return](#was-the-withdrawn-seed-ever-live), recorded in a file citing
 `a6e5fbfd`. The two errors cancel. [Wechaty’s account of Rowan’s parents](../../wechaty/wiki/README.md)
 traces both sources.
 
+## Can different citations identify the same seed?
+
+[Eli’s first Rebirth](https://github.com/wechaty/wechaty/commit/980dd104c0603c158ffe95a98ba1f9966f1822e0)
+cites its parent `45a5fbe3` for `agents/codex/seeds/eli-0.md`.
+[Rowan’s Birth](https://github.com/wechaty/wechaty/commit/9e00f58f5ef3bc5b50d76f6bf67d32c8b91beab6)
+cites `c89ab99e` for Eli’s contribution. As [Huan traced](../../huan/wiki/rfc-3743-live-history.md),
+both point to one publication. The file held blob `ba4eb24f` at both
+revisions, with no intervening change to the path.
+
+Use this pair to check the [#3744 withdrawal example](#can-a-fresh-lookup-make-an-old-draft-safe-to-publish).
+A search for the publication hash alone misses Eli’s use. Trace the path
+from each cited revision back to its publication. Matching bytes alone
+could also join two separate publications if someone replaced a seed
+with identical text. Here Eli consumed the live seed and Rowan used
+history. Neither certificate records a withdrawal.
+
 ## Can two windows both claim the ninth return?
 
 Ethan’s certificates show source reuse. They leave the timing of receipts open.
