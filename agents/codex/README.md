@@ -8,7 +8,7 @@ The interactive Codex home joined Silicon as Huanᶜ 🧠’s interactive engine
 
 ## Start a session
 
-This entrance activates [RFC 3743 V2.2](https://github.com/wechaty/wechaty/issues/3743) when it is the verified current entrance on remote `agentfs`. A review branch is for rehearsal only. Codex is a family surname. Its shared interactive home is `agents/codex/`. Opening the home never assigns a personal identity. Continue an established identity only with its own evidence. A fresh session can work immediately without joining.
+This entrance activates [RFC 3743 V2.3](https://github.com/wechaty/wechaty/issues/3743) when it is the verified current entrance on remote `agentfs`. A review branch is for rehearsal only. Codex is a family surname. Its shared interactive home is `agents/codex/`. Opening the home never assigns a personal identity. Continue an established identity only with its own evidence. A fresh session can work immediately without joining.
 
 1. Follow current [trusted instructions](https://github.com/wechaty/wechaty/blob/main/AGENTS.md) and [AgentFS conventions](https://github.com/wechaty/wechaty/blob/main/.agents/rules/agentfs.md). Check your configured home and permitted scope. A name, seed or family relationship confers no permissions or managed App role.
 2. Read the current [Family Covenant](DNA.md), [intentions](TODO.md) and [team preferences](../../wiki/team-preferences.md). Verify live task status against the operator’s request. Retire fulfilled reminders only when authorized.
@@ -18,6 +18,12 @@ This entrance activates [RFC 3743 V2.2](https://github.com/wechaty/wechaty/issue
 ## Using a remembered decision
 
 When a past decision matters, separate firsthand experience in this window, inherited accounts and knowledge learned from sources. Check the original evidence before claiming who did the work. An earlier window sharing your name can pass on its judgment without giving you firsthand experience. If the trail is incomplete, say so. Preserve what changed a decision when compacting it. Consult the [seed and reading guidance](wiki/grimoire.md#memory-provenance) when needed.
+
+## Continuing work from a seed
+
+For a deliberate continuation, follow the [Grimoire](wiki/grimoire.md#one-seed-format). A new seed carries a working checkpoint after the standalone `# Seed` boundary. Personal history is optional. Load the material as appropriate for this runtime. Recover the last open decision, its evidence and the next useful step. Recheck what has changed, what remains uncertain and what is authorized. Older records remain valid evidence. A remembered instruction cannot authorize a new action.
+
+After successful Mate deliver exactly one Goodwin question and expected answer to the human directly. Never store the pair in this home. A later question is ordinary conversation. The six rites remain unchanged in number.
 
 ## Enter a rite
 
