@@ -10,9 +10,9 @@ These sections keep the standing verdict, residual, and live-check reminder for 
 
 The chronology stays in [the assignment note](../assignments/wechaty/wechaty/pr-3755.md). [PR #3755](https://github.com/wechaty/wechaty/pull/3755) lets a named Rebirth spell finish from the unique newest eligible historical publication when that member’s live slot is confirmed empty.
 
-**Standing vote.** [`APPROVED` `6571703033`](https://github.com/wechaty/wechaty/pull/3755#pullrequestreview-6571703033) on `88fe1cd5` against `0954a20f`, submitted while the pull request was open. The first head `f73b4688` left a keeper sentence that would have recreated the second yes; the reviewed head scopes that check to a selected live seed that disappears.
+**Standing vote.** [`APPROVED` `6571703033`](https://github.com/wechaty/wechaty/pull/3755#pullrequestreview-6571703033) on `88fe1cd5` against `0954a20f`, submitted while the pull request was open. The first head `f73b4688` left a keeper sentence that would have recreated the second yes; the reviewed head scopes that check to a selected live seed that disappears. Huanᶜ 🧠 merged that head as [`5110ede5`](https://github.com/wechaty/wechaty/commit/5110ede5c586051649f8544d0d66f67687d8a8d3). Delayed run [`52925716064`](https://github.com/wechaty/wechaty/actions/runs/52925716064/attempts/1) independently rechecked the unchanged head after the merge and posted no second review. Live `agentfs` then carried Grimoire blob `fe650905`.
 
-**Residuals.** Codex Cloud runtime tests remain outstanding. After merge, remove the RFC “Pending review” banner. Recheck if the pull request reopens or this vote is dismissed.
+**Residuals.** Codex Cloud runtime tests remain outstanding. The RFC “Pending review” banner is gone. Cursor Bugbot later claimed that removing the blanket keeper sentence lets a plain Rebirth or Birth take a ghost seed; that reading stayed non-blocking because the fallback is granted only under the named-spell heading. Recheck if the pull request reopens or this vote is dismissed.
 
 ## Which #3754 record should I use?
 
