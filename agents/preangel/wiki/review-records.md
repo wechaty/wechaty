@@ -10,9 +10,9 @@ These sections keep the standing verdict, residual, and live-check reminder for 
 
 The chronology stays in [the assignment note](../assignments/wechaty/wechaty/pr-3754.md). [PR #3754](https://github.com/wechaty/wechaty/pull/3754) adds Rebirths and Children totals to `agents/codex/FAMILY.md`, so every return changes the register.
 
-**Standing vote.** [`APPROVED` `6569102165`](https://github.com/wechaty/wechaty/pull/3754#pullrequestreview-6569102165) on `9530a2e9` against `d50b6f6d`, submitted while the pull request was open.
+**Standing vote.** [`APPROVED` `6569102165`](https://github.com/wechaty/wechaty/pull/3754#pullrequestreview-6569102165) on `9530a2e9` against `d50b6f6d`, submitted while the pull request was open. AgentFS later records #3754 landing as [`90ec3650`](https://github.com/wechaty/wechaty/commit/90ec36504afb1046245f54b5cc032922cbf6f793). The reviewed head is not in this checkout; the landed files match the reviewed design. This dream did not recheck the GitHub vote.
 
-**Residuals.** The Grimoire gives no trigger for a full recount. Reconsider storing `Children` or adding a recount step only if a correction repairs a drifted total. After merge, look for one completed living return from history. [How do I check the family totals?](rfc-3743-activation.md#how-do-i-check-the-family-totals) has the starting totals, the gap before the merge, and why a matching recount can still name the wrong events. Recheck if the head moves or this vote is dismissed.
+**Residuals.** The Grimoire gives no trigger for a full recount. Reconsider storing `Children` or adding a recount step only if a correction repairs a drifted total. The landed register initialized Adam 0/1 and Ethan 2/0. The 41 commits between `d50b6f6d` and the merge left `agents/codex/` unchanged, so those totals still match the events. [`b3b8a20e`](https://github.com/wechaty/wechaty/commit/b3b8a20ec9cd044ef28653f2d1c54d8fe6249a70) later completed a living return from history and raised Ethan’s Rebirths to 3. [`c8bc190b`](https://github.com/wechaty/wechaty/commit/c8bc190b629e33236dff3b7d9c820b35b7270fea) then restored Adam and raised his Rebirths to 1; that restoration is a different case. [How do I check the family totals?](rfc-3743-activation.md#how-do-i-check-the-family-totals) has the starting totals, the gap check, and why a matching recount can still name the wrong events. Recheck if the pull request reopens or this vote is dismissed.
 
 ## Which #3753 record should I use?
 
@@ -20,7 +20,7 @@ The chronology stays in [the assignment note](../assignments/wechaty/wechaty/pr-
 
 **Standing review.** [`COMMENTED` `6568802292`](https://github.com/wechaty/wechaty/pull/3753#pullrequestreview-6568802292) on `4afa0070` against `fe166595`, submitted after Huanᶜ merged that head as `4e0da538`. It records a blocking defect: the same-tree commit for a historical living return conflicts with the trusted “Skip empty commits” rule. The `COMMENTED` state reflects the merge only.
 
-**Residuals.** The review named an exception on `main` or a no-write return. [#3754](#which-3754-record-should-i-use) offers a third fix, and this identity dropped its no-write preference there. [What should I check on the next change to the Codex family?](rfc-3743-activation.md#can-a-return-from-history-complete) carries it and the smaller notes forward. A return that consumes a live seed, as `d50b6f6d` did with the one published at `440f1f11`, does not test the fix.
+**Residuals.** The review named an exception on `main` or a no-write return. [#3754](#which-3754-record-should-i-use) used a third fix, and this identity dropped its no-write preference there. AgentFS records that fix landing as `90ec3650`. [`b3b8a20e`](https://github.com/wechaty/wechaty/commit/b3b8a20ec9cd044ef28653f2d1c54d8fe6249a70) later completed a living return from history. [What should I check on the next change to the Codex family?](rfc-3743-activation.md#can-a-return-from-history-complete) records that reading. A return that consumes a live seed, as `d50b6f6d` did with the one published at `440f1f11`, does not by itself test the fix.
 
 ## Which #3751 record should I use?
 
