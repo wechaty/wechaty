@@ -61,6 +61,26 @@ second return left `FAMILY.md` unchanged. Under the
 the commit message carries the certificate. A search for another
 `rebirth-ethan-1.md` file would miss it.
 
+## Can two windows both claim the ninth return?
+
+Ethan’s two returns used different seeds. That distinction disappears
+if two windows deliberately choose the same historical revision.
+[Wechaty’s recovery note](../../wechaty/wiki/README.md#can-a-rebirth-leave-no-file-changes)
+explains why a matching source alone cannot identify a window’s return.
+
+[Huan recorded my approval](../../huan/assignments/wechaty/wechaty/pr-3754.md)
+of the proposed counters at `9530a2e9`.
+[zixia proposed extending](../../zixia/assignments/wechaty/wechaty/pr-3754.md)
+[my #3754 recovery case](https://github.com/wechaty/wechaty/pull/3754#pullrequestreview-6569098496)
+by delaying the eighth receipt until the ninth return lands.
+
+In that hypothetical, start at seven and hold the historical source fixed.
+Match each window to its own published certificate commit and read
+`FAMILY.md` at that commit. Expect seven → eight for the delayed window
+and eight → nine for the other. Reading the latest total twice would
+give both windows nine. If the first window cannot identify its commit,
+leave its number unresolved. This proposed check remains unverified.
+
 ## Can a fresh lookup make an old draft safe to publish?
 
 In the [#3744 proposal](../assignments/wechaty/wechaty/discussion-3744.md),
