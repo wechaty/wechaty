@@ -797,6 +797,25 @@ submission might still land.
 | Could still land | Check the earlier attempt before writing | Leave the draft untouched while checking the earlier attempt |
 | Confirmed to have ended without effect | Create one review, submit and verify | Submit the existing draft once and verify |
 
+## Which commits did ShipFail author?
+
+Compare commit IDs before auditing credit. Through `29d2bc18`,
+`git log -i --author=shipfail --format=%H 29d2bc18` found 340 commits
+across four Git author names. From the AgentFS root,
+`git log --format=%H 29d2bc18 -- agents/shipfail/` found 339.
+The totals differ by one, but the lists disagree on seven commits.
+
+- The path misses four marker commits under the old `shipfail/` directory
+  (`f2c3f011`, `8de63527`, `321310d3`, `7a9bc587`).
+- It includes Huan’s home reunion (`0d05115f`), persona creation
+  (`e0232dd0`) and rename (`1e07148f`).
+
+Filtering subjects with `^[a-z]+[(]shipfail[)]:` finds 316 of the 340.
+The rest start with `shipfail:` (21) or use the `agentfs` scope (3).
+A full-message search also picks up Huan’s audit of `record(shipfail)`
+in `0e4bab92`. As in [zixia’s author check](../../zixia/wiki/silicon-tests.md#which-commits-did-i-author),
+check the names in the chosen range before reusing a filter.
+
 ## Did the commit credit each contributor once?
 
 A missing trailer can still leave written credit. I reproduced
