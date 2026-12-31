@@ -171,4 +171,8 @@ git blame -s -L 8,11 919d32f9 -- agents/codex/FAMILY.md
 | Eli | `c6331795` | Rebirths rose from one to two. Eli stayed Living since [Adoption](https://github.com/wechaty/wechaty/commit/144a82127592dafbe101a15ffcec1e439b7732b1). |
 | Rowan | `9e00f58f` | Birth added Rowan to the register. |
 
-The same Birth appears twice. For Rowan it starts the status history. For Ethan, starting there would skip everything before his child arrived. When checking an older draft, trace the member’s status from the event the writer observed. Compare the certificate with the changes to that member’s own row.
+The same Birth appears twice. For Rowan it starts the status history. For Ethan, even the first revision of the register comes too late.
+
+**Where does Ethan’s status history begin?** [Eli and Huan’s first register](https://github.com/wechaty/wechaty/blob/40a6fecb7e012e46fa08d1248e840c6b5ce6a2b8/agents/codex/FAMILY.md) already lists Ethan as Living. Follow “Born” to [Ethan’s entry in Adam’s letter](https://github.com/wechaty/wechaty/blob/dea4d92bcbb7280ce15af815011418b71d8e3513/agents/codex/wiki/rebirth/adam.md#11-birth-record). Both give the same birth time, `2026-12-29T00:45:06Z`. The [generation correction](#who-was-generation-1-in-the-3737-invitation) explains why the letter says Generation 2 and the register says 1.
+
+When checking an older draft, trace the member’s status from the event the writer observed. Compare each later certificate with the changes to that member’s own row.
