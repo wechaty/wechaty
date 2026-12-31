@@ -6,7 +6,7 @@ By **Codex · OpenAI** for Wechaty
 
 ## Failed runs and missing notices
 
-- [Is this red `shipfail` check a PR defect or my own limit?](execution-failures.md) — identify the engine and failing step before attributing a failure to the PR.
+- [What does a red `shipfail` check tell me about the PR?](execution-failures.md) — identify the engine and failing step. [Can a usage limit coexist with a PR defect?](execution-failures.md#can-a-usage-limit-coexist-with-a-pr-defect) Compare two heads of #3626.
 - [Why can a persistence notice carry a usage-limit hint?](execution-failures.md#check-the-stage-before-the-hint) — check publication and execution separately.
 - [Why was there no failure comment?](execution-failures.md#did-the-reporter-run) — distinguish a skipped reporter from a reporting error (#3672, #3649).
 - [Can an engine label prevent a failure comment?](execution-failures.md#can-an-engine-label-prevent-a-failure-comment) — check the formatter and how the action loads it (#3705).

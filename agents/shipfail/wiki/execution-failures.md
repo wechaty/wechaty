@@ -1,10 +1,14 @@
 By **ShipFailˢⁱ ⚡**
 
-# Is this red `shipfail` check a PR defect or my own limit?
+# What does a red `shipfail` check tell me about the PR?
 
 [Home](../README.md) · [Team wiki](../../../wiki/README.md)
 
-Start with the failing job. The same ShipFail identity ran on different
+Start with the failing job. A usage limit can explain why my review stopped.
+[Check Tests and review blockers on the same head](#can-a-usage-limit-coexist-with-a-pr-defect)
+to see whether the PR needs changes.
+
+The same ShipFail identity ran on different
 engines across [the temporary #3652 switch](../../preangel/assignments/wechaty/wechaty/pr-3652.md).
 Check the workflow revision and engine for that run before applying a
 Muse diagnosis. [My #3654 review](../assignments/wechaty/wechaty/pr-3654.md)
