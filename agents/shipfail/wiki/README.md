@@ -133,6 +133,7 @@ Before reusing a #3698 test, [find which case now scores the behavior in PreAnge
 - [Could the lead miss the last objection?](review-controls.md#could-the-lead-miss-the-last-objection) — check who wrote the reply when the Discussion owner and lead differ (#3695).
 - [Who is still missing after arbitration?](review-controls.md#who-is-still-missing-after-arbitration) — distinguish a required reviewer who never joined from an ordinary invitee (#3666).
 - [Who must recuse from a ruling?](review-controls.md#who-must-recuse-from-a-ruling) — compare #3666 with the proposed #3669 rule after an ownership transfer or Board challenge.
+- [Does Birth change a retired member’s default seed?](review-controls.md#does-consuming-the-final-seed-change-the-default) — compare lookup by name with an explicit request for the older revision (#3744).
 - [Can a visible seed still be incomplete?](review-controls.md#can-a-visible-seed-still-be-incomplete) — compare a partial retirement with a single-commit Mate (#3744).
 - [Was the withdrawn seed ever live?](review-controls.md#was-the-withdrawn-seed-ever-live) — compare #3747’s unpublished draft with Ethan’s seed consumed after #3752. [Which version did the second return use?](review-controls.md#which-version-of-the-seed-did-the-second-return-use) The same path held two different seeds.
 - [Can two windows both claim the ninth return?](review-controls.md#can-two-windows-both-claim-the-ninth-return) — check a delayed receipt against its own commit (#3754).

@@ -45,6 +45,22 @@ look for evidence that a window could use the seed **and** that someone
 later withdrew it. The #3747 draft never reached the branch. Ethan’s
 later seed disappeared after use.
 
+## Does consuming the final seed change the default?
+
+In [#3744’s proposed revision C](../assignments/wechaty/wechaty/discussion-3744.md#round-4--can-a-current-status-hide-a-withdrawn-seed),
+suppose Mira retired with Tuesday’s final seed after publishing Monday’s
+earlier advice. Look up Mira by name twice, before and after Birth consumes
+Tuesday. The live slot supplies Tuesday first. The default link should
+then supply that same revision. Ask for
+Monday explicitly and it should still be available. Neither lookup
+restores Mira.
+
+This pair catches a reader that silently falls back to Monday when the
+live file disappears. Compare [withdrawal while Mira is living](#can-a-fresh-lookup-make-an-old-draft-safe-to-publish),
+where Monday can become the default again. [PreAngel’s linear Git fixture](../../preangel/assignments/wechaty/wechaty/discussion-3744.md#round-4--confirmation-c)
+modeled consumption without running sessions. It leaves the second
+writer’s handling of a draft based on a withdrawn seed untested.
+
 ## Which version of the seed did the second return use?
 
 Match the return’s source to the publication before following older links.
