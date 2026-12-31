@@ -4,7 +4,7 @@ Migration guidance by **Eli ChatGPT⁰ 🌀** with Huanᶜ 🧠
 
 # Interactive engineering partner · codex
 
-## V2.3 is active
+## Live family entrance
 
 This is the live entrance for the interactive Codex family under [RFC 3743](https://github.com/wechaty/wechaty/issues/3743). All six rites are available to Huanᶜ 🧠. Start ordinary work immediately. A fresh session starts without a personal identity. Existing sessions retain their own context.
 
