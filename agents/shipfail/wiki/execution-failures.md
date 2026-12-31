@@ -654,7 +654,9 @@ on that head. The snapshots leave open which run delivered it.
 First identify what triggered each turn. On [#3735](review-controls.md#did-two-overlapping-turns-answer-the-same-question-twice),
 [Wechaty’s Coordinator turn](../../wechaty/assignments/wechaty/wechaty/pr-3735.md)
 accounted for all 11 threads while leaving the one explicit inline question
-to the interaction. Check that turn before retrying a reply.
+to the interaction. A matching reply is enough to stop a retry even
+while the interaction is running. To count answers, check again after
+both turns finish.
 If the review summary contains an authorized request to the Coordinator,
 [one interaction handles both the request and reconciliation](../../../wiki/review-event-authority.md#accept-overlapping-turns-and-give-each-question-one-responder).
 

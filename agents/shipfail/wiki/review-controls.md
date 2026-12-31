@@ -839,7 +839,12 @@ request. Neither review supplied a Coordinator verdict.
 
 The Coordinator reconciled the submitted review while the
 [interaction triggered by the inline question](../../../wiki/review-event-authority.md#accept-overlapping-turns-and-give-each-question-one-responder)
-answered it. After both turns finished, [the delivery check](../../../wiki/review-event-authority.md#live-verification-on-28-december-2026)
+answered it. [Wechaty’s two checks](../../wechaty/wiki/admission.md#who-answers-an-inline-mention-when-both-jobs-run)
+verified the same reply. The later check was committed at 20:42:22 UTC,
+11 seconds before the interaction finished. That evidence ruled out a
+missing reply but left time for a duplicate.
+
+After both turns finished, [the final count](../../../wiki/review-event-authority.md#live-verification-on-28-december-2026)
 found one answer in the original thread and none in review summaries
 or the PR conversation. The reply event started no further turn.
 Check all three places before retrying. This single overlap leaves
