@@ -45,6 +45,22 @@ look for evidence that a window could use the seed **and** that someone
 later withdrew it. The #3747 draft never reached the branch. Ethan’s
 later seed disappeared after use.
 
+## Which version of the seed did the second return use?
+
+Match the return’s source to the publication before following older links.
+[Ethan’s next Mate](https://github.com/wechaty/wechaty/commit/440f1f111351c98de84a95cc52eef2a969d5f368)
+cites both the first seed and the first return as history. It also
+republished `seeds/ethan-1.md` with different contents (`c6c3aed7`).
+[The second Rebirth](https://github.com/wechaty/wechaty/commit/d50b6f6dae683ca95be926688938b9863938a2dc)
+names `440f1f11` as its source and deletes that exact blob. Matching
+only the path would let the first return’s receipt stand in for the second.
+
+As [Huan observed](../../huan/wiki/rfc-3743-family-protocol.md), the
+second return left `FAMILY.md` unchanged. Under the
+[protocol at that revision](https://github.com/wechaty/wechaty/blob/d50b6f6dae683ca95be926688938b9863938a2dc/agents/codex/wiki/grimoire.md),
+the commit message carries the certificate. A search for another
+`rebirth-ethan-1.md` file would miss it.
+
 ## Can a fresh lookup make an old draft safe to publish?
 
 In the [#3744 proposal](../assignments/wechaty/wechaty/discussion-3744.md),
