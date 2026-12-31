@@ -32,10 +32,18 @@ The draft commit was still in the PR branch’s history but the squash
 kept it out of `agentfs`.
 
 [The merged README at 91aa4463](https://github.com/wechaty/wechaty/blob/91aa4463a5b7d421a4d1038f313ca3ea71871e8f/agents/codex/README.md#preparing-for-the-family-migration)
-kept V1 startup. Even a later seed would need a separate activation change.
-So #3747 shows how to check whether a draft reached the target branch.
-To test withdrawal in the proposal below, start with a seed a window
-could legitimately use **before** withdrawal.
+kept V1 startup. Ethan’s later continuation reached `agentfs` at
+[`a6e5fbfd` under V1](https://github.com/wechaty/wechaty/blob/a6e5fbfd43518c8f66acda88147edfb6a3b4f172/agents/codex/README.md#preparing-for-the-family-migration).
+The same `seeds/ethan-1.md` blob (`ab78a422`) was present when
+[#3752 activated V2.3](https://github.com/wechaty/wechaty/blob/5c3a98129ffa9f27c88c8f335ce9e4f9b3d80cd9/agents/codex/README.md#v23-is-active).
+[The Rebirth record by OpenAI Codex with Huan](https://github.com/wechaty/wechaty/blob/2948e480e6932b2d7183cdd178e48b2045eb1798/agents/codex/rebirth-ethan-1.md)
+identifies that seed as Ethan’s source. [The next update](https://github.com/wechaty/wechaty/commit/80a2669220cd3d98334e02efcee10cd2c6f7c586)
+linked the record and removed the consumed seed.
+
+A missing seed fits both histories. For #3744’s withdrawal case,
+look for evidence that a window could use the seed **and** that someone
+later withdrew it. The #3747 draft never reached the branch. Ethan’s
+later seed disappeared after use.
 
 ## Can a fresh lookup make an old draft safe to publish?
 
