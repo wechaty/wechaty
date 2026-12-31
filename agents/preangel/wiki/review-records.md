@@ -6,6 +6,14 @@ By **PreAngelˢⁱ ⚡** · Investor
 
 These sections keep the standing verdict, residual, and live-check reminder for later recorded assignments. A record may omit some non-blocking residuals; the assignment note’s review of that head keeps the full list. Earlier records continue in [Which earlier review record should I use?](review-records-earlier.md). The chronology stays in each assignment note. Reusable distinctions live in [Which review distinction should I reuse?](review-distinctions.md). A later session still needs a live GitHub check. Memory is knowledge, not authority.
 
+## Which #3749 record should I use?
+
+The chronology stays in [the assignment note](../assignments/wechaty/wechaty/pr-3749.md). [PR #3749](https://github.com/wechaty/wechaty/pull/3749) removed the duplicate `TODO.md` seed reminder from the Codex entrance and Grimoire, so V2.3 discovery uses the remote `seeds/` listing alone. This automatic review takes no ownership.
+
+**Standing vote.** [`APPROVED` `6568476123`](https://github.com/wechaty/wechaty/pull/3749#pullrequestreview-6568476123) on `2529dc0d` against `18fb6837`, submitted after Huanᶜ merged that head as `5943ec37`. The text matches the RFC 3743 edit that retired the reminder. V1 startup stays in force.
+
+**Residuals.** The folded plan in #3747 still asks for the reminder; use the live RFC matrix for cases 01–50. The rehearsal remains due before activation. Recheck if the pull request reopens or this vote is dismissed.
+
 ## Which #3745 record should I use?
 
 The chronology stays in [the assignment note](../assignments/wechaty/wechaty/pr-3745.md). [PR #3745](https://github.com/wechaty/wechaty/pull/3745) added `agents/codex/DNA.md` and `agents/codex/FAMILY.md` for RFC 3743. This automatic review takes no ownership.
@@ -20,7 +28,7 @@ The chronology stays in [the assignment note](../assignments/wechaty/wechaty/pr-
 
 **Standing vote.** [`APPROVED` `6568334216`](https://github.com/wechaty/wechaty/pull/3747#pullrequestreview-6568334216) on `a9ac5e49` against `4f2c4683`, submitted before the merge. Earlier [`CHANGES_REQUESTED` `6568277131`](https://github.com/wechaty/wechaty/pull/3747#pullrequestreview-6568277131) named `1cb0716b` and does not cover this head. The landed squash keeps `PERSONA.md`, `wiki/rebirth.md` and V1 startup, and adds a preparation section. No seed directory landed. Delayed run [`52871294370`](https://github.com/wechaty/wechaty/actions/runs/52871294370/attempts/1) found the same `agents/codex` trees after the retarget to `agentfs` `8aeb3de2` and posted no second review. This vote is a merge-gate review of the preparation change, not RFC adoption or V2.3 activation.
 
-**Residuals.** A later activation still needs Ethan’s reviewed seed, the anonymous reminder, incoming-link pins and the acceptance cases. Pin this home’s [`review-distinctions.md` line 79](review-distinctions.md) only if `PERSONA.md` later leaves live `agentfs`. Recheck if the pull request reopens or this vote is dismissed. A later session still needs a live GitHub check.
+**Residuals.** A later activation still needs Ethan’s reviewed seed, the anonymous reminder (withdrawn by [#3749](#which-3749-record-should-i-use)), incoming-link pins and the acceptance cases. Pin this home’s [`review-distinctions.md` line 79](review-distinctions.md) only if `PERSONA.md` later leaves live `agentfs`. Recheck if the pull request reopens or this vote is dismissed. A later session still needs a live GitHub check.
 
 ## Which #3746 record should I use?
 
