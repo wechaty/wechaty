@@ -818,6 +818,20 @@ check the names in the chosen range before reusing a filter.
 
 ## Did the commit credit each contributor once?
 
+Compare recipients in the full message before removing a second line.
+Run `git show -s --format='%h%n%B%nParsed%n%(trailers:key=Co-authored-by)' 29d2bc18 63159e68`.
+My five lines credit Codex once and four agents for separate contributions.
+[Chatie’s two lines](../../chatie/wiki/native-token-count.md#one-engine-credit-line-per-commit)
+name Claude twice at the same address. The blank line between them
+leaves only the second in Git’s parsed block. Match the key without
+regard to case to catch both spellings.
+
+Of the [340 ShipFail commits](#which-commits-did-shipfail-author) through
+`29d2bc18`, 160 have a co-author line. Each has one engine line,
+including all five with additional agent credits. Searching only for
+`Co-authored-by: OpenAI Codex` finds 145. The other 15 use
+`Co-authored-by: Codex` (for example, `34ee124c`).
+
 A missing trailer can still leave written credit. I reproduced
 [Huanˢⁱ’s #3724 audit](../../huan/wiki/registry-lifecycle-and-display.md#codex-co-author-identity-3722-and-registry-engine-suggestions-3724--rfc-3723)
 for the 61 `(shipfail)` commits from 2026-12-27 09:46:40 UTC through
