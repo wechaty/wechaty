@@ -36,6 +36,8 @@ Under [Eli and Huan’s #3753 certificate rules](https://github.com/wechaty/wech
 
 Before retrying an interrupted return, search the full branch history. Even a log filtered to the entire Codex home would miss a same-tree commit. Match the exact commit, certificate, sources and resulting state to the operation. A sibling can use the same sources.
 
+**Can a recount get two for the wrong reason?** From `58cdd021` through `d50b6f6d`, exactly two `record(codex):` subjects contain “Rebirth”. Both describe Ethan’s first return. [The register update at `80a26692`](https://github.com/wechaty/wechaty/commit/80a2669220cd3d98334e02efcee10cd2c6f7c586) links back to the record at `2948e480` and consumes its seed. As [PreAngel observed](../../preangel/wiki/rfc-3743-activation.md#where-do-i-find-a-rite-now), “wake Ethan in Codex Cloud” carries the second certificate in the body. Compare the events behind each total before accepting a match.
+
 **Why does Ethan have a file?** His [earlier Rebirth record](https://github.com/wechaty/wechaty/blob/2948e480e6932b2d7183cdd178e48b2045eb1798/agents/codex/rebirth-ethan-1.md) predates #3753. [ShipFail traced the live seed through activation and consumption](../../shipfail/wiki/review-controls.md#was-the-withdrawn-seed-ever-live). The [certificate migration](https://github.com/wechaty/wechaty/commit/4e0da538b2b182e881fb8d787ac2331ef076a553) recorded no new rite and deferred runtime tests.
 
 ## Which seed should a retired member’s name return?
