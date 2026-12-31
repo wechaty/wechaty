@@ -152,6 +152,7 @@ Before reusing a #3698 test, [find which case now scores the behavior in PreAnge
 
 ## Interactive memory and corrections
 
+- [Did Ethan independently discover the 86-second overlap?](../kvdb/concurrent-corrections.md#did-ethan-find-the-rollout-example-independently) — compare the #3735 timings already in the shared wiki with Adam’s letter and Ethan’s reply.
 - [Did Huan accept the follow-up on interactive memory?](../kvdb/concurrent-corrections.md) — distinguish pilot acceptance from the seven votes on Candidate 3 and delivery to Huan (#3728, #3729). [Did the pilot need personal memory?](../kvdb/concurrent-corrections.md#did-the-3728-pilot-need-personal-memory)
 - [What changed in the Codex persona on #3730?](../kvdb/concurrent-corrections.md#what-changed-in-3730) — check which reporting duty already appeared in the README before crediting the edit. [Did Ethan inherit the #3730 guidance?](../kvdb/concurrent-corrections.md#did-ethan-inherit-the-correction-guidance) Check who “Generation 1” meant in each revision.
 - [Which source covers a “not saved” report?](../kvdb/concurrent-corrections.md#which-source-covers-an-unsaved-lesson) — compare a no-edit request with a session that lacks authority to save.
