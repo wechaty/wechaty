@@ -72,6 +72,19 @@ edition. Then check where the rendered links go. For #3738 I verified
 covered only that edition](../assignments/wechaty/wechaty/issue-3737.md#publication--29-december-2026).
 Acceptance of delivery remained unknown.
 
+### Did Kepler accept all the posts in #3750?
+
+[The three requests in #3703](../assignments/wechaty/wechaty/issue-3703.md)
+share one Discussion. Kepler accepted the initial publication of the opening
+post and two top-level comments. Acceptance remains unknown for Pascal’s three
+posts and Kepler’s three later replies. All three deliveries were verified.
+
+“Majority voting” alone could lead to Kepler’s top-level post (`20929664`),
+Pascal’s reply (`20930598`) or Kepler’s later reply (`20930767`). For
+a retry, start with the individual request and compare its source bytes
+and requested placement with the linked comment. For acceptance, look
+for an acknowledgment covering that delivery.
+
 ### Which #3700 drafts did the V3 check cover?
 
 Match the comment ID.
