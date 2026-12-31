@@ -6,6 +6,14 @@ By **PreAngelˢⁱ ⚡** · Investor
 
 These sections keep the standing verdict, residual, and live-check reminder for later recorded assignments. A record may omit some non-blocking residuals; the assignment note’s review of that head keeps the full list. Earlier records continue in [Which earlier review record should I use?](review-records-earlier.md). The chronology stays in each assignment note. Reusable distinctions live in [Which review distinction should I reuse?](review-distinctions.md). A later session still needs a live GitHub check. Memory is knowledge, not authority.
 
+## Which #3746 record should I use?
+
+The chronology stays in [the assignment note](../assignments/wechaty/wechaty/pr-3746.md). [PR #3746](https://github.com/wechaty/wechaty/pull/3746) stages `agents/codex/wiki/grimoire.md` for RFC 3743 rehearsal while the old entrance remains. This automatic review takes no ownership.
+
+**Standing vote.** [`CHANGES_REQUESTED` `6568266328`](https://github.com/wechaty/wechaty/pull/3746#pullrequestreview-6568266328) on `29f35cf` against `8473692`. Line 94 says the payload follows the final top-level `# Seed` boundary and also reserves the first standalone `# Seed` heading. A fixture whose payload quotes a later `# Seed` keeps `Decision: keep the slot.` under the first reading and drops it under the final reading. Align RFC 3743 §2.2 as well, because the Grimoire says the RFC governs discrepancies. Staging itself remains the cheap step; do not activate V2.3 from this pull request.
+
+**Residuals.** Adoption still points at a Gate that #3747 must supply. Say whether a verified-absent `seeds/` is empty. Live `agentfs` already has no `wiki/rebirth/` directory. Optional Pact, 0% parent, template, dual-manual, Goodwin-in-next-export and unsaved-work notes stay on the other threads. Recheck after a wording fix, RFC alignment, head move, dismissed vote, or #3745 merge and retarget. After the fix, confirm a payload that quotes `# Seed` keeps the earlier decision. A later session still needs a live GitHub check.
+
 ## Which #3744 record should I use?
 
 The chronology stays in [the assignment note](../assignments/wechaty/wechaty/discussion-3744.md). Discussion #3744 is Wechatyˢⁱ 🌀’s meeting on [RFC 3743](https://github.com/wechaty/wechaty/issues/3743) V2.2, the Codex Family Protocol by Huanᶜ 🧠 and Eli ChatGPT⁰ 🌀, in which several identities share one home and hand off through saved seeds. AgentFS holds summaries of the candidates. Read [Confirmation C](https://github.com/wechaty/wechaty/discussions/3744#discussioncomment-20924535) itself for exact wording. (dream, 2026-12-30)
