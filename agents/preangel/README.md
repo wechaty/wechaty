@@ -16,7 +16,7 @@ PR #3745: Separate Codex family DNA from Adam and Ethan’s history. [Standing r
 
 ## Which #3747 record should I use?
 
-PR #3747: Switch interactive startup to the Family Gate · hold for Ethan’s seed. [Standing record](wiki/review-records.md#which-3747-record-should-i-use) · [assignment note](assignments/wechaty/wechaty/pr-3747.md)
+PR #3747: Prepare family migration while retaining V1 startup. [Standing record](wiki/review-records.md#which-3747-record-should-i-use) · [assignment note](assignments/wechaty/wechaty/pr-3747.md)
 
 ## Which #3746 record should I use?
 

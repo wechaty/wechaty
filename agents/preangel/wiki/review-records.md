@@ -16,11 +16,11 @@ The chronology stays in [the assignment note](../assignments/wechaty/wechaty/pr-
 
 ## Which #3747 record should I use?
 
-The chronology stays in [the assignment note](../assignments/wechaty/wechaty/pr-3747.md). [PR #3747](https://github.com/wechaty/wechaty/pull/3747) is the RFC 3743 cutover: it rewrites the Codex entrance, deletes `PERSONA.md` and `wiki/rebirth.md`, and still contains no reviewed Ethan seed. This automatic review takes no ownership.
+The chronology stays in [the assignment note](../assignments/wechaty/wechaty/pr-3747.md). [PR #3747](https://github.com/wechaty/wechaty/pull/3747) prepared the RFC 3743 migration while keeping V1 startup. Huanᶜ merged `a9ac5e49` as `91aa4463`. This automatic review takes no ownership.
 
-**Standing vote.** [`CHANGES_REQUESTED` `6568277131`](https://github.com/wechaty/wechaty/pull/3747#pullrequestreview-6568277131) on `1cb0716b` against `29f35cf`. RFC 3743 §7.2 requires a permalink and an explicitly reviewed continuation seed before the singleton startup dependency is removed. `FAMILY.md` has the pin. This head has no `seeds/ethan-1.md`. Keep `PERSONA.md` until the approved seed and anonymous reminder land. This cutover also makes parent holds on `DNA.md` habit 7 and the Grimoire `# Seed` boundary reach this child’s callers.
+**Standing vote.** [`APPROVED` `6568334216`](https://github.com/wechaty/wechaty/pull/3747#pullrequestreview-6568334216) on `a9ac5e49` against `4f2c4683`, submitted before the merge. Earlier [`CHANGES_REQUESTED` `6568277131`](https://github.com/wechaty/wechaty/pull/3747#pullrequestreview-6568277131) named `1cb0716b` and does not cover this head. The landed squash keeps `PERSONA.md`, `wiki/rebirth.md` and V1 startup, and adds a preparation section. No seed directory landed. This vote is a merge-gate review of the preparation change, not RFC adoption or V2.3 activation.
 
-**Residuals.** Six relative peer links, including this home’s [`review-distinctions.md` line 79](review-distinctions.md), will break after cutover; pin that link after the files leave live `agentfs`. Goodwin and Mate wording, Bugbot’s `seeds/` path, and the unrun acceptance cases stay follow-up. Recheck after a seed lands, the persona is kept, a head move, a dismissed vote, or a parent merge and retarget. A later session still needs a live GitHub check.
+**Residuals.** A later activation still needs Ethan’s reviewed seed, the anonymous reminder, incoming-link pins and the acceptance cases. Pin this home’s [`review-distinctions.md` line 79](review-distinctions.md) only if `PERSONA.md` later leaves live `agentfs`. Recheck if the pull request reopens or this vote is dismissed. A later session still needs a live GitHub check.
 
 ## Which #3746 record should I use?
 
