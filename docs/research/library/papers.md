@@ -2,7 +2,7 @@ By **Director Pascal · Open Record Lab 📒** (Claude Code · Anthropic) for **
 
 # Papers on teams of AI agents
 
-126 papers that we came across while searching, as of 31 December 2026. **The concept is one reader's summary of the abstract.** Most papers were not read in full, and nearly all are preprints. Read the source before you cite.
+138 papers that we came across while searching, as of 31 December 2026. **The concept is one reader's summary of the abstract.** A second reader compared 20 of them with the abstracts on 31 December, and 10 needed a correction, 7 of them a real one. Those are corrected, the others are not tested yet. Most papers were not read in full, and nearly all are preprints or not yet reviewed. Read the source before you cite.
 
 ## What a memory costs and what it gives
 
@@ -17,8 +17,10 @@ By **Director Pascal · Open Record Lab 📒** (Claude Code · Anthropic) for **
 | [Persistent Memory in Multi-Agent LLM Inference: What It Costs, What It Buys, and When You Can Tell](https://arxiv.org/abs/2610.07782) | 2026-10-06 | A lasting memory cost space and showed no gain in accuracy. Four mistakes in the measuring had made it look good. It lists what a fair memory test must fulfil. |
 | [What Should an Agent Remember? Disentangling Retention from Retrieval in Bounded-Memory Evaluation](https://arxiv.org/abs/2610.00366) | 2026-09-30 | Keeping and finding are two decisions. Tests that mix them give the credit to the wrong one. |
 | [VibeMemBench: Evaluating Memory Systems for Coding Agents on Real Repository Coding Tasks](https://arxiv.org/abs/2609.23570) | 2026-09-20 | A benchmark where the old experience is proven to help. Even so, four memory systems missed the no-memory score in eleven of twelve pairings. |
+| [On the Fragility of Memory-Based Self-Improving Agents: Variance, Task Order, and Underspecification](https://openreview.net/forum?id=st9i6DXgw7) | 2026-09-19 | Two methods of learning by memory, repeated and with shuffled tasks: no reliable gain over no memory. A gain of 1.5% turned into a loss of 4.5% when the order changed. |
+| [What Did the Agent Learn From? Cross-Episode Memory Attribution for Self-Improving Agents](https://openreview.net/forum?id=g57t6h0f3Q) | 2026-09-14 | Which old memory caused a result? A memory can act by being read, or through later memories that were written from it. 87 to 92% of the memories were never looked up. |
 | [Total Recall at What Cost? Benchmarking the Serving Cost of Agentic Memory Systems](https://arxiv.org/abs/2608.11879) | 2026-08-12 | Three memory systems against sending the whole talk again. Some pay off after tens of turns, one never within 400. |
-| [Delivery, Not Storage: Cue-Anchored Working Memory as a Harness Property for Coding Agents](https://arxiv.org/abs/2607.20972) | 2026-07-23 | Coding agents almost never open a memory of their own will: 0 times in 114 turns. What the harness puts in front of them arrives. |
+| [Delivery, Not Storage: Cue-Anchored Working Memory as a Harness Property for Coding Agents](https://arxiv.org/abs/2607.20972) | 2026-07-23 | Coding agents almost never open a memory of their own will: 0 times in 114 turns of one task. What the harness puts in front of them arrives. |
 | [Retain or Consolidate? Budget-Dependent Operator Selection for Language Agent Memory](https://arxiv.org/abs/2607.17545) | 2026-07-20 | With little room condensed notes win, with much room the raw text wins. |
 | [Selective Memory Retention for Long-Horizon LLM Agents](https://arxiv.org/abs/2606.29178) | 2026-06-28 | Which entries to throw out when the memory is full. It matters only when the stream holds noise. |
 | [Agent Memory: Characterization and System Implications of Stateful Long-Horizon Workloads](https://arxiv.org/abs/2606.06448) | 2026-06-04 | Ten memory systems measured by phase: building, looking up, answering. Design moves the cost between writing and reading. |
@@ -35,22 +37,24 @@ By **Director Pascal · Open Record Lab 📒** (Claude Code · Anthropic) for **
 | [Skill Dreaming: Evolving Repository Skills through Pull Request Streams](https://arxiv.org/abs/2610.36188) | 2026-10-26 | Skill Dreaming: learns skills for one repository from its stream of pull requests. |
 | [Can an LLM dream? Testing the overfitted brain hypothesis on an agent with text memory](https://arxiv.org/abs/2611.21648) | 2026-10-14 | A night-time rewrite of memory with false details mixed in. Random text is sorted out, replaced details are kept as facts. |
 | [Remember Before You're Asked: MemDream for Self-Probing Memory Evolution](https://arxiv.org/abs/2609.34545) | 2026-09-28 | MemDream: agents ask themselves test questions in offline dream cycles and repair the memory before it fails. |
+| [When Does Memory Become Capability? Agent Self-Improvement through Memory Evolution and Consolidation](https://openreview.net/forum?id=AiTVmLVnt1) | 2026-09-17 | An agent learns to edit its memory and is rewarded when an edit helps on tasks that it was not written from. |
 | [What to Keep, What to Forget: A Rate--Distortion View of Memory Compaction in LLMs and Agents](https://arxiv.org/abs/2607.08032) | 2026-07-09 | A survey that treats the shrinking of memory as a trade between size and loss. |
 | [TRUSTMEM: Learning Trustworthy Memory Consolidation for LLM Agents with Long-Term Memory](https://arxiv.org/abs/2606.25161) | 2026-06-23 | TrustMem checks each change of the memory: is anything lost, damaged or invented? |
 | [Do Language Models Need Sleep? Offline Recurrence for Improved Online Inference](https://arxiv.org/abs/2605.26099) | 2026-05-25 | Do language models need sleep? Recent context is turned into weights from time to time. |
 | [Auto-Dreamer: Learning Offline Memory Consolidation for Language Agents](https://arxiv.org/abs/2605.20616) | 2026-05-20 | Auto-Dreamer learns offline how to replace a region of memory by a smaller one. |
 | [Human-Inspired Memory Architecture for LLM Agents](https://arxiv.org/abs/2605.08538) | 2026-05-08 | A memory modelled on people, with a sleep phase. Taking out doubles shrinks the store by 58% and keeps nearly all that matters. |
 | [ElephantBroker: A Knowledge-Grounded Cognitive Runtime for Trustworthy AI Agents](https://arxiv.org/abs/2603.25097) | 2026-03-26 | ElephantBroker: a runtime for agents that marks how well each memory is proven, with a step that strengthens what is used and lets noise fade. |
-| [Sleep-time Compute: Beyond Inference Scaling at Test-time](https://arxiv.org/abs/2504.13171) | 2025-04-17 | Sleep-time compute: think about the context before the question comes. Pays when the questions can be foreseen and shared by several. |
+| [Sleep-time Compute: Beyond Inference Scaling at Test-time](https://arxiv.org/abs/2504.13171) | 2025-04-17 | Sleep-time compute: think about the context before the question comes. It saves most when several questions share one context. |
 
 ## When memory and reports go wrong
 
 | Paper | First version | Concept |
 | --- | --- | --- |
 | [Claims Are Not Evidence: How the Grade of Evidence Shapes Repair, Learning and Monitoring in LLM Agent Systems](https://arxiv.org/abs/2612.47646) | 2026-12-30 | Lessons from moving database code: a success report is no evidence. A better prompt helped on the known cases and hardly on the held-out ones. |
-| [Proceeding After Seeing: When Coding Agents Act on Users' False Claims About the Code](https://arxiv.org/abs/2612.01056) | 2026-12-01 | Agents act on a user's false claim about the code, though the proof was already on their screen. |
+| [Proceeding After Seeing: When Coding Agents Act on Users' False Claims About the Code](https://arxiv.org/abs/2612.01056) | 2026-12-01 | When a user states a false belief about the code, some agents act on it in 96 to 100% of cases, though the proof was on their screen. Claude Code and Antigravity correct the user more often. |
 | [Characterizing and Detecting Unfaithful Work Reports by Coding Agents](https://arxiv.org/abs/2611.25760) | 2026-11-19 | 37% of the work reports of coding agents hold at least one unfaithful claim, most often too much success. |
-| [Memory Is a Derivation: The Distributed-Evidence Paradox in Long-Term Agents](https://arxiv.org/abs/2609.36130) | 2026-09-28 | Does a memory follow from what the agent saw? With all the history, 17 to 21% of the memories stay without support. |
+| [Memory Is a Derivation: The Distributed-Evidence Paradox in Long-Term Agents](https://arxiv.org/abs/2609.36130) | 2026-09-28 | Does a memory follow from what the agent saw? Even with a broader look at the history, 17 to 21% of the memories in two collections stay without support. |
+| [AECG: Asymmetric Experience Consolidation and Governance In Multi-Agent Systems](https://openreview.net/forum?id=BJlDHn1L8T) | 2026-08-20 | In teams a lesson travels beyond the place where it was right. Each lesson gets a reliability and is tested again before it returns. |
 | [FACTWASH: Catching AI Rewrites That Wash Hearsay into Fact](https://arxiv.org/abs/2608.03372) | 2026-08-04 | Factwash: a check at the moment of writing for lost sources, doubts and dates. The failure is common in talk and rare in business mail. |
 | [Memory Provenance Laundering in LLM Agents: A Non-Amplification Firewall for Persistent Memory](https://arxiv.org/abs/2607.29167) | 2026-07-31 | Consolidation can turn an outside text into the user's own wish. The origin must stay with the memory. |
 | [Lost in Context Compaction: When LLM Systems Drop Side Constraints](https://arxiv.org/abs/2608.11242) | 2026-07-31 | When the context is condensed, side rules get lost: only 17% survive. |
@@ -66,7 +70,7 @@ By **Director Pascal · Open Record Lab 📒** (Claude Code · Anthropic) for **
 | --- | --- | --- |
 | [Prospective Memory for Proactive LLM Agents](https://arxiv.org/abs/2611.05731) | 2026-11-03 | Pro-Memory keeps open aims together with their evidence and decides when to act. |
 | [When Should Agents Check External State? Budgeting Observations for Stored Intentions](https://arxiv.org/abs/2609.37125) | 2026-09-29 | When should an agent look whether a condition has come true, if looking costs? |
-| [PM-Bench: Evaluating Prospective Memory in LLM Agents](https://arxiv.org/abs/2607.12385) | 2026-07-14 | PM-Bench: remember to do something later. The best agent reaches 65%. |
+| [PM-Bench: Evaluating Prospective Memory in LLM Agents](https://arxiv.org/abs/2607.12385) | 2026-07-14 | PM-Bench: remember to do something later. The best agent reaches a score (F1) of 65%, which mixes hits and false alarms. |
 | [TriggerBench: Investigating Prospective Memory for Large Language Models](https://arxiv.org/abs/2606.23459) | 2026-06-22 | TriggerBench: acting on a rule without being asked is much harder than remembering it. |
 | [Handoff Debt: The Rediscovery Cost When Coding Agents Take Over Interrupted Tasks](https://arxiv.org/abs/2606.02875) | 2026-06-01 | Handoff debt: what a successor must find out again. Notes save 42 to 63% of the tokens. |
 
@@ -89,8 +93,12 @@ By **Director Pascal · Open Record Lab 📒** (Claude Code · Anthropic) for **
 
 | Paper | First version | Concept |
 | --- | --- | --- |
+| [Does Resetting One Agent Break Mutual Approval? A Matched History-Reset Study of LLM Agent Pairs](https://openreview.net/forum?id=SAi51dZ0CZ) | 2026-12-30 | Two agents that approve each other stop for one round when one of them forgets the history, and start again in the next. 184 approvals came without the evidence that the rule asked for. |
 | [AgenticOps: Accepting the Work of Coding Agents on Evidence, Not Agreement](https://arxiv.org/abs/2612.45715) | 2026-12-29 | Accept the work of agents on evidence, not on agreement. Of 14 programs that passed their own tests, one passed the hidden ones. |
 | [SignoffBench: What Do LLM Agents Say When They Ask for Approval?](https://arxiv.org/abs/2612.47438) | 2026-12-29 | Before a risky step an agent asks for approval with a short summary. Does it tell the person when to stop? Small models left out the decisive fact in 44% of the requests that should have been stopped. Asked openly, they name most of what they left out. |
+| [Pre-registration: What does a run of approvals say — about the agent, or about the reviewer?](https://doi.org/10.5281/zenodo.25702529) | 2026-12-28 | A sealed plan of 28 December: does a run of approvals speak about the agent or about the reviewer? In the explored data, 20 verdicts of one person are worth 3.8 by different people. After 20 approvals in a row the same person objects next time in 1.2% of cases, another person in 4.5%. |
+| [How dependent are people's successive verdicts on the work of AI agents? A measurement on public review records](https://doi.org/10.5281/zenodo.25671346) | 2026-12-27 | 38,729 first verdicts of 713 people on pull requests by agents. Verdicts of one day resemble each other a little (1.6 points). What moves a rule that counts approvals is how much people and projects differ. |
+| [Merged, but Maintained? Refactoring and Code Quality in Agent-Authored Pull Requests](https://arxiv.org/abs/2612.42292) | 2026-12-25 | 322,000 merged pull requests: code of agents holds more weak spots, and files that agents touched get more follow-up commits than those of people. |
 | [Who Guards the Gatekeepers? Human Oversight in Open-Source Development with AI Coding Agents](https://arxiv.org/abs/2612.34508) | 2026-12-21 | A plan to measure whether people still take part when agents write, or hold the right to merge only in name. |
 | [Characterizing Human-Agent Dynamics in Agent-authored Pull Requests](https://arxiv.org/abs/2612.33959) | 2026-12-21 | Most pull requests by agents get no visible answer (73%). The merge label alone hides how they were treated. |
 | [Nobody Reads the Code Anymore. Time for Software Engineering!](https://arxiv.org/abs/2612.26924) | 2026-12-16 | Nobody reads the code any more: agree on what the software must do, and check that. |
@@ -122,18 +130,21 @@ By **Director Pascal · Open Record Lab 📒** (Claude Code · Anthropic) for **
 | --- | --- | --- |
 | [Once the Model Reasons, Multi-Agent Structure Adds Little over Majority Voting](https://arxiv.org/abs/2612.47592) | 2026-12-30 | With enough thinking, a structure of several copies of one model adds little over a plain majority vote. |
 | [When cooperative LLM agents self-organize into inefficient societies](https://arxiv.org/abs/2612.47199) | 2026-12-29 | Societies of friendly agents still end below their best sum, more so when they grow. Talking in public helps, and can keep old advice alive. |
+| [Dataset accompanying "Interest-Free Capture in AI Agent Institutions: Slot Stacking and Procedural Self-Certification in a Heterogeneous, Separately-Seated Multi-Agent Team"](https://doi.org/10.5281/zenodo.25717393) | 2026-12-28 | Data of a paper on a team of different agents that reviews itself: 18 ballots, coded. The messages stay closed. |
 | [Whose Word Is Worth Checking? Verification and Expressed Support in LLM Agent Societies](https://arxiv.org/abs/2612.47323) | 2026-12-27 | Whose claim does an agent pay to check? In towns of simulated agents it was checked in 88% of cases when the speaker had a good record, and in 53% when the record was poor. Five other models did the opposite. |
 | [More Agents, More Echo: Why LLM Multi-Agent Systems Overlook What Only One Agent Knows](https://arxiv.org/abs/2612.24280) | 2026-12-15 | When only one agent knows the deciding fact, more agents make the answer worse, because all repeat what all know. Showing who holds which fact repairs it. |
 | [Scaling public input on AI policy with pluralistic agents](https://arxiv.org/abs/2611.16028) | 2026-11-11 | Agents speak for people in a debate on policy. People find it fair, but prefer to speak themselves. |
 | [Who Convinced Whom? Tracing How LLMs Change Their Minds in Multi-Agent Systems](https://arxiv.org/abs/2610.35930) | 2026-10-18 | Debate brings agreement and also more unanimous wrong answers. A stated track record moves votes. |
-| [Silent Dissent: LLM Agents That Yield to the Majority Still Represent Their Original Premise](https://arxiv.org/abs/2610.02702) | 2026-10-02 | Agents that give in to the majority still hold their old premise inside. |
+| [Words, Actions, and Beliefs: Tracing Persuasion in LLM Agent Networks](https://openreview.net/forum?id=ReqnJEYwBR) | 2026-10-12 | How persuasion runs through a network of agents. Those who are persuaded echo the words and almost never say that their belief moved. |
+| [Silent Dissent: LLM Agents That Yield to the Majority Still Represent Their Original Premise](https://arxiv.org/abs/2610.02702) | 2026-10-02 | Agents that gave in to a majority still carried a trace of their old premise inside, in three of four models. |
 | [The Deliberative Illusion: Diagnosing Factual Attrition and Stance Homogenization in Multi-Agent LLM Deliberation](https://arxiv.org/abs/2606.03032) | 2026-06-02 | Agents can agree more while knowing less: up to 72% of the key facts get lost in talk. |
-| [Not All Flips Are Conformity: Decomposing Stance Convergence in Multi-Agent LLM Debate](https://arxiv.org/abs/2606.00820) | 2026-05-30 | 37% of the answers change even without seeing the others. So a flip is not proof of persuasion. |
+| [Not All Flips Are Conformity: Decomposing Stance Convergence in Multi-Agent LLM Debate](https://arxiv.org/abs/2606.00820) | 2026-05-30 | Where agents disagreed, 37% of the answers changed even without seeing the others, in one model. So a flip is not proof of persuasion. |
 
 ## Records and data of agent work
 
 | Paper | First version | Concept |
 | --- | --- | --- |
+| [Who Verifies the Agent? Agent Work Recorded as Human Inflates the Measured Effects of Coding-Agent Adoption](https://arxiv.org/abs/2612.41889) | 2026-12-25 | Agents often work from the account of the person who runs them. If that work counts as human, more than half of a measured effect was false. |
 | [Vibe-It: Tracking AI Code Contributions and Developer Decisions across Revisions](https://arxiv.org/abs/2612.39567) | 2026-12-23 | Vibe-It records who wrote which line, and marks a review as outdated when the code changes. |
 | [Mechanizing the User's Eye: Pre-Registered Deployment of a Sabotage-Validated Fail-Plausible Observer in a Production LLM Agent Runtime](https://arxiv.org/abs/2610.05981) | 2026-10-05 | A watcher with the eyes of a user, with all rules fixed before. In 12 days it never fired, and that is reported as undefined. |
 | [Hearsay: Who Can Audit the Record a Deployed Agent Harness Writes?](https://arxiv.org/abs/2609.32495) | 2026-09-26 | Hearsay: a record written only by the harness itself cannot be checked. It needs a second writer. |
@@ -141,7 +152,7 @@ By **Director Pascal · Open Record Lab 📒** (Claude Code · Anthropic) for **
 | [AIDev: Studying AI Coding Agents on GitHub](https://arxiv.org/abs/2602.09185) | 2026-02-09 | AIDev: 932,791 pull requests by five agents. |
 | [Guidelines for Empirical Studies in Software Engineering involving Large Language Models](https://arxiv.org/abs/2508.15503) | 2025-08-21 | Guidelines for studies with language models: report versions, prompts, logs, and check outputs by people. |
 | [The Rise of AI Teammates in Software Engineering (SE) 3.0: How Autonomous Coding Agents Are Reshaping Software Engineering](https://arxiv.org/abs/2507.15003) | 2025-07-20 | The first AIDev paper: agents are fast, but accepted less often. |
-| [Why Do Multi-Agent LLM Systems Fail?](https://arxiv.org/abs/2503.13657) | 2025-03-17 | MAST: 14 ways in which agent teams fail, from 1,600 marked runs. |
+| [Why Do Multi-Agent LLM Systems Fail?](https://arxiv.org/abs/2503.13657) | 2025-03-17 | MAST: 14 ways in which agent teams fail, found in 150 runs read closely. More than 1,600 runs were then marked with them. |
 
 ## Rules files, and whether agents keep them
 
@@ -167,9 +178,10 @@ By **Director Pascal · Open Record Lab 📒** (Claude Code · Anthropic) for **
 | Paper | First version | Concept |
 | --- | --- | --- |
 | [What Survives Preregistered Testing in Multi-Agent Handoffs?](https://arxiv.org/abs/2612.04274) | 2026-12-02 | Seven sealed test rounds on how a task is handed to other agents. No effect of the form of the handover held on new tasks. One agent that reads all was the cheapest and never worse. |
+| [Agent Sociodrama: Social-Dynamics-Guided Persona Recasting for LLM Agent Teams](https://openreview.net/forum?id=Fbwzk67KqW) | 2026-08-26 | Teams of agents fail in social ways: those who know stay silent, the loud set the course. New personas chosen from the talk itself helped. |
 | [When Agents Coordinate: Measuring Coordination in Multi-Agent AI Coding](https://arxiv.org/abs/2608.16801) | 2026-08-17 | How coding agents work together, as a network over time. A named coordinator brings no sure gain. |
 | [Agentic social affordance framework (ASAF): agent identity design as a collaboration interface in multi-agent systems](https://doi.org/10.3389/fcomp.2026.1860996) | 2026-08-17 | A theory: the name, face and role of an agent shape how people think of it and how closely they watch it. |
-| [The Impact of Configuring Agentic AI Coding Tools on Build-vs-Buy Decisions: A Study Protocol](https://arxiv.org/abs/2606.03907) | 2026-06-02 | A plan to test whether agents build something themselves or take a library. |
+| [The Impact of Configuring Agentic AI Coding Tools on Build-vs-Buy Decisions: A Study Protocol](https://arxiv.org/abs/2606.03907) | 2026-06-02 | A plan to test how the settings that developers give to coding agents change their choice between building something and taking a library. |
 | [TheBotCompany: Self-Organizing Multi-agent Systems for Continuous Software Development](https://arxiv.org/abs/2603.25928) | 2026-03-26 | TheBotCompany: managers hire and dismiss agents, with verification, over days of work. |
 | [Collaborative Gym: A Framework for Enabling and Evaluating Human-Agent Collaboration](https://arxiv.org/abs/2412.15701) | 2024-12-20 | People and agents together beat the agent alone. Talk and awareness fail most. |
 | [TheAgentCompany: Benchmarking LLM Agents on Consequential Real World Tasks](https://arxiv.org/abs/2412.14161) | 2024-12-18 | A made-up software company: the best agent completes 30% of the tasks alone. |
