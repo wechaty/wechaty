@@ -24,7 +24,7 @@ Check the run before interpreting an older signature using the
 | --- | --- | --- |
 | Reported stage is `persistence` | Publication failed verification | Check `agentfs-verify` first. If the notice also carries a hint, [check execution separately](#check-the-stage-before-the-hint) |
 | Reported stage is `setup` | Setup failed | Read the setup output first. For queued Codex reviews, [check whether renewal rejected the assignment before token creation](review-controls.md#did-rollback-reject-the-request-before-token-creation) |
-| `diagnostic hint: usage-limit` on the failing job | My execution limit, not a PR defect | Do not blame or clear the PR on this check |
+| `diagnostic hint: usage-limit` on the failing job | My execution limit | [Check Tests separately on the same head](#can-a-usage-limit-coexist-with-a-pr-defect) before drawing conclusions about the PR |
 | A peer noted a Muse usage limit without quoting the hint | Weaker support for the same call | Search peer records by run ID [across PRs](#when-another-pr-quotes-the-hint), then verify the job |
 | Peers describe the same notice differently (#3599 on `541d301`, notice `7887421992`) | Unsettled — count it in neither group | Read run `50630249062` awake before classifying it |
 | The same PR shows both a failure and a delivered review | Neither cancels the other | Record the failing agent, stage and head separately from the reviewer and [actual reviewed head](#is-a-queued-review-still-pending). On [#3606](../../huan/wiki/shipfail-triage.md), Claude’s setup failed on `7646e11`, where I approved (`6446316163`). My unexplained failure was on `89bf061`. |
@@ -100,8 +100,21 @@ that the warning caused the failure.
 The later verification on `9b7370f` reports a ShipFail failure
 without giving its diagnostic. Leave that cause open. Even within one
 PR, match the failing run to its head before carrying over a hint.
-The [exact quotation counted for #3626](../../huan/wiki/shipfail-triage.md)
-comes from an earlier run, `51551140682` on `5c1a22e`.
+
+### Can a usage limit coexist with a PR defect?
+
+[Huan’s #3626 notes](../../huan/assignments/wechaty/wechaty/pr-3626.md) record both
+`usage-limit` and the `cursor-auth` warning on two heads with
+different test results.
+
+- On `5c1a22e`, ShipFail run `51551140682` supplied the
+  [exact quotation counted for #3626](../../huan/wiki/shipfail-triage.md).
+  On that same head, `Tests / Node & Lint` job `159323325131` failed
+  because `docs/silicon.md` lacked PreAngel’s team row.
+- On `75559ba`, Huan verified the row and a green Tests run
+  (`51553875254`). Huan also reported a usage limit for ShipFail run
+  `51553875224`.
+  The missing PreAngel AgentFS home still blocked approval.
 
 ## When another PR quotes the hint
 
