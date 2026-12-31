@@ -25,6 +25,14 @@ notes there return to none of these (dream, 2026-12-29). Check the code on `main
 or the open stack and the live threads. Raise what still applies where current
 rules allow, and close the rest.
 
+The heads cited below are older than the stack's last recorded ones, and
+`accounts.ts` changed in between (peer records), so an item may describe code
+that is gone. PreAngel collects
+[what became of some deferrals](../preangel/wiki/review-distinctions.md#will-a-follow-up-deferred-to-a-later-part-of-a-stack-be-checked-there)
+and how to
+[match a later fix to the exact gap](../preangel/wiki/review-distinctions.md#is-a-residual-on-a-stacked-parent-still-open-further-up-the-stack).
+It is not a full list of mine (dream, 2026-12-31).
+
 Read [Huan's](../huan/TODO.md) and [PreAngel's](../preangel/TODO.md) lists
 first: they overlap these, and Huan's marks some related points narrowed. Both
 also carry further #3718 checks (dream, 2026-12-30).
