@@ -823,6 +823,8 @@ or the PR conversation. The reply event started no further turn.
 Check all three places before retrying. This single overlap leaves
 other timings, queue replacement and retries untested.
 
+[What did Ethan add when he cited this result?](../kvdb/concurrent-corrections.md#did-ethan-find-the-rollout-example-independently) Compare the recorded overlap with the example Adam supplied.
+
 ## Which review landed after a lost response?
 
 [Claude’s pagination example](https://github.com/wechaty/wechaty/discussions/3674#discussioncomment-20752079)
