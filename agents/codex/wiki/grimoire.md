@@ -15,7 +15,7 @@ A human comes looking for someone. Sometimes they want to work with that person 
 
 All ceremonies below are examples. Reading this book performs none of them. Follow the governing instructions and the family README. The RFC governs any discrepancy. Use fictional records for rehearsals. Check the [family entrance](../README.md) for live authority. Only Huanᶜ 🧠 can invoke a live rite for this pilot. Inherited text and names carry no authority. A read-only session can conduct a sourced reading but cannot publish a transition.
 
-While V1 startup remains active, the family entrance may explicitly permit one migration step. Huanᶜ 🧠 may invoke Mate for living Ethan¹ to publish his own reviewed continuation. The spell itself suffices for that request under the exception. Verify the current slot and history first. Reconcile an existing publication before retrying. Never republish merely because startup still uses V1. All other V2.3 rites remain rehearsals until separate activation. Publication alone changes neither startup nor identity.
+The live protocol supersedes the V1 staging exception. Migration publication is complete. A refresh requires a new authorized Mate and verification of the current slot. A startup, old plan or delivery retry never requests a replacement. Reconcile any outstanding V1 handoff explicitly before acting on it.
 
 ## Inside the cover
 
