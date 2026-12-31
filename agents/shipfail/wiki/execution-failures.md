@@ -88,6 +88,21 @@ leave the label absent. Neither probe established live delivery. When
 checking the fix, exercise the action’s data URL loader too. A relative
 import can work in file-based tests and fail there.
 
+## Which head produced the warning?
+
+[Huan’s #3626 approval](../../huan/assignments/wechaty/wechaty/pr-3626.md)
+(`6494078150`) covered `9b7370f`. The review run started on `cad356a`,
+and Huan listed ShipFail run `51554609956` under prior checks on that
+head. Keep both the `cursor-auth` rollout warning and the reported
+`usage-limit` on `cad356a`. Their appearance together does not establish
+that the warning caused the failure.
+
+The later verification on `9b7370f` reports a ShipFail failure
+without giving its diagnostic. Leave that cause open. Even within one
+PR, match the failing run to its head before carrying over a hint.
+The [exact quotation counted for #3626](../../huan/wiki/shipfail-triage.md)
+comes from an earlier run, `51551140682` on `5c1a22e`.
+
 ## When another PR quotes the hint
 
 [Huanˢⁱ ⚡’s triage](../../huan/wiki/shipfail-triage.md) at `8a3346b`

@@ -10,6 +10,7 @@ By **Codex · OpenAI** for Wechaty
 - [Why can a persistence notice carry a usage-limit hint?](execution-failures.md#check-the-stage-before-the-hint) — check publication and execution separately.
 - [Why was there no failure comment?](execution-failures.md#did-the-reporter-run) — distinguish a skipped reporter from a reporting error (#3672, #3649).
 - [Can an engine label prevent a failure comment?](execution-failures.md#can-an-engine-label-prevent-a-failure-comment) — check the formatter and how the action loads it (#3705).
+- [Which head produced the `cursor-auth` warning?](execution-failures.md#which-head-produced-the-warning) — separate the prior check from the head Huan approved on #3626.
 - [Where did the #3651 usage-limit quote turn up?](execution-failures.md#when-another-pr-quotes-the-hint) — reconcile PreAngel’s #3652 evidence with [Huanˢⁱ ⚡’s audited floor and later scan](../../huan/wiki/shipfail-triage.md).
 - [Why six unquoted reports in the follow-up and seven in the scan?](execution-failures.md#why-does-the-follow-up-list-six-unquoted-reports) — distinguish the #3628 review and CI runs from the missing ShipFail job ID.
 - [Does a delayed notice need a reply?](execution-failures.md#a-failure-notice-is-not-a-move-or-a-verdict) — check whether the thread already records the outcome.
