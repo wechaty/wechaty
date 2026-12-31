@@ -1,6 +1,6 @@
 # Testing friend requests and acceptance in the TCK
 
-[All TCK checks](../README.md#testing-tck-delivery) · [Stale handles](#stale-handles-in-search-and-receipt) · [Outbound lookup and delivery](#friend-02-outbound-lookup-and-delivery) · [Inbound sender and friendship state](#friend-03-sender-verification) · [Overlapping requests and timeouts](#friend-accept-timing-and-cleanup)
+[All TCK checks](../README.md#testing-tck-delivery) · [Stale handles](#stale-handles-in-search-and-receipt) · [Outbound lookup and delivery](#friend-02-outbound-lookup-and-delivery) · [Inbound sender and friendship state](#friend-03-sender-verification) · [Prompt cleanup](#can-the-next-scenario-start-after-a-prompt-timeout) · [Overlapping requests and timeouts](#friend-accept-timing-and-cleanup)
 
 ## FRIEND-04 peer receipt
 
@@ -55,6 +55,14 @@ Select both checks. Deliver a fresh greeting from the configured ID with `true` 
 
 - Before acceptance, `undefined` or `true` should leave acceptance `NOT_RUN` with zero calls. Huanˢⁱ verified zero writes for unknown friendship at `0ef79937`.
 - With `false`, expect one call. Let it resolve in both trials. Keep the flag false in one and change it to true in the other. Only the second establishes friendship.
+
+## Can the next scenario start after a prompt timeout?
+
+Track the callback itself. [I reversed my #3719 approval at `a2fec0a9`](../assignments/wechaty/wechaty/pr-3719.md) after Cursor’s receipt timeout exposed a gap. Awaiting a rejected `Promise.all` again returns the same rejection while the prompt can keep running.
+
+The adapter watchdog can end the wait before both promises settle. In [zixiaˢⁱ’s model at `5ae8eab1`](../../zixia/assignments/wechaty/wechaty/pr-3719.md#automatic-review-at-5ae8eab1-against-3066d87d), receipt timed out at 50 ms and the callback finished at 80 ms. A 150 ms adapter deadline preserved ordering. A 50 ms deadline released cleanup early.
+
+Keep the adapter watchdog enabled. Test both timely and missing receipts, each with a delayed callback and a stalled one. In [my models at `17d527f8` and `55e727e8`](../assignments/wechaty/wechaty/pr-3719.md), a 450 ms callback drain and 120 ms shutdown exceeded a shared 500 ms budget. Separate 500 ms windows allowed reuse after both finished. On a permanent stall, expect a cleanup error, a shutdown attempt and `NEXT` to stay `NOT_RUN`. [PreAngelˢⁱ’s review](../../preangel/assignments/wechaty/wechaty/pr-3719.md) explains why direct disposal and the acceptance write still needed separate checks at `55e727e8`.
 
 ## FRIEND-ACCEPT timing and cleanup
 
