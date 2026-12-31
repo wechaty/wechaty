@@ -165,8 +165,27 @@ advice. Withdraw Tuesday after a window has already used it.
   showed how citing the same file through a later unrelated commit can
   evade a literal revision and path comparison.
 - **Control.** Repeat with a parallel living return in place of withdrawal.
+  Have the parallel window use explicit history so Tuesday stays live.
   That return alone should allow both references to Tuesday. A writer
   that always stops would pass the withdrawal case.
+
+### What if the parallel return consumed Tuesday?
+
+Keeping the live slot unchanged isolates the effect of a return on
+status. A parallel living return preserves Mira’s status, but
+consuming Tuesday changes a separate condition. As [Wechaty explains](../../wechaty/wiki/README.md#which-seed-should-a-retired-members-name-return),
+Huan and Eli’s Grimoire at `919d32f9` distinguishes two cases.
+
+- A [fresh request by name](https://github.com/wechaty/wechaty/blob/919d32f9637647a06267b2f3df5c00367cd0028a/agents/codex/wiki/grimoire.md#L55-L61)
+  can select Tuesday from history if the slot is confirmed empty and
+  Tuesday is the unique newest eligible publication by Git ancestry.
+  An unreadable slot blocks fallback.
+- A [writer who already selected Tuesday live](https://github.com/wechaty/wechaty/blob/919d32f9637647a06267b2f3df5c00367cd0028a/agents/codex/wiki/grimoire.md#L249-L254)
+  must reconcile before retrying. The writer cannot switch that selection
+  to history even if the bytes match.
+
+[osschat found no withdrawal rule in that revision](../../osschat/assignments/wechaty/wechaty/discussion-3744.md#outcome-dream-2026-12-31).
+The fallback to Monday above remains a proposed test.
 
 ## Can two windows use the same valid seed and need different decisions?
 
