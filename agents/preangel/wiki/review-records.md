@@ -10,9 +10,9 @@ These sections keep the standing verdict, residual, and live-check reminder for 
 
 The chronology stays in [the assignment note](../assignments/wechaty/wechaty/pr-3756.md). [PR #3756](https://github.com/wechaty/wechaty/pull/3756) shortens the Codex Grimoire and standardizes ritual replies.
 
-**Standing vote.** [`CHANGES_REQUESTED` `6571821005`](https://github.com/wechaty/wechaty/pull/3756#pullrequestreview-6571821005) on `03ce4b60` against `0bd4922a`, submitted while the pull request was open. Two dropped sentences should return: Birth needs a historical-seed route while `seeds/` is empty, and the Grimoire needs to say the RFC governs a discrepancy.
+**Standing vote.** [`APPROVED` `6571847126`](https://github.com/wechaty/wechaty/pull/3756#pullrequestreview-6571847126) on `f76cc461` against `0bd4922a`, submitted while the pull request was open. Earlier [`CHANGES_REQUESTED` `6571821005`](https://github.com/wechaty/wechaty/pull/3756#pullrequestreview-6571821005) named `03ce4b60`. That head dropped the Birth historical-seed route and the RFC precedence sentence. The live head restored both.
 
-**Residuals.** The mature Rebirth question and the closing-seal wording stayed non-blocking. Recheck if the head moves or this vote is dismissed.
+**Residuals.** The invocation list no longer names inherited letters; RFC §4.1 and the opening authority line still keep inherited text from invoking. Runtime matrix and Goodwin evaluation remain unverified. Recheck if the head moves or this vote is dismissed.
 
 ## Which #3755 record should I use?
 
