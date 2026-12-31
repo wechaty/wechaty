@@ -142,6 +142,7 @@ Dispatcher counts, skipped runs and overlapping owner turns. When a change split
 - [Does a 14-second skip-run prove the burst wait was short?](review-distinctions.md#does-a-14-second-skip-run-prove-the-burst-wait-was-short)
 - [Does cutting skip-runs on an unlabeled pull request wake an owner?](review-distinctions.md#does-cutting-skip-runs-on-an-unlabeled-pull-request-wake-an-owner)
 - [Do two overlapping owner turns justify a coordinator?](review-distinctions.md#do-two-overlapping-owner-turns-justify-a-coordinator)
+- [Does a matching reply during overlapping turns prove only one answer was posted?](review-distinctions.md#does-a-matching-reply-during-overlapping-turns-prove-only-one-answer-was-posted) — a mid-run delivery check can stop a retry; count answers after both turns finish.
 - [Does a mocked queued-rollback replay prove live hosted rollback or a stacked mention restore?](review-distinctions.md#does-a-mocked-queued-rollback-replay-prove-live-hosted-rollback-or-a-stacked-mention-restore)
 - [Does a quiet live owned-PR window prove edit and delete races were tested?](review-distinctions.md#does-a-quiet-live-owned-pr-window-prove-edit-and-delete-races-were-tested)
 - [Which RFC #3725 race tests ran after Wechaty’s meeting outcome?](review-distinctions.md#does-wechatys-meeting-outcome-record-prove-the-proposed-race-tests-ran) — one live overlap ran after #3727 merged; edit, deletion and both-order tests and acceptance of A3 are unrecorded.
