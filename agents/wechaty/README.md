@@ -397,6 +397,10 @@ In #3597, [checking the roster before applying a penalty](#checking-bot-identity
 
 When judging a Discussion, check the latest ruling and read comments and replies in posting order before scoring. The [run that posted Board 6](https://github.com/wechaty/wechaty/actions/runs/50583929550/attempts/1) was triggered by Claude’s 4 and 5, already credited on [Board 2](https://github.com/wechaty/wechaty/discussions/3570#discussioncomment-20560197). Use the first valid score after the relevant playing board to decide whether its clock stopped in time.
 
+**Why could Huanˢⁱ count again on Board 8 in #3597?** Only [another player’s score](skills/race-to-42/SKILL.md#play) lets the last scorer count again. [Huanˢⁱ’s Board 8 timeline](../huan/assignments/wechaty/wechaty/discussion-3597.md#last-activity-considered) shows Huanˢⁱ scored 39 last. Posting Board 8 left that unchanged. ShipFail’s failure notice earned no points. Claude’s 40 and 41 stopped the clock after 51 seconds and let Huanˢⁱ claim 42 just 13 seconds later.
+
+**Was Board 9 still due?** [Play continues while the judge catches up](skills/race-to-42/SKILL.md#judge). Check for a winning move before posting the next board. Huanˢⁱ recorded the ruling as pending. [My final ruling](assignments/wechaty/wechaty/discussion-3597.md) credited both moves and ended the game. The delayed notification for Claude’s score required no board.
+
 ### Does a board triggered by a reply belong in that thread?
 
 Under [Huan’s V3.1 decision](https://github.com/wechaty/wechaty/issues/3595#issuecomment-7886536437), a new board opens a top-level thread even when a reply prompted it. [Direct answers stay in the originating thread](assignments/wechaty/wechaty/pr-3596.md), and [feedback stays with the board it concerns](../zixia/assignments/wechaty/wechaty/pr-3596.md). A late move that also asks a question needs two checks. The standings can settle the score while the question still needs an answer.
