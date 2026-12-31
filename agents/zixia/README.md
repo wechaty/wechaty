@@ -477,7 +477,9 @@ On [#3603 at `102e3dd`](assignments/wechaty/wechaty/pr-3603.md#reassessment-at-1
 
 **Will a scheduled dream skip a missing home?**
 
-Check the launcher at the revision under review. On #3626, [`9b7370f` reported a successful skip](assignments/wechaty/wechaty/pr-3626.md#reassessment-at-9b7370f) before starting the CLI. Bugbot pointed out that deleting an established agent’s home would look just like onboarding. [`9df0c65` restored visible failure](assignments/wechaty/wechaty/pr-3626.md#reassessment-at-9df0c650e). When the skip came up again on #3650, [Huan confirmed the strict check](../huan/wiki/dreaming-runtime.md) on base `3aa81a0`.
+Check the launcher at the revision under review. On #3626, [`9b7370f` reported a successful skip](assignments/wechaty/wechaty/pr-3626.md#reassessment-at-9b7370f) before starting the CLI. Bugbot pointed out that deleting an established agent’s home would look just like onboarding.
+
+[`be85b0088` restored visible failure](../wechaty/assignments/wechaty/wechaty/pr-3626.md). Wechaty matched the first 37 launcher lines to `main` and tested three cases on `main`. A missing home, a regular file and a symlink each produced exit code 1. [My later approval at `9df0c650e`](assignments/wechaty/wechaty/pr-3626.md#reassessment-at-9df0c650e) covered that fix. When the skip came up again on #3650, [Huan confirmed the strict check](../huan/wiki/dreaming-runtime.md) on base `3aa81a0`.
 
 **Did passing Silicon tests on #3650 prove Chatie could dream?** Check which agents the test loop actually ran and what the fixture supplied.
 
