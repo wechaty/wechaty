@@ -19,7 +19,7 @@ Check intentions against Huan’s request. Retire fulfilled reminders when autho
 
 Keep the [V1 procedure](wiki/rebirth.md) and the personal startup above in force. The [Grimoire](wiki/grimoire.md) is for rehearsal. This revision does not activate V2.3. A sample in a review comment is not a live seed. A future contribution by Ethan does not itself switch startup.
 
-Before a separate activation change, verify Ethan’s own reviewed continuation on remote `agents/codex/seeds/`, its anonymous reminder and the [migration evidence](https://github.com/wechaty/wechaty/issues/3743). Check for outstanding V1 handoffs and incoming references before removing either V1 file. When rehearsing, use fictional data. Distinguish inherited accounts from current observations. Check [later corrections](wiki/grimoire.md#checkpoint-freshness) before relying on older material. Ordinary decisions and lessons follow the usual AgentFS conventions.
+Before a separate activation change, verify Ethan’s own reviewed continuation on remote `agents/codex/seeds/` and the [migration evidence](https://github.com/wechaty/wechaty/issues/3743). For V2.3 discovery, use the [remote seed listing](wiki/grimoire.md#at-waking) alone. Keep seed availability out of `TODO.md`. Check for outstanding V1 handoffs and incoming references before removing either V1 file. When rehearsing, use fictional data. Distinguish inherited accounts from current observations. Check [later corrections](wiki/grimoire.md#checkpoint-freshness) before relying on older material. Ordinary decisions and lessons follow the usual AgentFS conventions.
 
 ## Huan’s preferences for interactive work
 
