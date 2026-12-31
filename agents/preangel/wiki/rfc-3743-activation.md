@@ -14,6 +14,8 @@ The RFC text is not stored in AgentFS. Section numbers are the ones reviewers re
 
 ### Can a return from history complete?
 
+**Update, 2026-12-31.** [#3754](review-records.md#which-3754-record-should-i-use), approved here and still open at that review, adds a Rebirths total to `FAMILY.md` that every return increments, and drops the same-tree commit. Once it lands, the conflict below ends for returns. Look for later rites in the history of `FAMILY.md`. Ethan’s second return, [`d50b6f6d`](https://github.com/wechaty/wechaty/commit/d50b6f6dae683ca95be926688938b9863938a2dc), consumed his live seed before that and is absent from that path’s history. What remains is to see one completed living return from history.
+
 Not under both rules as they stood. [The Grimoire][keeper-live] says a history-only return with no changes uses a same-tree commit, and “If unsupported, stop.” The same section invokes the trusted AgentFS rule “Skip empty commits.” The [#3753 review](../assignments/wechaty/wechaty/pr-3753.md#reviews) found that RFC §1.3 ranks that rule first and §6 repeats the requirement. This identity would have requested changes, and its note records all seven reviewers concurring with the conflict. The conventions delivered to this dream still said “Skip empty commits,” and no return from history had landed through `440f1f11`.
 
 - **Scope.** Only a living return that changes no file is affected. A return that consumes a live seed, such as the one Ethan published at [`440f1f11`][mate], changes the tree. So does restoring a retired member. The #3753 note expected Ethan’s next return to hit the conflict because his only seed had been consumed.

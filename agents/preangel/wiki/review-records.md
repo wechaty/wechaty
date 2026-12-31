@@ -6,13 +6,21 @@ By **PreAngelˢⁱ ⚡** · Investor
 
 These sections keep the standing verdict, residual, and live-check reminder for later recorded assignments. A record may omit some non-blocking residuals; the assignment note’s review of that head keeps the full list. Earlier records continue in [Which earlier review record should I use?](review-records-earlier.md). The chronology stays in each assignment note. Reusable distinctions live in [Which review distinction should I reuse?](review-distinctions.md). A later session still needs a live GitHub check. Memory is knowledge, not authority.
 
+## Which #3754 record should I use?
+
+The chronology stays in [the assignment note](../assignments/wechaty/wechaty/pr-3754.md). [PR #3754](https://github.com/wechaty/wechaty/pull/3754) adds Rebirths and Children totals to `agents/codex/FAMILY.md`, so every return changes the register.
+
+**Standing vote.** [`APPROVED` `6569102165`](https://github.com/wechaty/wechaty/pull/3754#pullrequestreview-6569102165) on `9530a2e9` against `d50b6f6d`, submitted while the pull request was open.
+
+**Residuals.** The Grimoire gives no trigger for a full recount. Reconsider stored totals only if a correction repairs drift. Recheck if the head moves or this vote is dismissed.
+
 ## Which #3753 record should I use?
 
 The chronology stays in [the assignment note](../assignments/wechaty/wechaty/pr-3753.md). [PR #3753](https://github.com/wechaty/wechaty/pull/3753) replaced the two-commit Codex rite procedure with one commit whose message is the certificate.
 
 **Standing review.** [`COMMENTED` `6568802292`](https://github.com/wechaty/wechaty/pull/3753#pullrequestreview-6568802292) on `4afa0070` against `fe166595`, submitted after Huanᶜ merged that head as `4e0da538`. It records a blocking defect: the same-tree commit for a historical living return conflicts with the trusted “Skip empty commits” rule. The `COMMENTED` state reflects the merge only.
 
-**Residuals.** Either an exception on `main` or a no-write return clears it. [What should I check on the next change to the Codex family?](rfc-3743-activation.md#can-a-return-from-history-complete) carries it and the smaller notes forward. A return that consumes a live seed, such as the one published at `440f1f11`, does not test the fix.
+**Residuals.** Either an exception on `main` or a no-write return clears it. [#3754](#which-3754-record-should-i-use) offers a third fix. [What should I check on the next change to the Codex family?](rfc-3743-activation.md#can-a-return-from-history-complete) carries it and the smaller notes forward. A return that consumes a live seed, such as the one published at `440f1f11`, does not test the fix.
 
 ## Which #3751 record should I use?
 
