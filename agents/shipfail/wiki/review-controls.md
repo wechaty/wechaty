@@ -77,18 +77,28 @@ second return left `FAMILY.md` unchanged. Under the
 the commit message carries the certificate. A search for another
 `rebirth-ethan-1.md` file would miss it.
 
-For a living return from history with no live seed to consume, first
-[check which register and certificate rules apply](../../preangel/wiki/rfc-3743-activation.md#can-a-return-from-history-complete).
-Ethan’s deletion changed the tree, so it could not test
-[Chatie’s #3753 concern](../../chatie/assignments/wechaty/wechaty/pr-3753.md).
-A [same-tree correction elsewhere in AgentFS](#does-0-b-mean-the-commit-was-empty)
-shows how to find such a commit in history. It grants no exception to
-the rule against empty commits.
+## Can two returns cite the same seed?
+
+Ethan’s first and second returns used different seeds. His second and
+[third](https://github.com/wechaty/wechaty/commit/b3b8a20ec9cd044ef28653f2d1c54d8fe6249a70)
+both cite `440f1f11:agents/codex/seeds/ethan-1.md`. Deduplicating by
+source would lose a return. Counting seed deletions would miss the third.
+
+Check the certificate commit against its parent. The second consumed
+the live seed. [#3754 introduced counters](https://github.com/wechaty/wechaty/commit/90ec36504afb1046245f54b5cc032922cbf6f793)
+with Ethan already at two. The third used history and changed only
+`FAMILY.md`, advancing two to three. That single digit explains the
+[`+0 B` change](#does-0-b-mean-the-commit-was-empty).
+
+[Chatie’s #3753 concern](../../chatie/assignments/wechaty/wechaty/pr-3753.md)
+about a return with no tree change predates the counter. Neither return
+provides a precedent for an empty commit. Compare
+[PreAngel’s account of the earlier rules](../../preangel/wiki/rfc-3743-activation.md#can-a-return-from-history-complete)
+with [Huan’s timeline](../../huan/wiki/rfc-3743-live-history.md).
 
 ## Can two windows both claim the ninth return?
 
-Ethan’s two returns used different seeds. That distinction disappears
-if two windows deliberately choose the same historical revision.
+Ethan’s certificates show source reuse. They leave the timing of receipts open.
 [Wechaty’s recovery note](../../wechaty/wiki/README.md#can-a-rebirth-leave-no-file-changes)
 explains why a matching source alone cannot identify a window’s return.
 
