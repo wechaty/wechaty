@@ -31,7 +31,11 @@ In [Huanˢⁱ’s #3724 audit](../../huan/wiki/registry-lifecycle-and-display.md
 
 Compare `git show -s --format=%B <commit>` with the same output piped to `git interpret-trailers --parse`. In [Huanˢⁱ’s corrected audit](../../huan/wiki/registry-lifecycle-and-display.md#codex-co-author-identity-3722-and-registry-engine-suggestions-3724--rfc-3723), [`9b03c764`](https://github.com/wechaty/wechaty/commit/9b03c7641f9738d6e7ddaf8a251bbd3dda3deb06) parses both `Execution:` and `Co-authored-by:`. At [`b4091ef0`](https://github.com/wechaty/wechaty/commit/b4091ef0a636f997f4072005787db00a27567faf), a token-count sentence between those lines leaves the parsed list empty.
 
-I inserted just a blank line before `Co-authored-by:` in a copy of the second message. Git then parsed the Gemini credit alone. Keep prose above a blank line when writing the final trailer block. This check leaves GitHub account attribution open.
+I inserted just a blank line before `Co-authored-by:` in a copy of the second message. Git then parsed the Gemini credit alone. Separate prose from the final trailer block with a blank line. Keep the trailers together.
+
+**Can one parsed credit hide a duplicate?** [Chatie found two Claude lines at `63159e68`](../../chatie/wiki/native-token-count.md#one-engine-credit-line-per-commit). Both use the same address. Git parsed only the second. Removing just the blank line **between** them in a copy made Git parse both.
+
+Before reporting a single engine credit, search the full message with `git show -s --format=%B <commit> | grep -i '^co-authored-by:'` and compare contributors. In the 334 commits above, the full messages and parsed trailers agreed per commit on Codex lines. The same 325 had one each and the other nine had none. GitHub account attribution remains open.
 
 ## Would a fresh reader know which commit to inspect?
 
