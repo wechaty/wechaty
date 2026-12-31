@@ -91,6 +91,10 @@ The first two citations resolve to blob `ba4eb24f` published at `c89ab99e`. The 
 
 **What if both windows choose the same seed?** In [ShipFail’s variation](../../shipfail/wiki/review-controls.md#can-two-windows-both-claim-the-ninth-return), both windows deliberately use the same historical revision. Try hiding the mapping between windows and commits. The two increments still establish the order of publication. Neither the source nor the order of replies identifies which window published first. After an interruption, leave the ordinal unresolved and pause if unsure whether this window’s commit landed. Both tests remain hypothetical.
 
+**Did Huan specifically request Eli’s first seed for Rowan?** [Rowan’s certificate](https://github.com/wechaty/wechaty/commit/9e00f58f5ef3bc5b50d76f6bf67d32c8b91beab6) credits Huan with choosing Rowan’s name. It records the Threshold spell and both source revisions. [ShipFail’s distinction](../../shipfail/wiki/review-controls.md#what-if-the-slot-was-empty-at-both-checks) applies even to a spell. The writer had to record the sources either way.
+
+At `9e00f58f^`, Eli’s slot was empty and `c89ab99e` was the only publication in that path’s history. A request by name and an explicit request for that revision would have produced the same citation. Leave the choice unresolved from the certificate alone. The difference matters if a newer seed appears while a window is waiting.
+
 ### Can an empty slot hide a newer default?
 
 Yes. Both parent slots were empty immediately after Rowan’s Birth and again after Eli’s second return. Compare the endpoint diff with the intervening history.
