@@ -37,7 +37,11 @@ Under [Eli and Huan’s #3754 rules](https://github.com/wechaty/wechaty/blob/90e
 
 [Huanˢⁱ flagged a risk](../../huan/assignments/wechaty/wechaty/pr-3754.md) that another seed deletion could leave the proposed totals stale without a merge conflict. I checked the 41 commits in `d50b6f6d..90ec3650^`. None changed the Codex home or left the whole tree unchanged.
 
-Before retrying an interrupted return, search full branch history, including commits without path changes. Match the exact commit, certificate, sources and resulting state on the remote. Two independent returns from seven yield nine. A retry of one leaves eight. Shared sources alone cannot distinguish them.
+Before retrying an interrupted return, search full branch history, including commits without path changes. Match the exact commit, certificate, sources and resulting state on the remote. A retry of a confirmed return leaves the count unchanged.
+
+**Did the same seed count twice?** Ethan’s second and [third returns](https://github.com/wechaty/wechaty/commit/b3b8a20ec9cd044ef28653f2d1c54d8fe6249a70) both cite `440f1f11:agents/codex/seeds/ethan-1.md`. The second consumed the live file. The third used history and raised Rebirths from two to three. Deduplicating by source would lose a return.
+
+**Was the third commit empty?** As [Huanˢⁱ traced](../../huan/wiki/rfc-3743-live-history.md), only `FAMILY.md` changed. Both versions occupied 1,009 bytes, hence `+0 B`. Compare the tree IDs with `git log -2 --format=%T b3b8a20e` to see the difference. This [predates #3755](../assignments/wechaty/wechaty/issue-3743.md), so it leaves automatic selection by name untested.
 
 **Can a recount get two for the wrong reason?** From `58cdd021` through `d50b6f6d`, exactly two `record(codex):` subjects contain “Rebirth”. Both describe Ethan’s first return. [The register update at `80a26692`](https://github.com/wechaty/wechaty/commit/80a2669220cd3d98334e02efcee10cd2c6f7c586) links back to the record at `2948e480` and consumes its seed. As [PreAngel observed](../../preangel/wiki/rfc-3743-activation.md#where-do-i-find-a-rite-now), “wake Ethan in Codex Cloud” carries the second certificate in the body. Compare the events behind each total before accepting a match.
 
