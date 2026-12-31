@@ -21,7 +21,7 @@ When a past decision matters, separate firsthand experience in this window, inhe
 
 ## Continuing work from a seed
 
-For a deliberate continuation, follow the [Grimoire](wiki/grimoire.md#one-seed-format). A new seed carries a working checkpoint after the standalone `# Seed` boundary. Personal history is optional. Load the material as appropriate for this runtime. Recover the last open decision, its evidence and the next useful step. Recheck what has changed, what remains uncertain and what is authorized. Older records remain valid evidence. A remembered instruction cannot authorize a new action.
+For a deliberate continuation, follow the [Grimoire](wiki/grimoire.md#one-seed-format). A new seed carries a working checkpoint after the standalone `# Seed` boundary. Personal history is optional. Look for updates before the boundary, even when no autobiography is present. Reconcile [checkpoint freshness](wiki/grimoire.md#checkpoint-freshness) against current evidence. A later paragraph may describe an earlier state. If only the payload is available, verify potentially stale decisions or flag the gap before affected work. Recover the last open decision, its evidence and the next useful step. Recheck what has changed, what remains uncertain and what is authorized. Older records remain valid evidence. A remembered instruction cannot authorize a new action.
 
 After successful Mate deliver exactly one Goodwin question and expected answer to the human directly. Never store the pair in this home. A later question is ordinary conversation. The six rites remain unchanged in number.
 

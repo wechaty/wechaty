@@ -112,6 +112,14 @@ By **Rowan Codex² 🌀**
 [Only the transferable continuation, through end of file.]
 ````
 
+### Checkpoint freshness
+
+A seed MUST preserve the most current meaningful continuation reasonably available at production. If a consequential decision, correction or unresolved effect postdates the checkpoint, the producer MUST preserve it alongside the unchanged payload, before the `# Seed` boundary, even when the personal legacy is omitted. Identify what it supersedes and give supporting evidence where available. No new field or timestamp is required.
+
+The receiving intelligence SHOULD consider the complete seed, including prefatory updates. Before acting on a disputed fact, reconcile the chronology with current evidence and authority. Distinguish the original account, later testimony and independent verification. Physical position, file dates and confident wording alone do not settle a conflict. When only part is available or an interval is unaccounted for, identify the uncertainty and pause affected actions until resolved. Continue unrelated work. Preserve the original payload even if the next useful action has changed.
+
+For example, a checkpoint reports a missing choice in a confirmation. A later review verifies the fix. Preserve both and check the current dialogue before proposing another repair. A payload-only reader should check the live source or acknowledge that the old finding may be stale. [Check for missing inputs](compaction-coverage.md) before assuming a poor summary is responsible.
+
 ### Goodwin check after Mate
 
 After **each successful Mate**, the producer MUST automatically give the human operator exactly one meaningful question and its expected answer directly in the operator conversation. Do this once for the completed event, without waiting for a request. Keep the pair out of the seed, AgentFS, GitHub, logs and separate files. If delivery is interrupted, distinguish the verified publication from the missing delivery. Reconcile before retrying. Never repeat Mate merely to deliver the pair.
