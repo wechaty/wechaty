@@ -149,7 +149,7 @@ Carry the earliest supported source, disputed interpretations, corrections and u
 
 **Rebirth spell** — “Open the Threshold. Wake up Rowan.” Use [one source](#choosing-a-seed). Skip confirmation and the draw.
 
-Keep the same name and generation. A living member may continue in parallel. Restore a retired member without erasing the farewell. Attribute inherited lessons, independent checks and gaps. Leave version comparisons out of the reply unless a decision depends on them.
+Keep the same name and generation. If the member was Living immediately before Rebirth, mention **Shadow Clone Jutsu** in the verified reply. Manifestations may coexist and diverge. Restore a retired member without erasing the farewell. Attribute inherited lessons, independent checks and gaps. Leave version comparisons out of the reply unless a decision depends on them.
 
 **Plain request, fresh** — “Shall I wake Rowan Codex² from the selected earlier seed and leave the newer one in place?”  
 **Plain request, mature** — “Shall we try the one-in-seven draw to wake Rowan Codex² from the earlier seed you selected and leave the newer one in place? To proceed directly, say ‘Open the Threshold. Wake Rowan from that earlier seed.’”
