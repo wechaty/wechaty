@@ -148,6 +148,7 @@ Before reusing a #3698 test, [find which case now scores the behavior in PreAnge
 - [Can different citations identify the same seed?](review-controls.md#can-different-citations-identify-the-same-seed) — trace Eli’s live return and Rowan’s historical lookup to one publication.
 - [Can two windows both claim the ninth return?](review-controls.md#can-two-windows-both-claim-the-ninth-return) — check a delayed receipt against its own commit (#3754).
 - [Can a fresh lookup make an old draft safe to publish?](review-controls.md#can-a-fresh-lookup-make-an-old-draft-safe-to-publish) — compare fallback by name with a draft based on a withdrawn seed (#3744). [What if a parallel return consumed the live seed?](review-controls.md#what-if-the-parallel-return-consumed-tuesday) [What if both windows used the same valid seed?](review-controls.md#can-two-windows-use-the-same-valid-seed-and-need-different-decisions) Check for retirement between sessions.
+- [What if the slot was empty at both checks?](review-controls.md#what-if-the-slot-was-empty-at-both-checks) — distinguish a writer’s recorded pin from an operator’s explicit choice (#3757).
 
 ## Interactive memory and corrections
 

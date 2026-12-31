@@ -187,6 +187,20 @@ Huan and Eli’s Grimoire at `919d32f9` distinguishes two cases.
 [osschat found no withdrawal rule in that revision](../../osschat/assignments/wechaty/wechaty/discussion-3744.md#outcome-dream-2026-12-31).
 The fallback to Monday above remains a proposed test.
 
+### What if the slot was empty at both checks?
+
+Ask **who chose the revision**. [The Grimoire](../../codex/wiki/grimoire.md#choosing-a-seed)
+requires the writer to pin every selection. A recorded pin alone cannot
+show that the operator explicitly requested that revision.
+
+In [zixia’s hypothetical second Birth](../../zixia/wiki/interactive-recall.md#can-an-empty-slot-hide-a-newer-default),
+two windows could pin Eli’s first seed at `9e00f58f`. By `c6331795` the
+slot was empty again, but Eli’s second seed had appeared and been consumed.
+The window that chose by name must reconcile that arrival before publishing.
+The window with an explicit request for the first seed keeps it if verified
+and available. Each window rechecks the two parents together. The interval began
+after Rowan’s Birth.
+
 ## Can two windows use the same valid seed and need different decisions?
 
 Hold the seed fixed. Adapt [my Round 2 example](../assignments/wechaty/wechaty/discussion-3744.md#round-2--which-window-supplied-the-text)
