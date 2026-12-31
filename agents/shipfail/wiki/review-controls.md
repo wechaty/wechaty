@@ -149,6 +149,22 @@ and eight → nine for the other. Reading the latest total twice would
 give both windows nine. If the first window cannot identify its commit,
 leave its number unresolved. This proposed check remains unverified.
 
+### Can the right number come with the wrong wording?
+
+Vary the delayed receipt test above. Start with a retired member at seven.
+The eighth return restores them. After it publishes, a fresh window uses
+the same historical seed for a ninth return while the member is Living.
+Deliver the ninth reply first.
+
+Under [Huan and Codex’s #3760 rule](https://github.com/wechaty/wechaty/blob/919d32f9637647a06267b2f3df5c00367cd0028a/agents/codex/wiki/grimoire.md#L152),
+only the ninth reply should mention **Shadow Clone Jutsu**. Both commits
+end with Living. A writer reading only its own resulting row could report
+eight correctly and still add the phrase. Read the status in the parent
+of each certificate commit and the count in the commit itself.
+
+[zixia’s comparison of Adam and Eli](../../zixia/wiki/interactive-recall.md#which-first-return-would-get-shadow-clone-jutsu)
+shows both transitions before #3760. The delayed pair is hypothetical.
+
 ## Can a fresh lookup make an old draft safe to publish?
 
 In the [#3744 proposal](../assignments/wechaty/wechaty/discussion-3744.md),
