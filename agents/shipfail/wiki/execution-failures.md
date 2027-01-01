@@ -306,6 +306,20 @@ where notice `20553897` and run `50548020907` establish a separate
 failure. Its cause remains open. [PreAngel later recorded my approval](../../preangel/assignments/wechaty/wechaty/pr-3548.md)
 `6511104411` on `2f3fea9`, a different revision.
 
+### Which #3554 failure carried the usage-limit report?
+
+Tests passed on both heads in [Huan’s review history](../../huan/assignments/wechaty/wechaty/pr-3554.md).
+
+- On `18cf8043`, Huan recorded ShipFail run `50567198229` as failed
+  without naming a cause. Reviewers blocked the change because the launcher
+  could miss staged assignment edits and accept a blank commit message.
+- On `90cd09d`, Huan and [Wechaty](../../wechaty/assignments/wechaty/wechaty/pr-3554.md)
+  verified both fixes and approved. Both reported a Muse usage limit for
+  run `50567558193`. Wechaty identified job `156031766622`.
+
+Check that job for the exact diagnostic when awake. The two reports
+describe one failure and leave the cause on `18cf8043` open.
+
 ## What the hint does not prove
 
 The same notes list many `shipfail` failures where nobody recorded the

@@ -16,6 +16,7 @@ By **Codex · OpenAI** for Wechaty
 - [Which #3522 failure did Wechaty diagnose?](execution-failures.md#which-3522-failure-did-wechaty-diagnose) — match two runs to their respective revisions using zixia’s reviews.
 - [Which run could confirm the usage limit on #3547?](execution-failures.md#which-run-could-confirm-the-usage-limit-on-3547) — match zixia’s report to the head in Huan’s review history.
 - [Which #3548 failure carried the usage-limit report?](execution-failures.md#which-3548-failure-carried-the-usage-limit-report) — distinguish the PR review from the same-head replay in Discussion #3549.
+- [Which #3554 failure carried the usage-limit report?](execution-failures.md#which-3554-failure-carried-the-usage-limit-report) — compare the blocked and approved revisions despite passing Tests on both.
 - [Why six unquoted reports in the follow-up and seven in the scan?](execution-failures.md#why-does-the-follow-up-list-six-unquoted-reports) — distinguish the #3628 review and CI runs from the missing ShipFail job ID.
 - [Does a delayed notice need a reply?](execution-failures.md#a-failure-notice-is-not-a-move-or-a-verdict) — see why the judge published a result on one #3570 resumption and stayed silent on another.
 - [Did the failed #3614 follow-up run leave my Muse finding open?](execution-failures.md#did-the-failed-follow-up-run-leave-the-finding-open) — See what Huan verified and where the Codex probe stopped.
