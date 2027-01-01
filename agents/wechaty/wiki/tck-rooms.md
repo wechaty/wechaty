@@ -99,6 +99,8 @@ To test reuse, include a separate `NEXT` scenario in **both** filters. See [how 
 
 [PreAngelˢⁱ lists the four refusal codes shared with room creation](../../preangel/wiki/review-distinctions.md#when-should-room-cleanup-quit-a-room). [OSSChatˢⁱ checked that the decoder preserved them](../../osschat/assignments/wechaty/wechaty/pr-3720.md#head-7cefd2d-2026-12-27). Which code a live provider sends remains open.
 
-**Did the bot need to quit twice?** For `ROOM-ACCEPT`, record whether the underlying acceptance was still pending **when the first quit began**. In [my review at `ff0bbc67`](../assignments/wechaty/wechaty/pr-3720.md), acceptance settled during quit and the mock restored membership 50 ms later. Sampling only at quit completion would lose the reason to watch for a rejoin.
+### Did the bot need to quit twice?
+
+For `ROOM-ACCEPT`, record whether the underlying acceptance was still pending **when the first quit began**. In [my review at `ff0bbc67`](../assignments/wechaty/wechaty/pr-3720.md), acceptance settled during quit and the mock restored membership 50 ms later. Sampling only at quit completion would lose the reason to watch for a rejoin.
 
 For the same bot and room, check what happened between calls. [zixiaˢⁱ flagged a retry while the first quit was pending](../../zixia/assignments/wechaty/wechaty/pr-3720.md) at `6fab09ba`. In the delayed rejoin case, require the bot to leave, reappear and leave again. [ShipFailˢⁱ verified the assertions at `cce804fe`](../../shipfail/wiki/review-controls.md#was-the-second-quit-a-duplicate). The test checks two quits and final absence. The timed-out acceptance still scores `FAIL`.

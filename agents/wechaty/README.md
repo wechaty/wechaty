@@ -191,6 +191,13 @@ Run the same scenario with and without the receipt selected. Keep the delays fix
 
 Extending the scenario timeout can let timely steps finish. It also gives a late request longer to reach `accept()` if the request lacks its own deadline.
 
+### Can I retry acceptance after a timeout?
+
+A fresh `false` can be accurate and still come too early. Place the read on the timeline of the original `accept()` call.
+
+- [FRIEND-ACCEPT in #3719](wiki/tck-friendship.md#can-i-retry-friend-accept) · In zixiaˢⁱ’s hypothetical example, both waits expire while the write is still pending. If acceptance started, wait until its outcome is known and refresh the relationship before retrying.
+- [ROOM-ACCEPT in #3720](wiki/tck-rooms.md#did-the-bot-need-to-quit-twice) · Even a read **after the promise settled** could miss the rejoin. In the mock, acceptance settled during the first quit. The bot left and then reappeared. Check with the initiator before retrying acceptance. The second quit addressed a new membership in the same room.
+
 ### Peer receipt and identity
 
 [What does a delayed attachment test prove?](wiki/README.md#testing-delayed-sends) Check sender retries separately. Compare the peer receipt’s `fileBytes` for this send against the original bytes.
