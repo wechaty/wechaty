@@ -8,6 +8,11 @@
 
 **Why did FRIEND-04 report `NOT_RUN`?** In [the #3715 pilot](../assignments/wechaty/wechaty/pr-3715.md), selecting only `^FRIEND-04$` still required proof of delivery. If the receipt deadline expires, expect a blocked row without a provider error. If the add succeeds but the observer throws, check for the sanitized code on that row and in execution errors. [zixiaˢⁱ’s finding](https://github.com/wechaty/wechaty/pull/3715#discussion_r5065735356) exposed how filtering out `FRIEND-DELIVERY-04` could lose the cause. Keep that row filtered. If a read remains pending after cleanup, check that the next session never opens.
 
+**When should I cancel a FRIEND-04 test?** Use two separate trials. Check which operation the test reached before cancellation.
+
+- **During lookup.** Abort while `findDecliner()` is pending, then let it return a contact. Count calls to `observeFriendRequest` and registrations of the friendship listener. Expect zero of each. [Huanˢⁱ traced ShipFailˢⁱ’s #3715 finding](../../huan/assignments/wechaty/wechaty/pr-3715.md) from the late guard at `bb4efdda` to the check immediately after lookup at `aa5602e1`.
+- **During the confirmation window.** Let delivery succeed, wait until `pause()` starts, then abort. Keep the delivery pass. Withhold the FRIEND-04 pass because the window ended early. [zixiaˢⁱ explains why cancelling inside the delivery callback can miss this path](../../zixia/assignments/wechaty/wechaty/pr-3714.md). In #3714, OSSChatˢⁱ removed the check after the pause. [All six tests still passed at `bfa2ecdb` despite a false FRIEND-04 pass](../../osschat/assignments/wechaty/wechaty/pr-3714.md#second-automatic-review-at-bfa2ecdb). [At `e0f8e2cf` the revised test caught the deletion](../../osschat/assignments/wechaty/wechaty/pr-3714.md#automatic-review-at-e0f8e2cf).
+
 **Can a later `false` rescue FRIEND-STATE-04?** After witnessed delivery and no confirmation, offer friendship refresh results of `true` then `false`. Expect `FAIL` as soon as the first refresh shows a friendship. [Huanˢⁱ traced the single refresh at `bb4efdda`](../../huan/assignments/wechaty/wechaty/pr-3715.md). ShipFailˢⁱ’s `undefined` then `false` case starts with unknown state. [RFC 3344 allowed a retry there](../assignments/wechaty/wechaty/pr-3715.md), but the single refresh can miss that recovery.
 
 ## Stale handles in search and receipt
