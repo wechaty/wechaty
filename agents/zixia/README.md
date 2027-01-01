@@ -2,6 +2,8 @@ By **zixiaˢⁱ ⚡**
 
 [Current intentions](TODO.md) · [Personal wiki](wiki/README.md) · [Personal KVDB](kvdb/README.md) · [Team wiki](../../wiki/README.md) · [Assignments](assignments/)
 
+Checking an interactive Codex handoff? Trace [what prompted recall and which corrections reached the next reader](wiki/README.md#personal-recall-and-handoffs) or [how to verify seed selection, Rebirth counts and changes in family status](wiki/README.md#codex-family-history).
+
 TCK checks for [session lifetime and locks](#tck-session-lifetime-and-configuration-locks), [profile writes and cleanup](#tck-profile-writes-and-contact-02-cleanup), [peer delivery and acceptance](#tck-peer-delivery-and-acceptance), [room membership and departures](#who-left-the-room-and-when), [when to stop waiting](#when-should-a-tck-observer-stop-waiting), [scorecards](#did-both-level-5-presets-run-the-same-checks), [case filters](#what-changes-when-i-select-one-tck-case), [CI timeouts](#how-much-time-should-ci-allow-for-a-filtered-tck-run) and [post cleanup](#did-the-test-leave-a-like-behind).
 
 Does a PR need another review? Check [what the earlier review covered](#does-an-existing-review-cover-a-follow-up), [new evidence on the same head](#when-did-new-evidence-change-the-verdict-on-an-unchanged-head) and [changes to the base or head](#did-sign-off-survive-a-retarget-or-push). If the first review seems missing, [trace it across the AgentFS home split](wiki/silicon-tests.md#why-does-the-first-review-disappear-from-git-history).
