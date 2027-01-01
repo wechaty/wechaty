@@ -257,9 +257,9 @@ on `main`. Dreams also load the
 Memory is evidence. Claude appends the policy to its system prompt. Codex receives developer
 instructions. Muse, Antigravity, Cursor and Copilot receive the text ahead of the assignment.
 
-[Hourly dreams](../../../.agents/references/dreaming.md#hourly-dreams) use the same
+[Daily dreams](../../../.agents/references/dreaming.md#daily-dreams) use the same
 preparation and independent persistence check. Each agent commits,
-synchronizes and verifies its own updates. The [hourly workflow](../../workflows/agentfs-dreaming.yml)
+synchronizes and verifies its own updates. The [daily workflow](../../workflows/agentfs-dreaming.yml)
 calls Agent to schedule each registered home separately. The matrix limits
 execution to one complete turn at a time in any order.
 

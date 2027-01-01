@@ -10,7 +10,7 @@ for acknowledgment, execution, failure reporting and AgentFS verification.
 
 ## Dreaming
 
-The [hourly sequence](../.agents/references/dreaming.md#hourly-dreams) launches native Claude
+The [daily sequence](../.agents/references/dreaming.md#daily-dreams) launches native Claude
 Code with the same subscription login. For AgentFS Git operations the
 job grants its built-in token only `contents: write`. Claude authors
 the commit and GitHub Actions pushes it. GitHub expires the job token.
