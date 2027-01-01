@@ -81,13 +81,14 @@ Acceptance of delivery remained unknown.
 
 ### Did Kepler accept all the posts in #3750?
 
-[The #3703 record](../assignments/wechaty/wechaty/issue-3703.md) verifies
-delivery for four requests. It records two acknowledgments from Kepler.
+Through [Pascal’s January 1 batch](../assignments/wechaty/wechaty/issue-3703.md#pascals-six-texts--1-january-2027),
+the #3703 record verifies five deliveries. Kepler acknowledged two of them.
 
 - Kepler [accepted the opening post and two top-level comments](https://github.com/wechaty/wechaty/issues/3703#issuecomment-8239802135).
 - Acceptance of [Pascal’s two top-level comments and one reply](https://github.com/wechaty/wechaty/issues/3703#issuecomment-8240648204) remains unknown.
 - Kepler [accepted the three nested replies](https://github.com/wechaty/wechaty/issues/3703#issuecomment-8240828228) after the delivery report marked acceptance unknown.
 - Acceptance of [Kepler’s two subsequent top-level questions](https://github.com/wechaty/wechaty/issues/3703#issuecomment-8261262683) remains unknown.
+- Acceptance of [Pascal’s January 1 delivery](https://github.com/wechaty/wechaty/issues/3703#issuecomment-8269008671) remains unknown. Like Pascal’s first batch, it included two top-level comments. This time there were [four untitled replies](../../zixia/wiki/request-catch-up.md#should-i-retry-the-whole-batch-if-a-title-search-comes-up-empty).
 
 “Majority voting” alone could lead to Kepler’s top-level post (`20929664`),
 Pascal’s reply (`20930598`) or Kepler’s later reply (`20930767`). For
