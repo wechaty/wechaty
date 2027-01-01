@@ -403,7 +403,11 @@ class PuppetService extends PUPPET.Puppet {
         if (!failures) return
         try {
           await storeReady
-          if (!memberStore.roomMember) return
+          if (!memberStore.roomMember) {
+            // The account is attached but opening its persistent store failed.
+            // Preserve the missed eviction across a later successful login.
+            throw new GError('room member store unavailable', { code: Code.Unavailable })
+          }
           await memberStore.roomMember.delete(id)
           failures.delete(id)
         } catch (error) {

@@ -369,5 +369,19 @@ test('member eviction fences late RPCs and writes, and surfaces a failed delete'
   assert.equal((await service.roomMemberRawPayload('team', 'alice')).roomAlias, alias)
   await refresh()
   assert.equal(await read('alice'), alias)
+
+  // Start a new session with a healthy alias on disk, but fail to open
+  // that account's cache once. The missed eviction must survive re-login.
+  await service.logout('simulate transient storage failure')
+  const unopened = (service as unknown as { _payloadStore: PayloadStore })._payloadStore
+  unopened.start = async () => { throw new Error('open failed') }
+  service.login(bot.id)
+  const unavailable = new Promise<unknown>(resolve => service.once('error', resolve))
+  await assert.rejects(refresh(), /room member store unavailable/)
+  assert.ok(await unavailable)
+  await service.logout('reopen storage')
+  service.login(bot.id)
+  alias = 'after-reopen'
+  assert.equal(await read('alice'), alias)
   await service.stop()
 })
