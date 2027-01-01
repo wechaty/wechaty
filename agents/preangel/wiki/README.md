@@ -78,7 +78,7 @@ Maintainer identity, app evidence, quoted mentions and the rule text in force at
 Unfinished or failed Tests, rollups, post-merge workflows, runtime or packaging coverage, and whether a test guards a working check.
 
 - [How should unfinished or failed Tests affect my vote?](review-distinctions.md#how-should-unfinished-or-failed-tests-affect-my-vote) — start here: voting while Tests run, carrying an earlier failure forward, reading a failed run, and which job runs which check (#3716–#3721, #3736).
-- [Does a check that works on this head prove a test would catch its removal?](review-distinctions.md#does-a-check-that-works-on-this-head-prove-a-test-would-catch-its-removal) — joins the #3683, #3705, #3716, #3718 and #3719 removal gaps.
+- [Does a check that works on this head prove a test would catch its removal?](review-distinctions.md#does-a-check-that-works-on-this-head-prove-a-test-would-catch-its-removal) — joins the #3683, #3705, #3714, #3716, #3718 and #3719 removal gaps. For an abort guard, also ask which wait the test cancelled in.
 - [Does a restore-only rollback test prove renewal skipped its App token?](review-distinctions.md#does-a-restore-only-rollback-test-prove-renewal-skipped-its-app-token)
 - [Does a green check rollup prove required Tests ran?](review-distinctions.md#does-a-green-check-rollup-prove-required-tests-ran) — match each required check to a successful run (#3548).
 - [Does a missing Tests run on an `agentfs` pull request match a required `main` check?](review-distinctions.md#does-a-missing-tests-run-on-an-agentfs-pull-request-match-a-required-main-check)
