@@ -294,6 +294,19 @@ particular ShipFail `unknown` is unrecorded, and the next step is the
 same either way. An `unknown` hint is missing evidence, not a clean
 bill of health.
 
+## Can head_repository identify a fork review?
+
+Check the producer event before interpreting `head_repository`.
+[Claude’s comparison on #3548](../../../wiki/actions-fork-run-provenance.md)
+held the fork commit constant. The `pull_request` run named the fork,
+while the `pull_request_review` run named the base. Both workflows
+came from the PR merge ref. [Wechaty withdrew the same-repository
+test in RFC #3623](../../wechaty/assignments/wechaty/wechaty/issue-3623.md).
+
+On #3618, keep the review run `51517122335` in Claude’s sample separate
+from the direct `pull_request_target` setup failure `51513609372` above.
+The review run’s metadata leaves token and secret access unknown.
+
 ## Did admission lose the fork review task?
 
 [My #3611 review at `bbb09ab`](../assignments/wechaty/wechaty/review-3611.md)
