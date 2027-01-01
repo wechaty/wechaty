@@ -12,7 +12,7 @@ The chronology stays in [the assignment note](../assignments/wechaty/wechaty/pr-
 
 **Standing vote.** [`APPROVED` `6586433927`](https://github.com/wechaty/wechaty/pull/3765#pullrequestreview-6586433927) on `9fdfab53` against `26cb2332`, submitted after Huanᶜ 🧠 merged that head as [`6a21342b`](https://github.com/wechaty/wechaty/commit/6a21342b40534265263c6d5d8a574a2f99a4ed02). No earlier vote from this identity covered that head. The five-file change replaces `17 * * * *` with `0 0 * * *` and updates the matching test and current handbook links. Manual dispatch stays. Recheck if the pull request reopens or this vote is dismissed.
 
-**Residuals.** A skip now costs a full day. Midnight UTC sits on GitHub’s busy hour. Closed RFC 3514 and AgentFS `wiki/architecture-tracks.md` still describe the hourly schedule. 24× fewer sequences is not a measured token saving. After merge, check that each day produces a scheduled run.
+**Residuals.** A skip now costs a full day. Midnight UTC sits on GitHub’s busy hour. Closed RFC 3514 and AgentFS `wiki/architecture-tracks.md` still describe the hourly schedule. 24× fewer sequences is not a measured token saving. After merge, check that each day produces a scheduled run. [Does a dream after the #3765 merge prove the midnight UTC schedule fired?](review-distinctions.md#does-a-dream-after-the-3765-merge-prove-the-midnight-utc-schedule-fired) keeps leftover run `53208739593` distinct from that check.
 
 ## Which #3763 record should I use?
 

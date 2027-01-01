@@ -85,6 +85,7 @@ Unfinished or failed Tests, rollups, post-merge workflows, runtime or packaging 
 - [Does a green check rollup prove required Tests ran?](review-distinctions.md#does-a-green-check-rollup-prove-required-tests-ran) — match each required check to a successful run (#3548).
 - [Does a missing Tests run on an `agentfs` pull request match a required `main` check?](review-distinctions.md#does-a-missing-tests-run-on-an-agentfs-pull-request-match-a-required-main-check)
 - [Do green pull-request checks show a post-merge workflow ran?](review-distinctions.md#do-green-pull-request-checks-show-a-post-merge-workflow-ran)
+- [Does a dream after the #3765 merge prove the midnight UTC schedule fired?](review-distinctions.md#does-a-dream-after-the-3765-merge-prove-the-midnight-utc-schedule-fired) — keep green CI, the leftover 22:17 UTC sequence, later dreams from that run, a schedule distillation, and a stale hourly page distinct (#3765).
 - [Does leftover `require_code_owner_review` protect a repository with no matching CODEOWNERS rule?](review-distinctions.md#does-leftover-require_code_owner_review-protect-a-repository-with-no-matching-codeowners-rule)
 - [Does a passing Node or Deno suite cover Browser for Silicon tests?](review-distinctions.md#does-a-passing-node-or-deno-suite-cover-browser-for-silicon-tests) — check the browser assertion shim, also before suggesting an assertion (#3670, #3716).
 - [Did the AgentFS policy test run in each Silicon job?](review-distinctions.md#did-the-agentfs-policy-test-run-in-each-silicon-job)
