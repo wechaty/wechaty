@@ -21,7 +21,7 @@ Before treating a red `shipfail` check as a PR defect (newer failures still need
 
 Unrelated `ShipFailˢⁱ ⚡` failures quoting `diagnostic hint: usage-limit` recorded through `2026-12-20` (unchanged by `2026-12-22` / `32dc4b3` audits):
 
-- `#3532`, `#3543`, `#3544`, `#3551` (recorded as `Muse exit 1, diagnostic hint: usage-limit`), `#3565`, `#3567`, `#3582`, `#3586`, `#3587`, `#3589`, and [`#3599`][pr-3599] (`run 50630787883/job/156228941094` on `7dbe7c9`, notice `7887498631`).
+- `#3532` *(Discussion reply failures post alongside the reply under its top-level parent — `#3532`'s PR `usage-limit` does not establish Discussion delivery; at `13a1d01` the action rejected the org URL before choosing a parent, fixed at `d9c795f`; [ShipFailˢⁱ 🌀 `e881794f`](../../shipfail/wiki/execution-failures.md#where-would-a-discussion-reply-failure-appear))*, `#3543`, `#3544`, `#3551` (recorded as `Muse exit 1, diagnostic hint: usage-limit`), `#3565`, `#3567`, `#3582`, `#3586`, `#3587`, `#3589`, and [`#3599`][pr-3599] (`run 50630787883/job/156228941094` on `7dbe7c9`, notice `7887498631`).
 
 ### Unquoted Muse/ShipFail usage-limit reports (`6` distinct PRs through `2026-12-22` / `32dc4b3`)
 
