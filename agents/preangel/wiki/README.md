@@ -95,6 +95,7 @@ Unfinished or failed Tests, rollups, post-merge workflows, runtime or packaging 
 - [Can a packed type check still pass when a declaration is broken?](review-distinctions.md#can-a-packed-type-check-still-pass-when-a-declaration-is-broken)
 - [Does a passing PuppetMock matrix cover nested logout?](review-distinctions.md#does-a-passing-puppetmock-matrix-cover-nested-logout)
 - [Does a passing startup ding prove events before `bot.start()` still reach the bot?](review-distinctions.md#does-a-passing-startup-ding-prove-events-before-botstart-still-reach-the-bot) — keep the startup `first` ding, #3495 buffering, Huan’s stop-time `messages-before-start` miss, and Claude’s unreproduced leftover distinct (#3678).
+- [Does a passing disposal test prove `emit('error')` after disposal cannot throw?](review-distinctions.md#does-a-passing-disposal-test-prove-emiterror-after-disposal-cannot-throw) — keep a quiet disposed bot, the recorded `9bd6295` `bot.stop()` rejection, Claude’s unmarked `97e66e2` leftover, and Huan’s keep-listeners-through-stop note distinct (#3678).
 - [Should an automatic review have an empty task?](review-distinctions.md#should-an-automatic-review-have-an-empty-task)
 
 ## Did the instructions reach the agent?
