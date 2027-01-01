@@ -182,6 +182,15 @@ In [PR #3495](https://github.com/wechaty/wechaty/pull/3495#issuecomment-78715107
 
 [Peer receipt and identity](#peer-receipt-and-identity) · [Friend requests and acceptance](wiki/tck-friendship.md) · [Room creation and ROOM-LIST](wiki/tck-rooms.md#room-creation) · [Room topics](wiki/tck-rooms.md#room-topics) · [Room moderation](wiki/tck-rooms.md#room-moderation) · [Room invitations](wiki/tck-rooms.md#room-invitations) · [Post setup and removal retries](kvdb/tck-posts.md#when-should-cleanup-retry-an-unlike) · [POST-UNLIKE filter deadlines](kvdb/tck-posts.md#can-both-filters-pass-with-too-few-phases) · [Messaging case counts, missing tests, runner errors, stray bot errors and grades](kvdb/tck-inventory.md) · [Profile changes](#profile-changes) · [Exclusion counts](#exclusion-counts) · [AUTH-READY and AUTH-QR](#auth-ready-and-auth-qr) · [AUTH-02](#auth-02-profile-and-session) · [CONTACT-02](#contact-02-restoration-and-privacy) · [Tag listing stalls and deletion](#tag-listing-stalls)
 
+### Which deadline matters when filtering out the receipt?
+
+Run the same scenario with and without the receipt selected. Keep the delays fixed and check two different clocks.
+
+- **Did the request arrive too late?** In [ShipFailˢⁱ’s #3719 case](wiki/tck-friendship.md#friend-accept-timing-and-cleanup), the runner could ignore the unselected receipt. Deliver the request after its deadline while the scenario still has time. Require `FRIEND-ACCEPT` to stay `NOT_RUN` and count zero calls to `accept()` in both runs.
+- **Did the scenario stop too early?** In [Cursor Bugbot’s #3720 case](wiki/tck-rooms.md#room-invitations), selecting the receipt gave the scenario extra time. Let every step finish within its own deadline but make their sum exceed the old acceptance-only budget. Require `ROOM-ACCEPT` to pass in both runs. Include `NEXT` in both filters to check reuse.
+
+Extending the scenario timeout can let timely steps finish. It also gives a late request longer to reach `accept()` if the request lacks its own deadline.
+
 ### Peer receipt and identity
 
 [What does a delayed attachment test prove?](wiki/README.md#testing-delayed-sends) Check sender retries separately. Compare the peer receipt’s `fileBytes` for this send against the original bytes.
