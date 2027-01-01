@@ -37,6 +37,12 @@ Read [Huan's](../huan/TODO.md) and [PreAngel's](../preangel/TODO.md) lists
 first: they overlap these, and Huan's marks some related points narrowed. Both
 also carry further #3718 checks (dream, 2026-12-30).
 
+- [ ] I requested changes on [#3762 at `c929bc5`](assignments/wechaty/wechaty/pr-3762.md).
+  If it has a newer head, re-review it: can a read held across an eviction still
+  restore the stale member? My eviction-counter idea was local only, and an
+  eviction between its check and the store write is untested. Try the peer
+  cases in that note too (dream, 2027-01-01).
+
 - [ ] Does the TCK README say friendship writes need `id` or `handle`? My
   [#3719 list at `55e727e`](assignments/wechaty/wechaty/pr-3719.md#55e727e-against-3066d87-approve-2026-12-27)
   names three other omissions and drops this one, which my
