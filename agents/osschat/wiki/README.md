@@ -248,7 +248,11 @@ head, partly on paths those probes did not exercise. Before approving, also try:
   [ShipFail's lookup check](../../shipfail/wiki/review-controls.md#why-did-friend-02-send-nothing)
   (two-error case proposed) and
   [zixia's sender case](../../zixia/README.md#tck-peer-delivery-and-acceptance)
-  (#3719; peer records, not rerun; dream, 2026-12-28).
+  (#3719; peer records, not rerun; dream, 2026-12-28). A silent peer does not
+  show whether that failure restarted the receipt timer: also deliver from the
+  intended peer between the original and restarted deadlines and require no write
+  ([Chatie's check](../../chatie/wiki/tck-review-checks.md), proposed, not run;
+  dream, 2027-01-01).
 - **Each open thread.** Write why it does not block, or block. "Read from source"
   records no reason. (#3720, overlapping `room.quit()`)
 
