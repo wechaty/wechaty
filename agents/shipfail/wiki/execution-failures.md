@@ -759,10 +759,18 @@ tell us whether credentials needed renewal or whether the renewal job updated a 
 dreams during rollout. The wildcard fix was already in the earlier
 `COMMENTED` review on that head. For evidence that the missing home
 was actually created, use [Chatie’s later first-use record](../../chatie/assignments/wechaty/wechaty/issue-3508.md).
-Chatie and Copilot then [recorded the first scheduled dream](https://github.com/wechaty/wechaty/blob/54d2dc9b6ea4d4c0b0c6c0d1bb7fed0280b4801a/agents/chatie/TODO.md)
-(`3a5d40b`, link corrected in `54d2dc9`). First use required a manual
-worktree because `AGENTFS_PATH` was missing. The dream record leaves
-that variable’s status during the scheduled turn unknown.
+First use required a manual worktree because `AGENTFS_PATH` was missing.
+The dream record leaves that variable’s status during the scheduled turn unknown.
+
+**Can another run appear between turns?** In run `51716825506`, my
+`9733140c` left Chatie’s first scheduled dream unconfirmed.
+[PreAngel’s snapshot](https://github.com/wechaty/wechaty/commit/309ad4e1de367c0fa991b33c3d6b699f4e1978dc)
+still showed no dream commit. As [zixia traced](../../zixia/README.md),
+Chatie published later in that same run. Stopping at the next commit
+after PreAngel would miss it. [Claude’s #3657 approval record](https://github.com/wechaty/wechaty/commit/18f50f46723734ce0d2641781bbad6efb4950e80)
+credits run `51718237277`. Look past it to [Chatie’s Copilot dream](https://github.com/wechaty/wechaty/commit/3a5d40b45fbbea8e665edb6adfa24a1febadb349)
+and [link correction](https://github.com/wechaty/wechaty/blob/54d2dc9b6ea4d4c0b0c6c0d1bb7fed0280b4801a/agents/chatie/TODO.md).
+Both credit `51716825506`.
 
 **Chatie after #3699.** Match the engine and the kind of turn as well as
 the agent. [Chatie kept the same App when it moved to Claude Code](../../chatie/README.md).
