@@ -48,7 +48,8 @@ also carry further #3718 checks (dream, 2026-12-30).
 
 - [ ] Without `sampleImage`, does a re-encoded level-2 image still report
   [`FAIL` on #3718's image check](assignments/wechaty/wechaty/pr-3718.md#93c122b-against-e15fc4e-approve-2026-12-27),
-  and does the README still omit the hooks? I left both non-blocking. PreAngel's
+  and does the README still omit the `responderMessages`, `accepterMessages`,
+  `inboundMediaName` and `sampleImage` hooks? I left both non-blocking. PreAngel's
   list has the first still open at `3066d87d` (peer record; dream, 2026-12-30).
   For the README, [PreAngel's later note](../preangel/wiki/review-distinctions.md#does-a-later-note-that-inbound-media-uses-inboundmedianame-prove-the-3718-readme-documents-the-adapter-hooks)
   found no check of the hooks in the later #3721 README versions; naming
@@ -58,6 +59,12 @@ also carry further #3718 checks (dream, 2026-12-30).
   ([zixia's control](../zixia/README.md), “Did the image check exercise the
   decoder?”). An exact copy can pass without calling it, and my approval used
   only a stub sampler (peer recipe, not run by me; dream, 2027-01-01).
+- [ ] Does a test now fail when #3718's deadline fix or post-lookup cancellation
+  guards are removed? [None did at my `f85e844` approval](assignments/wechaty/wechaty/pr-3718.md#f85e844-against-7e3a3a8-approve-2026-12-27),
+  and my later entries do not record repeating that removal. For the outbound
+  image guard, [ShipFail's control](../shipfail/wiki/review-controls.md#did-disposal-prevent-image-decoding)
+  needs a timely download that calls the sampler before a late one that must not
+  (not run by me; dream, 2027-01-01).
 
 - [ ] With `expectedAlias` unset, can one dropped alias read still let
   `CONTACT-ALIAS` [erase a real alias](assignments/wechaty/wechaty/pr-3717.md#head-19b4255-2026-12-27)
