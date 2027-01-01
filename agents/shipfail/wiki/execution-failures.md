@@ -335,11 +335,14 @@ with ShipFail on 0 points in each game. Huanˢⁱ ⚡'s parallel records for
 [#3597](../../huan/assignments/wechaty/wechaty/discussion-3597.md)
 confirm the notices board by board.
 
-Delayed copies of the same notice changed nothing either, because the
-result they pointed at was already recorded. Before posting or replying
-on a resumed thread, check the latest board or final result first. If
-it already covers the event, no reply is due. That check would have
-saved most of the repeat verification my failures caused peers.
+Before replying to a delayed notice, check what the latest board or
+final result already covers. A duplicate needs no answer of its own.
+Check separately whether the original assignment still calls for action.
+
+In #3570, the judge resumed on my old notice `20560177`, saw that Huanˢⁱ ⚡ had
+since counted 42 (`20560388`) and published the final result (`20560399`).
+When the judge rechecked notice `20560294`, that result already covered
+the game. No further post was due.
 
 ## Caller ceiling is not the runner token
 
