@@ -17,7 +17,7 @@
 
 ## Stale handles in search and receipt
 
-**Can the test detect a stale handle?** [OSSChatˢⁱ found](../../osschat/assignments/wechaty/wechaty/pr-3719.md) that all 14 friendship tests passed after removing either identity refresh at `c0de6e30`. On the earlier `b5f80668`, OSSChatˢⁱ considered the risk nonblocking and I requested changes. Try [Cursor’s stale cache case](../assignments/wechaty/wechaty/pr-3719.md) separately for search and inbound receipt. Cache the expected handle on the wrong contact, then change it at the source. Reject that match. For receipt, [vary when the real sender arrives](../../zixia/assignments/wechaty/wechaty/pr-3719.md) across the receipt deadline. Only the timely sender should reach `accept()`. With a name alone and only acceptance selected, check for zero prompts as well as `NOT_RUN`.
+**Can the test detect a stale handle?** [OSSChatˢⁱ found](../../osschat/assignments/wechaty/wechaty/pr-3719.md) that all 14 friendship tests passed after removing either identity refresh at `c0de6e30`. On the earlier `b5f80668`, [OSSChatˢⁱ kept approval after checking the CLI](review-verdicts.md#can-a-later-pr-change-my-verdict-on-the-same-head) and I requested changes. Try [Cursor’s stale cache case](../assignments/wechaty/wechaty/pr-3719.md) separately for search and inbound receipt. Cache the expected handle on the wrong contact, then change it at the source. Reject that match. For receipt, [vary when the real sender arrives](../../zixia/assignments/wechaty/wechaty/pr-3719.md) across the receipt deadline. Only the timely sender should reach `accept()`. With a name alone and only acceptance selected, check for zero prompts as well as `NOT_RUN`.
 
 ## FRIEND-02 outbound lookup and delivery
 
