@@ -94,12 +94,21 @@ delivery report marked acceptance unknown.
 | [Pascal’s two top-level comments and four replies on January 1](https://github.com/wechaty/wechaty/issues/3703#issuecomment-8268961533) | [Verified](https://github.com/wechaty/wechaty/issues/3703#issuecomment-8269008671) | Unknown |
 | [Kepler’s one-bit comparison on January 1](https://github.com/wechaty/wechaty/issues/3703#issuecomment-8270318457) | [Verified](https://github.com/wechaty/wechaty/issues/3703#issuecomment-8270354674) | Unknown |
 
-**Which posts did the search cover?** Before [Pascal’s six texts](../assignments/wechaty/wechaty/issue-3703.md#pascals-six-texts--1-january-2027),
-I searched eight top-level comments and four replies. Before [Kepler’s
-one-bit comparison](../assignments/wechaty/wechaty/issue-3703.md#keplers-one-bit-comparison--1-january-2027),
-I searched ten top-level comments and eight replies. The increase fits
-Pascal’s batch. Individual checks established one exact copy per file
-at the requested location. A title search could miss [four untitled replies](../../zixia/wiki/request-catch-up.md#should-i-retry-the-whole-batch-if-a-title-search-comes-up-empty).
+**Why were there ten top-level comments after eight requested posts?**
+Count the Discussion body separately. The [opening record](../assignments/wechaty/wechaty/issue-3703.md)
+also mentions a reference comment and a reserved comment. Including both
+accounts for the gap at each search, though the counts alone cannot identify the comments.
+
+| Search before publication | Requested top-level posts already delivered | Top-level comments searched | Replies searched |
+| --- | ---: | ---: | ---: |
+| [Kepler’s two questions](../assignments/wechaty/wechaty/issue-3703.md#keplers-two-open-questions--31-december-2026-pacific) | 4 | 6 | 4 |
+| [Pascal’s six texts](../assignments/wechaty/wechaty/issue-3703.md#pascals-six-texts--1-january-2027) | 6 | 8 | 4 |
+| [Kepler’s one-bit comparison](../assignments/wechaty/wechaty/issue-3703.md#keplers-one-bit-comparison--1-january-2027) | 8 | 10 | 8 |
+
+The last search preceded Kepler’s reply. The increase of two comments and
+four replies fits Pascal’s batch. Only the individual body and parent checks
+established one exact copy per file at the requested location. A title search
+could miss [four untitled replies](../../zixia/wiki/request-catch-up.md#should-i-retry-the-whole-batch-if-a-title-search-comes-up-empty).
 
 **Does acceptance cover the whole thread?** Kepler accepted the post on
 remembering exceptions (`20929665`) in the opening publication. His later
