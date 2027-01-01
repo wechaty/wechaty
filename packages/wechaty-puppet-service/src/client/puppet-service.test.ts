@@ -12,6 +12,7 @@ import { useTempHome } from '../../tests/fixtures/temp-home.ts'
 import { PuppetMock } from 'wechaty-puppet-mock'
 import { FileBox } from 'file-box'
 
+import type { PayloadStore } from './payload-store.ts'
 import { PuppetService } from './puppet-service.ts'
 import { PuppetServer } from '../mod.ts'
 
@@ -280,4 +281,107 @@ test('PuppetService: callTimeoutMs 0 disables the deadline; a negative, non-fini
   mock.messageSendText = async () => 'message-id'
   // Connect aborts at once for a deadline of 0; the option maps it to "none".
   assert.equal(await service.messageSendText('room-id', 'hi'), 'message-id', 'a call succeeds with no deadline')
+})
+
+test('member eviction fences late RPCs and writes, and surfaces a failed delete', { timeout: 20_000 }, async t => {
+  const endpoint = `127.0.0.1:${await freePort()}`
+  const { mock, server, service } = useServiceFixture(t, endpoint, `insecure_${crypto.randomUUID()}`)
+  const bot = mock.mocker.createContact({ name: 'Bot' })
+  await mock.start()
+  await server.start()
+  await service.start()
+  mock.mocker.login(bot)
+  mock.dispatchEvent(new PUPPET.WechatyEvent('ready', { detail: { data: 'ready' } }))
+  await service.ready()
+
+  let alias = 'initial'
+  let hold: (() => Promise<void>) | undefined
+  mock.roomMemberPayload = async (_roomId, id) => {
+    const observed = alias
+    await hold?.()
+    return { avatar: '', id, name: id, roomAlias: observed }
+  }
+  const read = async (id: string) => (await service.roomMemberPayload('team', id)).roomAlias
+  const refresh = () => service.roomMemberPayloadDirty('team', 'alice')
+  for (const id of [ 'bob', 'alice' ]) {
+    await refresh()
+    if (id === 'bob') assert.equal(await read('alice'), alias)
+    const started = Promise.withResolvers<void>()
+    const release = Promise.withResolvers<void>()
+    hold = async () => {
+      started.resolve()
+      await release.promise
+    }
+    const pending = read(id)
+    try {
+      await Promise.race([ started.promise, pending.then(() => assert.fail('expected an RPC')) ])
+      alias = 'after-' + id
+      await refresh()
+    } finally {
+      hold = undefined
+      release.resolve()
+      await pending
+    }
+    assert.equal(await read('alice'), alias)
+  }
+
+  const store = (service as unknown as { _payloadStore: PayloadStore })._payloadStore.roomMember
+  assert.ok(store)
+  const writing = Promise.withResolvers<void>()
+  const finish = Promise.withResolvers<void>()
+  const set = store.set.bind(store)
+  store.set = async (key, value) => {
+    writing.resolve()
+    await finish.promise
+    return set(key, value)
+  }
+  const writingBob = read('bob')
+  try {
+    await Promise.race([ writing.promise, writingBob.then(() => assert.fail('expected a store write')) ])
+    alias = 'after-write'
+    service.onDirty({ payloadId: 'team', payloadType: PUPPET.types.Dirty.RoomMember })
+  } finally {
+    finish.resolve()
+    await writingBob
+    store.set = set
+  }
+  assert.equal(await read('alice'), alias)
+  const remove = store.delete.bind(store)
+  const reported = new Promise<unknown>(resolve => service.once('error', resolve))
+  store.delete = async () => { throw new Error('delete failed') }
+  try {
+    alias = 'after-failure'
+    await assert.rejects(refresh(), /delete failed/)
+    assert.ok(await reported)
+    assert.equal(await read('alice'), alias)
+  } finally {
+    store.delete = remove
+  }
+  // The store hook queues its close first. This second listener must
+  // never make that close wait for a delete against the next store.
+  service.once('logout', () => {
+    service.onDirty({ payloadId: 'team', payloadType: PUPPET.types.Dirty.RoomMember })
+  })
+  await service.logout('re-login')
+  await refresh()
+  service.login(bot.id)
+  alias = 'after-login'
+  assert.equal((await service.roomMemberRawPayload('team', 'alice')).roomAlias, alias)
+  await refresh()
+  assert.equal(await read('alice'), alias)
+
+  // Start a new session with a healthy alias on disk, but fail to open
+  // that account's cache once. The missed eviction must survive re-login.
+  await service.logout('simulate transient storage failure')
+  const unopened = (service as unknown as { _payloadStore: PayloadStore })._payloadStore
+  unopened.start = async () => { throw new Error('open failed') }
+  service.login(bot.id)
+  const unavailable = new Promise<unknown>(resolve => service.once('error', resolve))
+  await assert.rejects(refresh(), /room member store unavailable/)
+  assert.ok(await unavailable)
+  await service.logout('reopen storage')
+  service.login(bot.id)
+  alias = 'after-reopen'
+  assert.equal(await read('alice'), alias)
+  await service.stop()
 })

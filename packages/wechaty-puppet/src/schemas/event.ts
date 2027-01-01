@@ -107,6 +107,8 @@ export interface EventHeartbeatPayload {
 }
 
 export interface EventDirtyPayload {
+  /** For RoomMember, payloadId identifies the room. Omit memberId to evict all members. */
+  memberId?: string,
   payloadType : DirtyType,
   payloadId   : string,
 }

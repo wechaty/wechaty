@@ -389,15 +389,13 @@ function registerPuppetEventBridge (
                 await dependencies.contactReady(payloadId)
                 break
 
-              /**
-               * Room members are cached per room, so a `RoomMember` dirty event
-               * carries a room id: refreshing the room reloads its members.
-               * Treating it as a contact id made every membership change fail
-               * a contact lookup.
-               */
               case PUPPET.types.Dirty.Room:
-              case PUPPET.types.Dirty.RoomMember:
                 await dependencies.roomReady(payloadId)
+                break
+
+              // Puppet already evicted member details. Alias reads refill
+              // them lazily. Roster changes also dirty the Room payload.
+              case PUPPET.types.Dirty.RoomMember:
                 break
 
               /**

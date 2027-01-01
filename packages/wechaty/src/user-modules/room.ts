@@ -914,7 +914,9 @@ class RoomMixin extends MixinBase implements SayableSayer {
   /**
    * Return contact's roomAlias in the room
    * @param {Contact} contact
-   * @returns {Promise<string | null>} - If a contact has an alias in room, return string, otherwise return null
+   * With refresh, invalidate this member before reading. Snapshot providers
+   * may evict all member details. A failed invalidation rejects the read.
+   * @returns The room alias, or undefined when none is available.
    * @example
    * const bot = new Wechaty()
    * bot
@@ -928,7 +930,15 @@ class RoomMixin extends MixinBase implements SayableSayer {
    * })
    * .start()
    */
-  async alias (contact: Contact, admittedSignal?: AbortSignal): Promise<undefined | string> {
+  async alias (
+    contact: Contact,
+    options?: { refresh?: boolean } | AbortSignal,
+  ): Promise<undefined | string> {
+    // Existing mention senders pass their admitted operation signal.
+    const admittedSignal = options && 'aborted' in options ? options : undefined
+    if (options && 'refresh' in options && options.refresh) {
+      await this.wechaty.puppet.roomMemberPayloadDirty(this.id, contact.id)
+    }
     const memberPayload = await this.wechaty.puppet.roomMemberPayload(this.id, contact.id, admittedSignal)
 
     if (memberPayload.roomAlias) {

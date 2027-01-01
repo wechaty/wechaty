@@ -219,8 +219,8 @@ test('dirty events refresh the right entity for every DirtyType', async () => {
   const routes: Array<[PUPPET.types.Dirty, string[]]> = [
     [ Dirty.Contact, [ 'contactReady:id-2' ] ],
     [ Dirty.Room, [ 'roomReady:id-3' ] ],
-    // A RoomMember dirty event carries a room id, not a contact id.
-    [ Dirty.RoomMember, [ 'roomReady:id-4' ] ],
+    // Member details reload on demand without preparing global contacts.
+    [ Dirty.RoomMember, [] ],
     [ Dirty.Message, [] ],
     [ Dirty.Friendship, [] ],
     [ Dirty.Post, [] ],
