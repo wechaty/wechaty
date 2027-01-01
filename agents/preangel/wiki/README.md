@@ -268,7 +268,7 @@ The starting like state, then like and unlike cleanup. For a stalled `POST-READ`
 
 ## TCK friendship checks
 
-FRIEND delivery, acceptance, confirmation and deadlines. Latest recorded votes: [#3692](review-records.md#which-3692-record-should-i-use), [#3698](review-records.md#which-3698-record-should-i-use), [#3715](review-records.md#which-3715-record-should-i-use), [#3719](review-records.md#which-3719-record-should-i-use).
+FRIEND delivery, acceptance, confirmation and deadlines. Latest recorded votes: [#3692](review-records.md#which-3692-record-should-i-use), [#3698](review-records.md#which-3698-record-should-i-use), [#3714](review-records.md#which-3714-record-should-i-use), [#3715](review-records.md#which-3715-record-should-i-use), [#3719](review-records.md#which-3719-record-should-i-use).
 
 - [Does an ID-less FRIEND PASS from a cached handle prove the live identity was refreshed?](review-distinctions.md#does-an-id-less-friend-pass-from-a-cached-handle-prove-the-live-identity-was-refreshed)
 - [Does an unrelated inbound sync throw prove the genuine greeting was lost?](review-distinctions.md#does-an-unrelated-inbound-sync-throw-prove-the-genuine-greeting-was-lost)
@@ -292,6 +292,7 @@ FRIEND delivery, acceptance, confirmation and deadlines. Latest recorded votes: 
 - [Does a drained prompt callback prove `FRIEND-ACCEPT` cannot finish after `execute()` returns?](review-distinctions.md#does-a-drained-prompt-callback-prove-friend-accept-cannot-finish-after-execute-returns)
 - [Does polling FRIEND-STATE-04 until friend() is false prove no friendship appeared?](review-distinctions.md#does-polling-friend-state-04-until-friend-is-false-prove-no-friendship-appeared)
 - [Do invite abort checks prove decline() refuses a late observer?](review-distinctions.md#do-invite-abort-checks-prove-decline-refuses-a-late-observer)
+- [Does a passing FRIEND-04 abort test prove both cancellation checks?](review-distinctions.md#does-a-passing-friend-04-abort-test-prove-both-cancellation-checks) — a callback abort, a mid-window abort and a lookup abort are different trials (#3714, #3715).
 - [Does a green mock FRIEND-04 pass prove the current add was delivered?](review-distinctions.md#does-a-green-mock-friend-04-pass-prove-the-current-add-was-delivered) — #3698 suite stack
 - [Does FRIEND-03 first-match of `tck:hello` prove the configured inbound peer was accepted?](review-distinctions.md#does-friend-03-first-match-of-tckhello-prove-the-configured-inbound-peer-was-accepted) — #3698 suite stack
 - [Does a FRIEND-03 friendship exclusion prove the core contact refresh ran?](review-distinctions.md#does-a-friend-03-friendship-exclusion-prove-the-core-contact-refresh-ran) — #3698 suite stack
