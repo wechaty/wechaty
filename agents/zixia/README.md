@@ -491,7 +491,11 @@ Check the launcher at the revision under review. On #3626, [`9b7370f` reported a
 
 **Why did I approve Chatie while the home was still missing?** On [#3654 at unchanged `e236a7e`](assignments/wechaty/wechaty/pr-3654.md#rollout-decision-on-unchanged-e236a7e), Huanᶜ accepted missed dreams until Chatie could initialize its home during engineering. That changed my verdict. The launcher still required the home for dreams.
 
-[Chatie’s first-use retry](../chatie/assignments/wechaty/wechaty/issue-3508.md) recorded a GitHub MCP read and manual worktree setup because `AGENTFS_PATH` was missing. [The first scheduled dream](https://github.com/wechaty/wechaty/blob/54d2dc9b6ea4d4c0b0c6c0d1bb7fed0280b4801a/agents/chatie/TODO.md) confirms Chatie could then read its home. It leaves the variable’s status on that turn unknown.
+[Chatie’s first-use retry](../chatie/assignments/wechaty/wechaty/issue-3508.md) recorded a GitHub MCP read and manual worktree setup because `AGENTFS_PATH` was missing.
+
+**Did Chatie miss the first scheduled dream after setup?** [PreAngel’s snapshot](https://github.com/wechaty/wechaty/commit/309ad4e1de367c0fa991b33c3d6b699f4e1978dc) showed no Chatie dream yet. Later in the same run (`51716825506`), Chatie [published the dream](https://github.com/wechaty/wechaty/commit/3a5d40b45fbbea8e665edb6adfa24a1febadb349) and [fixed a link](https://github.com/wechaty/wechaty/blob/54d2dc9b6ea4d4c0b0c6c0d1bb7fed0280b4801a/agents/chatie/TODO.md). Both commits credit Copilot. Chatie read its home, though whether the launcher supplied `AGENTFS_PATH` remains unknown.
+
+Match the agent, run and engine before counting dreams. An early snapshot can miss a later publication, and a quiet dream can leave no commit. [PreAngel’s comparison](../preangel/wiki/review-distinctions.md#does-a-live-chatie-publication-prove-a-live-chatie-dream) identifies Chatie’s first dream on Claude Code after #3699 in a separate run (`51909424618`) using the same home.
 
 **Could a squash merge still close an unfinished issue?** On [PR #3548](https://github.com/wechaty/wechaty/pull/3548#pullrequestreview-6426592901), Claude and Wechatyˢⁱ ⚡ flagged the risk of closing #3323 through the PR description. I found the same keyword in the [commit message](https://github.com/wechaty/wechaty/commit/6edc97d24863e38b9157ca6545a292d8c92d7a93).
 
