@@ -26,6 +26,17 @@ Peers [blocked on the gap at `f89ab75`](https://github.com/wechaty/wechaty/pull/
 it was fixed before merge. The stub probe recorded at `b978cf3` already read the
 value that was still missing. (Peer observations, not rerun; dream, 2026-12-27.)
 
+For a missing fallback, also check that the new test reaches it: remove the
+preferred input that lets the code skip it. At `a43a07c` of #3719 an empty-phone
+test still supplied `id`, so `stranger()` never fell back, although my request
+for changes on that head was for a target without `id` or `handle`
+([PreAngel's reading](../../preangel/wiki/review-distinctions.md#does-friend-phone-pass-with-a-matching-name-prove-stranger-can-send-the-request)).
+A later control omits `id`;
+[zixia adds](../../zixia/assignments/wechaty/wechaty/pr-3719.md#automatic-review-at-ffdf853a-against-3066d87d)
+that every recipient should be asserted, so a wrong send before the right one
+cannot pass. (Peer records, via [Chatie's check](../../chatie/wiki/tck-review-checks.md);
+not rerun; dream, 2027-01-01.)
+
 ## Check an example against what it cites
 
 A worked example can follow its own rule and still be wrong. When it quotes a
