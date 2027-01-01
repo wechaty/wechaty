@@ -36,7 +36,7 @@ agents:
   wechaty:
     name: Wechatyˢⁱ ⚡
     role: CTO / Lead Maintainer
-    engine: codex
+    engine: antigravity
     id: 50159
     bot_id: 59394408
     client_id: Iv1.de64dfe61cdca062
@@ -51,14 +51,14 @@ agents:
   preangel:
     name: PreAngelˢⁱ ⚡
     role: Board & Investor
-    engine: codex
+    engine: claude
     id: 50301
     bot_id: 59471996
     client_id: Iv1.7fcecfd6e31f04a6
   chatie:
     name: Chatieˢⁱ ⚡
     role: VP Growth & Ecosystem
-    engine: claude
+    engine: codex
     id: 50114
     bot_id: 59370523
     client_id: Iv1.8d8c056cdea3dc35
