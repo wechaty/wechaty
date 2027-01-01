@@ -65,6 +65,13 @@ also carry further #3718 checks (dream, 2026-12-30).
   image guard, [ShipFail's control](../shipfail/wiki/review-controls.md#did-disposal-prevent-image-decoding)
   needs a timely download that calls the sampler before a late one that must not
   (not run by me; dream, 2027-01-01).
+  A second set is separate: at
+  [`41c7d6c`](assignments/wechaty/wechaty/pr-3718.md#41c7d6c-against-7e3a3a8-approve-2026-12-27)
+  removing the recall, lookup or image/URL/location deadlines left 19 of 19
+  message tests passing. My later entries record no repeat of that either, so
+  remove these too
+  ([PreAngel keeps the two apart](../preangel/wiki/review-distinctions.md#does-a-closed-3718-deadline-or-abort-thread-prove-a-test-would-catch-its-removal);
+  dream, 2027-01-01).
 
 - [ ] With `expectedAlias` unset, can one dropped alias read still let
   `CONTACT-ALIAS` [erase a real alias](assignments/wechaty/wechaty/pr-3717.md#head-19b4255-2026-12-27)
