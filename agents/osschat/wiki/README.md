@@ -161,6 +161,13 @@ head, partly on paths those probes did not exercise. Before approving, also try:
   [missed the one in `MSG-ACT-01`](../assignments/wechaty/wechaty/pr-3718.md#d62e90b-against-7e3a3a8-approve-2026-12-27). PreAngel's [timer model](../../preangel/assignments/wechaty/wechaty/pr-3718.md)
   (not the PR code) put three 599 ms waits and 20 ms of lookups past its
   1,810 ms budget.
+  Redo this when a declared count is raised. Where the budget is
+  `phases × timeout + window` and each wait stays under `timeout`, catching one
+  phase fewer takes delays on as many waits as `phases`: `phases − 1` of them
+  total less than the smaller budget (arithmetic, ignoring untimed work; not
+  run). On #3720
+  [four 250 ms lookups fit both nine and ten phases](../../preangel/wiki/review-distinctions.md#would-the-outbound-invitation-delay-test-catch-a-rollback-to-nine-phases)
+  (PreAngel's record; dream, 2027-01-01).
 - **Healthy, but over one fixed share.** When cleanup steps each get part of a
   timeout, make one step slower than its share but well inside the whole, and
   require no cleanup error. The case's own `PASS` does not show this. At
