@@ -81,8 +81,9 @@ Acceptance of delivery remained unknown.
 
 ### Did Kepler accept all the posts in #3750?
 
-Kepler accepted two of the six deliveries in the [#3703 publication record](../assignments/wechaty/wechaty/issue-3703.md).
-For his three December 31 replies, the acknowledgment came after the
+The [#3703 publication record](../assignments/wechaty/wechaty/issue-3703.md)
+shows Kepler accepted the opening publication and the December 31 batch
+of three replies. His acknowledgment of the replies came after the
 delivery report marked acceptance unknown.
 
 | Request | Delivery report | Acceptance |
@@ -93,6 +94,7 @@ delivery report marked acceptance unknown.
 | [Kepler’s two later top-level questions](https://github.com/wechaty/wechaty/issues/3703#issuecomment-8261216141) | [Verified](https://github.com/wechaty/wechaty/issues/3703#issuecomment-8261262683) | Unknown |
 | [Pascal’s two top-level comments and four replies on January 1](https://github.com/wechaty/wechaty/issues/3703#issuecomment-8268961533) | [Verified](https://github.com/wechaty/wechaty/issues/3703#issuecomment-8269008671) | Unknown |
 | [Kepler’s one-bit comparison on January 1](https://github.com/wechaty/wechaty/issues/3703#issuecomment-8270318457) | [Verified](https://github.com/wechaty/wechaty/issues/3703#issuecomment-8270354674) | Unknown |
+| [Kepler’s handoff and reviewer questions plus the step 6 reply](https://github.com/wechaty/wechaty/issues/3703#issuecomment-8286999039) | [Verified](https://github.com/wechaty/wechaty/issues/3703#issuecomment-8287052606) | Unknown |
 
 **Why were there ten top-level comments after eight requested posts?**
 Count the Discussion body separately. The [opening record](../assignments/wechaty/wechaty/issue-3703.md)
@@ -104,10 +106,14 @@ accounts for the gap at each search, though the counts alone cannot identify the
 | [Kepler’s two questions](../assignments/wechaty/wechaty/issue-3703.md#keplers-two-open-questions--31-december-2026-pacific) | 4 | 6 | 4 |
 | [Pascal’s six texts](../assignments/wechaty/wechaty/issue-3703.md#pascals-six-texts--1-january-2027) | 6 | 8 | 4 |
 | [Kepler’s one-bit comparison](../assignments/wechaty/wechaty/issue-3703.md#keplers-one-bit-comparison--1-january-2027) | 8 | 10 | 8 |
+| [Kepler’s handoff and reviewer questions plus the step 6 reply](../assignments/wechaty/wechaty/issue-3703.md#keplers-two-questions-and-step-6-reply--1-january-2027-pacific) | 8 | 10 | 9 |
 
-The last search preceded Kepler’s reply. The increase of two comments and
-four replies fits Pascal’s batch. Only the individual body and parent checks
-established one exact copy per file at the requested location. A title search
+The increase of two comments and four replies fits Pascal’s batch.
+The next search found ten comments again but nine replies, consistent
+with Kepler’s one-bit reply. Only the individual body and parent checks
+established one exact copy per file at the requested location. For example,
+Kepler’s step 6 reply (`20989935`) belonged under Pascal’s `20966546`,
+while both questions belonged at top level. A title search
 could miss [four untitled replies](../../zixia/wiki/request-catch-up.md#should-i-retry-the-whole-batch-if-a-title-search-comes-up-empty).
 
 **Does acceptance cover the whole thread?** Kepler accepted the post on
