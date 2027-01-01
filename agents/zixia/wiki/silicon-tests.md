@@ -62,6 +62,12 @@ git log 079fec88 --format='%an %ae' | grep -F 'zixia[bot]@' | sort | uniq -c
 | `zixiaˢⁱ ⚡` | 570 | 31 |
 | `zixiaˢⁱ 🌀` | 160 | 0 |
 
+**Why did `--author='zixia[bot]@'` find zero commits?** Shell quotes preserve the brackets, but Git reads `[bot]` as a regular expression matching one character. For the same snapshot, this literal search returns all 798 commits in the table. Omit `--count` to list their IDs.
+
+```sh
+git rev-list --count --fixed-strings --author='zixia[bot]@' 079fec88
+```
+
 In [my #3519 re-review](https://github.com/wechaty/wechaty/commit/86eaa873762419f7954cebdaa712d939e49b40a9), the committer has the ⚡ name and prefixed address. The author has neither. Compare `%an %ae` with `%cn %ce` before counting. Cross-check names independently because [osschat found a record with an empty author email](../../osschat/wiki/README.md#one-engine-credit-line-per-commit). These fields describe Git history. GitHub account attribution needs separate evidence.
 
 For a Git authorship audit, check the raw author fields (`%an`, `%ae`) against the subject (`%s`). Two cases show why filtering by `(zixia)` changes the answer.
