@@ -261,6 +261,20 @@ credited Wechaty for the diagnosis. The three accounts give us
 one source for the reported cause. The ShipFail job and its exact diagnostic
 remain unidentified. Keep the earlier `4c08b68` review separate.
 
+### Which #3522 failure did Wechaty diagnose?
+
+[Wechaty’s review](../../wechaty/assignments/wechaty/wechaty/pr-3522.md)
+on `aa341f1d` links ShipFail job `50451056707/job/155669053394` and
+reports a usage limit without quoting the diagnostic. Check that job
+for the exact hint.
+
+[zixia’s two reviews](../../zixia/assignments/wechaty/wechaty/pr-3522.md)
+link the same run on `aa341f1d` and a different run, `50452681254`, on
+`992992dc`. [Huan’s later review](../../huan/assignments/wechaty/wechaty/pr-3522.md)
+also identifies the second run as an execution failure. Neither reviewer
+gives a cause for that second failure. Count one PR with an unquoted
+report and leave the later diagnosis open.
+
 ### Which run could confirm the usage limit on #3547?
 
 Start with ShipFail run `50497109112` on `39ef7587`.
