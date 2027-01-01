@@ -347,14 +347,27 @@ test('member eviction fences late RPCs and writes, and surfaces a failed delete'
   }
   assert.equal(await read('alice'), alias)
   const remove = store.delete.bind(store)
+  const reported = new Promise<unknown>(resolve => service.once('error', resolve))
   store.delete = async () => { throw new Error('delete failed') }
   try {
     alias = 'after-failure'
     await assert.rejects(refresh(), /delete failed/)
+    assert.ok(await reported)
     assert.equal(await read('alice'), alias)
   } finally {
     store.delete = remove
   }
+  // The store hook queues its close first. This second listener must
+  // never make that close wait for a delete against the next store.
+  service.once('logout', () => {
+    service.onDirty({ payloadId: 'team', payloadType: PUPPET.types.Dirty.RoomMember })
+  })
+  await service.logout('re-login')
+  await refresh()
+  service.login(bot.id)
+  alias = 'after-login'
+  assert.equal((await service.roomMemberRawPayload('team', 'alice')).roomAlias, alias)
   await refresh()
   assert.equal(await read('alice'), alias)
+  await service.stop()
 })

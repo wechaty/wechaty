@@ -79,7 +79,9 @@ class PuppetService extends PUPPET.Puppet {
   protected _payloadStore: PayloadStore
   readonly #pendingStoreMutations = new Map<string, Promise<void>>()
   #memberInvalidations = 0
-  readonly #failedMemberDeletes = new Map<string, GError>()
+  // Match the lifetime of each account's persistent buckets across re-login.
+  readonly #memberFailuresByAccount = new Map<string, Map<string, GError>>()
+  #failedMemberDeletes = new Map<string, GError>()
   #payloadStoreQueue: Promise<void> = Promise.resolve()
   private authQueue: Promise<void> = Promise.resolve()
 
@@ -195,6 +197,8 @@ class PuppetService extends PUPPET.Puppet {
     this.on('login', async ({ contactId }) => {
       log.verbose('PuppetService', 'hookPayloadStore() this.on(login) contactId: "%s"', contactId)
       const store = this._payloadStore
+      this.#failedMemberDeletes = this.#memberFailuresByAccount.get(contactId) ?? new Map<string, GError>()
+      this.#memberFailuresByAccount.set(contactId, this.#failedMemberDeletes)
       await this.#enqueuePayloadStore(async () => {
         if (this._payloadStore !== store) return
         await store.start(contactId)
@@ -204,9 +208,13 @@ class PuppetService extends PUPPET.Puppet {
     this.on('logout', async ({ contactId }) => {
       log.verbose('PuppetService', 'hookPayloadStore() this.on(logout) contactId: "%s"', contactId)
       const oldStore = this._payloadStore
+      // Only drain outgoing writes. A later dirty listener may enqueue a
+      // delete for the next store that waits for this close to finish.
+      const outgoing = [...this.#pendingStoreMutations.values()]
       this._payloadStore = oldStore.cloneEmpty()
+      this.#failedMemberDeletes = new Map()
       await this.#enqueuePayloadStore(async () => {
-        await Promise.allSettled([...this.#pendingStoreMutations.values()])
+        await Promise.allSettled(outgoing)
         await oldStore.stop()
       })
     })
@@ -377,6 +385,7 @@ class PuppetService extends PUPPET.Puppet {
   ): void {
     log.verbose('PuppetService', 'onDirty(%s<%s>, %s)', PUPPET.helpers.typeName(PUPPET.types.Dirty, payloadType), payloadType, payloadId)
 
+    const failures = this.#failedMemberDeletes
     const memberStore = this._payloadStore
     const storeReady = this.#payloadStoreQueue
     if (payloadType === PUPPET.types.Dirty.RoomMember) {
@@ -391,11 +400,14 @@ class PuppetService extends PUPPET.Puppet {
       [PUPPET.types.Dirty.RoomMember]:   async (id: string) => {
         try {
           await storeReady
-          await memberStore.roomMember?.delete(id)
-          this.#failedMemberDeletes.delete(id)
+          if (!memberStore.roomMember) return
+          await memberStore.roomMember.delete(id)
+          failures.delete(id)
         } catch (error) {
           // A readable stale bucket must remain quarantined until a successful eviction.
-          this.#failedMemberDeletes.set(id, GError.from(error))
+          const failure = GError.from(error)
+          failures.set(id, failure)
+          throw failure
         }
       },
       [PUPPET.types.Dirty.Unspecified]:  async (id: string) => { throw new Error('Unspecified type with id: ' + id) },
@@ -779,9 +791,10 @@ class PuppetService extends PUPPET.Puppet {
 
   /** The wire evicts a whole room. Wait for the persistent delete and surface its failure. */
   override async roomMemberPayloadDirty (roomId: string, memberId?: string): Promise<void> {
+    const failures = this.#failedMemberDeletes
     await super.roomMemberPayloadDirty(roomId, memberId)
     await this.#pendingStoreMutations.get(`${PUPPET.types.Dirty.RoomMember}:${roomId}`)
-    const failure = this.#failedMemberDeletes.get(roomId)
+    const failure = failures.get(roomId)
     if (failure) throw failure
   }
 
@@ -790,11 +803,12 @@ class PuppetService extends PUPPET.Puppet {
 
     const key = `${PUPPET.types.Dirty.RoomMember}:${roomId}`
     const generation = this.#memberInvalidations
+    const failures = this.#failedMemberDeletes
     const account = this._payloadStore
     await this.#payloadStoreQueue
     const store = account.roomMember
     await this.#pendingStoreMutations.get(key)
-    const cachedPayload = this.#failedMemberDeletes.has(roomId) ? undefined : await store?.get(roomId)
+    const cachedPayload = failures.has(roomId) ? undefined : await store?.get(roomId)
     const cachedRoomMemberPayload = cachedPayload && Object.hasOwn(cachedPayload, memberId) && cachedPayload[memberId]
     if (cachedRoomMemberPayload) {
       log.silly('PuppetService', 'roomMemberRawPayload(%s, %s) cache HIT', roomId, memberId)
@@ -812,7 +826,7 @@ class PuppetService extends PUPPET.Puppet {
 
     // Serialize the entire read/modify/write with deletes. A delete arriving
     // during set waits for it. An RPC crossing eviction cannot start a fill.
-    if (store && store === this._payloadStore.roomMember && generation === this.#memberInvalidations && !this.#failedMemberDeletes.has(roomId)) {
+    if (store && store === this._payloadStore.roomMember && generation === this.#memberInvalidations && !failures.has(roomId)) {
       const previous = this.#pendingStoreMutations.get(key)
       const write = (async () => {
         await previous
