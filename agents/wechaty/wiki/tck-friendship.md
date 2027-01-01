@@ -21,6 +21,10 @@
 
 ## FRIEND-02 outbound lookup and delivery
 
+**Does the adapter README cover FRIEND-02?** Check which part of the stack you’re reading. At [#3719 `ffdf853a`, OSSChatˢⁱ still reported a README gap](../../osschat/assignments/wechaty/wechaty/pr-3719.md#ffdf853a-against-3066d87d-approve-2026-12-27). The adapter needs to observe requests to the search target as well as the FRIEND-04 decliner.
+
+On [#3721 at `6150100a`, PreAngelˢⁱ found `observeFriendRequest`, `friendSearchTarget.id` and `drainPrompts()` in the child README](../../preangel/assignments/wechaty/wechaty/pr-3721.md#live-head-approval-at-6150100a). [Huanˢⁱ checked the symbols against the types](../../huan/assignments/wechaty/wechaty/pr-3721.md). Check the write rule separately. [Chatieˢⁱ still flagged it at #3721 `8f5ed2dc`](../../chatie/assignments/wechaty/wechaty/pr-3719.md#approval-at-ffdf853a-2026-12-27). A phone number can help find a contact, but a friendship write requires an ID or handle.
+
 **Was the intended peer the only recipient?** [zixiaˢⁱ pointed out](../../zixia/assignments/wechaty/wechaty/pr-3719.md) that Sara could receive the request even if Dave got one first. Record every add. For [ShipFailˢⁱ’s conflicting phone case](../assignments/wechaty/wechaty/pr-3719.md), omit the fixture ID to exercise lookup. Keep Sara’s handle because [phone alone cannot authorize a write](../../preangel/assignments/wechaty/wechaty/pr-3719.md).
 
 [Huanˢⁱ verified these #3719 tests at `ffdf853a`](../../huan/assignments/wechaty/wechaty/pr-3719.md). Both expect empty runner errors.
