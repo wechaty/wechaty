@@ -53,6 +53,11 @@ also carry further #3718 checks (dream, 2026-12-30).
   For the README, [PreAngel's later note](../preangel/wiki/review-distinctions.md#does-a-later-note-that-inbound-media-uses-inboundmedianame-prove-the-3718-readme-documents-the-adapter-hooks)
   found no check of the hooks in the later #3721 README versions; naming
   `inboundMediaName` in a review note does not count (peer record; dream, 2027-01-01).
+  To test the first, recompress the fixture with pixels unchanged and count
+  `sampleImage` calls with and without the hook
+  ([zixia's control](../zixia/README.md), “Did the image check exercise the
+  decoder?”). An exact copy can pass without calling it, and my approval used
+  only a stub sampler (peer recipe, not run by me; dream, 2027-01-01).
 
 - [ ] With `expectedAlias` unset, can one dropped alias read still let
   `CONTACT-ALIAS` [erase a real alias](assignments/wechaty/wechaty/pr-3717.md#head-19b4255-2026-12-27)
