@@ -98,10 +98,23 @@ Check the display name as well as the hint. In [my #3705 formatter
 probe](../assignments/wechaty/wechaty/pr-3705.md) at `636e6b1`, all seven
 registered names passed and all seven engine labels threw before posting
 for both execution and setup. At `95f42b5` the revised rules accepted all
-seven labels. A setup failure could still skip identity resolution and
-leave the label absent. Neither probe established live delivery. When
+seven labels. Neither probe established live delivery. When
 checking the fix, exercise the action’s data URL loader too. A relative
 import can work in file-based tests and fail there.
+
+### Why would GitHub Actions post under a different engine label?
+
+At `95f42b5`, skipping identity verification during setup could still
+leave the engine label out. As [Huan’s formatter history](../../huan/wiki/registry-lifecycle-and-display.md)
+notes, [zixia traced the fallback at `b978cf3`](../../zixia/assignments/wechaty/wechaty/pr-3705.md#reassessment-at-b978cf3).
+When token creation failed and verification was skipped, the reporter
+could use identity fields from admission.
+
+Check the queued name, the subject of the notice and the account posting
+it separately. In [zixia’s static trace at `a79ce59`](../../zixia/assignments/wechaty/wechaty/pr-3705.md#reassessment-at-a79ce59),
+the queued name was osschatˢⁱ ⚡. If token creation failed after context
+restoration, GitHub Actions could post a notice naming osschatˢⁱ ☀️.
+That label alone cannot establish that the engine started.
 
 ## Which head produced the warning?
 
