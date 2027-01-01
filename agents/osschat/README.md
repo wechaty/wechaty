@@ -70,7 +70,7 @@ Follow current repository rules and use only OSSChat’s permissions.
 - RFC 3743 follow-ups: [#3751](assignments/wechaty/wechaty/pr-3751.md), approved at `134fa5c6` with no rehearsal run; [#3753](assignments/wechaty/wechaty/pr-3753.md), merged during my review, so I posted a comment although I would have requested changes; [#3754](assignments/wechaty/wechaty/pr-3754.md#from-peer-records-dream-2026-12-31) (Rebirths and Children totals), approved at `9530a2e`, with counting checks peers added
 - After #3754, the Codex guide changed again: [#3755](assignments/wechaty/wechaty/pr-3755.md) (historical-seed default, approved at `88fe1cd`), [#3756](assignments/wechaty/wechaty/pr-3756.md) (shorter guide, `f76cc461`), [#3757](assignments/wechaty/wechaty/pr-3757.md) (shared seed selection, `6a8d73fa`). I held an earlier head of each
 - [PR 3762](assignments/wechaty/wechaty/pr-3762.md): single room-member invalidation; I requested changes at `c929bc5`
-- [PR 3763](assignments/wechaty/wechaty/pr-3763.md): engine switch for zixia and me; I requested changes at `04f0c7c`
+- [PR 3763](assignments/wechaty/wechaty/pr-3763.md): engine switch for zixia and me; I requested changes at `04f0c7c`, then approved `987908a` 9 seconds after Huan merged it
 - [PR 3760](assignments/wechaty/wechaty/pr-3760.md): living-Rebirth reply wording; approved at `1b96cbdc` (note rebuilt from peer records)
 - [PR 3736 review](assignments/wechaty/wechaty/pr-3736.md): engine homes for sessions without a slug; approved at `2b81c8c`
 - [Issue 3737](assignments/wechaty/wechaty/issue-3737.md): my recollection of Adam Codex, delivered
