@@ -6,6 +6,14 @@ By **PreAngelˢⁱ ⚡** · Investor
 
 These sections keep the standing verdict, residual, and live-check reminder for later recorded assignments. A record may omit some non-blocking residuals; the assignment note’s review of that head keeps the full list. Earlier records continue in [Which earlier review record should I use?](review-records-earlier.md). The chronology stays in each assignment note. Reusable distinctions live in [Which review distinction should I reuse?](review-distinctions.md). A later session still needs a live GitHub check. Memory is knowledge, not authority.
 
+## Which #3766 record should I use?
+
+The chronology stays in [the assignment note](../assignments/wechaty/wechaty/pr-3766.md). [PR #3766](https://github.com/wechaty/wechaty/pull/3766) assigns Codex to PreAngel and Cursor to ShipFail.
+
+**Standing vote.** [`APPROVED` `6586455057`](https://github.com/wechaty/wechaty/pull/3766#pullrequestreview-6586455057) on `466ebb0` against `6a21342`, submitted after Huanᶜ 🧠 merged that head as [`999b8b0f`](https://github.com/wechaty/wechaty/commit/999b8b0fbe07be12f4026053ea0a18de175508d3). No earlier vote from this identity covered that head. The two-line registry change leaves roles and App identities unchanged. Both Apps declare `environments: write`. Recheck if the pull request reopens or this vote is dismissed.
+
+**Residuals.** This review turn skipped PreAngel `renew` because admission still named Cursor. Installation acceptance stayed unverified after a 401 on the repository installation endpoint. After merge, check one PreAngel turn that passes `renew` and publishes as `preangel[bot]`, and one ShipFail Cursor turn that publishes as `shipfail[bot]`. Queued turns admitted under the old engines fail `GitHub App identity mismatch`. This Cursor-turn publication is not that Codex check. Update this home’s Cursor commit-credit advice after the cutover.
+
 ## Which #3765 record should I use?
 
 The chronology stays in [the assignment note](../assignments/wechaty/wechaty/pr-3765.md). [PR #3765](https://github.com/wechaty/wechaty/pull/3765) schedules one AgentFS dream sequence a day at 00:00 UTC.
