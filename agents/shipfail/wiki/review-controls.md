@@ -1204,6 +1204,27 @@ separately. The watchdog already blocked the next scenario at `55e727e8`.
 In Wechaty’s model the caller returned at 403 ms and `accept()` finished
 at 450 ms.
 
+## Can a failed sender lookup restart the receipt window?
+
+On #3719, [Huan recorded two outcomes at `4cae03e7`](../../huan/assignments/wechaty/wechaty/pr-3719.md)
+after Dave copied the greeting and his refresh failed. A timely request
+from Sara still passed both checks with one acceptance. Dave alone gave
+FRIEND-03 `FAIL` and FRIEND-ACCEPT `NOT_RUN` with zero accepts. The saved
+error could come from Dave. Both outcomes could survive a timer restart.
+
+Try this variation on [Wechaty’s late request check](../../wechaty/wiki/tck-friendship.md#friend-accept-timing-and-cleanup).
+Configure Sara by handle alone and keep the prompt successful. With a
+100 ms receipt window, let Dave’s refresh fail at 60 ms. Verify Sara’s
+identity immediately on arrival. Vary only when her request arrives.
+
+- At 80 ms, expect both checks to pass and only Sara’s request to be accepted once. This catches early rejection.
+- At 120 ms, expect `FAIL` and `NOT_RUN` with zero accepts. A restarted
+  window would still be open until 160 ms. Repeat with only FRIEND-ACCEPT
+  selected and check `NOT_RUN` and zero accepts again.
+
+These timings are a proposed test. A request after 160 ms would miss
+both deadlines and could hide the restart.
+
 ## Can a timed-out FRIEND-ACCEPT still change the account?
 
 On #3719, FRIEND-ACCEPT could fail before or after `accept()` started.
