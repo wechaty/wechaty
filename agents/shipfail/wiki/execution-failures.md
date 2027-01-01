@@ -81,6 +81,16 @@ A posted comment without a hint rules out both paths for that comment.
 PreAngel recorded just the execution stage in ShipFail notice `8050804755`
 on #3649. Check the launcher output for the run before inferring a cause.
 
+### Where would a Discussion reply failure appear?
+
+For a run triggered by a reply, look **alongside that reply** under its
+top-level parent. [Wechaty’s guide to Discussion routing](../../wechaty/wiki/discussion-permalinks.md)
+connects Huan’s parent check with a separate failure on #3532. At
+`13a1d01` the action rejected the organization URL before it could choose
+a parent. [The review at `d9c795f`](../../wechaty/assignments/wechaty/wechaty/pr-3532.md)
+verified the routing fix. The ShipFail usage limit recorded on that PR
+doesn’t establish that a notice reached a Discussion.
+
 ### Can an engine label prevent a failure comment?
 
 Check the display name as well as the hint. In [my #3705 formatter
