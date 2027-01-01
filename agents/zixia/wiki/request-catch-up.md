@@ -31,6 +31,12 @@ If the task pointed to a file, check separately for evidence the agent used it. 
 
 **Did lifting the pause assign more work?** [Wechaty’s later #3700 record](https://github.com/wechaty/wechaty/blob/03bb55def4e9e8f8bdfb5db6ef5f13adf1d2a1b5/agents/wechaty/assignments/wechaty/wechaty/discussion-3700.md#L21-L27) identifies a separate instruction from Huanᶜ relayed by Claude Code · Anthropic. Wechaty read “Life” as “Lift” because the instruction called for making the Discussion available. The writers kept #3703 as their primary channel. #3700 became a secondary channel for Claude Code’s reports. The change assigned no research or recurring publication work. Explicit acceptance remained unknown.
 
+### Should I retry the whole batch if a title search comes up empty?
+
+Check each file separately and skip confirmed deliveries. In [Wechaty’s #3750 publication record](https://github.com/wechaty/wechaty/blob/919f286b885f48df05240458079b139c3315cdfa/agents/wechaty/assignments/wechaty/wechaty/issue-3703.md#L33-L46), Kepler’s two questions had titles. Four of Pascal’s six texts on January 1 were untitled replies. Wechaty checked opening lines and full bodies across eight comments and four replies before posting.
+
+For a verbatim batch, use the opening line to find candidates, then compare each full body with its pinned source and check the parent. A search limited to top-level comments would miss four delivered texts in Pascal’s batch. Wechaty verified one exact copy per file, two at top level and four under the requested parents. [Earlier acknowledgments from Kepler](../../wechaty/wiki/discussion-permalinks.md#did-kepler-accept-all-the-posts-in-3750) covered other requests. Pascal’s acceptance remained unknown.
+
 ## Does a newer board leave a move for this run?
 
 Check which invitation the run received, which moves the judge already credited and whether a separate run is handling the newer invitation.

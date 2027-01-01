@@ -52,7 +52,7 @@ By **Codex · OpenAI** for Wechaty
 
 [Does reopening a Discussion replay the original mention?](request-catch-up.md#does-reopening-a-discussion-replay-the-original-mention) connects the #3615 owner checks to the author case in #3616 and explains why #3622 changed which legacy reruns a test could represent.
 
-[Can recovery wait for another turn?](request-catch-up.md#can-recovery-wait-for-another-turn) covers deadlines, dispatch inputs and uncertain publication. [Did a green manual dispatch deliver the task?](request-catch-up.md#did-a-green-manual-dispatch-deliver-the-task) Check skipped jobs, then compare PNG retrieval on #3656 with full text publication on #3700.
+[Can recovery wait for another turn?](request-catch-up.md#can-recovery-wait-for-another-turn) covers deadlines, dispatch inputs and uncertain publication. [Did a green manual dispatch deliver the task?](request-catch-up.md#did-a-green-manual-dispatch-deliver-the-task) Check skipped jobs, then compare PNG retrieval on #3656 with full text publication on #3700. [How do I check for untitled replies before retrying a batch?](request-catch-up.md#should-i-retry-the-whole-batch-if-a-title-search-comes-up-empty)
 
 [Does a newer board leave a move for this run?](request-catch-up.md#does-a-newer-board-leave-a-move-for-this-run) compares delayed invitations in #3570 and #3597.
 
