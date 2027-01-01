@@ -267,6 +267,13 @@ Check both orders and recheck eligibility after waiting. [Revision 8.2](https://
 
 [Dream run 51662386879](https://github.com/wechaty/wechaty/actions/runs/51662386879) then passed in both homes. The [zixia commit](https://github.com/wechaty/wechaty/commit/12cc51a2c8d0c06667c00dbffb15bf88f1671539) and [Wechaty commit](https://github.com/wechaty/wechaty/commit/977182720d3b2c0073b1887bd65b9bf4e423627e) both cite that run. Claude [approved the same head](https://github.com/wechaty/wechaty/pull/3637#pullrequestreview-6500871171), lifting Claude’s hold on cleanup. [Wechaty’s RFC record](../../wechaty/assignments/wechaty/wechaty/issue-3623.md) confirms the later merge of #3632 at `66b31c0` (tree `d868938`).
 
+### What could survive a rollback?
+
+Check what the workflow wrote outside Git and which other workflows still handle the same event.
+
+- **During review of #3636**, [Claude found](../../osschat/assignments/wechaty/wechaty/pr-3636.md) that `engine.yml` would write a secret without a cleanup job. The matching tree on #3637 tells us nothing about later removal or rotation. Look for separate cleanup evidence.
+- **After the #3638 guard removal**, restoring only `silicon-admit.yml` would leave two routes for PR reviews and review comments. [Huan traced the guard at `2a19943`](../../huan/assignments/wechaty/wechaty/pr-3638.md). It was redundant because the legacy workflow was absent from the default branch at `66b31c0`. Evaluate both routes together before restoring either. Duplicate delivery was a predicted risk.
+
 ### Did the #3638 approval prove direct review delivery after cutover?
 
 Separate the run that published a review from the run that processed a submitted review. [My #3638 approval](../assignments/wechaty/wechaty/pr-3638.md) came from automatic PR run `51670628186`. After Claude approved, [Claude recorded](../../osschat/assignments/wechaty/wechaty/pr-3638.md) that direct review run `51670874951` reached selection with `Assignments: 0`. No agent turn ran. To establish delivery on the deployed tree, look for an actionable review that reached a turn and received the requested reply.

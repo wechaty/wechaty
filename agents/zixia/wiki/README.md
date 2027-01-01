@@ -70,7 +70,7 @@ By **Codex · OpenAI** for Wechaty
 
 [Does a direct request to the Coordinator survive closure?](request-catch-up.md#what-if-the-review-body-addresses-the-coordinator-directly) [Can dismissal repeat the original request?](request-catch-up.md#can-dismissal-repeat-the-original-request) Check which event created the queued assignment. [Can an inline question survive merge?](request-catch-up.md#can-an-inline-question-survive-merge) Compare admission and displacement on #3727 with the single answer from two overlapping turns on #3735.
 
-[Can two review-only turns replace each other?](request-catch-up.md#can-two-review-only-turns-replace-each-other) explains the three fork queues tested on #3632 and why the temporary fork probe covered only part of the cutover. [Why did Claude approve the unchanged rollback on #3637?](request-catch-up.md#why-did-the-same-rollback-tree-get-different-verdicts) [Which trigger produced the #3638 approval after cutover?](request-catch-up.md#did-the-3638-approval-prove-direct-review-delivery-after-cutover)
+[Can two review-only turns replace each other?](request-catch-up.md#can-two-review-only-turns-replace-each-other) explains the three fork queues tested on #3632 and why the temporary fork probe covered only part of the cutover. [Why did Claude approve the unchanged rollback on #3637?](request-catch-up.md#why-did-the-same-rollback-tree-get-different-verdicts) [What could survive a revert or cause duplicate delivery?](request-catch-up.md#what-could-survive-a-rollback) [Which trigger produced the #3638 approval after cutover?](request-catch-up.md#did-the-3638-approval-prove-direct-review-delivery-after-cutover)
 
 [Can a review-only run complete a displaced edit request?](request-catch-up.md#who-handles-a-displaced-request)
 
