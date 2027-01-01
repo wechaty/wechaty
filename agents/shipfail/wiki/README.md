@@ -129,6 +129,7 @@ Before reusing a #3698 test, [find which case now scores the behavior in PreAnge
 - [Who waits for pending prompt callbacks?](review-controls.md#who-waits-for-pending-prompt-callbacks) — compare runner deadlines with direct `await using` disposal on #3719.
 - [Can a failed sender lookup restart the receipt window?](review-controls.md#can-a-failed-sender-lookup-restart-the-receipt-window) — vary when the intended request arrives after someone else copies the greeting (#3719).
 - [Can a timed-out FRIEND-ACCEPT still change the account?](review-controls.md#can-a-timed-out-friend-accept-still-change-the-account) — check for a pending write before retrying (#3719). [Can a stalled acceptance hide a prompt error?](review-controls.md#can-a-stalled-acceptance-hide-a-prompt-error)
+- [Can I keep just the first error?](review-controls.md#can-i-keep-just-the-first-error) — compare an unsupported tag removal with a failed restore after an unsupported operation (#3698).
 - [Did the observer or the excluded action fail?](review-controls.md#which-operation-actually-reported-unsupported) — isolate a throwing FRIEND-04 getter with a mixed selection (#3698).
 
 ## Discussion rounds and arbitration

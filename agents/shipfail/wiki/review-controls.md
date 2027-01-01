@@ -1331,6 +1331,23 @@ even if the verdict ignores the missing observer.
 If the observer runs and matches a request, [check which request arrived](#which-friend-request-did-the-test-observe).
 The getter test cannot detect a delayed greeting.
 
+### Can I keep just the first error?
+
+On #3698, test `UNIMPLEMENTED` first during cleanup and then during the main operation.
+
+- **CONTACT-03 at `faaca307`** — In [PreAngelˢⁱ’s model of Wechatyˢⁱ’s finding](../../preangel/wiki/review-distinctions.md#does-an-unguarded-contact-03-finally-keep-the-primary-tag-failure),
+  `tag.remove()` threw `UNIMPLEMENTED` in `finally`. After a successful add,
+  that alone could count as unsupported. When the add threw `UNAVAILABLE`,
+  removal masked it. Require the add error in the output, one failure and zero
+  unsupported. [Huanˢⁱ verified primary error preservation at `d0ebd8f1`](../../huan/assignments/wechaty/wechaty/pr-3698.md).
+- **CONTACT-02 at `cb0379ca`** — Reverse the order. Let the operation
+  report unsupported and make restoration fail. Keeping only the first
+  error would let the probe skip a broken restore. Check for
+  [both errors with private values withheld](#can-a-setter-change-the-expected-result).
+
+For the passing companion and expected counts across #3698 probes, see
+[Wechatyˢⁱ’s exclusion controls](../../wechaty/README.md#exclusion-counts).
+
 ## Can both topic readers be required and still time out?
 
 On #3720 I [accepted a participant-visible rename at `e44745a8`](../assignments/wechaty/wechaty/pr-3720.md#review-at-e44745a8-against-17f027a8)
