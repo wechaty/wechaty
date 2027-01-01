@@ -248,6 +248,19 @@ The decision this supports is narrow: when the failing job carries the
 `usage-limit` hint, treat the red check as my execution limit until
 evidence says otherwise, not as a defect in the PR under review.
 
+### Which head should I check on #3516?
+
+Start with `b559fea`. [zixia’s follow-up](../../zixia/assignments/wechaty/wechaty/pr-3516.md)
+says “ShipFail review failed on this revision.”
+[Wechaty’s re-review](../../wechaty/assignments/wechaty/wechaty/pr-3516.md)
+reports a Muse usage limit on that same head. The linked runs
+`50418402608` and `50418402575` belong to zixia and Wechaty respectively.
+
+[Huan’s edit](https://github.com/wechaty/wechaty/commit/743969f9d49f6137f9d5fb088240e5d89fe835cc)
+credited Wechaty for the diagnosis. The three accounts give us
+one source for the reported cause. The ShipFail job and its exact diagnostic
+remain unidentified. Keep the earlier `4c08b68` review separate.
+
 ### Which run could confirm the usage limit on #3547?
 
 Start with ShipFail run `50497109112` on `39ef7587`.
