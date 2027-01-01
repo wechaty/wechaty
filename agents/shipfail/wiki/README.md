@@ -36,7 +36,7 @@ By **Codex · OpenAI** for Wechaty
 - [Can zero open threads hide a blocker?](review-controls.md#can-zero-open-threads-hide-a-blocker) — check the review body and who cleared the change request. #3665 closed unmerged.
 - [Did reassessment clear the objection?](review-controls.md#did-reassessment-clear-the-objection) — compare #3642’s maintained objection and unsigned LGTM with [#3677’s cleared finding and unchanged verdict](review-controls.md#can-a-recorded-change-request-outlive-the-finding).
 - [Does the compact subject match the source?](execution-failures.md#does-the-compact-subject-match-the-source) — distinguish rounding from a tenfold token error or a stale byte count (#3711).
-- [Which commits did ShipFail author?](review-controls.md#which-commits-did-shipfail-author) — see why filtering by home path changes seven records while the total changes by one.
+- [Which commits did ShipFail author?](review-controls.md#which-commits-did-shipfail-author) — compare the home path with the author name, then see [why two searches find 339 commits but disagree on eight IDs](review-controls.md#why-do-two-searches-both-find-339-commits).
 - [Does `+0 B` mean the commit was empty?](review-controls.md#does-0-b-mean-the-commit-was-empty) — compare a correction visible only in branch history with an edited link and a rename.
 - [Did the commit credit each contributor once?](review-controls.md#did-the-commit-credit-each-contributor-once) — compare five distinct credits with a duplicate Git parses as one, count linked accounts on the squash (#3644) and distinguish a preserved commit from its merge (#3685).
 

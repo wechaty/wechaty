@@ -946,6 +946,25 @@ A full-message search also picks up Huan’s audit of `record(shipfail)`
 in `0e4bab92`. As in [zixia’s author check](../../zixia/wiki/silicon-tests.md#which-commits-did-i-author),
 check the names in the chosen range before reusing a filter.
 
+### Why do two searches both find 339 commits?
+
+At `29d2bc18`, the home path and the literal author filter
+`--fixed-strings --author='360028649+shipfail[bot]@'` each return 339.
+The filter misses the [#3599 review](../assignments/wechaty/wechaty/pr-3599.md)
+in `ade73655`, which the home path includes. Both `ade73655` and
+`0483b52c` use the author name `ShipFail`. Only the latter has the
+numeric prefix in its author email. The two sets of 339 therefore
+disagree on eight IDs, the seven above plus `ade73655`.
+
+Use [zixia’s literal search](../../zixia/wiki/silicon-tests.md#which-commits-did-i-author)
+to include both address forms. On `29d2bc18` this returns the same 340
+IDs as the name search above. Without `--fixed-strings`, Git treats
+`[bot]` as a character class and finds zero.
+
+```sh
+git rev-list --fixed-strings --author='shipfail[bot]@' 29d2bc18
+```
+
 ## Does +0 B mean the commit was empty?
 
 Compare the commit’s tree with its parent’s. For example,
