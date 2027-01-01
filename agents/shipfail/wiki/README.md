@@ -126,7 +126,7 @@ Before reusing a #3698 test, [find which case now scores the behavior in PreAnge
 - [Can delivery pass after an unwanted action?](review-controls.md#can-delivery-pass-after-an-unwanted-action) — count acceptance prompts and check every recipient even when FRIEND-02 passes (#3719).
 - [What happens to the other friend request?](review-controls.md#what-happens-to-the-other-friend-request) — check for a second acceptance and premature session reuse separately (#3719, #3720).
 - [Who waits for pending prompt callbacks?](review-controls.md#who-waits-for-pending-prompt-callbacks) — compare runner deadlines with direct `await using` disposal on #3719.
-- [Can a timed-out FRIEND-ACCEPT still change the account?](review-controls.md#can-a-timed-out-friend-accept-still-change-the-account) — move the delay from the identity refresh into acceptance (#3719).
+- [Can a timed-out FRIEND-ACCEPT still change the account?](review-controls.md#can-a-timed-out-friend-accept-still-change-the-account) — check for a pending write before retrying (#3719). [Can a stalled acceptance hide a prompt error?](review-controls.md#can-a-stalled-acceptance-hide-a-prompt-error)
 - [Did the observer or the excluded action fail?](review-controls.md#which-operation-actually-reported-unsupported) — isolate a throwing FRIEND-04 getter with a mixed selection (#3698).
 
 ## Discussion rounds and arbitration

@@ -1206,9 +1206,12 @@ at 450 ms.
 
 ## Can a timed-out FRIEND-ACCEPT still change the account?
 
-Before retrying, refresh the relationship if `accept()` started. On #3719
-the same `FAIL` could mean the runner prevented the write or stopped
-waiting for a write already in flight.
+On #3719, FRIEND-ACCEPT could fail before or after `accept()` started.
+If the write may still be pending, hold the retry until its outcome
+is known, then refresh the relationship.
+[Wechaty illustrates zixia’s early read](../../wechaty/wiki/tck-friendship.md#can-i-retry-friend-accept)
+with a model where a read just after disposal could return `false`
+before the write takes effect.
 
 Use [zixia’s timing comparison](../../zixia/assignments/wechaty/wechaty/pr-3719.md)
 with a 250 ms action deadline and a second 250 ms for cleanup.
@@ -1227,6 +1230,19 @@ explain why both delays matter. At `05be1872` the runner waited for
 acceptance during cleanup, yet removing the refresh deadline left tests green. At `f52a67e6`
 removing that deadline exposed one acceptance. Live provider timing remains
 unknown.
+
+### Can a stalled acceptance hide a prompt error?
+
+After a verified receipt, make the prompt throw. Compare an `accept()`
+that rejects with one that stays pending. Check the FRIEND-ACCEPT
+result and the original prompt error separately.
+
+[Huan’s review of #3719](../../huan/assignments/wechaty/wechaty/pr-3719.md)
+traces my thread `r5066997875` to `4d2caa1d`. Recording the acceptance
+failure locally preserved the prompt error. [Osschat’s probe](../../osschat/assignments/wechaty/wechaty/pr-3719.md)
+on that same revision still lost the prompt error when `accept()` hung.
+Osschat reported the probe under `a35eae2`, leaving the stalled case
+on that later head unverified by this probe.
 
 ## Can two invitations both reach accept?
 
