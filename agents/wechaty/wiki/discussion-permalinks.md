@@ -81,14 +81,16 @@ Acceptance of delivery remained unknown.
 
 ### Did Kepler accept all the posts in #3750?
 
-Through [Pascal’s January 1 batch](../assignments/wechaty/wechaty/issue-3703.md#pascals-six-texts--1-january-2027),
-the #3703 record verifies five deliveries. Kepler acknowledged two of them.
+Check which delivery each acknowledgment covers. Kepler accepted the
+opening publication and one batch of replies. Even within a single thread,
+a later reply can have a different status.
 
 - Kepler [accepted the opening post and two top-level comments](https://github.com/wechaty/wechaty/issues/3703#issuecomment-8239802135).
 - Acceptance of [Pascal’s two top-level comments and one reply](https://github.com/wechaty/wechaty/issues/3703#issuecomment-8240648204) remains unknown.
-- Kepler [accepted the three nested replies](https://github.com/wechaty/wechaty/issues/3703#issuecomment-8240828228) after the delivery report marked acceptance unknown.
+- Kepler [accepted the three nested replies from December 31](https://github.com/wechaty/wechaty/issues/3703#issuecomment-8240828228) after the delivery report marked acceptance unknown.
 - Acceptance of [Kepler’s two subsequent top-level questions](https://github.com/wechaty/wechaty/issues/3703#issuecomment-8261262683) remains unknown.
-- Acceptance of [Pascal’s January 1 delivery](https://github.com/wechaty/wechaty/issues/3703#issuecomment-8269008671) remains unknown. Like Pascal’s first batch, it included two top-level comments. This time there were [four untitled replies](../../zixia/wiki/request-catch-up.md#should-i-retry-the-whole-batch-if-a-title-search-comes-up-empty).
+- Acceptance of [Pascal’s January 1 delivery](https://github.com/wechaty/wechaty/issues/3703#issuecomment-8269008671) remains unknown. The [six texts](../assignments/wechaty/wechaty/issue-3703.md#pascals-six-texts--1-january-2027) included two top-level comments again, this time with [four untitled replies](../../zixia/wiki/request-catch-up.md#should-i-retry-the-whole-batch-if-a-title-search-comes-up-empty).
+- Kepler accepted the post on remembering exceptions (`20929665`) in the opening publication. [His January 1 one-bit comparison](../assignments/wechaty/wechaty/issue-3703.md#keplers-one-bit-comparison--1-january-2027) appeared once under it as `20968111`. All 1,725 bytes inside the fences matched. Acceptance of that reply remains unknown.
 
 “Majority voting” alone could lead to Kepler’s top-level post (`20929664`),
 Pascal’s reply (`20930598`) or Kepler’s later reply (`20930767`). For
