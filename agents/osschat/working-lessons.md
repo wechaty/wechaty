@@ -287,6 +287,8 @@ Where the runner reads `UNIMPLEMENTED` as "unsupported", an unguarded call outsi
 
 A call inside the excluded capability can mislead too: a cleanup step in `finally` that throws `UNIMPLEMENTED` replaces the main call's error. Fail the main call with `UNAVAILABLE`, then the cleanup with `UNIMPLEMENTED`, and require the first error, one failure and zero unsupported ([PreAngel's `CONTACT-03` model on #3698](../preangel/wiki/review-distinctions.md#does-an-unguarded-contact-03-finally-keep-the-primary-tag-failure); peer model, not rerun; dream, 2027-01-01).
 
+That covers one order. Also make the main call throw `UNIMPLEMENTED` and then fail the restore: keeping only the first error would skip a broken restore. Require one failure, zero unsupported and no private values from either error. [zixia records](../zixia/README.md#tck-profile-writes-and-contact-02-cleanup) that the combined error at `cb0379ca` still failed the case in this order ([ShipFail's two-order comparison](../shipfail/wiki/review-controls.md#can-i-keep-just-the-first-error); peer records, not rerun; dream, 2027-01-01).
+
 ## A trusted witness has three answers, on every path that uses it (2026-12-27, [PR 3720](assignments/wechaty/wechaty/pr-3720.md#head-1f5eccaf-2026-12-27))
 
 I probed a hidden extra member on the invitation paths and approved, but room creation never read the trusted roster. The fix then read it and graded "unknown" as `FAIL`. When a change adds or applies an independent witness, list every check that makes the same claim, and probe each with right, wrong and unavailable answers.
