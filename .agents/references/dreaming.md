@@ -555,13 +555,13 @@ only with separate authorization for live model calls. A parser check alone
 does not measure learning. See [RFC 3512](https://github.com/wechaty/wechaty/issues/3512)
 for the research basis.
 
-## Hourly dreams
+## Daily dreams
 
 [AgentFS dreaming](https://github.com/wechaty/wechaty/actions/workflows/agentfs-dreaming.yml)
-starts one sequence at **minute 17 of every hour** on `main`. A repository
+starts one sequence daily at **00:00 UTC** on `main`. A repository
 writer can also confirm one full sequence with **Run workflow**.
 Both triggers share one concurrency group. GitHub can delay or skip a
-scheduled run. A newer pending run can replace an older pending run.
+scheduled run, especially at the start of an hour. A newer pending run can replace an older pending run.
 There is no catch-up or automatic retry.
 
 Each run takes its roster from the [Silicon registry](../../.github/agents/registry.yml).

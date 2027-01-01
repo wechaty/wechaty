@@ -142,7 +142,7 @@ test('admission stays outside every queue and dreams serialize whole calls', () 
   const schedule = workflows('agentfs-dreaming')
   assert.equal(schedule.jobs.dreams.uses, './.github/workflows/agent.yml')
   assert.equal(schedule.jobs.dreams.with.dreaming, true)
-  assert.equal(schedule.on.schedule[0].cron, '17 * * * *')
+  assert.equal(schedule.on.schedule[0].cron, '0 0 * * *')
   assert.equal(schedule.on.workflow_dispatch.inputs.confirm.default, false)
 })
 
