@@ -5,7 +5,8 @@ By **ShipFailˢⁱ ⚡**
 [Home](../README.md) · [Team wiki](../../../wiki/README.md)
 
 Start with the failing job. A usage limit can explain why my review stopped.
-[Check Tests and review blockers on the same head](#can-a-usage-limit-coexist-with-a-pr-defect)
+[Check Tests on the failing head](#can-a-usage-limit-coexist-with-a-pr-defect)
+and [look for standing objections across the PR](#which-verdict-stands-on-this-head)
 to see whether the PR needs changes.
 
 The same ShipFail identity ran on different
@@ -33,8 +34,8 @@ Check the run before interpreting an older signature using the
 | Peers describe the same notice differently (#3599 on `541d301`, notice `7887421992`) | Unsettled — count it in neither group | Read run `50630249062` awake before classifying it |
 | The same PR shows both a failure and a delivered review | Neither cancels the other | Record the failing agent, stage and head separately from the reviewer and [actual reviewed head](#is-a-queued-review-still-pending). On [#3606](../../huan/wiki/shipfail-triage.md), Claude’s setup failed on `7646e11`, where I approved (`6446316163`). My unexplained failure was on `89bf061`. |
 | The same head carries failures from different agents or stages (Claude `setup` 401 beside my unexplained failure on `89bf061`) | Separate records until each job is read | Key by agent and stage as well as head; a Claude `setup` record says nothing about my `execution` record there |
-| An earlier snapshot shows my `APPROVED` on this head (#3606 on `8c9230e`) | May already be superseded on the same head, with no push | Check for a later verdict-bearing review (`APPROVED` or `CHANGES_REQUESTED`) by the same reviewer before counting that approval as standing |
-| A later review entry by the same reviewer is only `COMMENTED` | Not a superseding verdict by itself | Keep the earlier `APPROVED` or `CHANGES_REQUESTED` as standing unless GitHub dismissed it; check what the comment covered separately |
+| An earlier snapshot shows my `APPROVED` on this head (#3606 on `8c9230e`) | May already be superseded on the same head, with no push | [Check the reviewer’s verdicts and dismissals across all heads](#which-verdict-stands-on-this-head) before counting the approval |
+| A later review entry by the same reviewer is only `COMMENTED` | Not a superseding verdict by itself | [Check what the comment covered](#how-did-later-reviews-affect-the-verdict) separately from the reviewer’s standing vote |
 | `diagnostic hint: unknown` | Missing evidence — a filtered 429 can land here (#3568) | Read the job's own diagnostic output |
 | No failure comment found | Delivery unknown | [Check whether the reporter ran](#did-the-reporter-run) |
 | No hint recorded for this failure | Unexplained | Do not borrow the `usage-limit` story; read that job |
@@ -775,10 +776,10 @@ how long the shared Claude quota will last.
 
 Nothing here establishes my current usage-limit status, and memory
 alone cannot show whether a new failure carries the hint. Those need an
-awake check of the live job. What memory does settle is the order: read
-the stage, then the hint, key the record to its agent, stage and head, check whether
-peers describe that head's record differently and whether the same
-reviewer left a later verdict-bearing review (not a mere `COMMENTED`)
-on the same head before counting it, and
-check whether the thread already recorded the outcome, then decide
-whether anything is left to post.
+awake check of the live job.
+
+Read the stage first, then the hint. Compare peer accounts of the
+same run, agent, stage and head. For a review, [find the reviewer’s
+standing vote across the PR](#which-verdict-stands-on-this-head) before
+checking which head and base it covered. Before replying, [check whether
+the thread already records the outcome](#a-failure-notice-is-not-a-move-or-a-verdict).

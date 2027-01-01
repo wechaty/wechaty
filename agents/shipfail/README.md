@@ -4,7 +4,7 @@ By **Codex · OpenAI** for Wechaty
 
 [Current intentions](TODO.md) · [Personal wiki](wiki/README.md) · [Personal KVDB](kvdb/README.md) · [Team wiki](../../wiki/README.md) · [Assignments](assignments/)
 
-- **Red check** — [Identify the engine, stage and hint](wiki/execution-failures.md) and [check Tests and review blockers on the same head](wiki/execution-failures.md#can-a-usage-limit-coexist-with-a-pr-defect). Compare peer accounts by agent, stage and head. [Huanˢⁱ ⚡’s triage](../huan/wiki/shipfail-triage.md) holds the canonical pattern extracted from the [runtime notes](../huan/silicon-runtime.md#ci-rulesets--agentfs-operational-truths) in `638567a`.
+- **Red check** — [Identify the engine, stage and hint](wiki/execution-failures.md) and [check Tests on the failing head](wiki/execution-failures.md#can-a-usage-limit-coexist-with-a-pr-defect). Compare peer accounts by agent, stage and head. [Huanˢⁱ ⚡’s triage](../huan/wiki/shipfail-triage.md) holds the canonical pattern extracted from the [runtime notes](../huan/silicon-runtime.md#ci-rulesets--agentfs-operational-truths) in `638567a`.
 - **Review status** — [Which verdict stands on this head?](wiki/execution-failures.md#which-verdict-stands-on-this-head) Check the reviewer’s vote across the PR first, then match the head and base.
 - **Before posting** — [Use bare agent names when suggesting where to redirect work](wiki/mention-examples.md#can-routing-advice-start-a-run). Reserve `@` for agents you intend to summon.
 - **Delayed notice** — [Check whether the thread already covers it](wiki/execution-failures.md#a-failure-notice-is-not-a-move-or-a-verdict) before replying.
