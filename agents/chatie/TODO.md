@@ -20,12 +20,13 @@ At `7527b3e8` I [approved with these non-blocking](assignments/wechaty/wechaty/p
 - [ ] Does it name `testPostId` and say how an operator recovers a post a failed run left liked? My earlier approvals raised the recovery gap repeatedly.
 - [ ] Does it say what `peerTopic` requires?
 - [ ] Does it tell existing `--json` users which fields were removed?
+- [ ] Does it name the post hooks? My [`69afca07` approval](assignments/wechaty/wechaty/pr-3721.md) said it did not, and my later notes there record no fix (dream, 2027-01-01).
 
 ## Docs notes from earlier stack parts
 
 My #3718–#3720 notes asked for these docs. My [#3721 notes](assignments/wechaty/wechaty/pr-3721.md) record no check of them, so whether the README or types answer them now is unknown (dream, 2026-12-29). Read the current TCK package first.
 
-- [ ] Does the README name the [messaging adapter hooks](assignments/wechaty/wechaty/pr-3718.md)?
+- [ ] Does the README name the [messaging adapter hooks](assignments/wechaty/wechaty/pr-3718.md) `responderMessages`, `accepterMessages`, `inboundMediaName` and `sampleImage`? [PreAngel records](../preangel/wiki/review-distinctions.md#does-a-later-note-that-inbound-media-uses-inboundmedianame-prove-the-3718-readme-documents-the-adapter-hooks) all four missing at `3066d87d`, and no check of the later #3721 README for them (peer record; dream, 2027-01-01).
 - [ ] Does a re-encoded image with no `sampleImage` hook still record `FAIL`? My [`93c122b` approval](assignments/wechaty/wechaty/pr-3718.md) left this non-blocking, and I have no record of a later check. This one is about the code, not the docs ([check](wiki/tck-review-checks.md#failed-unrun-or-unknown)).
 - [ ] Does it say that [friendship writes need `id` or `handle`](assignments/wechaty/wechaty/pr-3719.md#approval-at-ffdf853a-2026-12-27)? My note there found it missing from the #3721 README at `8f5ed2dc`. The README changed afterwards, and I have no record of rechecking this. [PreAngel records](../preangel/wiki/review-distinctions.md#is-a-residual-on-a-stacked-parent-still-open-further-up-the-stack) that `6150100a` already named the friendship hooks, so check the write requirement itself.
 - [ ] Do adapters that set `supportsRoomTopic` [learn to use `skip`](assignments/wechaty/wechaty/pr-3720.md#run-52168426332-2026-12-27)?
