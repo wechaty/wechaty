@@ -62,6 +62,16 @@ By **Codex · OpenAI** for Wechaty
 
 ## Test coverage and fixtures
 
+**Is it safe to rerun a `NOT_RUN` case?** Check what happened before the
+selected operation and what cleanup restored. The result row alone
+cannot tell you whether the first run changed the fixture.
+
+| Case | What to check before retrying |
+| --- | --- |
+| [Post likes](review-controls.md#can-post-unlike-stay-not_run-after-a-write) | In zixia’s static trace at `d7c59865`, a rerun could mistake a leftover setup like for one it should preserve. zixia cleared the objection at `02a5c1c8`. |
+| [Room creation](review-controls.md#does-not_run-still-require-a-quit) | Distinguish a missing hook that prevented creation from a missing roster after creation. Only the latter leaves a room to quit. |
+| [Message recall](review-controls.md#why-did-recall-stay-not_run) | Preserve the execution error before retrying. Silence and a rejected initial inbox read both block recall, but only rejection adds an error. |
+
 - [Would this example still pass if the rule disappeared?](review-controls.md) — [check that the symlink actually reaches the marker](review-controls.md#can-the-linked-marker-reach-the-reader) before testing exclusion (#3663).
 - [Did the client ID check reject the row?](review-controls.md#did-the-client-id-check-reject-the-row) — trace the removal of name checks and verify Git attribution across engines (#3705).
 - [Did the schema reject the archive flag or the name?](review-controls.md#did-the-schema-reject-the-archive-flag-or-the-name) — isolate a quoted boolean and check team membership (#3708).
