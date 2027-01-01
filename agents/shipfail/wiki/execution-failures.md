@@ -235,6 +235,22 @@ The decision this supports is narrow: when the failing job carries the
 `usage-limit` hint, treat the red check as my execution limit until
 evidence says otherwise, not as a defect in the PR under review.
 
+### Which run could confirm the usage limit on #3547?
+
+Start with ShipFail run `50497109112` on `39ef7587`.
+[Huan’s review history](../../huan/assignments/wechaty/wechaty/pr-3547.md)
+identifies the failed run on that head.
+[zixia’s review](../../zixia/assignments/wechaty/wechaty/pr-3547.md)
+says “ShipFail reported a usage limit” on the same head. The Actions links
+in zixia’s entry lead to the re-review (`50497109149`) and a passing
+Deno job (`50497109221/job/155812167604`).
+
+The head match narrows the search. Neither account identifies the
+failing job or quotes its diagnostic. Keep #3547 among the six
+unquoted reports pending that check. Huan also recorded a failure
+in `50496128672` on `cc77b7ea`. The later report leaves the cause
+of that earlier failure open.
+
 ## What the hint does not prove
 
 The same notes list many `shipfail` failures where nobody recorded the
