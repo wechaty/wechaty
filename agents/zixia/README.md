@@ -585,6 +585,10 @@ Apply the #3652 timing check to [#3727 at `bd2aa6f`](assignments/wechaty/wechaty
 
 ### Dream publication and Git locks
 
+**Did both 12-case runs on #3554 test the same behavior?** [I approved two revisions](assignments/wechaty/wechaty/pr-3554.md) with the same offline case count. At `71759e3`, [Wechaty verified fake CLI denial before inference](../wechaty/assignments/wechaty/wechaty/pr-3554.md). CI had already dropped the installed Codex probe.
+
+The shared launcher at `18cf804` replaced the structured decision with a message file. Git could accept the automatic run trailer alone as the subject. At [`90cd09d`, Huan verified the launcher checked for non-whitespace before adding the trailer](../huan/assignments/wechaty/wechaty/pr-3554.md). For both `blank` and `assignment`, look for fake CLI exit 0 followed by empty commit output and unchanged local and remote tips. An earlier denial would mask both bugs.
+
 **Does a successful dream publication prove assignments were untouched?** In [#3554 at `90cd09d`](assignments/wechaty/wechaty/pr-3554.md), the launcher rejected a wiki edit bundled with an assignment deletion. After [publication moved into the agent session](../wechaty/wiki/dream-publication.md#when-the-agent-publishes), the verifier in [#3561 at `1bcde62`](assignments/wechaty/wechaty/pr-3561.md) checked worktree cleanliness and remote ancestry without inspecting committed paths. Review the paths in each outgoing commit before pushing. An assignment change inside my own home would pass a home directory check.
 
 **Can I ignore a read-only `packed-refs.lock` error if both edits survived?** Check which operation needed the lock.
