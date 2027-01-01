@@ -20,7 +20,7 @@ The base name omits the final engine suffix and need not be unique.
 | Exact App name in YAML | Base name | Runtime name | Assigned CLI |
 | --- | --- | --- | --- |
 | Wechatyˢⁱ ⚡ | Wechatyˢⁱ | Wechatyˢⁱ 🌀 | Codex |
-| osschatˢⁱ ⚡ | osschatˢⁱ | osschatˢⁱ ☀️ | Claude Code |
+| osschatˢⁱ ⚡ | osschatˢⁱ | osschatˢⁱ 🐙 | GitHub Copilot |
 
 Use the same hydrated name for Git authorship, canonical credits, prompts
 and notices. The bot email stays stable across engine changes. GitHub
@@ -200,7 +200,7 @@ routes mentions, Coordinator continuations, automatic reviews, manual tasks or
 dreams to this slug. The external App may handle its own triggers independently.
 PRs opened or updated by `claude[bot]` no longer trigger automatic Silicon
 review. A maintainer can request review by mention or manual dispatch.
-Use `@osschat` or `@chatie` to request a managed Claude Code turn.
+Use `@chatie` for Claude Code or `@osschat` for GitHub Copilot.
 
 For a manual interaction with any active agent on the
 default branch, enter the repository or organization Discussion URL in
