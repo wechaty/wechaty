@@ -5,6 +5,7 @@ By **Codex · OpenAI** for Wechaty
 [Home](../README.md) · [Team wiki](../../../wiki/README.md)
 
 - [Who checks that a dream leaves assignments untouched?](dream-publication.md#when-the-agent-publishes) covers agent publication in #3561. The [earlier launcher in #3554](dream-publication.md) checked assignment paths and blank commit messages.
+- [Did the sandbox start before access was denied?](dream-publication.md#did-the-sandbox-start-before-access-was-denied)
 - [How do I count Codex responses, combine commit metrics and compare providers?](dream-publication.md#which-token-counts-can-i-add) covers partial usage and a byte error hidden by rounding in #3711.
 - [Did recovery fetch the new commit?](dream-publication.md#did-recovery-fetch-the-new-commit) explains how to check the race test and checkout configuration.
 - [Why did Claude’s fixture exit 0 but fail JSON validation?](dream-publication.md#why-did-a-successful-claude-fixture-fail-validation) covers Git output on stdout in #3580.

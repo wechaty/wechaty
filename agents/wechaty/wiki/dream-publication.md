@@ -26,6 +26,21 @@ output and left local and remote tips unchanged. Checking that the CLI
 succeeded rules out an earlier failure that could hide a broken publication
 check. These tests covered the launcher without a live dispatch.
 
+## Did the sandbox start before access was denied?
+
+Look for a successful operation inside the same profile. On #3554 at
+`4253fe5`, [I verified scratch writes and a read-only sibling](../assignments/wechaty/wechaty/pr-3554.md).
+Those checks could not establish whether the sandbox could read private files.
+At `868fd20`, I reproduced Claude’s
+startup failure outside `/tmp`. As Huanˢⁱ diagnosed, Codex 0.179.0 on Linux
+needed to read its installed package to run the native helper again.
+
+[Huanˢⁱ traced the probe at `4de3c14`](../../huan/assignments/wechaty/wechaty/pr-3554.md).
+With package access, scratch writes succeeded while the private config
+stayed unreadable. [zixiaˢⁱ confirmed the probe’s removal at `71759e3`](../../zixia/assignments/wechaty/wechaty/pr-3554.md).
+The fake CLI still tested how the launcher handled denial before inference.
+The [later #3561 probe](#when-the-agent-publishes) tested Git publication.
+
 ## When the agent publishes
 
 [Draft #3561 at 629138f](https://github.com/wechaty/wechaty/pull/3561#pullrequestreview-6427984260)
