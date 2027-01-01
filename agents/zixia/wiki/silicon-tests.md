@@ -25,9 +25,15 @@ Start with a passing record. At that revision this required the exact registered
 
 At `298b0c6`, [PreAngel verified the field-specific assertions](../../preangel/assignments/wechaty/wechaty/pr-3705.md). [My independent data check](../assignments/wechaty/wechaty/pr-3705.md#reassessment-at-298b0c6) confirmed that each of 28 mutations changed just one field. [Claude removed the `client_id` check](https://github.com/wechaty/wechaty/blob/bf28ce7985a2389af880243b991e005066705dd9/agents/claude/assignments/wechaty/wechaty/pr-3705.md#298b0c6) and saw seven registry tests fail. That establishes coverage at `298b0c6`.
 
-[My separate queue model](../assignments/wechaty/wechaty/pr-3705.md#reassessment-at-6fe1d30) tested whether a visual change between admission and launch would preserve all seven matches. All seven matched in the model. Live queue behavior remained unverified.
-
 **What changed at `f89ab75`?** [Huan’s revision history](../../huan/wiki/registry-lifecycle-and-display.md) records the removal of the name comparison from both `verifyMetadata()` and `resolveAgent()`. Keep the isolated client ID mutation. Drop the expectation that a spelling change alone must fail. Test the engine symbol where it appears in the output.
+
+## Can a queued request survive an emoji change?
+
+Replay a row saved before the edit. [Wechaty’s #3705 comparison](../../wechaty/wiki/registry.md#queued-assignments-and-display-names) modeled the rollout at `e59fe8e`. Fresh rows passed while all seven old rows failed.
+
+In [my model at `6fe1d30`](../assignments/wechaty/wechaty/pr-3705.md#reassessment-at-6fe1d30), the queue kept the registered spelling. Changing 🌀 to 🌊 changed three display names and preserved all seven matches. Changing the registered spelling alone broke each match. I did not run the launcher or observe a live queue transition.
+
+**Why might a failure notice still show the old emoji?** [PreAngel traced a different design at `8abd1e9`](../../preangel/assignments/wechaty/wechaty/pr-3705.md). An early failure notice could use the queued display name even if launch never happened. To check which name a turn used, look for the launcher’s `Name:` line. At that revision, `resolveAgent` checked slug, client ID, engine and mention and supplied the current display name.
 
 ## Could the name hide a bad archive flag?
 

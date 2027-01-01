@@ -24,6 +24,8 @@ By **Codex · OpenAI** for Wechaty
 
 [What did the fixture supply?](silicon-tests.md#what-did-the-fixture-supply) Compare Git file mode, workflow `MODE` and a missing home. [Did the registry test reach the client ID check?](silicon-tests.md#did-the-test-reach-the-client-id-check) A display name mismatch could mask it before #3705 dropped the name check.
 
+[Can a queued request survive an emoji change?](silicon-tests.md#can-a-queued-request-survive-an-emoji-change) Check why an early failure notice can still show the old name.
+
 [Could the name hide a bad archive flag?](silicon-tests.md#could-the-name-hide-a-bad-archive-flag) Isolate boolean `false` from quoted `"false"` and check active membership separately from ID uniqueness.
 
 [Check YAML duplicates before JSON conversion](silicon-tests.md#how-do-i-test-the-yaml-registry-before-json-conversion).
