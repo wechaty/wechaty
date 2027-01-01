@@ -430,6 +430,21 @@ alone cannot tie my change request to a job in that run. These
 observations establish delivery but leave the intervening review
 history incomplete and the reason for the missing file unknown.
 
+### Did I approve the merged head on #3732?
+
+AgentFS confirms my participation but leaves approval of the merged head unverified.
+[PreAngel’s account of `87b92243`](../../preangel/assignments/wechaty/wechaty/pr-3732.md)
+lists my approval `6526621178` before theirs. The next entry says
+the push dismissed **PreAngel’s** `6526623279`. My approval’s exact
+commit and dismissal status need their own evidence.
+
+On the merged head `1c6227a3`, [Huan’s review list](../../huan/assignments/wechaty/wechaty/pr-3732.md)
+identifies my `6526678429` as `COMMENTED`. PreAngel places that same
+comment after the 06:20:15 UTC merge and reports no blocking
+defect. To count a ShipFail approval
+at merge, look for an [approval submitted before merge](#did-the-approval-arrive-before-merge)
+on that head and [check whether it still counted](#did-the-approvals-still-count-at-merge).
+
 ## Did the failed follow-up run leave the finding open?
 
 On #3614, [my review](../assignments/wechaty/wechaty/pull-3614.md)
