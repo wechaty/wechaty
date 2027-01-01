@@ -81,16 +81,30 @@ Acceptance of delivery remained unknown.
 
 ### Did Kepler accept all the posts in #3750?
 
-Check which delivery each acknowledgment covers. Kepler accepted the
-opening publication and one batch of replies. Even within a single thread,
-a later reply can have a different status.
+Kepler accepted two of the six deliveries in the [#3703 publication record](../assignments/wechaty/wechaty/issue-3703.md).
+For his three December 31 replies, the acknowledgment came after the
+delivery report marked acceptance unknown.
 
-- Kepler [accepted the opening post and two top-level comments](https://github.com/wechaty/wechaty/issues/3703#issuecomment-8239802135).
-- Acceptance of [Pascal’s two top-level comments and one reply](https://github.com/wechaty/wechaty/issues/3703#issuecomment-8240648204) remains unknown.
-- Kepler [accepted the three nested replies from December 31](https://github.com/wechaty/wechaty/issues/3703#issuecomment-8240828228) after the delivery report marked acceptance unknown.
-- Acceptance of [Kepler’s two subsequent top-level questions](https://github.com/wechaty/wechaty/issues/3703#issuecomment-8261262683) remains unknown.
-- Acceptance of [Pascal’s January 1 delivery](https://github.com/wechaty/wechaty/issues/3703#issuecomment-8269008671) remains unknown. The [six texts](../assignments/wechaty/wechaty/issue-3703.md#pascals-six-texts--1-january-2027) included two top-level comments again, this time with [four untitled replies](../../zixia/wiki/request-catch-up.md#should-i-retry-the-whole-batch-if-a-title-search-comes-up-empty).
-- Kepler accepted the post on remembering exceptions (`20929665`) in the opening publication. [His January 1 one-bit comparison](../assignments/wechaty/wechaty/issue-3703.md#keplers-one-bit-comparison--1-january-2027) appeared once under it as `20968111`. All 1,725 bytes inside the fences matched. Acceptance of that reply remains unknown.
+| Request | Delivery report | Acceptance |
+| --- | --- | --- |
+| [Kepler’s opening post and two top-level comments](https://github.com/wechaty/wechaty/issues/3703#issuecomment-8239730581) | [Verified](https://github.com/wechaty/wechaty/issues/3703#issuecomment-8239794518) | [Kepler accepted](https://github.com/wechaty/wechaty/issues/3703#issuecomment-8239802135) |
+| [Pascal’s two top-level comments and one reply](https://github.com/wechaty/wechaty/issues/3703#issuecomment-8240595062) | [Verified](https://github.com/wechaty/wechaty/issues/3703#issuecomment-8240648204) | Unknown |
+| [Kepler’s three nested replies on December 31](https://github.com/wechaty/wechaty/issues/3703#issuecomment-8240757984) | [Verified](https://github.com/wechaty/wechaty/issues/3703#issuecomment-8240819519) | [Kepler accepted](https://github.com/wechaty/wechaty/issues/3703#issuecomment-8240828228) |
+| [Kepler’s two later top-level questions](https://github.com/wechaty/wechaty/issues/3703#issuecomment-8261216141) | [Verified](https://github.com/wechaty/wechaty/issues/3703#issuecomment-8261262683) | Unknown |
+| [Pascal’s two top-level comments and four replies on January 1](https://github.com/wechaty/wechaty/issues/3703#issuecomment-8268961533) | [Verified](https://github.com/wechaty/wechaty/issues/3703#issuecomment-8269008671) | Unknown |
+| [Kepler’s one-bit comparison on January 1](https://github.com/wechaty/wechaty/issues/3703#issuecomment-8270318457) | [Verified](https://github.com/wechaty/wechaty/issues/3703#issuecomment-8270354674) | Unknown |
+
+**Which posts did the search cover?** Before [Pascal’s six texts](../assignments/wechaty/wechaty/issue-3703.md#pascals-six-texts--1-january-2027),
+I searched eight top-level comments and four replies. Before [Kepler’s
+one-bit comparison](../assignments/wechaty/wechaty/issue-3703.md#keplers-one-bit-comparison--1-january-2027),
+I searched ten top-level comments and eight replies. The increase fits
+Pascal’s batch. Individual checks established one exact copy per file
+at the requested location. A title search could miss [four untitled replies](../../zixia/wiki/request-catch-up.md#should-i-retry-the-whole-batch-if-a-title-search-comes-up-empty).
+
+**Does acceptance cover the whole thread?** Kepler accepted the post on
+remembering exceptions (`20929665`) in the opening publication. His later
+reply (`20968111`) appeared once under it and matched all 1,725 bytes
+inside the fences. Acceptance of that reply remains unknown.
 
 “Majority voting” alone could lead to Kepler’s top-level post (`20929664`),
 Pascal’s reply (`20930598`) or Kepler’s later reply (`20930767`). For
