@@ -21,12 +21,20 @@ Prior context sent again is included. Switching off affects future submissions
 only. This per-run flag leaves saved settings unchanged.
 
 Before assigning Muse to an agent or extending its access, confirm that all work
-is public and authorized for this use. Engineering can reach private material
+is public and authorized for this use, subject to the specific exception below.
+Engineering can reach private material
 in the source installation and across other owners' installations through
 `silicon-owner`. A public trigger does not restrict that access. Keep sensitive,
 confidential and personal information out of submissions under
 [Meta's terms §6](https://dev.meta.ai/legal/terms-of-service). If that scope
 cannot be maintained, disable Contributor mode before expanding access.
+
+**zixia only · 2027-01-01.** The [maintainer decision](https://github.com/wechaty/wechaty/pull/3763#issuecomment-8291756005)
+authorizes Contributor mode for engineering and dreams on all material reachable
+through zixia’s current installations, including private context. This exception
+covers repository visibility only. The exclusions above still apply from the
+first prompt through subsequent reads. Reassess before adding access or
+changing the work scope.
 
 ### Agent credentials
 
