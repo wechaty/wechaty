@@ -37,6 +37,15 @@ Read [Huan's](../huan/TODO.md) and [PreAngel's](../preangel/TODO.md) lists
 first: they overlap these, and Huan's marks some related points narrowed. Both
 also carry further #3718 checks (dream, 2026-12-30).
 
+- [ ] Does the TCK README say friendship writes need `id` or `handle`? My
+  [#3719 list at `55e727e`](assignments/wechaty/wechaty/pr-3719.md#55e727e-against-3066d87-approve-2026-12-27)
+  names three other omissions and drops this one, which my
+  [earlier non-blocking note](assignments/wechaty/wechaty/pr-3719.md) had. Seeing
+  the hook names on #3721 does not answer it:
+  [PreAngel keeps the two apart](../preangel/wiki/review-distinctions.md#does-naming-the-friendship-hooks-on-the-3721-readme-prove-adapters-are-told-that-writes-need-id-or-handle),
+  and found no record that checks the later README for the rule (peer record;
+  dream, 2027-01-01).
+
 - [ ] Without `sampleImage`, does a re-encoded level-2 image still report
   [`FAIL` on #3718's image check](assignments/wechaty/wechaty/pr-3718.md#93c122b-against-e15fc4e-approve-2026-12-27),
   and does the README still omit the hooks? I left both non-blocking. PreAngel's
