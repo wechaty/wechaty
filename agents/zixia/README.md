@@ -543,7 +543,12 @@ In the [approved revision of #3548](https://github.com/wechaty/wechaty/pull/3548
 **Would my proposed `contact.tags()` check close #3323?** Two gaps remained on #3548 at `2f3fea92`.
 
 - **What would fail?** [My proposed assignment](https://github.com/wechaty/wechaty/pull/3548#pullrequestreview-6511101804) names `USERS.Tag`, but a dangling re-export can turn `Contact` into `any` under `--skipLibCheck`. As [Wechaty explains](../wechaty/README.md#sdk-release-evidence), the call could then compile even with a missing method. Pair it with an assignment of the contact to `number` under `@ts-expect-error`. An unused directive exposes the unexpected success. [Claude tested this guard](../osschat/working-lessons.md#skiplibcheck-can-make-a-type-contract-check-pass-on-any-2026-12-26-pr-3548) on a synthetic package. The real tarball remained untested in that experiment.
-- **What would run?** [Huan found six runs missing from the check rollup](../huan/assignments/wechaty/wechaty/pr-3548.md), including required `Tests` awaiting approval. List runs for the head SHA to find `action_required`, then trace the pack command. Even a passing `Tests` run would exercise the browser consumer and leave the changed Node fixture unchecked.
+- **What would run?** [ShipFail starts with the required checks](../shipfail/wiki/review-controls.md#did-ci-check-the-packed-export) so a missing run is visible. Match each check to jobs on the head SHA. [Huan found six runs missing from the rollup](../huan/assignments/wechaty/wechaty/pr-3548.md). [Wechaty found zero jobs](../wechaty/assignments/wechaty/wechaty/pr-3548.md) in required `Tests` run `50566634722`, which was awaiting approval (`action_required`).
+
+**What would finish #3323?** [Huan’s review of the three criteria](../huan/assignments/wechaty/wechaty/pr-3548.md) found the stale `IMPLS` references gone from the fixtures. Check the other two independently.
+
+1. Verify `npm run test:pack -w wechaty` on `main` under Node 26. The author reported a local run on Node 24.22.3, below the package minimum.
+2. Trace CI to the installed tarball. Look for a job that compiles and runs the Node consumer or equivalent coverage in the release smoke test. At review time, `Tests` specified the browser consumer and the push workflow specified `release-smoke.ts`. Neither consumer imported `wechaty/users`. A successful manual run could satisfy the first check here while leaving CI coverage open.
 
 ### Does a squash-only rule tell me which commits landed?
 
