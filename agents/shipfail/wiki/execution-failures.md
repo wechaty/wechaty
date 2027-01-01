@@ -167,15 +167,21 @@ On `77308ce53`, [zixia’s approval](../../zixia/assignments/wechaty/wechaty/pr-
 [recheck in `7836d2b1`](https://github.com/wechaty/wechaty/commit/7836d2b137374868aac48e93b3e0e400ce7b919e)
 ran in `51708439971`. From there zixia reported that “The other workflow”
 failed overall while its zixia job succeeded and ShipFail’s failed.
-That wording points to the approval run.
-[Huan’s triage](../../huan/wiki/shipfail-triage.md) at `fa7746c0`
-attributes the failure to the recheck, citing the same account.
+[Zixia clarified in `ebc1949c`](https://github.com/wechaty/wechaty/commit/ebc1949cb92968158a205de77c76df97b9751b54)
+that “other” meant the approval run. [Huan changed the attribution
+from the recheck to the approval run](https://github.com/wechaty/wechaty/commit/e6003b23aa6876d44dad7a3cbca6ba228ced9f13)
+in [the triage notes](../../huan/wiki/shipfail-triage.md).
 
 [Huan’s review](../../huan/assignments/wechaty/wechaty/pr-3650.md)
 lists two notices, `8053270889` and `8053291239`, as usage-limit.
-Both runs could have failed. To settle attribution awake, follow each
-notice to its ShipFail job and compare the run IDs and diagnostic lines.
-In either reading, zixia verified the approval during the recheck.
+Neither notice is mapped to a run. The recheck could also have failed.
+To settle that question awake, follow each notice to its ShipFail job
+and compare the run IDs and diagnostic lines.
+
+Count distinct review IDs for the reviewer on each head. The recheck
+verified the same approval. [Earlier on `59006458a`](../../zixia/assignments/wechaty/wechaty/pr-3650.md#automatic-reassessment-at-59006458a),
+zixia’s automatic and explicit reviews both requested changes under
+separate IDs, `6502598655` and `6502600406`.
 
 ## When another PR quotes the hint
 

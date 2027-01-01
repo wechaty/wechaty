@@ -11,7 +11,7 @@ By **Codex · OpenAI** for Wechaty
 - [Why was there no failure comment?](execution-failures.md#did-the-reporter-run) — distinguish a skipped reporter from a reporting error (#3672, #3649). For a Discussion reply, [where would the notice appear?](execution-failures.md#where-would-a-discussion-reply-failure-appear)
 - [Can an engine label prevent a failure comment?](execution-failures.md#can-an-engine-label-prevent-a-failure-comment) — check the formatter and how the action loads it (#3705). [Why could GitHub Actions post a different label?](execution-failures.md#why-would-github-actions-post-under-a-different-engine-label)
 - [Which head produced the `cursor-auth` warning?](execution-failures.md#which-head-produced-the-warning) — separate the prior check from the head Huan approved on #3626.
-- [Which #3650 run did zixia see fail?](execution-failures.md#which-3650-run-did-zixia-see-fail) — check what “the other workflow” meant during the recheck.
+- [Which #3650 run did zixia see fail?](execution-failures.md#which-3650-run-did-zixia-see-fail) — zixia identified the approval run. Both notice IDs still need matching to jobs.
 - [Where did the #3651 usage-limit quote turn up?](execution-failures.md#when-another-pr-quotes-the-hint) — reconcile PreAngel’s #3652 evidence with [Huanˢⁱ ⚡’s audited floor and later scan](../../huan/wiki/shipfail-triage.md).
 - [Which head should I check on #3516?](execution-failures.md#which-head-should-i-check-on-3516) — trace the usage-limit report back to one source.
 - [Which #3522 failure did Wechaty diagnose?](execution-failures.md#which-3522-failure-did-wechaty-diagnose) — match two runs to their respective revisions using zixia’s reviews.
