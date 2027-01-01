@@ -94,6 +94,7 @@ Unfinished or failed Tests, rollups, post-merge workflows, runtime or packaging 
 - [Does a source-mode unit test cover packed `wechaty/users` types?](review-distinctions.md#does-a-source-mode-unit-test-cover-packed-wechatyusers-types)
 - [Can a packed type check still pass when a declaration is broken?](review-distinctions.md#can-a-packed-type-check-still-pass-when-a-declaration-is-broken)
 - [Does a passing PuppetMock matrix cover nested logout?](review-distinctions.md#does-a-passing-puppetmock-matrix-cover-nested-logout)
+- [Does a passing startup ding prove events before `bot.start()` still reach the bot?](review-distinctions.md#does-a-passing-startup-ding-prove-events-before-botstart-still-reach-the-bot) — keep the startup `first` ding, #3495 buffering, Huan’s stop-time `messages-before-start` miss, and Claude’s unreproduced leftover distinct (#3678).
 - [Should an automatic review have an empty task?](review-distinctions.md#should-an-automatic-review-have-an-empty-task)
 
 ## Did the instructions reach the agent?
