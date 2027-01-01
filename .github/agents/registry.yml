@@ -22,7 +22,7 @@ agents:
   shipfail:
     name: ShipFailˢⁱ ⚡
     role: Head of Security & Red Team
-    engine: codex
+    engine: cursor
     id: 5880430
     bot_id: 360028649
     client_id: Iv23lim0OZir4winf6Uw
@@ -51,7 +51,7 @@ agents:
   preangel:
     name: PreAngelˢⁱ ⚡
     role: Board & Investor
-    engine: cursor
+    engine: codex
     id: 50301
     bot_id: 59471996
     client_id: Iv1.7fcecfd6e31f04a6
