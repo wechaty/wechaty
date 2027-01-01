@@ -107,6 +107,14 @@ import { typeName }               from '../schemas/type-name.ts'
 /** How long `__dirtyPayloadAwait()` waits for the `dirty` echo before logging a warning. */
 const DIRTY_ECHO_TIMEOUT_MS = 5_000
 
+/** Keep the legacy event shape when the provider invalidates a whole bucket. */
+function dirtyEvent (payloadType: DirtyType, payloadId: string, memberId?: string): EventDirtyPayload {
+  if (memberId === undefined) {
+    return { payloadId, payloadType }
+  }
+  return { memberId, payloadId, payloadType }
+}
+
 /**
  * Whether scopelet refused the work because the puppet is not running:
  * `CANCELLED` while it is stopping or after a stop, `FAILED_PRECONDITION` before
@@ -374,13 +382,11 @@ abstract class PuppetImpl extends PuppetSkeleton implements Lifecycle {
   async dirtyPayload (
     type : DirtyType,
     id   : string,
+    memberId?: string,
   ): Promise<void> {
     log.verbose('Puppet', 'dirtyPayload(%s<%s>, %s)', typeName(DirtyType, type), type, id)
     setTimeout(() => this.dispatchEvent(new WechatyEvent('dirty', {
-      detail: {
-        payloadId   : id,
-        payloadType : type,
-      },
+      detail: dirtyEvent(type, id, memberId),
     })), 0)
   }
 
@@ -407,7 +413,16 @@ abstract class PuppetImpl extends PuppetSkeleton implements Lifecycle {
       [DirtyType.Message]:      (id: string) => this.#cache.message.delete(id),
       [DirtyType.Post]:         (id: string) => this.#cache.post.delete(id),
       [DirtyType.Room]:         (id: string) => this.#cache.room.delete(id),
-      [DirtyType.RoomMember]:   (id: string) => this.#cache.roomMember.delete(id),
+      [DirtyType.RoomMember]: (id: string) => {
+        if (payload?.memberId === undefined) {
+          this.#cache.roomMember.delete(id)
+          return
+        }
+        const members = this.#cache.roomMember.get(id)
+        if (members) {
+          delete members[payload.memberId]
+        }
+      },
       [DirtyType.Unspecified]:  (id: string) => { throw new GError('Unspecified type with id: ' + id, { code: Code.InvalidArgument }) },
     }
     const dirtyFunc = payloadType !== undefined ? dirtyFuncMap[payloadType] : undefined
@@ -438,11 +453,12 @@ abstract class PuppetImpl extends PuppetSkeleton implements Lifecycle {
   async __dirtyPayloadAwait (
     type : DirtyType,
     id   : string,
+    memberId?: string,
   ): Promise<void> {
     log.verbose('Puppet', '__dirtyPayloadAwait(%s<%s>, %s)', typeName(DirtyType, type), type, id)
     if (!this.#currentUserId) {
       log.verbose('Puppet', '__dirtyPayloadAwait() will not dirty any payload when the puppet is not logged in')
-      this.onDirty({ payloadId: id, payloadType: type })
+      this.onDirty(dirtyEvent(type, id, memberId))
       return
     }
 
@@ -450,13 +466,13 @@ abstract class PuppetImpl extends PuppetSkeleton implements Lifecycle {
     try {
       await this.#lifecycle.operation(signal => {
         admitted = true
-        return this.#dirtyAndAwaitEcho(type, id, signal)
+        return this.#dirtyAndAwaitEcho(type, id, signal, memberId)
       }, { allowStarting: true })
     } catch (e) {
       // Refused admission: the puppet is stopping or stopped. No echo will come.
       if (!admitted && isLifecycleRefusal(e)) {
         log.verbose('Puppet', '__dirtyPayloadAwait() skipped: the puppet is not running')
-        this.onDirty({ payloadId: id, payloadType: type })
+        this.onDirty(dirtyEvent(type, id, memberId))
         return
       }
       throw e
@@ -468,15 +484,19 @@ abstract class PuppetImpl extends PuppetSkeleton implements Lifecycle {
     type   : DirtyType,
     id     : string,
     signal : AbortSignal,
+    memberId?: string,
   ): Promise<void> {
     if (signal.aborted) {
-      this.onDirty({ payloadId: id, payloadType: type })
+      this.onDirty(dirtyEvent(type, id, memberId))
       return
     }
 
     const echo = Promise.withResolvers<'echo' | 'abort'>()
     const onDirty = (event: EventDirtyPayload) => {
-      if (event.payloadId === id && event.payloadType === type) {
+      // A legacy provider can echo a wider eviction. A sibling's echo
+      // cannot satisfy this member, or a request for the entire room.
+      const coversRequest = event.memberId === undefined || event.memberId === memberId
+      if (event.payloadId === id && event.payloadType === type && coversRequest) {
         echo.resolve('echo')
       }
     }
@@ -493,7 +513,7 @@ abstract class PuppetImpl extends PuppetSkeleton implements Lifecycle {
       // transport closes, and stop() must not wait for it. A failure still ends
       // the wait. The async wrapper turns a synchronous throw (or a non-promise
       // return from a JS override) into the same handled rejection.
-      ;(async () => this.dirtyPayload(type, id))().catch(e => echo.reject(e))
+      ;(async () => this.dirtyPayload(type, id, memberId))().catch(e => echo.reject(e))
       outcome = await echo.promise
     } catch (e) {
       if (e !== echoTimeout) {
@@ -520,7 +540,7 @@ abstract class PuppetImpl extends PuppetSkeleton implements Lifecycle {
 
     if (outcome !== 'echo') {
       // No echo purged the entry; purge it here so the contract holds.
-      this.onDirty({ payloadId: id, payloadType: type })
+      this.onDirty(dirtyEvent(type, id, memberId))
       return
     }
     // Let `dirty` listeners that purge asynchronously (PuppetService's payload store) finish.
@@ -1078,7 +1098,7 @@ abstract class PuppetImpl extends PuppetSkeleton implements Lifecycle {
       }
 
       const cachedPayload = this.#cache.roomMember.get(roomId)
-      const memberPayload = cachedPayload && cachedPayload[memberId]
+      const memberPayload = cachedPayload && Object.hasOwn(cachedPayload, memberId) && cachedPayload[memberId]
       if (memberPayload) {
         return memberPayload
       }
@@ -1090,11 +1110,10 @@ abstract class PuppetImpl extends PuppetSkeleton implements Lifecycle {
       }
       const payload = await this.roomMemberRawPayloadParser(rawPayload)
 
-      // `cachedPayload` was read before the fetch, so after an invalidation
-      // it is stale as well as the fetched member.
+      // Merge concurrent sibling fills, but never restore a pre-eviction read.
       if (invalidations === this.#invalidations) {
         this.#cache.roomMember.set(roomId, {
-          ...cachedPayload,
+          ...this.#cache.roomMember.get(roomId),
           [memberId]: payload,
         })
       }
@@ -1102,9 +1121,16 @@ abstract class PuppetImpl extends PuppetSkeleton implements Lifecycle {
     }, admittedSignal)
   }
 
-  async roomMemberPayloadDirty (id: string): Promise<void> {
+  /**
+   * Evict one member on demand, or all member details when only the room
+   * is known. Providers with room-wide caches may widen the invalidation.
+   */
+  async roomMemberPayloadDirty (id: string, memberId?: string): Promise<void> {
+    if (!id || memberId === '') {
+      throw new GError('no id', { code: Code.InvalidArgument })
+    }
     log.verbose('Puppet', 'roomMemberPayloadDirty(%s)', id)
-    await this.__dirtyPayloadAwait(DirtyType.RoomMember, id)
+    await this.__dirtyPayloadAwait(DirtyType.RoomMember, id, memberId)
   }
 
   // ==========================================

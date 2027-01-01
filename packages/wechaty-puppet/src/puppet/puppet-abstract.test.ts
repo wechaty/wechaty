@@ -1426,3 +1426,36 @@ test('an operation interrupted by stop() never reads the stale payload after a d
   const [ , cached ] = await within(Promise.all([ puppet.stop(), readBack ]), 1_000, 'stop() with a pending dirty-await')
   assert.equal(cached, undefined, 'the stale entry is purged before the dirty-await resolves')
 })
+
+test('room member invalidation is lazy and scoped to the requested pair or room', { timeout: 10000 }, async t => {
+  const puppet = new PuppetTest()
+  t.after(() => puppet.stop())
+  await puppet.start()
+  puppet.login('self')
+
+  let reads = 0
+  t.mock.method(puppet, 'roomMemberRawPayload', async (_room: string, id: string) => ({
+    avatar: '',
+    id,
+    name: id,
+    roomAlias: String(++reads),
+  }))
+  t.mock.method(puppet, 'roomMemberRawPayloadParser', async (raw: PUPPET.payloads.RoomMember) => raw)
+
+  const alias = async (room: string, id: string) => (await puppet.roomMemberPayload(room, id)).roomAlias
+  const alice = await alias('team', 'alice')
+  const bob = await alias('team', 'bob')
+  const other = await alias('other', 'alice')
+
+  await puppet.roomMemberPayloadDirty('team', 'alice')
+  assert.equal(reads, 3)
+  assert.equal(await alias('team', 'bob'), bob)
+  assert.equal(await alias('other', 'alice'), other)
+  assert.notEqual(await alias('team', 'alice'), alice)
+  assert.equal(reads, 4)
+
+  await puppet.roomMemberPayloadDirty('team')
+  assert.equal(reads, 4)
+  assert.notEqual(await alias('team', 'bob'), bob)
+  assert.equal(await alias('other', 'alice'), other)
+})

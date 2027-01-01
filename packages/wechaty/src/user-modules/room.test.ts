@@ -379,3 +379,28 @@ test('Room.topic(newTopic) rejects with the puppet\'s error, and a read after a 
   backendDown = false
   assert.equal(await room.topic(), 'newer', 'the next read catches up with the set')
 })
+
+test('alias refresh invalidates one member before reading it', { timeout: 10000 }, async t => {
+  const puppet = new PuppetMock()
+  const bot = new Wechaty({ puppet })
+  t.after(() => bot.stop())
+  await bot.start()
+  t.mock.method(puppet, 'roomPayload', async () => ({ id: 'team', topic: 'Team' }))
+  t.mock.method(puppet, 'roomMemberList', async () => [])
+  t.mock.method(puppet, 'contactPayload', async () => ({ id: 'alice', name: 'Alice' }))
+  const room = await bot.Room.find({ id: 'team' })
+  const alice = await bot.Contact.find({ id: 'alice' })
+  assert.ok(room && alice)
+
+  const calls: string[] = []
+  t.mock.method(puppet, 'roomMemberPayloadDirty', async (roomId: string, id: string) => {
+    calls.push(`dirty ${roomId} ${id}`)
+  })
+  t.mock.method(puppet, 'roomMemberPayload', async () => {
+    calls.push('read')
+    return { roomAlias: 'Al' }
+  })
+  assert.equal(await room.alias(alice), 'Al')
+  assert.equal(await room.alias(alice, { refresh: true }), 'Al')
+  assert.deepEqual(calls, [ 'read', 'dirty team alice', 'read' ])
+})
