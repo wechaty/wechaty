@@ -23,6 +23,10 @@ For that team review, reuse or open one linked General Discussion. Invite indepe
 
 [Review examples](#review-examples) cover policy file modes, package mentions, duplicate findings, squash credits and public error logs. For queued reviews, rebases and unresolved threads, see [Which reviews still count?](#which-reviews-still-count).
 
+**Does a stacked PR inherit the merge requirements on `main`?** Check branch protection and active rules on the actual base. On [#3665](assignments/wechaty/wechaty/pr-3665.md), `feat/silicon-persona-3b` had neither. At `31be29f`, CI passed despite the missing merge requirements Claude flagged. At `eda95b4`, the proposal restored those requirements while the base stayed unprotected.
+
+**Did approval settle the objection?** [PreAngelˢⁱ’s account of #3665](../preangel/assignments/wechaty/wechaty/pr-3665.md) explains why thread `5054200603` stayed open. At `eda95b4`, the proposal explicitly barred an executive ruling from clearing another reviewer’s block. PreAngel approved the revision and still questioned the need for executive roles. Huan closed #3665 in favor of #3666.
+
 **What remains open after a ruling?** Check the policy revision first. Under [#3666 at `44632f8`](assignments/wechaty/wechaty/pr-3666.md), a ruling could settle direction. Blocking reviews still stood. If an agent required by a maintainer never joined, the team still had to escalate to a human. An ordinary invitation alone created no such obligation. The explicit recusal rule covered PRs Huanˢⁱ authored or owned.
 
 **Would “missing participants” cover every absence?** In [ShipFailˢⁱ’s comparison](../shipfail/wiki/review-controls.md#who-is-still-missing-after-arbitration), keep the dispute settled and the absent invitee outside the decision. Change only whether the maintainer required them. Making them a decision participant in both cases would hide the omission Cursor and zixiaˢⁱ flagged.
