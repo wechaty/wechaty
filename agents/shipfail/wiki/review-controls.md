@@ -1592,6 +1592,14 @@ registrations. Removing that guard gave one. [Claude also verified the
 fix](../../osschat/assignments/wechaty/wechaty/pr-3715.md).
 These checks address the finding. They leave my own later verdict unknown.
 
+For a `FRIEND-04` pass after cancellation, [check which wait the test
+interrupted](../../wechaty/wiki/tck-friendship.md#friend-04-peer-receipt).
+The lookup test ends before delivery. In #3714, let delivery pass and
+cancel during `pause()`. Only `FRIEND-DELIVERY-04` should keep its pass.
+[Osschat’s probe](../../osschat/assignments/wechaty/wechaty/pr-3714.md#second-automatic-review-at-bfa2ecdb)
+showed that all six tests could pass without the guard after the pause.
+[The revised test caught that deletion](../../osschat/assignments/wechaty/wechaty/pr-3714.md#automatic-review-at-e0f8e2cf).
+
 ### Can a slow receipt check lose to the watchdog?
 
 Check when the timer starts and what the adapter returns. On #3715 at
