@@ -19,10 +19,11 @@
  *
  */
 
-import { test } from 'node:test'
+import { mock, test, type TestContext } from 'node:test'
 import assert from 'node:assert/strict'
 
 import { Code, GError } from 'gerror'
+import { ResourceInfoSchema, unpackDetail } from 'gerror-protobuf'
 
 import * as PUPPET        from 'wechaty-puppet'
 import { PuppetMock }     from 'wechaty-puppet-mock'
@@ -231,4 +232,189 @@ test('Message self() throws, and toRecalled() rejects, instead of emitting', { t
   t.mock.method(puppet, 'messageSearch', async () => { throw new GError('backend down', { code: Code.Unavailable }) })
   await assert.rejects(recall.toRecalled(), (e: unknown) => GError.hasCode(e, Code.Unavailable), 'toRecalled()')
   assert.deepEqual(errors, [], 'the caller owns the failure (ERRORS.md rule 6)')
+})
+
+/**
+ * A started bot whose sends each return a fresh message id, and whose stored
+ * message payloads stay unreadable for the next `misses` lookups, or every
+ * lookup waits for `unstall()` while `stall` is set. A sent message belongs
+ * to `roomId` when one is set. A send waits for `hold()` when one is set.
+ */
+async function startSentMessageFixture (t: TestContext) {
+  const puppet = new PuppetMock()
+  const wechaty = new Wechaty({ puppet })
+  await wechaty.start()
+  t.after(() => wechaty.stop())
+
+  const fixture = { misses: 0, stall: false, roomId: undefined as undefined | string, sentId: '', sent: 0, hold: undefined as undefined | (() => Promise<void>) }
+  const sends = t.mock.fn(async () => {
+    await fixture.hold?.()
+    return (fixture.sentId = `sent-${++fixture.sent}`)
+  })
+  t.mock.method(puppet, 'messageSendText', sends)
+  t.mock.method(puppet, 'messageForward', sends)
+  const stalled = Promise.withResolvers<void>()
+  // The payload store is mocked below the cache, so every lookup goes through
+  // the cache exactly as in production.
+  const lookups = t.mock.method(puppet, 'messageRawPayload', async (id: string) => {
+    if (fixture.stall) {
+      await stalled.promise
+    }
+    if (fixture.misses > 0) {
+      fixture.misses--
+      throw new GError('not stored yet', { code: Code.NotFound })
+    }
+    return { id, roomId: fixture.roomId, talkerId: 'talker', text: 'hi', timestamp: 0, type: PUPPET.types.Message.Text } as PUPPET.payloads.Message
+  })
+  t.mock.method(puppet, 'roomRawPayload', async (id: string) => ({ id, topic: 'room', memberIdList: [], adminIdList: [] }) as unknown as PUPPET.payloads.Room)
+  t.mock.method(puppet, 'roomMemberList', async () => [])
+  t.mock.method(puppet, 'contactPayload', async (id: string) => ({ id, name: id, type: PUPPET.types.Contact.Individual }) as PUPPET.payloads.Contact)
+
+  const contact = (wechaty.Contact as any).load('contact-id')
+  const senders = {
+    'Contact.say()'     : () => contact.say('hi'),
+    'Room.say()'        : () => (wechaty.Room as any).load('room-id').say('hi'),
+    'Message.forward()' : () => (wechaty.Message as any).load('original-id').forward(contact),
+  }
+  return { fixture, lookups, senders, sends, unstall: stalled.resolve, wechaty }
+}
+
+test('a sent message that is not readable yet is looked up again, never sent again', { timeout: 10_000 }, async t => {
+  const { fixture, lookups, senders, sends } = await startSentMessageFixture(t)
+
+  // Calls are counted as deltas: under Deno 2.9, `mock.resetCalls()` also
+  // restores the mocked method.
+  for (const [ name, send ] of Object.entries(senders)) {
+    const sendsBefore = sends.mock.callCount()
+    const lookupsBefore = lookups.mock.callCount()
+    fixture.misses = 2
+
+    const message = await send()
+    assert.equal(message.id, fixture.sentId, `${name} resolves with the sent message`)
+    assert.equal(message.text(), 'hi', `${name} resolves with the fully read message`)
+    assert.equal(sends.mock.callCount() - sendsBefore, 1, `${name} sends once`)
+    assert.equal(lookups.mock.callCount() - lookupsBefore, 3, `${name} retries only the lookup`)
+  }
+})
+
+/** `node:test` offers a mock clock in Node.js and Deno; the browser adapter does not. */
+const hasMockClock = (() => {
+  try {
+    mock.timers.reset()
+    return true
+  } catch {
+    return false
+  }
+})()
+/**
+ * Lets pending work run between mock clock ticks. A `MessageChannel` message
+ * is a real task the mock clock does not intercept; under Deno 2.9 even a
+ * `setTimeout` captured before `mock.timers.enable()` is.
+ */
+const nextTask = () => new Promise<void>(resolve => {
+  const channel = new MessageChannel()
+  channel.port1.onmessage = () => {
+    channel.port1.close()
+    resolve()
+  }
+  channel.port2.postMessage(undefined)
+})
+
+test('a sent message that stays unreadable, or whose lookup stalls, rejects DEADLINE_EXCEEDED with its id, and is not sent again', {
+  timeout: 10_000,
+  skip: !hasMockClock && 'no mock clock in the browser test adapter',
+}, async t => {
+  const { fixture, senders, sends, unstall } = await startSentMessageFixture(t)
+
+  const cases = Object.entries(senders).map(([ name, send ]) => ({ name, send, misses: Infinity, stall: false }))
+  cases.push({ name: 'Contact.say() with a lookup that never settles', send: senders['Contact.say()'], misses: 0, stall: true })
+  for (const { name, send, misses, stall } of cases) {
+    Object.assign(fixture, { misses, stall })
+    const sendsBefore = sends.mock.callCount()
+    mock.timers.enable({ apis: [ 'setTimeout', 'Date' ] })
+    try {
+      const sending = send()
+      sending.catch(() => {})  // asserted below, after the clock has run out
+      // A tick per simulated second, with real time in between for the lookup to run.
+      for (let second = 0; second <= 60; second++) {
+        await nextTask()
+        mock.timers.tick(1_000)
+      }
+      await assert.rejects(sending, (e: unknown) => {
+        assert.ok(GError.hasCode(e, Code.DeadlineExceeded), `${name} rejects DEADLINE_EXCEEDED`)
+        const resources = GError.from(e).details
+          .map(detail => unpackDetail(detail, ResourceInfoSchema))
+          .filter(info => info !== undefined)
+        assert.deepEqual(
+          resources.map(({ resourceType, resourceName }) => ({ resourceType, resourceName })),
+          [ { resourceType: 'message', resourceName: fixture.sentId } ],
+          `${name} names the sent message, so the caller knows it was sent`,
+        )
+        return true
+      })
+      assert.equal(sends.mock.callCount() - sendsBefore, 1, `${name} never sends again`)
+    } finally {
+      mock.timers.reset()
+      if (stall) {
+        // Let the stalled lookup finish, so stop() has nothing left to drain.
+        unstall()
+      }
+    }
+  }
+})
+
+test('stopping the bot while a sent message is looked up rejects CANCELLED at once, not DEADLINE_EXCEEDED', { timeout: 10_000 }, async t => {
+  await t.test('stop() during the wait between lookups', async t => {
+    const { fixture, senders, wechaty } = await startSentMessageFixture(t)
+    fixture.misses = Infinity
+
+    const sending = senders['Contact.say()']()
+    sending.catch(() => {})  // asserted below, after stop()
+    await new Promise(resolve => setTimeout(resolve, 50))
+    await wechaty.stop()
+    await assert.rejects(sending, (e: unknown) => GError.hasCode(e, Code.Cancelled))
+  })
+
+  await t.test('stop() while the send is in flight, and the first lookup misses', async t => {
+    const { fixture, senders, wechaty } = await startSentMessageFixture(t)
+    fixture.misses = Infinity
+    const entered = Promise.withResolvers<void>()
+    const release = Promise.withResolvers<void>()
+    fixture.hold = async () => {
+      entered.resolve()
+      await release.promise
+    }
+
+    const sending = senders['Contact.say()']()
+    sending.catch(() => {})  // asserted below, after stop()
+    await entered.promise
+    const stopping = wechaty.stop()
+    await wechaty.puppet.whenState(state => state.kind === 'stopping')
+    release.resolve()
+    // The send drains, its one lookup misses, and no retry holds stop() up.
+    await assert.rejects(sending, (e: unknown) => GError.hasCode(e, Code.Cancelled))
+    await stopping
+  })
+
+  await t.test('stop() while a send into a room is in flight, and the first lookup hits', async t => {
+    const { fixture, senders, wechaty } = await startSentMessageFixture(t)
+    fixture.roomId = 'room-id'
+    const entered = Promise.withResolvers<void>()
+    const release = Promise.withResolvers<void>()
+    fixture.hold = async () => {
+      entered.resolve()
+      await release.promise
+    }
+
+    const sending = senders['Room.say()']()
+    await entered.promise
+    const stopping = wechaty.stop()
+    await wechaty.puppet.whenState(state => state.kind === 'stopping')
+    release.resolve()
+    // The message's room is read inside the same admitted operation, so it drains too.
+    const message = await sending
+    assert.equal(message.id, fixture.sentId)
+    assert.equal(message.room()?.id, 'room-id')
+    await stopping
+  })
 })
