@@ -402,5 +402,7 @@ test('alias refresh invalidates one member before reading it', { timeout: 10000 
   })
   assert.equal(await room.alias(alice), 'Al')
   assert.equal(await room.alias(alice, { refresh: true }), 'Al')
+  t.mock.method(puppet, 'roomMemberPayloadDirty', async () => { throw new Error('refresh failed') })
+  await assert.rejects(room.alias(alice, { refresh: true }), /refresh failed/)
   assert.deepEqual(calls, [ 'read', 'dirty team alice', 'read' ])
 })

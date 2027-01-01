@@ -1443,8 +1443,9 @@ test('room member invalidation is lazy and scoped to the requested pair or room'
   t.mock.method(puppet, 'roomMemberRawPayloadParser', async (raw: PUPPET.payloads.RoomMember) => raw)
 
   const alias = async (room: string, id: string) => (await puppet.roomMemberPayload(room, id)).roomAlias
-  const alice = await alias('team', 'alice')
-  const bob = await alias('team', 'bob')
+  await assert.rejects(puppet.roomMemberPayloadDirty('team', ''), /no id/)
+  await assert.rejects(puppet.roomMemberPayloadDirty(''), /no id/)
+  const [ alice, bob ] = await Promise.all([ alias('team', 'alice'), alias('team', 'bob') ])
   const other = await alias('other', 'alice')
 
   await puppet.roomMemberPayloadDirty('team', 'alice')

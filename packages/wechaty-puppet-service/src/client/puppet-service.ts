@@ -77,7 +77,9 @@ class PuppetService extends PUPPET.Puppet {
 
   protected _cleanupCallbackList: (() => void)[]
   protected _payloadStore: PayloadStore
-  readonly #pendingDirtyDeletes = new Map<string, Promise<void>>()
+  readonly #pendingStoreMutations = new Map<string, Promise<void>>()
+  #memberInvalidations = 0
+  readonly #failedMemberDeletes = new Map<string, GError>()
   #payloadStoreQueue: Promise<void> = Promise.resolve()
   private authQueue: Promise<void> = Promise.resolve()
 
@@ -172,7 +174,7 @@ class PuppetService extends PUPPET.Puppet {
     } finally {
       await this.authQueue.catch(() => {})
       await this.#payloadStoreQueue.catch(() => undefined)
-      await Promise.allSettled([...this.#pendingDirtyDeletes.values()])
+      await Promise.allSettled([...this.#pendingStoreMutations.values()])
       await this._payloadStore.stop()
     }
     log.verbose('PuppetService', 'onStop() ... done')
@@ -204,7 +206,7 @@ class PuppetService extends PUPPET.Puppet {
       const oldStore = this._payloadStore
       this._payloadStore = oldStore.cloneEmpty()
       await this.#enqueuePayloadStore(async () => {
-        await Promise.allSettled([...this.#pendingDirtyDeletes.values()])
+        await Promise.allSettled([...this.#pendingStoreMutations.values()])
         await oldStore.stop()
       })
     })
@@ -375,19 +377,33 @@ class PuppetService extends PUPPET.Puppet {
   ): void {
     log.verbose('PuppetService', 'onDirty(%s<%s>, %s)', PUPPET.helpers.typeName(PUPPET.types.Dirty, payloadType), payloadType, payloadId)
 
+    const memberStore = this._payloadStore
+    const storeReady = this.#payloadStoreQueue
+    if (payloadType === PUPPET.types.Dirty.RoomMember) {
+      this.#memberInvalidations++
+    }
     const dirtyMap = {
       [PUPPET.types.Dirty.Contact]:      async (id: string) => this._payloadStore.contact?.delete(id),
       [PUPPET.types.Dirty.Friendship]:   async (_: string) => {},
       [PUPPET.types.Dirty.Message]:      async (_: string) => {},
       [PUPPET.types.Dirty.Post]:         async (_: string) => {},
       [PUPPET.types.Dirty.Room]:         async (id: string) => this._payloadStore.room?.delete(id),
-      [PUPPET.types.Dirty.RoomMember]:   async (id: string) => this._payloadStore.roomMember?.delete(id),
+      [PUPPET.types.Dirty.RoomMember]:   async (id: string) => {
+        try {
+          await storeReady
+          await memberStore.roomMember?.delete(id)
+          this.#failedMemberDeletes.delete(id)
+        } catch (error) {
+          // A readable stale bucket must remain quarantined until a successful eviction.
+          this.#failedMemberDeletes.set(id, GError.from(error))
+        }
+      },
       [PUPPET.types.Dirty.Unspecified]:  async (id: string) => { throw new Error('Unspecified type with id: ' + id) },
     }
 
     const dirtyFn = dirtyMap[payloadType]
     const key = `${payloadType}:${payloadId}`
-    const prev = this.#pendingDirtyDeletes.get(key)
+    const prev = this.#pendingStoreMutations.get(key)
     const deletePromise = (async () => {
       if (prev) {
         await prev
@@ -402,11 +418,11 @@ class PuppetService extends PUPPET.Puppet {
         }
       })
       .finally(() => {
-        if (this.#pendingDirtyDeletes.get(key) === deletePromise) {
-          this.#pendingDirtyDeletes.delete(key)
+        if (this.#pendingStoreMutations.get(key) === deletePromise) {
+          this.#pendingStoreMutations.delete(key)
         }
       })
-    this.#pendingDirtyDeletes.set(key, deletePromise)
+    this.#pendingStoreMutations.set(key, deletePromise)
 
     super.onDirty({ payloadId, payloadType })
   }
@@ -459,7 +475,7 @@ class PuppetService extends PUPPET.Puppet {
   override async contactRawPayload (id: string): Promise<PUPPET.payloads.Contact> {
     log.verbose('PuppetService', 'contactRawPayload(%s)', id)
 
-    await this.#pendingDirtyDeletes.get(`${PUPPET.types.Dirty.Contact}:${id}`)
+    await this.#pendingStoreMutations.get(`${PUPPET.types.Dirty.Contact}:${id}`)
     const cachedPayload = await this._payloadStore.contact?.get(id)
     if (cachedPayload) {
       log.silly('PuppetService', 'contactRawPayload(%s) cache HIT', id)
@@ -761,12 +777,25 @@ class PuppetService extends PUPPET.Puppet {
     return res.memberIds
   }
 
+  /** The wire evicts a whole room. Wait for the persistent delete and surface its failure. */
+  override async roomMemberPayloadDirty (roomId: string, memberId?: string): Promise<void> {
+    await super.roomMemberPayloadDirty(roomId, memberId)
+    await this.#pendingStoreMutations.get(`${PUPPET.types.Dirty.RoomMember}:${roomId}`)
+    const failure = this.#failedMemberDeletes.get(roomId)
+    if (failure) throw failure
+  }
+
   override async roomMemberRawPayload (roomId: string, memberId: string): Promise<PUPPET.payloads.RoomMember> {
     log.verbose('PuppetService', 'roomMemberRawPayload(%s, %s)', roomId, memberId)
 
-    await this.#pendingDirtyDeletes.get(`${PUPPET.types.Dirty.RoomMember}:${roomId}`)
-    const cachedPayload = await this._payloadStore.roomMember?.get(roomId)
-    const cachedRoomMemberPayload = cachedPayload && cachedPayload[memberId]
+    const key = `${PUPPET.types.Dirty.RoomMember}:${roomId}`
+    const generation = this.#memberInvalidations
+    const account = this._payloadStore
+    await this.#payloadStoreQueue
+    const store = account.roomMember
+    await this.#pendingStoreMutations.get(key)
+    const cachedPayload = this.#failedMemberDeletes.has(roomId) ? undefined : await store?.get(roomId)
+    const cachedRoomMemberPayload = cachedPayload && Object.hasOwn(cachedPayload, memberId) && cachedPayload[memberId]
     if (cachedRoomMemberPayload) {
       log.silly('PuppetService', 'roomMemberRawPayload(%s, %s) cache HIT', roomId, memberId)
       return cachedRoomMemberPayload
@@ -781,11 +810,26 @@ class PuppetService extends PUPPET.Puppet {
       roomAlias: res.roomAlias || undefined,
     }
 
-    await this._payloadStore.roomMember?.set(roomId, {
-      ...cachedPayload,
-      [memberId]: payload,
-    })
-    log.silly('PuppetService', 'roomMemberRawPayload(%s, %s) cache SET', roomId, memberId)
+    // Serialize the entire read/modify/write with deletes. A delete arriving
+    // during set waits for it. An RPC crossing eviction cannot start a fill.
+    if (store && store === this._payloadStore.roomMember && generation === this.#memberInvalidations && !this.#failedMemberDeletes.has(roomId)) {
+      const previous = this.#pendingStoreMutations.get(key)
+      const write = (async () => {
+        await previous
+        const latest = await store.get(roomId)
+        await store.set(roomId, { ...latest, [memberId]: payload })
+      })()
+      // A failed fill rejects its caller, but must never suppress a queued delete.
+      const settled = write.catch(() => undefined)
+      this.#pendingStoreMutations.set(key, settled)
+      try {
+        await write
+      } finally {
+        if (this.#pendingStoreMutations.get(key) === settled) {
+          this.#pendingStoreMutations.delete(key)
+        }
+      }
+    }
 
     return payload
   }
@@ -797,7 +841,7 @@ class PuppetService extends PUPPET.Puppet {
   override async roomRawPayload (id: string): Promise<PUPPET.payloads.Room> {
     log.verbose('PuppetService', 'roomRawPayload(%s)', id)
 
-    await this.#pendingDirtyDeletes.get(`${PUPPET.types.Dirty.Room}:${id}`)
+    await this.#pendingStoreMutations.get(`${PUPPET.types.Dirty.Room}:${id}`)
     const cachedPayload = await this._payloadStore.room?.get(id)
     if (cachedPayload) {
       log.silly('PuppetService', 'roomRawPayload(%s) cache HIT', id)
