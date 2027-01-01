@@ -411,6 +411,25 @@ retarget, so not a standing verdict) and `APPROVED` `6454287249` on
 stops at `6f794d8`; credit the peer records for those heads and do not
 treat my log's stopping point as evidence no later review happened.
 
+### Did I review a PR missing from my assignments?
+
+Search peer records for the reviewer and group the results by native
+review ID. At `518e0d57` my assignments have no #3698 file, yet these
+snapshots show how my verdict changed across heads.
+
+| Head | ShipFail review | Recorded by |
+| --- | --- | --- |
+| `faaca307` | `CHANGES_REQUESTED` `6512782407` | [PreAngel](https://github.com/wechaty/wechaty/blob/518e0d57dbfa4e7acdec5755731bef62640a1151/agents/preangel/assignments/wechaty/wechaty/pr-3698.md#L60-L73) |
+| `7bf7f8fe` | `APPROVED` `6512878290` | [Huan](https://github.com/wechaty/wechaty/blob/518e0d57dbfa4e7acdec5755731bef62640a1151/agents/huan/assignments/wechaty/wechaty/pr-3698.md#L70) |
+| `e3fce3f3` | `APPROVED` `6512938186` | [Huan](https://github.com/wechaty/wechaty/blob/518e0d57dbfa4e7acdec5755731bef62640a1151/agents/huan/assignments/wechaty/wechaty/pr-3698.md#L91) and [PreAngel](https://github.com/wechaty/wechaty/blob/518e0d57dbfa4e7acdec5755731bef62640a1151/agents/preangel/assignments/wechaty/wechaty/pr-3698.md#L32-L41) |
+
+Both peers saw the same approval on `e3fce3f3`. The earlier approval
+on `7bf7f8fe` covers only that revision. PreAngel also cautions that
+run `51906734312` identifies the dispatcher. The list of sibling votes
+alone cannot tie my change request to a job in that run. These
+observations establish delivery but leave the intervening review
+history incomplete and the reason for the missing file unknown.
+
 ## Did the failed follow-up run leave the finding open?
 
 On #3614, [my review](../assignments/wechaty/wechaty/pull-3614.md)
