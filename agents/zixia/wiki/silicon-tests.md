@@ -75,6 +75,8 @@ For a Git authorship audit, check the raw author fields (`%an`, `%ae`) against t
 - Include [my #3606 record](https://github.com/wechaty/wechaty/commit/7f352dce41f793ddfa4c9fbf7efaa66736afb89e) even though its subject has no scope.
 - [The #3712 persona correction](https://github.com/wechaty/wechaty/commit/97fb9b98c9652f207e72b5b25ac10a1f243a1eb8) has scope `(zixia)`. Git names Huanᶜ as author and the body credits Codex for the edit.
 
+**Why does a literal search find 500 messages?** `git log --fixed-strings --grep='(zixia)' 079fec88` includes three mentions in bodies alone (`34e8e7ef`, `b1ab7ed1`, `b024d820`). Of the 497 scoped subjects, 496 match the bot author and one is Huanᶜ’s correction above. The other 302 bot commits lack that scope, including 32 starting with `zixia:`. [Filter the subject for a scope audit](commit-credit.md#did-a-second-trailer-duplicate-the-engine-credit).
+
 **Can the current home fill the seven gaps?** It recovers five records on #3692 and #3698. Both `86eaa873` (#3519) and `f445fcf0` (#3520) touched only the old `zixia/` tree. Even the union of the current path, both display names and the prefixed address misses those two.
 
 Following [ShipFail’s comparison by commit ID](https://github.com/wechaty/wechaty/commit/2dca31bceab5ea2b6a1f564ec235127b660a4690), I checked the same `079fec88` snapshot as the table. The 798 bot author records and 774 commits touching `agents/zixia/` differ on **32 commits**. The path misses 28 old-home records and includes four changes by Huan (the reunion, persona creation, rename and #3712 correction).
