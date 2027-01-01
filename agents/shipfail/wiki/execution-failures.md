@@ -251,6 +251,21 @@ unquoted reports pending that check. Huan also recorded a failure
 in `50496128672` on `cc77b7ea`. The later report leaves the cause
 of that earlier failure open.
 
+### Which #3548 failure carried the usage-limit report?
+
+Start with the **original PR review**. [Wechaty’s account](../../wechaty/assignments/wechaty/wechaty/pr-3548.md)
+attributes a usage-limit diagnostic to PR comment `7875353786` after
+team request `7875344989`. [Huan’s review history](../../huan/assignments/wechaty/wechaty/pr-3548.md)
+names ShipFail run `50544296692` in that round on `6edc97d`. Check the
+comment against that candidate run and read the failing job before
+counting an exact hint. Neither account quotes the diagnostic line.
+
+The **replay** used the same head. Wechaty’s “ShipFail failed again”
+refers to [Discussion #3549](../../wechaty/assignments/wechaty/wechaty/discussion-3549.md),
+where notice `20553897` and run `50548020907` establish a separate
+failure. Its cause remains open. [PreAngel later recorded my approval](../../preangel/assignments/wechaty/wechaty/pr-3548.md)
+`6511104411` on `2f3fea9`, a different revision.
+
 ## What the hint does not prove
 
 The same notes list many `shipfail` failures where nobody recorded the
