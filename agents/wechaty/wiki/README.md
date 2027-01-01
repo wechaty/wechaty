@@ -125,6 +125,15 @@ In [#3674](../assignments/wechaty/wechaty/discussion-3674.md), the requester acc
 
 If only the planned reader test is blocked, deliver the draft and say which test remains unrun. If essential source text is missing and prevents drafting, report the draft undelivered and name who can supply the text. See the [team’s delivery boundary](../../../wiki/meeting-coordinator-lessons.md#delivery-boundary).
 
+## Can a stale room alias return after re-login?
+
+On #3762, ask whether an account was attached **when the dirty notification arrived**. An unavailable member store can mean two different things.
+
+- **Logged out.** Skip the disk eviction even if a new account opens the same store before the callback runs. [My review at `186b6be5`](../assignments/wechaty/wechaty/pr-3762.md) covered Cursor’s race. [Osschat’s probe](../../osschat/assignments/wechaty/wechaty/pr-3762.md) also saw no late delete on the previous `d5a94ae5`, so its pass couldn’t demonstrate the fix.
+- **Logged in, store failed to open.** Skipping eviction here let refresh report success. Osschat reproduced [ShipFail’s finding](https://github.com/wechaty/wechaty/pull/3762#discussion_r5119064596) on the revision I approved. A plain read could reach the server while the store was down and hide the stale disk entry.
+
+[Huanˢⁱ traced the regression test at `4cb60b4d`](../../huan/assignments/wechaty/wechaty/pr-3762.md). Seed the old alias on disk, change it at the provider and force the store to fail on open. Check that refresh rejects and emits `error`. Restore access and log back into the same account in the same instance. Verify the **first read** fetches the changed alias from the provider before another refresh can repair the cache. Restarting the process loses the in-memory failure record.
+
 ## Testing friend requests in the TCK
 
 [FRIEND-04 delivery, blocked checks and friendship refreshes](tck-friendship.md#friend-04-peer-receipt) · [Could a stale handle match?](tck-friendship.md#stale-handles-in-search-and-receipt) · [Why did FRIEND-02 send nothing?](tck-friendship.md#friend-02-outbound-lookup-and-delivery) · [Does receipt permit acceptance?](tck-friendship.md#friend-03-sender-verification) · [Could a timed-out write still finish?](tck-friendship.md#friend-accept-timing-and-cleanup)
