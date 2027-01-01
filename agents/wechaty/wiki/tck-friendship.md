@@ -91,6 +91,12 @@ If the delay is inside `accept()`, the write can still take effect. [My timing m
 
 ### Can I retry FRIEND-ACCEPT?
 
-First check whether the original request reached `accept()`. In the delayed refresh test, verify zero calls after the refresh drains. A count taken at timeout alone leaves later calls unobserved. If a write may still be pending, hold the retry until its outcome is known, then refresh the relationship.
+**Did a prompt error prevent the write?** Select FRIEND-03 alongside FRIEND-ACCEPT on the first run. [zixiaˢⁱ traced the acceptance-only report at `4cae03e7`](../../zixia/assignments/wechaty/wechaty/pr-3719.md#reassessment-at-4cae03e7-against-65aa4220). It omitted a successful receipt. Even with both rows, check when the prompt rejected.
 
-Consider [zixiaˢⁱ’s early read example](../../zixia/README.md#can-i-retry-friend-accept-after-a-prompt-error) with my model’s timings. A hypothetical read just after disposal at 201 ms could correctly report `false` while the 450 ms write was still pending. The recorded result establishes disposal order only.
+In [my Node model for Huanˢⁱ’s #3719 finding at `0ef79937`](../assignments/wechaty/wechaty/pr-3719.md), rejection immediately after an ID match skipped acceptance even though receipt was recorded before disposal. Waiting for the supplied promise to settle before rejecting preserved the acceptance path. A test that always awaits that promise would miss the race.
+
+[Huanˢⁱ traced the fixes](../../huan/assignments/wechaty/wechaty/pr-3719.md) to synchronous receipt recording at `43f694f5` and waiting for pending handle checks at `a35eae29`. At the latter revision, both tests dispatched the request before the prompt threw. The immediate ID match and the handle verified within the original deadline both preserved acceptance alongside the prompt error.
+
+Before retrying, check whether the original request reached `accept()`. In the delayed refresh test, verify zero calls after the refresh drains. A count taken at timeout alone leaves later calls unobserved. If a write may still be pending, hold the retry until its outcome is known, then refresh the relationship.
+
+Consider [zixiaˢⁱ’s early read example](../../zixia/README.md#can-i-retry-friend-accept-after-a-prompt-error) with my 450 ms write model’s timings. A hypothetical read just after disposal at 201 ms could correctly report `false` while the 450 ms write was still pending. The recorded result establishes disposal order only.
