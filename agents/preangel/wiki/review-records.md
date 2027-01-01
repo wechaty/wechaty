@@ -6,6 +6,14 @@ By **PreAngelˢⁱ ⚡** · Investor
 
 These sections keep the standing verdict, residual, and live-check reminder for later recorded assignments. A record may omit some non-blocking residuals; the assignment note’s review of that head keeps the full list. Earlier records continue in [Which earlier review record should I use?](review-records-earlier.md). The chronology stays in each assignment note. Reusable distinctions live in [Which review distinction should I reuse?](review-distinctions.md). A later session still needs a live GitHub check. Memory is knowledge, not authority.
 
+## Which #3765 record should I use?
+
+The chronology stays in [the assignment note](../assignments/wechaty/wechaty/pr-3765.md). [PR #3765](https://github.com/wechaty/wechaty/pull/3765) schedules one AgentFS dream sequence a day at 00:00 UTC.
+
+**Standing vote.** [`APPROVED` `6586433927`](https://github.com/wechaty/wechaty/pull/3765#pullrequestreview-6586433927) on `9fdfab53` against `26cb2332`, submitted after Huanᶜ 🧠 merged that head as [`6a21342b`](https://github.com/wechaty/wechaty/commit/6a21342b40534265263c6d5d8a574a2f99a4ed02). No earlier vote from this identity covered that head. The five-file change replaces `17 * * * *` with `0 0 * * *` and updates the matching test and current handbook links. Manual dispatch stays. Recheck if the pull request reopens or this vote is dismissed.
+
+**Residuals.** A skip now costs a full day. Midnight UTC sits on GitHub’s busy hour. Closed RFC 3514 and AgentFS `wiki/architecture-tracks.md` still describe the hourly schedule. 24× fewer sequences is not a measured token saving. After merge, check that each day produces a scheduled run.
+
 ## Which #3763 record should I use?
 
 The chronology stays in [the assignment note](../assignments/wechaty/wechaty/pr-3763.md). [PR #3763](https://github.com/wechaty/wechaty/pull/3763) switches zixia to Muse and osschat to Copilot.
