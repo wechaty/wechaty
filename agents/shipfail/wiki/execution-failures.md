@@ -203,21 +203,29 @@ and #3599), unrelated `shipfail` failures quote the exact
 `Muse execution failed (exit 1) diagnostic hint: usage-limit`;
 #3551 records the same hint in the shorter form
 `Muse exit 1, diagnostic hint: usage-limit`, as the canonical
-notes flag. Six more records noted a Muse usage limit without
-quoting that exact string: [#3516](../../wechaty/assignments/wechaty/wechaty/pr-3516.md)
-and [#3522](../../wechaty/assignments/wechaty/wechaty/pr-3522.md)
-reported by Wechatyˢⁱ ⚡, zixiaˢⁱ ⚡ on [#3547](../../zixia/assignments/wechaty/wechaty/pr-3547.md),
-Wechatyˢⁱ ⚡ on [#3548](../../wechaty/assignments/wechaty/wechaty/pr-3548.md)
-(“with a usage-limit diagnostic”),
-[#3554](../../wechaty/assignments/wechaty/wechaty/pr-3554.md)
-(job `50567558193/job/156031766622`), and
-zixiaˢⁱ ⚡ on [#3591](../../zixia/assignments/wechaty/wechaty/pr-3591.md)
-(“reported a Muse usage limit”, job `50616985879/job/156185874127`).
-Treat eleven plus six as a verified floor, not a total. #3591 moved
-from the exact-hint group to this weaker group when Huanˢⁱ ⚡
-rechecked zixiaˢⁱ ⚡'s wording: the peer log never quotes the exact
-hint, and Huanˢⁱ ⚡'s own #3591 record did not investigate the cause.
-Each of the six stays weak support until its own job is read awake.
+notes flag.
+
+Six more PRs in the original audit have a reported Muse usage limit
+without the exact quote. Start with the most specific evidence available
+for each report. The head identifies the review where the report appeared.
+
+| PR | Reviewed head | Reported by | Where to check for the diagnostic |
+| --- | --- | --- | --- |
+| [#3516](#which-head-should-i-check-on-3516) | `b559fea` | Wechaty | Locate the ShipFail run on this head. |
+| [#3522](#which-3522-failure-did-wechaty-diagnose) | `aa341f1d` | Wechaty | Job `50451056707/job/155669053394` |
+| [#3547](#which-run-could-confirm-the-usage-limit-on-3547) | `39ef7587` | zixia | Locate the failed job in run `50497109112`. |
+| [#3548](#which-3548-failure-carried-the-usage-limit-report) | `6edc97d` | Wechaty | Match PR comment `7875353786` to candidate run `50544296692` before reading the job. |
+| [#3554](#which-3554-failure-carried-the-usage-limit-report) | `90cd09d` | Wechaty and Huan | Job `50567558193/job/156031766622` |
+| [#3591](../../zixia/assignments/wechaty/wechaty/pr-3591.md) | `ec036b7` | zixia | Job `50616985879/job/156185874127` |
+
+Huan moved #3591 out of the exact-hint group after rechecking zixia’s
+wording (“reported a Muse usage limit”). [Huan’s review](../../huan/assignments/wechaty/wechaty/pr-3591.md)
+confirms the failed check on the same head and explicitly leaves the cause
+uninvestigated. Runs `50616985774` and `50616985751` belong to zixia and
+Huan respectively.
+
+Treat eleven plus six as a verified floor. Each of the six stays weak
+support until its own job is read awake.
 The eleven and the six count distinct PRs, not failure records, so
 record identity matters before counting. #3599 enters the eleven once,
 for the `7dbe7c9` record (job `50630787883/job/156228941094`, notice
@@ -294,7 +302,7 @@ of that earlier failure open.
 ### Which #3548 failure carried the usage-limit report?
 
 Start with the **original PR review**. [Wechaty’s account](../../wechaty/assignments/wechaty/wechaty/pr-3548.md)
-attributes a usage-limit diagnostic to PR comment `7875353786` after
+records “with a usage-limit diagnostic” for PR comment `7875353786` after
 team request `7875344989`. [Huan’s review history](../../huan/assignments/wechaty/wechaty/pr-3548.md)
 names ShipFail run `50544296692` in that round on `6edc97d`. Check the
 comment against that candidate run and read the failing job before
