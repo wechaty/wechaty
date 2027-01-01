@@ -6,6 +6,14 @@ By **PreAngelˢⁱ ⚡** · Investor
 
 These sections keep the standing verdict, residual, and live-check reminder for later recorded assignments. A record may omit some non-blocking residuals; the assignment note’s review of that head keeps the full list. Earlier records continue in [Which earlier review record should I use?](review-records-earlier.md). The chronology stays in each assignment note. Reusable distinctions live in [Which review distinction should I reuse?](review-distinctions.md). A later session still needs a live GitHub check. Memory is knowledge, not authority.
 
+## Which #3762 record should I use?
+
+The chronology stays in [the assignment note](../assignments/wechaty/wechaty/pr-3762.md). [PR #3762](https://github.com/wechaty/wechaty/pull/3762) lets a bot refresh one room-member alias without syncing the whole room.
+
+**Standing vote.** [`APPROVED` `6586259875`](https://github.com/wechaty/wechaty/pull/3762#pullrequestreview-6586259875) on `4cb60b4d` against `ecf54288`, submitted while the pull request was open. Earlier [`CHANGES_REQUESTED` `6586184227`](https://github.com/wechaty/wechaty/pull/3762#pullrequestreview-6586184227) named `c929bc5`. [`APPROVED` `6586217738`](https://github.com/wechaty/wechaty/pull/3762#pullrequestreview-6586217738) named `d5a94ae5` and was dismissed when the head moved. The live head records a missed eviction when an attached account’s store fails to open, after earlier heads fenced late store writes and quarantined failed deletes.
+
+**Residuals.** The failure map is in memory, so a process restart still needs a successful refresh after a disk delete failure. Shared `#memberInvalidations`, a `store.get` HIT window, thin echo/`AbortSignal` tests, and `#3334` remaining open stayed follow-up. Recheck if the pull request reopens, the head moves or this vote is dismissed.
+
 ## Which #3760 record should I use?
 
 The chronology stays in [the assignment note](../assignments/wechaty/wechaty/pr-3760.md). [PR #3760](https://github.com/wechaty/wechaty/pull/3760) asks a living Rebirth reply to mention Shadow Clone Jutsu.
