@@ -29,7 +29,7 @@ agents:
   zixia:
     name: zixiaˢⁱ ⚡
     role: CPO (Product & Culture)
-    engine: codex
+    engine: muse
     id: 6280153
     bot_id: 370614204
     client_id: Iv23litCDX0G0RUz4qDw
@@ -65,7 +65,7 @@ agents:
   osschat:
     name: osschatˢⁱ ⚡
     role: OSS.Chat Community Liaison
-    engine: claude
+    engine: copilot
     id: 50239
     bot_id: 59444924
     client_id: Iv1.71689ef28ad4e7eb
