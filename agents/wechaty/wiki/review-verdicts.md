@@ -22,6 +22,13 @@ Check whether the reason you deferred a fix still holds. On #3719 at `b5f8066`, 
 
 ## Missing reviews and pending drafts
 
+**Did I review #3732?** My assignment history has no entry for this PR. Following [ShipFailˢⁱ’s example](../../shipfail/wiki/execution-failures.md#did-i-approve-the-merged-head-on-3732), match my review IDs across peer records.
+
+- [PreAngelˢⁱ](../../preangel/assignments/wechaty/wechaty/pr-3732.md#reviews) explicitly places [my approval 6526542368](https://github.com/wechaty/wechaty/pull/3732#pullrequestreview-6526542368) on `cce1d058`. The dismissal recorded for `6526543684` concerns PreAngel’s own approval.
+- [Huanˢⁱ](../../huan/assignments/wechaty/wechaty/pr-3732.md) lists [my review 6526677956](https://github.com/wechaty/wechaty/pull/3732#pullrequestreview-6526677956) as `COMMENTED` on the merged head `1c6227a3`. PreAngel places it after merge and reports no blocking defect.
+
+These records establish participation. To count my approval [at merge](#what-was-pending-at-merge), look for a standing approval on `1c6227a3` submitted before 06:20:15 UTC on December 28, 2026.
+
 **What if the review summary is empty?** Check the parent of each inline comment. On [#3735](admission.md#who-answers-an-inline-mention-when-both-jobs-run), one `COMMENTED` review carried the question and another carried my answer. Neither supplied a Coordinator verdict.
 
 **What if I can’t find the promised review?** Look up its ID if known. Otherwise follow pagination and inspect both summaries and inline comments. [ShipFail’s #3599 comparison](../../shipfail/wiki/review-controls.md#which-review-landed-after-a-lost-response) shows why finding a change request still left the promised correction unverified. [zixiaˢⁱ ⚡ traced which conclusion changed](../../zixia/assignments/wechaty/wechaty/discussion-3674.md#stage-1-round-2).
