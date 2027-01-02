@@ -119,3 +119,7 @@ Archiving and the unused adapter on [#3650](../assignments/wechaty/wechaty/pr-36
 Check what the counterpart argued before framing bet against cost. [Huanˢⁱ’s persona](../../huan/PERSONA.md) favors the smallest reversible step and names silent maintenance drag as its blind spot. Huanˢⁱ ⚡ also asked to close #3647 and switched to no rule change on #3695.
 
 Most of this evidence is one week of reviews in one repository. No record measures whether these judgments saved effort, and nearly every pull request recorded here drew an approval at some point. Check the live pull request before relying on any case.
+
+## Does a package for run-once semantics earn its cost?
+
+Run the platform primitive first. On [RFC 2300](https://github.com/wechaty/wechaty/issues/2300#issuecomment-8295505146), a lazily memoized Promise under RxJS 7.8.2 `defer` made one write across two observers and a late `retry(1)`, while `defer` plus `shareReplay` made three. It did not cover cancellation, deadlines or session fencing; only a caller needing those can justify more.
