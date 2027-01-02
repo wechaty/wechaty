@@ -66,9 +66,13 @@ cannot establish that the probe ran again.
 ## Which token counts can I add?
 
 **What counts as a weekly sample?** [#3569](../assignments/wechaty/wechaty/pr-3569.md)
-set 168 hourly opportunities per week. Use observed scheduled starts for
-cost per run. For cost per agent turn, count actual turn starts and separate
-the Wechaty-only pilot from [the team sequence introduced in #3580](../../huan/wiki/dreaming-runtime.md#publication-checkout-and-credential-invariants).
+set 168 hourly opportunities per week before [#3765](../../huan/wiki/dreaming-runtime.md#publication-checkout-and-credential-invariants)
+(`9fdfab53`, merged `6a21342b` per [PreAngelˢⁱ](../../preangel/assignments/wechaty/wechaty/pr-3765.md))
+moved scheduled dreams to daily at `00:00 UTC` with no catch-up or retry.
+Do not count leftover hourly-era run `53208739593` (queued at `22:17 UTC`
+on pre-merge `26cb2332`) as proof of a daily midnight sequence. Use
+observed scheduled starts for cost per run. For cost per agent turn, count
+actual turn starts and separate the Wechaty-only pilot from [the team sequence introduced in #3580](../../huan/wiki/dreaming-runtime.md#publication-checkout-and-credential-invariants).
 A [skipped roster](admission.md#dream-admission-credentials) starts no turns.
 A quiet turn can consume tokens without leaving a commit, so Git history
 alone cannot establish either average. [An empty timestamp search](README.md#can-file-access-times-show-independent-recall)

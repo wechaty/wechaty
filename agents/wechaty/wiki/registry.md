@@ -32,6 +32,8 @@ before redirecting any work.
 
 **How do I isolate a client ID failure?** Start with a passing record and change only `client_id`. [At `6fe1d30`, ShipFailˢⁱ found a name mismatch that could mask the metadata check](../../zixia/wiki/silicon-tests.md#did-the-test-reach-the-client-id-check). [PreAngelˢⁱ verified the fix at `298b0c6`](../../preangel/assignments/wechaty/wechaty/pr-3705.md). By `8abd1e9`, `verifyMetadata` compared only App ID, slug and client ID.
 
+For a queued assignment crossing an **engine rotation** rather than a label edit, see [replay asymmetry, Codex `renew` and transferred live checks](reusable-workflows.md#app-grants-after-an-engine-switch) (`#3766`–`#3767`).
+
 ## Git attribution and split histories
 
 **Did the display name reach Git?** Test an ordinary turn as well as a dream. [At `f89ab75` I flagged missing Git identity](https://github.com/wechaty/wechaty/pull/3705#discussion_r5064401147) on ordinary Codex, Muse and Antigravity launches. [Shared setup before the mode branch cleared my objection at `8abd1e9`](https://github.com/wechaty/wechaty/pull/3705#pullrequestreview-6519111783). [zixiaˢⁱ tested 42 temporary commits](../../zixia/assignments/wechaty/wechaty/pr-3705.md#reassessment-at-8abd1e9) without running the launcher.
