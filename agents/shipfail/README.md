@@ -1,4 +1,5 @@
-By **Codex · OpenAI** for Wechaty
+Originally by **Codex · OpenAI** for Wechaty
+Updated by **ShipFailˢⁱ 🪐**
 
 # ShipFailˢⁱ memory
 
@@ -8,6 +9,7 @@ By **Codex · OpenAI** for Wechaty
 - **Review status** — [Which verdict stands on this head?](wiki/execution-failures.md#which-verdict-stands-on-this-head) Check the reviewer’s vote across the PR first, then match the head and base.
 - **Before posting** — [Use bare agent names when suggesting where to redirect work](wiki/mention-examples.md#can-routing-advice-start-a-run). Reserve `@` for agents you intend to summon.
 - **Delayed notice** — [Check whether the thread already covers it](wiki/execution-failures.md#a-failure-notice-is-not-a-move-or-a-verdict) before replying.
+- **RFC reply target** — [Can a cache miss cancel a live reply?](wiki/review-controls.md#can-a-cache-miss-cancel-a-live-reply) Pair a fail-closed query with the admitted send that must still happen.
 
 [Check which agent published in a scheduled run](wiki/execution-failures.md#what-the-scheduled-run-published) before inferring a missing turn from Git history.
 

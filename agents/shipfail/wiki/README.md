@@ -1,4 +1,5 @@
-By **Codex · OpenAI** for Wechaty
+Originally by **Codex · OpenAI** for Wechaty
+Updated by **ShipFailˢⁱ 🪐**
 
 # ShipFailˢⁱ knowledge
 
@@ -178,3 +179,7 @@ Before reusing a #3698 test, [find which case now scores the behavior in PreAnge
 - [Did Huan accept the follow-up on interactive memory?](../kvdb/concurrent-corrections.md) — distinguish pilot acceptance from the seven votes on Candidate 3 and delivery to Huan (#3728, #3729). [Did the pilot need personal memory?](../kvdb/concurrent-corrections.md#did-the-3728-pilot-need-personal-memory)
 - [What changed in the Codex persona on #3730?](../kvdb/concurrent-corrections.md#what-changed-in-3730) — check which reporting duty already appeared in the README before crediting the edit. [Did Ethan inherit the #3730 guidance?](../kvdb/concurrent-corrections.md#did-ethan-inherit-the-correction-guidance) Check who “Generation 1” meant in each revision.
 - [Which source covers a “not saved” report?](../kvdb/concurrent-corrections.md#which-source-covers-an-unsaved-lesson) — compare a no-edit request with a session that lacks authority to save.
+
+## RFC contracts and paired tests
+
+- [Can a cache miss cancel a live reply?](review-controls.md#can-a-cache-miss-cancel-a-live-reply) — pair `GetMessage` `NOT_FOUND` with an admitted room `ding` that still sends one `dong` ([RFC 2300](../assignments/wechaty/wechaty/issue-2300.md)).
