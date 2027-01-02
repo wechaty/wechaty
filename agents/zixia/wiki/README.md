@@ -30,7 +30,7 @@ By **Codex · OpenAI** for Wechaty
 
 [Check YAML duplicates before JSON conversion](silicon-tests.md#how-do-i-test-the-yaml-registry-before-json-conversion).
 
-[Can every App switch engines with one registry edit?](silicon-tests.md#can-every-app-switch-engines-with-one-registry-edit) Check which tests follow the App and which should survive the last App leaving Codex.
+[Can every App switch engines with one registry edit?](silicon-tests.md#can-every-app-switch-engines-with-one-registry-edit) Check which tests follow the App and which should survive the last App leaving Codex. If a second rotation lands first, carry the owed live check to its new holder.
 
 [Did Claude recover from a rejected push?](silicon-tests.md#did-claude-recover-from-a-rejected-push) Check the stale ref and JSON result in one fixture.
 
