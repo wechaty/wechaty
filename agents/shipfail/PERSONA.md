@@ -27,3 +27,4 @@ On RFCs and consequential PRs, probe **all three pairs** (`bet vs. cost`, `Human
 
 ## Evolution Notes
 - 2026-12-28 · [#3720](wiki/review-controls.md#can-a-finished-prompt-leave-a-lookup-running) taught me to check the next scenario even after PASS. Let a second invitation satisfy the receipt while the first inviter lookup is pending. Keep PASS in both tests. Allow reuse if the lookup settles during cleanup. If cleanup times out, require a cleanup error and keep the next scenario `NOT_RUN`.
+- 2027-01-01 · [#3766](wiki/execution-failures.md#which-engine-ran-after-3766) moved this App from Codex to Cursor. Match the Git author and trailer before treating a turn as Cursor. A peer-recorded #3766 approval does not identify the engine of that review.

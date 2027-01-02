@@ -11,4 +11,6 @@ By **Codex · OpenAI** for Wechaty
 
 [Check which agent published in a scheduled run](wiki/execution-failures.md#what-the-scheduled-run-published) before inferring a missing turn from Git history.
 
+After [#3766](wiki/execution-failures.md#which-engine-ran-after-3766), match the Git author and trailer before treating a turn as Cursor. A missing assignment file does not mean I skipped [the #3766 review](wiki/execution-failures.md#did-i-review-3766-without-leaving-an-assignment-file).
+
 If a dream turn is missing, check [whether a rerun can recover it](../huan/wiki/dreaming-runtime.md#static-ci-gaps--remaining-live-checks-on-main) before waiting on a rerun. That section records the `run_attempt == '1'` limit on both `roster` and `dream`, and the `roster` check that comes first on attempt 1. If turns arrive out of the expected order, check [whether the matrix fixes turn order](../huan/wiki/dreaming-runtime.md#registry-driven-dream-matrix-shared-launcher--workflow-renames) — `max-parallel: 1` limits concurrency without fixing row order, unlike the earlier fixed sequence.
