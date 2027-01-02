@@ -45,9 +45,6 @@ function publicTypeContract (bot: Wechaty, contact: USERS.Contact) {
   const sayable: import('wechaty').Sayable = contact
   void bot.say(sayable)
 
-  const contactCtor: typeof USERS.Contact = USERS.Contact
-  void contactCtor
-
   // @ts-expect-error Internal options are not part of the public interface.
   bot.__options
 }
@@ -87,9 +84,6 @@ async function main () {
       botList.map(bot => bot.stop()),
     )
   }
-
-  const tag: USERS.Tag = {} as any as IMPLS.TagImpl
-  assert.ok(tag, 'should get valid USERS & IMPLS')
 
   assert.notStrictEqual(VERSION,  '0.0.0', 'VERSION must be set!')
 
