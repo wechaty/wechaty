@@ -11,7 +11,7 @@
  * `./mock-world.ts` (zero `Puppet` imports).
  */
 
-import type { Contact, Room, Wechaty } from 'wechaty'
+import type { Contact, Room, types, Wechaty } from 'wechaty'
 
 import type { TCKMockWorld } from './mock-world.ts'
 
@@ -46,6 +46,10 @@ export interface WechatyTCKSession extends AsyncDisposable {
 export interface WechatyTCKAdapter {
   /** Human-readable adapter name printed with the verdict. */
   name: string
+  /** Optional domains excluded before setup. Omission claims the full profile. */
+  unsupportedCapabilities?: readonly types.OptionalCapability[]
+  /** What the adapter exercises, including transport or simulation limits. */
+  scope?: string
   /** Global timeout in seconds per `act()` step. */
   timeoutSeconds: number
   /** Creates a `WechatyTCKSession` (`autoLogin` defaults to `true`). */

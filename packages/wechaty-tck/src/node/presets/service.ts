@@ -55,6 +55,8 @@ function cleanupTempHome (): void {
 }
 
 const servicePreset: WechatyTCKAdapter = createSimulatedTCKAdapter({
+  scope: 'ConnectRPC wire fidelity over PuppetMock. Post/Tap absent. Base *Search filters and contactValidate run locally.',
+  unsupportedCapabilities: ['post', 'tap'],
   createRuntimeSession: async ({ autoLogin }) => {
     if (!tempHome) {
       tempHome = fs.mkdtempSync(path.join(os.tmpdir(), 'wechaty-tck-service-'))

@@ -18,7 +18,8 @@ import { testName } from '../inventory.ts'
 describe('Wechaty TCK: POST', () => {
   test(testName('POST-01'), async (t) => {
     await skipIfUnsupported(t, async () => {
-      await using session = await createTCKSession()
+      await using handle = await createTCKSession()
+      const { session } = handle
       const post = await session.bot.Post.builder()
         .add('TCK Moment Post')
         .type(types.Post.Moment)

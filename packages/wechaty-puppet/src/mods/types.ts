@@ -47,3 +47,14 @@ export {
   CHAT_EVENT_DICT,
   PUPPET_EVENT_DICT,
 }
+
+/**
+ * Optional Puppet domains (RFC #3344 I3). Everything else is mandatory
+ * core. These flags describe behavior, never authorization to use it.
+ */
+export const optionalCapabilities = Object.freeze([
+  'room', 'roomInvitation', 'friendship', 'tag', 'post', 'tap', 'media',
+] as const)
+
+/** A domain a provider may explicitly exclude from conformance. */
+export type OptionalCapability = typeof optionalCapabilities[number]

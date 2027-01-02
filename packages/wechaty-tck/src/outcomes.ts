@@ -7,9 +7,8 @@
  * skip goes through this ledger instead, keyed by test name, and the CLI reads
  * the category back when it scores the run (`bin/wechaty-tck.ts`):
  *
- * - **unsupported:** the provider refused the test's own action with
- *   `UNIMPLEMENTED` (or the adapter threw `UnsupportedError`). Until the
- *   capability declarations of I3 land, this is the only way to say it.
+ * - **unsupported:** the test requires a domain explicitly excluded
+ *   before setup (RFC #3344 I3).
  * - **not run:** the test could not start for a named reason: an adapter
  *   option, a missing peer, or a harness constraint. It never makes a
  *   verdict green (I1).
@@ -18,6 +17,8 @@
  * The ledger lives in module state because the CLI runs the suites in its own
  * process (`isolation: 'none'`), as the unexpected-error ledger does.
  */
+
+import { createProfile } from './inventory.ts'
 
 /** Why a test did not run. The set is closed: a new cause is a spec change. */
 export type NotRunCause = 'adapter option' | 'missing peer' | 'harness constraint'
@@ -28,6 +29,19 @@ export type SkipOutcome =
   | { category: 'not run'; cause: NotRunCause; detail: string }
 
 const skips = new Map<string, SkipOutcome>()
+
+/** The same pre-run snapshot governs suite execution and the CLI verdict. */
+export let profile = createProfile()
+
+/** Validate before replacing the active profile or clearing prior outcomes. */
+export function resetOutcomes (excluded: Parameters<typeof createProfile>[0], probeExcluded: boolean) {
+  profile = createProfile(excluded)
+  probing = probeExcluded
+  skips.clear()
+}
+
+/** Only an explicit diagnostic run may attempt excluded actions. */
+export let probing = false
 
 /** The part of a `node:test` context this module needs. */
 interface SkippableTest {
@@ -44,7 +58,7 @@ export function notRun (t: SkippableTest, cause: NotRunCause, detail: string): v
   t.skip(`not run (${cause}): ${detail}`)
 }
 
-/** Marks the test "unsupported" with the provider's `reason`, and skips it. */
+/** Marks the test "unsupported" with its declaration reason, and skips it. */
 export function unsupported (t: SkippableTest, reason: string): void {
   skips.set(t.name, { category: 'unsupported', reason })
   t.skip(`unsupported: ${reason}`)

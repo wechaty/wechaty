@@ -24,6 +24,8 @@ import {
   waitForMessage,
   withWatchdog,
 } from './helpers.ts'
+import { setTCKConfig } from './context.ts'
+import { testName } from './inventory.ts'
 import { skipOutcome } from './outcomes.ts'
 import mockPreset from './presets/mock.ts'
 
@@ -67,31 +69,40 @@ describe('wechaty-tck helpers', () => {
     )
   })
 
-  test('skipIfUnsupported records UNIMPLEMENTED as unsupported, by code, and rethrows other errors', async () => {
-    const t = fakeTest('[TEST-UNSUPPORTED-01] unsupported feature')
-    await skipIfUnsupported(t, async () => {
-      throw new UnsupportedError('feature unsupported')
-    })
-    assert.deepEqual(t.skips, [ 'unsupported: feature unsupported' ])
-    assert.deepEqual(skipOutcome(t.name), { category: 'unsupported', reason: 'feature unsupported' })
-
-    const t2 = fakeTest('[TEST-UNSUPPORTED-02] unimplemented action')
-    await skipIfUnsupported(t2, async () => {
-      throw new GError('postPublish() is not supported', { code: Code.Unimplemented })
-    })
-    assert.deepEqual(skipOutcome(t2.name), { category: 'unsupported', reason: 'postPublish() is not supported' })
-
-    // A GError from another installed gerror copy (a provider's own dependency):
-    // this copy's isGError() rejects it, but its code still says Unimplemented.
-    const snapshot = new GError('tapSearch() is not supported', { code: Code.Unimplemented }).toJSON()
+  test('in-scope unsupported actions fail, including errors from another gerror copy', async () => {
+    const t = fakeTest(testName('POST-01'))
+    const error = new GError('postPublish failed', { code: Code.Unimplemented })
+    const snapshot = error.toJSON()
     const foreignCopy = Object.assign(new Error(snapshot.message), { name: 'GError', toJSON: () => snapshot })
-    assert.equal(GError.isGError(foreignCopy), false, 'the stand-in must fail the brand check, like a real second copy')
-    const t3 = fakeTest('[TEST-UNSUPPORTED-03] foreign gerror copy')
-    await skipIfUnsupported(t3, async () => {
-      throw foreignCopy
-    })
-    assert.deepEqual(t3.skips, [ 'unsupported: tapSearch() is not supported' ], 'Code.Unimplemented from another gerror copy')
+    assert.equal(GError.isGError(foreignCopy), false)
+    for (const cause of [new UnsupportedError(), error, foreignCopy]) {
+      await assert.rejects(skipIfUnsupported(t, async () => { throw cause }), (err: unknown) => err === cause)
+    }
+    assert.deepEqual(t.skips, [])
+    assert.equal(skipOutcome(t.name), undefined)
+  })
 
+  test('exclusions skip setup and explicit probes still propagate operational failures', async () => {
+    const adapter = { ...mockPreset, unsupportedCapabilities: ['tap'] as const }
+    const t = fakeTest(testName('POST-01'))
+    try {
+      setTCKConfig(adapter)
+      await skipIfUnsupported(t, async () => { assert.fail('excluded setup must not run') })
+      assert.deepEqual(t.skips, ['unsupported: declared out of scope: tap'])
+      setTCKConfig(adapter, true)
+      await assert.rejects(skipIfUnsupported(t, async () => {
+        throw new GError('provider offline', { code: Code.Unavailable })
+      }), (err: unknown) => GError.hasCode(err, Code.Unavailable))
+      await skipIfUnsupported(t, async () => {
+        throw new GError('tap unavailable', { code: Code.Unimplemented })
+      })
+      assert.equal(skipOutcome(t.name)?.category, 'unsupported')
+    } finally {
+      setTCKConfig(mockPreset)
+    }
+  })
+
+  test('skipIfUnsupported propagates ordinary failures regardless of message text', async () => {
     const t4 = fakeTest('[TEST-UNSUPPORTED-04] failures')
     await assert.rejects(
       skipIfUnsupported(t4, async () => {

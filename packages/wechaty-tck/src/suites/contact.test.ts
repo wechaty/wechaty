@@ -16,7 +16,8 @@ import { testName } from '../inventory.ts'
 describe('Wechaty TCK: CONTACT', () => {
   test(testName('CONTACT-01'), async (t) => {
     await skipIfUnsupported(t, async () => {
-      await using session = await createTCKSession()
+      await using handle = await createTCKSession()
+      const { session } = handle
       const responder = await setup('findResponder', () => getTCKConfig().findResponder(session.bot))
       const found = await session.bot.Contact.find({ id: responder.id })
       assert.ok(found)
@@ -28,7 +29,8 @@ describe('Wechaty TCK: CONTACT', () => {
 
   test(testName('CONTACT-02'), async (t) => {
     await skipIfUnsupported(t, async () => {
-      await using session = await createTCKSession()
+      await using handle = await createTCKSession()
+      const { session } = handle
       const responder = await setup('findResponder', () => getTCKConfig().findResponder(session.bot))
       const origAlias = await responder.alias()
       const origPhones = await responder.phone()
@@ -47,7 +49,8 @@ describe('Wechaty TCK: CONTACT', () => {
 
   test(testName('CONTACT-03'), async (t) => {
     await skipIfUnsupported(t, async () => {
-      await using session = await createTCKSession()
+      await using handle = await createTCKSession()
+      const { session } = handle
       const responder = await setup('findResponder', () => getTCKConfig().findResponder(session.bot))
       const tag = await session.bot.Tag.get('tck-vip')
       const hadTag = (await captureBotError(session.bot, () => responder.tags())).some((item) => item.id === tag.id)

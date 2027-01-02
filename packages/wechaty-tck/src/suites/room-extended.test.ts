@@ -23,10 +23,11 @@ describe('Wechaty TCK: ROOM EXTENDED', () => {
         notRun(t, 'missing peer', 'findAccepter not configured')
         return
       }
-      await using session = await createTCKSession()
+      await using handle = await createTCKSession()
+      const { session } = handle
       const responder = await setup('findResponder', () => cfg.findResponder(session.bot))
       const accepter = await setup('findAccepter', () => findAccepter.call(cfg, session.bot))
-      const room = await setup('Room.create', () => session.bot.Room.create([responder, accepter], 'TCK Mention Room'))
+      const room = await setup('Room.create', () => session.bot.Room.create([responder, accepter], 'TCK Mention Room'), 'room')
       try {
         const mentionMsg = await room.say('Hello', responder)
         assert.ok(mentionMsg, 'room.say() returns the sent message')
@@ -52,15 +53,16 @@ describe('Wechaty TCK: ROOM EXTENDED', () => {
         notRun(t, 'adapter option', 'supportsRoomTopic disabled by adapter')
         return
       }
-      await using session = await createTCKSession()
+      await using handle = await createTCKSession()
+      const { session } = handle
       const responder = await setup('findResponder', () => cfg.findResponder(session.bot))
       const accepter = await setup('findAccepter', () => findAccepter.call(cfg, session.bot))
-      const room = await setup('Room.create', () => session.bot.Room.create([responder, accepter], 'TCK Meta Room'))
+      const room = await setup('Room.create', () => session.bot.Room.create([responder, accepter], 'TCK Meta Room'), 'room')
       const topicAc = new AbortController()
       let topicFuture: Promise<unknown> | undefined
       try {
         // Both syncs only refresh the payload; topic() and announce() are what this test certifies.
-        await setup('room.sync', () => room.sync())
+        await setup('room.sync', () => room.sync(), 'room')
         topicFuture = room.next('topic', { signal: topicAc.signal })
         await session.act({
           prompt: 'Waiting for room-topic update to "TCK Renamed Room".',
@@ -69,7 +71,7 @@ describe('Wechaty TCK: ROOM EXTENDED', () => {
             return topicFuture
           })(),
         })
-        await setup('room.sync', () => room.sync())
+        await setup('room.sync', () => room.sync(), 'room')
         assert.equal(await room.topic(), 'TCK Renamed Room')
 
         await room.announce('TCK Notice')
@@ -92,10 +94,11 @@ describe('Wechaty TCK: ROOM EXTENDED', () => {
         notRun(t, 'missing peer', 'findAccepter not configured')
         return
       }
-      await using session = await createTCKSession()
+      await using handle = await createTCKSession()
+      const { session } = handle
       const responder = await setup('findResponder', () => cfg.findResponder(session.bot))
       const accepter = await setup('findAccepter', () => findAccepter.call(cfg, session.bot))
-      const room = await setup('Room.create', () => session.bot.Room.create([responder, accepter], 'TCK Mod Room'))
+      const room = await setup('Room.create', () => session.bot.Room.create([responder, accepter], 'TCK Mod Room'), 'room')
 
       let quitDone = false
       const removeAc = new AbortController()
