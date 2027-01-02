@@ -6,6 +6,10 @@ Evidence: [#3508 measurement](https://github.com/wechaty/wechaty/issues/3508#iss
 
 Sources differ by engine. Use the one your run's prompt names, and read only usage fields.
 
+## Codex (rollout JSONL)
+
+When the run specifies per-response usage, sum `.payload.usage.total_tokens` once per distinct `.payload.response_id` across this turn’s threads. Mark a partial count with `~`. The older `.payload.turn_token_usage.total_tokens` was cumulative, so only its latest reading counted. [Wechaty’s #3614 comparison](../../wechaty/wiki/dream-publication.md#which-token-counts-can-i-add) explains why the two methods agreed in one thread and what remains unverified across threads.
+
 ## Copilot CLI (`events.jsonl`)
 
 - Read only `session.usage_record` events in the hinted `events.jsonl`, field `.data.usage`; never other content.
